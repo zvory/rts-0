@@ -68,6 +68,7 @@ framingForWorldPoints(points, { paddingCssPx = 0 } = {}) -> CameraSnapshotV1 | n
 fitWorldPoints(points, { paddingCssPx = 0 } = {}) -> boolean
 panByScreenDelta(delta) -> void
 dollyBy(factor, anchorScreen?) -> void
+setMapTilt(degrees) -> void // experimental projection preference, bounded to 0..45
 resize(viewportWidthCssPx, viewportHeightCssPx) -> void
 setMapBounds(worldWidthPx, worldHeightPx) -> void
 snapshot() -> CameraSnapshotV1
@@ -97,6 +98,34 @@ Ordinary live-player sessions limit the visible ground footprint to 100 map tile
 viewport axis. `Match` converts that tile count to a world-pixel span and both camera adapters
 combine it with their existing minimum framing scale on every viewport resize. Spectators,
 replays, Lab sessions, and the Map Editor retain their wider overview ranges.
+
+### Experimental battlefield tilt
+
+The experimental graphics preference enables 45 degrees of ground-plane tilt along with
+the 16-direction Rifleman artwork. Switching it off restores top-down projection.
+`rtsMapTilt=0..45` remains available for isolated angle studies when the preference is off.
+The tilt is session-local and is not persisted in `CameraSnapshotV1`.
+Interact launches accept `RTS_INTERACT_MAP_TILT=30` when starting a fresh daemon.
+
+The orthographic base coefficients optionally include `mapTilt` in detached projection
+records. Public projection, ground picking, visible-ground polygons and selection queries
+share the worker's homography. With centered screen coordinates `(u,v)`, angle `a`, and
+focal distance `d=3*viewportHeight`, projection is
+`(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
+there is no orbit or yaw. The worker draws an overscan ground sheet to a temporary texture,
+then maps it through a perspective mesh. HUD and marquee remain in screen space. The actual
+inverse-projected ground span controls live-player zoom limits. GPU resources resize with
+viewport/DPR and are disposed on teardown.
+
+Experimental Riflemen preserve the baked sprite shape: feet use the ground homography and
+bodies use uniform `zoom/depth` scale. An inverse-projected body quad cancels the sheet's
+warp while retaining its world-Y-sorted layer, fog, alpha and canopy ownership. The body
+click polygon, muzzle origin and health-bar anchor use the same upright offset convention.
+Contact shadows, collision/marquee footprints and selection rings remain on the ground.
+Other unit kinds, buildings, trees, effects and world labels share the ground sheet.
+
+This extra render pass has GPU/memory cost and is not performance-validated. Map bounds and
+overview fitting retain their orthographic policy, so map edges may be visible. Upright buildings, trees and other unit kinds remain outside this feature.
 
 ## 3. Renderer-neutral selection
 
