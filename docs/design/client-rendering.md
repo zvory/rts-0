@@ -123,8 +123,9 @@ warp while retaining its world-Y-sorted layer, fog, alpha and canopy ownership. 
 click polygon, muzzle origin and health-bar anchor use the same upright offset convention.
 Occupied experimental Riflemen use the approved shallow trench presentation: lower the body
 15 local pixels and clip it at ground-local Y=4 after upright prewarping. Keep all sixteen
-headings and normal animation; apply this only while the authoritative occupied-trench flag
-is active. Leaving restores the complete body and releases the mask on rig teardown. Muzzle
+headings, hold the rifle-level aimed pose even without a target, and retain recoil/bolt-cycle
+animation when firing (skip the lowered raise and return-to-idle poses). Apply this only while
+the authoritative occupied-trench flag is active. Leaving restores the complete body and releases the mask on rig teardown. Muzzle
 and health-bar offsets follow the lowered body, and click proxies cover its exposed portion.
 Contact shadows, collision/marquee footprints and selection rings remain on the ground.
 Other unit kinds, buildings, trees, effects and world labels share the ground sheet.
