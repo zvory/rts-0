@@ -305,3 +305,45 @@ for (const y of [4700, 5000, 5300]) {
   assert.equal(instance.sprite.visible,true);
  }finally{if(previousPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=previousPixi;}
 }
+
+// Occupation changes presentation without replacing headings or animation, and
+// a reused rig must expose its complete sprite again as soon as it leaves.
+{
+  const harness = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() },
+    layers: { units: new FakeContainer() }, _rigPixiFactory: createInspectionPngPixiFactory() };
+  const subject = { id: 900, kind: "rifleman", x: 100, y: 200, state: "idle" };
+  const render = (context) => renderFrameStripUnit(harness, subject, strip, available,
+    { poolName: "units", layerName: "units", renderContext: { frameStripMoving: false, ...context } });
+  let mask;
+  for (let heading = 0; heading < 16; heading++) {
+    subject.facing = subject.weaponFacing = Math.PI / 2 + heading * Math.PI / 8;
+    const standing = render({});
+    const top = standing.visualTopY;
+    const occupied = render({ occupiedTrench: true });
+    assert.equal(occupied, standing, "occupation reuses the rig");
+    assert.equal(occupied._frameIndex, heading * 16, "all sixteen headings remain reachable in the hole");
+    assert.equal(occupied.sprite.y, 15, "approved shallow body offset");
+    assertApprox(occupied.visualTopY, subject.y + (top - subject.y + 15) * .85, 1e-8,
+      "health-bar top follows the lowered and scaled helmet");
+    assert.ok(occupied.sprite.mask, "lower body is occluded");
+    mask ??= occupied.sprite.mask;
+    assert.equal(occupied.sprite.mask, mask, "reuse mask geometry across frames");
+    const standingMuzzle = experimentalRiflemanMuzzle(subject, .85);
+    assertApprox(experimentalRiflemanMuzzle(subject, .85, true).y - standingMuzzle.y, 15 * .85, 1e-8,
+      "muzzle follows the lowered body");
+    const exited = render({});
+    assert.equal(exited.sprite.mask, null, "leaving removes lower-body clipping");
+    assert.equal(mask.visible, false, "inactive mask cannot draw a white rectangle into the world");
+    assert.equal(exited.sprite.y, 0, "leaving restores body height");
+    assert.equal(exited.visualTopY, top);
+  }
+  const occupiedProxy = selectionProxyForEntity({ ...subject, occupiedTrenchId: 1 }, 32, null, true);
+  const standingProxy = selectionProxyForEntity(subject, 32, null, true);
+  assert.deepEqual(occupiedProxy.footprint, standingProxy.footprint, "occupation keeps ground marquee footprint");
+  assert.ok(Math.min(...occupiedProxy.directClickFootprint.points.map(p => p.y)) >
+    Math.min(...standingProxy.directClickFootprint.points.map(p => p.y)), "click bounds descend with the exposed body");
+  const instance = render({ occupiedTrench: true });
+  instance.destroy();
+  assert.equal(mask.destroyed, true, "rig teardown releases its trench mask");
+  assert.equal(instance.sprite.mask, null);
+}

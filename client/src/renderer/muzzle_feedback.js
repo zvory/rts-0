@@ -55,7 +55,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
 
     const stat = STATS[feedbackKind] || STATS[attacker.kind] || {};
     let origin = experimental
-      ? experimentalRiflemanMuzzle(attacker, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id))) : attackFeedbackOriginForWeapon({
+      ? experimentalRiflemanMuzzle(attacker, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)), this._unitRenderContexts?.get?.(attacker.id)?.occupiedTrench) : attackFeedbackOriginForWeapon({
       definitionsByKind: this._liveRigDefinitionsByKind,
       attacker,
       weaponKind: f.weaponKind,

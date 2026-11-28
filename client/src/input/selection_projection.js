@@ -1,4 +1,4 @@
-import { STATS, entityBodyRadius } from "../config.js";
+import { STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH } from "../config.js";
 import { KIND, isBuilding, isResource, isUnit } from "../protocol.js";
 import { clickGeometry } from "./click_geometry.js";
 import { DEFAULT_HIT_RADIUS, DEFAULT_TILE_SIZE } from "./constants.js";
@@ -86,6 +86,16 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     pointClick.uprightClick = true;
     pointClick.clickFootprint = polygonFootprint(entity.x, entity.y - 20, 28, 52, 0);
     pointClick.directClickFootprint = polygonFootprint(entity.x, entity.y - 20, 22, 46, 0);
+    if (Number.isInteger(Number(entity.occupiedTrenchId)) && Number(entity.occupiedTrenchId) > 0) {
+      const { sinkPx, clipY, scale } = EXPERIMENTAL_RIFLEMAN_TRENCH;
+      const box = (width, height) => {
+        const top = (-20 - height / 2 + sinkPx) * scale;
+        const bottom = clipY * scale;
+        return polygonFootprint(entity.x, entity.y + (top + bottom) / 2, width * scale, bottom - top, 0);
+      };
+      pointClick.clickFootprint = box(28, 52);
+      pointClick.directClickFootprint = box(22, 46);
+    }
   }
   return Object.freeze({
     version: 1,

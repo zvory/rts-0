@@ -95,3 +95,6 @@ export const DEFAULT_MAP_SUN = Object.freeze({
   elevationDegrees: 45,
   warmth: 23,
 });
+
+// Approved shallow depth, in unscaled upright body pixels.
+export const EXPERIMENTAL_RIFLEMAN_TRENCH = Object.freeze({ sinkPx: 15, clipY: 4, scale: 0.85 });
