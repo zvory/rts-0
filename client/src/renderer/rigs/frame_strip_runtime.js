@@ -3,6 +3,7 @@ import { updateUprightUnitSprite } from "../upright_unit_sprite.js";
 import { teamPaintTextureFor } from "./team_paint.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
+import { EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
 import { SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
@@ -50,6 +51,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
     diagnostics: (label, amount = 1) => renderer._recordRenderDiagnostic?.(label, amount),
   });
   updateUprightUnitSprite(renderer, instance);
+  updateTrenchMask(instance, renderContext);
   return instance;
 }
 
@@ -318,6 +320,9 @@ class FrameStripUnitInstance {
     const worldScale = frameStripWorldScale(this.strip, entity, renderContext, frameIndex);
     setPoint(this.sprite.scale, worldScale, worldScale);
     const spriteOffset = frameStripSpriteOffset(this.strip, frameIndex, renderContext);
+    if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
+      spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx;
+    }
     if (this.strip.poseSequence) {
       const top = this.strip.poseGeometry.topByDirection[this.poseDirection];
       this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
@@ -351,6 +356,10 @@ class FrameStripUnitInstance {
     destroyItemRadiance(this);
     this.shadowBlur?.destroy?.();
     this.container.parent?.removeChild?.(this.container);
+    this.sprite.mask = null;
+    if (this.uprightMesh) this.uprightMesh.mask = null;
+    this.trenchMask?.destroy?.();
+    this.trenchMask = null;
     this.sprite?.destroy?.({ texture: false, textureSource: false });
     this.trailSprite?.destroy?.({ texture: false, textureSource: false });
     for (const texture of this.trailTextures) texture?.destroy?.(false);
@@ -424,4 +433,21 @@ function setPoint(point, x, y) {
 
 function finite(value, fallback) {
   return Number.isFinite(value) ? value : fallback;
+}
+
+// The mask stays in ground coordinates; both normal and prewarped body quads
+// disappear below the near lip without clipping the ground shadow.
+function updateTrenchMask(instance, context) {
+  if (!instance.strip.trenchOccupant) return;
+  const occupied = context.occupiedTrench;
+  if (occupied && !instance.silhouetteShadow && !instance.trenchMask) {
+    const mask = instance._pixiFactory.createGraphics();
+    mask.rect(-100, -150, 200, 150 + EXPERIMENTAL_RIFLEMAN_TRENCH.clipY).fill({ color: 0xffffff });
+    instance.container.addChild(mask);
+    instance.trenchMask = mask;
+  }
+  const mask = occupied && !instance.silhouetteShadow ? instance.trenchMask : null;
+  instance.sprite.mask = mask;
+  if (instance.uprightMesh) instance.uprightMesh.mask = mask;
+  if (instance.trenchMask) instance.trenchMask.visible = Boolean(mask);
 }

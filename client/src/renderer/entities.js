@@ -6,6 +6,7 @@ import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke }
 import {
   carriedItemMask,
   COLORS,
+  EXPERIMENTAL_RIFLEMAN_TRENCH,
   STATS,
   entityBodyRadius,
   DISCIPLE_INSIGHT_REQUIRED,
@@ -305,7 +306,8 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
       const count = strip.directional.directionCount;
       const step = Math.PI * 2 / count;
       const direction = ((Math.round((facing - strip.directional.firstFacing) / step) % count) + count) % count;
-      topY = e.y + (strip.poseGeometry.topByDirection[direction] - strip.anchorY * strip.frameHeight) * strip.worldScale * scale - 8;
+      topY = e.y + (strip.poseGeometry.topByDirection[direction] - strip.anchorY * strip.frameHeight) * strip.worldScale * scale
+        + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * scale : 0) - 8;
     } else topY = e.y - 48 * scale;
   }
   const barH = 4;
