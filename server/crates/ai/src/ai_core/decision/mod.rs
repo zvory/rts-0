@@ -921,6 +921,8 @@ where
         effective_unit_priorities.retain(|unit| *unit != EntityKind::Rifleman);
     }
     let emergency_rifle_target = emergency_rifle_target.filter(|_| !live_natural_pending);
+    // Jeff's AI V1.1's natural guns (`natguns`) train ahead of the other production.
+    jeff_v1_1::nat_guns::train(&mut actions, observation, &facts, memory, profile.id);
     steps::train_units(
         &mut actions,
         observation,
