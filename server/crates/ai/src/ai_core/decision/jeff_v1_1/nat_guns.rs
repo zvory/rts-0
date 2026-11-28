@@ -211,7 +211,11 @@ fn descend(
 
 /// The nearest tile centre to `p` within 4 tiles where a gun can dig in (passable, off roads and
 /// authored no-trench ground: a gun on the road stays at 6.1 tiles against a dug-in 7.1), else `p`.
-fn passable_near(analysis: &AiMapAnalysis, observation: &AiObservation, p: (f32, f32)) -> (f32, f32) {
+fn passable_near(
+    analysis: &AiMapAnalysis,
+    observation: &AiObservation,
+    p: (f32, f32),
+) -> (f32, f32) {
     let ts = observation.map.tile_size as f32;
     let (w, h) = (observation.map.width as i32, observation.map.height as i32);
     let (cx, cy) = ((p.0 / ts) as i32, (p.1 / ts) as i32);
@@ -219,7 +223,11 @@ fn passable_near(analysis: &AiMapAnalysis, observation: &AiObservation, p: (f32,
         .flat_map(|r| (-r..=r).flat_map(move |dy| (-r..=r).map(move |dx| (dx, dy))))
         .map(|(dx, dy)| (cx + dx, cy + dy))
         .find(|(x, y)| {
-            *x >= 0 && *y >= 0 && *x < w && *y < h && analysis.tile_allows_entrenchment(*x as u32, *y as u32)
+            *x >= 0
+                && *y >= 0
+                && *x < w
+                && *y < h
+                && analysis.tile_allows_entrenchment(*x as u32, *y as u32)
         })
         .map(|(x, y)| tile_center((x as u32, y as u32), observation.map.tile_size))
         .unwrap_or(p)
@@ -244,7 +252,7 @@ fn queued_guns(observation: &AiObservation) -> usize {
         .owned
         .iter()
         .filter(|b| b.is_complete && b.production_kind == Some(EntityKind::MachineGunner))
-        .map(|b| b.production_queue_len.unwrap_or(0) as usize)
+        .map(|b| b.production_queue_len.unwrap_or(0))
         .sum()
 }
 
@@ -318,16 +326,18 @@ pub(in crate::ai_core::decision) fn finish(
         state.width = width;
     }
     if state.natural.is_none() {
-        if let Some(center) = natural_site
-            .and_then(|site| building_center(site, EntityKind::ResourceDepot, observation.map.tile_size))
-        {
+        if let Some(center) = natural_site.and_then(|site| {
+            building_center(site, EntityKind::ResourceDepot, observation.map.tile_size)
+        }) {
             state.natural = Some((center.0 as i32, center.1 as i32));
             let tile = ((center.0 / ts) as u32, (center.1 / ts) as u32);
             state.watch = watch_post(analysis, observation, &state.field, tile)
                 .map(|p| (p.0 as i32, p.1 as i32));
         }
     }
-    if state.meth_seen.is_none() && (memory.opening_rush.enemy_meth_seen() || meth_speed(&mut state, observation, analysis)) {
+    if state.meth_seen.is_none()
+        && (memory.opening_rush.enemy_meth_seen() || meth_speed(&mut state, observation, analysis))
+    {
         state.meth_seen = Some(tick);
     }
     // `ngmeth`: enemy Meth seen this early (Rush AI's lands about 1:10, Pressure AI's about 1:45) fires too.
@@ -360,7 +370,10 @@ pub(in crate::ai_core::decision) fn finish(
                 .iter()
                 .any(|u| u.id == id && u.hp > 0 && u.kind == EntityKind::Rifleman)
         };
-        if state.watcher.is_some_and(|id| !alive(id) || reserved.contains(&id)) {
+        if state
+            .watcher
+            .is_some_and(|id| !alive(id) || reserved.contains(&id))
+        {
             state.watcher = None;
         }
         if state.watcher.is_none() && tick >= WATCH_FROM {
@@ -400,7 +413,12 @@ pub(in crate::ai_core::decision) fn finish(
             if threat {
                 if state.back_until <= tick {
                     let back = normalized_direction(at, home)
-                        .map(|d| (at.0 + d.0 * FLEE_BACK_TILES * ts, at.1 + d.1 * FLEE_BACK_TILES * ts))
+                        .map(|d| {
+                            (
+                                at.0 + d.0 * FLEE_BACK_TILES * ts,
+                                at.1 + d.1 * FLEE_BACK_TILES * ts,
+                            )
+                        })
                         .unwrap_or(home);
                     let back = clamp_to_map(back, observation.map);
                     commands.push(Command::Move {
@@ -445,7 +463,8 @@ pub(in crate::ai_core::decision) fn finish(
     }
     state.slots.retain(|id, _| state.guns.contains(id));
     state.sent.retain(|id, _| state.guns.contains(id));
-    let max_hp = rts_rules::balance::unit_stats(EntityKind::MachineGunner).map_or(55, |s| s.hp.max(1));
+    let max_hp =
+        rts_rules::balance::unit_stats(EntityKind::MachineGunner).map_or(55, |s| s.hp.max(1));
     let mut retiring: Vec<u32> = Vec::new();
     for id in state.guns.iter() {
         let Some(unit) = own_guns.get(id) else {
@@ -466,7 +485,12 @@ pub(in crate::ai_core::decision) fn finish(
         if let Some(unit) = own_guns.get(id) {
             let at = (unit.x, unit.y);
             let back = normalized_direction(at, main)
-                .map(|d| (at.0 + d.0 * RETIRE_BACK_TILES * ts, at.1 + d.1 * RETIRE_BACK_TILES * ts))
+                .map(|d| {
+                    (
+                        at.0 + d.0 * RETIRE_BACK_TILES * ts,
+                        at.1 + d.1 * RETIRE_BACK_TILES * ts,
+                    )
+                })
                 .unwrap_or(main);
             let back = clamp_to_map(back, observation.map);
             commands.push(Command::Move {
@@ -516,14 +540,18 @@ pub(in crate::ai_core::decision) fn finish(
             .facing
             .map(|(x, y)| (x as f32 / 1000.0, y as f32 / 1000.0));
         let wanted = seen.or(current).unwrap_or(walk);
-        let fighting = state.guns.iter().filter_map(|id| own_guns.get(id)).any(|gun| {
-            observation.visible_enemies.iter().any(|enemy| {
-                enemy.hp > 0
-                    && enemy.kind.is_unit()
-                    && !matches!(enemy.kind, EntityKind::Worker | EntityKind::Golem)
-                    && dist2(enemy.x, enemy.y, gun.x, gun.y) <= squared(FIGHT_TILES * ts)
-            })
-        });
+        let fighting = state
+            .guns
+            .iter()
+            .filter_map(|id| own_guns.get(id))
+            .any(|gun| {
+                observation.visible_enemies.iter().any(|enemy| {
+                    enemy.hp > 0
+                        && enemy.kind.is_unit()
+                        && !matches!(enemy.kind, EntityKind::Worker | EntityKind::Golem)
+                        && dist2(enemy.x, enemy.y, gun.x, gun.y) <= squared(FIGHT_TILES * ts)
+                })
+            });
         let dir = match current {
             Some(c)
                 if fighting
@@ -540,7 +568,10 @@ pub(in crate::ai_core::decision) fn finish(
             state.faced_at = tick;
             state.slots.clear();
         }
-        let front = (nat.0 + dir.0 * post_out() * ts, nat.1 + dir.1 * post_out() * ts);
+        let front = (
+            nat.0 + dir.0 * post_out() * ts,
+            nat.1 + dir.1 * post_out() * ts,
+        );
         let across = (-dir.1, dir.0);
         let n = guns().max(1);
         let points: Vec<(i32, i32)> = (0..n)
@@ -549,7 +580,8 @@ pub(in crate::ai_core::decision) fn finish(
                 let mut p = (front.0 + across.0 * offset, front.1 + across.1 * offset);
                 // Off the Depot's footprint: guns on it kept the builder from placing the natural.
                 for _ in 0..8 {
-                    let clear = (p.0 - nat.0).abs().max((p.1 - nat.1).abs()) >= FOOTPRINT_CLEAR_TILES * ts;
+                    let clear =
+                        (p.0 - nat.0).abs().max((p.1 - nat.1).abs()) >= FOOTPRINT_CLEAR_TILES * ts;
                     if clear {
                         break;
                     }
@@ -603,7 +635,10 @@ pub(in crate::ai_core::decision) fn finish(
                 continue;
             }
             if let Some((when, to)) = state.sent.get(&id) {
-                if *to == slot && tick.saturating_sub(*when) < REORDER_TICKS && unit.state != AiEntityState::Idle {
+                if *to == slot
+                    && tick.saturating_sub(*when) < REORDER_TICKS
+                    && unit.state != AiEntityState::Idle
+                {
                     continue;
                 }
             }
@@ -714,7 +749,14 @@ fn watch_post(
     let (width, height) = (observation.map.width, observation.map.height);
     let ts = observation.map.tile_size;
     let on_way = descend(field, width, height, natural_tile, u32::MAX, watch_tiles())?;
-    let nearer = descend(field, width, height, natural_tile, u32::MAX, watch_tiles() + 6)?;
+    let nearer = descend(
+        field,
+        width,
+        height,
+        natural_tile,
+        u32::MAX,
+        watch_tiles() + 6,
+    )?;
     let p = tile_center(on_way, ts);
     let q = tile_center(nearer, ts);
     let Some(dir) = normalized_direction(p, q) else {
@@ -739,8 +781,11 @@ fn watch_post(
             if !(WATCH_SIDE_MIN..=WATCH_SIDE_MAX).contains(&side) || (vx * vx + vy * vy) > 100.0 {
                 continue;
             }
-            let score = if analysis.tile_is_concealment(x, y) { 100.0 } else { 0.0 }
-                - (side - WATCH_SIDE_BEST).abs()
+            let score = if analysis.tile_is_concealment(x, y) {
+                100.0
+            } else {
+                0.0
+            } - (side - WATCH_SIDE_BEST).abs()
                 - 0.1 * (vx * vx + vy * vy).det_sqrt();
             if best.is_none_or(|(_, s)| score > s) {
                 best = Some((c, score));
@@ -753,7 +798,10 @@ fn watch_post(
 /// `natguns`: the defense's guns stand in for Riflemen the natural waits for (`riflenat`), two
 /// each as under `nomg`; without it the gun money left the natural waiting for ten Riflemen at
 /// home until 6-7 minutes on Schone Tage.
-pub(in crate::ai_core::decision) fn rifle_credit(observation: &AiObservation, profile_id: &str) -> usize {
+pub(in crate::ai_core::decision) fn rifle_credit(
+    observation: &AiObservation,
+    profile_id: &str,
+) -> usize {
     if !active(profile_id) {
         return 0;
     }
@@ -767,16 +815,23 @@ pub(in crate::ai_core::decision) fn rifle_credit(observation: &AiObservation, pr
 
 /// Whether an enemy Rifleman or gun in sight moved faster than its walk by `METH_SPEED_MARGIN` off
 /// the road since the last decision (as the opening rush's check, which stops with the rush).
-fn meth_speed(state: &mut NatGunsMemory, observation: &AiObservation, analysis: &AiMapAnalysis) -> bool {
+fn meth_speed(
+    state: &mut NatGunsMemory,
+    observation: &AiObservation,
+    analysis: &AiMapAnalysis,
+) -> bool {
     const METH_SPEED_MARGIN: f32 = 1.15;
     const SAMPLE_MAX_TICKS: u32 = 12;
     const MEMORY_TICKS: u32 = config::TICK_HZ * 2;
     let tick = observation.tick;
     let ts = observation.map.tile_size.max(1) as f32;
-    let off_road = |x: f32, y: f32| x >= 0.0 && y >= 0.0 && !analysis.tile_is_road((x / ts) as u32, (y / ts) as u32);
+    let off_road = |x: f32, y: f32| {
+        x >= 0.0 && y >= 0.0 && !analysis.tile_is_road((x / ts) as u32, (y / ts) as u32)
+    };
     let mut fast = false;
     for enemy in &observation.visible_enemies {
-        if !matches!(enemy.kind, EntityKind::Rifleman | EntityKind::MachineGunner) || enemy.hp == 0 {
+        if !matches!(enemy.kind, EntityKind::Rifleman | EntityKind::MachineGunner) || enemy.hp == 0
+        {
             continue;
         }
         if let Some(&(seen, x, y)) = state.sightings.get(&enemy.id) {
@@ -798,8 +853,12 @@ fn meth_speed(state: &mut NatGunsMemory, observation: &AiObservation, analysis: 
                 }
             }
         }
-        state.sightings.insert(enemy.id, (tick, enemy.x as i32, enemy.y as i32));
+        state
+            .sightings
+            .insert(enemy.id, (tick, enemy.x as i32, enemy.y as i32));
     }
-    state.sightings.retain(|_, (seen, _, _)| tick.saturating_sub(*seen) <= MEMORY_TICKS);
+    state
+        .sightings
+        .retain(|_, (seen, _, _)| tick.saturating_sub(*seen) <= MEMORY_TICKS);
     fast
 }

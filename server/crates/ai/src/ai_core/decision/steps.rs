@@ -242,6 +242,8 @@ pub(super) fn train_units(
         save_for_required_tech_building,
         later_base_rally,
     } = input;
+    // Jeff's AI V1.1's natural guns (`natguns`) train ahead of the other production.
+    jeff_v1_1::nat_guns::train(actions, observation, facts, memory, profile.id);
     for building_kind in production_building_order(effective_unit_priorities) {
         let buildings = facts.production_buildings(building_kind);
         if buildings.is_empty() {

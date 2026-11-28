@@ -1108,7 +1108,8 @@ pub(super) fn update_and_stage(
         enemy.hp > 0
             && (enemy.kind.is_unit() || enemy.kind.is_building())
             && dist2(enemy.x, enemy.y, center.0, center.1) < squared(CONTEST_TILES * ts)
-    }) && (!runs_live_jeff(profile_id) || site_held(observation, center, jeff_v1_1::nat_guns::active(profile_id)));
+    }) && (!runs_live_jeff(profile_id)
+        || site_held(observation, center, jeff_v1_1::nat_guns::active(profile_id)));
     if contested {
         let intruders: Vec<(f32, f32)> = observation
             .visible_enemies
