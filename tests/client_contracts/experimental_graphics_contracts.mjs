@@ -321,7 +321,7 @@ for (const y of [4700, 5000, 5300]) {
     const top = standing.visualTopY;
     const occupied = render({ occupiedTrench: true });
     assert.equal(occupied, standing, "occupation reuses the rig");
-    assert.equal(occupied._frameIndex, heading * 16, "all sixteen headings remain reachable in the hole");
+    assert.equal(occupied._frameIndex, heading * 16 + 11, "all sixteen aimed headings remain reachable in the hole");
     assert.equal(occupied.sprite.y, 15, "approved shallow body offset");
     assertApprox(occupied.visualTopY, subject.y + (top - subject.y + 15) * .85, 1e-8,
       "health-bar top follows the lowered and scaled helmet");
@@ -346,4 +346,19 @@ for (const y of [4700, 5000, 5300]) {
   instance.destroy();
   assert.equal(mask.destroyed, true, "rig teardown releases its trench mask");
   assert.equal(instance.sprite.mask, null);
+}
+
+// Trench occupation holds aim even without a target or with stale movement state.
+for (let heading = 0; heading < 16; heading++) {
+  const subject = { id: 901, kind: "rifleman", x: 100, y: 200, state: "idle",
+    facing: 0, weaponFacing: Math.PI / 2 + heading * Math.PI / 8, targetId: null };
+  const instance = { strip };
+  for (const [now, pose] of [[0,11], [100,11], [300,11], [360,12], [500,13], [650,14], [800,11], [1700,11], [3000,11]]) {
+    const context = { now, occupiedTrench: true, frameStripMoving: true,
+      recoilProgress: now < 420 ? 1 : 0, recoilPhase: now / 420, recoilWeaponKind: "rifleman_rifle" };
+    assert.equal(frameStripFrameIndex(strip, subject, context, instance), heading * 16 + pose,
+      "entrenched rifle stays level through windup, shot, bolt cycle and long idle");
+  }
+  assert.equal(frameStripFrameIndex(strip, subject, { now: 4000, occupiedTrench: false, frameStripMoving: false }, instance),
+    heading * 16, "leaving a trench restores normal lowered idle");
 }
