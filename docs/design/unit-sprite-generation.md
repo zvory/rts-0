@@ -20,6 +20,25 @@ does not approve subsequent generations; silence or a request to generate more a
 This gate concerns generated sprite appearance. Routine code and documentation PRs retain the
 normal authorized delivery workflow and do not need an additional visual-approval permission step.
 
+## Geometry-guided generation
+
+Use the [3D pose-guide workflow](unit-pose-guides.md) for new directional unit art.
+Create or reuse a 3D unit model, skeleton/mannequin or posed mesh, render it at the
+specified camera and heading, and supply that image as the generator's primary
+pose/camera reference. Existing user-approved sprite art is a secondary reference
+for character design and style. It must not override the guide's view.
+
+`node scripts/art/render-unit-pose-guide.mjs --heading ne --out target/unit-pose-guides/mg-prone`
+reproduces the reusable mannequin route. The tool also accepts editable posed-model
+JSON and existing in-game coarse shadow models, and can render all sixteen headings
+without changing camera or scale. Preserve its model, PNGs and metadata with the
+actual generation inputs. Its prompt scaffold is a starting point; record the exact
+prompt actually sent to the built-in image generator.
+
+Render one heading/state in-game and obtain user visual approval before multiplying
+that sprite into a directional batch. Technical projection checks and rendered
+geometry guides do not approve the resulting sprite's appearance.
+
 ## Establish the reference and pose plan
 
 - Preserve one approved character reference: proportions, moderate detail, equipment, lighting,

@@ -1,0 +1,4741 @@
+{
+  "results": [
+    {
+      "group": 0,
+      "result": {
+        "sessionId": "lab_9a806c642d2646a58f1b0f0637aef54b",
+        "presentation": "clean",
+        "image": {
+          "mimeType": "image/png",
+          "bytes": 553893,
+          "width": 1100,
+          "height": 900
+        },
+        "readiness": {
+          "frame": 23,
+          "assets": [
+            {
+              "id": "doodad:tree.oak",
+              "kind": "tree.oak",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.pine",
+              "kind": "tree.pine",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.spruce",
+              "kind": "tree.spruce",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.alder",
+              "kind": "tree.alder",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.single",
+              "kind": "wildflower.single",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.cluster",
+              "kind": "wildflower.cluster",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "disciple-arrow",
+              "kind": "warrior",
+              "source": "discipleArrow",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "rocket-truck-projectile",
+              "kind": "rocket_launcher",
+              "source": "rocketProjectile",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "throw-sword",
+              "kind": "warrior",
+              "source": "throwSword",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:rocket_launcher",
+              "kind": "rocket_launcher",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:anti_tank_gun",
+              "kind": "anti_tank_gun",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:artillery",
+              "kind": "artillery",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:command_car",
+              "kind": "command_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:mortar_team",
+              "kind": "mortar_team",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:scout_car",
+              "kind": "scout_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:tank",
+              "kind": "tank",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:machine_gunner",
+              "kind": "machine_gunner",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:scout_plane",
+              "kind": "scout_plane",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:warrior",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:bow_novice",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:shop",
+              "kind": "shop",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:portal",
+              "kind": "portal",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:proven_grounds",
+              "kind": "proven_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:tournament_grounds",
+              "kind": "tournament_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:three_dao_pavilion",
+              "kind": "three_dao_pavilion",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:technique_library",
+              "kind": "technique_library",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barbed_wire",
+              "kind": "barbed_wire",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barracks",
+              "kind": "barracks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:training_centre",
+              "kind": "training_centre",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:engineering_complex",
+              "kind": "engineering_complex",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:factory",
+              "kind": "factory",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steelworks",
+              "kind": "steelworks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steel_mine",
+              "kind": "steel_mine",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:pump_jack",
+              "kind": "pump_jack",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot.cultivators",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "visual-frame-strip:rifleman:static-55-1",
+              "kind": "rifleman",
+              "source": "visualFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "pixel-water",
+              "kind": null,
+              "source": "asset",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "ground-decals",
+              "kind": null,
+              "source": "groundDecalAtlas",
+              "status": "ready",
+              "message": null
+            }
+          ],
+          "ready": true,
+          "failedAssets": [],
+          "pendingAssets": [],
+          "renderErrors": [],
+          "missingTextureSubjectIds": [],
+          "groundDecals": {
+            "totalStamped": 0,
+            "pendingDecals": 0,
+            "textureUpdateCount": 0,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 2,
+            "assetStatus": "ready",
+            "perspectiveTransition": null,
+            "tankTreads": {
+              "tileCount": 0,
+              "tileTextureSize": 256,
+              "totalSegments": 0,
+              "textureUpdateCount": 0
+            }
+          },
+          "trenches": {
+            "visibleTrenches": 0,
+            "totalStamped": 0,
+            "textureUpdateCount": 1,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 1
+          },
+          "visualSamples": {
+            "visibleSamples": 0,
+            "invalidSamples": 0,
+            "totalRendered": 0,
+            "sampleDisplayObjects": 0,
+            "labelDisplayObjects": 0,
+            "layerChildCount": 0
+          },
+          "visualUnitOverrides": {
+            "rules": 0,
+            "activeOverrides": 0,
+            "errors": 0,
+            "candidateCount": 0
+          },
+          "snapshotTick": 29,
+          "roomTime": {
+            "currentTick": 29,
+            "durationTicks": 29,
+            "speed": 0,
+            "paused": true
+          },
+          "viewport": {
+            "x": 0,
+            "y": 0,
+            "width": 1100,
+            "height": 900,
+            "devicePixelRatio": 1
+          },
+          "camera": {
+            "version": 1,
+            "focus": {
+              "x": 1050,
+              "y": 1750
+            },
+            "framingScale": 2.2,
+            "boundsPolicy": "mapOverscroll"
+          },
+          "cameraViewport": {
+            "widthCssPx": 1100,
+            "heightCssPx": 900
+          },
+          "cameraWorldBounds": {
+            "minX": 766.970049145416,
+            "minY": 1467.3052775677165,
+            "maxX": 1333.0299508545838,
+            "maxY": 1973.6085002427908
+          },
+          "selection": [],
+          "visualProfileId": null,
+          "subjects": {
+            "count": 16,
+            "details": [
+              {
+                "id": 91,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 900,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 92,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1000,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 93,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1100,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 94,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1200,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 95,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 900,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 96,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1000,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 97,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1100,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 98,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1200,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 99,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 900,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 100,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1000,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 101,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1100,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 102,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1200,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 103,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 900,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 104,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1000,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 105,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1100,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 106,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1200,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              }
+            ],
+            "truncated": false
+          },
+          "fonts": {
+            "status": "ready",
+            "supported": true
+          },
+          "frameErrors": [],
+          "missingTextureSubjectCount": 0,
+          "missingTextureSubjectsTruncated": false
+        },
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/S6jxOEKcBjmYkTG1SnS6M4qL/static-infantry-55-panel-0-2026-11-29T04-08-42-428Z.png",
+          "mimeType": "image/png",
+          "bytes": 553893,
+          "expiresAt": 1796011722819,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "group": 1,
+      "result": {
+        "sessionId": "lab_9a806c642d2646a58f1b0f0637aef54b",
+        "presentation": "clean",
+        "image": {
+          "mimeType": "image/png",
+          "bytes": 546787,
+          "width": 1100,
+          "height": 900
+        },
+        "readiness": {
+          "frame": 54,
+          "assets": [
+            {
+              "id": "doodad:tree.oak",
+              "kind": "tree.oak",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.pine",
+              "kind": "tree.pine",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.spruce",
+              "kind": "tree.spruce",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.alder",
+              "kind": "tree.alder",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.single",
+              "kind": "wildflower.single",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.cluster",
+              "kind": "wildflower.cluster",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "disciple-arrow",
+              "kind": "warrior",
+              "source": "discipleArrow",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "rocket-truck-projectile",
+              "kind": "rocket_launcher",
+              "source": "rocketProjectile",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "throw-sword",
+              "kind": "warrior",
+              "source": "throwSword",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:rocket_launcher",
+              "kind": "rocket_launcher",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:anti_tank_gun",
+              "kind": "anti_tank_gun",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:artillery",
+              "kind": "artillery",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:command_car",
+              "kind": "command_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:mortar_team",
+              "kind": "mortar_team",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:scout_car",
+              "kind": "scout_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:tank",
+              "kind": "tank",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:machine_gunner",
+              "kind": "machine_gunner",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:scout_plane",
+              "kind": "scout_plane",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:warrior",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:bow_novice",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:shop",
+              "kind": "shop",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:portal",
+              "kind": "portal",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:proven_grounds",
+              "kind": "proven_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:tournament_grounds",
+              "kind": "tournament_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:three_dao_pavilion",
+              "kind": "three_dao_pavilion",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:technique_library",
+              "kind": "technique_library",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barbed_wire",
+              "kind": "barbed_wire",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barracks",
+              "kind": "barracks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:training_centre",
+              "kind": "training_centre",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:engineering_complex",
+              "kind": "engineering_complex",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:factory",
+              "kind": "factory",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steelworks",
+              "kind": "steelworks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steel_mine",
+              "kind": "steel_mine",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:pump_jack",
+              "kind": "pump_jack",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot.cultivators",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "visual-frame-strip:rifleman:static-55-1",
+              "kind": "rifleman",
+              "source": "visualFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "pixel-water",
+              "kind": null,
+              "source": "asset",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "ground-decals",
+              "kind": null,
+              "source": "groundDecalAtlas",
+              "status": "ready",
+              "message": null
+            }
+          ],
+          "ready": true,
+          "failedAssets": [],
+          "pendingAssets": [],
+          "renderErrors": [],
+          "missingTextureSubjectIds": [],
+          "groundDecals": {
+            "totalStamped": 0,
+            "pendingDecals": 0,
+            "textureUpdateCount": 0,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 2,
+            "assetStatus": "ready",
+            "perspectiveTransition": null,
+            "tankTreads": {
+              "tileCount": 0,
+              "tileTextureSize": 256,
+              "totalSegments": 0,
+              "textureUpdateCount": 0
+            }
+          },
+          "trenches": {
+            "visibleTrenches": 0,
+            "totalStamped": 0,
+            "textureUpdateCount": 1,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 1
+          },
+          "visualSamples": {
+            "visibleSamples": 0,
+            "invalidSamples": 0,
+            "totalRendered": 0,
+            "sampleDisplayObjects": 0,
+            "labelDisplayObjects": 0,
+            "layerChildCount": 0
+          },
+          "visualUnitOverrides": {
+            "rules": 0,
+            "activeOverrides": 0,
+            "errors": 0,
+            "candidateCount": 0
+          },
+          "snapshotTick": 29,
+          "roomTime": {
+            "currentTick": 29,
+            "durationTicks": 29,
+            "speed": 0,
+            "paused": true
+          },
+          "viewport": {
+            "x": 0,
+            "y": 0,
+            "width": 1100,
+            "height": 900,
+            "devicePixelRatio": 1
+          },
+          "camera": {
+            "version": 1,
+            "focus": {
+              "x": 1850,
+              "y": 1750
+            },
+            "framingScale": 2.2,
+            "boundsPolicy": "mapOverscroll"
+          },
+          "cameraViewport": {
+            "widthCssPx": 1100,
+            "heightCssPx": 900
+          },
+          "cameraWorldBounds": {
+            "minX": 1566.9700491454162,
+            "minY": 1467.3052775677165,
+            "maxX": 2133.029950854584,
+            "maxY": 1973.6085002427908
+          },
+          "selection": [],
+          "visualProfileId": null,
+          "subjects": {
+            "count": 16,
+            "details": [
+              {
+                "id": 107,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1700,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 108,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1800,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 109,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1900,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 110,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2000,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 111,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1700,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 112,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1800,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 113,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1900,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 114,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2000,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 115,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1700,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 116,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1800,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 117,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1900,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 118,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2000,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 119,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1700,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 120,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1800,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 121,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1900,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 122,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2000,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              }
+            ],
+            "truncated": false
+          },
+          "fonts": {
+            "status": "ready",
+            "supported": true
+          },
+          "frameErrors": [],
+          "missingTextureSubjectCount": 0,
+          "missingTextureSubjectsTruncated": false
+        },
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/ae1VZoUTEBUepK3ZgkEjiKcV/static-infantry-55-panel-1-2026-11-29T04-08-42-940Z.png",
+          "mimeType": "image/png",
+          "bytes": 546787,
+          "expiresAt": 1796011723241,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "group": 2,
+      "result": {
+        "sessionId": "lab_9a806c642d2646a58f1b0f0637aef54b",
+        "presentation": "clean",
+        "image": {
+          "mimeType": "image/png",
+          "bytes": 542213,
+          "width": 1100,
+          "height": 900
+        },
+        "readiness": {
+          "frame": 79,
+          "assets": [
+            {
+              "id": "doodad:tree.oak",
+              "kind": "tree.oak",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.pine",
+              "kind": "tree.pine",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.spruce",
+              "kind": "tree.spruce",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.alder",
+              "kind": "tree.alder",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.single",
+              "kind": "wildflower.single",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.cluster",
+              "kind": "wildflower.cluster",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "disciple-arrow",
+              "kind": "warrior",
+              "source": "discipleArrow",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "rocket-truck-projectile",
+              "kind": "rocket_launcher",
+              "source": "rocketProjectile",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "throw-sword",
+              "kind": "warrior",
+              "source": "throwSword",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:rocket_launcher",
+              "kind": "rocket_launcher",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:anti_tank_gun",
+              "kind": "anti_tank_gun",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:artillery",
+              "kind": "artillery",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:command_car",
+              "kind": "command_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:mortar_team",
+              "kind": "mortar_team",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:scout_car",
+              "kind": "scout_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:tank",
+              "kind": "tank",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:machine_gunner",
+              "kind": "machine_gunner",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:scout_plane",
+              "kind": "scout_plane",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:warrior",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:bow_novice",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:shop",
+              "kind": "shop",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:portal",
+              "kind": "portal",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:proven_grounds",
+              "kind": "proven_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:tournament_grounds",
+              "kind": "tournament_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:three_dao_pavilion",
+              "kind": "three_dao_pavilion",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:technique_library",
+              "kind": "technique_library",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barbed_wire",
+              "kind": "barbed_wire",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barracks",
+              "kind": "barracks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:training_centre",
+              "kind": "training_centre",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:engineering_complex",
+              "kind": "engineering_complex",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:factory",
+              "kind": "factory",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steelworks",
+              "kind": "steelworks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steel_mine",
+              "kind": "steel_mine",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:pump_jack",
+              "kind": "pump_jack",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot.cultivators",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "visual-frame-strip:rifleman:static-55-1",
+              "kind": "rifleman",
+              "source": "visualFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "pixel-water",
+              "kind": null,
+              "source": "asset",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "ground-decals",
+              "kind": null,
+              "source": "groundDecalAtlas",
+              "status": "ready",
+              "message": null
+            }
+          ],
+          "ready": true,
+          "failedAssets": [],
+          "pendingAssets": [],
+          "renderErrors": [],
+          "missingTextureSubjectIds": [],
+          "groundDecals": {
+            "totalStamped": 0,
+            "pendingDecals": 0,
+            "textureUpdateCount": 0,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 2,
+            "assetStatus": "ready",
+            "perspectiveTransition": null,
+            "tankTreads": {
+              "tileCount": 0,
+              "tileTextureSize": 256,
+              "totalSegments": 0,
+              "textureUpdateCount": 0
+            }
+          },
+          "trenches": {
+            "visibleTrenches": 0,
+            "totalStamped": 0,
+            "textureUpdateCount": 1,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 1
+          },
+          "visualSamples": {
+            "visibleSamples": 0,
+            "invalidSamples": 0,
+            "totalRendered": 0,
+            "sampleDisplayObjects": 0,
+            "labelDisplayObjects": 0,
+            "layerChildCount": 0
+          },
+          "visualUnitOverrides": {
+            "rules": 0,
+            "activeOverrides": 0,
+            "errors": 0,
+            "candidateCount": 0
+          },
+          "snapshotTick": 29,
+          "roomTime": {
+            "currentTick": 29,
+            "durationTicks": 29,
+            "speed": 0,
+            "paused": true
+          },
+          "viewport": {
+            "x": 0,
+            "y": 0,
+            "width": 1100,
+            "height": 900,
+            "devicePixelRatio": 1
+          },
+          "camera": {
+            "version": 1,
+            "focus": {
+              "x": 2650,
+              "y": 1750
+            },
+            "framingScale": 2.2,
+            "boundsPolicy": "mapOverscroll"
+          },
+          "cameraViewport": {
+            "widthCssPx": 1100,
+            "heightCssPx": 900
+          },
+          "cameraWorldBounds": {
+            "minX": 2366.970049145416,
+            "minY": 1467.3052775677165,
+            "maxX": 2933.029950854584,
+            "maxY": 1973.6085002427908
+          },
+          "selection": [],
+          "visualProfileId": null,
+          "subjects": {
+            "count": 16,
+            "details": [
+              {
+                "id": 123,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2500,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 124,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2600,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 125,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2700,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 126,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2800,
+                "y": 1600,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 127,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2500,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 128,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2600,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 129,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2700,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 130,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2800,
+                "y": 1700,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 131,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2500,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 132,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2600,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 133,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2700,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 134,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2800,
+                "y": 1800,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 135,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2500,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 136,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2600,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 137,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2700,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 138,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2800,
+                "y": 1900,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              }
+            ],
+            "truncated": false
+          },
+          "fonts": {
+            "status": "ready",
+            "supported": true
+          },
+          "frameErrors": [],
+          "missingTextureSubjectCount": 0,
+          "missingTextureSubjectsTruncated": false
+        },
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/wfS2AzcMp6rt08zXy3egD8Lz/static-infantry-55-panel-2-2026-11-29T04-08-43-356Z.png",
+          "mimeType": "image/png",
+          "bytes": 542213,
+          "expiresAt": 1796011723642,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "group": 3,
+      "result": {
+        "sessionId": "lab_9a806c642d2646a58f1b0f0637aef54b",
+        "presentation": "clean",
+        "image": {
+          "mimeType": "image/png",
+          "bytes": 543918,
+          "width": 1100,
+          "height": 900
+        },
+        "readiness": {
+          "frame": 103,
+          "assets": [
+            {
+              "id": "doodad:tree.oak",
+              "kind": "tree.oak",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.pine",
+              "kind": "tree.pine",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.spruce",
+              "kind": "tree.spruce",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.alder",
+              "kind": "tree.alder",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.single",
+              "kind": "wildflower.single",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.cluster",
+              "kind": "wildflower.cluster",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "disciple-arrow",
+              "kind": "warrior",
+              "source": "discipleArrow",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "rocket-truck-projectile",
+              "kind": "rocket_launcher",
+              "source": "rocketProjectile",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "throw-sword",
+              "kind": "warrior",
+              "source": "throwSword",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:rocket_launcher",
+              "kind": "rocket_launcher",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:anti_tank_gun",
+              "kind": "anti_tank_gun",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:artillery",
+              "kind": "artillery",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:command_car",
+              "kind": "command_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:mortar_team",
+              "kind": "mortar_team",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:scout_car",
+              "kind": "scout_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:tank",
+              "kind": "tank",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:machine_gunner",
+              "kind": "machine_gunner",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:scout_plane",
+              "kind": "scout_plane",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:warrior",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:bow_novice",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:shop",
+              "kind": "shop",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:portal",
+              "kind": "portal",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:proven_grounds",
+              "kind": "proven_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:tournament_grounds",
+              "kind": "tournament_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:three_dao_pavilion",
+              "kind": "three_dao_pavilion",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:technique_library",
+              "kind": "technique_library",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barbed_wire",
+              "kind": "barbed_wire",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barracks",
+              "kind": "barracks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:training_centre",
+              "kind": "training_centre",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:engineering_complex",
+              "kind": "engineering_complex",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:factory",
+              "kind": "factory",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steelworks",
+              "kind": "steelworks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steel_mine",
+              "kind": "steel_mine",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:pump_jack",
+              "kind": "pump_jack",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot.cultivators",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "visual-frame-strip:rifleman:static-55-1",
+              "kind": "rifleman",
+              "source": "visualFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "pixel-water",
+              "kind": null,
+              "source": "asset",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "ground-decals",
+              "kind": null,
+              "source": "groundDecalAtlas",
+              "status": "ready",
+              "message": null
+            }
+          ],
+          "ready": true,
+          "failedAssets": [],
+          "pendingAssets": [],
+          "renderErrors": [],
+          "missingTextureSubjectIds": [],
+          "groundDecals": {
+            "totalStamped": 0,
+            "pendingDecals": 0,
+            "textureUpdateCount": 0,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 2,
+            "assetStatus": "ready",
+            "perspectiveTransition": null,
+            "tankTreads": {
+              "tileCount": 0,
+              "tileTextureSize": 256,
+              "totalSegments": 0,
+              "textureUpdateCount": 0
+            }
+          },
+          "trenches": {
+            "visibleTrenches": 0,
+            "totalStamped": 0,
+            "textureUpdateCount": 1,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 1
+          },
+          "visualSamples": {
+            "visibleSamples": 0,
+            "invalidSamples": 0,
+            "totalRendered": 0,
+            "sampleDisplayObjects": 0,
+            "labelDisplayObjects": 0,
+            "layerChildCount": 0
+          },
+          "visualUnitOverrides": {
+            "rules": 0,
+            "activeOverrides": 0,
+            "errors": 0,
+            "candidateCount": 0
+          },
+          "snapshotTick": 29,
+          "roomTime": {
+            "currentTick": 29,
+            "durationTicks": 29,
+            "speed": 0,
+            "paused": true
+          },
+          "viewport": {
+            "x": 0,
+            "y": 0,
+            "width": 1100,
+            "height": 900,
+            "devicePixelRatio": 1
+          },
+          "camera": {
+            "version": 1,
+            "focus": {
+              "x": 1050,
+              "y": 2350
+            },
+            "framingScale": 2.2,
+            "boundsPolicy": "mapOverscroll"
+          },
+          "cameraViewport": {
+            "widthCssPx": 1100,
+            "heightCssPx": 900
+          },
+          "cameraWorldBounds": {
+            "minX": 766.970049145416,
+            "minY": 2067.3052775677165,
+            "maxX": 1333.0299508545838,
+            "maxY": 2573.608500242791
+          },
+          "selection": [],
+          "visualProfileId": null,
+          "subjects": {
+            "count": 16,
+            "details": [
+              {
+                "id": 139,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 900,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 140,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1000,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 141,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1100,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 142,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1200,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 143,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 900,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 144,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1000,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 145,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1100,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 146,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1200,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 147,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 900,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 148,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1000,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 149,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1100,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 150,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1200,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 151,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 900,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 152,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1000,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 153,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1100,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 154,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1200,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              }
+            ],
+            "truncated": false
+          },
+          "fonts": {
+            "status": "ready",
+            "supported": true
+          },
+          "frameErrors": [],
+          "missingTextureSubjectCount": 0,
+          "missingTextureSubjectsTruncated": false
+        },
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/54q8F25kJyOVYWhuVj-RUtWr/static-infantry-55-panel-3-2026-11-29T04-08-43-756Z.png",
+          "mimeType": "image/png",
+          "bytes": 543918,
+          "expiresAt": 1796011724058,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "group": 4,
+      "result": {
+        "sessionId": "lab_9a806c642d2646a58f1b0f0637aef54b",
+        "presentation": "clean",
+        "image": {
+          "mimeType": "image/png",
+          "bytes": 558268,
+          "width": 1100,
+          "height": 900
+        },
+        "readiness": {
+          "frame": 128,
+          "assets": [
+            {
+              "id": "doodad:tree.oak",
+              "kind": "tree.oak",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.pine",
+              "kind": "tree.pine",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.spruce",
+              "kind": "tree.spruce",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.alder",
+              "kind": "tree.alder",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.single",
+              "kind": "wildflower.single",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.cluster",
+              "kind": "wildflower.cluster",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "disciple-arrow",
+              "kind": "warrior",
+              "source": "discipleArrow",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "rocket-truck-projectile",
+              "kind": "rocket_launcher",
+              "source": "rocketProjectile",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "throw-sword",
+              "kind": "warrior",
+              "source": "throwSword",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:rocket_launcher",
+              "kind": "rocket_launcher",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:anti_tank_gun",
+              "kind": "anti_tank_gun",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:artillery",
+              "kind": "artillery",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:command_car",
+              "kind": "command_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:mortar_team",
+              "kind": "mortar_team",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:scout_car",
+              "kind": "scout_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:tank",
+              "kind": "tank",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:machine_gunner",
+              "kind": "machine_gunner",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:scout_plane",
+              "kind": "scout_plane",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:warrior",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:bow_novice",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:shop",
+              "kind": "shop",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:portal",
+              "kind": "portal",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:proven_grounds",
+              "kind": "proven_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:tournament_grounds",
+              "kind": "tournament_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:three_dao_pavilion",
+              "kind": "three_dao_pavilion",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:technique_library",
+              "kind": "technique_library",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barbed_wire",
+              "kind": "barbed_wire",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barracks",
+              "kind": "barracks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:training_centre",
+              "kind": "training_centre",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:engineering_complex",
+              "kind": "engineering_complex",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:factory",
+              "kind": "factory",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steelworks",
+              "kind": "steelworks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steel_mine",
+              "kind": "steel_mine",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:pump_jack",
+              "kind": "pump_jack",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot.cultivators",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "visual-frame-strip:rifleman:static-55-1",
+              "kind": "rifleman",
+              "source": "visualFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "pixel-water",
+              "kind": null,
+              "source": "asset",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "ground-decals",
+              "kind": null,
+              "source": "groundDecalAtlas",
+              "status": "ready",
+              "message": null
+            }
+          ],
+          "ready": true,
+          "failedAssets": [],
+          "pendingAssets": [],
+          "renderErrors": [],
+          "missingTextureSubjectIds": [],
+          "groundDecals": {
+            "totalStamped": 0,
+            "pendingDecals": 0,
+            "textureUpdateCount": 0,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 2,
+            "assetStatus": "ready",
+            "perspectiveTransition": null,
+            "tankTreads": {
+              "tileCount": 0,
+              "tileTextureSize": 256,
+              "totalSegments": 0,
+              "textureUpdateCount": 0
+            }
+          },
+          "trenches": {
+            "visibleTrenches": 0,
+            "totalStamped": 0,
+            "textureUpdateCount": 1,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 1
+          },
+          "visualSamples": {
+            "visibleSamples": 0,
+            "invalidSamples": 0,
+            "totalRendered": 0,
+            "sampleDisplayObjects": 0,
+            "labelDisplayObjects": 0,
+            "layerChildCount": 0
+          },
+          "visualUnitOverrides": {
+            "rules": 0,
+            "activeOverrides": 0,
+            "errors": 0,
+            "candidateCount": 0
+          },
+          "snapshotTick": 29,
+          "roomTime": {
+            "currentTick": 29,
+            "durationTicks": 29,
+            "speed": 0,
+            "paused": true
+          },
+          "viewport": {
+            "x": 0,
+            "y": 0,
+            "width": 1100,
+            "height": 900,
+            "devicePixelRatio": 1
+          },
+          "camera": {
+            "version": 1,
+            "focus": {
+              "x": 1850,
+              "y": 2350
+            },
+            "framingScale": 2.2,
+            "boundsPolicy": "mapOverscroll"
+          },
+          "cameraViewport": {
+            "widthCssPx": 1100,
+            "heightCssPx": 900
+          },
+          "cameraWorldBounds": {
+            "minX": 1566.9700491454162,
+            "minY": 2067.3052775677165,
+            "maxX": 2133.029950854584,
+            "maxY": 2573.608500242791
+          },
+          "selection": [],
+          "visualProfileId": null,
+          "subjects": {
+            "count": 16,
+            "details": [
+              {
+                "id": 155,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1700,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 156,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1800,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 157,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1900,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 158,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2000,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 159,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1700,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 160,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1800,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 161,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1900,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 162,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2000,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 163,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1700,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 164,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1800,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 165,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1900,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 166,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2000,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 167,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1700,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 168,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1800,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 169,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 1900,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 170,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2000,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              }
+            ],
+            "truncated": false
+          },
+          "fonts": {
+            "status": "ready",
+            "supported": true
+          },
+          "frameErrors": [],
+          "missingTextureSubjectCount": 0,
+          "missingTextureSubjectsTruncated": false
+        },
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/CnuRp9OxgE72kKFew2m0aQ4-/static-infantry-55-panel-4-2026-11-29T04-08-44-172Z.png",
+          "mimeType": "image/png",
+          "bytes": 558268,
+          "expiresAt": 1796011724474,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "group": 5,
+      "result": {
+        "sessionId": "lab_9a806c642d2646a58f1b0f0637aef54b",
+        "presentation": "clean",
+        "image": {
+          "mimeType": "image/png",
+          "bytes": 536064,
+          "width": 1100,
+          "height": 900
+        },
+        "readiness": {
+          "frame": 153,
+          "assets": [
+            {
+              "id": "doodad:tree.oak",
+              "kind": "tree.oak",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.pine",
+              "kind": "tree.pine",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.spruce",
+              "kind": "tree.spruce",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:tree.alder",
+              "kind": "tree.alder",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.single",
+              "kind": "wildflower.single",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "doodad:wildflower.cluster",
+              "kind": "wildflower.cluster",
+              "source": "doodad",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "disciple-arrow",
+              "kind": "warrior",
+              "source": "discipleArrow",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "rocket-truck-projectile",
+              "kind": "rocket_launcher",
+              "source": "rocketProjectile",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "throw-sword",
+              "kind": "warrior",
+              "source": "throwSword",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:rocket_launcher",
+              "kind": "rocket_launcher",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:anti_tank_gun",
+              "kind": "anti_tank_gun",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:artillery",
+              "kind": "artillery",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:command_car",
+              "kind": "command_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:mortar_team",
+              "kind": "mortar_team",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:scout_car",
+              "kind": "scout_car",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-png:tank",
+              "kind": "tank",
+              "source": "livePngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:machine_gunner",
+              "kind": "machine_gunner",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:rifleman",
+              "kind": "rifleman",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:scout_plane",
+              "kind": "scout_plane",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:warrior",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:bow_novice",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:wind_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:magic_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "live-frame-strip:war_adept:master",
+              "kind": "warrior",
+              "source": "liveFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:shop",
+              "kind": "shop",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:portal",
+              "kind": "portal",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:proven_grounds",
+              "kind": "proven_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:tournament_grounds",
+              "kind": "tournament_grounds",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:three_dao_pavilion",
+              "kind": "three_dao_pavilion",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:technique_library",
+              "kind": "technique_library",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barbed_wire",
+              "kind": "barbed_wire",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:barracks",
+              "kind": "barracks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:training_centre",
+              "kind": "training_centre",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:engineering_complex",
+              "kind": "engineering_complex",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:factory",
+              "kind": "factory",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steelworks",
+              "kind": "steelworks",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:steel_mine",
+              "kind": "steel_mine",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:pump_jack",
+              "kind": "pump_jack",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "building-png:resource_depot.cultivators",
+              "kind": "resource_depot",
+              "source": "buildingPngAtlas",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "visual-frame-strip:rifleman:static-55-1",
+              "kind": "rifleman",
+              "source": "visualFrameStrip",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "pixel-water",
+              "kind": null,
+              "source": "asset",
+              "status": "ready",
+              "message": null
+            },
+            {
+              "id": "ground-decals",
+              "kind": null,
+              "source": "groundDecalAtlas",
+              "status": "ready",
+              "message": null
+            }
+          ],
+          "ready": true,
+          "failedAssets": [],
+          "pendingAssets": [],
+          "renderErrors": [],
+          "missingTextureSubjectIds": [],
+          "groundDecals": {
+            "totalStamped": 0,
+            "pendingDecals": 0,
+            "textureUpdateCount": 0,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 2,
+            "assetStatus": "ready",
+            "perspectiveTransition": null,
+            "tankTreads": {
+              "tileCount": 0,
+              "tileTextureSize": 256,
+              "totalSegments": 0,
+              "textureUpdateCount": 0
+            }
+          },
+          "trenches": {
+            "visibleTrenches": 0,
+            "totalStamped": 0,
+            "textureUpdateCount": 1,
+            "textureWidth": 1008,
+            "textureHeight": 1008,
+            "downsample": 4,
+            "layerChildCount": 1
+          },
+          "visualSamples": {
+            "visibleSamples": 0,
+            "invalidSamples": 0,
+            "totalRendered": 0,
+            "sampleDisplayObjects": 0,
+            "labelDisplayObjects": 0,
+            "layerChildCount": 0
+          },
+          "visualUnitOverrides": {
+            "rules": 0,
+            "activeOverrides": 0,
+            "errors": 0,
+            "candidateCount": 0
+          },
+          "snapshotTick": 29,
+          "roomTime": {
+            "currentTick": 29,
+            "durationTicks": 29,
+            "speed": 0,
+            "paused": true
+          },
+          "viewport": {
+            "x": 0,
+            "y": 0,
+            "width": 1100,
+            "height": 900,
+            "devicePixelRatio": 1
+          },
+          "camera": {
+            "version": 1,
+            "focus": {
+              "x": 2650,
+              "y": 2350
+            },
+            "framingScale": 2.2,
+            "boundsPolicy": "mapOverscroll"
+          },
+          "cameraViewport": {
+            "widthCssPx": 1100,
+            "heightCssPx": 900
+          },
+          "cameraWorldBounds": {
+            "minX": 2366.970049145416,
+            "minY": 2067.3052775677165,
+            "maxX": 2933.029950854584,
+            "maxY": 2573.608500242791
+          },
+          "selection": [],
+          "visualProfileId": null,
+          "subjects": {
+            "count": 16,
+            "details": [
+              {
+                "id": 171,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2500,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 172,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2600,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 173,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2700,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 174,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2800,
+                "y": 2200,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 175,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2500,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 176,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2600,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 177,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2700,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 178,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2800,
+                "y": 2300,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 179,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2500,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 180,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2600,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 181,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2700,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 182,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2800,
+                "y": 2400,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 183,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2500,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 184,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2600,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 185,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2700,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              },
+              {
+                "id": 186,
+                "kind": "rifleman",
+                "owner": 1,
+                "x": 2800,
+                "y": 2500,
+                "hp": 45,
+                "maxHp": 45,
+                "state": "idle",
+                "activity": "idle",
+                "targetId": null,
+                "weaponFacing": null,
+                "commanderFacing": null,
+                "setupState": null,
+                "orderPlan": []
+              }
+            ],
+            "truncated": false
+          },
+          "fonts": {
+            "status": "ready",
+            "supported": true
+          },
+          "frameErrors": [],
+          "missingTextureSubjectCount": 0,
+          "missingTextureSubjectsTruncated": false
+        },
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/-dFBfBVNq9O-eQGdvQAHEJzc/static-infantry-55-panel-5-2026-11-29T04-08-44-589Z.png",
+          "mimeType": "image/png",
+          "bytes": 536064,
+          "expiresAt": 1796011724875,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    }
+  ],
+  "inspected": {
+    "sessionId": "lab_9a806c642d2646a58f1b0f0637aef54b",
+    "entities": [
+      {
+        "id": 91,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 900,
+        "y": 1600,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-south"
+      },
+      {
+        "id": 92,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1000,
+        "y": 1600,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-ssw"
+      },
+      {
+        "id": 93,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1100,
+        "y": 1600,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-sw"
+      },
+      {
+        "id": 94,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1200,
+        "y": 1600,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-wsw"
+      },
+      {
+        "id": 95,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 900,
+        "y": 1700,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-west"
+      },
+      {
+        "id": 96,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1000,
+        "y": 1700,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-wnw"
+      },
+      {
+        "id": 97,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1100,
+        "y": 1700,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-nw"
+      },
+      {
+        "id": 98,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1200,
+        "y": 1700,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-nnw"
+      },
+      {
+        "id": 99,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 900,
+        "y": 1800,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-north"
+      },
+      {
+        "id": 100,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1000,
+        "y": 1800,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-nne"
+      },
+      {
+        "id": 101,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1100,
+        "y": 1800,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-ne"
+      },
+      {
+        "id": 102,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1200,
+        "y": 1800,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-ene"
+      },
+      {
+        "id": 103,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 900,
+        "y": 1900,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-east"
+      },
+      {
+        "id": 104,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1000,
+        "y": 1900,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-ese"
+      },
+      {
+        "id": 105,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1100,
+        "y": 1900,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-se"
+      },
+      {
+        "id": 106,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1200,
+        "y": 1900,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g0-sse"
+      },
+      {
+        "id": 107,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1700,
+        "y": 1600,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g1-south"
+      },
+      {
+        "id": 108,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1800,
+        "y": 1600,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g1-ssw"
+      },
+      {
+        "id": 109,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1900,
+        "y": 1600,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g1-sw"
+      },
+      {
+        "id": 110,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 2000,
+        "y": 1600,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g1-wsw"
+      },
+      {
+        "id": 111,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1700,
+        "y": 1700,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g1-west"
+      },
+      {
+        "id": 112,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1800,
+        "y": 1700,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g1-wnw"
+      },
+      {
+        "id": 113,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1900,
+        "y": 1700,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g1-nw"
+      },
+      {
+        "id": 114,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 2000,
+        "y": 1700,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g1-nnw"
+      },
+      {
+        "id": 115,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1700,
+        "y": 1800,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "g1-north"
+      }
+    ],
+    "players": [
+      {
+        "id": 1,
+        "teamId": 1,
+        "factionId": "kriegsia",
+        "name": "Lab Alpha",
+        "color": "#0072b2"
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "factionId": "kriegsia",
+        "name": "Lab Bravo",
+        "color": "#d55e00"
+      }
+    ],
+    "room": {
+      "tick": 29,
+      "roomTime": {
+        "currentTick": 29,
+        "durationTicks": 29,
+        "speed": 0,
+        "paused": true
+      },
+      "map": {
+        "name": "",
+        "width": 126,
+        "height": 126,
+        "tileSize": 32
+      }
+    },
+    "camera": {
+      "version": 1,
+      "focus": {
+        "x": 816,
+        "y": 816
+      },
+      "framingScale": 1,
+      "boundsPolicy": "mapOverscroll"
+    },
+    "cameraViewport": {
+      "widthCssPx": 1100,
+      "heightCssPx": 900
+    },
+    "cameraWorldBounds": {
+      "minX": 193.3341081199154,
+      "minY": 194.0716106489764,
+      "maxX": 1438.6658918800845,
+      "maxY": 1307.9387005341396
+    },
+    "selection": [],
+    "truncated": true,
+    "totalMatching": 96
+  }
+}
