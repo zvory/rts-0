@@ -25,7 +25,15 @@ export function riflemanPoseFrame(instance, entity, context) {
   if (moving) {
     instance._riflemanFirstShot = null;
     instance._riflemanShot = null;
-    pose = 2 + Math.floor(now / 90) % 6;
+    // Keep the phase stable across orders, turns, and rebuilt sprite instances.
+    // Hash sequential entity ids so nearby soldiers do not get nearby phases.
+    if (instance._riflemanRunOffsetMs == null) {
+      let seed = Number(entity.id) >>> 0;
+      seed = Math.imul(seed ^ (seed >>> 16), 0x21f0aaad);
+      seed = Math.imul(seed ^ (seed >>> 15), 0x735a2d97);
+      instance._riflemanRunOffsetMs = ((seed ^ (seed >>> 15)) >>> 0) / 0x100000000 * 540;
+    }
+    pose = 2 + Math.floor((now + instance._riflemanRunOffsetMs) / 90) % 6;
   } else {
     if (context.recoilProgress > 0 && context.recoilWeaponKind === "rifleman_rifle") {
       const shot = now - (Number(context.recoilPhase) || 0) * 420;
