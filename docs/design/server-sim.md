@@ -221,6 +221,9 @@ impl Game {
     /// Own losses plus witnessed enemy deaths, keyed by owner then kind; no hidden totals.
     pub fn known_losses_for(&self, player_id: u32) -> BTreeMap<u32, BTreeMap<EntityKind, u32>>;
 
+    /// Lifetime collection for the requested player; excludes initial funds/refunds, invalid ids return zero.
+    pub fn lifetime_mined_for(&self, player_id: u32) -> ObserverAnalysisResourceTotals;
+
     /// Authoritative observer analysis state for configured spectator-only or all-recipient audiences.
     pub fn observer_analysis(&self) -> ObserverAnalysisPayload;
 
@@ -1623,6 +1626,12 @@ Point Fire remains accepted while a deployed gun is tearing down for an active m
 the locked future target for move-then-fire execution. It should not grow
 new validation policy or tick orchestration; those responsibilities remain with command admission,
 queued promotion, or the owning tick system.
+
+AI SDK Tank routes prefer three-tile static-obstacle clearance and emit checked intermediate
+waypoints through ordinary queued movement commands (see `ai.md`, Eco policy). This planning
+preference does not change native Tank collision radii, body-width path legality, waypoint
+consumption, or human-issued movement orders. Native movement retains its existing acceptance
+radius; the SDK pads its planned waypoint clearance for that steering tolerance.
 
 Live pathfinding and dev scenarios share a 32,768-node expansion budget per path miss. Requests
 that exhaust the budget return a best-effort path. Cache entries include the effective search

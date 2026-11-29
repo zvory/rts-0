@@ -9,6 +9,7 @@ pub mod defs;
 pub mod economy;
 pub mod faction;
 pub mod math;
+pub mod navigation;
 pub mod target;
 pub mod terrain;
 

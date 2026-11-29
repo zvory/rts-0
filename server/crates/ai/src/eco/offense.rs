@@ -1,4 +1,4 @@
-//! Capacity-triggered Pressure-style cohorts, clearing public base sites from outside inward.
+//! Loss-triggered Pressure-style cohorts, following a scout-ranked attack queue.
 use super::tactics::TacticalOwnership;
 use crate::pressure::{ground_reachable, StagingLine};
 use crate::sdk::{
@@ -11,6 +11,7 @@ type Point = (f32, f32);
 #[derive(Default)]
 pub(super) struct EcoOffense {
     activated: bool,
+    cleared: BTreeSet<AiBaseSiteId>,
     has_launched: bool,
     targets: Vec<AiBaseSiteId>,
     index: usize,
@@ -42,27 +43,64 @@ fn value(book: AiRulebook, e: &AiEntity) -> f64 {
         / f64::from(e.health.maximum.max(1))
 }
 impl EcoOffense {
-    pub(super) fn observe(&mut self, frame: &AiFrame) {
-        if self.activated || frame.economy().supply_used < 300 {
+    pub(super) fn diagnostic(&self, frame: &AiFrame) -> String {
+        let state = if !self.activated {
+            "waiting_for_15_percent"
+        } else if !self.has_targets() {
+            "waiting_for_scouts"
+        } else if self.has_launched {
+            "attacking"
+        } else {
+            "staging"
+        };
+        let tanks = frame
+            .owned()
+            .iter()
+            .filter(|e| e.kind == EntityKind::Tank && self.cohort.contains(&e.id))
+            .collect::<Vec<_>>();
+        let ready = tanks
+            .iter()
+            .filter(|e| {
+                self.slots
+                    .get(&e.id)
+                    .is_some_and(|p| distance(e.position, *p) <= 2. * frame.map().tile_size as f32)
+            })
+            .count();
+        format!(
+            "offense={state} target={:?} staged_tanks={ready}/{} launched={} remaining_targets={}",
+            self.targets.get(self.index),
+            tanks.len(),
+            self.launched.len(),
+            self.targets.len().saturating_sub(self.index)
+        )
+    }
+    pub(super) fn has_targets(&self) -> bool {
+        self.index < self.targets.len()
+    }
+    pub(super) fn cleared_sites(&self) -> &BTreeSet<AiBaseSiteId> {
+        &self.cleared
+    }
+    pub(super) fn observe(&mut self, frame: &AiFrame, scouted: &[AiBaseSiteId]) {
+        let mined = frame.lifetime_mined();
+        let gathered = u64::from(mined.steel) + u64::from(mined.oil);
+        let lost = frame
+            .observed_enemy_losses()
+            .values()
+            .map(|l| u64::from(l.steel_value) + u64::from(l.oil_value))
+            .sum::<u64>();
+        if !self.activated {
+            self.activated =
+                gathered > 0 && lost > 0 && u128::from(lost) * 100 >= u128::from(gathered) * 15;
+        }
+        if !self.activated || self.has_targets() {
             return;
         }
-        let Some(enemy) = frame.players().iter().find(|p| {
-            p.is_alive
-                && p.id != frame.player_id()
-                && (p.team_id == 0 || p.team_id != frame.team_id())
-        }) else {
-            return;
-        };
-        let q = WorldQueries::new(frame);
-        self.targets = (1..=frame.base_sites().len().saturating_div(2).max(1))
-            .rev()
-            .filter_map(|rank| {
-                q.base(enemy.id, rank)
-                    .filter(|b| b.distance_from_main.is_some())
-                    .map(|b| b.site.id)
-            })
+        self.targets = scouted
+            .iter()
+            .copied()
+            .filter(|id| !self.cleared.contains(id))
             .collect();
-        self.activated = !self.targets.is_empty();
+        self.index = 0;
     }
     pub(super) fn controlled(&self, frame: &AiFrame, screen: &BTreeSet<u32>) -> BTreeSet<u32> {
         if !self.activated || self.index >= self.targets.len() {
@@ -158,6 +196,9 @@ impl EcoOffense {
                 .iter()
                 .any(|d| d.owner == frame.player_id())
         }) {
+            if let Some(id) = self.targets.get(self.index) {
+                self.cleared.insert(*id);
+            }
             self.index += 1;
             self.reset_stage();
         }
@@ -165,6 +206,9 @@ impl EcoOffense {
             return;
         };
         if !self.launched.is_empty() && self.clear(frame, target) {
+            if let Some(id) = self.targets.get(self.index) {
+                self.cleared.insert(*id);
+            }
             self.index += 1;
             self.reset_stage();
             let Some(next) = self.target(frame) else {

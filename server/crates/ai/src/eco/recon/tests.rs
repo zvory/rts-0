@@ -320,3 +320,19 @@ fn a_failed_launch_does_not_adopt_an_existing_unrelated_plane() {
         vec![(1001, p)]
     );
 }
+
+#[test]
+fn offensive_scout_priorities_use_exact_base_destinations() {
+    let (start, s, sites) = scene(3);
+    let target = sites
+        .iter()
+        .find(|b| b.id == AiBaseSiteId::Start(2))
+        .unwrap()
+        .clone();
+    let mut recon = Recon::default();
+    recon.prioritize(&[target.clone()]);
+    assert_eq!(
+        casts(&mut recon, &start, &s, &sites, None),
+        vec![(1001, target.position)]
+    );
+}

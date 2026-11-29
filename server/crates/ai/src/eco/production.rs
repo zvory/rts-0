@@ -34,6 +34,11 @@ impl EcoProduction {
                 bases >= 2,
             ),
             (
+                UpgradeKind::TankPlus,
+                EntityKind::EngineeringComplex,
+                bases >= 4,
+            ),
+            (
                 UpgradeKind::ScoutPlaneUnlock,
                 EntityKind::EngineeringComplex,
                 bases >= 4,

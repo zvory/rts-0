@@ -66,6 +66,7 @@ impl ScriptedPlayer for ProfileBackedScript {
         let (mut commands, trace) = CanonicalAiTickDriver::run_prepared_controller(
             &mut self.controller,
             AiThinkContext {
+                own_lifetime_mined: view.own_lifetime_mined,
                 known_losses: view.known_losses.clone(),
                 match_seed: view.match_seed,
                 start: view.start,
@@ -224,11 +225,14 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     #[test]
-    fn profile_script_forwards_prepared_loss_counts() {
-        struct InspectLosses(Arc<Mutex<Vec<u32>>>);
+    fn profile_script_forwards_prepared_loss_counts_and_lifetime_mining() {
+        struct InspectLosses(Arc<Mutex<Vec<(u32, crate::sdk::AiResourceTotals)>>>);
         impl AiStrategy for InspectLosses {
             fn step(&mut self, frame: &AiFrame, _: &mut AiActions) {
-                self.0.lock().unwrap().push(frame.own_losses().units_lost());
+                self.0
+                    .lock()
+                    .unwrap()
+                    .push((frame.own_losses().units_lost(), frame.lifetime_mined()));
             }
         }
         let game = Game::new_without_ai_controllers(
@@ -257,6 +261,10 @@ mod tests {
                 BTreeMap::from([(1, BTreeMap::from([(EntityKind::Rifleman, count)]))]);
             script.commands(
                 PlayerView {
+                    own_lifetime_mined: crate::sdk::AiResourceTotals {
+                        steel: tick * 100,
+                        oil: tick * 10,
+                    },
                     match_seed: game.seed(),
                     player_id: 1,
                     tick,
@@ -268,6 +276,24 @@ mod tests {
                 Vec::new(),
             );
         }
-        assert_eq!(*seen.lock().unwrap(), [2, 3]);
+        assert_eq!(
+            *seen.lock().unwrap(),
+            [
+                (
+                    2,
+                    crate::sdk::AiResourceTotals {
+                        steel: 800,
+                        oil: 80
+                    }
+                ),
+                (
+                    3,
+                    crate::sdk::AiResourceTotals {
+                        steel: 1700,
+                        oil: 170
+                    }
+                ),
+            ]
+        );
     }
 }

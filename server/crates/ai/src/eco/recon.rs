@@ -19,8 +19,12 @@ pub(super) struct Recon {
     launched: BTreeMap<u32, u32>,
     flights: Vec<Flight>,
     visited: BTreeMap<AiBaseSiteId, u32>,
+    attack_sites: Option<Vec<crate::sdk::AiBaseSite>>,
 }
 impl Recon {
+    pub(super) fn prioritize(&mut self, sites: &[crate::sdk::AiBaseSite]) {
+        self.attack_sites = Some(sites.to_vec());
+    }
     pub(super) fn step(
         &mut self,
         frame: &AiFrame,
@@ -129,25 +133,34 @@ impl Recon {
         }
         let q = WorldQueries::new(frame);
         let mut sites = Vec::new();
-        for player in frame.players().iter().filter(|p| {
-            p.is_alive
-                && p.id != frame.player_id()
-                && (p.team_id == 0 || p.team_id != frame.team_id())
-        }) {
-            for base in q
-                .ranked_bases(player.id)
-                .into_iter()
-                .take(frame.base_sites().len() / 2)
-            {
-                let friendly = q.known_base_depots(base.site.id).iter().any(|depot| {
-                    frame.players().iter().any(|p| {
-                        p.id == depot.owner
-                            && (p.id == frame.player_id()
-                                || p.team_id != 0 && p.team_id == frame.team_id())
-                    })
-                });
-                if !friendly && !covered(base.site.position) {
-                    sites.push(base.site);
+        if let Some(priority) = &self.attack_sites {
+            sites.extend(
+                priority
+                    .iter()
+                    .filter(|site| !covered(site.position))
+                    .cloned(),
+            );
+        } else {
+            for player in frame.players().iter().filter(|p| {
+                p.is_alive
+                    && p.id != frame.player_id()
+                    && (p.team_id == 0 || p.team_id != frame.team_id())
+            }) {
+                for base in q
+                    .ranked_bases(player.id)
+                    .into_iter()
+                    .take(frame.base_sites().len() / 2)
+                {
+                    let friendly = q.known_base_depots(base.site.id).iter().any(|depot| {
+                        frame.players().iter().any(|p| {
+                            p.id == depot.owner
+                                && (p.id == frame.player_id()
+                                    || p.team_id != 0 && p.team_id == frame.team_id())
+                        })
+                    });
+                    if !friendly && !covered(base.site.position) {
+                        sites.push(base.site.clone());
+                    }
                 }
             }
         }
@@ -170,10 +183,15 @@ impl Recon {
                 * f32::from(rts_rules::balance::SCOUT_PLANE_LIFETIME_TICKS)
                 * 0.8;
             let scale = (travel / length).min(1.);
-            let target = (
-                car.position.0 + (site.position.0 - car.position.0) * scale,
-                car.position.1 + (site.position.1 - car.position.1) * scale,
-            );
+            let target = if self.attack_sites.is_some() {
+                // Strategic surveys need a flyover, rather than stopping the sortie short.
+                site.position
+            } else {
+                (
+                    car.position.0 + (site.position.0 - car.position.0) * scale,
+                    car.position.1 + (site.position.1 - car.position.1) * scale,
+                )
+            };
             if self.launch(frame, actions, car, target) {
                 self.visited.insert(site.id, frame.tick());
             }

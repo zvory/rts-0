@@ -9,8 +9,10 @@ mod construction;
 mod offense;
 mod production;
 mod recon;
+mod sentries;
 mod support;
 mod tactics;
+mod targeting;
 #[cfg(test)]
 mod tests;
 
@@ -32,6 +34,7 @@ pub(crate) struct EcoStrategy {
     offense: offense::EcoOffense,
     support: support::CommandSupport,
     recon: recon::Recon,
+    targeting: targeting::Targeting,
 }
 impl Default for EcoStrategy {
     fn default() -> Self {
@@ -47,7 +50,25 @@ impl Default for EcoStrategy {
             offense: Default::default(),
             support: Default::default(),
             recon: Default::default(),
+            targeting: Default::default(),
         }
+    }
+}
+impl EcoStrategy {
+    pub(crate) fn diagnostics(&self, frame: &AiFrame) -> Vec<String> {
+        let mined = frame.lifetime_mined();
+        let gathered = u64::from(mined.steel) + u64::from(mined.oil);
+        let lost = frame
+            .observed_enemy_losses()
+            .values()
+            .map(|v| u64::from(v.steel_value) + u64::from(v.oil_value))
+            .sum::<u64>();
+        let mut lines = vec![
+            format!("attack_threshold=15% witnessed_enemy_loss={lost} lifetime_mined={gathered}"),
+            self.offense.diagnostic(frame),
+        ];
+        lines.extend(self.targeting.diagnostics(frame));
+        lines
     }
 }
 fn complete(e: &AiEntity) -> bool {
@@ -186,12 +207,23 @@ impl AiStrategy for EcoStrategy {
             }
         }
         self.refresh_depot_reservation(frame, rules);
-        if bases >= base_target(frame) {
-            self.offense.observe(frame);
-        }
-        let push = self.defense.expansion_push_ids(frame);
+        let scout_sites = self.targeting.update(
+            frame,
+            self.offense.cleared_sites(),
+            self.offense.has_targets(),
+        );
+        self.recon.prioritize(&scout_sites);
+        self.offense.observe(frame, &self.targeting.ranked());
+        // A chosen offensive owns the armor; optional expansion escorts cannot hold it home.
+        // Infantry screening and the builder's route check continue independently.
+        let push = if self.offense.has_targets() {
+            Default::default()
+        } else {
+            self.defense.expansion_push_ids(frame)
+        };
         let mut reserved = self.defense.screen_ids().clone();
         reserved.extend(&push);
+        reserved.extend(self.defense.prepare_sentries(frame, &sites));
         let outbound = self.offense.controlled(frame, &reserved);
         let incoming = self.defense.prepare_recon(frame, &outbound);
         self.recon.step(frame, actions, incoming);

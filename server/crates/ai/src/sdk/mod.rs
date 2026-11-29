@@ -27,7 +27,7 @@ pub use defense::{
 pub use frame::{
     AiAbilityState, AiBuildObservation, AiBuildObservationPhase, AiCompletion, AiEconomy, AiEntity,
     AiEntityState, AiFrame, AiHealth, AiMap, AiPlayer, AiProduction, AiRememberedContact,
-    AiResource, AiResourceAmount, AiSmokeCloud, AiTerrain,
+    AiResource, AiResourceAmount, AiResourceTotals, AiSmokeCloud, AiTerrain,
 };
 pub(crate) use ground_route::ground_route_corners;
 pub use ground_route::AiGroundReachability;

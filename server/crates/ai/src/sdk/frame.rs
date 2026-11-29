@@ -15,6 +15,13 @@ pub struct AiEconomy {
     pub supply_cap: u32,
 }
 
+/// Resources collected by this player since match start; excludes starting funds/refunds.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct AiResourceTotals {
+    pub steel: u32,
+    pub oil: u32,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AiTerrain {
     Grass,
@@ -222,6 +229,7 @@ pub struct AiBuildObservation {
 #[derive(Clone, Debug, PartialEq)]
 pub struct AiFrame {
     player_id: u32,
+    lifetime_mined: AiResourceTotals,
     own_losses: super::AiLosses,
     observed_enemy_losses: BTreeMap<u32, super::AiLosses>,
     base_sites: Vec<super::AiBaseSite>,
@@ -246,6 +254,13 @@ pub struct AiFrame {
 }
 
 impl AiFrame {
+    pub fn lifetime_mined(&self) -> AiResourceTotals {
+        self.lifetime_mined
+    }
+    pub(crate) fn with_lifetime_mined(mut self, totals: AiResourceTotals) -> Self {
+        self.lifetime_mined = totals;
+        self
+    }
     /// Recipient visibility only; missing or malformed grids remain unknown.
     pub(crate) fn tile_visible(&self, x: u32, y: u32) -> bool {
         if x >= self.map.width || y >= self.map.height {
@@ -505,6 +520,7 @@ impl AiFrame {
         smokes.sort_by_key(|cloud| cloud.id);
 
         Some(Self {
+            lifetime_mined: AiResourceTotals::default(),
             own_losses: Default::default(),
             observed_enemy_losses: BTreeMap::new(),
             base_sites: Vec::new(),

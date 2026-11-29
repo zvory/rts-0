@@ -356,6 +356,11 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/eco/offense.rs",
   "server/crates/ai/src/eco/support.rs",
   "server/crates/ai/src/eco/recon.rs",
+  "server/crates/ai/src/eco/sentries.rs",
+  // Scout-ranked Eco offense deliberately follows its catalog-gated Kriegsia Tank reserve.
+  "server/crates/ai/src/eco/targeting.rs",
+  // SDK loss totals value current Steel/Oil resource kinds; automatic Pump Jacks are free.
+  "server/crates/ai/src/sdk/losses.rs",
   // SDK defense scoring explicitly values the current infantry economy.
   "server/crates/ai/src/sdk/defense/scoring.rs",
   // Pressure independently owns a Kriegsia-only copied macro policy, staging formation, and
@@ -367,7 +372,6 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/pressure/response.rs",
   // Eco opts into Kriegsia infantry/armor recruitment and cohesion; value uses AiRulebook.
   "server/crates/ai/src/pressure/response/cohesion.rs",
-  "server/crates/ai/src/pressure/response/cohesion/withdrawal.rs",
   // The SDK frame adapter converts the protocol's dedicated remembered-anti-tank-gun records back
   // into the typed kind that the wire record omits. Keep this exception at one occurrence.
   "server/crates/ai/src/sdk/frame.rs",
@@ -672,7 +676,7 @@ const approvedSpecialCaseBudgets = new Map([
   ["server/crates/ai/src/sdk/world_queries.rs", 13],
   ["server/crates/ai/src/sdk/bases.rs", 2],
   ["server/crates/ai/src/sdk/base_placement.rs", 18],
-  ["server/crates/ai/src/sdk/ground_route.rs", 50],
+  ["server/crates/ai/src/sdk/ground_route.rs", 55],
   // Cultivators intentionally reuses the existing depot/worker kinds in catalog rows and tests.
   // Tank Plus adds one Engineering Complex research row in the authoritative catalog.
   ["server/crates/rules/src/faction.rs", 139],
