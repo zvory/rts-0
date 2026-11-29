@@ -246,9 +246,12 @@ pub(crate) fn production_system(
                         e.set_facing(facing);
                     }
                 }
-                if let Some(b) = entities.get_mut(id) {
+                let ordinal = if let Some(b) = entities.get_mut(id) {
                     b.remove_front_production();
-                }
+                    b.take_line_rally_sequence()
+                } else {
+                    0
+                };
                 if let Some(player) = players.iter_mut().find(|p| p.id == owner) {
                     player.record_entity_created(unit);
                 }
@@ -257,9 +260,8 @@ pub(crate) fn production_system(
                 // rally behavior.
                 let sampled_plan: Vec<_> = rally_plan
                     .iter()
-                    .enumerate()
-                    .map(|(index, stage)| {
-                        let point = stage.sample_point(spawned, tick, index as u32);
+                    .map(|stage| {
+                        let point = stage.sample_point(id, ordinal);
                         RallyIntent::new(stage.kind, point.x, point.y)
                     })
                     .collect();

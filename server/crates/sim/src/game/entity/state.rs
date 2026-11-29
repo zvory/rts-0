@@ -427,6 +427,9 @@ pub struct ProductionState {
     pub rally_point: Option<RallyIntent>,
     /// Additional rally stages applied as queued orders to freshly produced units.
     pub rally_queue: Vec<RallyIntent>,
+    /// Next successful line-rally production ordinal. Serialized for checkpoint/replay continuity.
+    #[serde(default)]
+    pub(crate) line_rally_sequence: u64,
 }
 
 /// Construction progress state. Present only while a building is under construction.
