@@ -874,10 +874,24 @@ function sentSeqs(sent) {
     }],
     netStatus: { lastSimConsumedClientSeq: 0 },
   });
-  controller.issueCommand({ c: "setRally", building: 30, x: 160, y: 180, kind: "attackMove", queued: true });
+  const points = [{ x: 160.1, y: 180.2 }, { x: 460.3, y: 580.4 }];
+  controller.issueCommand({ c: "setRally", building: 30, x: 160.1, y: 180.2, kind: "attackMove", queued: true, points });
   let ui = controller.optimisticUiState();
   assert(ui.rally.length === 1, "rally optimism appears immediately");
   assert(ui.rally[0].plan.length === 2 && ui.rally[0].plan[1].kind === "attackMove", "queued rally optimism appends to known plan");
+  controller.applyAuthoritativeSnapshot({
+    tick: 12,
+    entities: [{
+      id: 30, owner: 1, kind: "resource_depot",
+      rallyPlan: [
+        { kind: "move", x: 100, y: 100 },
+        { kind: "attackMove", x: 160.1, y: 180.2,
+          points: [points[0], { x: 470.3, y: 580.4 }] },
+      ],
+    }],
+    netStatus: { lastSimConsumedClientSeq: 1 },
+  });
+  assert(controller.optimisticUiState().rally.length === 1, "a different line does not confirm rally optimism");
   controller.applyAuthoritativeSnapshot({
     tick: 14,
     entities: [{
@@ -886,12 +900,13 @@ function sentSeqs(sent) {
       kind: "resource_depot",
       rallyPlan: [
         { kind: "move", x: 100, y: 100 },
-        { kind: "attackMove", x: 160, y: 180 },
+        { kind: "attackMove", x: Math.fround(160.1), y: Math.fround(180.2),
+          points: points.map(({ x, y }) => ({ x: Math.fround(x), y: Math.fround(y) })) },
       ],
     }],
     netStatus: { lastSimConsumedClientSeq: 1 },
   });
-  assert(controller.optimisticUiState().rally.length === 0, "coalesced snapshot can confirm rally optimism");
+  assert(controller.optimisticUiState().rally.length === 0, "coalesced snapshot confirms line rally optimism after server f32 rounding");
 }
 
 {

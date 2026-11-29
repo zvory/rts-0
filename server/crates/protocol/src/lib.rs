@@ -223,6 +223,8 @@ pub enum Command {
     /// Set or append a unit-producing building rally stage. `kind` defaults to a plain move stage
     /// on the wire; production applies plain rally stages as attack-move for non-workers.
     SetRally {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        points: Vec<FormationPoint>,
         building: u32,
         x: f32,
         y: f32,

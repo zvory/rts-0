@@ -636,7 +636,19 @@ fn validate_command(
         | Command::Cancel { building, .. } => {
             validate_entity_id(*building, "command.building", state)?;
         }
-        Command::SetRally { building, x, y, .. } => {
+        Command::SetRally {
+            building,
+            x,
+            y,
+            points,
+            ..
+        } => {
+            if !points.is_empty() && !(2..=crate::MAX_FORMATION_POINTS).contains(&points.len()) {
+                return Err(invalid("command.setRally points count out of bounds"));
+            }
+            for point in points {
+                validate_finite_point(point.x, point.y, "command.setRally.points")?;
+            }
             validate_entity_id(*building, "command.building", state)?;
             validate_finite_point(*x, *y, "command.setRally")?;
         }

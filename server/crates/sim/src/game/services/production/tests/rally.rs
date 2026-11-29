@@ -251,3 +251,103 @@ fn enemy_future_goal_does_not_reserve_rally_tile() {
         "an enemy's private future destination must not influence the rally order"
     );
 }
+
+#[test]
+fn line_rally_samples_arc_length_independently_and_reproducibly() {
+    use crate::game::entity::PointIntent;
+    let mut rally = RallyIntent::new(RallyKind::Move, 100.0, 100.0);
+    rally.points = vec![
+        PointIntent { x: 100.0, y: 100.0 },
+        PointIntent { x: 200.0, y: 100.0 },
+        PointIntent {
+            x: 200.0,
+            y: 1000.0,
+        },
+    ];
+    let mut short_segment = 0;
+    let mut buckets = [0; 10];
+    for unit in 1..=10000 {
+        let p = rally.sample_point(unit, 120, 0);
+        assert_eq!(
+            p,
+            rally.sample_point(unit, 120, 0),
+            "checkpoint/replay samples must repeat"
+        );
+        let distance = if p.y == 100.0 {
+            short_segment += 1;
+            p.x - 100.0
+        } else {
+            assert_eq!(p.x, 200.0);
+            100.0 + p.y - 100.0
+        };
+        assert!((0.0..1000.0).contains(&distance));
+        buckets[(distance / 100.0) as usize] += 1;
+    }
+    assert!(
+        (850..1150).contains(&short_segment),
+        "sampling must weight segment length, not vertex count"
+    );
+    assert!(
+        buckets.iter().all(|n| (850..1150).contains(n)),
+        "samples should span the whole line: {buckets:?}"
+    );
+    assert_ne!(rally.sample_point(1, 120, 0), rally.sample_point(2, 120, 0));
+}
+
+#[test]
+fn produced_line_rally_ignores_occupied_sample_and_resolves_queued_line() {
+    use crate::game::entity::PointIntent;
+    let map = flat_map(40);
+    let mut entities = EntityStore::new();
+    let barracks = spawn_building_training(
+        &map,
+        &mut entities,
+        5,
+        5,
+        EntityKind::Barracks,
+        EntityKind::Rifleman,
+    );
+    let mut rally = RallyIntent::new(RallyKind::Move, 600.0, 600.0);
+    rally.points = vec![
+        PointIntent { x: 600.0, y: 600.0 },
+        PointIntent {
+            x: 1000.0,
+            y: 600.0,
+        },
+    ];
+    // Reserve the next id with a blocker; the produced unit immediately after it must retain
+    // its exact sampled point even when that point is occupied by a friendly body.
+    let blocker = entities
+        .spawn_unit(1, EntityKind::Rifleman, 800.0, 600.0)
+        .unwrap();
+    let expected = rally.sample_point(blocker + 1, 1, 0);
+    entities
+        .get_mut(blocker)
+        .unwrap()
+        .set_position(expected.x, expected.y);
+    let mut queued = rally.clone();
+    for p in &mut queued.points {
+        p.y += 100.0;
+    }
+    queued.point.y += 100.0;
+    let expected_queued = queued.sample_point(blocker + 1, 1, 1);
+    entities
+        .get_mut(barracks)
+        .unwrap()
+        .set_rally_point(Some(rally.clone()));
+    entities
+        .get_mut(barracks)
+        .unwrap()
+        .append_rally_stage(queued, 4);
+    tick_production(&map, &mut entities, &mut [player(1)]);
+    let produced = entities.get(blocker + 1).expect("rifleman produced");
+    assert_eq!(produced.path_goal(), Some((expected.x, expected.y)));
+    assert!(
+        matches!(produced.queued_orders().first(), Some(OrderIntent::AttackMove(p)) if *p == expected_queued)
+    );
+    assert_eq!(
+        entities.get(barracks).unwrap().rally_plan()[0],
+        rally,
+        "producer retains original line"
+    );
+}

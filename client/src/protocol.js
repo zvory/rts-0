@@ -386,8 +386,8 @@ export const cmd = Object.freeze({
   stop: (units) => ({ c: CMD.STOP, units }),
   holdPosition: (units, queued = false) =>
     withQueued({ c: CMD.HOLD_POSITION, units }, queued),
-  setRally: (building, x, y, queued = false, kind = ORDER_STAGE.MOVE) =>
-    withQueued({ c: CMD.SET_RALLY, building, x, y, kind }, queued),
+  setRally: (building, x, y, queued = false, kind = ORDER_STAGE.MOVE, points = []) =>
+    withQueued({ c: CMD.SET_RALLY, building, x, y, kind, ...(points.length ? { points } : {}) }, queued),
 });
 
 // MG prototype: Attack.shotOrigin (compact v57, slot 6) fixes the ray origin; toPos fixes its endpoint.

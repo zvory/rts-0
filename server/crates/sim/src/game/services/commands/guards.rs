@@ -121,17 +121,24 @@ pub(super) fn rally_intent_for_map(
     kind: RallyKind,
     x: f32,
     y: f32,
+    points: Vec<(f32, f32)>,
 ) -> Option<RallyIntent> {
     if !x.is_finite() || !y.is_finite() {
         return None;
     }
     let max_x = (map.world_width_px() - 1.0).max(0.0);
     let max_y = (map.world_height_px() - 1.0).max(0.0);
-    Some(RallyIntent::new(
-        kind,
-        x.clamp(0.0, max_x),
-        y.clamp(0.0, max_y),
-    ))
+    let mut rally = RallyIntent::new(kind, x.clamp(0.0, max_x), y.clamp(0.0, max_y));
+    if !points.is_empty() {
+        let points = super::command_helpers::sanitize_formation_points(map, points)?;
+        let &(x, y) = points.first()?;
+        rally.point = crate::game::entity::PointIntent { x, y };
+        rally.points = points
+            .into_iter()
+            .map(|(x, y)| crate::game::entity::PointIntent { x, y })
+            .collect();
+    }
+    Some(rally)
 }
 
 fn command_weight(kind: EntityKind) -> u32 {

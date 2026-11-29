@@ -267,7 +267,7 @@ pub mod notices {
 /// transport-side optimization for `ServerMessage::Snapshot`.
 pub const PREDICTION_PROTOCOL_VERSION: u32 = 1;
 
-pub const COMPACT_SNAPSHOT_VERSION: u8 = 78;
+pub const COMPACT_SNAPSHOT_VERSION: u8 = 79;
 
 pub const SNAPSHOT_CODEC_COMPACT_JSON: &str = "compact-json";
 pub const SNAPSHOT_CODEC_MESSAGEPACK_COMPACT: &str = "messagepack-compact";
@@ -1195,6 +1195,8 @@ fn compact_slot_schemas() -> CompactSlotSchemas {
             code_field(0, "kind", "orderStage"),
             field(1, "x"),
             field(2, "y"),
+            optional_field(3, "buildingKind"),
+            optional_field(4, "points"),
         ],
         net_status: vec![
             field(0, "serverLagMs"),

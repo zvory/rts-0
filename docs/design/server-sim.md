@@ -2079,7 +2079,13 @@ replaces the whole plan; queued `setRally` appends a `move` or `attackMove` stag
 or establishes the first stage when the plan is empty. Newly produced units receive the first rally
 stage as their active order and any later stages as queued unit-local intents, so every trained unit
 follows the same accepted building rally chain. The first stage also drives spawn-exit and vehicle
-facing preference.
+facing preference. A stage may also carry a bounded polyline of 2–128 vertices. At successful
+production each line stage resolves independently to one point, uniformly by arc length, using a
+stable hash of the new unit id, completion tick, and stage index. Sampling reads no existing units
+or pending destinations, and bypasses point-rally occupancy reservation; normal movement handles
+terrain and collisions. Only the resolved point reaches the unit's active/queued orders. Original
+line stages remain in production state, checkpoint/fingerprint serialization, and private selected
+building markers. No extra cursor or RNG state is needed.
 
 `game::smoke::SmokeCloudStore` owns active neutral smoke clouds as world effects, not entities:
 clouds have stable ids, center points, radius, spawn tick, and expiry tick, and they do not

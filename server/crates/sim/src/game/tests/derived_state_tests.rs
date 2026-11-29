@@ -667,6 +667,7 @@ fn movement_economy_checkpoint_preserves_production_research_rally_and_allocator
     baseline.enqueue(
         1,
         Command::SetRally {
+            points: Vec::new(),
             building: barracks,
             x: rally_a.0,
             y: rally_a.1,
@@ -677,6 +678,7 @@ fn movement_economy_checkpoint_preserves_production_research_rally_and_allocator
     baseline.enqueue(
         1,
         Command::SetRally {
+            points: Vec::new(),
             building: barracks,
             x: rally_b.0,
             y: rally_b.1,
