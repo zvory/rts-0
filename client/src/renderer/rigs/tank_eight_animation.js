@@ -1,6 +1,7 @@
 import { WEAPON_KIND } from '../../protocol.js';
 import { updateUprightUnitSprite } from '../upright_unit_sprite.js';
 import { rigContainerScale } from './animation.js';
+import { TANK_SHADOW_MODEL } from './tank_shadow_metadata.js';
 
 export function tankEightDirection(angle) {
   const facing = Number.isFinite(angle) ? angle : 0;
@@ -29,6 +30,18 @@ export function tankEightTurretOffset(strip, entity, context = {}) {
 export function updateTankEightParts(renderer, instance, entity, context) {
   if (!instance.strip.tankDirectionalParts || instance.silhouetteShadow) return;
   const strip = instance.strip;
+  if (instance.groundShadow) {
+    const hull = TANK_SHADOW_MODEL.parts[0];
+    if (instance.tankContactScale !== strip.worldPerMetre) {
+      instance.groundShadow.clear().ellipse(0, 0,
+        hull.size[0] * strip.worldPerMetre / 2,
+        hull.size[1] * strip.worldPerMetre / 2).fill({ color: 0, alpha: 0.2 });
+      instance.groundShadow.position.set(hull.center[0] * strip.worldPerMetre,
+        hull.center[1] * strip.worldPerMetre);
+      instance.tankContactScale = strip.worldPerMetre;
+    }
+    instance.groundShadow.rotation = -Math.PI / 2 + tankEightDirection(entity.facing) * Math.PI / 4;
+  }
   const offset = tankEightTurretOffset(strip, entity, context);
   if (!instance.tankTurret) {
     const sprite = instance._pixiFactory.createSprite(instance.frameTextures[offset.frame]);

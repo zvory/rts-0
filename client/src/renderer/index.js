@@ -704,6 +704,7 @@ export class Renderer {
           viewportWidth: camera?.viewW ?? this.app.renderer.screen?.width,
           viewportHeight: camera?.viewH ?? this.app.renderer.screen?.height,
           experimentalInfantry: this._experimentalGraphicsEnabled,
+          experimentalTank: Boolean(this._experimentalTankFrameStrip?.()),
           proneMachineGunnerIds: this._experimentalGraphicsEnabled ? new Set(regularEntities.filter(e=>e.kind===KIND.MACHINE_GUNNER && !(Number(e.occupiedTrenchId)>0) && this._deployedWeaponSetupVisual(e).frameProgress>=.6).map(e=>e.id)) : null,
         }),
       );

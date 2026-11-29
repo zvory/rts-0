@@ -5,6 +5,13 @@ User approved this eight-direction batch for merging into experimental graphics 
 The approved NE/SW reference set is saved separately as authoring-only references.
 Default graphics retain the existing tank. No sixteen-direction expansion or firing sprites.
 
+The follow-up presentation fix normalizes deck/turret body area to the same generation
+model (see SIZE_REGISTRATION.md), and replaces the experimental shadow proxy with three
+boxes derived from that model (shadow-model.json). Hull and turret shadows rotate independently
+around the same ring and snap to the rendered headings. The contact-shadow footprint follows
+the hull even without detailed shadows. Original generated source pixels remain unchanged;
+remaining drawn aspect differences are not corrected by nonuniform stretching.
+
 Two built-in image_gen calls: one eight-view hull sheet and one eight-view connected
 turret/barrel sheet. Each received the same assembled 3D tank guide, its approved
 component art, and approved in-game tank reference. Exact prompts are in prompts/;

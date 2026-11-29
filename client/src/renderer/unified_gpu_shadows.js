@@ -1,4 +1,5 @@
 import {experimentalInfantryShadowVolumes} from "./infantry_shadow_pose.js";
+import {experimentalTankShadowVolumes} from "./tank_shadow_pose.js";
 import { KIND } from "../protocol.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import { projectedUnitShadowCandidate } from "./projected_unit_shadow_model_candidates.js";
@@ -335,7 +336,10 @@ export class UnifiedGpuShadowLayer {
     this.mesh.visible = false;
     const shapes = [];
     for (const entity of entities || []) {
-      const volumes = (viewport?.experimentalInfantry ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null) || proxyVolumesFor(entity);
+      const volumes = (viewport?.experimentalTank ? experimentalTankShadowVolumes(entity) : null)
+        || (viewport?.experimentalInfantry
+          ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null)
+        || proxyVolumesFor(entity);
       if (!volumes || entity?.visionOnly) continue;
       const x = finite(entity.x, 0);
       const y = finite(entity.y, 0);
