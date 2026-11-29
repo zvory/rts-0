@@ -330,8 +330,8 @@ impl RallyIntent {
         }
     }
 
-    /// Replay-stable independent sampling, uniform in arc length; no entity occupancy input.
-    pub fn sample_point(&self, unit: u32, tick: u32, stage: u32) -> PointIntent {
+    /// Shared binary-subdivision sequence, shifted by the producer id modulo ten.
+    pub fn sample_point(&self, producer: u32, ordinal: u64) -> PointIntent {
         use rts_rules::math::GameplayMath as _;
         let length = |a: &PointIntent, b: &PointIntent| {
             ((b.x - a.x).det_powi(2) + (b.y - a.y).det_powi(2)).det_sqrt()
@@ -347,14 +347,13 @@ impl RallyIntent {
         if !total.is_finite() || total <= 0.0 {
             return self.point;
         }
-        let mut hash =
-            unit.wrapping_mul(0x9e3779b9) ^ tick.rotate_left(13) ^ stage.wrapping_mul(0x85ebca6b);
-        hash ^= hash >> 16;
-        hash = hash.wrapping_mul(0x7feb352d);
-        hash ^= hash >> 15;
-        hash = hash.wrapping_mul(0x846ca68b);
-        hash ^= hash >> 16;
-        let mut distance = ((hash >> 8) as f32 / 16777216.0) * total;
+        // Integer phase arithmetic preserves uniform power-of-two prefixes under rotation.
+        // Keep 24 fractional bits so every normalized value is exactly representable as f32.
+        const SCALE: u32 = 1 << 24;
+        let pattern = (ordinal.reverse_bits() >> 40) as u32;
+        let offset = (producer % 10) * SCALE / 10;
+        let fraction = ((pattern + offset) % SCALE) as f32 / SCALE as f32;
+        let mut distance = fraction * total;
         for pair in self.points.windows(2) {
             let [from, to] = pair else {
                 continue;

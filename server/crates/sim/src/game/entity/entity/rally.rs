@@ -16,6 +16,7 @@ impl Entity {
     pub fn set_rally_point(&mut self, rally: Option<RallyIntent>) {
         if let Some(p) = self.production.as_mut() {
             p.rally_point = rally;
+            p.line_rally_sequence = 0;
         }
     }
 
@@ -38,6 +39,22 @@ impl Entity {
             .collect()
     }
 
+    /// Advance only after a successful unit spawn, once for all line stages in its plan.
+    pub(in crate::game) fn take_line_rally_sequence(&mut self) -> u64 {
+        let Some(p) = self.production.as_mut() else {
+            return 0;
+        };
+        let ordinal = p.line_rally_sequence;
+        if p.rally_point
+            .iter()
+            .chain(p.rally_queue.iter())
+            .any(|stage| !stage.points.is_empty())
+        {
+            p.line_rally_sequence = ordinal.wrapping_add(1);
+        }
+        ordinal
+    }
+
     pub fn clear_rally_stages(&mut self) {
         if let Some(p) = self.production.as_mut() {
             p.rally_queue.clear();
@@ -50,6 +67,7 @@ impl Entity {
         };
         if p.rally_point.is_none() {
             p.rally_point = Some(rally);
+            p.line_rally_sequence = 0;
             return true;
         }
         let total = 1usize.saturating_add(p.rally_queue.len());
