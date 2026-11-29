@@ -72,7 +72,7 @@ import {
   weaponRecoilOffset,
 } from "./shared.js";
 import { drawImpassableEdge, isImpassableAt } from "./terrain_palette.js";
-import { drawFormationMovePreview } from "./formation_line_preview.js";
+import { drawFormationMovePreview, rallyStageMarker } from "./formation_line_preview.js";
 
 export { _drawBreakthroughAuras } from "./breakthrough_aura.js";
 
@@ -1138,7 +1138,7 @@ export function _drawRallyPoints(state) {
     let fromX = e.x;
     let fromY = e.y;
     for (let i = 0; i < plan.length; i += 1) {
-      const stage = plan[i];
+      const stage = rallyStageMarker(plan[i]);
       const attackMove = stage.kind === "attackMove";
       if (stage.points?.length >= 2) {
         gfxStrokePaths(g, [stage.points.map((point) => [point.x, point.y])], 3, color, 0.9);

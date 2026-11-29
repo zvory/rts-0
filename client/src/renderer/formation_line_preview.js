@@ -38,3 +38,26 @@ export function drawFormationMovePreview(g, preview) {
 function finitePoint(point) {
   return Number.isFinite(point?.x) && Number.isFinite(point?.y);
 }
+
+/** Position line-rally connectors halfway along the stroke, independent of vertex density. */
+export function rallyStageMarker(stage) {
+  const points = stage.points;
+  if (!Array.isArray(points) || points.length < 2) return stage;
+  let total = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+  }
+  if (!Number.isFinite(total) || total <= 0) return stage;
+  let remaining = total / 2;
+  for (let i = 1; i < points.length; i += 1) {
+    const from = points[i - 1];
+    const to = points[i];
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    if (length > 0 && remaining <= length) {
+      const t = remaining / length;
+      return { ...stage, x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+    }
+    remaining -= length;
+  }
+  return stage;
+}

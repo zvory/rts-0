@@ -1826,7 +1826,9 @@ targeting with only production buildings selected creates `attackMove` rally sta
 Right-dragging only selected producers draws a line rally using the same three-tile threshold.
 The stroke supports 128 sampled points (also the unit formation limit). Each selected producer
 receives the same bounded line; Shift queues a stage. Selected buildings show the full polyline
-and their regular rally connector/flag at its first point, including optimistic feedback.
+and their regular rally connector/flag at its arc-length midpoint, including optimistic feedback.
+Queued connectors start at the preceding displayed marker; repeated vertices and uneven sampling
+do not shift the midpoint. This is presentation-only; spawn sampling keeps the original polyline.
 Right-dragging selected units promotes to a freehand formation move after three tiles. While attack
 targeting is armed, the same three-tile gesture is available on left-drag: its polyline and
 body-aware provisional slots render red, and release issues one atomic `formationMove` command with

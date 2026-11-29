@@ -4,7 +4,7 @@ import {
   _updateFormationGesture,
 } from "../../client/src/input/formation_gesture.js";
 import { buildFormationLinePreview } from "../../client/src/input/formation_line.js";
-import { drawFormationMovePreview } from "../../client/src/renderer/formation_line_preview.js";
+import { drawFormationMovePreview, rallyStageMarker } from "../../client/src/renderer/formation_line_preview.js";
 import { RecordingGraphics } from "./pixi_fakes.mjs";
 
 function assert(condition, message) {
@@ -196,4 +196,16 @@ console.log("formation_gesture_contracts: ok");
   _beginFormationGesture.call(h.input, { x: 100, y: 100 });
   _finishFormationGesture.call(h.input, { x: 105, y: 100 });
   assert(h.commands.length === 0 && h.rightClicks.length === 1, "short producer strokes retain point rallies");
+}
+
+{
+  const stage = { kind: "move", x: 0, y: 0, points: [
+    { x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 180 },
+  ] };
+  const marker = rallyStageMarker(stage);
+  assert(marker.x === 20 && marker.y === 80, "connector targets the midpoint by arc length across uneven segments");
+  assert(stage.x === 0 && stage.y === 0 && marker.points === stage.points, "display midpoint preserves authoritative stage data");
+  assert(rallyStageMarker({ x: 10, y: 20 }).x === 10, "point rallies keep their marker");
+  const zero = { x: 30, y: 40, points: [{ x: 0, y: 0 }, { x: 0, y: 0 }] };
+  assert(rallyStageMarker(zero) === zero, "degenerate lines have a finite fallback");
 }
