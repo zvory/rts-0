@@ -48,7 +48,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 145,
+        "y": 278
+      }
     },
     {
       "frame": 1,
@@ -75,7 +80,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 165,
+        "y": 269
+      }
     },
     {
       "frame": 2,
@@ -102,7 +112,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 155,
+        "y": 293
+      }
     },
     {
       "frame": 3,
@@ -129,7 +144,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 283
+      }
     },
     {
       "frame": 4,
@@ -156,7 +176,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 289
+      }
     },
     {
       "frame": 5,
@@ -183,7 +208,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 165,
+        "y": 246
+      }
     },
     {
       "frame": 6,
@@ -210,7 +240,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 170,
+        "y": 283
+      }
     },
     {
       "frame": 7,
@@ -237,7 +272,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 170,
+        "y": 279
+      }
     },
     {
       "frame": 8,
@@ -264,7 +304,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 201,
+        "y": 283
+      }
     },
     {
       "frame": 9,
@@ -291,7 +336,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 184,
+        "y": 289
+      }
     },
     {
       "frame": 10,
@@ -318,7 +368,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 189,
+        "y": 292
+      }
     },
     {
       "frame": 11,
@@ -345,7 +400,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 188,
+        "y": 292
+      }
     },
     {
       "frame": 12,
@@ -372,7 +432,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 293
+      }
     },
     {
       "frame": 13,
@@ -399,7 +464,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 215,
+        "y": 291
+      }
     },
     {
       "frame": 14,
@@ -426,7 +496,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 221,
+        "y": 288
+      }
     },
     {
       "frame": 15,
@@ -453,7 +528,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 219,
+        "y": 292
+      }
     },
     {
       "frame": 16,
@@ -480,7 +560,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 121,
+        "y": 250
+      }
     },
     {
       "frame": 17,
@@ -507,7 +592,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 123,
+        "y": 257
+      }
     },
     {
       "frame": 18,
@@ -534,7 +624,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 140,
+        "y": 268
+      }
     },
     {
       "frame": 19,
@@ -561,7 +656,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 156,
+        "y": 240
+      }
     },
     {
       "frame": 20,
@@ -588,7 +688,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 140,
+        "y": 263
+      }
     },
     {
       "frame": 21,
@@ -615,7 +720,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 123,
+        "y": 244
+      }
     },
     {
       "frame": 22,
@@ -642,7 +752,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 117,
+        "y": 261
+      }
     },
     {
       "frame": 23,
@@ -669,7 +784,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 85,
+        "y": 230
+      }
     },
     {
       "frame": 24,
@@ -696,7 +816,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 63,
+        "y": 259
+      }
     },
     {
       "frame": 25,
@@ -723,7 +848,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 46,
+        "y": 279
+      }
     },
     {
       "frame": 26,
@@ -750,7 +880,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 41,
+        "y": 279
+      }
     },
     {
       "frame": 27,
@@ -777,7 +912,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 44,
+        "y": 280
+      }
     },
     {
       "frame": 28,
@@ -804,7 +944,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 134,
+        "y": 252
+      }
     },
     {
       "frame": 29,
@@ -831,7 +976,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 129,
+        "y": 253
+      }
     },
     {
       "frame": 30,
@@ -858,7 +1008,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 128,
+        "y": 252
+      }
     },
     {
       "frame": 31,
@@ -885,7 +1040,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 133,
+        "y": 254
+      }
     },
     {
       "frame": 32,
@@ -912,7 +1072,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 75,
+        "y": 192
+      }
     },
     {
       "frame": 33,
@@ -939,7 +1104,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 70,
+        "y": 191
+      }
     },
     {
       "frame": 34,
@@ -966,7 +1136,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 104,
+        "y": 248
+      }
     },
     {
       "frame": 35,
@@ -993,7 +1168,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 71,
+        "y": 184
+      }
     },
     {
       "frame": 36,
@@ -1020,7 +1200,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 112,
+        "y": 253
+      }
     },
     {
       "frame": 37,
@@ -1047,7 +1232,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 72,
+        "y": 186
+      }
     },
     {
       "frame": 38,
@@ -1074,7 +1264,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 259
+      }
     },
     {
       "frame": 39,
@@ -1101,7 +1296,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 61,
+        "y": 222
+      }
     },
     {
       "frame": 40,
@@ -1128,7 +1328,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 63,
+        "y": 237
+      }
     },
     {
       "frame": 41,
@@ -1155,7 +1360,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 28,
+        "y": 239
+      }
     },
     {
       "frame": 42,
@@ -1182,7 +1392,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 16,
+        "y": 267
+      }
     },
     {
       "frame": 43,
@@ -1209,7 +1424,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 14,
+        "y": 267
+      }
     },
     {
       "frame": 44,
@@ -1236,7 +1456,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 56,
+        "y": 206
+      }
     },
     {
       "frame": 45,
@@ -1263,7 +1488,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 46,
+        "y": 186
+      }
     },
     {
       "frame": 46,
@@ -1290,7 +1520,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 49,
+        "y": 187
+      }
     },
     {
       "frame": 47,
@@ -1317,7 +1552,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 49,
+        "y": 181
+      }
     },
     {
       "frame": 48,
@@ -1344,7 +1584,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 62,
+        "y": 189
+      }
     },
     {
       "frame": 49,
@@ -1371,7 +1616,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 190
+      }
     },
     {
       "frame": 50,
@@ -1398,7 +1648,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 189
+      }
     },
     {
       "frame": 51,
@@ -1425,7 +1680,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 71,
+        "y": 193
+      }
     },
     {
       "frame": 52,
@@ -1452,7 +1712,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 74,
+        "y": 191
+      }
     },
     {
       "frame": 53,
@@ -1479,7 +1744,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 60,
+        "y": 191
+      }
     },
     {
       "frame": 54,
@@ -1506,7 +1776,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 55,
+        "y": 181
+      }
     },
     {
       "frame": 55,
@@ -1533,7 +1808,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 69,
+        "y": 219
+      }
     },
     {
       "frame": 56,
@@ -1560,7 +1840,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 61,
+        "y": 217
+      }
     },
     {
       "frame": 57,
@@ -1587,7 +1872,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 30,
+        "y": 219
+      }
     },
     {
       "frame": 58,
@@ -1614,7 +1904,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 24,
+        "y": 217
+      }
     },
     {
       "frame": 59,
@@ -1641,7 +1936,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 23,
+        "y": 216
+      }
     },
     {
       "frame": 60,
@@ -1668,7 +1968,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 56,
+        "y": 191
+      }
     },
     {
       "frame": 61,
@@ -1695,7 +2000,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 43,
+        "y": 172
+      }
     },
     {
       "frame": 62,
@@ -1722,7 +2032,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 43,
+        "y": 169
+      }
     },
     {
       "frame": 63,
@@ -1749,7 +2064,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 44,
+        "y": 169
+      }
     },
     {
       "frame": 64,
@@ -1776,7 +2096,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 70,
+        "y": 175
+      }
     },
     {
       "frame": 65,
@@ -1803,7 +2128,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 178
+      }
     },
     {
       "frame": 66,
@@ -1830,7 +2160,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 58,
+        "y": 176
+      }
     },
     {
       "frame": 67,
@@ -1857,7 +2192,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 43,
+        "y": 179
+      }
     },
     {
       "frame": 68,
@@ -1884,7 +2224,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 71,
+        "y": 170
+      }
     },
     {
       "frame": 69,
@@ -1911,7 +2256,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 58,
+        "y": 173
+      }
     },
     {
       "frame": 70,
@@ -1938,7 +2288,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 45,
+        "y": 170
+      }
     },
     {
       "frame": 71,
@@ -1965,7 +2320,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 40,
+        "y": 194
+      }
     },
     {
       "frame": 72,
@@ -1992,7 +2352,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 61,
+        "y": 157
+      }
     },
     {
       "frame": 73,
@@ -2019,7 +2384,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 37,
+        "y": 156
+      }
     },
     {
       "frame": 74,
@@ -2046,7 +2416,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 21,
+        "y": 161
+      }
     },
     {
       "frame": 75,
@@ -2073,7 +2448,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 20,
+        "y": 157
+      }
     },
     {
       "frame": 76,
@@ -2100,7 +2480,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 76,
+        "y": 118
+      }
     },
     {
       "frame": 77,
@@ -2127,7 +2512,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 52,
+        "y": 113
+      }
     },
     {
       "frame": 78,
@@ -2154,7 +2544,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 41,
+        "y": 111
+      }
     },
     {
       "frame": 79,
@@ -2181,7 +2576,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 38,
+        "y": 109
+      }
     },
     {
       "frame": 80,
@@ -2208,7 +2608,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 78,
+        "y": 82
+      }
     },
     {
       "frame": 81,
@@ -2235,7 +2640,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 80,
+        "y": 83
+      }
     },
     {
       "frame": 82,
@@ -2262,7 +2672,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 66,
+        "y": 96
+      }
     },
     {
       "frame": 83,
@@ -2289,7 +2704,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 62,
+        "y": 97
+      }
     },
     {
       "frame": 84,
@@ -2316,7 +2736,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 69,
+        "y": 97
+      }
     },
     {
       "frame": 85,
@@ -2343,7 +2768,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 63,
+        "y": 95
+      }
     },
     {
       "frame": 86,
@@ -2370,7 +2800,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 62,
+        "y": 96
+      }
     },
     {
       "frame": 87,
@@ -2397,7 +2832,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 62,
+        "y": 96
+      }
     },
     {
       "frame": 88,
@@ -2424,7 +2864,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 85
+      }
     },
     {
       "frame": 89,
@@ -2451,7 +2896,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 45,
+        "y": 87
+      }
     },
     {
       "frame": 90,
@@ -2478,7 +2928,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 35,
+        "y": 97
+      }
     },
     {
       "frame": 91,
@@ -2505,7 +2960,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 29,
+        "y": 96
+      }
     },
     {
       "frame": 92,
@@ -2532,7 +2992,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 58
+      }
     },
     {
       "frame": 93,
@@ -2559,7 +3024,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 52,
+        "y": 60
+      }
     },
     {
       "frame": 94,
@@ -2586,7 +3056,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 42,
+        "y": 59
+      }
     },
     {
       "frame": 95,
@@ -2613,7 +3088,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 43,
+        "y": 59
+      }
     },
     {
       "frame": 96,
@@ -2640,7 +3120,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 75,
+        "y": 67
+      }
     },
     {
       "frame": 97,
@@ -2667,7 +3152,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 75,
+        "y": 62
+      }
     },
     {
       "frame": 98,
@@ -2694,7 +3184,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 74,
+        "y": 61
+      }
     },
     {
       "frame": 99,
@@ -2721,7 +3216,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 72,
+        "y": 66
+      }
     },
     {
       "frame": 100,
@@ -2748,7 +3248,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 71,
+        "y": 67
+      }
     },
     {
       "frame": 101,
@@ -2775,7 +3280,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 73,
+        "y": 71
+      }
     },
     {
       "frame": 102,
@@ -2802,7 +3312,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 74,
+        "y": 68
+      }
     },
     {
       "frame": 103,
@@ -2829,7 +3344,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 68,
+        "y": 91
+      }
     },
     {
       "frame": 104,
@@ -2856,7 +3376,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 98
+      }
     },
     {
       "frame": 105,
@@ -2883,7 +3408,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 38,
+        "y": 83
+      }
     },
     {
       "frame": 106,
@@ -2910,7 +3440,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 27,
+        "y": 72
+      }
     },
     {
       "frame": 107,
@@ -2937,7 +3472,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 30,
+        "y": 66
+      }
     },
     {
       "frame": 108,
@@ -2964,7 +3504,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 50,
+        "y": 39
+      }
     },
     {
       "frame": 109,
@@ -2991,7 +3536,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 47,
+        "y": 40
+      }
     },
     {
       "frame": 110,
@@ -3018,7 +3568,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 49,
+        "y": 41
+      }
     },
     {
       "frame": 111,
@@ -3045,7 +3600,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 51,
+        "y": 39
+      }
     },
     {
       "frame": 112,
@@ -3072,7 +3632,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 165,
+        "y": 56
+      }
     },
     {
       "frame": 113,
@@ -3099,7 +3664,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 151,
+        "y": 54
+      }
     },
     {
       "frame": 114,
@@ -3126,7 +3696,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 140,
+        "y": 54
+      }
     },
     {
       "frame": 115,
@@ -3153,7 +3728,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 56
+      }
     },
     {
       "frame": 116,
@@ -3180,7 +3760,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 144,
+        "y": 50
+      }
     },
     {
       "frame": 117,
@@ -3207,7 +3792,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 136,
+        "y": 58
+      }
     },
     {
       "frame": 118,
@@ -3234,7 +3824,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 133,
+        "y": 58
+      }
     },
     {
       "frame": 119,
@@ -3261,7 +3856,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 128,
+        "y": 87
+      }
     },
     {
       "frame": 120,
@@ -3288,7 +3888,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 114
+      }
     },
     {
       "frame": 121,
@@ -3315,7 +3920,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 56,
+        "y": 64
+      }
     },
     {
       "frame": 122,
@@ -3342,7 +3952,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 55,
+        "y": 51
+      }
     },
     {
       "frame": 123,
@@ -3369,7 +3984,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 52,
+        "y": 52
+      }
     },
     {
       "frame": 124,
@@ -3396,7 +4016,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 76,
+        "y": 52
+      }
     },
     {
       "frame": 125,
@@ -3423,7 +4048,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 67,
+        "y": 48
+      }
     },
     {
       "frame": 126,
@@ -3450,7 +4080,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 64,
+        "y": 45
+      }
     },
     {
       "frame": 127,
@@ -3477,7 +4112,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 63,
+        "y": 44
+      }
     },
     {
       "frame": 128,
@@ -3504,7 +4144,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 162,
+        "y": 54
+      }
     },
     {
       "frame": 129,
@@ -3531,7 +4176,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 158,
+        "y": 49
+      }
     },
     {
       "frame": 130,
@@ -3558,7 +4208,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 148,
+        "y": 49
+      }
     },
     {
       "frame": 131,
@@ -3585,7 +4240,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 154,
+        "y": 42
+      }
     },
     {
       "frame": 132,
@@ -3612,7 +4272,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 161,
+        "y": 47
+      }
     },
     {
       "frame": 133,
@@ -3639,7 +4304,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 159,
+        "y": 45
+      }
     },
     {
       "frame": 134,
@@ -3666,7 +4336,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 150,
+        "y": 52
+      }
     },
     {
       "frame": 135,
@@ -3693,7 +4368,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 156,
+        "y": 75
+      }
     },
     {
       "frame": 136,
@@ -3720,7 +4400,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 83
+      }
     },
     {
       "frame": 137,
@@ -3747,7 +4432,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 205,
+        "y": 37
+      }
     },
     {
       "frame": 138,
@@ -3774,7 +4464,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 178,
+        "y": 42
+      }
     },
     {
       "frame": 139,
@@ -3801,7 +4496,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 176,
+        "y": 40
+      }
     },
     {
       "frame": 140,
@@ -3828,7 +4528,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 172,
+        "y": 42
+      }
     },
     {
       "frame": 141,
@@ -3855,7 +4560,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 163,
+        "y": 46
+      }
     },
     {
       "frame": 142,
@@ -3882,7 +4592,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 157,
+        "y": 43
+      }
     },
     {
       "frame": 143,
@@ -3909,7 +4624,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 155,
+        "y": 44
+      }
     },
     {
       "frame": 144,
@@ -3936,7 +4656,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 172,
+        "y": 55
+      }
     },
     {
       "frame": 145,
@@ -3963,7 +4688,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 171,
+        "y": 53
+      }
     },
     {
       "frame": 146,
@@ -3990,7 +4720,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 176,
+        "y": 52
+      }
     },
     {
       "frame": 147,
@@ -4017,7 +4752,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 172,
+        "y": 49
+      }
     },
     {
       "frame": 148,
@@ -4044,7 +4784,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 182,
+        "y": 51
+      }
     },
     {
       "frame": 149,
@@ -4071,7 +4816,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 179,
+        "y": 52
+      }
     },
     {
       "frame": 150,
@@ -4098,7 +4848,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 179,
+        "y": 53
+      }
     },
     {
       "frame": 151,
@@ -4125,7 +4880,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 169,
+        "y": 61
+      }
     },
     {
       "frame": 152,
@@ -4152,7 +4912,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 229,
+        "y": 85
+      }
     },
     {
       "frame": 153,
@@ -4179,7 +4944,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 239,
+        "y": 64
+      }
     },
     {
       "frame": 154,
@@ -4206,7 +4976,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 243,
+        "y": 59
+      }
     },
     {
       "frame": 155,
@@ -4233,7 +5008,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 245,
+        "y": 60
+      }
     },
     {
       "frame": 156,
@@ -4260,7 +5040,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 236,
+        "y": 43
+      }
     },
     {
       "frame": 157,
@@ -4287,7 +5072,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 239,
+        "y": 42
+      }
     },
     {
       "frame": 158,
@@ -4314,7 +5104,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 240,
+        "y": 41
+      }
     },
     {
       "frame": 159,
@@ -4341,7 +5136,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 242,
+        "y": 42
+      }
     },
     {
       "frame": 160,
@@ -4368,7 +5168,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 260,
+        "y": 110
+      }
     },
     {
       "frame": 161,
@@ -4395,7 +5200,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 248,
+        "y": 110
+      }
     },
     {
       "frame": 162,
@@ -4422,7 +5232,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 245,
+        "y": 103
+      }
     },
     {
       "frame": 163,
@@ -4449,7 +5264,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 246,
+        "y": 103
+      }
     },
     {
       "frame": 164,
@@ -4476,7 +5296,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 250,
+        "y": 109
+      }
     },
     {
       "frame": 165,
@@ -4503,7 +5328,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 103
+      }
     },
     {
       "frame": 166,
@@ -4530,7 +5360,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 245,
+        "y": 103
+      }
     },
     {
       "frame": 167,
@@ -4557,7 +5392,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 245,
+        "y": 138
+      }
     },
     {
       "frame": 168,
@@ -4584,7 +5424,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 254,
+        "y": 101
+      }
     },
     {
       "frame": 169,
@@ -4611,7 +5456,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 272,
+        "y": 78
+      }
     },
     {
       "frame": 170,
@@ -4638,7 +5488,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 278,
+        "y": 86
+      }
     },
     {
       "frame": 171,
@@ -4665,7 +5520,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 278,
+        "y": 87
+      }
     },
     {
       "frame": 172,
@@ -4692,7 +5552,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 244,
+        "y": 90
+      }
     },
     {
       "frame": 173,
@@ -4719,7 +5584,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 250,
+        "y": 61
+      }
     },
     {
       "frame": 174,
@@ -4746,7 +5616,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 252,
+        "y": 61
+      }
     },
     {
       "frame": 175,
@@ -4773,7 +5648,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 58
+      }
     },
     {
       "frame": 176,
@@ -4800,7 +5680,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 112
+      }
     },
     {
       "frame": 177,
@@ -4827,7 +5712,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 243,
+        "y": 108
+      }
     },
     {
       "frame": 178,
@@ -4854,7 +5744,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 243,
+        "y": 112
+      }
     },
     {
       "frame": 179,
@@ -4881,7 +5776,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 242,
+        "y": 108
+      }
     },
     {
       "frame": 180,
@@ -4908,7 +5808,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 248,
+        "y": 106
+      }
     },
     {
       "frame": 181,
@@ -4935,7 +5840,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 245,
+        "y": 105
+      }
     },
     {
       "frame": 182,
@@ -4962,7 +5872,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 246,
+        "y": 106
+      }
     },
     {
       "frame": 183,
@@ -4989,7 +5904,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 250,
+        "y": 137
+      }
     },
     {
       "frame": 184,
@@ -5016,7 +5936,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 255,
+        "y": 115
+      }
     },
     {
       "frame": 185,
@@ -5043,7 +5968,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 267,
+        "y": 102
+      }
     },
     {
       "frame": 186,
@@ -5070,7 +6000,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 270,
+        "y": 103
+      }
     },
     {
       "frame": 187,
@@ -5097,7 +6032,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 269,
+        "y": 101
+      }
     },
     {
       "frame": 188,
@@ -5124,7 +6064,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 255,
+        "y": 71
+      }
     },
     {
       "frame": 189,
@@ -5151,7 +6096,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 254,
+        "y": 66
+      }
     },
     {
       "frame": 190,
@@ -5178,7 +6128,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 253,
+        "y": 63
+      }
     },
     {
       "frame": 191,
@@ -5205,7 +6160,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 250,
+        "y": 59
+      }
     },
     {
       "frame": 192,
@@ -5232,7 +6192,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 253,
+        "y": 145
+      }
     },
     {
       "frame": 193,
@@ -5259,7 +6224,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 243,
+        "y": 153
+      }
     },
     {
       "frame": 194,
@@ -5286,7 +6256,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 242,
+        "y": 157
+      }
     },
     {
       "frame": 195,
@@ -5313,7 +6288,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 233,
+        "y": 156
+      }
     },
     {
       "frame": 196,
@@ -5340,7 +6320,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 248,
+        "y": 159
+      }
     },
     {
       "frame": 197,
@@ -5367,7 +6352,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 246,
+        "y": 157
+      }
     },
     {
       "frame": 198,
@@ -5394,7 +6384,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 243,
+        "y": 164
+      }
     },
     {
       "frame": 199,
@@ -5421,7 +6416,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 253,
+        "y": 212
+      }
     },
     {
       "frame": 200,
@@ -5448,7 +6448,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 261,
+        "y": 160
+      }
     },
     {
       "frame": 201,
@@ -5475,7 +6480,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 289,
+        "y": 151
+      }
     },
     {
       "frame": 202,
@@ -5502,7 +6512,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 292,
+        "y": 156
+      }
     },
     {
       "frame": 203,
@@ -5529,7 +6544,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 292,
+        "y": 157
+      }
     },
     {
       "frame": 204,
@@ -5556,7 +6576,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 120
+      }
     },
     {
       "frame": 205,
@@ -5583,7 +6608,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 256,
+        "y": 110
+      }
     },
     {
       "frame": 206,
@@ -5610,7 +6640,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 257,
+        "y": 107
+      }
     },
     {
       "frame": 207,
@@ -5637,7 +6672,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 256,
+        "y": 110
+      }
     },
     {
       "frame": 208,
@@ -5664,7 +6704,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 256,
+        "y": 177
+      }
     },
     {
       "frame": 209,
@@ -5691,7 +6736,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 254,
+        "y": 174
+      }
     },
     {
       "frame": 210,
@@ -5718,7 +6768,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 168
+      }
     },
     {
       "frame": 211,
@@ -5745,7 +6800,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 227,
+        "y": 231
+      }
     },
     {
       "frame": 212,
@@ -5772,7 +6832,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 248,
+        "y": 164
+      }
     },
     {
       "frame": 213,
@@ -5799,7 +6864,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 248,
+        "y": 164
+      }
     },
     {
       "frame": 214,
@@ -5826,7 +6896,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 256,
+        "y": 171
+      }
     },
     {
       "frame": 215,
@@ -5853,7 +6928,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 208
+      }
     },
     {
       "frame": 216,
@@ -5880,7 +6960,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 279,
+        "y": 220
+      }
     },
     {
       "frame": 217,
@@ -5907,7 +6992,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 289,
+        "y": 222
+      }
     },
     {
       "frame": 218,
@@ -5934,7 +7024,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 286,
+        "y": 221
+      }
     },
     {
       "frame": 219,
@@ -5961,7 +7056,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 281,
+        "y": 218
+      }
     },
     {
       "frame": 220,
@@ -5988,7 +7088,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 259,
+        "y": 179
+      }
     },
     {
       "frame": 221,
@@ -6015,7 +7120,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 259,
+        "y": 157
+      }
     },
     {
       "frame": 222,
@@ -6042,7 +7152,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 258,
+        "y": 147
+      }
     },
     {
       "frame": 223,
@@ -6069,7 +7184,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 255,
+        "y": 137
+      }
     },
     {
       "frame": 224,
@@ -6096,7 +7216,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 248,
+        "y": 208
+      }
     },
     {
       "frame": 225,
@@ -6123,7 +7248,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 243,
+        "y": 218
+      }
     },
     {
       "frame": 226,
@@ -6150,7 +7280,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 254,
+        "y": 228
+      }
     },
     {
       "frame": 227,
@@ -6177,7 +7312,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 251,
+        "y": 230
+      }
     },
     {
       "frame": 228,
@@ -6204,7 +7344,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 254,
+        "y": 210
+      }
     },
     {
       "frame": 229,
@@ -6231,7 +7376,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 195,
+        "y": 270
+      }
     },
     {
       "frame": 230,
@@ -6258,7 +7408,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 255,
+        "y": 204
+      }
     },
     {
       "frame": 231,
@@ -6285,7 +7440,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 260,
+        "y": 231
+      }
     },
     {
       "frame": 232,
@@ -6312,7 +7472,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 251,
+        "y": 253
+      }
     },
     {
       "frame": 233,
@@ -6339,7 +7504,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 282,
+        "y": 253
+      }
     },
     {
       "frame": 234,
@@ -6366,7 +7536,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 281,
+        "y": 259
+      }
     },
     {
       "frame": 235,
@@ -6393,7 +7568,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 278,
+        "y": 260
+      }
     },
     {
       "frame": 236,
@@ -6420,7 +7600,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 258,
+        "y": 219
+      }
     },
     {
       "frame": 237,
@@ -6447,7 +7632,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 264,
+        "y": 192
+      }
     },
     {
       "frame": 238,
@@ -6474,7 +7664,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 266,
+        "y": 190
+      }
     },
     {
       "frame": 239,
@@ -6501,7 +7696,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 267,
+        "y": 189
+      }
     },
     {
       "frame": 240,
@@ -6528,7 +7728,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 206,
+        "y": 267
+      }
     },
     {
       "frame": 241,
@@ -6555,7 +7760,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 187,
+        "y": 279
+      }
     },
     {
       "frame": 242,
@@ -6582,7 +7792,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 198,
+        "y": 295
+      }
     },
     {
       "frame": 243,
@@ -6609,7 +7824,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 154,
+        "y": 261
+      }
     },
     {
       "frame": 244,
@@ -6636,7 +7856,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 158,
+        "y": 288
+      }
     },
     {
       "frame": 245,
@@ -6663,7 +7888,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 153,
+        "y": 291
+      }
     },
     {
       "frame": 246,
@@ -6690,7 +7920,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 150,
+        "y": 286
+      }
     },
     {
       "frame": 247,
@@ -6717,7 +7952,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 244,
+        "y": 249
+      }
     },
     {
       "frame": 248,
@@ -6744,7 +7984,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 270
+      }
     },
     {
       "frame": 249,
@@ -6771,7 +8016,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 276
+      }
     },
     {
       "frame": 250,
@@ -6798,7 +8048,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 240,
+        "y": 282
+      }
     },
     {
       "frame": 251,
@@ -6825,7 +8080,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": true
+      "prone": true,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 243,
+        "y": 281
+      }
     },
     {
       "frame": 252,
@@ -6852,7 +8112,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 193,
+        "y": 264
+      }
     },
     {
       "frame": 253,
@@ -6879,7 +8144,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 200,
+        "y": 267
+      }
     },
     {
       "frame": 254,
@@ -6906,7 +8176,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 202,
+        "y": 267
+      }
     },
     {
       "frame": 255,
@@ -6933,7 +8208,12 @@
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
-      "prone": false
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 201,
+        "y": 266
+      }
     }
   ]
 }

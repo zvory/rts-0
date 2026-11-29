@@ -41,9 +41,12 @@ for(const[unit,roles]of Object.entries(ANIMATION_ROLES)){
    if(clipped)throw Error('Packed clipping '+unit+'/'+heading+'/'+role+': '+clipped);
    const bx=frame%16*size,by=Math.floor(frame/16)*size;let left=size,top=size,right=-1,bottom=-1;
    for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*6,j=((by+y)*width+bx+x)*4,fa=sums[i+3],pa=sums[i+5];if(fa+pa<=0)continue;fixed.data.set([fa?Math.round(sums[i]/fa*255):0,fa?Math.round(sums[i+1]/fa*255):0,fa?Math.round(sums[i+2]/fa*255):0,Math.round((pa<1?fa/(1-pa):0)*255)],j);const light=pa?Math.round(sums[i+4]/pa*255):0;paint.data.set([light,light,light,Math.round(pa*255)],j);coverage.data.set([255,255,255,Math.round((fa+pa)*255)],j);if(fa+pa>=8/255){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}}
-   const angle=Math.PI/2+d*Math.PI/8,forward=[Math.cos(angle),Math.sin(angle)*Math.sin(55*Math.PI/180)],steel=s.core.filter(p=>{const[r,g,b]=s.rgba.subarray(p*4,p*4+3);return r<120&&g<120&&b<120&&Math.abs(r-g)<20&&Math.abs(b-g)<20;}).map(p=>({x:p%s.w,y:Math.floor(p/s.w)})).sort((a,b)=>(b.x-a.x)*forward[0]+(b.y-a.y)*forward[1]);
-   const muzzle=steel[0]??{x:s.stats.cx,y:s.stats.cy};muzzles[frame]={x:(muzzle.x-pivot[0])*factor*worldScale,y:(muzzle.y-pivot[1])*factor*worldScale};origins[frame]=texturePivot;frameBounds[frame]={x:left,y:top,width:right-left+1,height:bottom-top+1};
-   registrations.push({frame,heading,pose,role,file,sourceSha256:hash(fs.readFileSync(new URL(file,root))),sourceCell:s.sourceCell,sourcePivot:pivot,texturePivot,scale:factor,worldScale,sourceBorderPixels:s.border,clipped,prone});
+   const angle=Math.PI/2+d*Math.PI/8,forward=[Math.cos(angle),Math.sin(angle)*Math.sin(55*Math.PI/180)],launcherPose=unit==='panzerfaust'&&pose>=8&&pose<=14;
+   // The launcher is olive/brass, unlike the slung rifle's dark steel.
+   const materialPoints=s.core.filter(p=>{const[r,g,b]=s.rgba.subarray(p*4,p*4+3);return launcherPose?r>45&&r<210&&g>40&&r>=g*.9&&r<=g*1.35&&g>=b*1.4:r<120&&g<120&&b<120&&Math.abs(r-g)<20&&Math.abs(b-g)<20;});
+   if(!materialPoints.length)throw Error('Missing muzzle material '+unit+'/'+heading+'/'+role);
+   const muzzlePoint=materialPoints.sort((a,b)=>((b%s.w)-(a%s.w))*forward[0]+(Math.floor(b/s.w)-Math.floor(a/s.w))*forward[1])[0],muzzle={x:muzzlePoint%s.w,y:Math.floor(muzzlePoint/s.w)};muzzles[frame]={x:(muzzle.x-pivot[0])*factor*worldScale,y:(muzzle.y-pivot[1])*factor*worldScale};origins[frame]=texturePivot;frameBounds[frame]={x:left,y:top,width:right-left+1,height:bottom-top+1};
+   registrations.push({frame,heading,pose,role,file,sourceSha256:hash(fs.readFileSync(new URL(file,root))),sourceCell:s.sourceCell,sourcePivot:pivot,texturePivot,scale:factor,worldScale,sourceBorderPixels:s.border,clipped,prone,muzzleMaterial:launcherPose?"launcher-olive":"weapon-steel",muzzleSourcePixel:muzzle});
   }
  }
  if(missing){console.log(JSON.stringify({unit,packed:registrations.length,missing}));continue;}
