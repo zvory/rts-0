@@ -5,7 +5,7 @@ export function extractCell(png,{column=0,row=0,columns=1,rows=1}={}){
  const left=Math.round(column*png.width/columns),top=Math.round(row*png.height/rows),w=Math.round((column+1)*png.width/columns)-left,h=Math.round((row+1)*png.height/rows)-top,rgba=new Uint8Array(w*h*4);
  for(let y=0;y<h;y++)rgba.set(png.data.subarray(((top+y)*png.width+left)*4,((top+y)*png.width+left+w)*4),y*w*4);
  const neighbours=p=>{const x=p%w,y=Math.floor(p/w);return [x?p-1:-1,x+1<w?p+1:-1,y?p-w:-1,y+1<h?p+w:-1].filter(n=>n>=0);};
- const valid=(p,a)=>{const i=p*4;return rgba[i+3]>=a&&!(rgba[i]>180&&rgba[i+1]<100&&rgba[i+2]<110);};
+ const valid=(p,a)=>{const i=p*4;return rgba[i+3]>=a&&!(rgba[i]>180&&rgba[i+1]<rgba[i]*.30&&rgba[i+2]<rgba[i]*.30);};
  const seen=new Uint8Array(w*h),components=[];
  for(let p=0;p<seen.length;p++){
   if(seen[p]||!valid(p,64))continue;const points=[p];seen[p]=1;

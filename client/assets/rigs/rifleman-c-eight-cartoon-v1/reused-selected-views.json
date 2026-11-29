@@ -1,0 +1,42 @@
+{
+  "basis": "User explicitly chose strongest cartoon style in this thread",
+  "files": [
+    {
+      "file": "sources/idle-ne.png",
+      "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-ne.png",
+      "sha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+      "originalGenerationRecord": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/prompts/idle-ne.json"
+    },
+    {
+      "file": "sources/run-ne.png",
+      "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-ne.png",
+      "sha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+      "originalGenerationRecord": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/prompts/run-ne.json"
+    },
+    {
+      "file": "sources/shoot-ne.png",
+      "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-ne.png",
+      "sha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+      "originalGenerationRecord": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/prompts/shoot-ne.json"
+    },
+    {
+      "file": "sources/idle-se.png",
+      "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-se.png",
+      "sha256": "b90801378954863edc3bf50bbc7c673d3570a0fa32cf8cddf59e1f9e195c74e9",
+      "originalGenerationRecord": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/prompts/idle-se.json"
+    },
+    {
+      "file": "sources/run-se.png",
+      "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-se.png",
+      "sha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+      "originalGenerationRecord": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/prompts/run-se.json"
+    },
+    {
+      "file": "sources/shoot-se.png",
+      "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-se.png",
+      "sha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+      "originalGenerationRecord": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/prompts/shoot-se.json"
+    }
+  ],
+  "packedPixelsAndShadowVolumesPreserved": true
+}

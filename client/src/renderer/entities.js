@@ -266,7 +266,8 @@ export function _ringRadius(e) {
     return { rx: body.halfLen + 7, ry: body.halfWidth + 7, cy: 2 };
   }
   const r = (entityBodyRadius(e) || 9) + 6;
-  return { rx: r, ry: r * 0.68, cy: this._experimentalRiflemanFrameStrip?.(e)?.strip.poseSequence ? 0 : r * 0.36 };
+  const strip = this._experimentalRiflemanFrameStrip?.(e)?.strip;
+  return { rx: r, ry: r * 0.68, cy: strip?.poseSequence || strip?.riflemanEightAnimation ? 0 : r * 0.36 };
 }
 
 export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ownerFactionId = null) {
@@ -306,7 +307,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
       const count = strip.directional.directionCount;
       const step = Math.PI * 2 / count;
       const direction = ((Math.round((facing - strip.directional.firstFacing) / step) % count) + count) % count;
-      topY = e.y + (strip.poseGeometry.topByDirection[direction] - strip.anchorY * strip.frameHeight) * strip.worldScale * scale
+      topY = e.y + ((strip.poseGeometry.topByDirection?.[direction] ?? Math.min(...strip.poseGeometry.frameBounds.map((b,i)=>b.y + strip.anchorY*strip.frameHeight - strip.frameOrigins[i][1]))) - strip.anchorY * strip.frameHeight) * strip.worldScale * scale
         + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * scale : 0) - 8;
     } else topY = e.y - 48 * scale;
   }
