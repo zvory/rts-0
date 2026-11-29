@@ -12,7 +12,7 @@ function read(file){
  return images.get(file);
 }
 const mapping=(file,columns,rows,cell)=>({file,columns,rows,cell});
-function approved(unit){
+function reusedReferences(unit){
  if(unit==='machine_gunner')return [
   ...Array.from({length:8},(_,i)=>mapping('references/mg-carry-ne.png',4,4,i)),
   mapping('references/mg-ground-ne.png',2,2,0),mapping('references/mg-ground-ne.png',2,2,1),
@@ -105,7 +105,7 @@ for(const [unit,spec]of Object.entries(manifest.units)){
   if(!reused&&meta?.status!=='generated'){
    families.push({unit,heading,index,status:meta?.status||'missing',prompt:meta?promptFile:null});continue;
   }
-  const refs=reused?approved(unit):spec.roles.map((_,i)=>mapping(meta.file,spec.grid.columns,spec.grid.rows,i));
+  const refs=reused?reusedReferences(unit):spec.roles.map((_,i)=>mapping(meta.file,spec.grid.columns,spec.grid.rows,i));
   const cells=refs.map(cellData),scale=88/cells[0].bounds.height;
   // Approved reference sheets were generated at different resolutions. Preserve
   // their reviewed family scales rather than sizing each pose by its bounds.
@@ -123,7 +123,7 @@ for(const [unit,spec]of Object.entries(manifest.units)){
   const selected=unit==='machine_gunner'?[0,11,15]:[0,10,11];
   for(let row=0;row<3;row++)place(summary,thumbnail(cells[selected[row]],scales[selected[row]]),index,row);
   outputs.set(`review/${prefix}-${heading}.png`,PNG.sync.write(sheet));
-  families.push({unit,heading,index,status:'candidate',reusedApprovedArt:reused,
+  families.push({unit,heading,index,status:spec.visualReview?.status==='rejected'?'rejected':'candidate',reusedReferenceArt:reused,
    roles:spec.roles.map((role,i)=>({role,...refs[i],reviewScale:scales[i]})),review:`review/${prefix}-${heading}.png`});
  }
  outputs.set(`review/${prefix}-headings.png`,PNG.sync.write(summary));

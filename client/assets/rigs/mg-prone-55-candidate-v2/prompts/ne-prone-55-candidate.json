@@ -1,0 +1,18 @@
+{
+  "status": "candidate-awaiting-user-review",
+  "unit": "machine_gunner",
+  "pose": "prone-aim",
+  "heading": "ne",
+  "elevationAboveGroundDegrees": 55,
+  "tiltFromVerticalDegrees": 35,
+  "tool": "built-in image_gen",
+  "model": "not exposed",
+  "transparent_background": true,
+  "prompt": "Use case: stylized-concept. Generate ONE candidate historical RTS infantry sprite, a full-body prone machine gunner aiming a bipod-supported MG42. Transparent background, one character only.\nReference 1 is an EXACT MATHEMATICAL POSE/CAMERA GUIDE: orthographic camera 55 degrees ABOVE HORIZONTAL GROUND, equivalently 35 degrees from vertical/top-down. Its heading is NORTHEAST: head and muzzle toward screen UPPER RIGHT; boots trail toward LOWER LEFT. Follow this reference's projected body/barrel axis and view of the top surfaces. The level gun/ground-forward axis slopes approximately 39 degrees up-right on the image. Do not turn this into a shallow horizontal right-profile pose. Reference 1 is geometry only, NOT final character rendering.\nReference 2 is the USER-APPROVED CHARACTER DESIGN AND RENDERING STYLE ONLY: same strong burly MG gunner, dark leather/brass Pickelhaube with spike, two crossed brass cartridge bandoliers across back and chest, WWI tunic, brown boots and pouches, dark steel MG42 with perforated shroud, wooden stock and short feeding belt. It is standing at an OLDER camera and must NOT override the camera or prone geometry in reference 1.\nLay the same burly character fully prone on an invisible horizontal ground plane. Abdomen/chest low against the ground, elbows supported, right anatomical shoulder against wooden stock, cheek near sights, both bipod feet grounded beneath front of the MG42. Legs trail behind naturally with modest splay. The camera sees the helmet crown and broad upper back; the face is mostly hidden because the soldier aims away from camera. Preserve human proportions rather than stretching the image. Preserve the actual guide's 55-degree elevated view, northeast bearing, body depth and weapon handedness.\nBody art only: shaded saturated magenta tunic and trousers for team-material extraction. Keep brass bandoliers, skin, leather, wood and steel in natural fixed colors. No magenta skin or reflected magenta on fixed materials. Keep moderate RTS illustration detail compatible with reference 2 at final small size.\nFull complete body and full gun with generous transparent padding. True transparent alpha, no scenery, gray matte, ground, contact shadow, arrows, labels, text, grid, muzzle flash, smoke or extra characters. This is ONE visual candidate for user review, not an approved sprite or a contact sheet.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/mg-prone-camera-correction/client/assets/rigs/mg-prone-55-candidate-v2/references/ne-prone-55-geometry.png",
+    "/tmp/rts-worktrees/mg-prone-camera-correction/client/assets/rigs/mg-prone-55-candidate-v2/references/approved-character-ne.png"
+  ],
+  "generatedPath": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-add0415c-933a-46d8-afd6-94303b78d419.png",
+  "file": "sources/ne-prone-55-candidate.png"
+}

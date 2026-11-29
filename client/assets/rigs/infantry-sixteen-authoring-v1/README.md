@@ -1,13 +1,20 @@
 # Infantry directional authoring candidates
 
+**The v1 MG directional batch was rejected by the user after the all-heading in-game
+review. Preserve it as rejected authoring evidence; do not select it for live rendering
+or reuse its view as the camera target for another batch.**
+
 These are source-art candidates and review images, not runtime atlases. The live
 experimental Rifleman already has sixteen headings on main. This directory adds
 the MG42 gunner and Panzerfaust source families while preserving their approved
-character designs and fixed sprite camera. The terrain comparison approved reusing
-that artwork at 55 degrees above ground (renderer tilt 35 degrees from top-down).
+character designs and original sprite views. The earlier terrain comparison allowed
+reuse experiments at 55 degrees above ground (renderer tilt 35 degrees from top-down),
+but did not establish acceptance of these prone/directional MG generations. New
+generations must explicitly use a 55-degree camera above ground / 35 from vertical.
 
 `manifest.json` declares heading order, role-to-source-cell mappings, image hashes,
-and explicit candidate/blocked/missing status. Candidate means a generation exists;
+and explicit rejected/candidate/blocked/missing status. Rejected means user review
+disallowed the batch as production art. Candidate means a generation exists;
 it does not mean every frame has passed production visual review. Exact prompts,
 tool settings, actual invocation paths and failure messages are in `prompts/`.
 The built-in image tool does not expose its underlying model identifier. Raw
@@ -17,6 +24,7 @@ The Rifleman heading reference in each invocation is the matching source under
 `../rifleman-experimental-v3/sources/`. Reference roles are stated explicitly in
 each prompt. The existing NE gunner and SW Panzerfaust families reuse approved
 art from the earlier experiments; their multi-image cell mappings are explicit.
+Historical reference reuse records provenance, not approval of a new view or batch.
 
 ## Pose plan
 

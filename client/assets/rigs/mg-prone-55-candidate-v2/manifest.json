@@ -1,0 +1,41 @@
+{
+  "status": "candidate-awaiting-user-review",
+  "liveRenderingSelected": false,
+  "heading": "ne",
+  "pose": "prone-aim",
+  "camera": {
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "projection": "orthographic"
+  },
+  "source": "sources/ne-prone-55-candidate.png",
+  "sourceSha256": "de7785cc97355b2593c7b023038a9d9951cf4576193cb6a1f4b3e78c3d2125ac",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "frameCount": 1,
+  "anchor": [
+    128,
+    128
+  ],
+  "sourceAbdomen": [
+    665,
+    545
+  ],
+  "sourceHelmetSpanPx": 170,
+  "targetHelmetSpanTexturePx": 22,
+  "scale": 0.12941176470588237,
+  "worldScale": 0.495,
+  "scaleRelativeToRifleman": 1.1,
+  "normalization": "Uniform helmet-span registration only; no stretch, rotation or visual acceptance",
+  "frameBounds": {
+    "x": 58,
+    "y": 67,
+    "width": 162,
+    "height": 121
+  },
+  "sourceCorePixels": 302109,
+  "sourceSoftBoundaryPixels": 304500,
+  "clipped": 0,
+  "maxCoverageError": 1,
+  "processing": "Source-resolution magenta material split; one premultiplied area downsample; fixed/paint source-over reconstruction. Zero-alpha RGB does not contribute."
+}

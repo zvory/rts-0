@@ -3,7 +3,7 @@
   "scope": "Authoring review set only; not selected by live unit rendering",
   "baseCommit": "86bef29bc",
   "runtimeElevationAboveGround": 55,
-  "spriteCamera": "Preserve the approved fixed elevated oblique camera; reuse at 55-degree terrain elevation",
+  "spriteCamera": "Historical fixed elevated source view. The MG batch is rejected for the 55-degree in-game view; do not infer a 55-degree generation camera from terrain-camera reuse.",
   "firstFacingRadians": 1.5707963267948966,
   "stepRadians": 0.39269908169872414,
   "headingOrder": [
@@ -53,7 +53,13 @@
       "worldScaleRelativeToRifleman": 1.1,
       "groundPivot": "Feet for standing, stable body registration for running, abdomen for half-prone/prone",
       "trenchPresentation": "Upright setup/aim/shot art, lowered and clipped by existing authoritative trench-occupancy presentation",
-      "shadow": "Grounded prone box 44x12x3 world pixels; trench uses shallow occupied-trench presentation"
+      "shadow": "Grounded prone box 44x12x3 world pixels; trench uses shallow occupied-trench presentation",
+      "visualReview": {
+        "status": "rejected",
+        "reviewer": "user",
+        "reason": "User reports almost every MG sprite looked wrong in the all-heading in-game view; body/weapon bearings and viewpoints are inconsistent.",
+        "appliesTo": "The v1 directional batch as a production candidate, including reuse at 55 degrees. Historical source/reference files are retained, not selected for live rendering."
+      }
     },
     "panzerfaust": {
       "roles": [
@@ -85,8 +91,8 @@
       "unit": "machine_gunner",
       "heading": "south",
       "index": 0,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -231,8 +237,8 @@
       "unit": "machine_gunner",
       "heading": "ssw",
       "index": 1,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -377,8 +383,8 @@
       "unit": "machine_gunner",
       "heading": "sw",
       "index": 2,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -523,8 +529,8 @@
       "unit": "machine_gunner",
       "heading": "wsw",
       "index": 3,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -669,8 +675,8 @@
       "unit": "machine_gunner",
       "heading": "west",
       "index": 4,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -815,8 +821,8 @@
       "unit": "machine_gunner",
       "heading": "wnw",
       "index": 5,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -961,8 +967,8 @@
       "unit": "machine_gunner",
       "heading": "nw",
       "index": 6,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -1107,8 +1113,8 @@
       "unit": "machine_gunner",
       "heading": "nnw",
       "index": 7,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -1253,8 +1259,8 @@
       "unit": "machine_gunner",
       "heading": "north",
       "index": 8,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -1399,8 +1405,8 @@
       "unit": "machine_gunner",
       "heading": "nne",
       "index": 9,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -1545,8 +1551,8 @@
       "unit": "machine_gunner",
       "heading": "ne",
       "index": 10,
-      "status": "candidate",
-      "reusedApprovedArt": true,
+      "status": "rejected",
+      "reusedReferenceArt": true,
       "roles": [
         {
           "role": "idle",
@@ -1691,8 +1697,8 @@
       "unit": "machine_gunner",
       "heading": "ene",
       "index": 11,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -1837,8 +1843,8 @@
       "unit": "machine_gunner",
       "heading": "east",
       "index": 12,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -1983,8 +1989,8 @@
       "unit": "machine_gunner",
       "heading": "ese",
       "index": 13,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -2129,8 +2135,8 @@
       "unit": "machine_gunner",
       "heading": "se",
       "index": 14,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -2275,8 +2281,8 @@
       "unit": "machine_gunner",
       "heading": "sse",
       "index": 15,
-      "status": "candidate",
-      "reusedApprovedArt": false,
+      "status": "rejected",
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -2422,7 +2428,7 @@
       "heading": "south",
       "index": 0,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -2535,7 +2541,7 @@
       "heading": "sw",
       "index": 2,
       "status": "candidate",
-      "reusedApprovedArt": true,
+      "reusedReferenceArt": true,
       "roles": [
         {
           "role": "idle",
@@ -2641,7 +2647,7 @@
       "heading": "wsw",
       "index": 3,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -2747,7 +2753,7 @@
       "heading": "west",
       "index": 4,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -2853,7 +2859,7 @@
       "heading": "wnw",
       "index": 5,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -2959,7 +2965,7 @@
       "heading": "nw",
       "index": 6,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -3065,7 +3071,7 @@
       "heading": "nnw",
       "index": 7,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -3185,7 +3191,7 @@
       "heading": "ne",
       "index": 10,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -3291,7 +3297,7 @@
       "heading": "ene",
       "index": 11,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -3397,7 +3403,7 @@
       "heading": "east",
       "index": 12,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -3503,7 +3509,7 @@
       "heading": "ese",
       "index": 13,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -3609,7 +3615,7 @@
       "heading": "se",
       "index": 14,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -3715,7 +3721,7 @@
       "heading": "sse",
       "index": 15,
       "status": "candidate",
-      "reusedApprovedArt": false,
+      "reusedReferenceArt": false,
       "roles": [
         {
           "role": "idle",
@@ -4017,7 +4023,7 @@
       "sha256": "c92c2095c372b9a2e07c4d60ac3954c92c56a7b867aef5b716e2e2be0fef65bc"
     }
   ],
-  "reviewState": "Source candidates; production packing, heading acceptance and runtime integration pending",
+  "reviewState": "MG directional batch rejected by user for visual defects; Panzerfaust sources remain unapproved candidates with three blocked headings.",
   "reviewFindings": [
     {
       "unit": "machine_gunner",
@@ -4060,5 +4066,11 @@
       ],
       "finding": "Review thumbnail retains translucent gray background fragments; alpha cleanup or corrected source required before runtime use."
     }
-  ]
+  ],
+  "futureGenerationCamera": {
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "projection": "orthographic",
+    "referencePriority": "Explicit camera and geometric pose guide override old source views; old art is character/style reference only."
+  }
 }
