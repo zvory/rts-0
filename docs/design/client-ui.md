@@ -63,7 +63,6 @@ src/
   renderer/feedback_view_model.js # Builder for renderer feedback's narrow per-frame read model
   renderer/lab_tool_preview.js # Armed Lab unit/remove-tool cursor ghosts
   renderer/lab_ruler_overlay.js # Persistent Lab tile ruler geometry and screen-readable labels
-  renderer/observer_map_analysis.js # Observer-only static AI map-analysis world overlay drawer
   fog.js          # Fog overlay: apply authoritative visible/explored grids; local stamping fallback
   input/          # lifecycle facade plus selection, commands, placement, shared camera navigation, UI input routing
   audio.js        # Audio: Web Audio context, buses, one-shots
@@ -89,7 +88,6 @@ src/
   match_history.js # Lobby match-history table and replay launch affordance
   scoreboard.js   # Shared score/result formatting helpers
   status_badge.js # Compact network/frame status badge
-  ai_diagnostics_panel.js # dedicated live/replay AI decision diagnostics panel
   observer_analysis_army_value.js # viewport combat-unit value calculation
   observer_analysis_overlay.js # replay/live spectator analysis overlay
   observer_analysis_preferences.js # persisted observer analysis tab/visibility/window preferences
@@ -98,7 +96,7 @@ src/
   observer_analysis_rows.js # observer analysis player row metadata joiner
   floating_panel_positioner.js # shared app-shell move-only panel interaction and placement
   observer_analysis_signatures.js # dirty-body signatures for observer analysis DOM updates
-  match_observer_diagnostics.js # Match-owned observer/AI diagnostics surface composer
+  match_observer_diagnostics.js # Match-owned resource/loss observer analysis composer
   client_perf_report.js # bounded client frame-profiler upload field shaping
   match_health.js # match network/render health reporter
   client_performance_window.js # bounded minute frame-gap histogram, independent of exceptional reports
@@ -681,43 +679,9 @@ completed none. The Losses tab lists destroyed units and buildings by kind, incl
 Steel Mines and Pump Jacks. Resources Lost uses the same panel width and chart dimensions as Resources and Alive Resources, with its definition in a tooltip instead of a heading and paragraph. Resources Lost is the spent steel/oil value of units and buildings that
 died, excluding stockpile changes, harvesting, refunds, and cancelled queues.
 
-`ai_diagnostics_panel.js`
-```js
-shouldMountAiDiagnosticsPanel({ capabilities, players })
-createAiDiagnosticsPanelPreferences(storage?)
-export class AiDiagnosticsPanel {
-  constructor({ root, preferences, getPlayers, onMapLayerVisibilityChange })
-  applyObserverAnalysis(payload)          // renders optional per-player aiDiagnostics trace rows
-  mapLayerVisibility()                    // current map-analysis overlay layer switches
-  destroy()
-}
-```
-`Match` mounts the AI diagnostics panel beside the observer analysis overlay only when the room
-advertises observer-analysis diagnostics and the start roster contains at least one `isAi`
-participant. The panel consumes the same server-authored `observerAnalysis`
-payload, but normalizes and renders `aiDiagnostics` separately so high-churn AI trace lines do not
-dirty-update the general replay/spectator analysis tabs. It owns its generated DOM, persists
-visible/collapsed/selected-AI state plus map-analysis layer toggles under
-`rts.aiDiagnosticsPanel`, uses the shared lab-panel window chrome for drag, resize, collapse,
-keyboard nudge, and viewport clamping, and renders one tab per AI diagnostics row with profile id,
-trace tick, status metrics, and bounded decision trace lines for AI-vs-AI debugging. When
-`observerAnalysis.mapAnalysis` is present, the panel also shows region/choke/base/resource/label
-switches that drive the passive world overlay without writing to `GameState`, command targeting,
-selection, prediction, or fog.
-`match_observer_diagnostics.js` composes both observer surfaces for `Match`, forwards
-`observerAnalysis` messages to each mounted panel, retains the latest optional map-analysis payload
-for renderer consumption, updates the viewport-dependent observer analysis frame surface, and
-centralizes teardown.
-
-`renderer/observer_map_analysis.js`
-```js
-_drawObserverMapAnalysisOverlay(model, { camera })
-```
-The renderer draws server-provided observer map-analysis primitives on a dedicated Graphics/Text
-pair mounted below ordinary command feedback but above fog. It supports tile-rect region fills,
-choke segment bands, base/resource/approach markers, labels, and per-layer visibility from the AI
-diagnostics panel. The overlay is observer-only visual state and does not contribute to hit testing,
-entity pools, minimap blips, local fog sources, or game state.
+`match_observer_diagnostics.js` owns the ordinary observer analysis overlay for `Match`,
+forwards resource and replay-history updates, and centralizes teardown. AI decisions are announced
+through ordinary all-chat; there is no dedicated AI diagnostics panel or AI map-analysis overlay.
 
 `frame_entity_views.js`
 ```js
@@ -2592,7 +2556,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
 
 - Layers (back→front): terrain → ground decals → trench terrain → transient infantry corpses → local visual samples → resource nodes → building shadows → buildings →
   building overlays → unit shadows → occupied-trench shadows → occupied-trench lips → units → smoke/ability ground effects → selection rings →
-  health bars → fog overlay → local visual-sample labels → shot-revealed units → damaged actionable-reveal health bars → observer map-analysis diagnostics → command/hover feedback and miss toasts → placement ghost and Lab ruler →
+  health bars → fog overlay → local visual-sample labels → shot-revealed units → damaged actionable-reveal health bars → command/hover feedback and miss toasts → placement ghost and Lab ruler →
   selection drag-box → (HUD is DOM, not Pixi). Occupied-trench shadows and lips render only when the
   snapshot's `occupiedTrenchId` matches authoritative trench terrain; orphaned ids do not synthesize
   client-only trench geometry. The below-unit occupied-trench berm cue renders at 115% of the
@@ -2931,7 +2895,7 @@ Current areas:
   `match_settings_toggles.js`, `match_auto_spectator.js`, `auto_spectator.js`,
   `client_perf_report.js`, `match_health.js`,
   `frame_profiler.js`, `frame_recovery.js`, `frame_entity_views.js`, `live_pause_overlay.js`,
-  `ai_diagnostics_panel.js`, `observer_analysis_overlay.js`, `observer_analysis_ai.js`,
+  `observer_analysis_overlay.js`,
   `observer_analysis_preferences.js`, `observer_analysis_research.js`, `observer_analysis_rows.js`,
   `observer_analysis_signatures.js`,
   `floating_panel_positioner.js`, `replay_controls.js`, `replay_seek_notice.js`,

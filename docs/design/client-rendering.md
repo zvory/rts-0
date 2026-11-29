@@ -22,7 +22,8 @@ in [client-ui.md](client-ui.md), and implementation status lives in
 - The backend root owns its canvas, engine/renderer, scene, and shared GPU resources. Entity/effect
   children own instances only and cannot dispose shared resources.
 - There is no renderer selector or runtime fallback engine. Every route uses Pixi.
-- HUD, lobby, minimap, audio, diagnostics, and Lab panels remain shared external surfaces.
+- HUD, lobby, minimap, audio, observer resource/loss analysis, and Lab panels remain shared external surfaces.
+- AI decision tags use ordinary all-chat; dedicated AI diagnostics and map-analysis overlays are absent.
 
 Rendering work does not change the Rust server, protocol, simulation, fog authority, replay format,
 or command coordinates. A Pixi worker failure is a visible bounded fatal presentation error for

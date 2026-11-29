@@ -56,7 +56,6 @@ import {
   writeExclusiveFullscreenEnabled,
 } from "./exclusive_fullscreen_settings.js";
 import { createObserverAnalysisOverlayPreferences } from "./observer_analysis_overlay.js";
-import { createAiDiagnosticsPanelPreferences } from "./ai_diagnostics_panel.js";
 import { ReplayViewer } from "./replay_viewer.js";
 import { createRoomCapabilities } from "./room_capabilities.js";
 import { selectInitialCameraView } from "./camera_view_selection.js";
@@ -303,7 +302,6 @@ export class App {
     this.exclusiveFullscreenEnabled = exclusiveFullscreenSupported() &&
       readExclusiveFullscreenEnabled();
     this.observerAnalysisOverlayPreferences = createObserverAnalysisOverlayPreferences();
-    this.aiDiagnosticsPanelPreferences = createAiDiagnosticsPanelPreferences();
     this.matchLaunchDone = false;
     this.matchLaunchFailed = false;
     /** AI observation id received at match resolution and retained through replay playback. */
@@ -890,7 +888,6 @@ export class App {
           this.setExclusiveFullscreenEnabled(enabled),
         onAutoSpectatorEnabledChange: (enabled) => this.setAutoSpectatorEnabled(enabled),
         observerAnalysisOverlayPreferences: this.observerAnalysisOverlayPreferences,
-        aiDiagnosticsPanelPreferences: this.aiDiagnosticsPanelPreferences,
         capabilities,
         cameraMaxZoom: labMetadata ? CAMERA.labMaxZoom : undefined,
         labMetadata,
