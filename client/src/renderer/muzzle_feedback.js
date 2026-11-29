@@ -31,7 +31,10 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const target = state.entityById(f.to);
     const targetPos = f.shotOrigin ? f.targetPos : (target || f.targetPos);
 
-    const experimental = this._experimentalRiflemanFrameStrip?.(attacker);
+    const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
+    const renderedInstance = renderedPool?.get?.(attacker.id);
+    const experimental = renderedInstance?.strip?.mgHumanAnimation
+      ? {strip:renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
     const tank = this._experimentalTankFrameStrip?.(attacker);
     // The setting can be on while the atlas is still loading (or failed to load).
     // Keep normal-art feedback on its original clock during that fallback.
@@ -69,19 +72,22 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       map: this._map,
       stat,
     });
-    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation){
+    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation || experimental?.strip?.mgHumanAnimation){
       const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
       const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
       const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;
       const d=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;
       const defaultPose=experimental.strip.infantryAnimation==='machine_gunner'?(context?.occupiedTrench?15:11):12;
       let fallbackFrame = d * 16 + defaultPose;
-      if (experimental.strip.riflemanEightAnimation) {
+      if (experimental.strip.riflemanEightAnimation || experimental.strip.mgHumanAnimation) {
         const spec = experimental.strip.directional, count = spec.directionCount;
         const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
         fallbackFrame = spec.firingStart + direction * spec.firingFrames + 1;
       }
-      origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),context?.occupiedTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+      // The MG candidate has no trench pose/sink; keep its flash on the rendered barrel.
+      const sinkInTrench = context?.occupiedTrench
+        && (!experimental.strip.mgHumanAnimation || experimental.strip.trenchOccupant);
+      origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
     }
     if (experimental) origin = uprightWorldPoint(this, attacker, origin);
     if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,

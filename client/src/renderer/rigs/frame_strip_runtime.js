@@ -1,3 +1,4 @@
+import {machineGunnerHumanFrame} from "./machine_gunner_human_animation.js";
 import { riflemanEightFrame } from "./rifleman_eight_animation.js";
 import {infantryPoseFrame} from "./infantry_pose_animation.js";
 import { riflemanPoseFrame } from "./rifleman_pose_animation.js";
@@ -64,6 +65,7 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;
+  if (strip?.mgHumanAnimation) return machineGunnerHumanFrame(strip, entity, typeof nowOrContext === "number" ? {now} : renderContext);
   if (strip?.riflemanEightAnimation) return riflemanEightFrame(strip, entity, typeof nowOrContext === "number" ? { now } : renderContext, animationState || {});
   if (strip?.infantryAnimation) {
     return infantryPoseFrame(animationState || {strip},entity,typeof nowOrContext === "number" ? {now} : renderContext);
@@ -333,7 +335,7 @@ class FrameStripUnitInstance {
     if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
       spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx;
     }
-    if (this.strip.riflemanEightAnimation) {
+    if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation) {
       const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
       this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     } else if (this.strip.poseSequence) {

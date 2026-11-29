@@ -1,0 +1,70 @@
+{
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "cellSize": 512,
+  "pixelsPerMetre": 170,
+  "groundAnchor": [
+    256,
+    347.65
+  ],
+  "pronePivot": "abdomen projected to ground origin",
+  "selectedIdle": "C shoulder carry",
+  "records": [
+    {
+      "heading": "ne",
+      "action": "idle",
+      "count": 4,
+      "columns": 2,
+      "rows": 2,
+      "file": "references/idle-ne-guide.png",
+      "sha256": "c22f5977b78b7abaf9207612255e5526d0b95f2a4cfb40e25b0dd6b3dcb2e747"
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "count": 8,
+      "columns": 4,
+      "rows": 2,
+      "file": "references/run-ne-guide.png",
+      "sha256": "3083cacfeda9578683fa7de01ea8d6275932f485fe5c911e75667b2ede47cfbd"
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "count": 8,
+      "columns": 4,
+      "rows": 2,
+      "file": "references/prone-ne-guide.png",
+      "sha256": "99b220a848e540fe2ba838dfd8d13b28a32f10d9faeb75285e8e14b153681101"
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "count": 4,
+      "columns": 2,
+      "rows": 2,
+      "file": "references/idle-sw-guide.png",
+      "sha256": "b7d3ba5e0f2b2d8fa78889455acf7dcfb6a67044ef5bfbc3b7794ea95655d158"
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "count": 8,
+      "columns": 4,
+      "rows": 2,
+      "file": "references/run-sw-guide.png",
+      "sha256": "e88eb6da54285c4257b3d9fb5726795e3f29cc4bfabce8900b4b003a99fa459a"
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "count": 8,
+      "columns": 4,
+      "rows": 2,
+      "file": "references/prone-sw-guide.png",
+      "sha256": "aceb9aa56f695422b9b2dafc0229f4d9ed5d2248c069dea144e7666778c82d58"
+    }
+  ]
+}
