@@ -137,6 +137,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png \
     && test -s ./client/assets/effects/disciple-arrow/arrow.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/truck.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/rocket.png \

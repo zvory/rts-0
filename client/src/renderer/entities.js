@@ -293,7 +293,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
   }
   const barW = halfW * 2;
-  const experimental = this._experimentalRiflemanFrameStrip?.(e);
+  const experimental = this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e);
   if (experimental) {
     const scale = rigContainerScale(this._unitRenderContexts?.get?.(e.id));
     const pool = e.shotReveal || e.aboveFogReveal
@@ -331,7 +331,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
     if (dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
-  const barOrigin = this._experimentalRiflemanFrameStrip?.(e)
+  const barOrigin = (this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e))
     ? uprightWorldPoint(this, e, { x: e.x, y: topY }) : { x: e.x, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;

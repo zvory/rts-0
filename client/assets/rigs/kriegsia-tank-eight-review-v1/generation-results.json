@@ -1,5 +1,5 @@
 {
-  "status": "candidate-awaiting-user-review",
+  "status": "user-approved-experimental-with-known-size-and-shadow-limitations",
   "generator": "built-in image_gen",
   "calls": 2,
   "approvedReferenceCommit": "80424d6b496f14ab73897f0d7e4627cca4a75610",

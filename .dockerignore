@@ -155,3 +155,8 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png
 !client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png
 !client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png
+
+# Approved eight-direction tank, selected only by experimental graphics.
+!client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png
+!client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png
+!client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png

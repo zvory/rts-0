@@ -112,11 +112,12 @@ let loads = 0, available = null;
 const rendererState = {
   _visualFrameStripTextureFor() { loads++; return available; },
   _experimentalRiflemanFrameStrip: Renderer.prototype._experimentalRiflemanFrameStrip,
+  _experimentalTankFrameStrip: Renderer.prototype._experimentalTankFrameStrip,
 };
 assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
 assert.equal(loads, 0);
 Renderer.prototype.setExperimentalGraphicsEnabled.call(rendererState, true);
-assert.equal(loads, 1); assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
+assert.equal(loads, 2); assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
 Renderer.prototype.setExperimentalGraphicsEnabled.call(rendererState, false);
 available = { source: {} };
 assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);

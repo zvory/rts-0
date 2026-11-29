@@ -1,8 +1,9 @@
 # Eight-direction tank review candidates
 
-New candidates awaiting user appearance review. The approved NE/SW reference set is
-saved in commit 80424d6b4; that approval does not extend to this eight-direction batch.
-No production activation, PR, sixteen-direction expansion, or firing sprites.
+User approved this eight-direction batch for merging into experimental graphics on
+2026-11-29, with apparent scale and shadow alignment corrections deferred; see approval.json.
+The approved NE/SW reference set is saved separately as authoring-only references.
+Default graphics retain the existing tank. No sixteen-direction expansion or firing sprites.
 
 Two built-in image_gen calls: one eight-view hull sheet and one eight-view connected
 turret/barrel sheet. Each received the same assembled 3D tank guide, its approved

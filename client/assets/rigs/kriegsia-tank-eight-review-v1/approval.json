@@ -1,0 +1,20 @@
+{
+  "approvedBy": "user",
+  "date": "2026-11-29",
+  "scope": "Merge and enable the eight-direction tank in experimental graphics.",
+  "quote": "But the eight directional tank, that should get merged.",
+  "knownIssues": [
+    "Heading-dependent apparent size variation; defer sizing correction.",
+    "Existing detailed-shadow proxy does not match new hull/turret silhouette; defer alignment correction."
+  ],
+  "sourceHashes": [
+    {
+      "part": "hull",
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc"
+    },
+    {
+      "part": "turret",
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce"
+    }
+  ]
+}

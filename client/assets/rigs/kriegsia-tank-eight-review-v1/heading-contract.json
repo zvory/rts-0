@@ -33,5 +33,5 @@
     "idle"
   ],
   "firingSprites": false,
-  "status": "candidate-awaiting-user-review"
+  "status": "user-approved-experimental-with-known-size-and-shadow-limitations"
 }
