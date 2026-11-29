@@ -32,7 +32,7 @@ one alpha byte. These checks do not approve art, alignment or perspective.
 Rebuild references: `node scripts/art/build-infantry-static-review-guides.mjs`.
 Rebuild packed derivatives: `node scripts/art/pack-infantry-static-review.mjs`.
 Both support `--check` for deterministic verification. See
-[the permanent workflow](../../../../../docs/design/unit-pose-guides.md).
+[the permanent workflow](../../../../docs/design/unit-pose-guides.md).
 
 The review was captured with Interact at 1100×900/DPR1 per panel, framingScale2.2,
 55-degree camera, identical relative layout, paused game state and blue faction paint.
