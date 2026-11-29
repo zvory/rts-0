@@ -5,6 +5,21 @@ Workflow for new or regenerated raster unit art. Read the
 This workflow incorporates the west-facing Rifleman experiments; it does not mean the other
 headings, production windup timing, or all presentation states have been completed.
 
+## User-only visual approval
+
+Only the user may approve a generated sprite's appearance. An agent may reject a candidate for
+defects, but must never visually approve it. Automated checks, agent reviews and passing or
+merged PRs establish technical evidence only; none grants visual approval.
+
+Label fresh generations **candidates** and keep them authoring-only until the user explicitly
+approves their appearance. Obtain that approval before treating a new sprite as approved,
+multiplying it into a directional batch, or selecting it for live rendering. Record which exact
+candidate and scope the user approved alongside the art's provenance. Approval of a reference
+does not approve subsequent generations; silence or a request to generate more art is not approval.
+
+This gate concerns generated sprite appearance. Routine code and documentation PRs retain the
+normal authorized delivery workflow and do not need an additional visual-approval permission step.
+
 ## Establish the reference and pose plan
 
 - Preserve one approved character reference: proportions, moderate detail, equipment, lighting,
@@ -149,5 +164,6 @@ movement signal rather than classifying each zero-delta rendered frame as idle.
 Verify renderer-owned contact shadows, selection/hit bounds, HP bars, muzzle/tracer origins and
 asset readiness at the new scale and camera angle. The unit must remain grounded and selectable.
 Retain raw art, manifests, prompts, processing scripts, checks and representative in-game evidence.
-Do not scale generation to the remaining headings until the reference pose/state plan, mask
-pipeline and one-heading in-game sequence have passed their review stage.
+Do not scale generation to the remaining headings until the user has explicitly visually approved
+the candidate and the reference pose/state plan, mask pipeline and one-heading in-game sequence
+have passed their review stage. Technical review cannot substitute for that user approval.
