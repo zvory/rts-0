@@ -1,3 +1,4 @@
+import { updateUprightBuildingSprite } from "../../client/src/renderer/upright_building_sprite.js";
 import { RecordingGraphics } from "./pixi_fakes.mjs";
 import { assertApprox } from "./assertions.mjs";
 import { _drawMuzzleFlashes } from "../../client/src/renderer/muzzle_feedback.js";
@@ -361,4 +362,44 @@ for (let heading = 0; heading < 16; heading++) {
   }
   assert.equal(frameStripFrameIndex(strip, subject, { now: 4000, occupiedTrench: false, frameStripMoving: false }, instance),
     heading * 16, "leaving a trench restores normal lowered idle");
+}
+
+// Building parts cancel the complete homography, including animated pivots/rotation.
+{
+ const previousPixi=globalThis.PIXI;
+ try {
+  globalThis.PIXI={PerspectiveMesh:class{setCorners(...corners){this.corners=corners;}}};
+  for (const tilt of [35,45]) for (const rotation of [0,.35,-.4]) {
+   const renderer={_mapTiltDegrees:tilt,app:{renderer:{screen:{width:1200,height:800}}},
+    world:{x:-170,y:-90,scale:{x:1.7}}};
+   const parent={children:[],addChildAt(child,index){this.children.splice(index,0,child);child.parent=this;}};
+   const sprite={x:12,y:-7,rotation,scale:{x:.4,y:.3},pivot:{x:64,y:48},anchor:{x:0,y:0},
+    texture:{orig:{width:128,height:128}},alpha:.45,tint:0x123456,visible:true,parent};
+   const next={};parent.children=[sprite,next];
+   const container={x:430,y:280,scale:{x:.85}};
+   const record={display:sprite};
+   updateUprightBuildingSprite(renderer,container,record,true);
+   assert.deepEqual(parent.children,[sprite,record.uprightMesh,next],"mesh preserves per-part paint order");
+   assert.equal(record.uprightMesh.alpha,.45);assert.equal(record.uprightMesh.tint,0x123456);
+   const origin={x:container.x*1.7-170-600,y:container.y*1.7-90-400};
+   const view={viewW:1200,viewH:800,mapTilt:tilt};
+   const foot=tiltScreen(view,origin);
+   [[0,0],[1,0],[1,1],[0,1]].forEach(([x,y],i)=>{
+    const px=(x*128-64)*.4,py=(y*128-48)*.3;
+    const dx=(12+px*Math.cos(rotation)-py*Math.sin(rotation))*.85*1.7;
+    const dy=(-7+px*Math.sin(rotation)+py*Math.cos(rotation))*.85*1.7;
+    const actual=tiltScreen(view,{x:origin.x+record.uprightMesh.corners[i*2]*.85*1.7,
+     y:origin.y+record.uprightMesh.corners[i*2+1]*.85*1.7});
+    assertApprox(actual.x,foot.x+dx/foot.depth,1e-7,"building part upright x");
+    assertApprox(actual.y,foot.y+dy/foot.depth,1e-7,"building part upright y");
+   });
+   const mesh=record.uprightMesh;sprite.visible=true;
+   updateUprightBuildingSprite(renderer,container,record,true);
+   assert.equal(record.uprightMesh,mesh,"reuses GPU mesh across frames");
+   sprite.visible=false;updateUprightBuildingSprite(renderer,container,record,true);
+   assert.equal(mesh.visible,false,"hidden animation part cannot leave a stale mesh");
+   sprite.visible=true;updateUprightBuildingSprite(renderer,container,record,false);
+   assert.equal(sprite.visible,true);assert.equal(mesh.visible,false,"toggle restores native body");
+  }
+ }finally{if(previousPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=previousPixi;}
 }

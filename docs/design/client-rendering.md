@@ -145,7 +145,14 @@ Loaded Panzerfausts keep their launcher for movement and rifle fire, equip it du
 authoritative windup, and return to Rifleman art after launch recovery. New frame origins
 and muzzle points are explicit packed metadata. Only the experimental preference selects
 these candidate strips; default graphics retain their existing assets.
-Other unit kinds, buildings, trees, effects and world labels share the ground sheet.
+With experimental graphics enabled, PNG building bodies use the same upright compensation,
+including every Cultivator atlas (the lotus Nexus, Shop, Portal, Tournament Grounds, Three Dao
+Pavilion and Technique Library), pump jacks and steel mines. Every atlas part retains its
+animated pivot, team tint, alpha and authored paint order. Portal silk and its aperture mask
+share the building anchor so the opening stays aligned. Ground shadows, selection/placement
+footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbacks, other unit
+kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
+the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
 
 This extra render pass has GPU/memory cost and is not performance-validated. Map bounds and
 overview fitting retain their orthographic policy, so map edges may be visible. Upright buildings, trees and other unit kinds remain outside this feature.
