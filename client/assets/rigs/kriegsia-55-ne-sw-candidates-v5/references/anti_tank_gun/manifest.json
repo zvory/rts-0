@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Geometric references for image generation; not final sprites or visual approval",
+  "generator": "scripts/art/render-unit-pose-guide.mjs",
+  "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
+  "modelSource": {
+    "kind": "json-model",
+    "path": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/references/anti_tank_gun/posed-model.json",
+    "sha256": "b714d43f20aa99e58f9674f3381d917509abc73747080c863cdf03ad2a6bd6fe"
+  },
+  "modelFile": "model.json",
+  "modelSha256": "b09091c24a651ca527f84463d76f4d267cd7bdd08ee224a89bb4568e9646beae",
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "azimuthDegrees": 0,
+    "rollDegrees": 0
+  },
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "padding": 16,
+    "origin": [
+      512,
+      470
+    ]
+  },
+  "pixelsPerUnit": 78,
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "coordinateConvention": "+x unit-forward, +y anatomical right, +z up; heading rotates model about z; camera remains fixed",
+  "headingOrder": [
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw",
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse"
+  ],
+  "firstFacingRadians": 1.5707963267948966,
+  "headingStepRadians": 0.39269908169872414,
+  "scalePolicy": "Same pixels-per-unit for every view; no per-heading bounding-box fit",
+  "views": [
+    {
+      "heading": "ne",
+      "headingIndex": 10,
+      "facingRadians": 5.497787143782138,
+      "image": "guide-ne.png",
+      "sha256": "f2295cf90983f5360d7349f371db4cd611fc4f09678d606fb42ce224ca52872e",
+      "bounds": {
+        "left": 265.1843780268356,
+        "top": 240.55840703827997,
+        "right": 699.2489467260095,
+        "bottom": 671.0610472508921
+      },
+      "coveredPixels": 34477,
+      "triangleCount": 672,
+      "projectedForward": [
+        55.1543289325507,
+        -45.1797812964864
+      ],
+      "projectedForwardAngleDegrees": -39.32268990964004
+    },
+    {
+      "heading": "sw",
+      "headingIndex": 2,
+      "facingRadians": 2.356194490192345,
+      "image": "guide-sw.png",
+      "sha256": "d2d3f3cc3b944b485dd81ac6d0134269d7470b23c1c29a44ccb306e1c53d7457",
+      "bounds": {
+        "left": 324.75105327399035,
+        "top": 251.04336793495528,
+        "right": 758.8156219731644,
+        "bottom": 556.2769144484989
+      },
+      "coveredPixels": 30557,
+      "triangleCount": 672,
+      "projectedForward": [
+        -55.1543289325507,
+        45.17978129648645
+      ],
+      "projectedForwardAngleDegrees": 140.67731009035992
+    }
+  ]
+}

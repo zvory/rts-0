@@ -1,0 +1,130 @@
+{
+  "assets": [
+    {
+      "unit": "tank",
+      "part": "hull",
+      "heading": "ne",
+      "id": "tank-hull-ne",
+      "worldPerMetre": 11
+    },
+    {
+      "unit": "tank",
+      "part": "hull",
+      "heading": "sw",
+      "id": "tank-hull-sw",
+      "worldPerMetre": 11
+    },
+    {
+      "unit": "tank",
+      "part": "turret",
+      "heading": "ne",
+      "id": "tank-turret-ne",
+      "worldPerMetre": 11
+    },
+    {
+      "unit": "tank",
+      "part": "turret",
+      "heading": "sw",
+      "id": "tank-turret-sw",
+      "worldPerMetre": 11
+    },
+    {
+      "unit": "scout_car",
+      "part": "body",
+      "heading": "ne",
+      "id": "scout_car-body-ne",
+      "worldPerMetre": 16
+    },
+    {
+      "unit": "scout_car",
+      "part": "body",
+      "heading": "sw",
+      "id": "scout_car-body-sw",
+      "worldPerMetre": 16
+    },
+    {
+      "unit": "scout_car",
+      "part": "machine_gun",
+      "heading": "ne",
+      "id": "scout_car-machine_gun-ne",
+      "worldPerMetre": 16
+    },
+    {
+      "unit": "scout_car",
+      "part": "machine_gun",
+      "heading": "sw",
+      "id": "scout_car-machine_gun-sw",
+      "worldPerMetre": 16
+    },
+    {
+      "unit": "command_car",
+      "part": "body",
+      "heading": "ne",
+      "id": "command_car-body-ne",
+      "worldPerMetre": 16
+    },
+    {
+      "unit": "command_car",
+      "part": "body",
+      "heading": "sw",
+      "id": "command_car-body-sw",
+      "worldPerMetre": 16
+    },
+    {
+      "unit": "anti_tank_gun",
+      "part": "body",
+      "heading": "ne",
+      "id": "anti_tank_gun-body-ne",
+      "worldPerMetre": 17
+    },
+    {
+      "unit": "anti_tank_gun",
+      "part": "body",
+      "heading": "sw",
+      "id": "anti_tank_gun-body-sw",
+      "worldPerMetre": 17
+    },
+    {
+      "unit": "mortar_team",
+      "part": "body",
+      "heading": "ne",
+      "id": "mortar_team-body-ne",
+      "worldPerMetre": 14
+    },
+    {
+      "unit": "mortar_team",
+      "part": "body",
+      "heading": "sw",
+      "id": "mortar_team-body-sw",
+      "worldPerMetre": 14
+    },
+    {
+      "unit": "rocket_launcher",
+      "part": "body",
+      "heading": "ne",
+      "id": "rocket_launcher-body-ne",
+      "worldPerMetre": 13
+    },
+    {
+      "unit": "rocket_launcher",
+      "part": "body",
+      "heading": "sw",
+      "id": "rocket_launcher-body-sw",
+      "worldPerMetre": 13
+    },
+    {
+      "unit": "worker",
+      "part": "body",
+      "heading": "ne",
+      "id": "worker-body-ne",
+      "worldPerMetre": 30
+    },
+    {
+      "unit": "worker",
+      "part": "body",
+      "heading": "sw",
+      "id": "worker-body-sw",
+      "worldPerMetre": 30
+    }
+  ]
+}
