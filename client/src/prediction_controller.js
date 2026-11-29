@@ -834,7 +834,13 @@ function rallyPlansEqual(a, b) {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) {
     if (a[i].kind !== b[i].kind) return false;
-    if (JSON.stringify(a[i].points || []) !== JSON.stringify(b[i].points || [])) return false;
+    const aPoints = a[i].points || [];
+    const bPoints = b[i].points || [];
+    if (aPoints.length !== bPoints.length) return false;
+    for (let j = 0; j < aPoints.length; j += 1) {
+      if (Math.abs(aPoints[j].x - bPoints[j].x) > 0.5 ||
+          Math.abs(aPoints[j].y - bPoints[j].y) > 0.5) return false;
+    }
     if (Math.abs(a[i].x - b[i].x) > 0.5 || Math.abs(a[i].y - b[i].y) > 0.5) return false;
   }
   return true;
