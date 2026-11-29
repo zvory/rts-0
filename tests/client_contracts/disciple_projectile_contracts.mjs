@@ -41,7 +41,7 @@ for (const [kind, dao] of [[KIND.WARRIOR, undefined], [KIND.WIND_ADEPT, "wind"],
   }
 }
 assert.equal(entityAttackRangeTiles({ kind: KIND.WIND_ADEPT, dao: "wind" }), 0.75);
-assert.equal(entityAttackRangeTiles({ kind: KIND.MAGIC_ADEPT, dao: "magic" }), 5);
+assert.equal(entityAttackRangeTiles({ kind: KIND.MAGIC_ADEPT, dao: "magic" }), 7);
 assert.equal(entityAttackRangeTiles({ kind: KIND.WAR_ADEPT, dao: "war" }), 1.75);
 assert.equal(entityAttackRangeTiles({ kind: KIND.WARRIOR }), 0.75);
 
