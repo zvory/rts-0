@@ -70,6 +70,7 @@ export const MINIMAP_FOG_EXPLORED_ALPHA = 0.48;
 export const MINIMAP_FOG_UNEXPLORED_ALPHA = 0.8;
 
 export const CAMERA = Object.freeze({
+  experimentalMapTilt: 35, // Degrees from vertical: 55 degrees above the ground.
   minZoom: 0.4,
   maxZoom: 2.0,
   labMaxZoom: 8.0,
