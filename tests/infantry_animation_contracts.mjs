@@ -18,6 +18,9 @@ for(let d=0;d<16;d++){
  for(const[phase,pose]of[[0,12],[.3,13],[.8,14]])assert.equal(infantryPoseFrame(pf,e,{recoilProgress:1,recoilPhase:phase,recoilWeaponKind:WEAPON_KIND.PANZERFAUST_LOADED_SHOT}),d*16+pose);
  assert.equal(infantryPoseFrame(pf,e,{recoilProgress:1,recoilPhase:.9,recoilWeaponKind:WEAPON_KIND.RIFLEMAN_RIFLE}),d*16+15);
  assert.equal(infantryPoseFrame(pf,{...e,facing:e.facing+Math.PI},{now:0,frameStripMoving:true}),((d+8)%16)*16+2,'movement uses body rather than weapon bearing');
+ const stopped={...e,facing:e.facing+Math.PI,panzerfaustWindupProgress:.6};
+ assert.equal(infantryPoseFrame(pf,stopped,{frameStripMoving:true}),d*16+10,'launcher windup uses weapon bearing despite lingering movement');
+ assert.equal(infantryPoseFrame(pf,{...stopped,panzerfaustWindupProgress:undefined},{frameStripMoving:true,recoilProgress:1,recoilPhase:0,recoilWeaponKind:WEAPON_KIND.PANZERFAUST_LOADED_SHOT}),d*16+12,'launcher release uses weapon bearing despite lingering movement');
 }
 assert.deepEqual(experimentalInfantryMuzzle({poseGeometry:{muzzleByFrame:[{x:8,y:-20}]}},{x:100,y:200},0,.5,true,10),{x:104,y:195});
 assert.equal(experimentalInfantryShadowVolumes({kind:'rifleman'}),null);
@@ -73,6 +76,7 @@ import {_drawPanzerfaustShots} from '../client/src/renderer/panzerfaust_feedback
 import {RecordingGraphics} from './client_contracts/pixi_fakes.mjs';
 const launch = {from: 9, fromX: 200, fromY: 300, toX: 500, toY: 300, createdAt: 0, durationMs: 500};
 const launchRenderer = {_experimentalGraphicsEnabled: true, _feedbackGfx: new RecordingGraphics(),
+  _experimentalRiflemanFrameStrip: () => ({strip: loaded}),
   _unitRenderContexts: new Map([[9, {occupiedTrench: true}]]), visualNow: () => 100};
 let visibleShooter = {id: 9, kind: 'panzerfaust'};
 let liveLaunches = [launch];
@@ -93,6 +97,14 @@ assert.deepEqual(launch, {from: 9, fromX: 200, fromY: 300, toX: 500, toY: 300, c
 liveLaunches = [];
 _drawPanzerfaustShots.call(launchRenderer, launchState);
 assert.equal(launchRenderer._experimentalPanzerfaustOrigins.size, 0, 'expired launch geometry is released');
+visibleShooter = {id: 9, kind: 'panzerfaust', panzerfaustLoaded: true};
+liveLaunches = [launch];
+launchRenderer._experimentalRiflemanFrameStrip = () => null;
+_drawPanzerfaustShots.call(launchRenderer, launchState);
+assert.deepEqual([...launchRenderer._experimentalPanzerfaustOrigins.values()], [{x: 200, y: 300}], 'unavailable launcher atlas keeps normal-art launch geometry');
+launchRenderer._experimentalRiflemanFrameStrip = () => ({strip: loaded});
+_drawPanzerfaustShots.call(launchRenderer, launchState);
+assert.deepEqual([...launchRenderer._experimentalPanzerfaustOrigins.values()], [{x: 200, y: 300}], 'loading the launcher atlas must not move an existing flight');
 console.log('Experimental launcher flight remains stable across trench exit, shooter disappearance and reconstructed presentation frames');
 
 import {getVisualProfile} from "../client/src/visual_profiles.js";

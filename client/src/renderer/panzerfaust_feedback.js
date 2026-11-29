@@ -31,7 +31,8 @@ export function _drawPanzerfaustShots(state) {
         const context = this._unitRenderContexts?.get?.(shot.from);
         const at = { x: shot.fromX, y: shot.fromY };
         let muzzle = at;
-        if (attacker) {
+        const experimental = attacker && this._experimentalRiflemanFrameStrip?.(attacker, context);
+        if (experimental?.strip === experimentalPanzerfaust) {
           const facing = Math.atan2(shot.toY - shot.fromY, shot.toX - shot.fromX);
           const direction = ((Math.round((facing - Math.PI / 2) / (Math.PI / 8)) % 16) + 16) % 16;
           muzzle = experimentalInfantryMuzzle(experimentalPanzerfaust, at, direction * 16 + 12,

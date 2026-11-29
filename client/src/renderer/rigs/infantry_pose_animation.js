@@ -5,7 +5,10 @@ export function infantryPoseFrame(instance,entity,context){
  const strip=instance.strip;
  if(strip.infantryAnimation==='rifleman')return riflemanPoseFrame(instance,entity,context);
  const moving=typeof context.frameStripMoving==="boolean"?context.frameStripMoving:entity.state==="move",now=Number(context.now)||0;
- const facing=!moving&&Number.isFinite(entity.weaponFacing)?entity.weaponFacing:Number.isFinite(entity.facing)?entity.facing:0;
+ // Movement can linger briefly after stopping; launcher handling already owns the pose.
+ const launching=Number.isFinite(entity.panzerfaustWindupProgress)
+  || Number(context.recoilProgress)>0&&context.recoilWeaponKind===WEAPON_KIND.PANZERFAUST_LOADED_SHOT;
+ const facing=(!moving||launching)&&Number.isFinite(entity.weaponFacing)?entity.weaponFacing:Number.isFinite(entity.facing)?entity.facing:0;
  const direction=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;instance.poseDirection=direction;
  const firing=Number(context.recoilProgress)>0,mg=strip.infantryAnimation==='machine_gunner',trench=Boolean(context.occupiedTrench);let pose=0;
  if(mg){
