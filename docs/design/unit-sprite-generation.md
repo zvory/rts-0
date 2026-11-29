@@ -144,7 +144,10 @@ including when the bar becomes visible through selection or damage.
 1. Keep each generated image's RGB and alpha together. Remove disconnected artifacts while
    preserving its connected soft-alpha boundary; a threshold used to locate the body must not
    become a hard final cutout.
-2. Align using uniform scale and translation, stable body landmarks and ground contact. Keep a
+2. Follow the [shared-model size and shadow rules](unit-pose-guides.md#shared-model-size-and-shadows):
+   calibrate using a named physical body feature against the pose model, not the whole outline,
+   and derive simplified shadow groups from that same model and its pivots.
+   Align using uniform scale and translation, stable body landmarks and ground contact. Keep a
    shared scale across a pose family. Preserve authored head/shoulder motion rather than centering
    the helmet independently in every frame. Document anchors, world scale and registration.
 3. A bounding-box fit is not contour registration. Do not force an old alpha outline onto new RGB,

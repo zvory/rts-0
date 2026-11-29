@@ -138,6 +138,10 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
   `scripts/art/render-unit-pose-guide.mjs`; use it as the primary pose/camera reference
   and existing art as the secondary character/style reference. Follow the reproducible
   [pose-guide method](docs/design/unit-pose-guides.md).
+  Use that same model as the source of physical scale, attachment pivots and simplified
+  shadow boxes. Calibrate generated views against a named, stable body feature rather than
+  their whole outlines; review heading changes at a fixed world anchor and camera. Follow
+  [shared-model size and shadows](docs/design/unit-pose-guides.md#shared-model-size-and-shadows).
 - Generated sprites: only the user may approve appearance. Agents may reject candidates for
   defects but must never grant visual approval. Keep fresh generations labeled candidates;
   obtain explicit user visual approval before calling them approved, multiplying them into a

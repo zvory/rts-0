@@ -113,6 +113,41 @@ to its own bounding box. It fails if geometry enters the canvas margin; reduce t
 shared scale or increase `--size` (maximum 2048). Retain the same scale/camera while
 rotating a unit through headings. Do not mirror a bitmap to manufacture another view.
 
+## Shared-model size and shadows
+
+Use one unit model as the source of pose guides, physical dimensions, attachment pivots
+and simplified shadow geometry. Keep its dimensions and world-units conversion fixed
+across headings. Preserve assembled context when generating separate movable parts.
+
+Derive shadow boxes from that model rather than choosing an unrelated generic proxy.
+Collapse wheels, hatches and other small details into a few conservative boxes; do not
+send the full generation mesh to the shadow renderer. Preserve independently rotating
+groups and their shared pivots, and make their shadow headings follow the rendered sprite
+headings, including direction snapping. Match contact-shadow footprints to the same model.
+
+Image generation can change apparent proportions even with a correct guide. Calibrate
+each generated view against the same named physical body feature, such as the hull's
+top deck or the turret body, and its expected projection from the model. Whole-image
+bounding boxes and longest silhouette axes are not physical size references: barrels,
+tracks, exhausts and visible side faces can change them between views. A planar feature's
+projected area can be useful when it is invariant across the reviewed headings; do not
+assume every feature or animated pose has invariant visible area.
+
+Record the source-image hash, matching landmarks or material region, model dimensions,
+registration method and annotation uncertainty. Use uniform scaling and translation while
+preserving ground anchors and attachment pivots. Do not stretch artwork to conceal differing
+proportions, or force every heading into equal screen bounds. Foreshortening and camera depth
+can legitimately change those bounds; report remaining generated shape differences.
+
+Before directional review, compare all headings at one world anchor with identical camera,
+zoom and viewport. Include a turn-in-place review and independently aimed movable parts
+when applicable; verify size, pivots and shadows together. Add reproducible registration
+and shadow-geometry checks to the unit's tooling when implementing its pipeline. A moving
+demo can supplement this check, but cannot isolate size variation from camera depth.
+The tank's [size registration](../../client/assets/rigs/kriegsia-tank-eight-review-v1/SIZE_REGISTRATION.md)
+and `scripts/art/build-tank-shadow-model.mjs` are worked examples, not universal constants
+or a shared tool that already enforces this policy for every unit.
+
 ## Camera and heading contract
 
 The camera stays fixed while the model rotates. The sixteen-heading order is the
