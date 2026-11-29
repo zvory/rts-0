@@ -30,6 +30,7 @@ use rts_sim::game::entity::EntityKind;
 use rts_sim::game::Game;
 use rts_sim::protocol::{Snapshot, StartPayload};
 
+mod chat;
 mod mirror;
 mod opening;
 mod rush_handoff;
@@ -307,6 +308,7 @@ pub struct AiController {
     last_decision_trace: Option<AiDecisionTraceSnapshot>,
     last_debug_map_layers: Vec<ObserverMapAnalysisLayer>,
     custom_strategy: Option<Box<dyn AiStrategy>>,
+    chat: chat::AiChat,
     strategy_initialized: bool,
     pressure_waves: crate::pressure::PressureWaves,
     retired_barracks: BTreeSet<u32>,
@@ -361,6 +363,7 @@ impl AiController {
             last_decision_trace: None,
             last_debug_map_layers: Vec::new(),
             custom_strategy: None,
+            chat: Default::default(),
             strategy_initialized: false,
             pressure_waves: Default::default(),
             retired_barracks: BTreeSet::new(),
@@ -424,6 +427,11 @@ impl AiController {
 
     fn profile(&self) -> &'static AiProfile {
         profile_by_id(self.behavior_profile_id).unwrap_or_else(legacy_fallback_profile)
+    }
+
+    /// Public decisions waiting for the authoritative host's ordinary all-chat/replay log.
+    pub fn take_chat_messages(&mut self) -> Vec<rts_sim::game::replay::ChatLogEntry> {
+        self.chat.take()
     }
 
     pub fn think(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
@@ -594,6 +602,8 @@ impl AiController {
             }
             let mut actions = AiActions::for_frame(&frame);
             strategy.step(&frame, &mut actions);
+            self.chat
+                .record(tick, self.player, context.start, actions.take_chat_tags());
             commands.extend(
                 actions
                     .into_requests()

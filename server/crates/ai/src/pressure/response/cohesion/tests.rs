@@ -490,3 +490,37 @@ fn simulator_executes_the_checked_withdrawal_around_a_wall_and_known_firing_area
     }
     panic!("native Tanks did not finish the queued safe withdrawal");
 }
+
+#[test]
+fn public_tags_report_strength_gate_and_accepted_response_transitions() {
+    let (start, mut s) = fixture(1, 0, 0);
+    s.entities.iter_mut().find(|e| e.owner == 1).unwrap().hp = 89;
+    let mut response = PressureResponse::with_cohesive_reserve();
+    let tags = |response: &mut PressureResponse, s: &Snapshot| {
+        let f = AiFrame::from_host(&start, s, 1, [], Some(&[1, 2])).unwrap();
+        let mut actions = AiActions::for_frame(&f);
+        let eligible = f.owned().iter().map(|e| e.id).collect();
+        let areas = [DefendedArea {
+            anchor: (66.5 * 32., 60.5 * 32.),
+            radius_tiles: None,
+            members: BTreeSet::from([0]),
+        }];
+        response.step_defended(&f, &eligible, &areas, &mut actions);
+        actions.take_chat_tags()
+    };
+    assert_eq!(
+        tags(&mut response, &s),
+        BTreeSet::from([
+            crate::sdk::AiChatTag::RetreatOverwhelmed,
+            crate::sdk::AiChatTag::InsufficientForces
+        ])
+    );
+    s.tick = 9;
+    s.entities.iter_mut().find(|e| e.owner == 1).unwrap().hp = 100;
+    assert_eq!(
+        tags(&mut response, &s),
+        BTreeSet::from([crate::sdk::AiChatTag::Counterattacking])
+    );
+    s.tick = 18;
+    assert!(tags(&mut response, &s).is_empty());
+}

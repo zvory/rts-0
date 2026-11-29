@@ -116,7 +116,6 @@ export class PixiPresentationAdapter {
           visualFrameStripOverrides: view.visualFrameStripOverrides,
           visualGrassTechnique: view.visualGrassTechnique,
           visualShorelineTechnique: view.visualShorelineTechnique,
-          observerMapAnalysis: view.observerMapAnalysis,
           feedbackView: view.feedback,
           reconciledGroundDecals: groundDecals,
           onGroundDecalsStaged: () => {
@@ -271,7 +270,6 @@ export class PixiPresentationAdapter {
       visualFrameStripOverrides: visualProfile?.frameStripOverrides || null,
       visualGrassTechnique: visualProfile?.grassTechnique || 0,
       visualShorelineTechnique: visualProfile?.shorelineTechnique || 0,
-      observerMapAnalysis: recordOfType(layers.tacticalFeedback, "observerMapAnalysis")?.model || null,
       feedback,
       marquee: marqueeForFrame(layers.screenOverlay),
       groundDecals,

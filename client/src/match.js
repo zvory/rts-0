@@ -484,7 +484,6 @@ export class Match {
       capabilities: this.capabilities,
       replayViewer: this.replayViewer,
       observerAnalysisOverlayPreferences: options.observerAnalysisOverlayPreferences || null,
-      aiDiagnosticsPanelPreferences: options.aiDiagnosticsPanelPreferences || null,
       getEntities: () => this.state.entitiesInterpolated(1, { includePrediction: false }),
       getCameraBounds: () => this.cameraWorldBounds(),
       getPlayers: () => this.state.players,

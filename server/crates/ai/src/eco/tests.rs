@@ -1216,3 +1216,33 @@ mod armor;
 mod micro;
 
 mod sentries;
+
+#[test]
+fn threshold_chat_is_once_and_does_not_claim_an_offensive_launch() {
+    let (start, s, sites) = fixture();
+    let plain = frame(&start, &s, &sites);
+    let cost = AiRulebook::for_frame(&plain)
+        .unwrap()
+        .cost(EntityKind::Rifleman)
+        .unwrap();
+    let f = plain
+        .with_lifetime_mined(crate::sdk::AiResourceTotals {
+            steel: (cost.steel + cost.oil) * 100,
+            oil: 0,
+        })
+        .with_losses(&std::collections::BTreeMap::from([(
+            2,
+            std::collections::BTreeMap::from([(EntityKind::Rifleman, 15)]),
+        )]));
+    let mut strategy = EcoStrategy::default();
+    let mut actions = AiActions::for_frame(&f);
+    strategy.step(&f, &mut actions);
+    let tags = actions.take_chat_tags();
+    assert!(tags.contains(&AiChatTag::AttackThreshold));
+    assert!(!tags.contains(&AiChatTag::Attacking));
+    let mut actions = AiActions::for_frame(&f);
+    strategy.step(&f, &mut actions);
+    assert!(!actions
+        .take_chat_tags()
+        .contains(&AiChatTag::AttackThreshold));
+}

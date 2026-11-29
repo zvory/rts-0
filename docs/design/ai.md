@@ -406,8 +406,20 @@ empty-only batches recompute the hull, with empty observations excluded for sixt
 Once all three candidates have observations, Eco commits to weakest first, second-weakest next,
 with stable-ID ties. That batch order stays fixed during combat; after it is cleared, the hull is
 recomputed. Scout targeting reuses the existing spare-car/reserved-defense-flight mechanism.
-Eco observer diagnostics show the lifetime/loss trigger inputs, current state and target, staged
-Tank count, and the three survey values/ages; those lines contain only SDK-visible facts.
+Eco reports six named decisions through ordinary game all-chat: `15% attack triggered`,
+`Not enough forces`, `Retreating: enemy force is overwhelming`, `Attacking`, `Counterattacking`,
+and `Taking a new base`. The threshold message means activation, not launch. `Attacking` requires
+an accepted offensive wave order; `Counterattacking` requires an accepted home-response attack
+order on entering fighting mode. The local below-90% strength gate reports insufficient forces;
+a retreat message additionally requires an accepted movement order on entering withdrawal mode.
+Wounded-unit repair micro does not report overwhelming-enemy retreats. A new expansion frontier
+reports taking a base. These typed notices do not consume action capacity, reserve actors, use
+randomness, or alter decisions. Duplicate unit events collapse within a decision and each category
+has a ten-second simulation-time cooldown. The authoritative roster supplies sender identity.
+Live and offline hosts preserve the same all-chat rows in replay `chatLog`, capped at the shared
+10,000-entry replay limit. Ordinary observer resource/loss statistics remain; the in-game AI
+diagnostics panel, trace payload, and map-analysis rendering are removed. Offline decision traces
+and internal strategy map analysis remain available to tools.
 Once a scouted attack queue exists, it owns the armor ahead of optional expansion escorts; infantry
 expansion screening and the Engineer route check continue. Each target uses Pressure’s staging geometry in three parallel ranks, two tiles apart. Ordinary movement gathers the cohort; attack-move begins at launch. Cohort membership
 is frozen so ongoing production cannot postpone departure. An armored cohort attacks once 90% of

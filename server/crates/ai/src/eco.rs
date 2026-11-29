@@ -1,6 +1,6 @@
 //! Economic infantry and Tank defense, authored exclusively against the public, fog-filtered SDK.
 use crate::sdk::{
-    AiActions, AiBaseSiteId, AiCompletion, AiEntity, AiFrame, AiRulebook, AiStrategy,
+    AiActions, AiBaseSiteId, AiChatTag, AiCompletion, AiEntity, AiFrame, AiRulebook, AiStrategy,
     DefensePlanner, EntityKind, KnownBuildSiteExclusions, UpgradeKind, WorldQueries,
 };
 use std::collections::BTreeMap;
@@ -164,6 +164,7 @@ impl AiStrategy for EcoStrategy {
         let sites = owned_sites(frame);
         let bases = sites.len();
         self.defense.finish_completed_expansion(&sites);
+        let previous_frontier = self.defense.frontier();
         let required_structure = next_structure(frame, bases, self.overflow_works);
         // Plan expansion cover alongside the owned-base defenses while the Engineer is home.
         // The prospective site remains selected only through travel and construction.
@@ -206,6 +207,9 @@ impl AiStrategy for EcoStrategy {
                 self.defense.prepare_expansion(site);
             }
         }
+        if self.defense.frontier().is_some() && self.defense.frontier() != previous_frontier {
+            actions.announce(AiChatTag::TakingBase);
+        }
         self.refresh_depot_reservation(frame, rules);
         let scout_sites = self.targeting.update(
             frame,
@@ -213,7 +217,11 @@ impl AiStrategy for EcoStrategy {
             self.offense.has_targets(),
         );
         self.recon.prioritize(&scout_sites);
+        let was_activated = self.offense.activated();
         self.offense.observe(frame, &self.targeting.ranked());
+        if !was_activated && self.offense.activated() {
+            actions.announce(AiChatTag::AttackThreshold);
+        }
         // A chosen offensive owns the armor; optional expansion escorts cannot hold it home.
         // Infantry screening and the builder's route check continue independently.
         let push = if self.offense.has_targets() {

@@ -281,6 +281,9 @@ impl PressureResponse {
                     .or_else(|| staging_point(frame, unit, target, rear, &visible, slot, &occupied))
             };
             let changed_mode = self.fighting.get(&unit.id) != Some(&ready);
+            if changed_mode && !ready {
+                actions.announce(crate::sdk::AiChatTag::InsufficientForces);
+            }
             let Some(point) = destination else {
                 retreat_posts.remove(&unit.id);
                 if changed_mode || self.issued.remove(&unit.id).is_some() {
@@ -313,6 +316,7 @@ impl PressureResponse {
                 });
             if reissue {
                 if let Ok(group) = UnitGroup::new([unit.id]) {
+                    let mut retreat_move = false;
                     let result = if ready {
                         actions.attack_move(&group, point.0, point.1, false)
                     } else if unit.kind == EntityKind::Tank {
@@ -323,6 +327,7 @@ impl PressureResponse {
                                 .take(24)
                                 .collect::<Vec<_>>();
                             if let Some((first, rest)) = points.split_first() {
+                                retreat_move = true;
                                 actions.move_route(&group, *first, rest)
                             } else {
                                 actions.hold_position(&group, false)
@@ -331,9 +336,17 @@ impl PressureResponse {
                             actions.hold_position(&group, false)
                         }
                     } else {
+                        retreat_move = true;
                         actions.move_group(&group, point.0, point.1, false)
                     };
                     if result.is_ok() {
+                        if changed_mode {
+                            if ready {
+                                actions.announce(crate::sdk::AiChatTag::Counterattacking);
+                            } else if retreat_move {
+                                actions.announce(crate::sdk::AiChatTag::RetreatOverwhelmed);
+                            }
+                        }
                         self.issued.insert(unit.id, (frame.tick(), point));
                         self.fighting.insert(unit.id, ready);
                     }
