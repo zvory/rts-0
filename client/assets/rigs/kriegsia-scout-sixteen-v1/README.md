@@ -16,10 +16,10 @@ they are generated views, not mirrored or rotated bitmaps. The first candidate r
 headings and was rejected before packing.
 
 `registration.json` hashes the four raw source sheets and records each heading's landmarks.
-A body's exposed rear wood corners establish uniform model-area scale and center translation.
+A body's large upper-deck perimeter (hood front to rear cargo floor) establishes uniform model-area scale. Exposed rear-wood corners independently establish center translation.
 The plate is centered at model forward -1.2 m, the wood-floor center; its white dot, plate and
 corner lines belong to the body. The gun's plain pole is pinned to [-1.2, 0, 1.01] and follows
-weapon bearing independently. Receiver-top model area sets uniform gun scale. No artwork is
+weapon bearing independently. The visible receiver-and-feed-box silhouette sets gun scale against the isolated 3D model component; barrel, pole and handles are excluded. No artwork is
 stretched to fit the model. Manual annotations have about 3–8 source-pixel uncertainty; the south
 pole contact is inferred where the forward barrel occludes it.
 

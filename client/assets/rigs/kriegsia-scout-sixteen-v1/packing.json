@@ -15,7 +15,7 @@
       },
       "sourcePivot": [
         223.5,
-        249.84968691215957
+        253.67876394413875
       ],
       "attachmentPoint": [
         223.5,
@@ -25,20 +25,20 @@
         160,
         176
       ],
-      "scale": 0.46496083787863546,
+      "scale": 0.5326009312736575,
       "principalExtentScale": 0.4673306083540961,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            175,
-            244
+            180,
+            107
           ],
           [
-            272,
-            244
+            266,
+            107
           ],
           [
             272,
@@ -49,8 +49,8 @@
             316
           ]
         ],
-        "sourceArea": 6984,
-        "targetArea": 1509.8610480334464
+        "sourceArea": 19123.5,
+        "targetArea": 5424.643761248983
       },
       "clipped": 0,
       "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
@@ -69,8 +69,8 @@
         "h": 444
       },
       "sourcePivot": [
-        217.15118445184322,
-        219.93657416981824
+        215.13264049263302,
+        221.53331558747016
       ],
       "attachmentPoint": [
         194,
@@ -80,20 +80,20 @@
         160,
         176
       ],
-      "scale": 0.634742634157082,
+      "scale": 0.6953718730956612,
       "principalExtentScale": 0.5766172003533195,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            174,
-            205
+            227,
+            110
           ],
           [
-            239,
-            226
+            287,
+            128
           ],
           [
             219,
@@ -104,8 +104,8 @@
             249
           ]
         ],
-        "sourceArea": 3747.5,
-        "targetArea": 1509.8610480334755
+        "sourceArea": 11170.5,
+        "targetArea": 5401.406378960935
       },
       "clipped": 0,
       "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
@@ -124,8 +124,8 @@
         "h": 444
       },
       "sourcePivot": [
-        205.95256896119656,
-        242.27863634516743
+        205.91694584401705,
+        242.28494106861763
       ],
       "attachmentPoint": [
         159.5,
@@ -135,20 +135,20 @@
         160,
         176
       ],
-      "scale": 0.584529575108003,
+      "scale": 0.5849781777717572,
       "principalExtentScale": 0.45743143931639807,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            603,
-            207
+            725,
+            101
           ],
           [
-            653,
-            253
+            777,
+            143
           ],
           [
             608,
@@ -159,8 +159,8 @@
             249
           ]
         ],
-        "sourceArea": 4419,
-        "targetArea": 1509.86104803349
+        "sourceArea": 15591,
+        "targetArea": 5335.23191290276
       },
       "clipped": 0,
       "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
@@ -179,8 +179,8 @@
         "h": 444
       },
       "sourcePivot": [
-        229.51372778364245,
-        219.9432646721844
+        221.85971934193657,
+        218.7783994418958
       ],
       "attachmentPoint": [
         170.75,
@@ -190,20 +190,20 @@
         160,
         176
       ],
-      "scale": 0.6037223196433913,
+      "scale": 0.6941336110864501,
       "principalExtentScale": 0.5601372315443395,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            640,
-            175
+            749,
+            137
           ],
           [
-            662,
-            224
+            780,
+            185
           ],
           [
             590,
@@ -214,8 +214,8 @@
             197
           ]
         ],
-        "sourceArea": 4142.5,
-        "targetArea": 1509.861048033461
+        "sourceArea": 10867.5,
+        "targetArea": 5236.194825658778
       },
       "clipped": 0,
       "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
@@ -234,8 +234,8 @@
         "h": 444
       },
       "sourcePivot": [
-        213.93204313465972,
-        245.890039599886
+        209.84100016215342,
+        244.03237330265875
       ],
       "attachmentPoint": [
         141.5,
@@ -245,20 +245,20 @@
         160,
         176
       ],
-      "scale": 0.5301521031045588,
+      "scale": 0.5618881770662981,
       "principalExtentScale": 0.48640939367029973,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            1068,
-            179
+            1224,
+            178
           ],
           [
-            1068,
-            247
+            1224,
+            248
           ],
           [
             989,
@@ -269,8 +269,8 @@
             179
           ]
         ],
-        "sourceArea": 5372,
-        "targetArea": 1509.8610480334755
+        "sourceArea": 16215,
+        "targetArea": 5119.372615988483
       },
       "clipped": 0,
       "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
@@ -289,8 +289,8 @@
         "h": 444
       },
       "sourcePivot": [
-        217.89563197692036,
-        224.18797886375984
+        207.9224089620219,
+        215.90224519926443
       ],
       "attachmentPoint": [
         162,
@@ -300,20 +300,20 @@
         160,
         176
       ],
-      "scale": 0.6347002939886623,
+      "scale": 0.7725416599502232,
       "principalExtentScale": 0.583662600043943,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            1094,
-            165
+            1206,
+            190
           ],
           [
-            1072,
-            213
+            1188,
+            225
           ],
           [
             1006,
@@ -324,8 +324,8 @@
             142
           ]
         ],
-        "sourceArea": 3748,
-        "targetArea": 1509.8610480334755
+        "sourceArea": 8382,
+        "targetArea": 5002.5504063181725
       },
       "clipped": 0,
       "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
@@ -344,8 +344,8 @@
         "h": 444
       },
       "sourcePivot": [
-        213.51157184756215,
-        230.81357226534448
+        207.4767179360084,
+        221.99471929724447
       ],
       "attachmentPoint": [
         163,
@@ -355,20 +355,20 @@
         160,
         176
       ],
-      "scale": 0.5375580169927717,
+      "scale": 0.6104969444155053,
       "principalExtentScale": 0.4759297532443337,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            1550,
-            154
+            1654,
+            253
           ],
           [
-            1493,
-            204
+            1614,
+            284
           ],
           [
             1435,
@@ -379,8 +379,8 @@
             113
           ]
         ],
-        "sourceArea": 5225,
-        "targetArea": 1509.8610480334755
+        "sourceArea": 13156.5,
+        "targetArea": 4903.513319074205
       },
       "clipped": 0,
       "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
@@ -399,8 +399,8 @@
         "h": 444
       },
       "sourcePivot": [
-        242.4316434704442,
-        208.2725265564659
+        242.4506910310421,
+        208.33279646129137
       ],
       "attachmentPoint": [
         221.25,
@@ -410,20 +410,20 @@
         160,
         176
       ],
-      "scale": 0.6937631550320558,
+      "scale": 0.6931398500786119,
       "principalExtentScale": 0.5971366063819008,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            1594,
-            152
+            1633,
+            260
           ],
           [
-            1534,
-            174
+            1576,
+            278
           ],
           [
             1510,
@@ -434,8 +434,8 @@
             109
           ]
         ],
-        "sourceArea": 3137,
-        "targetArea": 1509.861048033461
+        "sourceArea": 10068.5,
+        "targetArea": 4837.338853016045
       },
       "clipped": 0,
       "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
@@ -455,7 +455,7 @@
       },
       "sourcePivot": [
         223,
-        232.9072997366792
+        223.2509240801097
       ],
       "attachmentPoint": [
         223,
@@ -465,20 +465,20 @@
         160,
         176
       ],
-      "scale": 0.4774284869485471,
+      "scale": 0.5271339628221984,
       "principalExtentScale": 0.4394283764331508,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            271,
-            609
+            254,
+            750
           ],
           [
-            175,
-            609
+            185,
+            750
           ],
           [
             175,
@@ -489,8 +489,8 @@
             540
           ]
         ],
-        "sourceArea": 6624,
-        "targetArea": 1509.861048033461
+        "sourceArea": 17325,
+        "targetArea": 4814.101470727997
       },
       "clipped": 0,
       "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
@@ -509,8 +509,8 @@
         "h": 443
       },
       "sourcePivot": [
-        201.5972537120748,
-        231.0878095296432
+        206.06191374948708,
+        216.96082281397162
       ],
       "attachmentPoint": [
         226.75,
@@ -520,20 +520,20 @@
         160,
         176
       ],
-      "scale": 0.5842321802400531,
+      "scale": 0.7103143144743558,
       "principalExtentScale": 0.596365800295276,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            241,
-            636
+            212,
+            710
           ],
           [
-            179,
-            612
+            153,
+            689
           ],
           [
             211,
@@ -544,8 +544,8 @@
             579
           ]
         ],
-        "sourceArea": 4423.5,
-        "targetArea": 1509.861048033461
+        "sourceArea": 9587.5,
+        "targetArea": 4837.33885301603
       },
       "clipped": 0,
       "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
@@ -564,8 +564,8 @@
         "h": 443
       },
       "sourcePivot": [
-        233.5229571842639,
-        210.5324542784071
+        238.9270394093659,
+        202.63536061729025
       ],
       "attachmentPoint": [
         283.5,
@@ -575,20 +575,20 @@
         160,
         176
       ],
-      "scale": 0.5433074641425929,
+      "scale": 0.6091787495773588,
       "principalExtentScale": 0.4508171574062896,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            727,
-            628
+            582,
+            713
           ],
           [
-            673,
-            585
+            549,
+            683
           ],
           [
             727,
@@ -599,8 +599,8 @@
             578
           ]
         ],
-        "sourceArea": 5115,
-        "targetArea": 1509.8610480334755
+        "sourceArea": 13213.5,
+        "targetArea": 4903.51331907422
       },
       "clipped": 0,
       "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
@@ -619,8 +619,8 @@
         "h": 443
       },
       "sourcePivot": [
-        226.73829715856874,
-        211.08431682779877
+        231.71955160259373,
+        206.94590063309226
       ],
       "attachmentPoint": [
         279.5,
@@ -630,20 +630,20 @@
         160,
         176
       ],
-      "scale": 0.6724000958622395,
+      "scale": 0.7424998140109377,
       "principalExtentScale": 0.5805977129033489,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            702,
-            645
+            586,
+            679
           ],
           [
-            682,
-            599
+            564,
+            638
           ],
           [
             743,
@@ -654,8 +654,8 @@
             623
           ]
         ],
-        "sourceArea": 3339.5,
-        "targetArea": 1509.8610480334755
+        "sourceArea": 9074,
+        "targetArea": 5002.550406318158
       },
       "clipped": 0,
       "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
@@ -674,8 +674,8 @@
         "h": 443
       },
       "sourcePivot": [
-        229.094160562369,
-        223.1970189717167
+        234.4898338193391,
+        220.74694439961237
       ],
       "attachmentPoint": [
         300,
@@ -685,20 +685,20 @@
         160,
         176
       ],
-      "scale": 0.5415632944276295,
+      "scale": 0.586168563427274,
       "principalExtentScale": 0.48593572939881724,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            1148,
-            668
+            995,
+            674
           ],
           [
-            1148,
-            602
+            995,
+            611
           ],
           [
             1226,
@@ -709,8 +709,8 @@
             668
           ]
         ],
-        "sourceArea": 5148,
-        "targetArea": 1509.86104803349
+        "sourceArea": 14899.5,
+        "targetArea": 5119.372615988497
       },
       "clipped": 0,
       "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
@@ -729,8 +729,8 @@
         "h": 443
       },
       "sourcePivot": [
-        220.36232615460463,
-        210.02727205963964
+        225.95359429051803,
+        209.17633573074076
       ],
       "attachmentPoint": [
         274.75,
@@ -740,32 +740,32 @@
         160,
         176
       ],
-      "scale": 0.6522980583667113,
+      "scale": 0.7270407222132673,
       "principalExtentScale": 0.5605692494384589,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            1139,
-            611
+            992,
+            637
           ],
           [
-            1120,
-            660
-          ],
-          [
-            1183,
-            680
+            1012,
+            591
           ],
           [
             1205,
             632
+          ],
+          [
+            1183,
+            680
           ]
         ],
-        "sourceArea": 3548.5,
-        "targetArea": 1509.861048033461
+        "sourceArea": 9906,
+        "targetArea": 5236.194825658793
       },
       "clipped": 0,
       "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
@@ -784,8 +784,8 @@
         "h": 443
       },
       "sourcePivot": [
-        216.99819042313405,
-        224.94472338851546
+        223.4075748112084,
+        226.07908217719694
       ],
       "attachmentPoint": [
         266.75,
@@ -795,20 +795,20 @@
         160,
         176
       ],
-      "scale": 0.5457670912575066,
+      "scale": 0.626473952006388,
       "principalExtentScale": 0.4596957323633035,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            1542,
-            674
+            1430,
+            574
           ],
           [
-            1593,
-            633
+            1476,
+            543
           ],
           [
             1654,
@@ -819,8 +819,8 @@
             724
           ]
         ],
-        "sourceArea": 5069,
-        "targetArea": 1509.8610480334755
+        "sourceArea": 13594,
+        "targetArea": 5335.231912902775
       },
       "clipped": 0,
       "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
@@ -839,8 +839,8 @@
         "h": 443
       },
       "sourcePivot": [
-        219.85720646812516,
-        207.11113921763496
+        225.55253374153583,
+        211.6163494723057
       ],
       "attachmentPoint": [
         245,
@@ -850,20 +850,20 @@
         160,
         176
       ],
-      "scale": 0.5844634481124684,
+      "scale": 0.7556276795916109,
       "principalExtentScale": 0.5788980820203916,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "rear-wood-deck-area-and-center",
+        "method": "large-upper-body-model-area-rear-deck-pinned",
         "corners": [
           [
-            1529,
-            650
+            1480,
+            572
           ],
           [
-            1585,
-            628
+            1534,
+            554
           ],
           [
             1623,
@@ -874,8 +874,8 @@
             714
           ]
         ],
-        "sourceArea": 4420,
-        "targetArea": 1509.861048033461
+        "sourceArea": 9460,
+        "targetArea": 5401.406378960921
       },
       "clipped": 0,
       "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
@@ -895,7 +895,7 @@
       },
       "sourcePivot": [
         222,
-        317.24269912878617
+        320.34652258989934
       ],
       "attachmentPoint": [
         222,
@@ -905,32 +905,57 @@
         160,
         176
       ],
-      "scale": 0.26493361705873053,
+      "scale": 0.28294554567651675,
       "principalExtentScale": 0.25514981859070945,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            187,
-            222
+            210,
+            198
           ],
           [
-            242,
-            222
+            244,
+            198
           ],
           [
-            242,
-            266
+            244,
+            225
           ],
           [
-            187,
-            266
+            248,
+            246
+          ],
+          [
+            247,
+            277
+          ],
+          [
+            231,
+            292
+          ],
+          [
+            193,
+            291
+          ],
+          [
+            177,
+            265
+          ],
+          [
+            178,
+            224
+          ],
+          [
+            209,
+            224
           ]
         ],
-        "sourceArea": 2420,
-        "targetArea": 169.85936790372944
+        "sourceArea": 5280,
+        "modelArea": 4128,
+        "targetArea": 422.7072
       },
       "clipped": 0,
       "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
@@ -949,8 +974,8 @@
         "h": 444
       },
       "sourcePivot": [
-        216.4488875948742,
-        267.8991387932052
+        218.14195241304984,
+        266.6867437724166
       ],
       "attachmentPoint": [
         180,
@@ -960,32 +985,49 @@
         160,
         176
       ],
-      "scale": 0.40316851274456994,
+      "scale": 0.38527245914636765,
       "principalExtentScale": 0.37799010654453885,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            161,
-            219
+            160,
+            213
           ],
           [
-            175,
-            200
+            177,
+            198
           ],
           [
-            211,
-            209
+            210,
+            206
           ],
           [
-            199,
-            237
+            219,
+            221
+          ],
+          [
+            208,
+            251
+          ],
+          [
+            184,
+            271
+          ],
+          [
+            163,
+            255
+          ],
+          [
+            154,
+            242
           ]
         ],
-        "sourceArea": 1045,
-        "targetArea": 169.85936790375854
+        "sourceArea": 3063,
+        "modelArea": 4440,
+        "targetArea": 454.656
       },
       "clipped": 0,
       "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
@@ -1004,8 +1046,8 @@
         "h": 444
       },
       "sourcePivot": [
-        301.9173969410836,
-        323.6401410057576
+        287.7083786950193,
+        325.5786215005138
       ],
       "attachmentPoint": [
         182,
@@ -1015,32 +1057,49 @@
         160,
         176
       ],
-      "scale": 0.22643003509243842,
+      "scale": 0.25686611347907085,
       "principalExtentScale": 0.2867079409219657,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            575,
-            230
-          ],
-          [
-            621,
-            192
-          ],
-          [
-            673,
+            574,
             224
           ],
           [
-            631,
+            624,
+            190
+          ],
+          [
+            654,
+            193
+          ],
+          [
+            681,
+            219
+          ],
+          [
+            689,
+            242
+          ],
+          [
+            666,
+            263
+          ],
+          [
+            621,
+            284
+          ],
+          [
+            578,
             259
           ]
         ],
-        "sourceArea": 3313,
-        "targetArea": 169.8593679037731
+        "sourceArea": 7091,
+        "modelArea": 4569,
+        "targetArea": 467.8656
       },
       "clipped": 0,
       "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
@@ -1059,8 +1118,8 @@
         "h": 444
       },
       "sourcePivot": [
-        234.36175831293025,
-        270.54160999032104
+        241.44543145912695,
+        271.8395652571982
       ],
       "attachmentPoint": [
         155,
@@ -1070,32 +1129,49 @@
         160,
         176
       ],
-      "scale": 0.44702857903607246,
+      "scale": 0.4103973275349735,
       "principalExtentScale": 0.4159662764883686,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            588,
-            179
+            582,
+            177
           ],
           [
-            623,
-            167
+            620,
+            165
           ],
           [
-            641,
-            184
+            635,
+            174
           ],
           [
-            601,
-            197
+            650,
+            183
+          ],
+          [
+            653,
+            204
+          ],
+          [
+            610,
+            220
+          ],
+          [
+            589,
+            211
+          ],
+          [
+            581,
+            199
           ]
         ],
-        "sourceArea": 850,
-        "targetArea": 169.85936790375854
+        "sourceArea": 2742,
+        "modelArea": 4510,
+        "targetArea": 461.824
       },
       "clipped": 0,
       "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
@@ -1114,8 +1190,8 @@
         "h": 444
       },
       "sourcePivot": [
-        324.8712576885192,
-        403.21395476759244
+        331.7902103093053,
+        406.5541494920818
       ],
       "attachmentPoint": [
         167,
@@ -1125,32 +1201,53 @@
         160,
         176
       ],
-      "scale": 0.24323616953608718,
+      "scale": 0.23302355114375156,
       "principalExtentScale": 0.29962720744854804,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            1017,
-            213
+            1012,
+            195
           ],
           [
-            1104,
-            213
+            1032,
+            195
           ],
           [
-            1104,
-            246
+            1035,
+            167
           ],
           [
-            1017,
-            246
+            1091,
+            167
+          ],
+          [
+            1094,
+            196
+          ],
+          [
+            1116,
+            196
+          ],
+          [
+            1118,
+            248
+          ],
+          [
+            1108,
+            259
+          ],
+          [
+            1014,
+            259
           ]
         ],
-        "sourceArea": 2871,
-        "targetArea": 169.85936790375854
+        "sourceArea": 8126,
+        "modelArea": 4309,
+        "targetArea": 441.2416
       },
       "clipped": 0,
       "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
@@ -1169,8 +1266,8 @@
         "h": 444
       },
       "sourcePivot": [
-        245.1797184736076,
-        297.58230359029346
+        246.97347856478393,
+        299.12823729586603
       ],
       "attachmentPoint": [
         154,
@@ -1180,32 +1277,45 @@
         160,
         176
       ],
-      "scale": 0.3890884359190295,
+      "scale": 0.38158165743699757,
       "principalExtentScale": 0.404266174129955,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            1039,
-            156
+            1031,
+            148
           ],
           [
-            1057,
-            137
+            1054,
+            138
           ],
           [
-            1095,
-            160
+            1097,
+            150
           ],
           [
-            1084,
-            179
+            1100,
+            187
+          ],
+          [
+            1080,
+            198
+          ],
+          [
+            1034,
+            186
+          ],
+          [
+            1028,
+            158
           ]
         ],
-        "sourceArea": 1122,
-        "targetArea": 169.85936790375854
+        "sourceArea": 3157,
+        "modelArea": 4489,
+        "targetArea": 459.6736
       },
       "clipped": 0,
       "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
@@ -1224,8 +1334,8 @@
         "h": 444
       },
       "sourcePivot": [
-        322.24928651769125,
-        447.07534610354594
+        326.8566749641502,
+        453.9950815418273
       ],
       "attachmentPoint": [
         215,
@@ -1235,32 +1345,45 @@
         160,
         176
       ],
-      "scale": 0.2531755807353034,
+      "scale": 0.2427472513934985,
       "principalExtentScale": 0.2952118509762306,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            1516,
-            159
+            1510,
+            147
           ],
           [
-            1558,
-            139
+            1555,
+            137
           ],
           [
-            1607,
-            175
+            1616,
+            176
           ],
           [
-            1568,
-            199
+            1615,
+            215
+          ],
+          [
+            1586,
+            245
+          ],
+          [
+            1539,
+            225
+          ],
+          [
+            1507,
+            194
           ]
         ],
-        "sourceArea": 2650,
-        "targetArea": 169.859367903744
+        "sourceArea": 7919,
+        "modelArea": 4557,
+        "targetArea": 466.6368
       },
       "clipped": 0,
       "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
@@ -1279,8 +1402,8 @@
         "h": 444
       },
       "sourcePivot": [
-        254.2126176967933,
-        286.86232704169413
+        258.31919543212814,
+        300.1640295750742
       ],
       "attachmentPoint": [
         224,
@@ -1290,32 +1413,45 @@
         160,
         176
       ],
-      "scale": 0.4863876394391074,
+      "scale": 0.4281873050282124,
       "principalExtentScale": 0.39803958848482845,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            1543,
-            129
+            1531,
+            125
           ],
           [
             1564,
-            124
+            122
           ],
           [
-            1587,
-            155
+            1588,
+            151
           ],
           [
-            1568,
-            159
+            1592,
+            173
+          ],
+          [
+            1567,
+            187
+          ],
+          [
+            1547,
+            174
+          ],
+          [
+            1539,
+            146
           ]
         ],
-        "sourceArea": 718,
-        "targetArea": 169.85936790378764
+        "sourceArea": 2477,
+        "modelArea": 4435,
+        "targetArea": 454.144
       },
       "clipped": 0,
       "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
@@ -1335,7 +1471,7 @@
       },
       "sourcePivot": [
         222,
-        420.9525354319968
+        435.68111224079814
       ],
       "attachmentPoint": [
         222,
@@ -1345,32 +1481,49 @@
         160,
         176
       ],
-      "scale": 0.26885048277196405,
+      "scale": 0.2491187554490717,
       "principalExtentScale": 0.27009481697627774,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            204,
-            563
+            195,
+            545
           ],
           [
-            254,
-            563
+            246,
+            545
           ],
           [
-            254,
+            269,
+            565
+          ],
+          [
+            270,
             610
           ],
           [
-            204,
-            610
+            250,
+            636
+          ],
+          [
+            222,
+            651
+          ],
+          [
+            202,
+            650
+          ],
+          [
+            192,
+            626
           ]
         ],
-        "sourceArea": 2350,
-        "targetArea": 169.85936790378764
+        "sourceArea": 6869,
+        "modelArea": 4163,
+        "targetArea": 426.2912
       },
       "clipped": 0,
       "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
@@ -1389,8 +1542,8 @@
         "h": 443
       },
       "sourcePivot": [
-        202.32573231366763,
-        334.2706359442532
+        204.8728417442834,
+        326.02024007946983
       ],
       "attachmentPoint": [
         241,
@@ -1400,32 +1553,45 @@
         160,
         176
       ],
-      "scale": 0.37996954259104765,
+      "scale": 0.40675891800856395,
       "principalExtentScale": 0.392206260174587,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            225,
-            565
+            221,
+            561
           ],
           [
-            260,
-            577
+            257,
+            571
           ],
           [
-            247,
-            608
+            264,
+            598
           ],
           [
-            215,
-            596
+            254,
+            635
+          ],
+          [
+            228,
+            632
+          ],
+          [
+            205,
+            618
+          ],
+          [
+            211,
+            582
           ]
         ],
-        "sourceArea": 1176.5,
-        "targetArea": 169.859367903744
+        "sourceArea": 2946,
+        "modelArea": 4760,
+        "targetArea": 487.424
       },
       "clipped": 0,
       "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
@@ -1444,8 +1610,8 @@
         "h": 443
       },
       "sourcePivot": [
-        127.01908651633626,
-        453.20045284559404
+        144.2317747275344,
+        427.34909475256063
       ],
       "attachmentPoint": [
         249,
@@ -1455,32 +1621,49 @@
         160,
         176
       ],
-      "scale": 0.22259958236170954,
+      "scale": 0.25917114017105997,
       "principalExtentScale": 0.29653786497967993,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            650,
-            605
+            642,
+            602
           ],
           [
-            694,
-            570
+            692,
+            564
+          ],
+          [
+            726,
+            567
           ],
           [
             744,
-            606
+            598
           ],
           [
-            700,
-            643
+            744,
+            630
+          ],
+          [
+            709,
+            660
+          ],
+          [
+            681,
+            677
+          ],
+          [
+            646,
+            650
           ]
         ],
-        "sourceArea": 3428,
-        "targetArea": 169.85936790375854
+        "sourceArea": 7810,
+        "modelArea": 5123,
+        "targetArea": 524.5952
       },
       "clipped": 0,
       "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
@@ -1499,8 +1682,8 @@
         "h": 443
       },
       "sourcePivot": [
-        185.490635175967,
-        314.17560454086913
+        198.15054489359437,
+        303.2647914180553
       ],
       "attachmentPoint": [
         282,
@@ -1510,32 +1693,45 @@
         160,
         176
       ],
-      "scale": 0.367601362967408,
+      "scale": 0.4231032152017303,
       "principalExtentScale": 0.40879776435010506,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            680,
+            610
+          ],
+          [
+            726,
+            594
+          ],
+          [
+            745,
+            609
+          ],
+          [
+            748,
+            634
+          ],
+          [
+            719,
+            658
+          ],
+          [
+            695,
+            653
+          ],
           [
             681,
-            620
-          ],
-          [
-            728,
-            605
-          ],
-          [
-            740,
-            628
-          ],
-          [
-            694,
-            643
+            632
           ]
         ],
-        "sourceArea": 1257,
-        "targetArea": 169.85936790375854
+        "sourceArea": 2927,
+        "modelArea": 5117,
+        "targetArea": 523.9808
       },
       "clipped": 0,
       "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
@@ -1554,8 +1750,8 @@
         "h": 443
       },
       "sourcePivot": [
-        112.32845481194795,
-        381.4623830328217
+        138.7404472657055,
+        368.71172513811956
       ],
       "attachmentPoint": [
         279,
@@ -1565,32 +1761,41 @@
         160,
         176
       ],
-      "scale": 0.2303932561294374,
+      "scale": 0.2737781438155898,
       "principalExtentScale": 0.30493398510350883,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            1116,
-            609
+            1107,
+            606
           ],
           [
-            1196,
-            609
+            1191,
+            604
           ],
           [
-            1196,
-            649
+            1200,
+            684
           ],
           [
-            1116,
-            649
+            1135,
+            689
+          ],
+          [
+            1132,
+            663
+          ],
+          [
+            1102,
+            660
           ]
         ],
-        "sourceArea": 3200,
-        "targetArea": 169.85936790375854
+        "sourceArea": 6686,
+        "modelArea": 4894,
+        "targetArea": 501.1456
       },
       "clipped": 0,
       "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
@@ -1609,8 +1814,8 @@
         "h": 443
       },
       "sourcePivot": [
-        172.98009645249527,
-        282.4106825261785
+        182.89765648950473,
+        280.5934686289621
       ],
       "attachmentPoint": [
         268,
@@ -1620,32 +1825,45 @@
         160,
         176
       ],
-      "scale": 0.3733636082959905,
+      "scale": 0.4168742314840972,
       "principalExtentScale": 0.42743277390567286,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            1129,
-            638
+            1127,
+            633
           ],
           [
-            1158,
-            631
+            1152,
+            634
           ],
           [
-            1186,
-            652
+            1187,
+            644
           ],
           [
-            1159,
+            1189,
+            681
+          ],
+          [
+            1170,
+            690
+          ],
+          [
+            1119,
             674
+          ],
+          [
+            1112,
+            648
           ]
         ],
-        "sourceArea": 1218.5,
-        "targetArea": 169.85936790375854
+        "sourceArea": 3011,
+        "modelArea": 5110,
+        "targetArea": 523.264
       },
       "clipped": 0,
       "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
@@ -1664,8 +1882,8 @@
         "h": 443
       },
       "sourcePivot": [
-        167.77568106021283,
-        305.0989555962844
+        185.6603905672833,
+        307.5388961983341
       ],
       "attachmentPoint": [
         277,
@@ -1675,32 +1893,49 @@
         160,
         176
       ],
-      "scale": 0.24859757113736042,
+      "scale": 0.2972741022892709,
       "principalExtentScale": 0.3001968933574449,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            1567,
+            1537,
+            651
+          ],
+          [
+            1579,
+            620
+          ],
+          [
+            1613,
             649
           ],
           [
-            1604,
-            619
+            1648,
+            674
           ],
           [
-            1650,
-            657
+            1667,
+            707
           ],
           [
-            1612,
-            686
+            1642,
+            723
+          ],
+          [
+            1599,
+            712
+          ],
+          [
+            1560,
+            687
           ]
         ],
-        "sourceArea": 2748.5,
-        "targetArea": 169.8593679037731
+        "sourceArea": 5920,
+        "modelArea": 5109,
+        "targetArea": 523.1616
       },
       "clipped": 0,
       "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
@@ -1719,8 +1954,8 @@
         "h": 443
       },
       "sourcePivot": [
-        232.7299116026732,
-        258.7432708443077
+        233.13610073734998,
+        259.0341407974801
       ],
       "attachmentPoint": [
         268,
@@ -1730,32 +1965,49 @@
         160,
         176
       ],
-      "scale": 0.4166432371043678,
+      "scale": 0.4214974260943429,
       "principalExtentScale": 0.3832611106287974,
       "worldScale": 0.5,
       "worldPerMetre": 16,
       "registration": {
-        "method": "annotated-receiver-top-model-area",
-        "corners": [
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
           [
-            1558,
-            675
+            1549,
+            672
           ],
           [
-            1588,
-            663
+            1573,
+            661
           ],
           [
-            1610,
-            692
+            1597,
+            669
           ],
           [
-            1583,
-            699
+            1628,
+            685
+          ],
+          [
+            1628,
+            708
+          ],
+          [
+            1592,
+            716
+          ],
+          [
+            1568,
+            715
+          ],
+          [
+            1555,
+            688
           ]
         ],
-        "sourceArea": 978.5,
-        "targetArea": 169.8593679037731
+        "sourceArea": 2743,
+        "modelArea": 4759,
+        "targetArea": 487.3216
       },
       "clipped": 0,
       "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
