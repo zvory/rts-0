@@ -1,0 +1,2478 @@
+{
+  "schemaVersion": 1,
+  "status": "geometric-references-not-sprite-approval",
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "azimuthDegrees": 0,
+    "rollDegrees": 0
+  },
+  "pixelsPerUnit": 140,
+  "layout": {
+    "columns": 3,
+    "rows": 2,
+    "cellSize": 512
+  },
+  "units": [
+    "rifleman",
+    "machine_gunner",
+    "panzerfaust"
+  ],
+  "poses": [
+    "standing",
+    "prone"
+  ],
+  "headingOrder": [
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw",
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse"
+  ],
+  "headings": [
+    {
+      "heading": "south",
+      "index": 0,
+      "file": "references/guides/south.png",
+      "sha256": "faf611b606db51b4b90c3e7d7904d6be3d68c3727d098da4a3eacf0c777b23fc",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 204.46051175033097,
+            "top": 75.58238134475897,
+            "right": 307.5830169971923,
+            "bottom": 298.5509246693552
+          },
+          "projectedForward": [
+            0,
+            114.68128620045889
+          ],
+          "projectedForwardAngleDegrees": 90
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 199.26835275091935,
+            "top": 65.61471027430466,
+            "right": 312.539349084807,
+            "bottom": 294.198790706762
+          },
+          "projectedForward": [
+            0,
+            114.68128620045889
+          ],
+          "projectedForwardAngleDegrees": 90
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 204.46051175033097,
+            "top": 41.60711277991808,
+            "right": 307.5830169971923,
+            "bottom": 259.6442553678384
+          },
+          "projectedForward": [
+            0,
+            114.68128620045889
+          ],
+          "projectedForwardAngleDegrees": 90
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 204.6452330028842,
+            "top": 75.45968600899567,
+            "right": 303.7726971123446,
+            "bottom": 346.74696458668194
+          },
+          "projectedForward": [
+            0,
+            114.68128620045889
+          ],
+          "projectedForwardAngleDegrees": 90
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 194.48114262765068,
+            "top": 59.5056546098952,
+            "right": 313.1909716353342,
+            "bottom": 375.2306530317731
+          },
+          "projectedForward": [
+            0,
+            114.68128620045889
+          ],
+          "projectedForwardAngleDegrees": 90
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 204.6452330028842,
+            "top": 75.45968600899567,
+            "right": 303.7726971123446,
+            "bottom": 346.74696458668194
+          },
+          "projectedForward": [
+            0,
+            114.68128620045889
+          ],
+          "projectedForwardAngleDegrees": 90
+        }
+      ]
+    },
+    {
+      "heading": "ssw",
+      "index": 1,
+      "file": "references/guides/ssw.png",
+      "sha256": "fce6ad83b06afad30a4f45725d6e6dc1a70f9f5df1401ecda259923c08f65fc5",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 190.8241574243063,
+            "top": 75.82519441534609,
+            "right": 293.18324755572854,
+            "bottom": 286.14457435650905
+          },
+          "projectedForward": [
+            -53.57568053111257,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 116.82396215276304
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 175.90214579082593,
+            "top": 65.61471027430466,
+            "right": 301.98780789093416,
+            "bottom": 279.04018948855867
+          },
+          "projectedForward": [
+            -53.57568053111257,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 116.82396215276304
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 200.3335686504215,
+            "top": 52.909810535301716,
+            "right": 309.3673629621046,
+            "bottom": 251.69864506267095
+          },
+          "projectedForward": [
+            -53.57568053111257,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 116.82396215276304
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 180.30287671146382,
+            "top": 78.4332812064732,
+            "right": 353.76912348181355,
+            "bottom": 332.59814196481307
+          },
+          "projectedForward": [
+            -53.57568053111257,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 116.82396215276304
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 147.08932290882154,
+            "top": 61.72257123856966,
+            "right": 367.39971475307067,
+            "bottom": 364.7494222087551
+          },
+          "projectedForward": [
+            -53.57568053111257,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 116.82396215276304
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 180.30287671146382,
+            "top": 78.4332812064732,
+            "right": 353.76912348181355,
+            "bottom": 332.59814196481307
+          },
+          "projectedForward": [
+            -53.57568053111257,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 116.82396215276304
+        }
+      ]
+    },
+    {
+      "heading": "sw",
+      "index": 2,
+      "file": "references/guides/sw.png",
+      "sha256": "4394e0c9a07a2d2fd0dace96ca42d8d769a8dcb8b7167d47b4e893742c49ee76",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 154.3108930785515,
+            "top": 76.07896588070034,
+            "right": 287.91634890258916,
+            "bottom": 260.12191612740446
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 140.67731009035998
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 133.14127017571823,
+            "top": 65.61471027430466,
+            "right": 295.00195866734873,
+            "bottom": 256.4716442501747
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 140.67731009035998
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 195.54686241103815,
+            "top": 65.49342090190225,
+            "right": 310.9979797464467,
+            "bottom": 255.25626816054216
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 140.67731009035998
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 132.16631788383955,
+            "top": 102.56839983014788,
+            "right": 404.4693453143153,
+            "bottom": 300.97519518399497
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 140.67731009035998
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 103.34978807744815,
+            "top": 87.22519321639993,
+            "right": 421.93964600394895,
+            "bottom": 338.6752022415157
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 140.67731009035998
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 132.16631788383955,
+            "top": 102.56839983014788,
+            "right": 404.4693453143153,
+            "bottom": 300.97519518399497
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 140.67731009035998
+        }
+      ]
+    },
+    {
+      "heading": "wsw",
+      "index": 3,
+      "file": "references/guides/wsw.png",
+      "sha256": "c8ea50ba3911b64f45fb315b362e62bda36ad8aa1972916adb80fd4ac4de25c8",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 133.08498859600962,
+            "top": 76.52146292739545,
+            "right": 283.95537774759117,
+            "bottom": 256.48265946206595
+          },
+          "projectedForward": [
+            -129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 161.25772585799342
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 108.94722387647806,
+            "top": 65.61471027430466,
+            "right": 290.149561060813,
+            "bottom": 257.7716190297899
+          },
+          "projectedForward": [
+            -129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 161.25772585799342
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 199.65209552488372,
+            "top": 76.52146292739545,
+            "right": 306.3366648012859,
+            "bottom": 256.48265946206595
+          },
+          "projectedForward": [
+            -129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 161.25772585799342
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 102.88231460327694,
+            "top": 143.63599465548867,
+            "right": 434.2498451068675,
+            "bottom": 287.17743220279124
+          },
+          "projectedForward": [
+            -129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 161.25772585799342
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 68.06953953257448,
+            "top": 131.58471980598654,
+            "right": 453.3782922475208,
+            "bottom": 296.82008503830866
+          },
+          "projectedForward": [
+            -129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 161.25772585799342
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 102.88231460327694,
+            "top": 143.63599465548867,
+            "right": 434.2498451068675,
+            "bottom": 287.17743220279124
+          },
+          "projectedForward": [
+            -129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 161.25772585799342
+        }
+      ]
+    },
+    {
+      "heading": "west",
+      "index": 4,
+      "file": "references/guides/west.png",
+      "sha256": "72f540220bd131bcff4ccac2f47822e3052e765b5d91fc92678d2d7e1216d04c",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 130.17191669171035,
+            "top": 76.5755504166417,
+            "right": 279.8,
+            "bottom": 256.743052636112
+          },
+          "projectedForward": [
+            -140,
+            0
+          ],
+          "projectedForwardAngleDegrees": 180
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 106.39960757158508,
+            "top": 65.61471027430466,
+            "right": 287.2267618813497,
+            "bottom": 258.04763579427873
+          },
+          "projectedForward": [
+            -140,
+            0
+          ],
+          "projectedForwardAngleDegrees": 180
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 212.00776507409392,
+            "top": 76.5755504166417,
+            "right": 296.6,
+            "bottom": 256.743052636112
+          },
+          "projectedForward": [
+            -140,
+            0
+          ],
+          "projectedForwardAngleDegrees": 180
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 96.87207223398616,
+            "top": 184.45262144754676,
+            "right": 438,
+            "bottom": 268.93468783387544
+          },
+          "projectedForward": [
+            -140,
+            0
+          ],
+          "projectedForwardAngleDegrees": 180
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 61.32141560147011,
+            "top": 175.0397817636723,
+            "right": 456.20000000000005,
+            "bottom": 276.02896905392817
+          },
+          "projectedForward": [
+            -140,
+            0
+          ],
+          "projectedForwardAngleDegrees": 180
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 96.87207223398616,
+            "top": 184.45262144754676,
+            "right": 438,
+            "bottom": 268.93468783387544
+          },
+          "projectedForward": [
+            -140,
+            0
+          ],
+          "projectedForwardAngleDegrees": 180
+        }
+      ]
+    },
+    {
+      "heading": "wnw",
+      "index": 5,
+      "file": "references/guides/wnw.png",
+      "sha256": "972e06fed3cf459fd448dc598c9f76096e675b34b8a0512a494633fa461a559f",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 145.9431519234766,
+            "top": 76.52146292739545,
+            "right": 279.45772363593886,
+            "bottom": 256.482659462066
+          },
+          "projectedForward": [
+            -129.34313455158016,
+            -43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": -161.25772585799348
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 124.84848585811227,
+            "top": 65.61471027430466,
+            "right": 294.27926796572564,
+            "bottom": 257.7716190297899
+          },
+          "projectedForward": [
+            -129.34313455158016,
+            -43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": -161.25772585799348
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 203.19400101846145,
+            "top": 76.52146292739545,
+            "right": 282.76336536759635,
+            "bottom": 256.482659462066
+          },
+          "projectedForward": [
+            -129.34313455158016,
+            -43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": -161.25772585799348
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 113.59745070949944,
+            "top": 152.89977986978096,
+            "right": 434.24984510686755,
+            "bottom": 309.57385875314435
+          },
+          "projectedForward": [
+            -129.34313455158016,
+            -43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": -161.25772585799348
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 80.9277028600415,
+            "top": 135.37064417226173,
+            "right": 453.37829224752085,
+            "bottom": 319.94611894350976
+          },
+          "projectedForward": [
+            -129.34313455158016,
+            -43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": -161.25772585799348
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 113.59745070949944,
+            "top": 152.89977986978096,
+            "right": 434.24984510686755,
+            "bottom": 309.57385875314435
+          },
+          "projectedForward": [
+            -129.34313455158016,
+            -43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": -161.25772585799348
+        }
+      ]
+    },
+    {
+      "heading": "nw",
+      "index": 6,
+      "file": "references/guides/nw.png",
+      "sha256": "601790baa4ee5b8b386598e1122f907f0c595061b7d1b31845cdb55941e8e96a",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 178.06968092641947,
+            "top": 76.07896588070034,
+            "right": 290.4965469315942,
+            "bottom": 255.25626816054216
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            -81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": -140.67731009035998
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 162.52297114758164,
+            "top": 65.61471027430466,
+            "right": 296.4589442402913,
+            "bottom": 256.4716442501747
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            -81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": -140.67731009035998
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 196.01544850171976,
+            "top": 76.07896588070034,
+            "right": 291.0389952097214,
+            "bottom": 255.25626816054216
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            -81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": -140.67731009035998
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 151.96530775706285,
+            "top": 113.3557536920726,
+            "right": 404.4693453143154,
+            "bottom": 350.64145357848514
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            -81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": -140.67731009035998
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 127.1085759253161,
+            "top": 87.18621407938755,
+            "right": 421.93964600394895,
+            "bottom": 364.30564553309637
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            -81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": -140.67731009035998
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 151.96530775706285,
+            "top": 113.3557536920726,
+            "right": 404.4693453143154,
+            "bottom": 350.64145357848514
+          },
+          "projectedForward": [
+            -98.99494936611666,
+            -81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": -140.67731009035998
+        }
+      ]
+    },
+    {
+      "heading": "nnw",
+      "index": 7,
+      "file": "references/guides/nnw.png",
+      "sha256": "4ecca2a5aa0b353d38dc409743042766bd052e078ee98dfd1627e4dc75c0494b",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 196.3625956702545,
+            "top": 75.82519441534609,
+            "right": 301.76444150417785,
+            "bottom": 251.69864506267098
+          },
+          "projectedForward": [
+            -53.57568053111265,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -116.82396215276306
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 190.74506236544943,
+            "top": 48.694189700286046,
+            "right": 306.56142493449653,
+            "bottom": 252.70056376643123
+          },
+          "projectedForward": [
+            -53.57568053111265,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -116.82396215276306
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 196.3625956702545,
+            "top": 75.82519441534609,
+            "right": 301.76444150417785,
+            "bottom": 251.69864506267098
+          },
+          "projectedForward": [
+            -53.57568053111265,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -116.82396215276306
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 186.7047895863508,
+            "top": 89.1524220426551,
+            "right": 353.7691234818136,
+            "bottom": 374.77657220215985
+          },
+          "projectedForward": [
+            -53.57568053111265,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -116.82396215276306
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 175.58895576302984,
+            "top": 57.813530258779,
+            "right": 367.3997147530708,
+            "bottom": 389.8082675109266
+          },
+          "projectedForward": [
+            -53.57568053111265,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -116.82396215276306
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 186.7047895863508,
+            "top": 89.1524220426551,
+            "right": 353.7691234818136,
+            "bottom": 374.77657220215985
+          },
+          "projectedForward": [
+            -53.57568053111265,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -116.82396215276306
+        }
+      ]
+    },
+    {
+      "heading": "north",
+      "index": 8,
+      "file": "references/guides/north.png",
+      "sha256": "e462f78d60abd5371e2158a780419b30e99ea8fb8168ef1ba992d2a94de3acf6",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 204.41698300280768,
+            "top": 75.43834563713531,
+            "right": 307.53948824966903,
+            "bottom": 245.88250102378336
+          },
+          "projectedForward": [
+            -2.842170943040401e-14,
+            -114.68128620045886
+          ],
+          "projectedForwardAngleDegrees": -90.00000000000001
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 199.46065091519299,
+            "top": 46.156486738124926,
+            "right": 312.73164724908065,
+            "bottom": 246.53545108521035
+          },
+          "projectedForward": [
+            -2.842170943040401e-14,
+            -114.68128620045886
+          ],
+          "projectedForwardAngleDegrees": -90.00000000000001
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 204.41698300280768,
+            "top": 75.43834563713531,
+            "right": 307.53948824966903,
+            "bottom": 245.88250102378336
+          },
+          "projectedForward": [
+            -2.842170943040401e-14,
+            -114.68128620045886
+          ],
+          "projectedForwardAngleDegrees": -90.00000000000001
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 208.2273028876554,
+            "top": 83.77204339550465,
+            "right": 307.3547669971158,
+            "bottom": 377.75016739963735
+          },
+          "projectedForward": [
+            -2.842170943040401e-14,
+            -114.68128620045886
+          ],
+          "projectedForwardAngleDegrees": -90.00000000000001
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 198.80902836466575,
+            "top": 51.27822323867784,
+            "right": 317.5188573723493,
+            "bottom": 392.0251841396011
+          },
+          "projectedForward": [
+            -2.842170943040401e-14,
+            -114.68128620045886
+          ],
+          "projectedForwardAngleDegrees": -90.00000000000001
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 208.2273028876554,
+            "top": 83.77204339550465,
+            "right": 307.3547669971158,
+            "bottom": 377.75016739963735
+          },
+          "projectedForward": [
+            -2.842170943040401e-14,
+            -114.68128620045886
+          ],
+          "projectedForwardAngleDegrees": -90.00000000000001
+        }
+      ]
+    },
+    {
+      "heading": "nne",
+      "index": 9,
+      "file": "references/guides/nne.png",
+      "sha256": "8aab66eddb8c78a1f3abe70b3263b86014a576fce8b3367b6646bc82b7d4d430",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 218.81675244427146,
+            "top": 75.82519441534609,
+            "right": 321.1758425756937,
+            "bottom": 238.9844418927502
+          },
+          "projectedForward": [
+            53.575680531112596,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -63.17603784723696
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 210.01219210906584,
+            "top": 61.71974095931651,
+            "right": 336.0978542091741,
+            "bottom": 239.2235084063152
+          },
+          "projectedForward": [
+            53.575680531112596,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -63.17603784723696
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 202.63263703789542,
+            "top": 71.74230362332071,
+            "right": 311.6664313495785,
+            "bottom": 238.9844418927502
+          },
+          "projectedForward": [
+            53.575680531112596,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -63.17603784723696
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 158.2308765181864,
+            "top": 97.92974768890204,
+            "right": 331.6971232885362,
+            "bottom": 374.77657220215985
+          },
+          "projectedForward": [
+            53.575680531112596,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -63.17603784723696
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 144.60028524692927,
+            "top": 68.34632103427538,
+            "right": 364.9106770911785,
+            "bottom": 389.8082675109266
+          },
+          "projectedForward": [
+            53.575680531112596,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -63.17603784723696
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 158.2308765181864,
+            "top": 97.92974768890204,
+            "right": 331.6971232885362,
+            "bottom": 374.77657220215985
+          },
+          "projectedForward": [
+            53.575680531112596,
+            -105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": -63.17603784723696
+        }
+      ]
+    },
+    {
+      "heading": "ne",
+      "index": 10,
+      "file": "references/guides/ne.png",
+      "sha256": "251eebf6e7376ddb93f271f39efbc8732e386ed70cbe955df5690d2481a69c73",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 224.08365109741086,
+            "top": 76.07896588070034,
+            "right": 357.6891069214485,
+            "bottom": 245.52523834283738
+          },
+          "projectedForward": [
+            98.99494936611666,
+            -81.09191514753971
+          ],
+          "projectedForwardAngleDegrees": -39.32268990964004
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 216.99804133265124,
+            "top": 65.61471027430466,
+            "right": 378.85872982428174,
+            "bottom": 246.15675264340763
+          },
+          "projectedForward": [
+            98.99494936611666,
+            -81.09191514753971
+          ],
+          "projectedForwardAngleDegrees": -39.32268990964004
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 201.00202025355333,
+            "top": 59.00606769009909,
+            "right": 316.45313758896185,
+            "bottom": 245.52523834283738
+          },
+          "projectedForward": [
+            98.99494936611666,
+            -81.09191514753971
+          ],
+          "projectedForwardAngleDegrees": -39.32268990964004
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 107.53065468568471,
+            "top": 129.57413672158054,
+            "right": 379.8336821161604,
+            "bottom": 350.64145357848514
+          },
+          "projectedForward": [
+            98.99494936611666,
+            -81.09191514753971
+          ],
+          "projectedForwardAngleDegrees": -39.32268990964004
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 90.06035399605105,
+            "top": 106.64827371479706,
+            "right": 408.6502119225518,
+            "bottom": 364.3056455330964
+          },
+          "projectedForward": [
+            98.99494936611666,
+            -81.09191514753971
+          ],
+          "projectedForwardAngleDegrees": -39.32268990964004
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 107.53065468568471,
+            "top": 129.57413672158054,
+            "right": 379.8336821161604,
+            "bottom": 350.64145357848514
+          },
+          "projectedForward": [
+            98.99494936611666,
+            -81.09191514753971
+          ],
+          "projectedForwardAngleDegrees": -39.32268990964004
+        }
+      ]
+    },
+    {
+      "heading": "ene",
+      "index": 11,
+      "file": "references/guides/ene.png",
+      "sha256": "4aa96893a51594b5718907b563e7871eee5fe97854f27c8dcbf94b7de44cd421",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 228.0446222524088,
+            "top": 76.52146292739545,
+            "right": 378.9150114039904,
+            "bottom": 251.2162640743178
+          },
+          "projectedForward": [
+            129.34313455158008,
+            -43.88662823123488
+          ],
+          "projectedForwardAngleDegrees": -18.7422741420066
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 221.85043893918697,
+            "top": 65.61471027430466,
+            "right": 403.0527761235219,
+            "bottom": 252.18923991877688
+          },
+          "projectedForward": [
+            129.34313455158008,
+            -43.88662823123488
+          ],
+          "projectedForwardAngleDegrees": -18.7422741420066
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 205.66333519871412,
+            "top": 46.91627768274543,
+            "right": 312.3479044751163,
+            "bottom": 251.2162640743178
+          },
+          "projectedForward": [
+            129.34313455158008,
+            -43.88662823123488
+          ],
+          "projectedForwardAngleDegrees": -18.7422741420066
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 77.75015489313247,
+            "top": 163.32071993627108,
+            "right": 409.117685396723,
+            "bottom": 309.5738587531444
+          },
+          "projectedForward": [
+            129.34313455158008,
+            -43.88662823123488
+          ],
+          "projectedForwardAngleDegrees": -18.7422741420066
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 58.62170775247918,
+            "top": 154.45510275228975,
+            "right": 443.93046046742546,
+            "bottom": 319.9461189435099
+          },
+          "projectedForward": [
+            129.34313455158008,
+            -43.88662823123488
+          ],
+          "projectedForwardAngleDegrees": -18.7422741420066
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 77.75015489313247,
+            "top": 158.1218227702036,
+            "right": 409.117685396723,
+            "bottom": 309.5738587531444
+          },
+          "projectedForward": [
+            129.34313455158008,
+            -43.88662823123488
+          ],
+          "projectedForwardAngleDegrees": -18.7422741420066
+        }
+      ]
+    },
+    {
+      "heading": "east",
+      "index": 12,
+      "file": "references/guides/east.png",
+      "sha256": "57d655563a172d305ea7e0be8780369b580073beb1a424c681e86dc1bcb330c6",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 232.2,
+            "top": 76.5755504166417,
+            "right": 381.82808330828965,
+            "bottom": 256.743052636112
+          },
+          "projectedForward": [
+            140,
+            -2.842170943040401e-14
+          ],
+          "projectedForwardAngleDegrees": -1.1631742835066575e-14
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 224.77323811865026,
+            "top": 65.61471027430466,
+            "right": 405.6003924284149,
+            "bottom": 258.04763579427873
+          },
+          "projectedForward": [
+            140,
+            -2.842170943040401e-14
+          ],
+          "projectedForwardAngleDegrees": -1.1631742835066575e-14
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 215.39999999999998,
+            "top": 37.01986133189973,
+            "right": 299.9922349259061,
+            "bottom": 256.743052636112
+          },
+          "projectedForward": [
+            140,
+            -2.842170943040401e-14
+          ],
+          "projectedForwardAngleDegrees": -1.1631742835066575e-14
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 74.00000000000003,
+            "top": 183.60186020041758,
+            "right": 415.12792776601384,
+            "bottom": 270.18520737825986
+          },
+          "projectedForward": [
+            140,
+            -2.842170943040401e-14
+          ],
+          "projectedForwardAngleDegrees": -1.1631742835066575e-14
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 55.79999999999998,
+            "top": 176.26747297114036,
+            "right": 450.6785843985299,
+            "bottom": 277.81443150402686
+          },
+          "projectedForward": [
+            140,
+            -2.842170943040401e-14
+          ],
+          "projectedForwardAngleDegrees": -1.1631742835066575e-14
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 74.00000000000003,
+            "top": 171.64465895339907,
+            "right": 415.12792776601384,
+            "bottom": 270.18520737825986
+          },
+          "projectedForward": [
+            140,
+            -2.842170943040401e-14
+          ],
+          "projectedForwardAngleDegrees": -1.1631742835066575e-14
+        }
+      ]
+    },
+    {
+      "heading": "ese",
+      "index": 13,
+      "file": "references/guides/ese.png",
+      "sha256": "77a13fea9e8016917307c71d56421a7211b39c200bccdc6cf7a1f766c4d944e8",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 232.5422763640611,
+            "top": 76.52146292739545,
+            "right": 366.05684807652335,
+            "bottom": 261.7490548498142
+          },
+          "projectedForward": [
+            129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 18.742274142006558
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 217.72073203427436,
+            "top": 65.61471027430466,
+            "right": 387.1515141418877,
+            "bottom": 263.353998140803
+          },
+          "projectedForward": [
+            129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 18.742274142006558
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 229.23663463240365,
+            "top": 31.11709151950089,
+            "right": 308.80599898153855,
+            "bottom": 264.42111464175645
+          },
+          "projectedForward": [
+            129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 18.742274142006558
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 77.75015489313247,
+            "top": 143.63599465548862,
+            "right": 398.4025492905006,
+            "bottom": 285.23183674255677
+          },
+          "projectedForward": [
+            129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 18.742274142006558
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 58.62170775247918,
+            "top": 131.5847198059865,
+            "right": 431.0722971399585,
+            "bottom": 322.2484913781502
+          },
+          "projectedForward": [
+            129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 18.742274142006558
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 77.75015489313247,
+            "top": 143.63599465548862,
+            "right": 398.4025492905006,
+            "bottom": 285.23183674255677
+          },
+          "projectedForward": [
+            129.34313455158014,
+            43.886628231234795
+          ],
+          "projectedForwardAngleDegrees": 18.742274142006558
+        }
+      ]
+    },
+    {
+      "heading": "se",
+      "index": 14,
+      "file": "references/guides/se.png",
+      "sha256": "92765ccba4b7638ebbca1b7ea95fb008c2c972bd0dbaf7e49a3fe7a0d86b1461",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 221.5034530684058,
+            "top": 76.07896588070034,
+            "right": 333.93031907358056,
+            "bottom": 279.58397576281396
+          },
+          "projectedForward": [
+            98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 39.32268990964003
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 215.54105575970868,
+            "top": 65.61471027430466,
+            "right": 349.47702885241836,
+            "bottom": 272.2229609154473
+          },
+          "projectedForward": [
+            98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 39.32268990964003
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 220.96100479027857,
+            "top": 29.812978236984804,
+            "right": 315.9845514982802,
+            "bottom": 268.20371381420364
+          },
+          "projectedForward": [
+            98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 39.32268990964003
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 107.53065468568462,
+            "top": 102.56839983014791,
+            "right": 360.0346922429371,
+            "bottom": 317.1935782135029
+          },
+          "projectedForward": [
+            98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 39.32268990964003
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 90.06035399605102,
+            "top": 87.22519321639996,
+            "right": 384.89142407468387,
+            "bottom": 358.1372618769252
+          },
+          "projectedForward": [
+            98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 39.32268990964003
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 107.53065468568462,
+            "top": 102.56839983014791,
+            "right": 360.0346922429371,
+            "bottom": 317.1935782135029
+          },
+          "projectedForward": [
+            98.99494936611666,
+            81.09191514753968
+          ],
+          "projectedForwardAngleDegrees": 39.32268990964003
+        }
+      ]
+    },
+    {
+      "heading": "sse",
+      "index": 15,
+      "file": "references/guides/sse.png",
+      "sha256": "b3aef37c1c97bb40275cf812702959d8b37f36ef86e93fe2000ce55b383585cf",
+      "cells": [
+        {
+          "unit": "rifleman",
+          "pose": "standing",
+          "column": 0,
+          "row": 0,
+          "modelFile": "references/models/rifleman-standing.json",
+          "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 210.23555849582218,
+            "top": 75.82519441534609,
+            "right": 315.6374043297455,
+            "bottom": 296.6773651320054
+          },
+          "projectedForward": [
+            53.57568053111265,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 63.176037847236934
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "standing",
+          "column": 1,
+          "row": 0,
+          "modelFile": "references/models/machine_gunner-standing.json",
+          "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 205.43857506550347,
+            "top": 65.61471027430466,
+            "right": 321.2549376345506,
+            "bottom": 292.06574074758913
+          },
+          "projectedForward": [
+            53.57568053111265,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 63.176037847236934
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "standing",
+          "column": 2,
+          "row": 0,
+          "modelFile": "references/models/panzerfaust-standing.json",
+          "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 210.23555849582218,
+            "top": 33.5996941135584,
+            "right": 315.6374043297455,
+            "bottom": 264.7454555155637
+          },
+          "projectedForward": [
+            53.57568053111265,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 63.176037847236934
+        },
+        {
+          "unit": "rifleman",
+          "pose": "prone",
+          "column": 0,
+          "row": 1,
+          "modelFile": "references/models/rifleman-prone.json",
+          "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 158.23087651818634,
+            "top": 78.4332812064732,
+            "right": 325.2952104136492,
+            "bottom": 341.37546761106
+          },
+          "projectedForward": [
+            53.57568053111265,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 63.176037847236934
+        },
+        {
+          "unit": "machine_gunner",
+          "pose": "prone",
+          "column": 1,
+          "row": 1,
+          "modelFile": "references/models/machine_gunner-prone.json",
+          "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 144.60028524692922,
+            "top": 61.722571238569685,
+            "right": 336.41104423697016,
+            "bottom": 375.2822129842515
+          },
+          "projectedForward": [
+            53.57568053111265,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 63.176037847236934
+        },
+        {
+          "unit": "panzerfaust",
+          "pose": "prone",
+          "column": 2,
+          "row": 1,
+          "modelFile": "references/models/panzerfaust-prone.json",
+          "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
+          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "anchor": [
+            256,
+            235
+          ],
+          "bounds": {
+            "left": 158.23087651818634,
+            "top": 78.4332812064732,
+            "right": 325.2952104136492,
+            "bottom": 341.37546761106
+          },
+          "projectedForward": [
+            53.57568053111265,
+            105.95169308267299
+          ],
+          "projectedForwardAngleDegrees": 63.176037847236934
+        }
+      ]
+    }
+  ]
+}

@@ -40,6 +40,10 @@ checked-in PNG atlas and explicit raster metadata are the production source.
 
 ## Raster art rules
 
+Use the [3D pose-guide method](unit-pose-guides.md) for new directional generations:
+render posed geometry at the intended camera, then give the guide priority for pose
+and camera while using existing character art for style. Preserve both inputs.
+
 - New directional generations follow [Generated unit sprites](unit-sprite-generation.md):
   fixed orthographic camera at **55 degrees above ground / 35 degrees from vertical**,
   shaded magenta on designated team materials, and a genuinely transparent background.

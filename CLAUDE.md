@@ -134,6 +134,10 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
 
 ## Specialized workflows
 
+- Generated directional unit art: first render a posed 3D model/mannequin with
+  `scripts/art/render-unit-pose-guide.mjs`; use it as the primary pose/camera reference
+  and existing art as the secondary character/style reference. Follow the reproducible
+  [pose-guide method](docs/design/unit-pose-guides.md).
 - Generated sprites: only the user may approve appearance. Agents may reject candidates for
   defects but must never grant visual approval. Keep fresh generations labeled candidates;
   obtain explicit user visual approval before calling them approved, multiplying them into a
