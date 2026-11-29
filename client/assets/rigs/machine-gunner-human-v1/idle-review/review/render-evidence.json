@@ -1,0 +1,28 @@
+{
+  "status": "candidate, user review pending",
+  "rendererErrors": [],
+  "width": 1800,
+  "height": 2000,
+  "views": [
+    {
+      "view": "quarter",
+      "renderer": {
+        "frame": 4,
+        "calls": 2562,
+        "triangles": 144618,
+        "points": 0,
+        "lines": 82
+      }
+    },
+    {
+      "view": "rts",
+      "renderer": {
+        "frame": 6,
+        "calls": 2562,
+        "triangles": 144618,
+        "points": 0,
+        "lines": 82
+      }
+    }
+  ]
+}
