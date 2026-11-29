@@ -101,11 +101,14 @@ replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 
 ### Experimental battlefield tilt
 
-The experimental graphics preference enables 45 degrees of ground-plane tilt along with
-the 16-direction Rifleman artwork. Switching it off restores top-down projection.
+The experimental graphics preference uses a camera elevation of **55 degrees above the
+ground**, equivalent to **35 degrees away from vertical/top-down** (`CAMERA.experimentalMapTilt`).
+Both match startup and the in-match toggle use that shared value, alongside the 16-direction
+Rifleman artwork. Switching it off restores top-down projection. `mapTilt` always measures
+from vertical; passing 55 to it would mean a different angle and exceed its current bound.
 `rtsMapTilt=0..45` remains available for isolated angle studies when the preference is off.
 The tilt is session-local and is not persisted in `CameraSnapshotV1`.
-Interact launches accept `RTS_INTERACT_MAP_TILT=30` when starting a fresh daemon.
+Interact launches accept `RTS_INTERACT_MAP_TILT=35` when starting a fresh daemon.
 
 The orthographic base coefficients optionally include `mapTilt` in detached projection
 records. Public projection, ground picking, visible-ground polygons and selection queries
@@ -113,8 +116,12 @@ share the worker's homography. With centered screen coordinates `(u,v)`, angle `
 focal distance `d=3*viewportHeight`, projection is
 `(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
 there is no orbit or yaw. The worker draws an overscan ground sheet to a temporary texture,
-then maps it through a perspective mesh. HUD and marquee remain in screen space. The actual
-inverse-projected ground span controls live-player zoom limits. GPU resources resize with
+then maps it through a perspective mesh. HUD and marquee remain in screen space.
+Directional sprite art bakes in its own view: changing terrain tilt does not rotate the
+character inside a bitmap. New directional generations use 55-degree elevation above ground,
+with the same camera for standing, running, prone and trench poses; existing sources retain
+their original generation provenance and require in-game reuse review, especially prone poses.
+The actual inverse-projected ground span controls live-player zoom limits. GPU resources resize with
 viewport/DPR and are disposed on teardown.
 
 Experimental Riflemen preserve the baked sprite shape: feet use the ground homography and
