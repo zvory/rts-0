@@ -1,5 +1,10 @@
 {
-  "status": "candidate-awaiting-user-review",
+  "status": "candidate-awaiting-user-size-review",
+  "visualReview": {
+    "reviewer": "user",
+    "appearance": "User accepted the center sprite appearance and requested it be shrunk to the proper size.",
+    "size": "Uniform 30 percent reduction applied; awaiting user size review."
+  },
   "liveRenderingSelected": false,
   "heading": "ne",
   "pose": "prone-aim",
@@ -22,16 +27,18 @@
     545
   ],
   "sourceHelmetSpanPx": 170,
-  "targetHelmetSpanTexturePx": 22,
-  "scale": 0.12941176470588237,
+  "initialHelmetSpanTexturePx": 22,
+  "targetHelmetSpanTexturePx": 15.399999999999999,
+  "sizeAdjustmentRelativeToFirstPreview": 0.7,
+  "scale": 0.09058823529411765,
   "worldScale": 0.495,
   "scaleRelativeToRifleman": 1.1,
-  "normalization": "Uniform helmet-span registration only; no stretch, rotation or visual acceptance",
+  "normalization": "User-requested uniform 30 percent reduction from the first in-game candidate, preserving abdomen anchor, proportions and worldScale. No nonuniform stretch or rotation.",
   "frameBounds": {
-    "x": 58,
-    "y": 67,
-    "width": 162,
-    "height": 121
+    "x": 79,
+    "y": 85,
+    "width": 114,
+    "height": 85
   },
   "sourceCorePixels": 302109,
   "sourceSoftBoundaryPixels": 304500,
