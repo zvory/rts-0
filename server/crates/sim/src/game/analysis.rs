@@ -56,7 +56,6 @@ impl Game {
     pub fn observer_analysis(&self) -> ObserverAnalysisPayload {
         ObserverAnalysisPayload {
             tick: self.tick_count(),
-            map_analysis: None,
             players: self
                 .state
                 .players
@@ -77,7 +76,6 @@ impl Game {
                         &player.score.buildings_lost_by_kind,
                     ),
                     resources: player.observer_analysis_resources(self.tick_count()),
-                    ai_diagnostics: None,
                 })
                 .collect(),
         }

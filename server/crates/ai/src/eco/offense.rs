@@ -2,8 +2,8 @@
 use super::tactics::TacticalOwnership;
 use crate::pressure::{ground_reachable, StagingLine};
 use crate::sdk::{
-    AiActions, AiBaseSiteId, AiEntity, AiEntityState, AiFrame, AiRulebook, EntityKind, UnitGroup,
-    WorldQueries,
+    AiActions, AiBaseSiteId, AiChatTag, AiEntity, AiEntityState, AiFrame, AiRulebook, EntityKind,
+    UnitGroup, WorldQueries,
 };
 use rts_rules::math::GameplayMath as _;
 use std::collections::{BTreeMap, BTreeSet};
@@ -73,6 +73,9 @@ impl EcoOffense {
             self.launched.len(),
             self.targets.len().saturating_sub(self.index)
         )
+    }
+    pub(super) fn activated(&self) -> bool {
+        self.activated
     }
     pub(super) fn has_targets(&self) -> bool {
         self.index < self.targets.len()
@@ -380,6 +383,7 @@ impl EcoOffense {
                 }
             }
             if sent {
+                actions.announce(AiChatTag::Attacking);
                 self.cohort.clear();
             }
         }

@@ -150,6 +150,8 @@ pub(crate) fn profile_identity_by_id(id: &str) -> Option<AiProfileIdentity> {
                 include_str!("../eco/recon.rs"),
                 include_str!("../eco/targeting.rs"),
                 include_str!("../sdk/losses.rs"),
+                include_str!("../sdk/chat.rs"),
+                include_str!("../live/chat.rs"),
                 include_str!("../eco/sentries.rs"),
                 include_str!("../pressure.rs"),
             ),

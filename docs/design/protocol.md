@@ -1916,62 +1916,8 @@ must not receive this message.
         last5s: { steel: u32, oil: u32 },
         lastMinute: { steel: u32, oil: u32 }
       },
-      aiDiagnostics?: {
-        profileId: string,
-        traceTick: u32,
-        lines: string[]
-      }
     }
-  ],
-  mapAnalysis?: {
-    mapWidth: u32,
-    mapHeight: u32,
-    tileSize: u32,
-    layers: [
-      {
-        id: string,
-        label: string,
-        defaultVisible: bool,
-        primitives: [
-          {
-            kind: "tileRect",
-            id: string,
-            tileX: u32,
-            tileY: u32,
-            tileW: u32,
-            tileH: u32,
-            fill: "#rrggbb",
-            stroke: "#rrggbb",
-            alpha: f32,
-            label?: string,
-            tooltip?: string
-          } | {
-            kind: "marker",
-            id: string,
-            x: f32,
-            y: f32,
-            radius: f32,
-            shape: "circle" | "diamond" | "square",
-            color: "#rrggbb",
-            label?: string,
-            tooltip?: string
-          } | {
-            kind: "line",
-            id: string,
-            x1: f32,
-            y1: f32,
-            x2: f32,
-            y2: f32,
-            color: "#rrggbb",
-            alpha: f32,
-            width: f32,
-            label?: string,
-            tooltip?: string
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }
 ```
 `players` lists every active observed player. `units` is the current living unit inventory by kind.
@@ -1994,21 +1940,12 @@ payouts for that player, `last5s` counts payouts in the most recent five simulat
 `lastMinute` counts payouts in the most recent sixty simulated seconds. Starting resources, lab
 resource edits, refunds, deconstruction refunds, spending, and current stockpile deltas are
 excluded.
-`aiDiagnostics`, when present, contains the latest bounded live AI decision trace for that player:
-the selected profile id, the AI observation tick that produced the trace, and the formatted trace
-lines from the AI decision manager.
-`mapAnalysis`, when present, contains static AI-owned map-analysis overlay primitives built from
-public start-payload terrain, starts, and resource nodes, plus optional live AI plan overlays for
-spectators. Live AI-vs-AI spectator diagnostics use it to draw region fills, choke bands with
-approach markers, base markers, resource-cluster markers, and AI intent lines/markers such as turtle
-defended choke lines, Machine Gunner slots, Anti-Tank Gun backlines, and setup-facing rays. `label`
-is short always-visible overlay text; `tooltip` is longer human-readable hover text explaining what
-the primitive represents. `mapAnalysis` is optional because replay analysis and non-AI live rooms do
-not currently own an AI controller cache for this data.
-
-Observer analysis follows each viewer's observer selection. Narrowed views contain only selected
-player rows and omit unscoped `mapAnalysis`; omniscient views retain all player rows and map layers.
-It is observer-only data for analysis overlays, not an active-player information surface.
+Observer analysis contains resource, loss, production and army statistics only. AI decision
+announcements use ordinary `chat` with `scope: "game"`, `channel: "all"`, authoritative seat
+identity and simulation tick; their rows are retained in replay `chatLog` alongside human chat.
+Live and offline writers share the 10,000-entry replay chat limit. The retired `aiDiagnostics`
+and `mapAnalysis` fields are not emitted. Observer analysis follows each viewer's selection,
+retaining only selected player rows; it is not an active-player information surface.
 Replay playback recomputes the payload from the current authoritative replay `Game` state after
 normal playback ticks and at sampled progress points while an incremental seek advances from its
 restored keyframe to the target tick. Analysis state is not serialized separately in

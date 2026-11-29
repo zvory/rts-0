@@ -326,3 +326,31 @@ fn armored_wave_launches_with_ninety_percent_of_cohort_tanks_without_waiting_for
         .iter()
         .any(|r| matches!(r,AiActionRequest::AttackMove{units,..}if units.len()==9)));
 }
+
+#[test]
+fn attacking_tag_requires_an_accepted_launch_not_just_activation_or_staging() {
+    let (start, mut s, sites) = scene();
+    let mut off = EcoOffense::default();
+    let f = frame(&start, &s, &sites);
+    arm(&mut off, &f);
+    assert!(off.activated());
+    let mut actions = AiActions::for_frame(&f);
+    let pool = off.controlled(&f, &BTreeSet::new());
+    off.step(&f, &mut actions, &pool, &TacticalOwnership::default());
+    assert!(!actions.take_chat_tags().contains(&AiChatTag::Attacking));
+    for e in &mut s.entities {
+        if let Some(p) = off.slots.get(&e.id) {
+            e.x = p.0;
+            e.y = p.1;
+        }
+    }
+    s.tick += 9;
+    let f = frame(&start, &s, &sites);
+    let mut actions = AiActions::for_frame(&f);
+    off.step(&f, &mut actions, &pool, &TacticalOwnership::default());
+    assert!(actions.take_chat_tags().contains(&AiChatTag::Attacking));
+    assert!(actions
+        .into_requests()
+        .iter()
+        .any(|a| matches!(a, AiActionRequest::AttackMove { .. })));
+}
