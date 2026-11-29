@@ -1,4 +1,4 @@
-import { STRIP as RIFLEMAN_INTERMEDIATE } from "./renderer/rigs/rifleman_intermediate_metadata.js";
+import { STRIP as RIFLEMAN_SIXTEEN } from "./renderer/rigs/rifleman_sixteen_metadata.js";
 import { KIND } from "./protocol.js";
 import { LOADED_RIFLEMAN_RIG_KEY } from "./renderer/rigs/live_routing.js";
 import { RIFLEMAN_PANZERFAUST_PNG_FRAME_STRIP } from "./renderer/rigs/rifleman_panzerfaust_png_strip.js";
@@ -166,7 +166,8 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
-  Object.freeze({id:"rifleman-intermediate-playtest",label:"Rifleman remaining eight directions",description:"Candidate intermediate directions only; user review pending.",initialCamera:cameraSnapshot(2000,1900,4),frameStripOverrides:[{id:"rifleman-intermediate-playtest",kind:KIND.RIFLEMAN,strip:RIFLEMAN_INTERMEDIATE}]}),
+  Object.freeze({id:"rifleman-sixteen-playtest",label:"Rifleman full sixteen directions",description:"Original eight plus remaining eight headings; idle, running and firing.",initialCamera:cameraSnapshot(2000,1900,4),frameStripOverrides:[{id:"rifleman-sixteen-playtest",kind:KIND.RIFLEMAN,strip:RIFLEMAN_SIXTEEN}]}),
+  Object.freeze({id:"rifleman-intermediate-playtest",label:"Rifleman full sixteen directions",description:"Original eight plus remaining eight headings; idle, running and firing.",initialCamera:cameraSnapshot(2000,1900,4),frameStripOverrides:[{id:"rifleman-intermediate-playtest",kind:KIND.RIFLEMAN,strip:RIFLEMAN_SIXTEEN}]}),
   Object.freeze({
     id: "infantry-animation-55",
     label: "Directional infantry",
