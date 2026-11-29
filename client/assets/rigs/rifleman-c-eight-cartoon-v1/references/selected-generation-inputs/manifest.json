@@ -1,0 +1,72 @@
+[
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/sources/run-se.png",
+    "local": "references/selected-generation-inputs/b594619f2e1d-run-se.png",
+    "sha256": "b594619f2e1d6d40b74b903d09ebab67f93e0ea688be140a770e02d308f1bb10"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/references/merged-style-se.png",
+    "local": "references/selected-generation-inputs/79204af4b467-merged-style-se.png",
+    "sha256": "79204af4b467ae9623e9424b01e7392c406625e4253bbfdbde83e833f6e8594b"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/references/run-se-guide.png",
+    "local": "references/selected-generation-inputs/8f51e4a75a94-run-se-guide.png",
+    "sha256": "8f51e4a75a94b2bf08b9dcef03e2f028b8efb3eedd73c326e951c5ef56a7e60d"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/sources/run-ne.png",
+    "local": "references/selected-generation-inputs/3756ac694049-run-ne.png",
+    "sha256": "3756ac694049eb8aa046425c3cbb6ddf10fad0e1c17fa0adafbb8adc8908e43a"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/references/merged-style-ne.png",
+    "local": "references/selected-generation-inputs/22891e14ea7e-merged-style-ne.png",
+    "sha256": "22891e14ea7eaf0dc744bae8014561c403bad3582c9a156b418009a5bf251ac2"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/references/run-ne-guide.png",
+    "local": "references/selected-generation-inputs/1f0707acb985-run-ne-guide.png",
+    "sha256": "1f0707acb985e67684b62eb493636c01073273ac1c506f3d50375ea967c7eb14"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/sources/shoot-se.png",
+    "local": "references/selected-generation-inputs/73f8e4333c3b-shoot-se.png",
+    "sha256": "73f8e4333c3b4ed770175af7ed1d66bf2b194c20174521c69e2c22d282b97f9e"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/references/shoot-se-guide.png",
+    "local": "references/selected-generation-inputs/4574fcd7f317-shoot-se-guide.png",
+    "sha256": "4574fcd7f3174015dc040ee39f3d5969067b043ef86ef41bfed8c82ec1db5ee3"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/sources/idle-ne.png",
+    "local": "references/selected-generation-inputs/daeef397ea43-idle-ne.png",
+    "sha256": "daeef397ea436e762bfc5db1c742569061f0933c982478e4a7e670dec7cf2321"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/references/idle-ne-guide.png",
+    "local": "references/selected-generation-inputs/d2fdb7c14703-idle-ne-guide.png",
+    "sha256": "d2fdb7c14703a8462b0d55f06153542a58cc6154f0ecf94294204d51999e52da"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/sources/shoot-ne.png",
+    "local": "references/selected-generation-inputs/b8947931fd15-shoot-ne.png",
+    "sha256": "b8947931fd15917ddc4240f0593328ff2d72352ebdc51c0bfac19e72e133b35a"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/references/shoot-ne-guide.png",
+    "local": "references/selected-generation-inputs/05825493b75a-shoot-ne-guide.png",
+    "sha256": "05825493b75a05f4d23093b5e09d4375462ee37203d6c30065264a25a49c7a77"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/sources/idle-se.png",
+    "local": "references/selected-generation-inputs/18bdb85b5d0a-idle-se.png",
+    "sha256": "18bdb85b5d0ac2402d658cad7cc1bf4a4427165704b7f0984f6bbc2cba4f9953"
+  },
+  {
+    "original": "/tmp/rts-worktrees/rifleman-imagegen-lab/client/assets/rigs/rifleman-c-ne-se-cartoon-v1/references/idle-se-guide.png",
+    "local": "references/selected-generation-inputs/bcc0371f079a-idle-se-guide.png",
+    "sha256": "bcc0371f079a316c02712a5fc513a1d09eaddf21f7b53fb9ba769245528eb067"
+  }
+]
