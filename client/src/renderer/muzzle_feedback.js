@@ -84,7 +84,10 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
         const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
         fallbackFrame = spec.firingStart + direction * spec.firingFrames + 1;
       }
-      origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),context?.occupiedTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+      // The MG candidate has no trench pose/sink; keep its flash on the rendered barrel.
+      const sinkInTrench = context?.occupiedTrench
+        && (!experimental.strip.mgHumanAnimation || experimental.strip.trenchOccupant);
+      origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
     }
     if (experimental) origin = uprightWorldPoint(this, attacker, origin);
     if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
