@@ -1,0 +1,3514 @@
+{
+  "status": "Mechanical size calibration, not appearance approval",
+  "method": "Named leather helmet left/right outline matched to posed 3D mesh. Shared model scale is median of accepted standing idle measurements. One uniform scale per complete heading/action; preserve existing feet/abdomen anchors. Elbow and heel model points retained for inspection; occluded source joints are not guessed.",
+  "modelSha256": "e668cc6cd9f664d95c6ac5178a3abdc894b74eaf3d2bb79111453c3aa2301a3c",
+  "poseSha256": {
+    "idle": "69d264c3b3f8663e48f312c53aef861990c9164b91cc870d0a43a0fdb7ab9839",
+    "run": "1b740b732cf2878ffcc46b6d9f932c14f9811640d5eba8319061e35b192ff323",
+    "prone": "65338d62d120439efd84edbdba410451527d6a2f6a5d8cd6d5a22d562fbef852",
+    "deploy": "8c77084ccf3e372e739294062b4ae292742ed9ddeb0022ac37aea281cea6b4c1"
+  },
+  "modelScale": 0.37550346258161243,
+  "worldPixelsPerMetre": 31.917794319437057,
+  "idleUnchanged": true,
+  "groups": [
+    {
+      "heading": "ne",
+      "action": "run",
+      "scale": 0.2635381700320377,
+      "relativeToPrevious": 0.8172395212762918,
+      "helmetRelativeError": 0.031159568616872968
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "scale": 0.3086188253363188,
+      "relativeToPrevious": 0.7783978504959456,
+      "helmetRelativeError": 0.02040816326530759
+    },
+    {
+      "heading": "ne",
+      "action": "deploy",
+      "scale": 0.28540265410871635,
+      "relativeToPrevious": 0.7728597652923643,
+      "helmetRelativeError": 0.057661388556119686
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "scale": 0.2489159650029384,
+      "relativeToPrevious": 0.8373351559840855,
+      "helmetRelativeError": 0.045528296857074046
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "scale": 0.36883713271901514,
+      "relativeToPrevious": 0.8141129667122567,
+      "helmetRelativeError": 0.04878048780487787
+    },
+    {
+      "heading": "sw",
+      "action": "deploy",
+      "scale": 0.23127573944340313,
+      "relativeToPrevious": 0.8782203386068651,
+      "helmetRelativeError": 0.04073367307526188
+    }
+  ],
+  "records": [
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 0,
+      "frame": 0,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-ne.png",
+      "sourceSha256": "e0ec4003666e15bf701001f0b9494f2f96671ea8230a5b7928bbc821a04975de",
+      "baseline": {
+        "scale": 0.19506735289665528,
+        "sourcePivot": [
+          303.5159751037345,
+          477.1008298755186
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          271,
+          89.93173652694611
+        ],
+        "sourceRight": [
+          334,
+          89.93173652694611
+        ],
+        "sourceBounds": {
+          "x": 271,
+          "y": 65,
+          "width": 63,
+          "height": 48
+        },
+        "modelLeft": [
+          235.49260227535788,
+          166.3220466503832
+        ],
+        "modelRight": [
+          275.94246021015834,
+          166.3220466503832
+        ],
+        "sourceSpan": 63,
+        "modelSpan": 40.44985793480046,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          236.09525542566033,
+          332.3673926623227
+        ],
+        "elbow.L": [
+          203.07550486389115,
+          173.61106512635808
+        ],
+        "heel.R": [
+          259.6672383022719,
+          373.33955652734403
+        ],
+        "elbow.R": [
+          328.32466361601035,
+          239.4914456532472
+        ]
+      }
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 1,
+      "frame": 1,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-ne.png",
+      "sourceSha256": "e0ec4003666e15bf701001f0b9494f2f96671ea8230a5b7928bbc821a04975de",
+      "baseline": {
+        "scale": 0.19506735289665528,
+        "sourcePivot": [
+          300.51212894988834,
+          477.1008298755186
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          268,
+          84.50843373493976
+        ],
+        "sourceRight": [
+          334,
+          84.50843373493976
+        ],
+        "sourceBounds": {
+          "x": 268,
+          "y": 61,
+          "width": 66,
+          "height": 54
+        },
+        "modelLeft": [
+          235.66345309442016,
+          166.17942648759964
+        ],
+        "modelRight": [
+          276.11319751688427,
+          166.17942648759964
+        ],
+        "sourceSpan": 66,
+        "modelSpan": 40.44974442246411,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          236.09525542566033,
+          332.3673926623227
+        ],
+        "elbow.L": [
+          203.04063653776137,
+          173.63476700803875
+        ],
+        "heel.R": [
+          259.6672383022719,
+          373.33955652734403
+        ],
+        "elbow.R": [
+          328.30858718747976,
+          239.55845649953898
+        ]
+      }
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 2,
+      "frame": 2,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-ne.png",
+      "sourceSha256": "e0ec4003666e15bf701001f0b9494f2f96671ea8230a5b7928bbc821a04975de",
+      "baseline": {
+        "scale": 0.19506735289665528,
+        "sourcePivot": [
+          295.6023387400981,
+          478.1008298755186
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          262,
+          81.15265354800239
+        ],
+        "sourceRight": [
+          329,
+          81.15265354800239
+        ],
+        "sourceBounds": {
+          "x": 262,
+          "y": 55,
+          "width": 67,
+          "height": 59
+        },
+        "modelLeft": [
+          235.49260227535788,
+          166.3220466503832
+        ],
+        "modelRight": [
+          275.94246021015834,
+          166.3220466503832
+        ],
+        "sourceSpan": 67,
+        "modelSpan": 40.44985793480046,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          236.09525542566033,
+          332.3673926623227
+        ],
+        "elbow.L": [
+          203.07550486389115,
+          173.61106512635808
+        ],
+        "heel.R": [
+          259.6672383022719,
+          373.33955652734403
+        ],
+        "elbow.R": [
+          328.32466361601035,
+          239.4914456532472
+        ]
+      }
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 3,
+      "frame": 3,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-ne.png",
+      "sourceSha256": "e0ec4003666e15bf701001f0b9494f2f96671ea8230a5b7928bbc821a04975de",
+      "baseline": {
+        "scale": 0.19506735289665528,
+        "sourcePivot": [
+          304.8881973259567,
+          478.1008298755186
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          272,
+          92.96051379638439
+        ],
+        "sourceRight": [
+          344,
+          92.96051379638439
+        ],
+        "sourceBounds": {
+          "x": 272,
+          "y": 65,
+          "width": 72,
+          "height": 60
+        },
+        "modelLeft": [
+          235.3218746604647,
+          166.46507205231563
+        ],
+        "modelRight": [
+          275.7716190829288,
+          166.46507205231563
+        ],
+        "sourceSpan": 72,
+        "modelSpan": 40.44974442246411,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          236.09525542566033,
+          332.3673926623227
+        ],
+        "elbow.L": [
+          203.11038326539352,
+          173.5872739632945
+        ],
+        "heel.R": [
+          259.6672383022719,
+          373.33955652734403
+        ],
+        "elbow.R": [
+          328.3405291444052,
+          239.42455687083464
+        ]
+      }
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 0,
+      "frame": 8,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "baseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.0814158266713,
+          300.94768507387755
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          226,
+          85.24397244546498
+        ],
+        "sourceRight": [
+          283,
+          85.24397244546498
+        ],
+        "sourceBounds": {
+          "x": 226,
+          "y": 59,
+          "width": 57,
+          "height": 49
+        },
+        "modelLeft": [
+          249.24138902077507,
+          164.07073306466276
+        ],
+        "modelRight": [
+          289.5227130348581,
+          164.07073306466276
+        ],
+        "sourceSpan": 57,
+        "modelSpan": 40.281324014083026,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          313.16766560328705,
+          273.50507142155385
+        ],
+        "elbow.L": [
+          180.95669559700633,
+          200.85032662525055
+        ],
+        "heel.R": [
+          186.1178575347564,
+          385.2294112012273
+        ],
+        "elbow.R": [
+          341.03487744475603,
+          230.85304879683338
+        ]
+      },
+      "scale": 0.2635381700320377,
+      "sourcePivot": [
+        225.0814158266713,
+        300.94768507387755
+      ],
+      "scaleRatio": 0.8172395212762918,
+      "helmetSpanAfter": 15.02167569182615,
+      "helmetSpanTarget": 15.125776644660032
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 1,
+      "frame": 9,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "baseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.50641582667132,
+          300.94768507387755
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          226,
+          82.28697571743929
+        ],
+        "sourceRight": [
+          285,
+          82.28697571743929
+        ],
+        "sourceBounds": {
+          "x": 226,
+          "y": 57,
+          "width": 59,
+          "height": 48
+        },
+        "modelLeft": [
+          251.05512127256316,
+          154.58978500309073
+        ],
+        "modelRight": [
+          291.3711993777464,
+          154.58978500309073
+        ],
+        "sourceSpan": 59,
+        "modelSpan": 40.31607810518324,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          281.94726256238255,
+          299.98193983461874
+        ],
+        "elbow.L": [
+          189.50873608945085,
+          194.2532575499656
+        ],
+        "heel.R": [
+          199.38473223596526,
+          347.0712276556331
+        ],
+        "elbow.R": [
+          340.7366351395369,
+          231.11892877253518
+        ]
+      },
+      "scale": 0.2635381700320377,
+      "sourcePivot": [
+        225.50641582667132,
+        300.94768507387755
+      ],
+      "scaleRatio": 0.8172395212762918,
+      "helmetSpanAfter": 15.548752031890226,
+      "helmetSpanTarget": 15.138826926207038
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 2,
+      "frame": 10,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "baseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.13141582667132,
+          300.94768507387755
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          226,
+          81.21573163678427
+        ],
+        "sourceRight": [
+          284,
+          81.21573163678427
+        ],
+        "sourceBounds": {
+          "x": 226,
+          "y": 55,
+          "width": 58,
+          "height": 48
+        },
+        "modelLeft": [
+          255.90376818314186,
+          145.9755962942982
+        ],
+        "modelRight": [
+          296.22682368196786,
+          145.9755962942982
+        ],
+        "sourceSpan": 58,
+        "modelSpan": 40.323055498825994,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          186.0967829697605,
+          380.9471811701998
+        ],
+        "elbow.L": [
+          201.65110633514547,
+          183.09625575397519
+        ],
+        "heel.R": [
+          260.00444821290745,
+          337.6885611106911
+        ],
+        "elbow.R": [
+          338.6151418155197,
+          236.92399157997858
+        ]
+      },
+      "scale": 0.2635381700320377,
+      "sourcePivot": [
+        225.13141582667132,
+        300.94768507387755
+      ],
+      "scaleRatio": 0.8172395212762918,
+      "helmetSpanAfter": 15.285213861858187,
+      "helmetSpanTarget": 15.141446961679689
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 3,
+      "frame": 11,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "baseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.71474916000466,
+          300.94768507387755
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          227,
+          79.03244837758112
+        ],
+        "sourceRight": [
+          285,
+          79.03244837758112
+        ],
+        "sourceBounds": {
+          "x": 227,
+          "y": 56,
+          "width": 58,
+          "height": 45
+        },
+        "modelLeft": [
+          256.27621008416526,
+          151.78837626349116
+        ],
+        "modelRight": [
+          296.58199877158074,
+          151.78837626349116
+        ],
+        "sourceSpan": 58,
+        "modelSpan": 40.305788687415486,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          163.17342395523406,
+          372.55920769551454
+        ],
+        "elbow.L": [
+          207.37106154106874,
+          173.94453540507982
+        ],
+        "heel.R": [
+          311.24487996498385,
+          307.26627818633324
+        ],
+        "elbow.R": [
+          332.8671553081769,
+          246.76659196139443
+        ]
+      },
+      "scale": 0.2635381700320377,
+      "sourcePivot": [
+        225.71474916000466,
+        300.94768507387755
+      ],
+      "scaleRatio": 0.8172395212762918,
+      "helmetSpanAfter": 15.285213861858187,
+      "helmetSpanTarget": 15.134963214207298
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 4,
+      "frame": 12,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "baseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.43141582667133,
+          300.94768507387755
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          227,
+          78.36823319452706
+        ],
+        "sourceRight": [
+          283,
+          78.36823319452706
+        ],
+        "sourceBounds": {
+          "x": 227,
+          "y": 54,
+          "width": 56,
+          "height": 47
+        },
+        "modelLeft": [
+          256.666735403075,
+          170.15321841037957
+        ],
+        "modelRight": [
+          296.94805990482166,
+          170.15321841037957
+        ],
+        "sourceSpan": 56,
+        "modelSpan": 40.28132450174667,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          158.7103916585338,
+          362.7785225530456
+        ],
+        "elbow.L": [
+          205.48498577468456,
+          171.5854146051979
+        ],
+        "heel.R": [
+          340.57512455616495,
+          295.955953484623
+        ],
+        "elbow.R": [
+          329.16930345583046,
+          263.65632900894656
+        ]
+      },
+      "scale": 0.2635381700320377,
+      "sourcePivot": [
+        225.43141582667133,
+        300.94768507387755
+      ],
+      "scaleRatio": 0.8172395212762918,
+      "helmetSpanAfter": 14.758137521794112,
+      "helmetSpanTarget": 15.125776827779418
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 5,
+      "frame": 13,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "baseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.79808249333797,
+          300.94768507387755
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          227,
+          77.88177052999417
+        ],
+        "sourceRight": [
+          284,
+          77.88177052999417
+        ],
+        "sourceBounds": {
+          "x": 227,
+          "y": 54,
+          "width": 57,
+          "height": 46
+        },
+        "modelLeft": [
+          265.6521196683381,
+          168.38320065432117
+        ],
+        "modelRight": [
+          306.1022797870134,
+          168.38320065432117
+        ],
+        "sourceSpan": 57,
+        "modelSpan": 40.450160118675285,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          171.83153337649273,
+          323.224582167438
+        ],
+        "elbow.L": [
+          203.1224139275135,
+          160.3290379378132
+        ],
+        "heel.R": [
+          308.46161056946846,
+          323.1856985640212
+        ],
+        "elbow.R": [
+          334.72967508785626,
+          260.79086437707116
+        ]
+      },
+      "scale": 0.2635381700320377,
+      "sourcePivot": [
+        225.79808249333797,
+        300.94768507387755
+      ],
+      "scaleRatio": 0.8172395212762918,
+      "helmetSpanAfter": 15.02167569182615,
+      "helmetSpanTarget": 15.189175186543217
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 6,
+      "frame": 14,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "baseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.88141582667132,
+          300.94768507387755
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          228,
+          77.72727272727273
+        ],
+        "sourceRight": [
+          284,
+          77.72727272727273
+        ],
+        "sourceBounds": {
+          "x": 228,
+          "y": 52,
+          "width": 56,
+          "height": 48
+        },
+        "modelLeft": [
+          272.87284710204716,
+          159.88835946363633
+        ],
+        "modelRight": [
+          313.4391428464984,
+          159.88835946363633
+        ],
+        "sourceSpan": 56,
+        "modelSpan": 40.566295744451224,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          232.59692490852956,
+          315.23769504675465
+        ],
+        "elbow.L": [
+          199.51982334060182,
+          154.51058719426362
+        ],
+        "heel.R": [
+          213.50426224229727,
+          403.39804600696124
+        ],
+        "elbow.R": [
+          342.2348053932122,
+          248.3920835553568
+        ]
+      },
+      "scale": 0.2635381700320377,
+      "sourcePivot": [
+        225.88141582667132,
+        300.94768507387755
+      ],
+      "scaleRatio": 0.8172395212762918,
+      "helmetSpanAfter": 14.758137521794112,
+      "helmetSpanTarget": 15.232784516151163
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 7,
+      "frame": 15,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "baseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          226.04808249333797,
+          300.94768507387755
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          227,
+          77.79785969084423
+        ],
+        "sourceRight": [
+          285,
+          77.79785969084423
+        ],
+        "sourceBounds": {
+          "x": 227,
+          "y": 53,
+          "width": 58,
+          "height": 48
+        },
+        "modelLeft": [
+          261.6719519585696,
+          156.66375204153587
+        ],
+        "modelRight": [
+          302.09577780603263,
+          156.66375204153587
+        ],
+        "sourceSpan": 58,
+        "modelSpan": 40.423825847463036,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          283.76762864391964,
+          284.9950322829295
+        ],
+        "elbow.L": [
+          186.01913539981774,
+          171.24214890507372
+        ],
+        "heel.R": [
+          190.73447204790796,
+          394.52719585655626
+        ],
+        "elbow.R": [
+          343.4021319971977,
+          233.0833403135077
+        ]
+      },
+      "scale": 0.2635381700320377,
+      "sourcePivot": [
+        226.04808249333797,
+        300.94768507387755
+      ],
+      "scaleRatio": 0.8172395212762918,
+      "helmetSpanAfter": 15.285213861858187,
+      "helmetSpanTarget": 15.179286576518454
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "pose": 0,
+      "frame": 24,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
+      "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
+      "baseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          208.63856019842981,
+          298.9532568021486
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          243,
+          186.23515248796147
+        ],
+        "sourceRight": [
+          292,
+          186.23515248796147
+        ],
+        "sourceBounds": {
+          "x": 243,
+          "y": 164,
+          "width": 49,
+          "height": 43
+        },
+        "modelLeft": [
+          292.2502115798091,
+          250.18874801463784
+        ],
+        "modelRight": [
+          332.5223367354937,
+          250.18874801463784
+        ],
+        "sourceSpan": 49,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          116.65470927225418,
+          404.2169595249753
+        ],
+        "elbow.L": [
+          314.7081845851532,
+          273.91821985670526
+        ],
+        "heel.R": [
+          169.54629650500792,
+          447.5432113323751
+        ],
+        "elbow.R": [
+          377.9556026970114,
+          322.8574933881994
+        ]
+      },
+      "scale": 0.3086188253363188,
+      "sourcePivot": [
+        208.63856019842981,
+        298.9532568021486
+      ],
+      "scaleRatio": 0.7783978504959456,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "pose": 1,
+      "frame": 25,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
+      "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
+      "baseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          209.43612388835723,
+          298.33629213092513
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          244,
+          184.3875192604006
+        ],
+        "sourceRight": [
+          293,
+          184.3875192604006
+        ],
+        "sourceBounds": {
+          "x": 244,
+          "y": 163,
+          "width": 49,
+          "height": 41
+        },
+        "modelLeft": [
+          292.309442201234,
+          250.4088319302753
+        ],
+        "modelRight": [
+          332.58156735691864,
+          250.4088319302753
+        ],
+        "sourceSpan": 49,
+        "modelSpan": 40.27212515568465,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          116.65470927225418,
+          404.2169595249753
+        ],
+        "elbow.L": [
+          314.8990455575095,
+          273.9085747934154
+        ],
+        "heel.R": [
+          169.54629650500792,
+          447.5432113323751
+        ],
+        "elbow.R": [
+          378.19917962407516,
+          322.85315814548227
+        ]
+      },
+      "scale": 0.3086188253363188,
+      "sourcePivot": [
+        209.43612388835723,
+        298.33629213092513
+      ],
+      "scaleRatio": 0.7783978504959456,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479643
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "pose": 2,
+      "frame": 26,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
+      "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
+      "baseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          210.76553004637816,
+          297.6872670333504
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          246,
+          182.42072699149264
+        ],
+        "sourceRight": [
+          295,
+          182.42072699149264
+        ],
+        "sourceBounds": {
+          "x": 246,
+          "y": 160,
+          "width": 49,
+          "height": 44
+        },
+        "modelLeft": [
+          292.28007524147176,
+          250.29855050112673
+        ],
+        "modelRight": [
+          332.55220039715635,
+          250.29855050112673
+        ],
+        "sourceSpan": 49,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          116.65470927225418,
+          404.2169595249753
+        ],
+        "elbow.L": [
+          314.8037645691288,
+          273.9137751195555
+        ],
+        "heel.R": [
+          169.54629650500792,
+          447.5432113323751
+        ],
+        "elbow.R": [
+          378.0776467931081,
+          322.8554602098257
+        ]
+      },
+      "scale": 0.3086188253363188,
+      "sourcePivot": [
+        210.76553004637816,
+        297.6872670333504
+      ],
+      "scaleRatio": 0.7783978504959456,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "pose": 3,
+      "frame": 27,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
+      "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
+      "baseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          210.20712024428465,
+          297.10974629826654
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          245,
+          181.63643410852714
+        ],
+        "sourceRight": [
+          294,
+          181.63643410852714
+        ],
+        "sourceBounds": {
+          "x": 245,
+          "y": 159,
+          "width": 49,
+          "height": 44
+        },
+        "modelLeft": [
+          292.2502115798091,
+          250.18874801463784
+        ],
+        "modelRight": [
+          332.5223367354937,
+          250.18874801463784
+        ],
+        "sourceSpan": 49,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          116.65470927225418,
+          404.2169595249753
+        ],
+        "elbow.L": [
+          314.7081845851532,
+          273.91821985670526
+        ],
+        "heel.R": [
+          169.54629650500792,
+          447.5432113323751
+        ],
+        "elbow.R": [
+          377.9556026970114,
+          322.8574933881994
+        ]
+      },
+      "scale": 0.3086188253363188,
+      "sourcePivot": [
+        210.20712024428465,
+        297.10974629826654
+      ],
+      "scaleRatio": 0.7783978504959456,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "pose": 4,
+      "frame": 28,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
+      "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
+      "baseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          209.5394483417421,
+          296.60430796629964
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          245,
+          178.98470209339774
+        ],
+        "sourceRight": [
+          293,
+          178.98470209339774
+        ],
+        "sourceBounds": {
+          "x": 245,
+          "y": 158,
+          "width": 48,
+          "height": 42
+        },
+        "modelLeft": [
+          292.2918816445058,
+          250.34260565515234
+        ],
+        "modelRight": [
+          332.56400680019044,
+          250.34260565515234
+        ],
+        "sourceSpan": 48,
+        "modelSpan": 40.27212515568465,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          116.65470927225418,
+          404.2169595249753
+        ],
+        "elbow.L": [
+          314.84191332796826,
+          273.91178622105133
+        ],
+        "heel.R": [
+          169.54629650500792,
+          447.5432113323751
+        ],
+        "elbow.R": [
+          378.1263220365386,
+          322.85457127879613
+        ]
+      },
+      "scale": 0.3086188253363188,
+      "sourcePivot": [
+        209.5394483417421,
+        296.60430796629964
+      ],
+      "scaleRatio": 0.7783978504959456,
+      "helmetSpanAfter": 14.813703616143302,
+      "helmetSpanTarget": 15.122322441479643
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "pose": 5,
+      "frame": 29,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
+      "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
+      "baseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          208.4654775832101,
+          298.28572514084095
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          243,
+          184.084375
+        ],
+        "sourceRight": [
+          292,
+          184.084375
+        ],
+        "sourceBounds": {
+          "x": 243,
+          "y": 162,
+          "width": 49,
+          "height": 43
+        },
+        "modelLeft": [
+          292.26818936608356,
+          250.25457197797488
+        ],
+        "modelRight": [
+          332.5403145217682,
+          250.25457197797488
+        ],
+        "sourceSpan": 49,
+        "modelSpan": 40.27212515568465,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          116.65470927225418,
+          404.2169595249753
+        ],
+        "elbow.L": [
+          314.7655679721948,
+          273.91564312412066
+        ],
+        "heel.R": [
+          169.54629650500792,
+          447.5432113323751
+        ],
+        "elbow.R": [
+          378.0288897481453,
+          322.85630611867686
+        ]
+      },
+      "scale": 0.3086188253363188,
+      "sourcePivot": [
+        208.4654775832101,
+        298.28572514084095
+      ],
+      "scaleRatio": 0.7783978504959456,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479643
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "pose": 6,
+      "frame": 30,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
+      "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
+      "baseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          208.71631287782984,
+          298.84284685718256
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          244,
+          186.73053435114502
+        ],
+        "sourceRight": [
+          293,
+          186.73053435114502
+        ],
+        "sourceBounds": {
+          "x": 244,
+          "y": 164,
+          "width": 49,
+          "height": 44
+        },
+        "modelLeft": [
+          292.2502115798091,
+          250.18874801463784
+        ],
+        "modelRight": [
+          332.5223367354937,
+          250.18874801463784
+        ],
+        "sourceSpan": 49,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          116.65470927225418,
+          404.2169595249753
+        ],
+        "elbow.L": [
+          314.7081845851532,
+          273.91821985670526
+        ],
+        "heel.R": [
+          169.54629650500792,
+          447.5432113323751
+        ],
+        "elbow.R": [
+          377.9556026970114,
+          322.8574933881994
+        ]
+      },
+      "scale": 0.3086188253363188,
+      "sourcePivot": [
+        208.71631287782984,
+        298.84284685718256
+      ],
+      "scaleRatio": 0.7783978504959456,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "ne",
+      "action": "prone",
+      "pose": 7,
+      "frame": 31,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
+      "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
+      "baseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          208.3580393288646,
+          299.07005071519205
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          243,
+          187.99056603773585
+        ],
+        "sourceRight": [
+          293,
+          187.99056603773585
+        ],
+        "sourceBounds": {
+          "x": 243,
+          "y": 166,
+          "width": 50,
+          "height": 43
+        },
+        "modelLeft": [
+          292.2502115798091,
+          250.18874801463784
+        ],
+        "modelRight": [
+          332.5223367354937,
+          250.18874801463784
+        ],
+        "sourceSpan": 50,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          116.65470927225418,
+          404.2169595249753
+        ],
+        "elbow.L": [
+          314.7081845851532,
+          273.91821985670526
+        ],
+        "heel.R": [
+          169.54629650500792,
+          447.5432113323751
+        ],
+        "elbow.R": [
+          377.9556026970114,
+          322.8574933881994
+        ]
+      },
+      "scale": 0.3086188253363188,
+      "sourcePivot": [
+        208.3580393288646,
+        299.07005071519205
+      ],
+      "scaleRatio": 0.7783978504959456,
+      "helmetSpanAfter": 15.430941266815939,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 0,
+      "frame": 4,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png",
+      "sourceSha256": "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7",
+      "baseline": {
+        "scale": 0.24019462660150306,
+        "sourcePivot": [
+          333.4593606624641,
+          493.2277108433735
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          300,
+          180.77788795240457
+        ],
+        "sourceRight": [
+          370,
+          180.77788795240457
+        ],
+        "sourceBounds": {
+          "x": 300,
+          "y": 155,
+          "width": 70,
+          "height": 49
+        },
+        "modelLeft": [
+          236.05753978984168,
+          165.89489286779036
+        ],
+        "modelRight": [
+          276.5073977246421,
+          165.89489286779036
+        ],
+        "sourceSpan": 70,
+        "modelSpan": 40.449857934800406,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          275.9047445743397,
+          360.03857007042444
+        ],
+        "elbow.L": [
+          308.9244951361089,
+          266.47844185994313
+        ],
+        "heel.R": [
+          252.33276169772807,
+          319.06640620540304
+        ],
+        "elbow.R": [
+          183.67533638398965,
+          190.7616296727318
+        ]
+      }
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 1,
+      "frame": 5,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png",
+      "sourceSha256": "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7",
+      "baseline": {
+        "scale": 0.24019462660150306,
+        "sourcePivot": [
+          305.4840317150957,
+          493.2277108433735
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          271,
+          174.49383932971907
+        ],
+        "sourceRight": [
+          343,
+          174.49383932971907
+        ],
+        "sourceBounds": {
+          "x": 271,
+          "y": 149,
+          "width": 72,
+          "height": 48
+        },
+        "modelLeft": [
+          235.88680248311573,
+          166.03288216891633
+        ],
+        "modelRight": [
+          276.33654690557984,
+          166.03288216891633
+        ],
+        "sourceSpan": 72,
+        "modelSpan": 40.44974442246411,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          275.9047445743397,
+          360.03857007042444
+        ],
+        "elbow.L": [
+          308.9593634622386,
+          266.4494152999212
+        ],
+        "heel.R": [
+          252.33276169772807,
+          319.06640620540304
+        ],
+        "elbow.R": [
+          183.69141281252024,
+          190.80432948609925
+        ]
+      }
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 2,
+      "frame": 6,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png",
+      "sourceSha256": "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7",
+      "baseline": {
+        "scale": 0.24019462660150306,
+        "sourcePivot": [
+          333.786115048429,
+          472.2277108433735
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          302,
+          162.6400660429279
+        ],
+        "sourceRight": [
+          370,
+          162.6400660429279
+        ],
+        "sourceBounds": {
+          "x": 302,
+          "y": 135,
+          "width": 68,
+          "height": 50
+        },
+        "modelLeft": [
+          236.05753978984168,
+          165.89489286779036
+        ],
+        "modelRight": [
+          276.5073977246421,
+          165.89489286779036
+        ],
+        "sourceSpan": 68,
+        "modelSpan": 40.449857934800406,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          275.9047445743397,
+          360.03857007042444
+        ],
+        "elbow.L": [
+          308.9244951361089,
+          266.47844185994313
+        ],
+        "heel.R": [
+          252.33276169772807,
+          319.06640620540304
+        ],
+        "elbow.R": [
+          183.67533638398965,
+          190.7616296727318
+        ]
+      }
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 3,
+      "frame": 7,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png",
+      "sourceSha256": "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7",
+      "baseline": {
+        "scale": 0.24019462660150306,
+        "sourcePivot": [
+          304.86349600080996,
+          472.2277108433735
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          271,
+          162.3690036900369
+        ],
+        "sourceRight": [
+          342,
+          162.3690036900369
+        ],
+        "sourceBounds": {
+          "x": 271,
+          "y": 133,
+          "width": 71,
+          "height": 52
+        },
+        "modelLeft": [
+          236.2283809170712,
+          165.7573234619582
+        ],
+        "modelRight": [
+          276.6781253395353,
+          165.7573234619582
+        ],
+        "sourceSpan": 71,
+        "modelSpan": 40.44974442246411,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          275.9047445743397,
+          360.03857007042444
+        ],
+        "elbow.L": [
+          308.8896167346065,
+          266.50739437472197
+        ],
+        "heel.R": [
+          252.33276169772807,
+          319.06640620540304
+        ],
+        "elbow.R": [
+          183.6594708555948,
+          190.71873299667777
+        ]
+      }
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 0,
+      "frame": 16,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "baseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          260.25495728362705,
+          387.759996312308
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          193,
+          155.59454191033137
+        ],
+        "sourceRight": [
+          256,
+          155.59454191033137
+        ],
+        "sourceBounds": {
+          "x": 193,
+          "y": 133,
+          "width": 63,
+          "height": 40
+        },
+        "modelLeft": [
+          222.4772869651419,
+          198.56560241616805
+        ],
+        "modelRight": [
+          262.75861097922495,
+          198.56560241616805
+        ],
+        "sourceSpan": 63,
+        "modelSpan": 40.281324014083054,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          198.83233439671292,
+          412.06486398318793
+        ],
+        "elbow.L": [
+          331.04330440299367,
+          242.2672903923725
+        ],
+        "heel.R": [
+          325.88214246524353,
+          225.8394514468224
+        ],
+        "elbow.R": [
+          170.96512255524394,
+          234.5516781377559
+        ]
+      },
+      "scale": 0.2489159650029384,
+      "sourcePivot": [
+        260.25495728362705,
+        387.759996312308
+      ],
+      "scaleRatio": 0.8373351559840855,
+      "helmetSpanAfter": 15.681705795185119,
+      "helmetSpanTarget": 15.125776644660043
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 1,
+      "frame": 17,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "baseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          252.40971918838895,
+          387.759996312308
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          189,
+          153.93
+        ],
+        "sourceRight": [
+          252,
+          153.93
+        ],
+        "sourceBounds": {
+          "x": 189,
+          "y": 114,
+          "width": 63,
+          "height": 60
+        },
+        "modelLeft": [
+          220.62880062225364,
+          202.63726323166546
+        ],
+        "modelRight": [
+          260.94487872743684,
+          202.63726323166546
+        ],
+        "sourceSpan": 63,
+        "modelSpan": 40.31607810518321,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          230.05273743761748,
+          387.39323911182
+        ],
+        "elbow.L": [
+          322.49126391054915,
+          259.5805058276055
+        ],
+        "heel.R": [
+          312.61526776403474,
+          209.41639892107867
+        ],
+        "elbow.R": [
+          171.26336486046313,
+          227.0399046180458
+        ]
+      },
+      "scale": 0.2489159650029384,
+      "sourcePivot": [
+        252.40971918838895,
+        387.759996312308
+      ],
+      "scaleRatio": 0.8373351559840855,
+      "helmetSpanAfter": 15.681705795185119,
+      "helmetSpanTarget": 15.138826926207027
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 2,
+      "frame": 18,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "baseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          239.3918620455318,
+          387.759996312308
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          180,
+          161.6043956043956
+        ],
+        "sourceRight": [
+          239,
+          161.6043956043956
+        ],
+        "sourceBounds": {
+          "x": 180,
+          "y": 132,
+          "width": 59,
+          "height": 50
+        },
+        "modelLeft": [
+          215.77317631803217,
+          209.51962375696556
+        ],
+        "modelRight": [
+          256.09623181685816,
+          209.51962375696556
+        ],
+        "sourceSpan": 59,
+        "modelSpan": 40.323055498825994,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          325.90321703023943,
+          311.3261968088995
+        ],
+        "elbow.L": [
+          310.34889366485453,
+          277.5198387744404
+        ],
+        "heel.R": [
+          251.99555178709255,
+          299.3472838939404
+        ],
+        "elbow.R": [
+          173.38485818448032,
+          214.8066683371749
+        ]
+      },
+      "scale": 0.2489159650029384,
+      "sourcePivot": [
+        239.3918620455318,
+        387.759996312308
+      ],
+      "scaleRatio": 0.8373351559840855,
+      "helmetSpanAfter": 14.686041935173366,
+      "helmetSpanTarget": 15.141446961679689
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 3,
+      "frame": 19,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "baseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          235.53352871219846,
+          387.759996312308
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          173,
+          154.643362136685
+        ],
+        "sourceRight": [
+          234,
+          154.643362136685
+        ],
+        "sourceBounds": {
+          "x": 173,
+          "y": 132,
+          "width": 61,
+          "height": 42
+        },
+        "modelLeft": [
+          215.41800122841923,
+          198.81749729167657
+        ],
+        "modelRight": [
+          255.72378991583474,
+          198.81749729167657
+        ],
+        "sourceSpan": 61,
+        "modelSpan": 40.305788687415514,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          348.826576044766,
+          265.3828346029643
+        ],
+        "elbow.L": [
+          304.62893845893126,
+          279.8014094567039
+        ],
+        "heel.R": [
+          200.75512003501612,
+          352.87241732991004
+        ],
+        "elbow.R": [
+          179.1328446918231,
+          200.60132112395618
+        ]
+      },
+      "scale": 0.2489159650029384,
+      "sourcePivot": [
+        235.53352871219846,
+        387.759996312308
+      ],
+      "scaleRatio": 0.8373351559840855,
+      "helmetSpanAfter": 15.183873865179242,
+      "helmetSpanTarget": 15.134963214207309
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 4,
+      "frame": 20,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "baseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          236.21352871219847,
+          387.759996312308
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          178,
+          150
+        ],
+        "sourceRight": [
+          236,
+          150
+        ],
+        "sourceBounds": {
+          "x": 178,
+          "y": 124,
+          "width": 58,
+          "height": 48
+        },
+        "modelLeft": [
+          215.05194009517834,
+          192.4831113227496
+        ],
+        "modelRight": [
+          255.333264596925,
+          192.4831113227496
+        ],
+        "sourceSpan": 58,
+        "modelSpan": 40.28132450174667,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": {
+          "heading": "sw",
+          "action": "run",
+          "pose": 4,
+          "sourceLeft": [
+            178,
+            150
+          ],
+          "sourceRight": [
+            236,
+            150
+          ],
+          "uncertaintySourcePixels": 3,
+          "reason": "The receiver touches the helmet's left edge in this frame; its metal must not be included in the leather-shell measurement. Visible leather outline annotated directly."
+        }
+      },
+      "modelPoints": {
+        "heel.L": [
+          353.28960834146613,
+          248.29033273635417
+        ],
+        "elbow.L": [
+          306.51501422531544,
+          278.39991980666343
+        ],
+        "heel.R": [
+          171.42487544383508,
+          389.6139816941451
+        ],
+        "elbow.R": [
+          182.83069654416957,
+          201.74838750779372
+        ]
+      },
+      "scale": 0.2489159650029384,
+      "sourcePivot": [
+        236.21352871219847,
+        387.759996312308
+      ],
+      "scaleRatio": 0.8373351559840855,
+      "helmetSpanAfter": 14.437125970170426,
+      "helmetSpanTarget": 15.125776827779418
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 5,
+      "frame": 21,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "baseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          239.89649167516143,
+          387.759996312308
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          179,
+          150.85298507462687
+        ],
+        "sourceRight": [
+          239,
+          150.85298507462687
+        ],
+        "sourceBounds": {
+          "x": 179,
+          "y": 117,
+          "width": 60,
+          "height": 53
+        },
+        "modelLeft": [
+          205.89772021298657,
+          192.19384356092462
+        ],
+        "modelRight": [
+          246.34788033166186,
+          192.19384356092462
+        ],
+        "sourceSpan": 60,
+        "modelSpan": 40.450160118675285,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          340.16846662350724,
+          230.23284174923683
+        ],
+        "elbow.L": [
+          308.8775860724865,
+          266.89852114489383
+        ],
+        "heel.R": [
+          203.5383894305315,
+          364.2320015911544
+        ],
+        "elbow.R": [
+          177.27032491214374,
+          208.12178680099322
+        ]
+      },
+      "scale": 0.2489159650029384,
+      "sourcePivot": [
+        239.89649167516143,
+        387.759996312308
+      ],
+      "scaleRatio": 0.8373351559840855,
+      "helmetSpanAfter": 14.934957900176304,
+      "helmetSpanTarget": 15.189175186543217
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 6,
+      "frame": 22,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "baseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          239.12707709929524,
+          387.759996312308
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          180,
+          155.43291592128801
+        ],
+        "sourceRight": [
+          241,
+          155.43291592128801
+        ],
+        "sourceBounds": {
+          "x": 180,
+          "y": 129,
+          "width": 61,
+          "height": 46
+        },
+        "modelLeft": [
+          198.56085715350162,
+          196.0011062644132
+        ],
+        "modelRight": [
+          239.12715289795287,
+          196.0011062644132
+        ],
+        "sourceSpan": 61,
+        "modelSpan": 40.56629574445125,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          279.40307509147044,
+          321.79811493748576
+        ],
+        "elbow.L": [
+          312.4801766593982,
+          253.00450329258962
+        ],
+        "heel.R": [
+          298.49573775770267,
+          288.87533233672883
+        ],
+        "elbow.R": [
+          169.76519460678782,
+          220.3446397374639
+        ]
+      },
+      "scale": 0.2489159650029384,
+      "sourcePivot": [
+        239.12707709929524,
+        387.759996312308
+      ],
+      "scaleRatio": 0.8373351559840855,
+      "helmetSpanAfter": 15.183873865179242,
+      "helmetSpanTarget": 15.232784516151174
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 7,
+      "frame": 23,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "baseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          237.20625598492575,
+          387.759996312308
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          175,
+          155.9249605055292
+        ],
+        "sourceRight": [
+          237,
+          155.9249605055292
+        ],
+        "sourceBounds": {
+          "x": 175,
+          "y": 125,
+          "width": 62,
+          "height": 51
+        },
+        "modelLeft": [
+          209.9042221939674,
+          194.56445233913746
+        ],
+        "modelRight": [
+          250.3280480414304,
+          194.56445233913746
+        ],
+        "sourceSpan": 62,
+        "modelSpan": 40.42382584746301,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          228.23237135608036,
+          375.3886528864601
+        ],
+        "elbow.L": [
+          325.98086460018226,
+          236.39028572524074
+        ],
+        "heel.R": [
+          321.26552795209204,
+          242.70062687157247
+        ],
+        "elbow.R": [
+          168.59786800280227,
+          227.5367426242098
+        ]
+      },
+      "scale": 0.2489159650029384,
+      "sourcePivot": [
+        237.20625598492575,
+        387.759996312308
+      ],
+      "scaleRatio": 0.8373351559840855,
+      "helmetSpanAfter": 15.43278983018218,
+      "helmetSpanTarget": 15.179286576518443
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "pose": 0,
+      "frame": 32,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
+      "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
+      "baseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          262.4950919903322,
+          264.42706814528265
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          182,
+          225.49590163934425
+        ],
+        "sourceRight": [
+          225,
+          225.49590163934425
+        ],
+        "sourceBounds": {
+          "x": 182,
+          "y": 209,
+          "width": 43,
+          "height": 31
+        },
+        "modelLeft": [
+          179.4776632645063,
+          343.41851524454125
+        ],
+        "modelRight": [
+          219.7497884201909,
+          343.41851524454125
+        ],
+        "sourceSpan": 43,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          -10,
+          -30
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          395.3452907277458,
+          262.57950361642116
+        ],
+        "elbow.L": [
+          197.29181541484678,
+          396.95895083269875
+        ],
+        "heel.R": [
+          342.45370349499206,
+          219.25325180902138
+        ],
+        "elbow.R": [
+          134.0443973029886,
+          351.4846025072318
+        ]
+      },
+      "scale": 0.36883713271901514,
+      "sourcePivot": [
+        262.4950919903322,
+        264.42706814528265
+      ],
+      "scaleRatio": 0.8141129667122567,
+      "helmetSpanAfter": 15.85999670691765,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "pose": 1,
+      "frame": 33,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
+      "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
+      "baseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          253.34692736596466,
+          264.4848127702771
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          172,
+          224.61943319838056
+        ],
+        "sourceRight": [
+          213,
+          224.61943319838056
+        ],
+        "sourceBounds": {
+          "x": 172,
+          "y": 208,
+          "width": 41,
+          "height": 31
+        },
+        "modelLeft": [
+          179.4184326430814,
+          343.73563692942815
+        ],
+        "modelRight": [
+          219.69055779876598,
+          343.73563692942815
+        ],
+        "sourceSpan": 41,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          -10,
+          -30
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          395.3452907277458,
+          262.57950361642116
+        ],
+        "elbow.L": [
+          197.1009544424905,
+          397.1113713766821
+        ],
+        "heel.R": [
+          342.45370349499206,
+          219.25325180902138
+        ],
+        "elbow.R": [
+          133.80082037592484,
+          351.5678667305777
+        ]
+      },
+      "scale": 0.36883713271901514,
+      "sourcePivot": [
+        253.34692736596466,
+        264.4848127702771
+      ],
+      "scaleRatio": 0.8141129667122567,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "pose": 2,
+      "frame": 34,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
+      "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
+      "baseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          243.92156987536444,
+          264.36863041962624
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          163,
+          225.02312925170068
+        ],
+        "sourceRight": [
+          204,
+          225.02312925170068
+        ],
+        "sourceBounds": {
+          "x": 163,
+          "y": 209,
+          "width": 41,
+          "height": 29
+        },
+        "modelLeft": [
+          179.44779960284365,
+          343.57724349003195
+        ],
+        "modelRight": [
+          219.71992475852824,
+          343.57724349003195
+        ],
+        "sourceSpan": 41,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          -10,
+          -30
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          395.3452907277458,
+          262.57950361642116
+        ],
+        "elbow.L": [
+          197.19623543087118,
+          397.0353976553653
+        ],
+        "heel.R": [
+          342.45370349499206,
+          219.25325180902138
+        ],
+        "elbow.R": [
+          133.92235320689193,
+          351.5267423091789
+        ]
+      },
+      "scale": 0.36883713271901514,
+      "sourcePivot": [
+        243.92156987536444,
+        264.36863041962624
+      ],
+      "scaleRatio": 0.8141129667122567,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "pose": 3,
+      "frame": 35,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
+      "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
+      "baseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          217.43357665176475,
+          264.2553613176315
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          136,
+          225.89466484268127
+        ],
+        "sourceRight": [
+          177,
+          225.89466484268127
+        ],
+        "sourceBounds": {
+          "x": 136,
+          "y": 211,
+          "width": 41,
+          "height": 28
+        },
+        "modelLeft": [
+          179.4776632645063,
+          343.41851524454125
+        ],
+        "modelRight": [
+          219.7497884201909,
+          343.41851524454125
+        ],
+        "sourceSpan": 41,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          -10,
+          -30
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          395.3452907277458,
+          262.57950361642116
+        ],
+        "elbow.L": [
+          197.29181541484678,
+          396.95895083269875
+        ],
+        "heel.R": [
+          342.45370349499206,
+          219.25325180902138
+        ],
+        "elbow.R": [
+          134.0443973029886,
+          351.4846025072318
+        ]
+      },
+      "scale": 0.36883713271901514,
+      "sourcePivot": [
+        217.43357665176475,
+        264.2553613176315
+      ],
+      "scaleRatio": 0.8141129667122567,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "pose": 4,
+      "frame": 36,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
+      "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
+      "baseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          263.8255551268938,
+          217.05344870374768
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          182,
+          177.71562082777035
+        ],
+        "sourceRight": [
+          224,
+          177.71562082777035
+        ],
+        "sourceBounds": {
+          "x": 182,
+          "y": 160,
+          "width": 42,
+          "height": 32
+        },
+        "modelLeft": [
+          179.43599319980962,
+          343.64064112241965
+        ],
+        "modelRight": [
+          219.7081183554942,
+          343.64064112241965
+        ],
+        "sourceSpan": 42,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          -10,
+          -30
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          395.3452907277458,
+          262.57950361642116
+        ],
+        "elbow.L": [
+          197.15808667203174,
+          397.0658438671822
+        ],
+        "heel.R": [
+          342.45370349499206,
+          219.25325180902138
+        ],
+        "elbow.R": [
+          133.87367796346138,
+          351.54331432063873
+        ]
+      },
+      "scale": 0.36883713271901514,
+      "sourcePivot": [
+        263.8255551268938,
+        217.05344870374768
+      ],
+      "scaleRatio": 0.8141129667122567,
+      "helmetSpanAfter": 15.491159574198635,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "pose": 5,
+      "frame": 37,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
+      "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
+      "baseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          254.32172980674784,
+          216.63228957793788
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          172,
+          178.55131578947368
+        ],
+        "sourceRight": [
+          213,
+          178.55131578947368
+        ],
+        "sourceBounds": {
+          "x": 172,
+          "y": 162,
+          "width": 41,
+          "height": 31
+        },
+        "modelLeft": [
+          179.45968547823182,
+          343.5137922886354
+        ],
+        "modelRight": [
+          219.73181063391644,
+          343.5137922886354
+        ],
+        "sourceSpan": 41,
+        "modelSpan": 40.27212515568462,
+        "searchOffset": [
+          -10,
+          -30
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          395.3452907277458,
+          262.57950361642116
+        ],
+        "elbow.L": [
+          197.23443202780524,
+          397.00487574818976
+        ],
+        "heel.R": [
+          342.45370349499206,
+          219.25325180902138
+        ],
+        "elbow.R": [
+          133.97111025185475,
+          351.51000783484153
+        ]
+      },
+      "scale": 0.36883713271901514,
+      "sourcePivot": [
+        254.32172980674784,
+        216.63228957793788
+      ],
+      "scaleRatio": 0.8141129667122567,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479632
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "pose": 6,
+      "frame": 38,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
+      "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
+      "baseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          244.39299562386705,
+          216.83580072847232
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          163,
+          178.22178988326849
+        ],
+        "sourceRight": [
+          204,
+          178.22178988326849
+        ],
+        "sourceBounds": {
+          "x": 163,
+          "y": 161,
+          "width": 41,
+          "height": 33
+        },
+        "modelLeft": [
+          179.4776632645063,
+          343.41851524454125
+        ],
+        "modelRight": [
+          219.7497884201909,
+          343.41851524454125
+        ],
+        "sourceSpan": 41,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          -10,
+          -30
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          395.3452907277458,
+          262.57950361642116
+        ],
+        "elbow.L": [
+          197.29181541484678,
+          396.95895083269875
+        ],
+        "heel.R": [
+          342.45370349499206,
+          219.25325180902138
+        ],
+        "elbow.R": [
+          134.0443973029886,
+          351.4846025072318
+        ]
+      },
+      "scale": 0.36883713271901514,
+      "sourcePivot": [
+        244.39299562386705,
+        216.83580072847232
+      ],
+      "scaleRatio": 0.8141129667122567,
+      "helmetSpanAfter": 15.122322441479621,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "sw",
+      "action": "prone",
+      "pose": 7,
+      "frame": 39,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
+      "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
+      "baseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          217.8655184495697,
+          216.7809823009206
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          137,
+          178.36424731182797
+        ],
+        "sourceRight": [
+          177,
+          178.36424731182797
+        ],
+        "sourceBounds": {
+          "x": 137,
+          "y": 162,
+          "width": 40,
+          "height": 32
+        },
+        "modelLeft": [
+          179.4776632645063,
+          343.41851524454125
+        ],
+        "modelRight": [
+          219.7497884201909,
+          343.41851524454125
+        ],
+        "sourceSpan": 40,
+        "modelSpan": 40.27212515568459,
+        "searchOffset": [
+          -10,
+          -30
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          395.3452907277458,
+          262.57950361642116
+        ],
+        "elbow.L": [
+          197.29181541484678,
+          396.95895083269875
+        ],
+        "heel.R": [
+          342.45370349499206,
+          219.25325180902138
+        ],
+        "elbow.R": [
+          134.0443973029886,
+          351.4846025072318
+        ]
+      },
+      "scale": 0.36883713271901514,
+      "sourcePivot": [
+        217.8655184495697,
+        216.7809823009206
+      ],
+      "scaleRatio": 0.8141129667122567,
+      "helmetSpanAfter": 14.753485308760606,
+      "helmetSpanTarget": 15.122322441479621
+    },
+    {
+      "heading": "ne",
+      "action": "deploy",
+      "pose": 0,
+      "frame": 40,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-ne.png",
+      "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
+      "baseline": {
+        "scale": 0.3692812938719247,
+        "sourcePivot": [
+          289.68157300025973,
+          440.47781196318033
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          283,
+          219.63833865814698
+        ],
+        "sourceRight": [
+          335,
+          219.63833865814698
+        ],
+        "sourceBounds": {
+          "x": 283,
+          "y": 197,
+          "width": 52,
+          "height": 47
+        },
+        "modelLeft": [
+          237.29507293269523,
+          178.70572175497463
+        ],
+        "modelRight": [
+          277.60122987413337,
+          178.70572175497463
+        ],
+        "sourceSpan": 52,
+        "modelSpan": 40.30615694143813,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          242.9382685850577,
+          300.15007036561724
+        ],
+        "elbow.L": [
+          265.0423682554916,
+          202.27174982373052
+        ],
+        "heel.R": [
+          212.8862303846294,
+          404.51734212052713
+        ],
+        "elbow.R": [
+          331.1987560713924,
+          252.03530538710268
+        ]
+      },
+      "scale": 0.28540265410871635,
+      "sourcePivot": [
+        289.68157300025973,
+        440.47781196318033
+      ],
+      "scaleRatio": 0.7728597652923643,
+      "helmetSpanAfter": 14.84093801365325,
+      "helmetSpanTarget": 15.135101494867913
+    },
+    {
+      "heading": "ne",
+      "action": "deploy",
+      "pose": 1,
+      "frame": 41,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-ne.png",
+      "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
+      "baseline": {
+        "scale": 0.3692812938719247,
+        "sourcePivot": [
+          253.92350649136768,
+          439.05223826957484
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          256,
+          228.98263700488334
+        ],
+        "sourceRight": [
+          309,
+          228.98263700488334
+        ],
+        "sourceBounds": {
+          "x": 256,
+          "y": 200,
+          "width": 53,
+          "height": 58
+        },
+        "modelLeft": [
+          244.5891540093937,
+          197.49952845973422
+        ],
+        "modelRight": [
+          284.882583472313,
+          197.49952845973422
+        ],
+        "sourceSpan": 53,
+        "modelSpan": 40.293429462919306,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          150.77277753023793,
+          362.1769373883298
+        ],
+        "elbow.L": [
+          269.2642281496186,
+          218.41157233016526
+        ],
+        "heel.R": [
+          197.65395712290604,
+          410.4266269011159
+        ],
+        "elbow.R": [
+          335.46059335701017,
+          272.2589542734556
+        ]
+      },
+      "scale": 0.28540265410871635,
+      "sourcePivot": [
+        253.92350649136768,
+        439.05223826957484
+      ],
+      "scaleRatio": 0.7728597652923643,
+      "helmetSpanAfter": 15.126340667761966,
+      "helmetSpanTarget": 15.13032228261416
+    },
+    {
+      "heading": "ne",
+      "action": "deploy",
+      "pose": 2,
+      "frame": 42,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-ne.png",
+      "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
+      "baseline": {
+        "scale": 0.3692812938719247,
+        "sourcePivot": [
+          294.3593887288725,
+          389.7935900150066
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          322,
+          216.46609686609688
+        ],
+        "sourceRight": [
+          375,
+          216.46609686609688
+        ],
+        "sourceBounds": {
+          "x": 322,
+          "y": 189,
+          "width": 53,
+          "height": 57
+        },
+        "modelLeft": [
+          267.3707812928468,
+          214.42657344862948
+        ],
+        "modelRight": [
+          307.6430039481121,
+          214.42657344862948
+        ],
+        "sourceSpan": 53,
+        "modelSpan": 40.272222655265296,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          117.99845190737717,
+          385.9603442411104
+        ],
+        "elbow.L": [
+          287.8859132277855,
+          232.11799454008028
+        ],
+        "heel.R": [
+          167.28379455607953,
+          436.179408836051
+        ],
+        "elbow.R": [
+          354.8045836363619,
+          289.7269094455323
+        ]
+      },
+      "scale": 0.28540265410871635,
+      "sourcePivot": [
+        294.3593887288725,
+        389.7935900150066
+      ],
+      "scaleRatio": 0.7728597652923643,
+      "helmetSpanAfter": 15.126340667761966,
+      "helmetSpanTarget": 15.122359052909777
+    },
+    {
+      "heading": "ne",
+      "action": "deploy",
+      "pose": 3,
+      "frame": 43,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-ne.png",
+      "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
+      "baseline": {
+        "scale": 0.3692812938719247,
+        "sourcePivot": [
+          286.6890072277889,
+          371.90911148989505
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          321,
+          238.55212152959666
+        ],
+        "sourceRight": [
+          377,
+          238.55212152959666
+        ],
+        "sourceBounds": {
+          "x": 321,
+          "y": 211,
+          "width": 56,
+          "height": 56
+        },
+        "modelLeft": [
+          286.6225035327695,
+          240.44774420878971
+        ],
+        "modelRight": [
+          326.8650485336858,
+          240.44774420878971
+        ],
+        "sourceSpan": 56,
+        "modelSpan": 40.24254500091632,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          108.08317960298227,
+          403.3400088767634
+        ],
+        "elbow.L": [
+          304.5016249831375,
+          252.91477724591445
+        ],
+        "heel.R": [
+          160.97476683573603,
+          446.6662606841632
+        ],
+        "elbow.R": [
+          372.3386285336066,
+          314.5020929179187
+        ]
+      },
+      "scale": 0.28540265410871635,
+      "sourcePivot": [
+        286.6890072277889,
+        371.90911148989505
+      ],
+      "scaleRatio": 0.7728597652923643,
+      "helmetSpanAfter": 15.982548630088115,
+      "helmetSpanTarget": 15.111214990940438
+    },
+    {
+      "heading": "sw",
+      "action": "deploy",
+      "pose": 0,
+      "frame": 44,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-sw.png",
+      "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
+      "baseline": {
+        "scale": 0.2633459159124913,
+        "sourcePivot": [
+          345.43697795226944,
+          456.3132380652569
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          299,
+          182.92109681029658
+        ],
+        "sourceRight": [
+          362,
+          182.92109681029658
+        ],
+        "sourceBounds": {
+          "x": 299,
+          "y": 154,
+          "width": 63,
+          "height": 52
+        },
+        "modelLeft": [
+          234.39877012586666,
+          181.23136121486618
+        ],
+        "modelRight": [
+          274.70492706730477,
+          181.23136121486618
+        ],
+        "sourceSpan": 63,
+        "modelSpan": 40.306156941438104,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          269.0617314149423,
+          357.5259856707913
+        ],
+        "elbow.L": [
+          246.9576317445084,
+          255.2764484646229
+        ],
+        "heel.R": [
+          299.11376961537053,
+          255.1088737994749
+        ],
+        "elbow.R": [
+          180.80124392860762,
+          203.52523219803092
+        ]
+      },
+      "scale": 0.23127573944340313,
+      "sourcePivot": [
+        345.43697795226944,
+        456.3132380652569
+      ],
+      "scaleRatio": 0.8782203386068651,
+      "helmetSpanAfter": 14.570371584934398,
+      "helmetSpanTarget": 15.135101494867902
+    },
+    {
+      "heading": "sw",
+      "action": "deploy",
+      "pose": 1,
+      "frame": 45,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-sw.png",
+      "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
+      "baseline": {
+        "scale": 0.2633459159124913,
+        "sourcePivot": [
+          301.27595894983637,
+          486.33768447329584
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          235,
+          232.30859146697838
+        ],
+        "sourceRight": [
+          298,
+          232.30859146697838
+        ],
+        "sourceBounds": {
+          "x": 235,
+          "y": 202,
+          "width": 63,
+          "height": 54
+        },
+        "modelLeft": [
+          227.117416527687,
+          212.11773087595452
+        ],
+        "modelRight": [
+          267.4108459906063,
+          212.11773087595452
+        ],
+        "sourceSpan": 63,
+        "modelSpan": 40.29342946291928,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          361.22722246976207,
+          276.4352522012132
+        ],
+        "elbow.L": [
+          242.73577185038144,
+          287.1171397668164
+        ],
+        "heel.R": [
+          314.34604287709396,
+          228.18556268842698
+        ],
+        "elbow.R": [
+          176.53940664298983,
+          231.44243198541102
+        ]
+      },
+      "scale": 0.23127573944340313,
+      "sourcePivot": [
+        301.27595894983637,
+        486.33768447329584
+      ],
+      "scaleRatio": 0.8782203386068651,
+      "helmetSpanAfter": 14.570371584934398,
+      "helmetSpanTarget": 15.130322282614149
+    },
+    {
+      "heading": "sw",
+      "action": "deploy",
+      "pose": 2,
+      "frame": 46,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-sw.png",
+      "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
+      "baseline": {
+        "scale": 0.2633459159124913,
+        "sourcePivot": [
+          335.9667321289472,
+          381.8337604619812
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          229,
+          238.08286038592507
+        ],
+        "sourceRight": [
+          297,
+          238.08286038592507
+        ],
+        "sourceBounds": {
+          "x": 229,
+          "y": 206,
+          "width": 68,
+          "height": 62
+        },
+        "modelLeft": [
+          204.3569960518879,
+          266.5132614019929
+        ],
+        "modelRight": [
+          244.6292187071532,
+          266.5132614019929
+        ],
+        "sourceSpan": 68,
+        "modelSpan": 40.272222655265296,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          394.0015480926229,
+          250.46309754998384
+        ],
+        "elbow.L": [
+          224.1140867722145,
+          339.8971183298444
+        ],
+        "heel.R": [
+          344.71620544392044,
+          200.2440329550431
+        ],
+        "elbow.R": [
+          157.19541636363812,
+          280.4860045385504
+        ]
+      },
+      "scale": 0.23127573944340313,
+      "sourcePivot": [
+        335.9667321289472,
+        381.8337604619812
+      ],
+      "scaleRatio": 0.8782203386068651,
+      "helmetSpanAfter": 15.726750282151412,
+      "helmetSpanTarget": 15.122359052909777
+    },
+    {
+      "heading": "sw",
+      "action": "deploy",
+      "pose": 3,
+      "frame": 47,
+      "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-sw.png",
+      "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
+      "baseline": {
+        "scale": 0.2633459159124913,
+        "sourcePivot": [
+          311.9019175819018,
+          339.32734669516856
+        ]
+      },
+      "helmet": {
+        "sourceLeft": [
+          176,
+          265.4742667404538
+        ],
+        "sourceRight": [
+          244,
+          265.4742667404538
+        ],
+        "sourceBounds": {
+          "x": 176,
+          "y": 232,
+          "width": 68,
+          "height": 66
+        },
+        "modelLeft": [
+          185.1349514663142,
+          324.21436000013694
+        ],
+        "modelRight": [
+          225.37749646723054,
+          324.21436000013694
+        ],
+        "sourceSpan": 68,
+        "modelSpan": 40.24254500091635,
+        "searchOffset": [
+          0,
+          0
+        ],
+        "uncertaintySourcePixels": 3,
+        "override": null
+      },
+      "modelPoints": {
+        "heel.L": [
+          403.9168203970177,
+          247.6597808656736
+        ],
+        "elbow.L": [
+          207.49837501686247,
+          396.6604179573628
+        ],
+        "heel.R": [
+          351.02523316426397,
+          204.33352905827383
+        ],
+        "elbow.R": [
+          139.6613714663934,
+          333.8898289318404
+        ]
+      },
+      "scale": 0.23127573944340313,
+      "sourcePivot": [
+        311.9019175819018,
+        339.32734669516856
+      ],
+      "scaleRatio": 0.8782203386068651,
+      "helmetSpanAfter": 15.726750282151412,
+      "helmetSpanTarget": 15.111214990940448
+    }
+  ]
+}

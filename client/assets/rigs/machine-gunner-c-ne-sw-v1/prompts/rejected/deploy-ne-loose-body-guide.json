@@ -1,0 +1,21 @@
+{
+  "tool": "image_gen.imagegen",
+  "heading": "ne",
+  "action": "deploy",
+  "transparent_background": true,
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/deploy-ne-guide.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png"
+  ],
+  "prompt": "Use case: stylized-concept. Transparent RTS sprite sheet with FOUR intermediate poses lowering the same burly machine gunner into prone, exactly 2 columns by 2 rows.\nReference 1 supplies authoritative 3D camera, anatomical proportions, joint positions and the four distinct poses. Reference 2 supplies standing character appearance and cartoon painting. Reference 3 supplies the final prone character endpoint, whose anatomical proportions and orientation the last intermediate pose must join smoothly.\nStrict geometry matching: reproduce the 3D guide's spike/helmet size relative to shoulders, torso, hips and boots. Do not independently enlarge heads, torsos, knees or hands. Match the projected body axis and visible joints of the guide at 55 degrees ABOVE ground (35 from vertical). Northeast back view, body forward up-right.\nRead left to right, then down: 1 lower onto one knee, 2 both knees down with gun moving forward, 3 lower chest/elbows and extend legs, 4 settle nearly prone and open bipod. These are four DIFFERENT intermediate poses, not duplicates of fully standing or prone. Keep uniform physical anatomy and equipment sizes across them; don't enlarge figures to fill cells. Uniformly reduce the entire guide sheet figures 15 percent if needed for at least 24px of empty transparent padding in every cell.\nPaint clean bold cel-shaded cartoon RTS art, matching reference 2's surface style but respecting reference 1's body geometry. Opaque magenta cloth short tunic and trousers, brown boots/leather pouches, natural skin, dark leather Pickelhaube with brass spike, crossed brass cartridge belts front and back. Correct steel MG42 with perforated barrel jacket and wooden butt; same weapon length throughout. Right hand on pistol grip, off hand handles/supports gun, bipod opens during lowering. No firing while setting up. No ground plane, shadows, muzzle flash, smoke, projectile, labels, markers, numbers, political symbols, watermark or borders. True transparent alpha, not a painted background. Preserve all magenta uniform as solid opaque cloth. Return only the four-cell sheet.",
+  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-bdcf8efc-c8fe-4b1e-a807-59142ba4deaf.png",
+  "status": "candidate; user review required",
+  "replacementReason": "Correct body/camera correspondence and join the regenerated prone endpoint",
+  "sha256": "a8f4047b1c80e50990deef3de38422aa639ab4f7c8bf7f020af5123209b85b4e",
+  "inputSha256": [
+    "cb4adc163cade4f25650e14119de98e72a93488f41525bef506ff50cd633f438",
+    "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7",
+    "e0897036ec41ed62ac908539599603a081c43024b9d6db46f8bce01612b06dc0"
+  ]
+}

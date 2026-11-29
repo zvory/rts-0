@@ -1,14 +1,22 @@
 {
-  "file": "run-ne",
-  "prompt": "Use case: stylized-concept. Generate a transparent animation sprite sheet for our RTS machine gunner.\nImage 1 is the PRIMARY AUTHORITATIVE posed actual 3D model: exact body proportions, per-cell pose, weapon orientation, anatomy and camera. This body is a little taller and considerably broader/stronger than our rifleman. All cells face NORTHEAST (mostly back-right elevated view). Orthographic camera 55 degrees ABOVE HORIZONTAL GROUND, 35 degrees from vertical. Keep the same projection and scale. Image 2 supplies the EXISTING MERGED MACHINE-GUNNER IDENTITY. Image 3 supplies ONLY the user-selected strongest CARTOON RIFLEMAN SURFACE STYLE, not its pose, clothing or equipment.\nCharacter: broad adult German machine gunner, simple short tunic and trousers tucked into brown boots, natural skin, dark leather Pickelhaube with brass spike/rim, crossed brass cartridge bandoliers clearly visible on BOTH front and back, brown belt/pouches, unmistakable MG42 with perforated/slotted barrel jacket, wooden buttstock, pistol grip, feed cover and bipod. This mixed historical equipment is intentional game design. NOT a Stahlhelm, rifle, greatcoat or Panzerfaust. Preserve handedness; never mirror the figure.\nStyle: match image 3's strong cel-shaded animated-cartoon RTS finish: clean graphic contours, chunky sculpted planes, 3-4 broad color/shadow masses, simple broad folds, simplified face/hands/equipment, very little surface texture. Keep adult human proportions; no chibi/oversized head. Do not copy image 2's finer painterly texture. Keep material colors and lighting consistent between cells.\nLayout: exactly 4 equal columns by TWO equal rows, 8 occupied cells, one complete separate figure and complete MG42 per cell, row-major in EXACTLY image 1's pose order. Generous transparent margin. The same physical body size, viewpoint and common ground anchor in every cell; never individually fit or center a frame around its silhouette.\nAction: EIGHT distinct running keyframes in the guide order. Keep the MG42 resting on the RIGHT shoulder, right hand holding it steadily, while LEFT arm swings freely. Do not change to rifle-like two-hand waist carry. Preserve each alternating leg pose, natural gait and stable body size. Torso may bob subtly with the cycle; do not recenter/resize to swinging feet or muzzle.\nShaded MAGENTA only on tunic and trouser cloth for team recoloring. Keep the Pickelhaube DARK leather and BRASS, the weapon dark steel and brown wood, skin natural, boots/pouches brown, and cartridge belts brass. Opaque cloth, no transparency holes inside the uniform. No badges, symbols, insignia or text.\nGenuinely transparent background. No ground, scenery, cast/contact shadows, grid/borders, labels, arrows or watermark. No baked flash, smoke or projectile; the game supplies effects. Clean alpha without red fringe. Use the actual model guide as geometry and image 3 as the surface treatment.",
-  "referenced_image_paths": [
-    "/private/tmp/rts-worktrees/machine-gunner-ne-sw/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/run-ne-guide.png",
-    "/private/tmp/rts-worktrees/machine-gunner-ne-sw/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/identity-ne.png",
-    "/private/tmp/rts-worktrees/machine-gunner-ne-sw/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/style-rifleman-run-ne.png"
-  ],
+  "tool": "image_gen.imagegen",
+  "action": "run",
+  "heading": "ne",
   "transparent_background": true,
-  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-a12df0f7-d7ba-41e5-a0e5-512138384f0e.png",
-  "generator": "built-in image_gen",
-  "status": "candidate for user review only",
-  "sha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e"
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/run-ne-guide.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png"
+  ],
+  "prompt": "Edit reference image 1 IN PLACE. Repaint these existing 3D figures with bold clean outlines and cel-shaded cartoon RTS surfaces like reference image 2. CHANGE SURFACE RENDERING ONLY. Preserve reference 1's exact projected silhouette, joint positions, anatomical proportions, head/helmet size, body length, limb placement, camera and equipment dimensions. Do not redraw larger heads or shorten limbs. Reference 2 supplies paint/outline/material style ONLY; its pose, camera and proportions must never override reference 1.\nKeep exactly eight cells, 4 columns by 2 rows, same relative positions and one common physical image scale, no individual cell fitting. Camera is 55 degrees ABOVE ground (35 from vertical). Northeast back view facing up-right. These are running keyframes, right hand and MG42 in shoulder carry exactly as the guide. Preserve each running foot and arm pose. No firing.\nSame burly short-tunic machine gunner already modelled: magenta cloth opaque, natural skin, dark leather Pickelhaube with brass spike, crossed brass cartridge belts front/back, brown leather/boots/pouches, proper black steel MG42 perforated barrel jacket and wood butt. Repaint the exact geometry present in reference 1; do not redesign it based on reference 2. No added ground plane, shadows, ovals, muzzle flash, smoke, projectile, labels, numbers, borders, symbols or watermark. Preserve genuinely transparent alpha background and opaque magenta clothing. Return only the repainted transparent sheet.",
+  "mode": "edit",
+  "editTarget": "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/run-ne-guide.png",
+  "styleReference": "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png",
+  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-81eb4ec1-d016-4ce6-a967-ee28ba151a6a.png",
+  "status": "candidate; user appearance approval required",
+  "replacementReason": "Repaint the posed geometry in place; retain actual source body-landmark matching and reject pose/shape mismatches.",
+  "sha256": "131229deb3ed38033d4688eb1692ebf790e026934a395e51e2eba9cb9e0b580a",
+  "inputSha256": [
+    "3083cacfeda9578683fa7de01ea8d6275932f485fe5c911e75667b2ede47cfbd",
+    "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7"
+  ]
 }

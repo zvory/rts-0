@@ -1,14 +1,22 @@
 {
-  "prompt": "Edit the attached sprite sheet to repair its unusable background. Preserve the eight illustrated prone MG42 soldiers, their identities, cartoon style, poses, clothing, colors, camera, handedness and 4 columns by 2 rows order. REMOVE the entire fake white/gray checkerboard, all gray shadows, all magenta/white halos and background noise. Replace every background pixel with GENUINE ALPHA TRANSPARENCY; do not draw a checkerboard to represent transparency. No ground, shadows, glow, scenery or opaque canvas. Clean opaque character interiors and clean alpha contours. Keep the full gun, deployed bipod, helmet spike and both boots in every cell. Apply the SAME small 12% uniform reduction to ALL eight figures about each cell center to give wide fully transparent borders, so no figure touches any cell edge. Do not resize individual poses differently. Exactly four equal columns and two equal rows, eight complete separate cutouts. No muzzle flash/smoke/projectiles/text/frame lines. This is background extraction and transparent margin repair only, not a redesign.",
-  "referenced_image_paths": [
-    "/tmp/rts-worktrees/machine-gunner-ne-sw/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/rejected/prone-sw-v1.png"
-  ],
+  "tool": "image_gen.imagegen",
+  "action": "prone",
+  "heading": "sw",
   "transparent_background": true,
-  "file": "prone-sw",
-  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-6084511d-1304-435a-9101-9873b209776c.png",
-  "generator": "built-in image_gen",
-  "status": "candidate for user review",
-  "repairOf": "sources/rejected/prone-sw-v1.png",
-  "repairReason": "Baked checkerboard/halo and insufficient cell margins",
-  "sha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0"
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/prone-sw-guide.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png"
+  ],
+  "prompt": "Edit reference image 1 IN PLACE. Repaint these existing 3D figures with bold clean outlines and cel-shaded cartoon RTS surfaces like reference image 2. CHANGE SURFACE RENDERING ONLY. Preserve reference 1's exact projected silhouette, joint positions, anatomical proportions, head/helmet size, body length, limb placement, camera and equipment dimensions. Do not redraw larger heads or shorten limbs. Reference 2 supplies paint/outline/material style ONLY; its pose, camera and proportions must never override reference 1.\nKeep exactly eight cells, 4 columns by 2 rows, same relative positions and one common physical image scale, no individual cell fitting. Camera is 55 degrees ABOVE ground (35 from vertical). Southwest front view facing down-left. These are prone firing/breathing poses. Elbows and deployed bipod contact the ground. Keep gun/bipod fixed and follow each tiny torso variation from the guide.\nSame burly short-tunic machine gunner already modelled: magenta cloth opaque, natural skin, dark leather Pickelhaube with brass spike, crossed brass cartridge belts front/back, brown leather/boots/pouches, proper black steel MG42 perforated barrel jacket and wood butt. Repaint the exact geometry present in reference 1; do not redesign it based on reference 2. No added ground plane, shadows, ovals, muzzle flash, smoke, projectile, labels, numbers, borders, symbols or watermark. Preserve genuinely transparent alpha background and opaque magenta clothing. Return only the repainted transparent sheet.",
+  "mode": "edit",
+  "editTarget": "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/prone-sw-guide.png",
+  "styleReference": "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png",
+  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-8c4de07d-f892-4e4d-866d-78c994d1c84f.png",
+  "status": "candidate; user appearance approval required",
+  "replacementReason": "Repaint the posed geometry in place; retain actual source body-landmark matching and reject pose/shape mismatches.",
+  "sha256": "88a8531d643f1770b854ce2da23849a49b2fc3fc09990a3db8ab393d6e63fbe6",
+  "inputSha256": [
+    "aceb9aa56f695422b9b2dafc0229f4d9ed5d2248c069dea144e7666778c82d58",
+    "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7"
+  ]
 }

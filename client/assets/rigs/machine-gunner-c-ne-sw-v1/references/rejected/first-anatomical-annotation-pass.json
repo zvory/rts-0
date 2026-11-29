@@ -1,0 +1,2213 @@
+{
+  "schemaVersion": 1,
+  "status": "Measurement annotations for candidates; no appearance approval",
+  "coordinates": "512 x 512 normalized source cell, excluding diagnostic header",
+  "notes": "Joint centres beneath clothing are approximate and carry annotation uncertainty. Foot/ankle identity follows the posed rig. Identical-pose idle/prone rows are tracked locally from the annotated first frame; every running/setup pose is independently annotated. No colour-region width is used as a body measurement.",
+  "records": [
+    {
+      "action": "idle",
+      "heading": "ne",
+      "pose": 0,
+      "sourceSha256": "e0ec4003666e15bf701001f0b9494f2f96671ea8230a5b7928bbc821a04975de",
+      "points": {
+        "spike": {
+          "xy": [
+            247,
+            31
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            165,
+            127
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            307,
+            184
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            151,
+            180
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            335,
+            207
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            237,
+            265
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            188,
+            374
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            240,
+            412
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "idle",
+      "heading": "sw",
+      "pose": 0,
+      "sourceSha256": "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7",
+      "points": {
+        "spike": {
+          "xy": [
+            273,
+            112
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            309,
+            227
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            242,
+            205
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            331,
+            276
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            195,
+            223
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            264,
+            300
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            255,
+            458
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            205,
+            414
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "prone",
+      "heading": "ne",
+      "pose": 0,
+      "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
+      "points": {
+        "spike": {
+          "xy": [
+            310,
+            172
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            254,
+            222
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            362,
+            280
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            378,
+            315
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            219,
+            328
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            98,
+            406
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            161,
+            450
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "elbow.L": "occluded; not used"
+      }
+    },
+    {
+      "action": "prone",
+      "heading": "sw",
+      "pose": 0,
+      "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
+      "points": {
+        "spike": {
+          "xy": [
+            231,
+            218
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            302,
+            273
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            197,
+            273
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            303,
+            336
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            183,
+            302
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            339,
+            227
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            407,
+            216
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            366,
+            179
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "ne",
+      "pose": 0,
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "points": {
+        "spike": {
+          "xy": [
+            292,
+            56
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            210,
+            139
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            338,
+            207
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            153,
+            209
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            365,
+            247
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            276,
+            310
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            186,
+            430
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "ankle.L": "occluded; not used"
+      }
+    },
+    {
+      "action": "run",
+      "heading": "ne",
+      "pose": 1,
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "points": {
+        "spike": {
+          "xy": [
+            294,
+            54
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            210,
+            135
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            339,
+            204
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            168,
+            184
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            365,
+            244
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            276,
+            309
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            199,
+            395
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "ankle.L": "occluded; not used"
+      }
+    },
+    {
+      "action": "run",
+      "heading": "ne",
+      "pose": 2,
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "points": {
+        "spike": {
+          "xy": [
+            294,
+            51
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            214,
+            131
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            341,
+            194
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            177,
+            155
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            364,
+            233
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            276,
+            285
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            172,
+            404
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            298,
+            337
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "ne",
+      "pose": 3,
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "points": {
+        "spike": {
+          "xy": [
+            294,
+            50
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            227,
+            125
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            342,
+            194
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            194,
+            147
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            363,
+            230
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            277,
+            279
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            158,
+            431
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            346,
+            324
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "ne",
+      "pose": 4,
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "points": {
+        "spike": {
+          "xy": [
+            294,
+            49
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            229,
+            120
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            341,
+            183
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            188,
+            129
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            362,
+            224
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            277,
+            269
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            161,
+            416
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            345,
+            321
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "ne",
+      "pose": 5,
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "points": {
+        "spike": {
+          "xy": [
+            294,
+            48
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            222,
+            121
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            343,
+            184
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            169,
+            121
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            365,
+            222
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            277,
+            272
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            194,
+            338
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            338,
+            326
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "ne",
+      "pose": 6,
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "points": {
+        "spike": {
+          "xy": [
+            294,
+            48
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            219,
+            119
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            343,
+            186
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            173,
+            112
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            366,
+            224
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            276,
+            277
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            237,
+            318
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            208,
+            433
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "ne",
+      "pose": 7,
+      "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
+      "points": {
+        "spike": {
+          "xy": [
+            295,
+            47
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            219,
+            120
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            343,
+            185
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            164,
+            119
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            366,
+            222
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            279,
+            274
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            202,
+            431
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "ankle.L": "occluded; not used"
+      }
+    },
+    {
+      "action": "run",
+      "heading": "sw",
+      "pose": 0,
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "points": {
+        "spike": {
+          "xy": [
+            263,
+            122
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            350,
+            230
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            210,
+            201
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            392,
+            277
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            175,
+            232
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            285,
+            326
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            211,
+            455
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "ankle.R": "occluded; not used"
+      }
+    },
+    {
+      "action": "run",
+      "heading": "sw",
+      "pose": 1,
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "points": {
+        "spike": {
+          "xy": [
+            257,
+            126
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            332,
+            241
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            205,
+            208
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            361,
+            309
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            161,
+            234
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            279,
+            332
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            226,
+            452
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            346,
+            238
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "sw",
+      "pose": 2,
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "points": {
+        "spike": {
+          "xy": [
+            241,
+            135
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            313,
+            246
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            190,
+            211
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            350,
+            319
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            151,
+            239
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            270,
+            328
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            352,
+            391
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            239,
+            387
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "sw",
+      "pose": 3,
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "points": {
+        "spike": {
+          "xy": [
+            238,
+            129
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            298,
+            231
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            173,
+            198
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            324,
+            309
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            137,
+            221
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            256,
+            307
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            370,
+            313
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            173,
+            422
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "sw",
+      "pose": 4,
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "points": {
+        "spike": {
+          "xy": [
+            238,
+            124
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            301,
+            232
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            171,
+            190
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            323,
+            321
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            134,
+            216
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            254,
+            309
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            384,
+            304
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            165,
+            442
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "sw",
+      "pose": 5,
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "points": {
+        "spike": {
+          "xy": [
+            242,
+            123
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            309,
+            231
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            173,
+            191
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            341,
+            325
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            134,
+            218
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            257,
+            313
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            377,
+            290
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            193,
+            455
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "sw",
+      "pose": 6,
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "points": {
+        "spike": {
+          "xy": [
+            243,
+            126
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            318,
+            229
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            185,
+            202
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            367,
+            286
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            154,
+            239
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            270,
+            321
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            286,
+            386
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            321,
+            348
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "run",
+      "heading": "sw",
+      "pose": 7,
+      "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
+      "points": {
+        "spike": {
+          "xy": [
+            240,
+            126
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            324,
+            224
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            184,
+            203
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            388,
+            264
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            150,
+            233
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            274,
+            315
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            216,
+            472
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            317,
+            338
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "deploy",
+      "heading": "ne",
+      "pose": 0,
+      "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
+      "points": {
+        "spike": {
+          "xy": [
+            249,
+            149
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            211,
+            214
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            280,
+            249
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            325,
+            253
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            225,
+            313
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            263,
+            382
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            173,
+            414
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "elbow.L": "occluded; not used"
+      }
+    },
+    {
+      "action": "deploy",
+      "heading": "ne",
+      "pose": 1,
+      "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
+      "points": {
+        "spike": {
+          "xy": [
+            227,
+            154
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            192,
+            213
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            261,
+            241
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            297,
+            260
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            183,
+            300
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            109,
+            364
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            166,
+            379
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "elbow.L": "occluded; not used"
+      }
+    },
+    {
+      "action": "deploy",
+      "heading": "ne",
+      "pose": 2,
+      "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
+      "points": {
+        "spike": {
+          "xy": [
+            282,
+            147
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            239,
+            203
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            294,
+            248
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            338,
+            260
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            231,
+            294
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            117,
+            353
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            157,
+            379
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "elbow.L": "occluded; not used"
+      }
+    },
+    {
+      "action": "deploy",
+      "heading": "ne",
+      "pose": 3,
+      "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
+      "points": {
+        "spike": {
+          "xy": [
+            286,
+            163
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            255,
+            226
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            302,
+            262
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            332,
+            274
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            234,
+            301
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            105,
+            353
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            143,
+            378
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "elbow.L": "occluded; not used"
+      }
+    },
+    {
+      "action": "deploy",
+      "heading": "sw",
+      "pose": 0,
+      "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
+      "points": {
+        "spike": {
+          "xy": [
+            266,
+            116
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            321,
+            200
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            206,
+            154
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            292,
+            267
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            194,
+            207
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            293,
+            299
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            283,
+            389
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            346,
+            323
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "deploy",
+      "heading": "sw",
+      "pose": 1,
+      "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
+      "points": {
+        "spike": {
+          "xy": [
+            210,
+            155
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            275,
+            221
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            164,
+            214
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            243,
+            302
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            158,
+            275
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            277,
+            316
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            342,
+            335
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            331,
+            264
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "deploy",
+      "heading": "sw",
+      "pose": 2,
+      "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
+      "points": {
+        "spike": {
+          "xy": [
+            206,
+            188
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            266,
+            243
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            165,
+            240
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            262,
+            310
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            163,
+            276
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            318,
+            235
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            410,
+            220
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            351,
+            145
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    },
+    {
+      "action": "deploy",
+      "heading": "sw",
+      "pose": 3,
+      "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
+      "points": {
+        "spike": {
+          "xy": [
+            160,
+            182
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            228,
+            246
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.R": {
+          "xy": [
+            127,
+            240
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            239,
+            308
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.R": {
+          "xy": [
+            121,
+            277
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            278,
+            218
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            380,
+            163
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            323,
+            139
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {}
+    }
+  ]
+}

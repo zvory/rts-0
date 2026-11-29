@@ -1,0 +1,18 @@
+{
+  "tool": "image_gen.imagegen",
+  "heading": "ne",
+  "transparent_background": true,
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/prone-ne-guide.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png"
+  ],
+  "prompt": "Use case: stylized-concept. Generate a replacement transparent RTS machine-gunner prone animation sheet, EXACTLY 8 frames in a 4-column 2-row grid.\nReference 1 is the authoritative posed 3D actor, eight poses from the actual rig and camera. Reference 2 is the same character standing, for materials and cartoon surface treatment ONLY.\nCRITICAL CORRECTION: copy the 3D actor's projected anatomy and silhouette proportions exactly. Preserve its head-to-hips distance, shoulder width, hips-to-ankles distance, spread of boots, elbow contacts and weapon length. Do not shorten the prone body or inflate the head. Every frame is the same physically sized actor at the same fixed orthographic camera: 55 degrees ABOVE horizontal ground, 35 degrees from vertical. NORTHEAST, back view, body and MG42 aiming up-right. The body and gun alignment must follow the geometry guide rather than a generic isometric camera.\nKeep the 3D guide's anatomy, equipment and pose, replacing coarse surfaces with clean bold cartoon/cel-shaded RTS sprite painting like reference 2. Burly German machine gunner, opaque magenta short tunic and trousers tucked into brown boots, natural skin, dark leather Pickelhaube with brass spike, crossed brass cartridge belts front and back, brown belt/pouches. Correct MG42 steel perforated barrel jacket and wooden butt. He lies on abdomen with elbows down and deployed bipod planted. No hip fire. Fixed weapon and bipod; eight small upper-body recoil/breathing variations exactly along the supplied eight guides.\nAll characters must use one scale across cells, including all physical body parts, with no cell independently enlarged. Leave at least 24px of transparent padding per cell; uniformly shrink the entire guide group approximately 15 percent inside its grid if needed for that margin. Preserve source guide relative anatomy and direction. Don't fill cells to equal bounds. Do not include standing characters, contact ground ovals, shadows, muzzle flash, smoke, projectile, writing, grid lines, numbers, symbols or watermark. True transparent alpha, no black/gray/checkerboard background; magenta cloth completely opaque. Return only the 4x2 transparent sprite sheet.",
+  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-ea09000e-82b9-4ed8-a230-148ed58f2c50.png",
+  "status": "candidate, user review required",
+  "replacementReason": "Multiple body landmarks revealed anatomy/camera mismatch that uniform resizing could not resolve.",
+  "sha256": "e0897036ec41ed62ac908539599603a081c43024b9d6db46f8bce01612b06dc0",
+  "inputSha256": [
+    "99b220a848e540fe2ba838dfd8d13b28a32f10d9faeb75285e8e14b153681101",
+    "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7"
+  ]
+}

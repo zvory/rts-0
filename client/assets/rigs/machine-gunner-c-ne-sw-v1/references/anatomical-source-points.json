@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "status": "Measurement annotations for candidates; no appearance approval",
+  "coordinates": "512 x 512 normalized source cell, excluding diagnostic header",
+  "notes": "Standing reference anatomical measurements only. Hip/joint centres beneath clothing are approximate with recorded uncertainty. Other poses use visible rendered anatomical outline landmarks, found on the actual source image, never invented hidden joints.",
+  "records": [
+    {
+      "action": "idle",
+      "heading": "sw",
+      "pose": 0,
+      "sourceSha256": "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7",
+      "points": {
+        "spike": {
+          "xy": [
+            273,
+            112
+          ],
+          "uncertainty": 2,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "shoulder.L": {
+          "xy": [
+            309,
+            227
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "elbow.L": {
+          "xy": [
+            331,
+            276
+          ],
+          "uncertainty": 6,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "pelvis": {
+          "xy": [
+            264,
+            310
+          ],
+          "uncertainty": 8,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.L": {
+          "xy": [
+            255,
+            458
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        },
+        "ankle.R": {
+          "xy": [
+            205,
+            414
+          ],
+          "uncertainty": 5,
+          "method": "anatomical annotation on source image",
+          "visible": true
+        }
+      },
+      "omitted": {
+        "shoulder.R": "Occluded by the carried MG42; not fitted.",
+        "elbow.R": "Occluded by the carried MG42; not fitted."
+      }
+    }
+  ]
+}

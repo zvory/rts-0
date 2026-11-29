@@ -139,6 +139,14 @@ preserving ground anchors and attachment pivots. Do not stretch artwork to conce
 proportions, or force every heading into equal screen bounds. Foreshortening and camera depth
 can legitimately change those bounds; report remaining generated shape differences.
 
+For human animation, fit several visible body landmarks together (head, arms and feet)
+rather than sizing each action from a helmet colour patch. Calibrate one actor scale from
+the standing reference, fit uniform scale and translation together, and retain point-level
+residuals. Omit hidden joints instead of guessing them. Reject incompatible poses before
+packing; scaling cannot repair a changed pose or camera. Verify the packed transform and
+setup-to-prone joins. The MG pilot's [body fitting notes](../../client/assets/rigs/machine-gunner-c-ne-sw-v1/README.md)
+and `scripts/art/fit-unit-body-landmarks.mjs` provide a reproducible example.
+
 Before directional review, compare all headings at one world anchor with identical camera,
 zoom and viewport. Include a turn-in-place review and independently aimed movable parts
 when applicable; verify size, pivots and shadows together. Add reproducible registration

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { fitBodyLandmarks,calibrateSharedBodyScale } from '../scripts/art/fit-unit-body-landmarks.mjs';
+const coordinates=[[12,10],[-16,34],[20,32],[-24,95],[18,104]],names=['spike','elbow.L','shoulder.R','toe.L','toe.R'];
+const points=coordinates.map((source,i)=>({name:names[i],source,target:source.map((v,a)=>v*.73+[15,-23][a]),weight:i===0?2:1}));
+const fit=fitBodyLandmarks(points);assert(Math.abs(fit.scale-.73)<1e-12);assert(fit.translation.every((v,a)=>Math.abs(v-[15,-23][a])<1e-12));assert(fit.rms<1e-12);
+for(const p of points)assert(p.source.every((v,a)=>Math.abs((v-fit.sourcePivot[a])*fit.scale-p.target[a])<1e-12));
+const bad=points.map(p=>({...p,target:[...p.target]}));bad[3].target[0]+=25;assert(fitBodyLandmarks(bad).rms>3,'A misplaced boot must produce a residual, not a hidden limb warp');
+assert.throws(()=>fitBodyLandmarks(points.map(p=>({...p,source:[0,0]}))),/Invalid scale/);
+assert.throws(()=>fitBodyLandmarks(points.slice(0,3)),/at least four/);
+const groups=new Map(['ne','sw'].map((h,i)=>[h,coordinates.map(source=>({source,target:source.map((v,a)=>v*.4+[[2,5],[-2,5]][i][a]),weight:1}))]));
+const shared=calibrateSharedBodyScale(groups);assert(Math.abs(shared.scale-.4)<1e-12);assert(shared.origins.ne.every((v,a)=>Math.abs(v-[2,5][a])<1e-12));
+console.log('Body landmark solver recovers scale/translation, preserves geometry, reports incompatible points and shares one actor scale.');

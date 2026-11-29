@@ -1,37 +1,36 @@
 # Machine gunner: shoulder carry NE/SW — candidates
 
-User selected idle C (shoulder carry), then requested NE/SW idle, running and prone firing generations. This pilot now contains 48 frames: four idle, eight running, eight prone firing and four intermediate getting-down poses for each heading. The character retains the reviewed broad human model, Pickelhaube, crossed cartridge belts and MG42. All fresh sprite artwork awaits user review.
+The pilot contains 48 frames: four idle, eight running, eight prone firing and four intermediate getting-down poses for each heading. All fresh artwork remains a candidate for user appearance review. The isolated Lab profile `mg-human-ne-sw` changes no normal/live MG artwork.
 
-Primary references are actual posed skinned model renders: orthographic camera 55° above ground, 35° from vertical, 170 pixels/metre in 512px guide cells. Existing merged MG sprites supply character identity; the approved strongest cartoon Rifleman sheets supply surface style. Exact prompts, ordered images, raw output hashes and the corrected SW prone background-extraction pass are retained. The rejected SW sheet had a baked checkerboard/halo and is retained only under `sources/rejected`.
+The canonical fixed-length human model supplies the primary pose and camera reference: 55° above ground (35° from vertical), 170 pixels/metre in 512px guide cells. It retains the Pickelhaube, crossed cartridge belts, MG42 and selected C shoulder carry. New source sheets edit the posed guide in place, using southwest standing artwork as the surface/style reference. Exact prompts, ordered inputs and SHA256 hashes are retained. Superseded attempts are archived under `sources/rejected`, `prompts/rejected` and `references/rejected`.
 
-Canonical geometry and pose rotations are under `references`. The running cycle retargets the existing fixed-length run, preserving the selected right-shoulder carry and adding a free left-arm swing. The prone pose rotates around the abdomen; the gun/bipod remain stable while the upper body reacts. No baked muzzle flash. Runtime uses the game's native MG flash only when the authoritative weapon is deployed.
+## Body landmark fit
 
-Body sizes now use `references/body-landmarks.json`: named left/right helmet material landmarks are matched to the posed mesh at one shared model scale measured from the accepted standing idle. The cap search has one explicit receiver-overlap annotation in `landmark-overrides.json`. Running is reduced about 16–18%, prone about 19–22%; deployment intermediates use the same calibration. Each complete heading/action retains one uniform scale. Standing idle pixels are unchanged. Elbow and heel model landmarks are retained for inspection; hidden source joints are not guessed. This is a size check, not approval of the drawing’s anatomy.
+Southwest standing idle remains pixel- and origin-identical. Its visible anatomical annotations establish one actor scale: 0.4759684857 guide-to-atlas, or 40.4573 world pixels/metre. Northeast idle and all running, lowering and prone frames are fitted to that same actor.
 
-Processing preserves opaque magenta cloth and natural material colors. Fixed/team-paint layers split before one premultiplied area downsample. The first pilot used helmet-spike/sole and cloth-height measurements; the new named helmet-width calibration supersedes those action sizes. Running registration stabilizes the helmet horizontally and uses a small dip relative to idle. Prone cloth registration preserves the model's abdominal ground anchor. Padding changes do not move the game origin.
+The tool projects the model's helmet spike, elbows, shoulders and boot tips, then matches distinct visible outline patches in the generated drawing. Hidden or indistinct points are omitted. Whole-image bounds only locate search windows; they never set final size. Each frame fits multiple actual source points using uniform scale and translation together. It does not rotate the drawing or stretch individual limbs. Actual points, target positions, errors and omissions are saved in `references/body-landmarks.json`.
 
-Actual model geometry supplies 13 fitted shadow volumes per frame, physically low in prone. Native foot oval is suppressed. The candidate Lab profile `mg-human-ne-sw` changes no normal/live unit art. Setup uses the standing endpoint, four new lowering intermediates and the existing prone endpoint. Recovery runs that same sequence in reverse, using the native setup timer. No firing is shown before deployment completes.
+Every fitted frame currently has at least five visible landmarks. Maximum weighted error is 1.51 world pixels; maximum per-frame median head-to-foot span discrepancy is 4.71% (individual boot spans reach 9.12%). The final lowering-to-prone span changes are 1.07% northeast and 0.75% southwest. These are mechanical measurements, not appearance approval. Generation fails if fit error exceeds 3.2 atlas pixels, the median body span differs by over 6%, an individual boot span differs by over 10%, or the lowering/prone join differs by over 4%.
 
-Rebuild:
+The reusable numerical solver is `scripts/art/fit-unit-body-landmarks.mjs`; anatomical outline matching is `scripts/art/match-body-outline-landmarks.mjs`. Contract tests verify that the packed scale and origin equal the fitted transform for every point, preventing a correction from being omitted or applied twice. Earlier helmet-only sizing and all-eight-idle preservation claims are superseded by this method.
+
+## Rendering and preview
+
+Fixed/team-paint layers split before one premultiplied area downsample, preserving opaque magenta cloth and natural materials. Thirteen model-derived shadow volumes follow each frame, with physically low prone shadows and no foot oval. Prone rotates about the abdomen. Setup uses standing, four lowering intermediates and prone; recovery reverses the sequence through the native setup timer. Only deployed units fire, using the native muzzle flash.
+
+`anatomical-preview.json` supersedes previous recordings. It records native authoritative orders: lower and fire, rise and reverse direction while running, then stop. A stationary Rifleman provides a size reference. Playback is slowed to 0.65; gameplay timing is unchanged. Capture closes its private Lab server/browser afterward.
+
+Rebuild from retained sources and posed guides:
 
 ```sh
-node scripts/art/build-machine-gunner-ne-sw-poses.mjs
-node scripts/art/render-machine-gunner-ne-sw-guides.mjs
-# Built-in image generation: retained prompts/inputs; not repeated by these scripts.
 node scripts/art/measure-machine-gunner-landmarks.mjs
 node scripts/art/pack-machine-gunner-ne-sw.mjs
-node scripts/art/build-machine-gunner-deploy-poses.mjs
-node scripts/art/render-machine-gunner-ne-sw-guides.mjs --deploy
 node scripts/art/pack-machine-gunner-deploy.mjs
 node scripts/art/build-machine-gunner-ne-sw-shadows.mjs
 node scripts/art/pack-machine-gunner-deploy.mjs
+node tests/body_landmark_fitting.mjs
 node tests/machine_gunner_human_contracts.mjs
-node --experimental-strip-types scripts/art/capture-machine-gunner-sized.mjs
-node --experimental-strip-types scripts/art/finish-machine-gunner-sized.mjs
+node --experimental-strip-types scripts/art/capture-machine-gunner-anatomical.mjs
 ```
 
-Three.js authoring location can be set with `RTS_THREE_MODULE_ROOT`. Preview capture uses Interact normal authoritative orders and closes its private server/browser afterward. All raw generations and source model inputs remain separate from downsampled runtime assets.
-
-Transition provenance is in `prompts/deploy-ne.json` and `prompts/deploy-sw.json`; source sheets and posed GLBs remain alongside the first pilot. `deploy-preview.json` supersedes the earlier pose-switch recording. Both camera directions remain candidates awaiting user appearance review.
-
-`landmark-preview.json` supersedes both earlier recordings with the reduced running/prone sizes. The accepted idle row remains pixel-identical; body fitting does not stretch individual limbs or fabricate invisible joints.
+Pose-guide authoring uses `build-machine-gunner-ne-sw-poses.mjs`, `build-machine-gunner-deploy-poses.mjs` and `render-machine-gunner-ne-sw-guides.mjs` (with `--deploy` for lowering). Re-rendering guides does not regenerate art. Three.js can be located with `RTS_THREE_MODULE_ROOT`.

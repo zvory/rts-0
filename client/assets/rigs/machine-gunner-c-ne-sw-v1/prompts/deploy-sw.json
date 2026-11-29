@@ -1,19 +1,22 @@
 {
   "tool": "image_gen.imagegen",
+  "action": "deploy",
   "heading": "sw",
-  "prompt": "Use case: stylized-concept. Asset type: transparent RTS sprite sheet, FOUR new intermediate getting-down frames for the SAME machine gunner, facing SOUTHWEST, seen from the front.\nInput 1 is the authoritative actual posed 3D model sheet: copy its four distinct poses, fixed camera (55 degrees ABOVE GROUND, 35 from vertical), anatomy, facing, progressive lowering, hand/weapon attachment and body placement. Input 2 supplies standing identity/style; input 3 supplies prone identity/style. They are character and surface references, not instructions to repeat their poses.\nCreate exactly a 2 by 2 equally sized cell sheet, reading left-to-right then top-to-bottom: (1) lower onto one knee, taking MG42 off shoulder; (2) both knees down with MG42 forward; (3) lower chest/elbows and stretch legs back; (4) almost fully prone, settling the MG42 onto the opened bipod. These are INTERMEDIATE poses, NOT four standing or four lying duplicates. The endpoint standing and prone sprites already exist and MUST NOT be redrawn here.\nStrong cartoon RTS art exactly matching the supplied existing character: burly short-tunic soldier, natural skin, dark leather Pickelhaube with brass spike, crossed gold cartridge bandoliers visible across front AND back, brown belt/pouches and tucked boots, black steel MG42 with perforated barrel jacket and wooden butt, bipod unfolding as he lowers. Uniform cloth only is opaque vivid magenta with coherent cel shading. Keep skin, leather, wood, brass and steel their natural colors. No symbols or text.\nPreserve the same physical body dimensions, material colors and consistent lighting throughout all four frames. Do NOT fit each pose independently to fill its cell. Uniformly reduce the whole guide's figures approximately 15 percent within their cells so every silhouette has at least 24 pixels of empty padding, while preserving their relative physical scale. No frame borders, labels, ground plane, contact shadows, cast shadows, flashes, smoke or projectiles.\nGenuinely transparent alpha background, not a painted checkerboard, gray, black or magenta background. Entire magenta uniform must remain fully opaque. Return only the four-cell sprite sheet.",
+  "transparent_background": true,
   "referenced_image_paths": [
     "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/deploy-sw-guide.png",
-    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png",
-    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png"
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png"
   ],
-  "transparent_background": true,
-  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-0a39d681-e077-4557-b667-604993bc4734.png",
-  "status": "candidate, user appearance review pending",
-  "sha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
+  "prompt": "Edit reference image 1 IN PLACE. Repaint these existing 3D figures with bold clean outlines and cel-shaded cartoon RTS surfaces like reference image 2. CHANGE SURFACE RENDERING ONLY. Preserve reference 1's exact projected silhouette, joint positions, anatomical proportions, head/helmet size, body length, limb placement, camera and equipment dimensions. Do not redraw larger heads or shorten limbs. Reference 2 supplies paint/outline/material style ONLY; its pose, camera and proportions must never override reference 1.\nKeep exactly four cells, 2 columns by 2 rows, showing the four successive intermediate getting-down poses, same relative positions and one common physical image scale, no individual cell fitting. Camera is 55 degrees ABOVE ground (35 from vertical). Southwest front view facing down-left. These are distinct intermediate setup poses: kneel, both knees, lower chest/elbows, settle onto bipod. Follow each guide precisely. No firing during setup.\nSame burly short-tunic machine gunner already modelled: magenta cloth opaque, natural skin, dark leather Pickelhaube with brass spike, crossed brass cartridge belts front/back, brown leather/boots/pouches, proper black steel MG42 perforated barrel jacket and wood butt. Repaint the exact geometry present in reference 1; do not redesign it based on reference 2. No added ground plane, shadows, ovals, muzzle flash, smoke, projectile, labels, numbers, borders, symbols or watermark. Preserve genuinely transparent alpha background and opaque magenta clothing. Return only the repainted transparent sheet.",
+  "mode": "edit",
+  "editTarget": "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/deploy-sw-guide.png",
+  "styleReference": "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-sw.png",
+  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-f4b37fe4-6ff9-47f2-b0b9-b31b398777f9.png",
+  "status": "candidate; user appearance approval required",
+  "replacementReason": "Repaint the posed geometry in place; retain actual source body-landmark matching and reject pose/shape mismatches.",
+  "sha256": "258220c3ccad9b4151128797871075e36e12e8558a51d4ac1c48b34cb1913f3d",
   "inputSha256": [
     "63e37254d80d2a5e6f8edc1cf0fe82b1e665ef1e00bf3dc3becb1af7902c24ca",
-    "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7",
-    "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0"
+    "6f2617ba85b1c80d47f4ded1e6dcbc6ee1cb9775d6fb6672be3a58cea03465c7"
   ]
 }

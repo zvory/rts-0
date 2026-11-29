@@ -35,5 +35,28 @@
     "fixed": "6711cab2102ff1020033bd2b3bc297293316675d996a6400fcf30f5ffb262be3",
     "paint": "82c8a2a269796dbec3826888ed83e469b185e0a792b0071fdf8dcb5d3bbe3d78",
     "neutral": "cd5c8d2cbf6c00d6883cf8a77636a40d05c6acdd63e8eff135c9a6ad0e811db2"
-  }
+  },
+  "referenceIdleHashes": {
+    "fixed": "f27304f1323e20aaac8ee1475c78e728ae3f0a4a07238ad5706fe0740abe59cb",
+    "paint": "35b411daaea4f9984192d60e56b3de840cc09b7384037089953b19caf2ebc2e9",
+    "neutral": "4a0eb327dd2b86cc9ac21acb935d6687bbf312982674ddc478e35e3dfb4ee095"
+  },
+  "referenceIdleOrigins": [
+    [
+      128,
+      192
+    ],
+    [
+      128,
+      192
+    ],
+    [
+      128,
+      192
+    ],
+    [
+      128,
+      192
+    ]
+  ]
 }
