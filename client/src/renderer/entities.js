@@ -267,7 +267,7 @@ export function _ringRadius(e) {
   }
   const r = (entityBodyRadius(e) || 9) + 6;
   const strip = this._experimentalRiflemanFrameStrip?.(e)?.strip;
-  return { rx: r, ry: r * 0.68, cy: strip?.poseSequence || strip?.riflemanEightAnimation ? 0 : r * 0.36 };
+  return { rx: r, ry: r * 0.68, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation ? 0 : r * 0.36 };
 }
 
 export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ownerFactionId = null) {
