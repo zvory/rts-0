@@ -63,7 +63,7 @@ fn vector_field_push_scales_with_each_body_and_also_moves_allies() {
             );
             let unit = entities.get(id).unwrap();
             assert_eq!(unit.pos_x(), center.0);
-            let expected = config::unit_stats(kind).unwrap().speed * 0.5;
+            let expected = config::unit_stats(kind).unwrap().speed * (2.0 / 3.0);
             assert!(
                 (unit.pos_y() - center.1 - expected).abs() < 0.02,
                 "{kind:?} owner={owner}"
@@ -99,7 +99,7 @@ fn vector_field_slope_follows_push_direction_independent_of_stack_strength() {
             apply_magic_anchor_pull(&map, &mut entities, &players, &occ, 1, &runtime);
             let unit = entities.get(id).unwrap();
             let push = config::unit_stats(EntityKind::Rifleman).unwrap().speed
-                * 0.5
+                * (2.0 / 3.0)
                 * slope
                 * count as f32;
             assert!((unit.pos_x() - center.0 - direction[0] * push).abs() < 0.02);
@@ -178,7 +178,7 @@ fn vector_field_overlap_sums_directions_and_excludes_expired_or_outside_fields()
 }
 
 #[test]
-fn vector_field_halves_each_units_progress_and_two_fields_stop_it() {
+fn vector_field_leaves_one_third_progress_and_stacked_fields_reverse_it() {
     let map = flat_map(2);
     let center = map.tile_center(10, 10);
     for (kind, upgrade) in [
@@ -222,7 +222,7 @@ fn vector_field_halves_each_units_progress_and_two_fields_stop_it() {
                     &runtime,
                 );
                 let unit = entities.get(id).unwrap();
-                let expected = center.0 + tick as f32 * speed * (1.0 - count as f32 * 0.5);
+                let expected = center.0 + tick as f32 * speed * (1.0 - count as f32 * (2.0 / 3.0));
                 assert!(
                     (unit.pos_x() - expected).abs() < 0.02,
                     "{kind:?} {upgrade:?} fields={count} tick={tick}: got {}, expected {expected}",
@@ -254,7 +254,7 @@ fn vector_field_stack_cannot_push_through_blocked_terrain() {
         &map,
         &occ,
         EntityKind::Rifleman,
-        center.0 + 80.0 * config::unit_stats(EntityKind::Rifleman).unwrap().speed * 0.5,
+        center.0 + 80.0 * config::unit_stats(EntityKind::Rifleman).unwrap().speed * (2.0 / 3.0),
         center.1,
     ));
     apply_magic_anchor_pull(&map, &mut entities, &players, &occ, 1, &runtime);
@@ -301,7 +301,7 @@ fn vector_field_spares_active_trench_occupants_until_they_leave() {
             apply_magic_anchor_pull(&map, &mut entities, &players, &occ, 2, &runtime);
             let (x, y) = pos(&entities, id);
             assert!(
-                (x - center.0 - config::unit_stats(kind).unwrap().speed).abs() < 0.001,
+                (x - center.0 - config::unit_stats(kind).unwrap().speed * (4.0 / 3.0)).abs() < 0.001,
                 "{kind:?} owner={owner}"
             );
             assert_eq!(y, center.1);
