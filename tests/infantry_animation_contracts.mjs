@@ -68,3 +68,29 @@ try{
 
 assert.equal(infantryPoseFrame({strip:{infantryAnimation:"machine_gunner"}},{kind:"machine_gunner",state:"move",facing:NaN,setupState:SETUP.PACKED},{now:0}),12*16+1);
 assert.equal(infantryPoseFrame({strip:{infantryAnimation:"machine_gunner"}},{kind:"machine_gunner",state:"move",facing:0,setupState:SETUP.PACKED},{now:0,frameStripMoving:false}),12*16);
+
+import {_drawPanzerfaustShots} from '../client/src/renderer/panzerfaust_feedback.js';
+import {RecordingGraphics} from './client_contracts/pixi_fakes.mjs';
+const launch = {from: 9, fromX: 200, fromY: 300, toX: 500, toY: 300, createdAt: 0, durationMs: 500};
+const launchRenderer = {_experimentalGraphicsEnabled: true, _feedbackGfx: new RecordingGraphics(),
+  _unitRenderContexts: new Map([[9, {occupiedTrench: true}]]), visualNow: () => 100};
+let visibleShooter = {id: 9, kind: 'panzerfaust'};
+let liveLaunches = [launch];
+const launchState = {livePanzerfaustShots: () => liveLaunches, entityById: () => visibleShooter};
+_drawPanzerfaustShots.call(launchRenderer, launchState);
+const initialFlight = structuredClone(launchRenderer._feedbackGfx.calls);
+launchRenderer._unitRenderContexts.set(9, {occupiedTrench: false});
+launchRenderer._feedbackGfx.calls = [];
+// Presentation frames can reconstruct shot objects, so object identity is not a shot key.
+liveLaunches = [{...launch}];
+_drawPanzerfaustShots.call(launchRenderer, launchState);
+assert.deepEqual(launchRenderer._feedbackGfx.calls, initialFlight, 'leaving a trench must not move an in-flight launch origin');
+visibleShooter = null;
+launchRenderer._feedbackGfx.calls = [];
+_drawPanzerfaustShots.call(launchRenderer, launchState);
+assert.deepEqual(launchRenderer._feedbackGfx.calls, initialFlight, 'losing sight of the shooter must not move an in-flight launch origin');
+assert.deepEqual(launch, {from: 9, fromX: 200, fromY: 300, toX: 500, toY: 300, createdAt: 0, durationMs: 500}, 'rendering preserves authoritative shot geometry');
+liveLaunches = [];
+_drawPanzerfaustShots.call(launchRenderer, launchState);
+assert.equal(launchRenderer._experimentalPanzerfaustOrigins.size, 0, 'expired launch geometry is released');
+console.log('Experimental launcher flight remains stable across trench exit, shooter disappearance and reconstructed presentation frames');

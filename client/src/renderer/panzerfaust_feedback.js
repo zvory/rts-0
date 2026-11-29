@@ -17,15 +17,32 @@ export function _drawPanzerfaustShots(state) {
   if (!state || typeof state.livePanzerfaustShots !== "function") return;
   const now = rendererVisualNow(this);
   const shots = state.livePanzerfaustShots(now);
+  const launchOrigins = this._experimentalPanzerfaustOrigins ??= new Map();
+  const liveKeys = new Set(shots.map(shot => `${shot.from}:${shot.createdAt}:${shot.fromX}:${shot.fromY}`));
+  for (const key of launchOrigins.keys()) if (!liveKeys.has(key)) launchOrigins.delete(key);
   if (!shots.length) return;
 
   for (const originalShot of shots) {
     let shot=originalShot;
-    const attacker=state.entityById?.(shot.from);
-    if(this._experimentalGraphicsEnabled && attacker){
-      const facing=Math.atan2(shot.toY-shot.fromY,shot.toX-shot.fromX),direction=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16,context=this._unitRenderContexts?.get?.(attacker.id),at={...attacker,x:shot.fromX,y:shot.fromY};
-      const muzzle=experimentalInfantryMuzzle(experimentalPanzerfaust,at,direction*16+12,rigContainerScale(context),context?.occupiedTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx),origin=uprightWorldPoint(this,at,muzzle);
-      shot={...shot,fromX:origin.x,fromY:origin.y};
+    if (this._experimentalGraphicsEnabled) {
+      const key = `${shot.from}:${shot.createdAt}:${shot.fromX}:${shot.fromY}`;
+      if (!launchOrigins.has(key)) {
+        const attacker = state.entityById?.(shot.from);
+        const context = this._unitRenderContexts?.get?.(shot.from);
+        const at = { x: shot.fromX, y: shot.fromY };
+        let muzzle = at;
+        if (attacker) {
+          const facing = Math.atan2(shot.toY - shot.fromY, shot.toX - shot.fromX);
+          const direction = ((Math.round((facing - Math.PI / 2) / (Math.PI / 8)) % 16) + 16) % 16;
+          muzzle = experimentalInfantryMuzzle(experimentalPanzerfaust, at, direction * 16 + 12,
+            rigContainerScale(context), context?.occupiedTrench, EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+        }
+        // Freeze launch geometry, including the fallback when no shooter is visible.
+        // Reproject for the current camera without following later shooter state.
+        launchOrigins.set(key, muzzle);
+      }
+      const origin = uprightWorldPoint(this, { x: shot.fromX, y: shot.fromY }, launchOrigins.get(key));
+      shot = { ...shot, fromX: origin.x, fromY: origin.y };
     }
     const age = now - shot.createdAt;
     const dx = shot.toX - shot.fromX;
