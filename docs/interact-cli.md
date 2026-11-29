@@ -663,3 +663,7 @@ Set `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1` before opening a fresh daemon to opt 
 browser into the real experimental-graphics preference and 55-degree camera. A shared
 Lab URL can use `rtsExperimentalGraphics=1` for the same startup opt-in (`0` opts out).
 This does not persist the setting or remove the in-match settings toggle.
+
+Use `visualProfile:"infantry-animation-55"` (or the same `visualProfile` URL parameter)
+for a camera-only review view centered at world (2016,1900), framing scale1.8. It has
+no art, terrain or effect overrides, so the experimental preference selects the units.

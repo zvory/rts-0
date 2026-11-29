@@ -94,3 +94,6 @@ liveLaunches = [];
 _drawPanzerfaustShots.call(launchRenderer, launchState);
 assert.equal(launchRenderer._experimentalPanzerfaustOrigins.size, 0, 'expired launch geometry is released');
 console.log('Experimental launcher flight remains stable across trench exit, shooter disappearance and reconstructed presentation frames');
+
+import {getVisualProfile} from "../client/src/visual_profiles.js";
+const reviewProfile=getVisualProfile("infantry-animation-55");assert(reviewProfile);assert.equal(reviewProfile.frameStripOverrides,undefined);assert.equal(reviewProfile.staticSamples,undefined);assert.equal(reviewProfile.grassTechnique,undefined);assert.deepEqual(reviewProfile.initialCamera.focus,{x:2016,y:1900});
