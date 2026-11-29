@@ -1,4 +1,3 @@
-
 use super::*;
 #[test]
 fn lifetime_collection_is_own_only_and_excludes_starting_bank() {
