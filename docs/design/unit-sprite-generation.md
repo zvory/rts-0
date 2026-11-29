@@ -2,14 +2,23 @@
 
 Workflow for new or regenerated raster unit art. Read the
 [raster handoff](raster-unit-art-handoff.md) for production ownership and rendering contracts.
-This workflow incorporates the west-facing Rifleman experiments; it does not mean the other
-headings, production windup timing, or all presentation states have been completed.
+The experimental Rifleman set has sixteen headings. Track heading/state completeness separately
+for every new or reworked unit; a reference set does not establish completeness for another unit.
 
 ## Establish the reference and pose plan
 
 - Preserve one approved character reference: proportions, moderate detail, equipment, lighting,
-  elevated oblique camera, and orthographic projection. Keep camera and character scale consistent
-  across poses and headings. Review at actual RTS size as well as enlarged.
+  elevated oblique camera, and orthographic projection. New directional generations use
+  **55 degrees elevation above the horizontal ground plane**, equivalently **35 degrees
+  from vertical/top-down**, with zero camera roll and a fixed azimuth. Keep camera and character
+  scale consistent across poses and headings. Review at actual RTS size as well as enlarged.
+- Put both angle conventions in every new generation prompt and manifest: camera elevation
+  above ground `55`, tilt from vertical `35`. Compass headings such as NE at 45 degrees are
+  rotations around the ground plane, not camera elevation. Specify the camera explicitly;
+  "isometric", "elevated", or "same camera as reference" alone is insufficient.
+- Existing approved sources may come from an older baked view. Use them for character/style
+  reference while making the new 55-degree camera requirement authoritative. Do not rewrite
+  historical prompts or relabel old source art as generated at 55 degrees. Review reuse in-game.
 - Specify the loadout and anatomical handedness. A rifle stock meets the intended shoulder;
   support and operating hands keep their roles. Mirroring a sprite can incorrectly reverse these.
 - Declare which states are in scope, including transitions. Track omitted death, portrait,
@@ -53,11 +62,15 @@ damage line up. Additional headings must not silently bake in a gameplay timing 
 - Sixteen headings means 22.5-degree steps. The experimental Rifleman convention starts at screen
   south (`firstFacing = pi/2`, positive Y down); west is index 4, north index 8 and east index 12.
   Other rigs may have different conventions; read their metadata.
-- Keep the camera fixed while rotating the character. Preserve handedness and the depth ordering
+- Keep the 55-degree camera fixed while rotating the character. Preserve handedness and the depth ordering
   of the near/far arm, boot, weapon and equipment as the view changes.
 - South is a ground-plane heading, not an eye-level portrait. Require the same elevated view:
   visible helmet crown/shoulder tops, shortened face under the brim, and foreshortened torso and
   equipment. Reject a camera change even if the compass direction is correct.
+- Prone and trench art uses the same 55-degree camera as standing art. A north-facing prone
+  body must foreshorten along the projected ground plane; a near-profile body cannot validate
+  elevation by itself. Check N/S and diagonal views against in-game ground-direction guides,
+  while keeping anatomy/weapon handedness. Terrain tilt does not correct a baked shallow view.
 - Verify all headings, opposite views, adjacent-heading transitions and the final-to-first wrap.
   Check both body-facing locomotion and weapon-facing combat. A sixteen-heading sheet routed to
   eight reachable headings is a failed integration even if the contact sheet looks correct.

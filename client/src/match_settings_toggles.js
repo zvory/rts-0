@@ -1,3 +1,4 @@
+import { CAMERA } from "./config.js";
 import { MOVEMENT_PATH_DIAGNOSTICS } from "./protocol.js";
 
 export function configureMatchDisplayPreferences(match, options = {}) {
@@ -25,7 +26,7 @@ export function applyMatchExperimentalGraphics(match, enabled) {
   if (!match?.state) return;
   match.state.experimentalGraphicsEnabled = !!enabled;
   if (!enabled) match.state.restoreExperimentalShotTiming?.();
-  match.camera?.setMapTilt?.(enabled ? 45 : 0);
+  match.camera?.setMapTilt?.(enabled ? CAMERA.experimentalMapTilt : 0);
   match.renderer?.setExperimentalGraphicsEnabled?.(!!enabled);
 }
 

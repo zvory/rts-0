@@ -242,12 +242,12 @@ await import("../../scripts/check-rifleman-sixteen.mjs");
     renderer: { setExperimentalGraphicsEnabled: enabled => flags.push(enabled) } };
   applyMatchExperimentalGraphics(match, true);
   applyMatchExperimentalGraphics(match, false);
-  assert.deepEqual(angles, [45, 0], "graphics preference owns the ground tilt");
+  assert.deepEqual(angles, [35, 0], "experimental graphics uses 55 degrees above ground (35 from vertical)");
   assert.deepEqual(flags, [true, false], "graphics preference still updates the worker");
   assert.equal(match.state.experimentalGraphicsEnabled, false);
 }
-for (const y of [100, 400, 700]) for (const x of [150, 600, 1050]) {
-  const view = { viewW: 1200, viewH: 800, mapTilt: 45 }, anchor = { x, y };
+for (const mapTilt of [35, 45]) for (const y of [100, 400, 700]) for (const x of [150, 600, 1050]) {
+  const view = { viewW: 1200, viewH: 800, mapTilt }, anchor = { x, y };
   const offsets = [{ x: -40, y: -160 }, { x: 40, y: -160 },
     { x: 40, y: 0 }, { x: -40, y: 0 }];
   const foot = tiltScreen(view, anchor);
@@ -260,8 +260,8 @@ for (const y of [100, 400, 700]) for (const x of [150, 600, 1050]) {
 }
 
 // Body interactions and effect anchors follow the same upright pixels at every depth.
-for (const y of [4700, 5000, 5300]) {
-  const camera = new Camera(1200, 800, { mapTilt: 45 });
+for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
+  const camera = new Camera(1200, 800, { mapTilt });
   camera.setBounds(10000, 10000, 1200, 800); camera.focusAt({ x: 5000, y: 5000 });
   const soldier = { id: 100, kind: "rifleman", owner: 1, x: 5150, y };
   const projection = camera.projectionSnapshot();
@@ -270,7 +270,7 @@ for (const y of [4700, 5000, 5300]) {
   const headY = Math.min(...body.screenClickPolygon.map(p => p.y));
   assertApprox(headY, foot.y - 46 * camera.zoom / foot.depth, 1e-7,
     "body click bounds retain authored upright height");
-  const renderer = { _mapTiltDegrees: 45, app: { renderer: { screen: { width: 1200, height: 800 } } },
+  const renderer = { _mapTiltDegrees: mapTilt, app: { renderer: { screen: { width: 1200, height: 800 } } },
     world: { x: -camera.x * camera.zoom + 600, y: -camera.y * camera.zoom + 400,
       scale: { x: camera.zoom } } };
   for (const offset of [{ x: 24, y: -30 }, { x: 0, y: -48 }]) {

@@ -40,10 +40,13 @@ checked-in PNG atlas and explicit raster metadata are the production source.
 
 ## Raster art rules
 
-- Generate team-colorable paint, uniform, and armor regions as weathered matte white or off-white.
-  Keep outlines, panel seams, equipment, and neutral shading readable before tinting.
+- New directional generations follow [Generated unit sprites](unit-sprite-generation.md):
+  fixed orthographic camera at **55 degrees above ground / 35 degrees from vertical**,
+  shaded magenta on designated team materials, and a genuinely transparent background.
+  Keep the camera constant through all headings and standing/running/prone/trench states.
 - Keep fixed materials such as rubber, dark weapon metal, wood, and skin in their intended colors.
-  Magenta may be used only as a removable background key.
+  In the directional workflow magenta marks materials, not the background. Existing white-painted
+  or background-keyed assets retain their original documented pipelines; do not mix their masks.
 - Keep shadows out of generated unit sprites. Use the deterministic native shadow route.
 - Keep independent moving assemblies in separate atlas sprites when recoil, setup, facing, or
   pivots differ. Full-frame strips are appropriate when component slicing does not add useful
