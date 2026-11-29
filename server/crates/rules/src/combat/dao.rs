@@ -24,7 +24,7 @@ pub fn ranked_primary_damage(kind: EntityKind, master: bool, damage: u32) -> u32
     }
     let damage = (damage as f32 * crate::balance::DAO_MASTER_DAMAGE_MULTIPLIER).round() as u32;
     if kind == EntityKind::WarAdept {
-        damage.saturating_mul(crate::balance::DAO_WAR_MASTER_DAMAGE_MULTIPLIER)
+        (damage as f32 * crate::balance::DAO_WAR_MASTER_DAMAGE_MULTIPLIER).round() as u32
     } else {
         damage
     }
