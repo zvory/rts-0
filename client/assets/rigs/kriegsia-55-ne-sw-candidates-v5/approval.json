@@ -44,5 +44,10 @@
       "source": "sources/worker-sheet.png",
       "sourceSha256": "a1cbef8009699c52282c44c79e6695c32066a8b53f3c9f5694654c45ca5050da"
     }
-  ]
+  ],
+  "mergeAuthorization": {
+    "date": "2026-11-29",
+    "message": "Keep the approved Northeast Southwest pairs saved; get a sub-agent to merge that. It should not be used in game with experimental graphics.",
+    "scope": "Merge authoring archive and manual reproduction tools only; no normal or experimental renderer activation."
+  }
 }
