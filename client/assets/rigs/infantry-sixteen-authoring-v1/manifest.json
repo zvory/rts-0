@@ -1,0 +1,4064 @@
+{
+  "version": 1,
+  "scope": "Authoring review set only; not selected by live unit rendering",
+  "baseCommit": "86bef29bc",
+  "runtimeElevationAboveGround": 55,
+  "spriteCamera": "Preserve the approved fixed elevated oblique camera; reuse at 55-degree terrain elevation",
+  "firstFacingRadians": 1.5707963267948966,
+  "stepRadians": 0.39269908169872414,
+  "headingOrder": [
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw",
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse"
+  ],
+  "units": {
+    "machine_gunner": {
+      "roles": [
+        "idle",
+        "ready",
+        "run-1",
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5",
+        "run-6",
+        "lower",
+        "kneel-bipod",
+        "half-prone",
+        "prone-aim",
+        "prone-shot",
+        "trench-raise",
+        "trench-bipod",
+        "trench-aim",
+        "trench-shot"
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 5,
+        "occupied": 17
+      },
+      "worldScaleRelativeToRifleman": 1.1,
+      "groundPivot": "Feet for standing, stable body registration for running, abdomen for half-prone/prone",
+      "trenchPresentation": "Upright setup/aim/shot art, lowered and clipped by existing authoritative trench-occupancy presentation",
+      "shadow": "Grounded prone box 44x12x3 world pixels; trench uses shallow occupied-trench presentation"
+    },
+    "panzerfaust": {
+      "roles": [
+        "idle",
+        "ready",
+        "run-1",
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5",
+        "run-6",
+        "reach-launcher",
+        "draw-launcher",
+        "aim-loaded",
+        "shot-spent"
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 4,
+        "occupied": 12
+      },
+      "worldScaleRelativeToRifleman": 1,
+      "projectile": "Not baked into sprite; spent tube in shot frame"
+    }
+  },
+  "effects": "Renderer-owned muzzle flashes and Panzerfaust backblast; not baked into body art",
+  "families": [
+    {
+      "unit": "machine_gunner",
+      "heading": "south",
+      "index": 0,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.3333333333333333
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-south.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.3333333333333333
+        }
+      ],
+      "review": "review/machine-gunner-south.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "ssw",
+      "index": 1,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.3283582089552239
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-ssw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.3283582089552239
+        }
+      ],
+      "review": "review/machine-gunner-ssw.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "sw",
+      "index": 2,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-sw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.36213991769547327
+        }
+      ],
+      "review": "review/machine-gunner-sw.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "wsw",
+      "index": 3,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.3308270676691729
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-wsw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.3308270676691729
+        }
+      ],
+      "review": "review/machine-gunner-wsw.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "west",
+      "index": 4,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.352
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-west.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.352
+        }
+      ],
+      "review": "review/machine-gunner-west.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "wnw",
+      "index": 5,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.33976833976833976
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-wnw.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.33976833976833976
+        }
+      ],
+      "review": "review/machine-gunner-wnw.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "nw",
+      "index": 6,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.36363636363636365
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-nw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.36363636363636365
+        }
+      ],
+      "review": "review/machine-gunner-nw.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "nnw",
+      "index": 7,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.36213991769547327
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-nnw-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.36213991769547327
+        }
+      ],
+      "review": "review/machine-gunner-nnw.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "north",
+      "index": 8,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.3826086956521739
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-north-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.3826086956521739
+        }
+      ],
+      "review": "review/machine-gunner-north.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "nne",
+      "index": 9,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-nne-v2.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.37130801687763715
+        }
+      ],
+      "review": "review/machine-gunner-nne.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "ne",
+      "index": 10,
+      "status": "candidate",
+      "reusedApprovedArt": true,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "references/mg-carry-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "ready",
+          "file": "references/mg-carry-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-1",
+          "file": "references/mg-carry-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-2",
+          "file": "references/mg-carry-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-3",
+          "file": "references/mg-carry-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-4",
+          "file": "references/mg-carry-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-5",
+          "file": "references/mg-carry-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-6",
+          "file": "references/mg-carry-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "lower",
+          "file": "references/mg-ground-ne.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 0,
+          "reviewScale": 0.1752136752136752
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "references/mg-ground-ne.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 1,
+          "reviewScale": 0.1752136752136752
+        },
+        {
+          "role": "half-prone",
+          "file": "references/mg-half-prone-ne.png",
+          "columns": 1,
+          "rows": 1,
+          "cell": 0,
+          "reviewScale": 0.06833333333333333
+        },
+        {
+          "role": "prone-aim",
+          "file": "references/mg-ground-ne.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 2,
+          "reviewScale": 0.1752136752136752
+        },
+        {
+          "role": "prone-shot",
+          "file": "references/mg-ground-ne.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 3,
+          "reviewScale": 0.1752136752136752
+        },
+        {
+          "role": "trench-raise",
+          "file": "references/mg-trench-ne.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 0,
+          "reviewScale": 0.1657250470809793
+        },
+        {
+          "role": "trench-bipod",
+          "file": "references/mg-trench-ne.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 1,
+          "reviewScale": 0.1657250470809793
+        },
+        {
+          "role": "trench-aim",
+          "file": "references/mg-trench-ne.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 2,
+          "reviewScale": 0.1657250470809793
+        },
+        {
+          "role": "trench-shot",
+          "file": "references/mg-trench-ne.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 3,
+          "reviewScale": 0.1657250470809793
+        }
+      ],
+      "review": "review/machine-gunner-ne.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "ene",
+      "index": 11,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.37130801687763715
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-ene.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.37130801687763715
+        }
+      ],
+      "review": "review/machine-gunner-ene.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "east",
+      "index": 12,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.35772357723577236
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-east.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.35772357723577236
+        }
+      ],
+      "review": "review/machine-gunner-east.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "ese",
+      "index": 13,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.36666666666666664
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-ese.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.36666666666666664
+        }
+      ],
+      "review": "review/machine-gunner-ese.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "se",
+      "index": 14,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.35918367346938773
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-se.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.35918367346938773
+        }
+      ],
+      "review": "review/machine-gunner-se.png"
+    },
+    {
+      "unit": "machine_gunner",
+      "heading": "sse",
+      "index": 15,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 0,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "ready",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 1,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "run-1",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 2,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "run-2",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 3,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "run-3",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 4,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "run-4",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 5,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "run-5",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 6,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "run-6",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 7,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "lower",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 8,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "kneel-bipod",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 9,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "half-prone",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 10,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "prone-aim",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 11,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "prone-shot",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 12,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "trench-raise",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 13,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "trench-bipod",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 14,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "trench-aim",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 15,
+          "reviewScale": 0.3384615384615385
+        },
+        {
+          "role": "trench-shot",
+          "file": "sources/machine-gunner-sse.png",
+          "columns": 4,
+          "rows": 5,
+          "cell": 16,
+          "reviewScale": 0.3384615384615385
+        }
+      ],
+      "review": "review/machine-gunner-sse.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "south",
+      "index": 0,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.3055555555555556
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-south.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.3055555555555556
+        }
+      ],
+      "review": "review/panzerfaust-south.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "ssw",
+      "index": 1,
+      "status": "blocked",
+      "prompt": "prompts/panzerfaust-ssw.json"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "sw",
+      "index": 2,
+      "status": "candidate",
+      "reusedApprovedArt": true,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "references/panzerfaust-carry-sw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "ready",
+          "file": "references/panzerfaust-carry-sw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-1",
+          "file": "references/panzerfaust-carry-sw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-2",
+          "file": "references/panzerfaust-carry-sw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-3",
+          "file": "references/panzerfaust-carry-sw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-4",
+          "file": "references/panzerfaust-carry-sw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-5",
+          "file": "references/panzerfaust-carry-sw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-6",
+          "file": "references/panzerfaust-carry-sw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "reach-launcher",
+          "file": "references/panzerfaust-equip-sw.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 0,
+          "reviewScale": 0.16666666666666666
+        },
+        {
+          "role": "draw-launcher",
+          "file": "references/panzerfaust-equip-sw.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 1,
+          "reviewScale": 0.16666666666666666
+        },
+        {
+          "role": "aim-loaded",
+          "file": "references/panzerfaust-equip-sw.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 2,
+          "reviewScale": 0.16666666666666666
+        },
+        {
+          "role": "shot-spent",
+          "file": "references/panzerfaust-equip-sw.png",
+          "columns": 2,
+          "rows": 2,
+          "cell": 3,
+          "reviewScale": 0.16666666666666666
+        }
+      ],
+      "review": "review/panzerfaust-sw.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "wsw",
+      "index": 3,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-wsw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.3044982698961938
+        }
+      ],
+      "review": "review/panzerfaust-wsw.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "west",
+      "index": 4,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.3044982698961938
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-west.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.3044982698961938
+        }
+      ],
+      "review": "review/panzerfaust-west.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "wnw",
+      "index": 5,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.3013698630136986
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-wnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.3013698630136986
+        }
+      ],
+      "review": "review/panzerfaust-wnw.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "nw",
+      "index": 6,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.3087719298245614
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-nw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.3087719298245614
+        }
+      ],
+      "review": "review/panzerfaust-nw.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "nnw",
+      "index": 7,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-nnw.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.30662020905923343
+        }
+      ],
+      "review": "review/panzerfaust-nnw.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "north",
+      "index": 8,
+      "status": "blocked",
+      "prompt": "prompts/panzerfaust-north.json"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "nne",
+      "index": 9,
+      "status": "blocked",
+      "prompt": "prompts/panzerfaust-nne.json"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "ne",
+      "index": 10,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.3120567375886525
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-ne.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.3120567375886525
+        }
+      ],
+      "review": "review/panzerfaust-ne.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "ene",
+      "index": 11,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.3142857142857143
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-ene.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.3142857142857143
+        }
+      ],
+      "review": "review/panzerfaust-ene.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "east",
+      "index": 12,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-east.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.30662020905923343
+        }
+      ],
+      "review": "review/panzerfaust-east.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "ese",
+      "index": 13,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.2953020134228188
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-ese.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.2953020134228188
+        }
+      ],
+      "review": "review/panzerfaust-ese.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "se",
+      "index": 14,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.30662020905923343
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-se.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.30662020905923343
+        }
+      ],
+      "review": "review/panzerfaust-se.png"
+    },
+    {
+      "unit": "panzerfaust",
+      "heading": "sse",
+      "index": 15,
+      "status": "candidate",
+      "reusedApprovedArt": false,
+      "roles": [
+        {
+          "role": "idle",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 0,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "ready",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 1,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "run-1",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 2,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "run-2",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 3,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "run-3",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 4,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "run-4",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 5,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "run-5",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 6,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "run-6",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 7,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "reach-launcher",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 8,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "draw-launcher",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 9,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "aim-loaded",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 10,
+          "reviewScale": 0.292358803986711
+        },
+        {
+          "role": "shot-spent",
+          "file": "sources/panzerfaust-sse.png",
+          "columns": 4,
+          "rows": 4,
+          "cell": 11,
+          "reviewScale": 0.292358803986711
+        }
+      ],
+      "review": "review/panzerfaust-sse.png"
+    }
+  ],
+  "sources": [
+    {
+      "file": "references/mg-carry-ne.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "56e0c01124b3917d40032ce6fcd667a130d41ead77b083758e70baad09681754"
+    },
+    {
+      "file": "references/mg-ground-ne.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "87e0c9e27254ef7d603e89cd17b8df1bfc4a9d5e8e3b5233351800968ba22a54"
+    },
+    {
+      "file": "references/mg-half-prone-ne.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "06ad14113520129369fd54f0f1374cab0588b6815508a416ad9baf2df0965ed1"
+    },
+    {
+      "file": "references/mg-trench-ne.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1dc491e581025ebc316d79ec71741ff827bed6c10d3e67744f41b0082e4505ac"
+    },
+    {
+      "file": "references/panzerfaust-carry-sw.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c646b734547833e5ce11dc99314e9de3f20a3408763d9827b0b0e77529f6474a"
+    },
+    {
+      "file": "references/panzerfaust-equip-sw.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "69a1995b8cce5dee0a26270e8746d41917fcfe93f44ece84171e8697dabef1ac"
+    },
+    {
+      "file": "sources/machine-gunner-east.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "aaace26402aa51e846f1fd27443c8b3cad805d682363b18f9e398ce27cc127dd"
+    },
+    {
+      "file": "sources/machine-gunner-ene.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "63c951958e58e703f1193dd1997dd621d0f11715746413d1da4ac7cb6b26378f"
+    },
+    {
+      "file": "sources/machine-gunner-ese.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7a81b5b4d0311291b574a146d5df67df6327d30f5b0b33bedec5352a520b8a37"
+    },
+    {
+      "file": "sources/machine-gunner-nne-v2.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "8f2bbaeaf03ea250f14102d6b0528c598ebbfcbea9b700daf5ff03e47b7881cc"
+    },
+    {
+      "file": "sources/machine-gunner-nnw-v2.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7ed20978b16a8178da6aacbf9538285b1b954f58d39eba0c48d4462d7ff03fbd"
+    },
+    {
+      "file": "sources/machine-gunner-north-v2.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "aa34fc27d0e38395b69ffaf2fa8c6856663e67403939d59ccde41b5086def14a"
+    },
+    {
+      "file": "sources/machine-gunner-nw-v2.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a4ede143213ab5cd23a8cbb986a10a7b374ae2adec70f7d4b931d64ad5f2bd92"
+    },
+    {
+      "file": "sources/machine-gunner-se.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "e9c29460b7de23c502c16f390d5778a4f3d37c95ae7b9e2b9018ac47f6b405e2"
+    },
+    {
+      "file": "sources/machine-gunner-south.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "38d6271b732568cfcba9f5bd0c9de94cdb03dbcf8053712366111e1c014ec39b"
+    },
+    {
+      "file": "sources/machine-gunner-sse.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "ceca4e7601deb619e6e22d8009d1d9eff8cb976ee042262ee59d6b28dfd82e34"
+    },
+    {
+      "file": "sources/machine-gunner-ssw.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "6698da4c67922ba77f2afb064f0ecc62ad6f21efe229aad8f0c0469521c9654d"
+    },
+    {
+      "file": "sources/machine-gunner-sw.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "63f2950b0c75881a7b4a2e322068bebe6ff163928917406bea7beda932128c4c"
+    },
+    {
+      "file": "sources/machine-gunner-west.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "87404e9ae8e929232557fda279885e2564a99ca7ba2f490de0cecba35727d854"
+    },
+    {
+      "file": "sources/machine-gunner-wnw.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "147d5131161cc831b0a952a82127848179a1978b69e7156f51b5c3f713900d43"
+    },
+    {
+      "file": "sources/machine-gunner-wsw.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "8a64d1cee12996e05fdebcb59f568ac768bed8d063f4ec88055b9f6b1b647fe9"
+    },
+    {
+      "file": "sources/panzerfaust-east.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "acc68194527879249e203cec2399553d932462368d1a3d9e5acc70044adebcd1"
+    },
+    {
+      "file": "sources/panzerfaust-ene.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7bb661149e5507697e8942a0f39dec3769213b8584be8a598b2033f7cd74a185"
+    },
+    {
+      "file": "sources/panzerfaust-ese.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "f4395ef2d66badca0fb6094a462ba16c5c730939d6b4ee0ee5b9e3e909a9005c"
+    },
+    {
+      "file": "sources/panzerfaust-ne.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "f57f6f5340fbeb73e257b359ae20225bfab6443f8e8844c286661942960cebf7"
+    },
+    {
+      "file": "sources/panzerfaust-nnw.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7d288766b895fd87247818e93350134fc258a8590c411ad8487edf8186f50cda"
+    },
+    {
+      "file": "sources/panzerfaust-nw.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "2fb55e311fca85a9a70f2e5d4948090a504a404dc38884a9b5a642768f4dcfa7"
+    },
+    {
+      "file": "sources/panzerfaust-se.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "af7932f850daa72622daddcc9c01195241dde001560a38ff64f54f33c267402c"
+    },
+    {
+      "file": "sources/panzerfaust-south.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "628808b8dd5329527b542b7dcc5192f20e5bdcba441a87b0392de82da83e47bb"
+    },
+    {
+      "file": "sources/panzerfaust-sse.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "4609df8a8969ec64812264c8825e85c7f510db59147ff77a0d6f62e5750c954e"
+    },
+    {
+      "file": "sources/panzerfaust-west.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "cc1192457889533fe4ce339f8b3d478c429b3e1304a39757f10c46f3df1acadb"
+    },
+    {
+      "file": "sources/panzerfaust-wnw.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7343461e21e238217369d23f1e8f9f9e2d6ef7130c5bab2444b7a95c3c6caffa"
+    },
+    {
+      "file": "sources/panzerfaust-wsw.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c92c2095c372b9a2e07c4d60ac3954c92c56a7b867aef5b716e2e2be0fef65bc"
+    }
+  ],
+  "reviewState": "Source candidates; production packing, heading acceptance and runtime integration pending",
+  "reviewFindings": [
+    {
+      "unit": "machine_gunner",
+      "headings": [
+        "nnw",
+        "north",
+        "nne"
+      ],
+      "finding": "Initial candidates drifted toward NE in firing poses; targeted corrections requested.",
+      "followup": "v2 sources generated and selected for the candidate review; superseded v1 files retained."
+    },
+    {
+      "unit": "machine_gunner",
+      "headings": [
+        "nw"
+      ],
+      "finding": "Initial candidate retained gray background fragments; targeted correction requested.",
+      "followup": "v2 sources generated and selected for the candidate review; superseded v1 files retained."
+    },
+    {
+      "unit": "panzerfaust",
+      "headings": [
+        "ssw",
+        "north",
+        "nne"
+      ],
+      "finding": "Image service safety rejection; full source generation unavailable for these headings."
+    },
+    {
+      "unit": "machine_gunner",
+      "headings": [
+        "ene"
+      ],
+      "finding": "Adjacent-heading review: source bearing remains very similar to NE; needs acceptance/correction before runtime packing."
+    },
+    {
+      "unit": "machine_gunner",
+      "headings": [
+        "sse"
+      ],
+      "finding": "Review thumbnail retains translucent gray background fragments; alpha cleanup or corrected source required before runtime use."
+    }
+  ]
+}
