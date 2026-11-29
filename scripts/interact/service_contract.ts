@@ -56,6 +56,8 @@ export interface ServiceInput extends JsonObject {
   fps?: number;
   frameCount?: number;
   visualStartMs?: number;
+  updatesAtFrames?: Array<{frame:number;updates:JsonObject[]}>;
+  ordersAtFrames?: Array<{frame:number;playerId:number;command:JsonObject}>;
   reproduction?: boolean;
   opponent?: string;
   spectate?: string[]; autoSpectator?: boolean; sampleEveryMs?: number; speed?: number;

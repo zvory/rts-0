@@ -192,11 +192,13 @@ export function validateCommandInput(command: string, value: unknown): CommandIn
   } else if (command === "record-stop" || command === "record-wait") {
     exact(value, ["sessionId"], command);
   } else if (command === "capture-fixed") {
-    exact(value, ["sessionId", "name", "fps", "frameCount", "viewport", "visualStartMs"], command);
+    exact(value, ["sessionId", "name", "fps", "frameCount", "viewport", "visualStartMs", "ordersAtFrames", "updatesAtFrames"], command);
     if (value.name != null && (typeof value.name !== "string" || !/^[A-Za-z0-9_-]{1,48}$/.test(value.name))) invalid("capture-fixed.name", "must be a safe artifact token");
     if (value.fps != null) integer(value.fps, "capture-fixed.fps", FIXED_CAPTURE_LIMITS.minFps, FIXED_CAPTURE_LIMITS.maxFps);
     if (value.visualStartMs != null) boundedNumber(value.visualStartMs, "capture-fixed.visualStartMs", 0, 1_000_000_000);
     if (value.frameCount != null) integer(value.frameCount, "capture-fixed.frameCount", 1, FIXED_CAPTURE_LIMITS.maxFrames);
+    if(value.ordersAtFrames!=null)array(value.ordersAtFrames,"capture-fixed.ordersAtFrames",1,32,event=>{record(event,"frame order");exact(event,["frame","playerId","command"],"frame order");integer(event.frame,"frame order.frame",0,Number(value.frameCount||30)-1);u32(event.playerId,"frame order.playerId");validateGameCommand(event.command);});
+    if(value.updatesAtFrames!=null)array(value.updatesAtFrames,"capture-fixed.updatesAtFrames",1,16,event=>{record(event,"frame update");exact(event,["frame","updates"],"frame update");integer(event.frame,"frame update.frame",0,Number(value.frameCount||30)-1);array(event.updates,"frame update.updates",1,INTERACT_LIMITS.maxMutationBatch,validateUpdate);});
     if (value.viewport != null) viewport(value.viewport, 2048, "capture-fixed.viewport");
   } else if (command === "capture-cancel") {
     exact(value, ["sessionId"], command);

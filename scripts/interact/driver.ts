@@ -585,7 +585,8 @@ export class InteractDriver {
     }
   }
 
-  async captureFixed({ sessionId, name = "fixed", fps = 30, frameCount = 30, viewport = null, visualStartMs = null, sceneIdentity = null, sceneRevision = 0, aliases = [] }: {
+  async captureFixed({ sessionId, name = "fixed", fps = 30, frameCount = 30, viewport = null, visualStartMs = null, sceneIdentity = null, sceneRevision = 0, aliases = [], onFrame = null }: {
+    onFrame?: ((frame:number)=>Promise<boolean>) | null;
     sessionId?: string;
     name?: string;
     fps?: number;
@@ -646,17 +647,19 @@ export class InteractDriver {
         const startTick = status.snapshotTick;
         if (typeof startTick !== "number" || !Number.isInteger(startTick)) throw new InteractDriverError("captureStateInvalid", "Fixed capture requires an authoritative start tick.");
         let currentTick = startTick;
+        let orderTickOffset=0;
         let processedPngBytes = 0;
         const frames = [];
         for (let index = 0; index < frameCount; index += 1) {
           if (this.fixedCapture?.cancelled) throw new InteractDriverError("captureCancelled", "Fixed capture was cancelled and its partial artifacts were removed.");
           this.fixedCapture.frameIndex = index;
-          const tick = fixedFrameTick(startTick, index, fps);
+          const tick = fixedFrameTick(startTick, index, fps)+orderTickOffset;
           const ticks = tick - currentTick;
           if (ticks > 0) {
             await this.callBridge("time", { action: "step", ticks });
             currentTick = tick;
           }
+          if(onFrame && await onFrame(index)){const next=await this.callBridge("status",{});const nextTick=Number(next.snapshotTick);if(!Number.isInteger(nextTick)||nextTick<currentTick)throw new InteractDriverError("captureStateInvalid","Frame order produced an invalid tick.");orderTickOffset+=nextTick-currentTick;currentTick=nextTick;}
           if (typeof entered.visualStartMs !== "number") throw new InteractDriverError("captureStateInvalid", "Fixed capture did not receive a visual start time.");
           const visualTimeMs = entered.visualStartMs + index * (1000 / fps);
           const rendered = await this.callBridge("captureFixedFrame", { visualTimeMs });
@@ -686,7 +689,7 @@ export class InteractDriver {
             aliases: boundedSummary(aliases, INTERACT_SUMMARY_LIMITS.detailedAliases),
             selection: boundedEntityIds(Array.isArray(status.selection) ? status.selection : []),
           },
-          mapping: { simulationHz: 30, outputFps: fps, rule: "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state" },
+          mapping: { simulationHz: 30, outputFps: fps, rule: "frame i uses startTick + floor(i * 30 / outputFps) plus ticks consumed by scheduled Lab orders; repeated ticks do not interpolate world state", scheduledOrderTicks: orderTickOffset },
           authoritative: { startTick, endTick: endStatus.snapshotTick },
           camera: {
             start: status.camera || null,

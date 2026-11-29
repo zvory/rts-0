@@ -31,7 +31,10 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const target = state.entityById(f.to);
     const targetPos = f.shotOrigin ? f.targetPos : (target || f.targetPos);
 
-    const experimental = this._experimentalRiflemanFrameStrip?.(attacker);
+    const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
+    const renderedInstance = renderedPool?.get?.(attacker.id);
+    const experimental = renderedInstance?.strip?.riflemanEightAnimation
+      ? {strip: renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
     const tank = this._experimentalTankFrameStrip?.(attacker);
     // The setting can be on while the atlas is still loading (or failed to load).
     // Keep normal-art feedback on its original clock during that fallback.

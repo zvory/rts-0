@@ -66,7 +66,7 @@ const COMMAND_RECORDS = Object.freeze({
     bounds: ["speed 0.25-8", "64 MiB output", "ten-minute output", "180-second encode deadline"],
     example: {artifactId:"media_<32-hex>",format:"webm",preset:"balanced"},
   }),
-  "media-compare": descriptor("Make a labeled grid, concatenation, before/after, or synchronized lossless-source difference video.", "{artifacts:string[],labels?:string[],layout?:grid|concat|before-after|difference,format?:webm|mp4,preset?:compact|balanced|quality,speed?:number,name?:token}", {
+  "media-compare": descriptor("Make a labeled grid, concatenation, before/after, or synchronized lossless-source difference video.", "{artifacts:string[],labels?:string[],layout?:grid|vertical|concat|before-after|difference,format?:webm|mp4,preset?:compact|balanced|quality,speed?:number,name?:token}", {
     scope: "local", recordable: false, defaults: ["layout=grid", "format=webm", "preset=balanced", "speed=1", "labels=Case 1,Case 2,...; before-after=Before,After"],
     bounds: ["2-4 artifacts; before-after/difference require two", "labels 1-64 ASCII characters", "cells at most 960x720 plus a 48px heading", "grid ends with shortest source", "difference rejects compressed-only or unsynchronized captures"],
     example: {artifacts:["media_<before>","media_<after>"],layout:"before-after"},
@@ -197,7 +197,7 @@ const COMMAND_RECORDS = Object.freeze({
     bounds: ["a recording must have been started in the current session", "media IPC timeout is capped at 540 seconds"],
     example: { sessionId: "<lab-session-id>" },
   }),
-  "capture-fixed": descriptor("Capture a deterministic-environment fixed-step H.264 sequence and return a Tailnet video preview.", "{sessionId:string,name?:token,fps?:int,frameCount?:int,viewport?:viewport,visualStartMs?:number}", {
+  "capture-fixed": descriptor("Capture a deterministic-environment fixed-step H.264 sequence and return a Tailnet video preview.", "{sessionId:string,name?:token,fps?:int,frameCount?:int,viewport?:viewport,visualStartMs?:number,ordersAtFrames?:[{frame:int,playerId:u32,command:game-command}],updatesAtFrames?:[{frame:int,updates:lab-update[]}]}", {
     timeoutClass: "lifecycle-media",
     defaults: ["name=fixed", "fps=30", "frameCount=30", "viewport=current dimensions at DPR 2"], bounds: ["paused room required", "fps 10-60", "1-1800 frames", "DPR >0 and <=4", "six retained representative PNGs", "512 MiB lossless source for comparisons", "visualStartMs must not precede current render time", "Tailnet video/contact-sheet preview", "per-frame details in the manifest", "40 detailed aliases in the manifest"],
     example: { sessionId: "<lab-session-id>", name: "motion-fixed", fps: 30, frameCount: 60 },

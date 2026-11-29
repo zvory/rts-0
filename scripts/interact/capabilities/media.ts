@@ -40,9 +40,11 @@ export async function captureFixed(
   session: InteractSession,
   input: ServiceInput,
   artifactPreview: InteractTailnetPreview | null,
+  onFrame?: (frame:number)=>Promise<boolean>,
 ) {
   const result = await session.driver.captureFixed({
     ...input,
+    onFrame,
     sessionId: session.sessionId,
     sceneIdentity: session.sceneIdentity,
     sceneRevision: session.sceneRevision,

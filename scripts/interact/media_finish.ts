@@ -76,7 +76,7 @@ export class MediaFinisher {
           filters.push(`${names}concat=n=${probes.length}:v=1:a=0,setpts=N/(30*TB)[out]`);
         } else {
           duration = Math.min(...probes.map(p => p.duration)) / speed;
-          const positions = probes.map((_,i) => `${i%2*width}_${Math.floor(i/2)*(height+48)}`).join("|");
+          const positions = probes.map((_,i) => input.layout === "vertical" ? `0_${i*(height+48)}` : `${i%2*width}_${Math.floor(i/2)*(height+48)}`).join("|");
           filters.push(`${names}xstack=inputs=${probes.length}:layout=${positions}:shortest=1:fill=black[out]`);
         }
       }

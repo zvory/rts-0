@@ -45,7 +45,7 @@ export async function executeLabCommand(
   if (command === "import") return importArtifact(workspaceRoot, session, input);
   if (command === "artifact-inspect") return inspectArtifact(workspaceRoot, session, input);
   if (command === "record-start") return startRecording(session, input, artifactPreview);
-  if (command === "capture-fixed") return captureFixed(session, input, artifactPreview);
+  if (command === "capture-fixed") return captureFixed(session, input, artifactPreview, async frame=>{let changed=false;for(const event of input.updatesAtFrames||[])if(event.frame===frame){await update(session,event.updates);changed=true;}for(const event of input.ordersAtFrames||[])if(event.frame===frame){await order(session,event);changed=true;}return changed;});
   throw new InteractError("unknownCommand", `Unknown Lab command ${command}.`);
 }
 
