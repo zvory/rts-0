@@ -1,0 +1,4664 @@
+{
+  "status": "candidates for user review only",
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "availableHeadings": [
+    "ssw",
+    "wsw",
+    "wnw",
+    "nnw",
+    "nne",
+    "ene",
+    "ese",
+    "sse"
+  ],
+  "unsupportedDirections": "none in the requested eight-direction set",
+  "idleModel": "C (user selected)",
+  "processing": "Raw sources retained; remove red fringe/disconnected noise; split fixed material and magenta team paint at source resolution; premultiplied area downsample once. One scale per action/heading, no per-frame scale. Idle/shoot register soles; run register a stable upper-body landmark horizontally and shared head height vertically, retaining the median placement and vertical stride motion.",
+  "runtimeEffects": "Native game muzzle flash; release at 350ms; no baked effect.",
+  "rejected": [],
+  "registrations": [
+    {
+      "heading": "ssw",
+      "action": "idle",
+      "pose": 0,
+      "frame": 0,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ssw.png",
+      "sourceSha256": "5e9090dd354b5774d20343b3570373cfbea8cddd1fb5b3065f0ece686441b580",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        306.89464823354217,
+        498.74860335195524
+      ],
+      "texturePivot": [
+        64,
+        111.54911679790399
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.18007017703969252,
+      "clipped": 0,
+      "muzzleSource": [
+        179,
+        305
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "idle",
+      "pose": 1,
+      "frame": 1,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ssw.png",
+      "sourceSha256": "5e9090dd354b5774d20343b3570373cfbea8cddd1fb5b3065f0ece686441b580",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        306.70794549763275,
+        498.74860335195524
+      ],
+      "texturePivot": [
+        64,
+        111.54911679790399
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.18007017703969252,
+      "clipped": 0,
+      "muzzleSource": [
+        180,
+        305
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "idle",
+      "pose": 2,
+      "frame": 2,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ssw.png",
+      "sourceSha256": "5e9090dd354b5774d20343b3570373cfbea8cddd1fb5b3065f0ece686441b580",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        306.8742046162814,
+        498.74860335195524
+      ],
+      "texturePivot": [
+        64,
+        111.54911679790399
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.18007017703969252,
+      "clipped": 0,
+      "muzzleSource": [
+        180,
+        305
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "idle",
+      "pose": 3,
+      "frame": 3,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ssw.png",
+      "sourceSha256": "5e9090dd354b5774d20343b3570373cfbea8cddd1fb5b3065f0ece686441b580",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        306.73958419479055,
+        498.74860335195524
+      ],
+      "texturePivot": [
+        64,
+        111.54911679790399
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.18007017703969252,
+      "clipped": 0,
+      "muzzleSource": [
+        179,
+        304
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 0,
+      "frame": 32,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ssw.png",
+      "sourceSha256": "7890741ac73ad5636c801bee0a5034ae38477788544fc7ce5d83d2cb1ddd04b3",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        284.4501209388251,
+        400.9862592194584
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.21634154510375653,
+      "clipped": 0,
+      "muzzleSource": [
+        245,
+        316
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 1,
+      "frame": 33,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ssw.png",
+      "sourceSha256": "7890741ac73ad5636c801bee0a5034ae38477788544fc7ce5d83d2cb1ddd04b3",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        283.7758213895297,
+        400.9862592194584
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.21634154510375653,
+      "clipped": 0,
+      "muzzleSource": [
+        240,
+        302
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 2,
+      "frame": 34,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ssw.png",
+      "sourceSha256": "7890741ac73ad5636c801bee0a5034ae38477788544fc7ce5d83d2cb1ddd04b3",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        277.9383747955749,
+        400.9862592194584
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.21634154510375653,
+      "clipped": 0,
+      "muzzleSource": [
+        217,
+        275
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 3,
+      "frame": 35,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ssw.png",
+      "sourceSha256": "7890741ac73ad5636c801bee0a5034ae38477788544fc7ce5d83d2cb1ddd04b3",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        277.2701297995746,
+        400.9862592194584
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.21634154510375653,
+      "clipped": 0,
+      "muzzleSource": [
+        232,
+        304
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 4,
+      "frame": 36,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ssw.png",
+      "sourceSha256": "7890741ac73ad5636c801bee0a5034ae38477788544fc7ce5d83d2cb1ddd04b3",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        278.20948523248757,
+        400.9862592194584
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.21634154510375653,
+      "clipped": 0,
+      "muzzleSource": [
+        161,
+        314
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 5,
+      "frame": 37,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ssw.png",
+      "sourceSha256": "7890741ac73ad5636c801bee0a5034ae38477788544fc7ce5d83d2cb1ddd04b3",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        270.49250559140376,
+        400.9862592194584
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.21634154510375653,
+      "clipped": 0,
+      "muzzleSource": [
+        239,
+        299
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 6,
+      "frame": 38,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ssw.png",
+      "sourceSha256": "7890741ac73ad5636c801bee0a5034ae38477788544fc7ce5d83d2cb1ddd04b3",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        276.48257738128837,
+        400.9862592194584
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.21634154510375653,
+      "clipped": 0,
+      "muzzleSource": [
+        242,
+        274
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 7,
+      "frame": 39,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ssw.png",
+      "sourceSha256": "7890741ac73ad5636c801bee0a5034ae38477788544fc7ce5d83d2cb1ddd04b3",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        276.3704079630048,
+        400.9862592194584
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.21634154510375653,
+      "clipped": 0,
+      "muzzleSource": [
+        261,
+        313
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 96,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ssw.png",
+      "sourceSha256": "c2ed8da65cc54918ac4611eae63eb4014d20b5b4ad7a3477edddcc5442ecaf66",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        247.4938916035146,
+        352.3791044776119
+      ],
+      "texturePivot": [
+        64,
+        107.18042953232884
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2424549516082697,
+      "clipped": 0,
+      "muzzleSource": [
+        124,
+        290
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 97,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ssw.png",
+      "sourceSha256": "c2ed8da65cc54918ac4611eae63eb4014d20b5b4ad7a3477edddcc5442ecaf66",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        245.8198073157203,
+        352.3791044776119
+      ],
+      "texturePivot": [
+        64,
+        107.18042953232884
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2424549516082697,
+      "clipped": 0,
+      "muzzleSource": [
+        123,
+        281
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 98,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ssw.png",
+      "sourceSha256": "c2ed8da65cc54918ac4611eae63eb4014d20b5b4ad7a3477edddcc5442ecaf66",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        246.87908504362073,
+        352.3791044776119
+      ],
+      "texturePivot": [
+        64,
+        107.18042953232884
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2424549516082697,
+      "clipped": 0,
+      "muzzleSource": [
+        123,
+        270
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 99,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ssw.png",
+      "sourceSha256": "c2ed8da65cc54918ac4611eae63eb4014d20b5b4ad7a3477edddcc5442ecaf66",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        249.452675012219,
+        352.3791044776119
+      ],
+      "texturePivot": [
+        64,
+        107.18042953232884
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2424549516082697,
+      "clipped": 0,
+      "muzzleSource": [
+        129,
+        249
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 100,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ssw.png",
+      "sourceSha256": "c2ed8da65cc54918ac4611eae63eb4014d20b5b4ad7a3477edddcc5442ecaf66",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        249.78504556844618,
+        350.3791044776119
+      ],
+      "texturePivot": [
+        64,
+        107.18042953232884
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2424549516082697,
+      "clipped": 0,
+      "muzzleSource": [
+        129,
+        256
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 101,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ssw.png",
+      "sourceSha256": "c2ed8da65cc54918ac4611eae63eb4014d20b5b4ad7a3477edddcc5442ecaf66",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        248.9915899172193,
+        350.3791044776119
+      ],
+      "texturePivot": [
+        64,
+        107.18042953232884
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2424549516082697,
+      "clipped": 0,
+      "muzzleSource": [
+        130,
+        268
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 102,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ssw.png",
+      "sourceSha256": "c2ed8da65cc54918ac4611eae63eb4014d20b5b4ad7a3477edddcc5442ecaf66",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        247.86631698516993,
+        350.3791044776119
+      ],
+      "texturePivot": [
+        64,
+        107.18042953232884
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2424549516082697,
+      "clipped": 0,
+      "muzzleSource": [
+        125,
+        281
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 103,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ssw.png",
+      "sourceSha256": "c2ed8da65cc54918ac4611eae63eb4014d20b5b4ad7a3477edddcc5442ecaf66",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        245.59558628852056,
+        350.3791044776119
+      ],
+      "texturePivot": [
+        64,
+        107.18042953232884
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2424549516082697,
+      "clipped": 0,
+      "muzzleSource": [
+        125,
+        293
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "idle",
+      "pose": 0,
+      "frame": 4,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-wsw.png",
+      "sourceSha256": "2378d6fc266ea3df30fdc6ab42e844a8092b1cddd4e47c9f91c9fc60fb1844e8",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        284.2093664647324,
+        510.0594086021505
+      ],
+      "texturePivot": [
+        64,
+        111.7372942382719
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.1719629137114871,
+      "clipped": 0,
+      "muzzleSource": [
+        125,
+        317
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "idle",
+      "pose": 1,
+      "frame": 5,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-wsw.png",
+      "sourceSha256": "2378d6fc266ea3df30fdc6ab42e844a8092b1cddd4e47c9f91c9fc60fb1844e8",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        282.6414069712263,
+        509.0594086021505
+      ],
+      "texturePivot": [
+        64,
+        111.5653313245604
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.1719629137114871,
+      "clipped": 0,
+      "muzzleSource": [
+        129,
+        310
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "idle",
+      "pose": 2,
+      "frame": 6,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-wsw.png",
+      "sourceSha256": "2378d6fc266ea3df30fdc6ab42e844a8092b1cddd4e47c9f91c9fc60fb1844e8",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        283.6296856893509,
+        510.0594086021505
+      ],
+      "texturePivot": [
+        64,
+        111.7372942382719
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.1719629137114871,
+      "clipped": 0,
+      "muzzleSource": [
+        125,
+        314
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "idle",
+      "pose": 3,
+      "frame": 7,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-wsw.png",
+      "sourceSha256": "2378d6fc266ea3df30fdc6ab42e844a8092b1cddd4e47c9f91c9fc60fb1844e8",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        281.97523326177554,
+        510.0594086021505
+      ],
+      "texturePivot": [
+        64,
+        111.7372942382719
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.1719629137114871,
+      "clipped": 0,
+      "muzzleSource": [
+        125,
+        317
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 0,
+      "frame": 40,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wsw.png",
+      "sourceSha256": "237bae5d270fd7986914129bb52d577a442c8568ae7dae01264a59c5dcd7e036",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        242.86137432737883,
+        377.8798287353882
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.23707293842476632,
+      "clipped": 0,
+      "muzzleSource": [
+        105,
+        293
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 1,
+      "frame": 41,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wsw.png",
+      "sourceSha256": "237bae5d270fd7986914129bb52d577a442c8568ae7dae01264a59c5dcd7e036",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        235.8553644461291,
+        377.8798287353882
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.23707293842476632,
+      "clipped": 0,
+      "muzzleSource": [
+        101,
+        289
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 2,
+      "frame": 42,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wsw.png",
+      "sourceSha256": "237bae5d270fd7986914129bb52d577a442c8568ae7dae01264a59c5dcd7e036",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        228.88006208854347,
+        377.8798287353882
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.23707293842476632,
+      "clipped": 0,
+      "muzzleSource": [
+        105,
+        270
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 3,
+      "frame": 43,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wsw.png",
+      "sourceSha256": "237bae5d270fd7986914129bb52d577a442c8568ae7dae01264a59c5dcd7e036",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        226.50185830592966,
+        377.8798287353882
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.23707293842476632,
+      "clipped": 0,
+      "muzzleSource": [
+        95,
+        270
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 4,
+      "frame": 44,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wsw.png",
+      "sourceSha256": "237bae5d270fd7986914129bb52d577a442c8568ae7dae01264a59c5dcd7e036",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        241.73812215480416,
+        377.8798287353882
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.23707293842476632,
+      "clipped": 0,
+      "muzzleSource": [
+        103,
+        291
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 5,
+      "frame": 45,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wsw.png",
+      "sourceSha256": "237bae5d270fd7986914129bb52d577a442c8568ae7dae01264a59c5dcd7e036",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        231.9634944394216,
+        377.8798287353882
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.23707293842476632,
+      "clipped": 0,
+      "muzzleSource": [
+        108,
+        270
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 6,
+      "frame": 46,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wsw.png",
+      "sourceSha256": "237bae5d270fd7986914129bb52d577a442c8568ae7dae01264a59c5dcd7e036",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        230.8023465133312,
+        377.8798287353882
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.23707293842476632,
+      "clipped": 0,
+      "muzzleSource": [
+        101,
+        283
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 7,
+      "frame": 47,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wsw.png",
+      "sourceSha256": "237bae5d270fd7986914129bb52d577a442c8568ae7dae01264a59c5dcd7e036",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        227.944208277778,
+        377.8798287353882
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.23707293842476632,
+      "clipped": 0,
+      "muzzleSource": [
+        91,
+        291
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 104,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wsw.png",
+      "sourceSha256": "49a07268f66d38b522bc4c522f1783a509095088a0b11ee9bf6c477aae548d70",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        234.93302809129082,
+        340.15524999999997
+      ],
+      "texturePivot": [
+        64,
+        107.83013952577264
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2891229653109823,
+      "clipped": 0,
+      "muzzleSource": [
+        37,
+        213
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 105,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wsw.png",
+      "sourceSha256": "49a07268f66d38b522bc4c522f1783a509095088a0b11ee9bf6c477aae548d70",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        233.84186459485733,
+        340.15524999999997
+      ],
+      "texturePivot": [
+        64,
+        107.83013952577264
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2891229653109823,
+      "clipped": 0,
+      "muzzleSource": [
+        37,
+        212
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 106,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wsw.png",
+      "sourceSha256": "49a07268f66d38b522bc4c522f1783a509095088a0b11ee9bf6c477aae548d70",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        234.28545159406423,
+        340.15524999999997
+      ],
+      "texturePivot": [
+        64,
+        107.83013952577264
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2891229653109823,
+      "clipped": 0,
+      "muzzleSource": [
+        39,
+        209
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 107,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wsw.png",
+      "sourceSha256": "49a07268f66d38b522bc4c522f1783a509095088a0b11ee9bf6c477aae548d70",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        234.36611474664846,
+        340.15524999999997
+      ],
+      "texturePivot": [
+        64,
+        107.83013952577264
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2891229653109823,
+      "clipped": 0,
+      "muzzleSource": [
+        38,
+        205
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 108,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wsw.png",
+      "sourceSha256": "49a07268f66d38b522bc4c522f1783a509095088a0b11ee9bf6c477aae548d70",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        238.1172178181462,
+        339.15524999999997
+      ],
+      "texturePivot": [
+        64,
+        107.83013952577264
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2891229653109823,
+      "clipped": 0,
+      "muzzleSource": [
+        41,
+        201
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 109,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wsw.png",
+      "sourceSha256": "49a07268f66d38b522bc4c522f1783a509095088a0b11ee9bf6c477aae548d70",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        233.64611474664846,
+        339.15524999999997
+      ],
+      "texturePivot": [
+        64,
+        107.83013952577264
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2891229653109823,
+      "clipped": 0,
+      "muzzleSource": [
+        37,
+        211
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 110,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wsw.png",
+      "sourceSha256": "49a07268f66d38b522bc4c522f1783a509095088a0b11ee9bf6c477aae548d70",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        233.28264092800222,
+        339.15524999999997
+      ],
+      "texturePivot": [
+        64,
+        107.83013952577264
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2891229653109823,
+      "clipped": 0,
+      "muzzleSource": [
+        37,
+        216
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 111,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wsw.png",
+      "sourceSha256": "49a07268f66d38b522bc4c522f1783a509095088a0b11ee9bf6c477aae548d70",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        234.62172362400833,
+        339.15524999999997
+      ],
+      "texturePivot": [
+        64,
+        107.83013952577264
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2891229653109823,
+      "clipped": 0,
+      "muzzleSource": [
+        35,
+        214
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "idle",
+      "pose": 0,
+      "frame": 8,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-wnw.png",
+      "sourceSha256": "9fc2086dc953b0d9029b79fa1646beb25df63c9096de85889e9e29e2307b924b",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        348.2189151699886,
+        511.69918918918916
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17029311663665375,
+      "clipped": 0,
+      "muzzleSource": [
+        114,
+        294
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "idle",
+      "pose": 1,
+      "frame": 9,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-wnw.png",
+      "sourceSha256": "9fc2086dc953b0d9029b79fa1646beb25df63c9096de85889e9e29e2307b924b",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        348.3205072852274,
+        511.69918918918916
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17029311663665375,
+      "clipped": 0,
+      "muzzleSource": [
+        114,
+        293
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "idle",
+      "pose": 2,
+      "frame": 10,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-wnw.png",
+      "sourceSha256": "9fc2086dc953b0d9029b79fa1646beb25df63c9096de85889e9e29e2307b924b",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        348.3542651730699,
+        511.69918918918916
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17029311663665375,
+      "clipped": 0,
+      "muzzleSource": [
+        114,
+        294
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "idle",
+      "pose": 3,
+      "frame": 11,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-wnw.png",
+      "sourceSha256": "9fc2086dc953b0d9029b79fa1646beb25df63c9096de85889e9e29e2307b924b",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        348.2220469087425,
+        511.69918918918916
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17029311663665375,
+      "clipped": 0,
+      "muzzleSource": [
+        114,
+        293
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 0,
+      "frame": 48,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wnw.png",
+      "sourceSha256": "091cc81aa0d350217883bb31c6624d10333c5cde6f428ab630c461da65a84ef7",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        225.51126516242266,
+        354.04997327234435
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28892484251600276,
+      "clipped": 0,
+      "muzzleSource": [
+        66,
+        207
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 1,
+      "frame": 49,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wnw.png",
+      "sourceSha256": "091cc81aa0d350217883bb31c6624d10333c5cde6f428ab630c461da65a84ef7",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        223.02660911359783,
+        354.04997327234435
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28892484251600276,
+      "clipped": 0,
+      "muzzleSource": [
+        66,
+        206
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 2,
+      "frame": 50,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wnw.png",
+      "sourceSha256": "091cc81aa0d350217883bb31c6624d10333c5cde6f428ab630c461da65a84ef7",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        221.74991872031114,
+        354.04997327234435
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28892484251600276,
+      "clipped": 0,
+      "muzzleSource": [
+        66,
+        205
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 3,
+      "frame": 51,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wnw.png",
+      "sourceSha256": "091cc81aa0d350217883bb31c6624d10333c5cde6f428ab630c461da65a84ef7",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        219.13947517490337,
+        354.04997327234435
+      ],
+      "texturePivot": [
+        64,
+        111.27927155152597
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28892484251600276,
+      "clipped": 0,
+      "muzzleSource": [
+        64,
+        206
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 4,
+      "frame": 52,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wnw.png",
+      "sourceSha256": "091cc81aa0d350217883bb31c6624d10333c5cde6f428ab630c461da65a84ef7",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        221.76606445727182,
+        354.04997327234435
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28892484251600276,
+      "clipped": 0,
+      "muzzleSource": [
+        66,
+        206
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 5,
+      "frame": 53,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wnw.png",
+      "sourceSha256": "091cc81aa0d350217883bb31c6624d10333c5cde6f428ab630c461da65a84ef7",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        221.73287680732355,
+        354.04997327234435
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28892484251600276,
+      "clipped": 0,
+      "muzzleSource": [
+        66,
+        206
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 6,
+      "frame": 54,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wnw.png",
+      "sourceSha256": "091cc81aa0d350217883bb31c6624d10333c5cde6f428ab630c461da65a84ef7",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        221.9516788605119,
+        354.04997327234435
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28892484251600276,
+      "clipped": 0,
+      "muzzleSource": [
+        66,
+        206
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 7,
+      "frame": 55,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-wnw.png",
+      "sourceSha256": "091cc81aa0d350217883bb31c6624d10333c5cde6f428ab630c461da65a84ef7",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        220.9099316066549,
+        354.04997327234435
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28892484251600276,
+      "clipped": 0,
+      "muzzleSource": [
+        64,
+        207
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 112,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wnw.png",
+      "sourceSha256": "c30ddc3e397fd7ea3d1084f418fca2c86dc5fffac72cc19e7e9319e8d50847b7",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        244.67532914466602,
+        353.40239361702123
+      ],
+      "texturePivot": [
+        64,
+        111.91550101123275
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.289818779916295,
+      "clipped": 0,
+      "muzzleSource": [
+        64,
+        102
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 113,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wnw.png",
+      "sourceSha256": "c30ddc3e397fd7ea3d1084f418fca2c86dc5fffac72cc19e7e9319e8d50847b7",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        244.92053986717033,
+        353.40239361702123
+      ],
+      "texturePivot": [
+        64,
+        111.91550101123275
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.289818779916295,
+      "clipped": 0,
+      "muzzleSource": [
+        63,
+        103
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 114,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wnw.png",
+      "sourceSha256": "c30ddc3e397fd7ea3d1084f418fca2c86dc5fffac72cc19e7e9319e8d50847b7",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        245.07423192445114,
+        353.40239361702123
+      ],
+      "texturePivot": [
+        64,
+        111.91550101123275
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.289818779916295,
+      "clipped": 0,
+      "muzzleSource": [
+        64,
+        102
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 115,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wnw.png",
+      "sourceSha256": "c30ddc3e397fd7ea3d1084f418fca2c86dc5fffac72cc19e7e9319e8d50847b7",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        244.81983287536184,
+        353.40239361702123
+      ],
+      "texturePivot": [
+        64,
+        111.91550101123275
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.289818779916295,
+      "clipped": 0,
+      "muzzleSource": [
+        63,
+        103
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 116,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wnw.png",
+      "sourceSha256": "c30ddc3e397fd7ea3d1084f418fca2c86dc5fffac72cc19e7e9319e8d50847b7",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        245.1273031775224,
+        353.40239361702123
+      ],
+      "texturePivot": [
+        64,
+        111.91550101123275
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.289818779916295,
+      "clipped": 0,
+      "muzzleSource": [
+        64,
+        102
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 117,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wnw.png",
+      "sourceSha256": "c30ddc3e397fd7ea3d1084f418fca2c86dc5fffac72cc19e7e9319e8d50847b7",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        244.8635126789493,
+        353.40239361702123
+      ],
+      "texturePivot": [
+        64,
+        111.91550101123275
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.289818779916295,
+      "clipped": 0,
+      "muzzleSource": [
+        64,
+        102
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 118,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wnw.png",
+      "sourceSha256": "c30ddc3e397fd7ea3d1084f418fca2c86dc5fffac72cc19e7e9319e8d50847b7",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        244.754893430583,
+        353.40239361702123
+      ],
+      "texturePivot": [
+        64,
+        111.91550101123275
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.289818779916295,
+      "clipped": 0,
+      "muzzleSource": [
+        64,
+        102
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 119,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-wnw.png",
+      "sourceSha256": "c30ddc3e397fd7ea3d1084f418fca2c86dc5fffac72cc19e7e9319e8d50847b7",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        244.33128048816639,
+        353.40239361702123
+      ],
+      "texturePivot": [
+        64,
+        111.91550101123275
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.289818779916295,
+      "clipped": 0,
+      "muzzleSource": [
+        63,
+        103
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "idle",
+      "pose": 0,
+      "frame": 12,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-nnw.png",
+      "sourceSha256": "ce26212463e8328c4a3b8b2a7b9dd4798a5c9610b34d5c36ed4b6fa4a03eb404",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        311.85157466847056,
+        519.8804597701148
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.16410026608714995,
+      "clipped": 0,
+      "muzzleSource": [
+        117,
+        182
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "idle",
+      "pose": 1,
+      "frame": 13,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-nnw.png",
+      "sourceSha256": "ce26212463e8328c4a3b8b2a7b9dd4798a5c9610b34d5c36ed4b6fa4a03eb404",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        293.23221804471086,
+        519.8804597701148
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.16410026608714995,
+      "clipped": 0,
+      "muzzleSource": [
+        95,
+        181
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "idle",
+      "pose": 2,
+      "frame": 14,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-nnw.png",
+      "sourceSha256": "ce26212463e8328c4a3b8b2a7b9dd4798a5c9610b34d5c36ed4b6fa4a03eb404",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        312.01819192256175,
+        495.8804597701149
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.16410026608714995,
+      "clipped": 0,
+      "muzzleSource": [
+        117,
+        158
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "idle",
+      "pose": 3,
+      "frame": 15,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-nnw.png",
+      "sourceSha256": "ce26212463e8328c4a3b8b2a7b9dd4798a5c9610b34d5c36ed4b6fa4a03eb404",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        292.8014958122765,
+        494.8804597701149
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.16410026608714995,
+      "clipped": 0,
+      "muzzleSource": [
+        93,
+        158
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 0,
+      "frame": 56,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nnw.png",
+      "sourceSha256": "d1de79e6d0efa76adbc29449505d425d7241553dc7148a49231c2a0324be7008",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        212.01296110699045,
+        319.7377536086666
+      ],
+      "texturePivot": [
+        64,
+        97.68794222163748
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2852248342914234,
+      "clipped": 0,
+      "muzzleSource": [
+        101,
+        84
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 1,
+      "frame": 57,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nnw.png",
+      "sourceSha256": "d1de79e6d0efa76adbc29449505d425d7241553dc7148a49231c2a0324be7008",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        210.6444425019324,
+        319.7377536086666
+      ],
+      "texturePivot": [
+        64,
+        109.66738526187727
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2852248342914234,
+      "clipped": 0,
+      "muzzleSource": [
+        100,
+        84
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 2,
+      "frame": 58,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nnw.png",
+      "sourceSha256": "d1de79e6d0efa76adbc29449505d425d7241553dc7148a49231c2a0324be7008",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        210.69601546541986,
+        319.7377536086666
+      ],
+      "texturePivot": [
+        64,
+        99.39929122738603
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2852248342914234,
+      "clipped": 0,
+      "muzzleSource": [
+        101,
+        84
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 3,
+      "frame": 59,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nnw.png",
+      "sourceSha256": "d1de79e6d0efa76adbc29449505d425d7241553dc7148a49231c2a0324be7008",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        210.961890597651,
+        319.7377536086666
+      ],
+      "texturePivot": [
+        64,
+        95.97659321588895
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2852248342914234,
+      "clipped": 0,
+      "muzzleSource": [
+        100,
+        84
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 4,
+      "frame": 60,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nnw.png",
+      "sourceSha256": "d1de79e6d0efa76adbc29449505d425d7241553dc7148a49231c2a0324be7008",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        210.79098815348783,
+        319.7377536086666
+      ],
+      "texturePivot": [
+        64,
+        95.97659321588895
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2852248342914234,
+      "clipped": 0,
+      "muzzleSource": [
+        101,
+        83
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 5,
+      "frame": 61,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nnw.png",
+      "sourceSha256": "d1de79e6d0efa76adbc29449505d425d7241553dc7148a49231c2a0324be7008",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        210.42524271492422,
+        319.7377536086666
+      ],
+      "texturePivot": [
+        64,
+        107.10036175325446
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2852248342914234,
+      "clipped": 0,
+      "muzzleSource": [
+        100,
+        83
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 6,
+      "frame": 62,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nnw.png",
+      "sourceSha256": "d1de79e6d0efa76adbc29449505d425d7241553dc7148a49231c2a0324be7008",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        211.2426552705882,
+        319.7377536086666
+      ],
+      "texturePivot": [
+        64,
+        99.68451606167744
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2852248342914234,
+      "clipped": 0,
+      "muzzleSource": [
+        101,
+        83
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 7,
+      "frame": 63,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nnw.png",
+      "sourceSha256": "d1de79e6d0efa76adbc29449505d425d7241553dc7148a49231c2a0324be7008",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        211.48753124400238,
+        319.7377536086666
+      ],
+      "texturePivot": [
+        64,
+        97.68794222163748
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2852248342914234,
+      "clipped": 0,
+      "muzzleSource": [
+        101,
+        83
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 120,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nnw.png",
+      "sourceSha256": "1e26410a39624898b76e15ada87da7d8f1c104e7372df774a843f1076b1f5c6a",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        208.29063826321308,
+        339.5826923076923
+      ],
+      "texturePivot": [
+        64,
+        105.92757051581737
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.31159994422709414,
+      "clipped": 0,
+      "muzzleSource": [
+        180,
+        45
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 121,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nnw.png",
+      "sourceSha256": "1e26410a39624898b76e15ada87da7d8f1c104e7372df774a843f1076b1f5c6a",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        200.36358008633667,
+        339.5826923076923
+      ],
+      "texturePivot": [
+        64,
+        105.92757051581737
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.31159994422709414,
+      "clipped": 0,
+      "muzzleSource": [
+        156,
+        45
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 122,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nnw.png",
+      "sourceSha256": "1e26410a39624898b76e15ada87da7d8f1c104e7372df774a843f1076b1f5c6a",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        201.55638143884315,
+        339.5826923076923
+      ],
+      "texturePivot": [
+        64,
+        105.92757051581737
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.31159994422709414,
+      "clipped": 0,
+      "muzzleSource": [
+        143,
+        48
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 123,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nnw.png",
+      "sourceSha256": "1e26410a39624898b76e15ada87da7d8f1c104e7372df774a843f1076b1f5c6a",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        195.50600893982545,
+        339.5826923076923
+      ],
+      "texturePivot": [
+        64,
+        105.92757051581737
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.31159994422709414,
+      "clipped": 0,
+      "muzzleSource": [
+        128,
+        51
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 124,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nnw.png",
+      "sourceSha256": "1e26410a39624898b76e15ada87da7d8f1c104e7372df774a843f1076b1f5c6a",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        200.3892911264202,
+        339.5826923076923
+      ],
+      "texturePivot": [
+        64,
+        105.92757051581737
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.31159994422709414,
+      "clipped": 0,
+      "muzzleSource": [
+        128,
+        53
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 125,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nnw.png",
+      "sourceSha256": "1e26410a39624898b76e15ada87da7d8f1c104e7372df774a843f1076b1f5c6a",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        195.66790534988738,
+        339.5826923076923
+      ],
+      "texturePivot": [
+        64,
+        105.92757051581737
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.31159994422709414,
+      "clipped": 0,
+      "muzzleSource": [
+        131,
+        51
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 126,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nnw.png",
+      "sourceSha256": "1e26410a39624898b76e15ada87da7d8f1c104e7372df774a843f1076b1f5c6a",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        186.23128536213102,
+        339.5826923076923
+      ],
+      "texturePivot": [
+        64,
+        105.92757051581737
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.31159994422709414,
+      "clipped": 0,
+      "muzzleSource": [
+        135,
+        51
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 127,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nnw.png",
+      "sourceSha256": "1e26410a39624898b76e15ada87da7d8f1c104e7372df774a843f1076b1f5c6a",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        185.84822233121412,
+        339.5826923076923
+      ],
+      "texturePivot": [
+        64,
+        105.92757051581737
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.31159994422709414,
+      "clipped": 0,
+      "muzzleSource": [
+        132,
+        50
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "idle",
+      "pose": 0,
+      "frame": 16,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-nne.png",
+      "sourceSha256": "fdf6d05cb160dbb19b65ea2f6d63302a7ebd17b75fc3b336c4b4be894aa3de9f",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        341.70452214782614,
+        579.4666666666666
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.14684834576680197,
+      "clipped": 0,
+      "muzzleSource": [
+        472,
+        164
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "idle",
+      "pose": 1,
+      "frame": 17,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-nne.png",
+      "sourceSha256": "fdf6d05cb160dbb19b65ea2f6d63302a7ebd17b75fc3b336c4b4be894aa3de9f",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        324.0189952293934,
+        579.4666666666666
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.14684834576680197,
+      "clipped": 0,
+      "muzzleSource": [
+        455,
+        163
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "idle",
+      "pose": 2,
+      "frame": 18,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-nne.png",
+      "sourceSha256": "fdf6d05cb160dbb19b65ea2f6d63302a7ebd17b75fc3b336c4b4be894aa3de9f",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        342.0015470790399,
+        560.4666666666666
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.14684834576680197,
+      "clipped": 0,
+      "muzzleSource": [
+        471,
+        146
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "idle",
+      "pose": 3,
+      "frame": 19,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-nne.png",
+      "sourceSha256": "fdf6d05cb160dbb19b65ea2f6d63302a7ebd17b75fc3b336c4b4be894aa3de9f",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        320.2784814162095,
+        562.4666666666666
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.14684834576680197,
+      "clipped": 0,
+      "muzzleSource": [
+        453,
+        145
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 0,
+      "frame": 64,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nne.png",
+      "sourceSha256": "6d02cdc0ff7361721495f31da99460e61a1dd0af681a5036b3bd1187c903016e",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        213.02681244626012,
+        345.8173260413096
+      ],
+      "texturePivot": [
+        64,
+        102.9094619867835
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2560418426248205,
+      "clipped": 0,
+      "muzzleSource": [
+        186,
+        33
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 1,
+      "frame": 65,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nne.png",
+      "sourceSha256": "6d02cdc0ff7361721495f31da99460e61a1dd0af681a5036b3bd1187c903016e",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        213.3135557497493,
+        345.8173260413096
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2560418426248205,
+      "clipped": 0,
+      "muzzleSource": [
+        186,
+        33
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 2,
+      "frame": 66,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nne.png",
+      "sourceSha256": "6d02cdc0ff7361721495f31da99460e61a1dd0af681a5036b3bd1187c903016e",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        213.60184760329486,
+        345.8173260413096
+      ],
+      "texturePivot": [
+        64,
+        108.54238252452956
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2560418426248205,
+      "clipped": 0,
+      "muzzleSource": [
+        186,
+        33
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 3,
+      "frame": 67,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nne.png",
+      "sourceSha256": "6d02cdc0ff7361721495f31da99460e61a1dd0af681a5036b3bd1187c903016e",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        212.8654658695674,
+        345.8173260413096
+      ],
+      "texturePivot": [
+        64,
+        105.4698804130317
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2560418426248205,
+      "clipped": 0,
+      "muzzleSource": [
+        186,
+        33
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 4,
+      "frame": 68,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nne.png",
+      "sourceSha256": "6d02cdc0ff7361721495f31da99460e61a1dd0af681a5036b3bd1187c903016e",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        215.36491862252979,
+        345.8173260413096
+      ],
+      "texturePivot": [
+        64,
+        106.23800594090616
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2560418426248205,
+      "clipped": 0,
+      "muzzleSource": [
+        186,
+        33
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 5,
+      "frame": 69,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nne.png",
+      "sourceSha256": "6d02cdc0ff7361721495f31da99460e61a1dd0af681a5036b3bd1187c903016e",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        214.2729898162907,
+        345.8173260413096
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2560418426248205,
+      "clipped": 0,
+      "muzzleSource": [
+        186,
+        34
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 6,
+      "frame": 70,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nne.png",
+      "sourceSha256": "6d02cdc0ff7361721495f31da99460e61a1dd0af681a5036b3bd1187c903016e",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        214.2751239476747,
+        345.8173260413096
+      ],
+      "texturePivot": [
+        64,
+        107.26217331140545
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2560418426248205,
+      "clipped": 0,
+      "muzzleSource": [
+        186,
+        34
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 7,
+      "frame": 71,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-nne.png",
+      "sourceSha256": "6d02cdc0ff7361721495f31da99460e61a1dd0af681a5036b3bd1187c903016e",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        214.36604696460873,
+        345.8173260413096
+      ],
+      "texturePivot": [
+        64,
+        102.39737830153386
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2560418426248205,
+      "clipped": 0,
+      "muzzleSource": [
+        186,
+        34
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 128,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nne.png",
+      "sourceSha256": "e53bd3ff63a60d45bc29a630faf987572ee9091ef547ead525ed4ad8019ab597",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        199.1012486701998,
+        329.65794871794867
+      ],
+      "texturePivot": [
+        64,
+        101.0500805433154
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2993677150115677,
+      "clipped": 0,
+      "muzzleSource": [
+        306,
+        59
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 129,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nne.png",
+      "sourceSha256": "e53bd3ff63a60d45bc29a630faf987572ee9091ef547ead525ed4ad8019ab597",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        200.08451494141786,
+        328.65794871794867
+      ],
+      "texturePivot": [
+        64,
+        100.75071282830382
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2993677150115677,
+      "clipped": 0,
+      "muzzleSource": [
+        306,
+        59
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 130,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nne.png",
+      "sourceSha256": "e53bd3ff63a60d45bc29a630faf987572ee9091ef547ead525ed4ad8019ab597",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        202.57060034987293,
+        329.65794871794867
+      ],
+      "texturePivot": [
+        64,
+        101.0500805433154
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2993677150115677,
+      "clipped": 0,
+      "muzzleSource": [
+        303,
+        58
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 131,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nne.png",
+      "sourceSha256": "e53bd3ff63a60d45bc29a630faf987572ee9091ef547ead525ed4ad8019ab597",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        197.72105485829857,
+        329.65794871794867
+      ],
+      "texturePivot": [
+        64,
+        101.0500805433154
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2993677150115677,
+      "clipped": 0,
+      "muzzleSource": [
+        304,
+        59
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 132,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nne.png",
+      "sourceSha256": "e53bd3ff63a60d45bc29a630faf987572ee9091ef547ead525ed4ad8019ab597",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        196.2268548651635,
+        329.65794871794867
+      ],
+      "texturePivot": [
+        64,
+        101.0500805433154
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2993677150115677,
+      "clipped": 0,
+      "muzzleSource": [
+        309,
+        62
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 133,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nne.png",
+      "sourceSha256": "e53bd3ff63a60d45bc29a630faf987572ee9091ef547ead525ed4ad8019ab597",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        196.85324389267896,
+        329.65794871794867
+      ],
+      "texturePivot": [
+        64,
+        101.0500805433154
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2993677150115677,
+      "clipped": 0,
+      "muzzleSource": [
+        307,
+        61
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 134,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nne.png",
+      "sourceSha256": "e53bd3ff63a60d45bc29a630faf987572ee9091ef547ead525ed4ad8019ab597",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        198.28014376012655,
+        329.65794871794867
+      ],
+      "texturePivot": [
+        64,
+        101.0500805433154
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2993677150115677,
+      "clipped": 0,
+      "muzzleSource": [
+        305,
+        57
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 135,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-nne.png",
+      "sourceSha256": "e53bd3ff63a60d45bc29a630faf987572ee9091ef547ead525ed4ad8019ab597",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        199.3006967843219,
+        329.65794871794867
+      ],
+      "texturePivot": [
+        64,
+        101.0500805433154
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2993677150115677,
+      "clipped": 0,
+      "muzzleSource": [
+        305,
+        60
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "idle",
+      "pose": 0,
+      "frame": 20,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ene.png",
+      "sourceSha256": "29f4fdd7075df20b02b05be3707815a50a766c024bcd2baf9b051d6df8995878",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        307.6576891930393,
+        551.2578804347826
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.16435947041500745,
+      "clipped": 0,
+      "muzzleSource": [
+        458,
+        190
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "idle",
+      "pose": 1,
+      "frame": 21,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ene.png",
+      "sourceSha256": "29f4fdd7075df20b02b05be3707815a50a766c024bcd2baf9b051d6df8995878",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        288.1290901107336,
+        551.2578804347826
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.16435947041500745,
+      "clipped": 0,
+      "muzzleSource": [
+        439,
+        190
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "idle",
+      "pose": 2,
+      "frame": 22,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ene.png",
+      "sourceSha256": "29f4fdd7075df20b02b05be3707815a50a766c024bcd2baf9b051d6df8995878",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        306.47914987309036,
+        536.2578804347826
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.16435947041500745,
+      "clipped": 0,
+      "muzzleSource": [
+        459,
+        171
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "idle",
+      "pose": 3,
+      "frame": 23,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ene.png",
+      "sourceSha256": "29f4fdd7075df20b02b05be3707815a50a766c024bcd2baf9b051d6df8995878",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        288.2977532123379,
+        536.2578804347826
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.16435947041500745,
+      "clipped": 0,
+      "muzzleSource": [
+        440,
+        173
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 0,
+      "frame": 72,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ene.png",
+      "sourceSha256": "ea4362bcf9a3523b92a9235119ba47762a9becc7276a99fbd8102aa2bd62727d",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        205.79452457720544,
+        395.32804404831006
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2619220259565713,
+      "clipped": 0,
+      "muzzleSource": [
+        334,
+        117
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 1,
+      "frame": 73,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ene.png",
+      "sourceSha256": "ea4362bcf9a3523b92a9235119ba47762a9becc7276a99fbd8102aa2bd62727d",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        205.49470688703425,
+        395.32804404831006
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2619220259565713,
+      "clipped": 0,
+      "muzzleSource": [
+        333,
+        117
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 2,
+      "frame": 74,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ene.png",
+      "sourceSha256": "ea4362bcf9a3523b92a9235119ba47762a9becc7276a99fbd8102aa2bd62727d",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        205.80805267594877,
+        395.32804404831006
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2619220259565713,
+      "clipped": 0,
+      "muzzleSource": [
+        334,
+        117
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 3,
+      "frame": 75,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ene.png",
+      "sourceSha256": "ea4362bcf9a3523b92a9235119ba47762a9becc7276a99fbd8102aa2bd62727d",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        205.88225664404183,
+        395.32804404831006
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2619220259565713,
+      "clipped": 0,
+      "muzzleSource": [
+        333,
+        116
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 4,
+      "frame": 76,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ene.png",
+      "sourceSha256": "ea4362bcf9a3523b92a9235119ba47762a9becc7276a99fbd8102aa2bd62727d",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        205.83052751158036,
+        395.32804404831006
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2619220259565713,
+      "clipped": 0,
+      "muzzleSource": [
+        334,
+        116
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 5,
+      "frame": 77,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ene.png",
+      "sourceSha256": "ea4362bcf9a3523b92a9235119ba47762a9becc7276a99fbd8102aa2bd62727d",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        205.3538056707022,
+        395.32804404831006
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2619220259565713,
+      "clipped": 0,
+      "muzzleSource": [
+        333,
+        117
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 6,
+      "frame": 78,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ene.png",
+      "sourceSha256": "ea4362bcf9a3523b92a9235119ba47762a9becc7276a99fbd8102aa2bd62727d",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        205.79466394028216,
+        395.32804404831006
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2619220259565713,
+      "clipped": 0,
+      "muzzleSource": [
+        334,
+        117
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 7,
+      "frame": 79,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ene.png",
+      "sourceSha256": "ea4362bcf9a3523b92a9235119ba47762a9becc7276a99fbd8102aa2bd62727d",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        205.59112718719655,
+        395.32804404831006
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2619220259565713,
+      "clipped": 0,
+      "muzzleSource": [
+        333,
+        117
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 136,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ene.png",
+      "sourceSha256": "c9dd93edf7fe62876e5c27dae2ddf96d5e9609c524d3a0df79bd418a8d8f684c",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        200.39730618912904,
+        357.85185185185185
+      ],
+      "texturePivot": [
+        64,
+        107.90682939232138
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.25077803203661325,
+      "clipped": 0,
+      "muzzleSource": [
+        372,
+        91
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 137,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ene.png",
+      "sourceSha256": "c9dd93edf7fe62876e5c27dae2ddf96d5e9609c524d3a0df79bd418a8d8f684c",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        197.91556312994754,
+        358.85185185185185
+      ],
+      "texturePivot": [
+        64,
+        108.15760742435799
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.25077803203661325,
+      "clipped": 0,
+      "muzzleSource": [
+        371,
+        92
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 138,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ene.png",
+      "sourceSha256": "c9dd93edf7fe62876e5c27dae2ddf96d5e9609c524d3a0df79bd418a8d8f684c",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        192.5592311951318,
+        357.85185185185185
+      ],
+      "texturePivot": [
+        64,
+        107.90682939232138
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.25077803203661325,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        90
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 139,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ene.png",
+      "sourceSha256": "c9dd93edf7fe62876e5c27dae2ddf96d5e9609c524d3a0df79bd418a8d8f684c",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        191.2912199612702,
+        357.85185185185185
+      ],
+      "texturePivot": [
+        64,
+        107.90682939232138
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.25077803203661325,
+      "clipped": 0,
+      "muzzleSource": [
+        364,
+        86
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 140,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ene.png",
+      "sourceSha256": "c9dd93edf7fe62876e5c27dae2ddf96d5e9609c524d3a0df79bd418a8d8f684c",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        192.80462588064228,
+        357.85185185185185
+      ],
+      "texturePivot": [
+        64,
+        107.90682939232138
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.25077803203661325,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        89
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 141,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ene.png",
+      "sourceSha256": "c9dd93edf7fe62876e5c27dae2ddf96d5e9609c524d3a0df79bd418a8d8f684c",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        194.79359294958365,
+        357.85185185185185
+      ],
+      "texturePivot": [
+        64,
+        107.90682939232138
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.25077803203661325,
+      "clipped": 0,
+      "muzzleSource": [
+        367,
+        89
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 142,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ene.png",
+      "sourceSha256": "c9dd93edf7fe62876e5c27dae2ddf96d5e9609c524d3a0df79bd418a8d8f684c",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        194.98940524617637,
+        357.85185185185185
+      ],
+      "texturePivot": [
+        64,
+        107.90682939232138
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.25077803203661325,
+      "clipped": 0,
+      "muzzleSource": [
+        368,
+        89
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 143,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ene.png",
+      "sourceSha256": "c9dd93edf7fe62876e5c27dae2ddf96d5e9609c524d3a0df79bd418a8d8f684c",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        197.06110674461405,
+        357.85185185185185
+      ],
+      "texturePivot": [
+        64,
+        107.90682939232138
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.25077803203661325,
+      "clipped": 0,
+      "muzzleSource": [
+        371,
+        93
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "idle",
+      "pose": 0,
+      "frame": 24,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ese.png",
+      "sourceSha256": "3af16d995514457deaa02ad5c1ebaff2275a6a523c49fb56d635c9d32eed2c0d",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        258.1340847182138,
+        529.8531413612565
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17429720672954055,
+      "clipped": 0,
+      "muzzleSource": [
+        491,
+        224
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "idle",
+      "pose": 1,
+      "frame": 25,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ese.png",
+      "sourceSha256": "3af16d995514457deaa02ad5c1ebaff2275a6a523c49fb56d635c9d32eed2c0d",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        258.81185155569415,
+        529.8531413612565
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17429720672954055,
+      "clipped": 0,
+      "muzzleSource": [
+        491,
+        222
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "idle",
+      "pose": 2,
+      "frame": 26,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ese.png",
+      "sourceSha256": "3af16d995514457deaa02ad5c1ebaff2275a6a523c49fb56d635c9d32eed2c0d",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        259.5385308065545,
+        529.8531413612565
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17429720672954055,
+      "clipped": 0,
+      "muzzleSource": [
+        493,
+        216
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "idle",
+      "pose": 3,
+      "frame": 27,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-ese.png",
+      "sourceSha256": "3af16d995514457deaa02ad5c1ebaff2275a6a523c49fb56d635c9d32eed2c0d",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        258.9296641550151,
+        529.8531413612565
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17429720672954055,
+      "clipped": 0,
+      "muzzleSource": [
+        492,
+        225
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 0,
+      "frame": 80,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ese.png",
+      "sourceSha256": "5465374869a5334b868eb17fa80d3f51d64a249f2fd3666b93e30c75ef47a55b",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        221.6313888712508,
+        408.85106023117066
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25176469425473663,
+      "clipped": 0,
+      "muzzleSource": [
+        404,
+        199
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 1,
+      "frame": 81,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ese.png",
+      "sourceSha256": "5465374869a5334b868eb17fa80d3f51d64a249f2fd3666b93e30c75ef47a55b",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        221.71339372984625,
+        408.85106023117066
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25176469425473663,
+      "clipped": 0,
+      "muzzleSource": [
+        404,
+        198
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 2,
+      "frame": 82,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ese.png",
+      "sourceSha256": "5465374869a5334b868eb17fa80d3f51d64a249f2fd3666b93e30c75ef47a55b",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        223.12642782198594,
+        408.85106023117066
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25176469425473663,
+      "clipped": 0,
+      "muzzleSource": [
+        404,
+        199
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 3,
+      "frame": 83,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ese.png",
+      "sourceSha256": "5465374869a5334b868eb17fa80d3f51d64a249f2fd3666b93e30c75ef47a55b",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        222.60840615457874,
+        408.85106023117066
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25176469425473663,
+      "clipped": 0,
+      "muzzleSource": [
+        404,
+        198
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 4,
+      "frame": 84,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ese.png",
+      "sourceSha256": "5465374869a5334b868eb17fa80d3f51d64a249f2fd3666b93e30c75ef47a55b",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        222.1186192087485,
+        408.85106023117066
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25176469425473663,
+      "clipped": 0,
+      "muzzleSource": [
+        403,
+        201
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 5,
+      "frame": 85,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ese.png",
+      "sourceSha256": "5465374869a5334b868eb17fa80d3f51d64a249f2fd3666b93e30c75ef47a55b",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        222.24830454493502,
+        408.85106023117066
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25176469425473663,
+      "clipped": 0,
+      "muzzleSource": [
+        404,
+        199
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 6,
+      "frame": 86,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ese.png",
+      "sourceSha256": "5465374869a5334b868eb17fa80d3f51d64a249f2fd3666b93e30c75ef47a55b",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        221.9368116106358,
+        408.85106023117066
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25176469425473663,
+      "clipped": 0,
+      "muzzleSource": [
+        403,
+        200
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 7,
+      "frame": 87,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-ese.png",
+      "sourceSha256": "5465374869a5334b868eb17fa80d3f51d64a249f2fd3666b93e30c75ef47a55b",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        221.69044782281946,
+        408.85106023117066
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25176469425473663,
+      "clipped": 0,
+      "muzzleSource": [
+        404,
+        198
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 144,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ese.png",
+      "sourceSha256": "64f3c035c6bbcc6a54338746027f4336b1c009fffd470d79595242116a58c514",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        188.13530732430985,
+        371.3918079096045
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2538979646531134,
+      "clipped": 0,
+      "muzzleSource": [
+        400,
+        243
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 145,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ese.png",
+      "sourceSha256": "64f3c035c6bbcc6a54338746027f4336b1c009fffd470d79595242116a58c514",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        187.97526382216108,
+        371.3918079096045
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2538979646531134,
+      "clipped": 0,
+      "muzzleSource": [
+        396,
+        237
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 146,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ese.png",
+      "sourceSha256": "64f3c035c6bbcc6a54338746027f4336b1c009fffd470d79595242116a58c514",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        185.95035095748918,
+        371.3918079096045
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2538979646531134,
+      "clipped": 0,
+      "muzzleSource": [
+        394,
+        228
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 147,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ese.png",
+      "sourceSha256": "64f3c035c6bbcc6a54338746027f4336b1c009fffd470d79595242116a58c514",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        184.4964547973089,
+        371.3918079096045
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2538979646531134,
+      "clipped": 0,
+      "muzzleSource": [
+        396,
+        241
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 148,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ese.png",
+      "sourceSha256": "64f3c035c6bbcc6a54338746027f4336b1c009fffd470d79595242116a58c514",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        185.55219140860552,
+        371.3918079096045
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2538979646531134,
+      "clipped": 0,
+      "muzzleSource": [
+        400,
+        241
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 149,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ese.png",
+      "sourceSha256": "64f3c035c6bbcc6a54338746027f4336b1c009fffd470d79595242116a58c514",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        187.8029435328195,
+        371.3918079096045
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2538979646531134,
+      "clipped": 0,
+      "muzzleSource": [
+        401,
+        239
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 150,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ese.png",
+      "sourceSha256": "64f3c035c6bbcc6a54338746027f4336b1c009fffd470d79595242116a58c514",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        188.16189935549002,
+        371.3918079096045
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2538979646531134,
+      "clipped": 0,
+      "muzzleSource": [
+        403,
+        239
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 151,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-ese.png",
+      "sourceSha256": "64f3c035c6bbcc6a54338746027f4336b1c009fffd470d79595242116a58c514",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        188.3744016571278,
+        371.3918079096045
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2538979646531134,
+      "clipped": 0,
+      "muzzleSource": [
+        403,
+        239
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "idle",
+      "pose": 0,
+      "frame": 28,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-sse.png",
+      "sourceSha256": "298c17c981805f62d1ca99b0fb263bbdff98cf183c0d45e85414eaf8a18cdff4",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        248.70248537108665,
+        507.16729729729724
+      ],
+      "texturePivot": [
+        64,
+        109.62025834426039
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17644365809531393,
+      "clipped": 0,
+      "muzzleSource": [
+        491,
+        314
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "idle",
+      "pose": 1,
+      "frame": 29,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-sse.png",
+      "sourceSha256": "298c17c981805f62d1ca99b0fb263bbdff98cf183c0d45e85414eaf8a18cdff4",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        251.11562957012194,
+        507.16729729729724
+      ],
+      "texturePivot": [
+        64,
+        109.62025834426039
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17644365809531393,
+      "clipped": 0,
+      "muzzleSource": [
+        494,
+        316
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "idle",
+      "pose": 2,
+      "frame": 30,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-sse.png",
+      "sourceSha256": "298c17c981805f62d1ca99b0fb263bbdff98cf183c0d45e85414eaf8a18cdff4",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        253.31386883086117,
+        507.16729729729724
+      ],
+      "texturePivot": [
+        64,
+        109.62025834426039
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17644365809531393,
+      "clipped": 0,
+      "muzzleSource": [
+        499,
+        312
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "idle",
+      "pose": 3,
+      "frame": 31,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/idle-sse.png",
+      "sourceSha256": "298c17c981805f62d1ca99b0fb263bbdff98cf183c0d45e85414eaf8a18cdff4",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        247.77925143016512,
+        507.16729729729724
+      ],
+      "texturePivot": [
+        64,
+        109.44381468616507
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.17644365809531393,
+      "clipped": 0,
+      "muzzleSource": [
+        501,
+        309
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 0,
+      "frame": 88,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-sse.png",
+      "sourceSha256": "7fb0473ead01c4cf747e0c1cf0de1ec9c50f49b10158131811753509106f3f31",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        215.07803641882305,
+        383.7770169382333
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.24020274493137675,
+      "clipped": 0,
+      "muzzleSource": [
+        307,
+        295
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 1,
+      "frame": 89,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-sse.png",
+      "sourceSha256": "7fb0473ead01c4cf747e0c1cf0de1ec9c50f49b10158131811753509106f3f31",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        215.81513449573794,
+        383.7770169382333
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.24020274493137675,
+      "clipped": 0,
+      "muzzleSource": [
+        350,
+        269
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 2,
+      "frame": 90,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-sse.png",
+      "sourceSha256": "7fb0473ead01c4cf747e0c1cf0de1ec9c50f49b10158131811753509106f3f31",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        218.26213479431254,
+        383.7770169382333
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.24020274493137675,
+      "clipped": 0,
+      "muzzleSource": [
+        347,
+        267
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 3,
+      "frame": 91,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-sse.png",
+      "sourceSha256": "7fb0473ead01c4cf747e0c1cf0de1ec9c50f49b10158131811753509106f3f31",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        214.6536766173683,
+        383.7770169382333
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.24020274493137675,
+      "clipped": 0,
+      "muzzleSource": [
+        346,
+        264
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 4,
+      "frame": 92,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-sse.png",
+      "sourceSha256": "7fb0473ead01c4cf747e0c1cf0de1ec9c50f49b10158131811753509106f3f31",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        207.93339550243067,
+        383.7770169382333
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.24020274493137675,
+      "clipped": 0,
+      "muzzleSource": [
+        350,
+        263
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 5,
+      "frame": 93,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-sse.png",
+      "sourceSha256": "7fb0473ead01c4cf747e0c1cf0de1ec9c50f49b10158131811753509106f3f31",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        205.59411315511855,
+        383.7770169382333
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.24020274493137675,
+      "clipped": 0,
+      "muzzleSource": [
+        354,
+        263
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 6,
+      "frame": 94,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-sse.png",
+      "sourceSha256": "7fb0473ead01c4cf747e0c1cf0de1ec9c50f49b10158131811753509106f3f31",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        206.29465887890694,
+        383.7770169382333
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.24020274493137675,
+      "clipped": 0,
+      "muzzleSource": [
+        353,
+        260
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 7,
+      "frame": 95,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/run-sse.png",
+      "sourceSha256": "7fb0473ead01c4cf747e0c1cf0de1ec9c50f49b10158131811753509106f3f31",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        200.67708412744247,
+        383.7770169382333
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.24020274493137675,
+      "clipped": 0,
+      "muzzleSource": [
+        305,
+        295
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 152,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-sse.png",
+      "sourceSha256": "85ff332bbe1ebcab04831d231f801837d388bff59d24d61dc22eaf6cc941cbc2",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        202.44516596230983,
+        376.5273684210526
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2291862726645335,
+      "clipped": 0,
+      "muzzleSource": [
+        211,
+        302
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 153,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-sse.png",
+      "sourceSha256": "85ff332bbe1ebcab04831d231f801837d388bff59d24d61dc22eaf6cc941cbc2",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        200.13139168249123,
+        377.5273684210526
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2291862726645335,
+      "clipped": 0,
+      "muzzleSource": [
+        210,
+        297
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 154,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-sse.png",
+      "sourceSha256": "85ff332bbe1ebcab04831d231f801837d388bff59d24d61dc22eaf6cc941cbc2",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        199.90897364731558,
+        377.5273684210526
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2291862726645335,
+      "clipped": 0,
+      "muzzleSource": [
+        212,
+        297
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 155,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-sse.png",
+      "sourceSha256": "85ff332bbe1ebcab04831d231f801837d388bff59d24d61dc22eaf6cc941cbc2",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        207.85909286589973,
+        377.5273684210526
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2291862726645335,
+      "clipped": 0,
+      "muzzleSource": [
+        226,
+        310
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 156,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-sse.png",
+      "sourceSha256": "85ff332bbe1ebcab04831d231f801837d388bff59d24d61dc22eaf6cc941cbc2",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        205.05615069731104,
+        374.5273684210526
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2291862726645335,
+      "clipped": 0,
+      "muzzleSource": [
+        214,
+        309
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 157,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-sse.png",
+      "sourceSha256": "85ff332bbe1ebcab04831d231f801837d388bff59d24d61dc22eaf6cc941cbc2",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        201.78840526797418,
+        374.5273684210526
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2291862726645335,
+      "clipped": 0,
+      "muzzleSource": [
+        220,
+        307
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 158,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-sse.png",
+      "sourceSha256": "85ff332bbe1ebcab04831d231f801837d388bff59d24d61dc22eaf6cc941cbc2",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        201.52197668347475,
+        375.5273684210526
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2291862726645335,
+      "clipped": 0,
+      "muzzleSource": [
+        211,
+        307
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 159,
+      "source": "client/assets/rigs/rifleman-c-intermediate-cartoon-v1/sources/shoot-sse.png",
+      "sourceSha256": "85ff332bbe1ebcab04831d231f801837d388bff59d24d61dc22eaf6cc941cbc2",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        203.85375130542337,
+        374.5273684210526
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; lowest boot sole registers the model ground origin, avoiding alternate-foot landmark jumps",
+      "scale": 0.2291862726645335,
+      "clipped": 0,
+      "muzzleSource": [
+        223,
+        306
+      ]
+    }
+  ]
+}

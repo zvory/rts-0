@@ -47,10 +47,10 @@ assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'panzerfaust',p
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'panzerfaust',panzerfaustLoaded:false},{}).strip,rifle,'spent launcher returns to rifleman art');
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'tank'}),null);assert.equal(new Set(loads).size,3,'each unit owns a distinct experimental texture cache key');
 for(const strip of [rifle,gunner,loaded]){
- const count=strip===rifle?160:256,headings=strip===rifle?8:16;
- assert.equal(strip.frameCount,count);assert.equal(strip.frameWidth*strip.frameColumns,2048);assert(strip.frameHeight*Math.ceil(strip.frameCount/strip.frameColumns)<=2048);assert.equal(strip.directional.directionCount,headings);
+ const count=strip===rifle?320:256,headings=16;
+ assert.equal(strip.frameCount,count);assert(strip.frameWidth*strip.frameColumns<=2048);assert(strip.frameHeight*Math.ceil(strip.frameCount/strip.frameColumns)<=2048);assert.equal(strip.directional.directionCount,headings);
  assert.equal(strip.frameOrigins.length,count);assert.equal(strip.poseGeometry.muzzleByFrame.length,count);
- for(let f=0;f<count;f++){const b=strip.poseGeometry.frameBounds[f];assert(b.width>0&&b.height>0&&b.x>=0&&b.y>=0&&b.x+b.width<=128&&b.y+b.height<=128);assert(strip.frameOrigins[f].every(Number.isFinite));assert(Number.isFinite(strip.poseGeometry.muzzleByFrame[f].x)&&Number.isFinite(strip.poseGeometry.muzzleByFrame[f].y));}
+ for(let f=0;f<count;f++){const b=strip.poseGeometry.frameBounds[f];assert(b.width>0&&b.height>0&&b.x>=0&&b.y>=0&&b.x+b.width<=strip.frameWidth&&b.y+b.height<=strip.frameHeight);assert(strip.frameOrigins[f].every(Number.isFinite));assert(Number.isFinite(strip.poseGeometry.muzzleByFrame[f].x)&&Number.isFinite(strip.poseGeometry.muzzleByFrame[f].y));}
 }
 renderer._experimentalGraphicsEnabled=false;assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'machine_gunner'}),null);
 const prior=process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS;

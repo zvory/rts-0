@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
+import { STRIP as selectedStrip } from '../../client/src/renderer/rigs/rifleman_sixteen_metadata.js';
 import { STRIP as strip } from '../../client/src/renderer/rigs/rifleman_c_eight_metadata.js';
 import { frameStripFrameIndex, renderFrameStripUnit } from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import { _experimentalRiflemanFrameStrip } from '../../client/src/renderer/experimental_graphics.js';
@@ -13,7 +14,7 @@ import { createInspectionPngPixiFactory, FakeContainer } from '../helpers/rig_in
 await import('../rifleman_alpha_contracts.mjs');
 
 const renderer = { _experimentalGraphicsEnabled: true, _visualFrameStripTextureFor: () => ({}) };
-assert.equal(_experimentalRiflemanFrameStrip.call(renderer).strip, strip, 'opt-in selects the approved set');
+assert.equal(_experimentalRiflemanFrameStrip.call(renderer).strip, selectedStrip, 'opt-in selects the approved set');
 renderer._experimentalGraphicsEnabled = false;
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer), null, 'opt-out restores the normal route');
 assert.equal(strip.groundContactShadow, false);

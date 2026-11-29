@@ -1,0 +1,10 @@
+{
+  "status": "mechanical checks passed; appearance awaits user review",
+  "sheets": 24,
+  "frames": 160,
+  "runtimeReachableFrames": 160,
+  "sourceBorderContacts": 0,
+  "clipped": 0,
+  "shadowPartsPerFrame": 13,
+  "idleEseTopRangeWorldPixels": 0.5
+}
