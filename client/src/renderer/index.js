@@ -618,7 +618,7 @@ export class Renderer {
     this._mapTiltDegrees = camera.mapTilt || 0;
     this.world.position.set(-camera.x * camera.zoom, -camera.y * camera.zoom);
     this.world.scale.set(camera.zoom);
-    time("renderer.doodads", () => this._doodads?.updateVisibility(camera));
+    time("renderer.doodads", () => this._doodads?.updateVisibility(camera, this));
     for (const key of Object.keys(this._seen)) this._seen[key].clear();
     let entities = [];
     let regularEntities = [];
@@ -1387,7 +1387,7 @@ function patchStaticDoodads(update) {
 }
 
 function updateStaticDoodadVisibility(camera) {
-  return this._doodads?.updateVisibility(camera) || 0;
+  return this._doodads?.updateVisibility(camera, this) || 0;
 }
 
 Object.assign(Renderer.prototype, {

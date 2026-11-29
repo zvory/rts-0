@@ -119,6 +119,9 @@ focal distance `d=3*viewportHeight`, projection is
 `(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
 there is no orbit or yaw. The worker draws an overscan ground sheet to a temporary texture,
 then maps it through a perspective mesh. HUD and marquee remain in screen space.
+With experimental graphics enabled, tree artwork is inverse-warped around each tree's
+ground anchor so its sprite stays upright. Tree shadows and flowers remain on the ground
+plane; canopies retain their world-Y sorting, fog coverage, culling and teardown ownership.
 Directional sprite art bakes in its own view: changing terrain tilt does not rotate the
 character inside a bitmap. New directional generations use 55-degree elevation above ground,
 with the same camera for standing, running, prone and trench poses; existing sources retain
