@@ -1,0 +1,15 @@
+{
+  "approvedBy": "user",
+  "date": "2026-11-29",
+  "scope": "Merge the reviewed v2 sixteen-heading tank into experimental graphics, including alpha preservation and model registration.",
+  "quote": "Okay, well there's definitely still issues, but it's good enough. So I guess just merge it",
+  "sourceHashes": {
+    "hull": "78873b1577ecd7954b0d0303f909b3216b85f58eb55fb51564adf6e3394d4581",
+    "turret": "3cb016a02ea9013169263874383583b663824b96797a47b0180b028b1c6242bb"
+  },
+  "knownIssues": [
+    "Generated shapes and proportions still differ between headings.",
+    "Model registration is deterministic, but drawn rings and body envelopes can deviate from model geometry.",
+    "Existing simulation reversing behavior is unchanged."
+  ]
+}

@@ -24,8 +24,9 @@ export function experimentalTankShadowVolumes(entity) {
     }));
   }
   if (entity?.kind !== KIND.TANK) return null;
-  const body = -Math.PI / 2 + tankEightDirection(entity.facing) * Math.PI / 4;
-  const weapon = -Math.PI / 2 + tankEightDirection(entity.weaponFacing ?? entity.facing) * Math.PI / 4;
+  const count = TANK_EIGHT_STRIP.directional.directionCount;
+  const body = -Math.PI / 2 + tankEightDirection(entity.facing, count) * Math.PI * 2 / count;
+  const weapon = -Math.PI / 2 + tankEightDirection(entity.weaponFacing ?? entity.facing, count) * Math.PI * 2 / count;
   const delta = body - weapon;
   const forward = pivotForward * Math.cos(delta) - pivotRight * Math.sin(delta);
   const right = pivotForward * Math.sin(delta) + pivotRight * Math.cos(delta);

@@ -24,16 +24,17 @@ assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'tank' }), null, 'p
 const harness = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() },
   layers: { units: new FakeContainer() }, _rigPixiFactory: createInspectionPngPixiFactory() };
 const texture = { source: {} };
+const count = strip.directional.directionCount;
 let instance;
-for (let hull = 0; hull < 8; hull++) for (let weapon = 0; weapon < 8; weapon++) {
+for (let hull = 0; hull < count; hull++) for (let weapon = 0; weapon < count; weapon++) {
   const e = { id: 1, kind: 'tank', x: 100, y: 200,
-    facing: -Math.PI / 2 + hull * Math.PI / 4, weaponFacing: -Math.PI / 2 + weapon * Math.PI / 4 };
+    facing: -Math.PI / 2 + hull * Math.PI * 2 / count, weaponFacing: -Math.PI / 2 + weapon * Math.PI * 2 / count };
   assert.equal(frameStripFrameIndex(strip, e), hull);
-  assert.equal(tankEightDirection(e.facing + Math.PI * 4), hull);
+  assert.equal(tankEightDirection(e.facing + Math.PI * 4, count), hull);
   instance = renderFrameStripUnit(harness, e, strip, texture,
     { poolName: 'units', layerName: 'units', renderContext: { teamColor: 0x0072b2 } });
   assert.equal(instance.sprite.texture, instance.frameTextures[hull]);
-  assert.equal(instance.tankTurret.sprite.texture, instance.frameTextures[8 + weapon]);
+  assert.equal(instance.tankTurret.sprite.texture, instance.frameTextures[count + weapon]);
   assert.equal(instance.container.children.length, 3, 'hull, contact shadow and one reused turret');
   assert(Number.isFinite(instance.visualTopY));
   const offset = tankEightTurretOffset(strip, e);
@@ -56,4 +57,4 @@ const child = instance.tankTurret.sprite;
 instance.destroy();
 assert.equal(child.destroyed, true);
 assert.equal(instance.tankTurret, null);
-console.log('eight-direction tank contracts passed');
+console.log('sixteen-direction tank contracts passed');

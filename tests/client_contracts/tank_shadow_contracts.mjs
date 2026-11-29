@@ -22,8 +22,9 @@ const worldCenter=(v,e)=>{const p=rotate(v.center[0],v.center[1],v.facing);retur
 const ppu=strip.worldPerMetre;
 const harness={_liveRigPools:{units:new Map()},_seen:{units:new Set()},layers:{units:new FakeContainer()},_rigPixiFactory:createInspectionPngPixiFactory()};
 const texture={source:{}};
-for(let b=0;b<8;b++)for(let w=0;w<8;w++){
- const body=-Math.PI/2+b*Math.PI/4,weapon=-Math.PI/2+w*Math.PI/4;
+const count=strip.directional.directionCount;
+for(let b=0;b<count;b++)for(let w=0;w<count;w++){
+ const body=-Math.PI/2+b*Math.PI*2/count,weapon=-Math.PI/2+w*Math.PI*2/count;
  const entity={kind:'tank',x:240,y:350,facing:body,weaponFacing:weapon};
  const volumes=experimentalTankShadowVolumes(entity),ring=rotate(model.rotationPivot[0]*ppu,model.rotationPivot[1]*ppu,body);
  assert.equal(volumes[0].facing,body);assert.equal(volumes[1].facing,weapon);
@@ -33,7 +34,7 @@ for(let b=0;b<8;b++)for(let w=0;w<8;w++){
   assert(Math.abs(actual[1]-(entity.y+ring[1]+around[1]))<1e-8);
   assert.equal(actual[2],p.center[2]*ppu);
  }
- assert.deepEqual(volumes,experimentalTankShadowVolumes({...entity,facing:body+.1,weaponFacing:weapon-.1}), 'shadow uses same snapped direction as art between 45-degree steps');
+ assert.deepEqual(volumes,experimentalTankShadowVolumes({...entity,facing:body+.1,weaponFacing:weapon-.1}), 'shadow uses same snapped direction as art between 22.5-degree steps');
  const instance=renderFrameStripUnit(harness,{...entity,id:1},strip,texture,{poolName:'units',layerName:'units',renderContext:{}});
  const ellipse=instance.groundShadow.commands.find(c=>c.op==='drawEllipse');
  assert.equal(ellipse.rx,model.parts[0].size[0]*ppu/2);
@@ -42,4 +43,4 @@ for(let b=0;b<8;b++)for(let w=0;w<8;w++){
  assert.equal(instance.groundShadow.clearCount,1,'unchanged contact dimensions reuse their geometry while turning');
 }
 harness._liveRigPools.units.get(1).destroy();
-console.log('tank shadow: source geometry, three-box budget and all64 independent rotations passed');
+console.log('tank shadow: source geometry, three-box budget and all256 independent rotations passed');
