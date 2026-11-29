@@ -13,3 +13,5 @@ Reproduce: node scripts/art/pack-tank-sixteen-v2.mjs; add --check to verify with
 Validation includes a regression fixture with opaque red/magenta armor on transparent background, source-versus-packed alpha evidence, equal calibrated deck areas, complete component/muzzle metadata, no clipping, alpha-layer reconstruction, and the client architecture check. validation.json records a formerly damaged NE source pixel restored from packed alpha 14 to 252, matching source alpha 252.
 
 Capture: node scripts/art/capture-tank-sixteen-v2.mjs. Same fixed-anchor turn plus close two-tank moving duel; god mode prevents destruction. Evidence is in output/tank-sixteen-review-v2/evidence.json. Capture shuts down its private daemon/server in finally. General directional-sheet instructions were authored separately by a sub-agent and included with this change.
+
+Delivery packs the same 320-pixel component frames into six columns (1920 x 1920) to stay inside the runtime 2048-pixel texture budget. Decoded frame pixels are identical to the four-column review atlas; only atlas layout changes.

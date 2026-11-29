@@ -5,7 +5,7 @@
   "imageVersion": "candidate-sixteen-v2-model-registration",
   "frameWidth": 320,
   "frameHeight": 320,
-  "frameColumns": 4,
+  "frameColumns": 6,
   "frameCount": 32,
   "idleFrame": 0,
   "directional": {

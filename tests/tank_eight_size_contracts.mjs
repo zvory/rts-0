@@ -42,7 +42,7 @@ for(const row of packing.records){
 }
 for(const name of ['fixed','paint','neutral']){
  const png=PNG.sync.read(fs.readFileSync(`${root}/review/tank-${name}.png`));
- assert.equal(png.width,1280);assert.equal(png.height,2560);
+ assert.equal(png.width,1920);assert.equal(png.height,1920);
 }
 // Regression: opaque reddish armor must not be mistaken for a background key.
 const fixture=new PNG({width:32,height:32});
@@ -58,6 +58,6 @@ const source=[685,538],sourceAlpha=raw.data[(source[1]*raw.width+source[0])*4+3]
 const packed=PNG.sync.read(fs.readFileSync(`${root}/review/tank-neutral.png`));
 const x=Math.floor(160+(source[0]-before.sourceCell.left-current.sourcePivot[0])*current.scale);
 const y=Math.floor(176+(source[1]-before.sourceCell.top-current.sourcePivot[1])*current.scale);
-const alpha=packed.data[((Math.floor(current.frame/4)*320+y)*packed.width+current.frame%4*320+x)*4+3];
+const alpha=packed.data[((Math.floor(current.frame/strip.frameColumns)*320+y)*packed.width+current.frame%strip.frameColumns*320+x)*4+3];
 assert.equal(sourceAlpha,252);assert.equal(alpha,sourceAlpha);
 console.log('tank size/alpha contracts passed: 32 views, model registration, original hashes, and source alpha preserved');
