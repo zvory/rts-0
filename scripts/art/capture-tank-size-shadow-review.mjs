@@ -29,16 +29,18 @@ try {
  }
  fs.writeFileSync(dest+'/fixed-anchor-headings.png',PNG.sync.write(sheet));
  if(process.argv.includes('--video')){
-  for(let i=0;i<16;i++){
-   const a=-Math.PI/2+(i%8)*Math.PI/4;
-   await call('order',{sessionId,playerId:1,command:{c:'pointTanks',units:['subject'],
-    x:3200+Math.cos(a)*200,y:2048+Math.sin(a)*200,queued:i>0}});
-  }
-  const capture=await call('capture-fixed',{sessionId,name:'tank-size-shadow-fixed-anchor',fps:15,frameCount:150,viewport:{width:1000,height:760,deviceScaleFactor:1}});
   const media=async(name,input)=>{const r=await runCli(['media',name,JSON.stringify(input)]);if(!r.ok)throw Error(name+': '+JSON.stringify(r.error));return r.result;};
-  const exported=await media('export',{artifactId:capture.artifactId,format:'webm',preset:'balanced'});
-  const published=await media('publish',{artifactId:exported.artifactId});
-  fs.writeFileSync(dest+'/video-evidence.json',JSON.stringify({capture,exported,published},null,2));
+  const clips=[];
+  for(let i=0;i<8;i++){
+   const a=-Math.PI/2+i*Math.PI/4;
+   await call('order',{sessionId,playerId:1,command:{c:'pointTanks',units:['subject'],x:3200+Math.cos(a)*200,y:2048+Math.sin(a)*200}});
+   clips.push(await call('capture-fixed',{sessionId,name:'tank-fixed-anchor-'+headings[i],fps:10,frameCount:20,viewport:{width:1000,height:760,deviceScaleFactor:1}}));
+  }
+  const first=await media('compare',{artifacts:clips.slice(0,4).map(c=>c.artifactId),labels:['North','Northeast','East','Southeast'],layout:'concat',preset:'balanced'});
+  const second=await media('compare',{artifacts:clips.slice(4).map(c=>c.artifactId),labels:['South','Southwest','West','Northwest'],layout:'concat',preset:'balanced'});
+  const combined=await media('compare',{artifacts:[first.artifactId,second.artifactId],labels:['Model-calibrated tank 1 of 2','Model-calibrated tank 2 of 2'],layout:'concat',preset:'balanced'});
+  const published=await media('publish',{artifactId:combined.artifactId});
+  fs.writeFileSync(dest+'/video-evidence.json',JSON.stringify({clips,first,second,combined,published},null,2));
   console.log(JSON.stringify({video:published}));
  }
  console.log(JSON.stringify({label,captures:evidence.length,file:dest+'/fixed-anchor-headings.png'}));
