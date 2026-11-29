@@ -782,6 +782,7 @@ function optimisticRally(cmd, clientSeq, issuedAt, tick, entities) {
     kind: cmd.kind === "attackMove" ? "attackMove" : "move",
     x,
     y,
+    ...(cmd.points?.length ? { points: cmd.points.map((p) => ({ x: p.x, y: p.y })) } : {}),
   };
   const expectedPlan = cmd.queued ? currentPlan.concat(stage).slice(0, 4) : [stage];
   return {
@@ -826,13 +827,14 @@ function normalizeRallyStage(stage) {
   const x = finiteNumber(stage?.x);
   const y = finiteNumber(stage?.y);
   if (x == null || y == null) return null;
-  return { kind: stage.kind === "attackMove" ? "attackMove" : "move", x, y };
+  return { kind: stage.kind === "attackMove" ? "attackMove" : "move", x, y, ...(stage.points?.length ? { points: stage.points } : {}) };
 }
 
 function rallyPlansEqual(a, b) {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) {
     if (a[i].kind !== b[i].kind) return false;
+    if (JSON.stringify(a[i].points || []) !== JSON.stringify(b[i].points || [])) return false;
     if (Math.abs(a[i].x - b[i].x) > 0.5 || Math.abs(a[i].y - b[i].y) > 0.5) return false;
   }
   return true;

@@ -173,3 +173,27 @@ function attackHarness() {
 }
 
 console.log("formation_gesture_contracts: ok");
+
+{
+  const h = harness();
+  h.input._selectedOwnUnitIds = () => [];
+  h.input._selectedProducerBuildingIds = () => [10, 11, 12];
+  _beginFormationGesture.call(h.input, { x: 100, y: 100 });
+  for (let i = 1; i <= 160; i++) _updateFormationGesture.call(h.input, { x: 100 + i * 8, y: 100 });
+  _finishFormationGesture.call(h.input, { x: 1380, y: 100 }, { shiftKey: true });
+  assert(h.commands.length === 3, "every selected producer receives the line rally");
+  assert(h.commands.every((c) => c.c === "setRally" && c.queued && c.points.length === 128),
+    "building line rallies use the doubled 128-point cap and preserve Shift");
+  assert(h.commands.every((c) => JSON.stringify(c.points) === JSON.stringify(h.commands[0].points)),
+    "multiple buildings retain identical strokes");
+  assert(h.previews.at(-1).slots.length === 0, "building preview has no fictional produced-unit slots");
+}
+
+{
+  const h = harness();
+  h.input._selectedOwnUnitIds = () => [];
+  h.input._selectedProducerBuildingIds = () => [10];
+  _beginFormationGesture.call(h.input, { x: 100, y: 100 });
+  _finishFormationGesture.call(h.input, { x: 105, y: 100 });
+  assert(h.commands.length === 0 && h.rightClicks.length === 1, "short producer strokes retain point rallies");
+}

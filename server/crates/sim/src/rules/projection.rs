@@ -473,6 +473,11 @@ pub fn project_entity(
                 kind: stage.kind.to_protocol_str().to_string(),
                 x: stage.point.x,
                 y: stage.point.y,
+                points: stage
+                    .points
+                    .iter()
+                    .map(|p| crate::protocol::DebugPathPoint { x: p.x, y: p.y })
+                    .collect(),
                 building_kind: None,
             })
             .collect();
@@ -839,6 +844,7 @@ fn point_marker(kind: &str, x: f32, y: f32) -> Option<OrderPlanMarker> {
         kind: kind.to_string(),
         x,
         y,
+        points: Vec::new(),
         building_kind: None,
     })
 }

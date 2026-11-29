@@ -7,7 +7,7 @@ impl Entity {
     pub fn rally_point(&self) -> Option<(f32, f32)> {
         self.production
             .as_ref()
-            .and_then(|p| p.rally_point)
+            .and_then(|p| p.rally_point.as_ref())
             .map(|r| (r.point.x, r.point.y))
     }
 
@@ -32,8 +32,9 @@ impl Entity {
             return Vec::new();
         };
         p.rally_point
-            .into_iter()
-            .chain(p.rally_queue.iter().copied())
+            .iter()
+            .cloned()
+            .chain(p.rally_queue.iter().cloned())
             .collect()
     }
 

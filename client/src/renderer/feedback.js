@@ -1140,6 +1140,9 @@ export function _drawRallyPoints(state) {
     for (let i = 0; i < plan.length; i += 1) {
       const stage = plan[i];
       const attackMove = stage.kind === "attackMove";
+      if (stage.points?.length >= 2) {
+        gfxStrokePaths(g, [stage.points.map((point) => [point.x, point.y])], 3, color, 0.9);
+      }
       gfxStrokeLine(g, fromX, fromY, stage.x, stage.y,
         e.optimisticRally ? 2.5 : 2, color, i === 0 ? 0.55 : 0.35);
       if (i === 0 && !attackMove) {

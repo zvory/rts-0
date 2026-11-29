@@ -313,8 +313,10 @@ impl RallyKind {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RallyIntent {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<PointIntent>,
     pub kind: RallyKind,
     pub point: PointIntent,
 }
@@ -322,9 +324,52 @@ pub struct RallyIntent {
 impl RallyIntent {
     pub fn new(kind: RallyKind, x: f32, y: f32) -> Self {
         RallyIntent {
+            points: Vec::new(),
             kind,
             point: PointIntent { x, y },
         }
+    }
+
+    /// Replay-stable independent sampling, uniform in arc length; no entity occupancy input.
+    pub fn sample_point(&self, unit: u32, tick: u32, stage: u32) -> PointIntent {
+        use rts_rules::math::GameplayMath as _;
+        let length = |a: &PointIntent, b: &PointIntent| {
+            ((b.x - a.x).det_powi(2) + (b.y - a.y).det_powi(2)).det_sqrt()
+        };
+        let total: f32 = self
+            .points
+            .windows(2)
+            .map(|p| match p {
+                [a, b] => length(a, b),
+                _ => 0.0,
+            })
+            .sum();
+        if !total.is_finite() || total <= 0.0 {
+            return self.point;
+        }
+        let mut hash =
+            unit.wrapping_mul(0x9e3779b9) ^ tick.rotate_left(13) ^ stage.wrapping_mul(0x85ebca6b);
+        hash ^= hash >> 16;
+        hash = hash.wrapping_mul(0x7feb352d);
+        hash ^= hash >> 15;
+        hash = hash.wrapping_mul(0x846ca68b);
+        hash ^= hash >> 16;
+        let mut distance = ((hash >> 8) as f32 / 16777216.0) * total;
+        for pair in self.points.windows(2) {
+            let [from, to] = pair else {
+                continue;
+            };
+            let segment = length(from, to);
+            if segment > 0.0 && distance <= segment {
+                let t = distance / segment;
+                return PointIntent {
+                    x: from.x + (to.x - from.x) * t,
+                    y: from.y + (to.y - from.y) * t,
+                };
+            }
+            distance -= segment;
+        }
+        self.points.last().copied().unwrap_or(self.point)
     }
 
     pub fn to_order_intent(self) -> OrderIntent {
