@@ -14,6 +14,7 @@ export function validateModel(model){
  if(model.pixelsPerUnit!=null&&(!Number.isFinite(model.pixelsPerUnit)||model.pixelsPerUnit<=0))throw Error('Invalid model pixelsPerUnit');
  for(const [i,p]of model.primitives.entries()){
   const label='primitive '+i;
+  if(!p||typeof p!=='object')throw Error('Invalid '+label);
   if(!Array.isArray(p.color)||p.color.length!==3||!p.color.every(v=>Number.isInteger(v)&&v>=0&&v<=255))throw Error('Invalid '+label+' RGB color');
   for(const key of ['yaw','pitch'])if(p[key]!=null&&!Number.isFinite(p[key]))throw Error('Invalid '+label+' '+key);
   if(p.shape==='ellipsoid'){vector(p.center,label+' center');vector(p.radii,label+' radii',true);}
@@ -23,6 +24,7 @@ export function validateModel(model){
    if(p.yaw||p.pitch)throw Error('Pose tube '+i+' by editing its endpoints, not yaw/pitch');
    if(!Number.isFinite(p.radius)||p.radius<=0||Math.hypot(...sub(p.end,p.start))<1e-9)throw Error('Invalid '+label+' tube');
   }else if(p.shape==='mesh'){
+   if(p.center!=null)vector(p.center,label+' center');
    if(!Array.isArray(p.vertices)||p.vertices.length<3||p.vertices.length>100000||!Array.isArray(p.faces)||!p.faces.length||p.faces.length>100000)throw Error('Invalid '+label+' mesh');
    p.vertices.forEach(v=>vector(v,label+' vertex'));
    for(const face of p.faces)if(!Array.isArray(face)||face.length!==3||!face.every(n=>Number.isInteger(n)&&n>=0&&n<p.vertices.length))throw Error('Invalid '+label+' triangle');

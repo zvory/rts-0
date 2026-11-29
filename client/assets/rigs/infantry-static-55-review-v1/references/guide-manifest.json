@@ -55,7 +55,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -79,7 +79,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -103,7 +103,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -127,7 +127,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -151,7 +151,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -175,7 +175,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -207,7 +207,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -231,7 +231,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -255,7 +255,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -279,7 +279,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -303,7 +303,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -327,7 +327,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -359,7 +359,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -383,7 +383,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -407,7 +407,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -431,7 +431,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -455,7 +455,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -479,7 +479,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -511,7 +511,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -535,7 +535,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -559,7 +559,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -583,7 +583,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -607,7 +607,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -631,7 +631,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -663,7 +663,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -687,7 +687,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -711,7 +711,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -735,7 +735,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -759,7 +759,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -783,7 +783,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -815,7 +815,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -839,7 +839,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -863,7 +863,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -887,7 +887,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -911,7 +911,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -935,7 +935,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -967,7 +967,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -991,7 +991,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1015,7 +1015,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1039,7 +1039,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1063,7 +1063,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1087,7 +1087,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1119,7 +1119,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1143,7 +1143,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1167,7 +1167,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1191,7 +1191,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1215,7 +1215,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1239,7 +1239,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1271,7 +1271,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1295,7 +1295,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1319,7 +1319,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1343,7 +1343,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1367,7 +1367,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1391,7 +1391,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1423,7 +1423,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1447,7 +1447,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1471,7 +1471,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1495,7 +1495,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1519,7 +1519,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1543,7 +1543,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1575,7 +1575,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1599,7 +1599,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1623,7 +1623,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1647,7 +1647,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1671,7 +1671,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1695,7 +1695,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1727,7 +1727,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1751,7 +1751,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1775,7 +1775,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1799,7 +1799,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1823,7 +1823,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1847,7 +1847,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1879,7 +1879,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1903,7 +1903,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1927,7 +1927,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1951,7 +1951,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1975,7 +1975,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -1999,7 +1999,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2031,7 +2031,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2055,7 +2055,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2079,7 +2079,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2103,7 +2103,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2127,7 +2127,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2151,7 +2151,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2183,7 +2183,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2207,7 +2207,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2231,7 +2231,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2255,7 +2255,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2279,7 +2279,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2303,7 +2303,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2335,7 +2335,7 @@
           "row": 0,
           "modelFile": "references/models/rifleman-standing.json",
           "modelSha256": "2ddc44b0fdd3b6a5997f861160b7b55d6699cd3d0909c1092c5a400611ca2bfb",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2359,7 +2359,7 @@
           "row": 0,
           "modelFile": "references/models/machine_gunner-standing.json",
           "modelSha256": "08c2a851ab269fd5c0512c10fc1f87ead16c1fcfe1b1dca853dc7e2696da218c",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2383,7 +2383,7 @@
           "row": 0,
           "modelFile": "references/models/panzerfaust-standing.json",
           "modelSha256": "312c6e7a2f30099b2cceddfd46e2733778a594afa9dad24f809c44feadc57f95",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2407,7 +2407,7 @@
           "row": 1,
           "modelFile": "references/models/rifleman-prone.json",
           "modelSha256": "40bc09661ff1e5035a86b6e958a318fe78663278b19c045f8e841e0d79c91c47",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2431,7 +2431,7 @@
           "row": 1,
           "modelFile": "references/models/machine_gunner-prone.json",
           "modelSha256": "157c2160f54c65708fec3b34724af6414c94443d811c91dcdec3ad482213660d",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
@@ -2455,7 +2455,7 @@
           "row": 1,
           "modelFile": "references/models/panzerfaust-prone.json",
           "modelSha256": "52fcda58e2e14f7681dac4e435d13b724660cdda1721068ae57a0b12ab28b1a3",
-          "generatorSha256": "e3a728ed59469f56b54e87a677e8207a4e6ad2712c0f959a1c7060473eb74eeb",
+          "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
           "anchor": [
             256,
             235
