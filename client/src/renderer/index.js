@@ -1,3 +1,4 @@
+import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
@@ -703,6 +704,7 @@ export class Renderer {
           zoom: camera?.zoom,
           viewportWidth: camera?.viewW ?? this.app.renderer.screen?.width,
           viewportHeight: camera?.viewH ?? this.app.renderer.screen?.height,
+          frameStripShadowOverrides: frameStripShadowOverrides(this, regularEntities, visualFrameStripOverrideMap, state, colorByOwner),
           experimentalInfantry: this._experimentalGraphicsEnabled,
           experimentalTank: Boolean(this._experimentalTankFrameStrip?.()),
           experimentalScout: Boolean(this._experimentalTankFrameStrip?.({kind:KIND.SCOUT_CAR})),

@@ -165,3 +165,8 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png
 !client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png
 !client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png
+
+# Approved experimental Rifleman runtime layers; sources remain authoring-only.
+!client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png
+!client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png
+!client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/paint.png

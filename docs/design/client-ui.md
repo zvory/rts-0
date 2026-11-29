@@ -2498,30 +2498,29 @@ origins and health-bar anchors. Other world artwork shares the tilted ground pla
 Assets load lazily on opt-in; the normal Rifleman remains visible until that load completes.
 Disabling restores normal routing immediately, including when an earlier load finishes later.
 
-`rifleman_experimental_png_strip.js` describes a sixteen-column, 256-cell oblique atlas:
-sixteen headings with sixteen poses each. A heading block contains lowered idle, ready, six
-running poses, settle/raise/shoulder/aim, recoil/bolt/re-aim and lower. The `poseSequence` sampler
-uses the existing snapshot-aware movement signal, body bearing for running and weapon bearing
-for combat; repeated positions between 30Hz snapshots do not select idle. The first shot has a
-350ms presentation-only shoulder windup, with ready experimental Rifleman flashes delayed to match.
-Normal-art fallback keeps immediate feedback while the atlas loads; a readiness change cannot
-replay an already presented shot. Damage,
-audio and server combat timing remain unchanged. Repeated shots retain the aimed stance; an
-inactive unit lowers its rifle after the combat hold. The presentation entity snapshot preserves
-the server-filtered `targetId` so the worker retains aimed combat holds between shots.
-All poses share a foot anchor. Per-heading
-sprite envelopes keep HP bars above the body, and muzzle positions follow the authored rifle.
-The experimental selection ring is centered on that ground point; marquee footprints, collision
-and fog authority remain unchanged. Health-bar visibility keeps its separate existing preference.
+`rifleman_c_eight_metadata.js` selects the user-approved eight-heading cartoon set under the
+experimental flag: S, SW, W, NW, N, NE, E, SE, clockwise from screen south, in 45-degree steps.
+Its 160 cells contain four idle, eight running and eight firing poses per heading.
+`rifleman_eight_animation.js` uses snapshot-aware movement, body bearing while running and
+weapon bearing while stationary. The existing 350ms presentation-only first-shot windup and
+native muzzle effects remain; server damage, audio and attack timing are unchanged. Targeted
+units retain an aimed hold between shots. Trench occupants retain the existing lowered-body
+mask, scale and aimed hold. Unloaded Panzerfaust soldiers share this rifle presentation;
+loaded launcher handling and other infantry retain their own strips.
 
-`scripts/build-rifleman-sixteen.mjs` extracts the Cultivator magenta material mask before
-premultiplied area filtering. Its fixed/paint atlas pair preserves skin, equipment and soft edge
-coverage through the existing team-paint compositor and palette teardown. Selected source sheets,
-exact prompts, registration metadata and runtime layers live under
-`client/assets/rigs/rifleman-experimental-v3/`. The four approved cardinal source families are
-preserved; `scripts/check-rifleman-sixteen.mjs` verifies their recorded pixel hashes, all 256
-poses, size/clipping/anchor/HP bounds, palette alpha and 60/144/240Hz movement/heading stability.
+Each frame retains its authored ground origin and muzzle point. HP bars clear the transformed
+visible frame bounds. Thirteen animated, model-derived boxes cast the matching pose's detailed
+shadow; the foot oval is disabled. Selection stays at the authoritative ground position.
+Fixed and magenta paint layers are separated before premultiplied area filtering, preserving dark
+uniform coverage and natural equipment. Runtime assets, raw sheets, exact prompts, guide model,
+selected NE/SE registration references and user approval evidence are preserved under
+`client/assets/rigs/rifleman-c-eight-cartoon-v1/`. The latest approved evidence is
+`normal-actions-preview.json`, showing normal movement, stops and firing rather than a turntable.
+`node scripts/art/pack-rifleman-eight.mjs` and `node scripts/art/build-rifleman-eight-shadows.mjs`
+reproduce the pack and model shadows. Historical sixteen-heading assets remain authoring/test
+references and are no longer selected by the experimental live Rifleman route.
 See [unit-sprite-generation.md](unit-sprite-generation.md) for generation and matte checks.
+
 
 This section owns the current Pixi look and module behavior. Renderer-neutral camera,
 presentation, ownership, capture, backend, parity-gate, and benchmark contracts live in
