@@ -1,0 +1,23 @@
+{
+  "status": "candidate-awaiting-user-review",
+  "generator": "built-in image_gen",
+  "calls": 2,
+  "approvedReferenceCommit": "80424d6b496f14ab73897f0d7e4627cca4a75610",
+  "records": [
+    {
+      "part": "hull",
+      "source": "sources/hull-eight.png",
+      "request": "prompts/hull.json",
+      "generatorOutput": "/Users/az/.codex/generated_images/01a2274f-1745-7b53-9ebd-e409e8aac489/exec-a093c7d0-00ac-4d1e-8da8-4b82d3e0ce4c.png",
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc"
+    },
+    {
+      "part": "turret",
+      "source": "sources/turret-eight.png",
+      "request": "prompts/turret.json",
+      "generatorOutput": "/Users/az/.codex/generated_images/01a2274f-1745-7b53-9ebd-e409e8aac489/exec-67cdfd12-1e0e-4dd1-a7a8-1885830d9369.png",
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce"
+    }
+  ],
+  "firingSprites": false
+}

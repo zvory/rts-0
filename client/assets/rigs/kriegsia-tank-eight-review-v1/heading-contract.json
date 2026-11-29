@@ -1,0 +1,37 @@
+{
+  "headings": [
+    "north",
+    "ne",
+    "east",
+    "se",
+    "south",
+    "sw",
+    "west",
+    "nw"
+  ],
+  "angles": [
+    -1.5707963267948966,
+    -0.7853981633974483,
+    0,
+    0.7853981633974483,
+    1.5707963267948966,
+    2.356194490192345,
+    3.141592653589793,
+    3.9269908169872414
+  ],
+  "columns": 4,
+  "rows": 2,
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "parts": [
+    "hull",
+    "turret-with-barrel"
+  ],
+  "states": [
+    "idle"
+  ],
+  "firingSprites": false,
+  "status": "candidate-awaiting-user-review"
+}

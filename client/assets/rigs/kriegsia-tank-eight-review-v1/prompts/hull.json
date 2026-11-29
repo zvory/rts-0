@@ -1,0 +1,21 @@
+{
+  "generator": "built-in image_gen",
+  "status": "candidate-awaiting-user-review",
+  "prompt": "Rapid prototype RTS sprite sheet of ONE tank component in eight directions. Reference 1: assembled 3D tank in the exact eight poses. Follow its fixed orthographic camera, 55 degrees above horizontal ground (35 from vertical). Reference 2: user-approved tank component art, preserve design/materials. Reference 3: approved assembled tank in-game. These style references must not override reference 1's heading.\nOutput FOUR columns, TWO rows, exactly eight sprites. Row 1: NORTH/up, NORTHEAST/up-right, EAST/right, SOUTHEAST/down-right. Row 2: SOUTH/down, SOUTHWEST/down-left, WEST/left, NORTHWEST/up-left. Same physical model rotated by 45 degrees each view.\nHULL ONLY. Complete magenta tracked tank body, empty turret-ring opening; no turret or gun. Front hatches face the named direction; engine grilles and exhaust stay at the REAR, opposite the direction.\nSame pixels-per-metre and common pivot across all cells, copy the assembled guide proportions when separating the component. Modest painted game detail matching approved art. Transparent background, generous cell margins, no ground/shadows, no text. Idle geometry only: no firing frames or effects.",
+  "referenced_image_paths": [
+    "/private/tmp/rts-worktrees/kriegdia-angle-candidates/client/assets/rigs/kriegsia-tank-eight-review-v1/references/assembled/eight-guide.png",
+    "/private/tmp/rts-worktrees/kriegdia-angle-candidates/client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/tank-hull-pair.png",
+    "/private/tmp/rts-worktrees/kriegdia-angle-candidates/client/assets/rigs/kriegsia-tank-eight-review-v1/references/approved-in-game.png"
+  ],
+  "transparent_background": true,
+  "headingOrder": [
+    "north",
+    "ne",
+    "east",
+    "se",
+    "south",
+    "sw",
+    "west",
+    "nw"
+  ]
+}
