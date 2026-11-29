@@ -41,6 +41,8 @@ await import("./client_contracts/team_paint_contracts.mjs");
 await import("./client_contracts/kriegsia_team_paint_contracts.mjs");
 await import("./client_contracts/experimental_graphics_contracts.mjs");
 await import("./client_contracts/tank_eight_contracts.mjs");
+await import("./client_contracts/tank_shadow_contracts.mjs");
+await import("./tank_eight_size_contracts.mjs");
 await import("./unit_pose_guide_contracts.mjs");
 await import("./client_contracts/machine_gunner_white_strip_contracts.mjs");
 await import("./client_contracts/rifleman_png_strip_contracts.mjs");

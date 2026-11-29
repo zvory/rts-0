@@ -162,9 +162,20 @@ No firing-state sprites are required: the normal shot clock drives native flash/
 feedback and a small cannon-only procedural recoil. Missing/pending textures retain the
 existing Tank rig. Disabling the preference restores the existing Tank art.
 The other approved Kriegsia NE/SW pairs are archived authoring references and are not selected
-by this preference. Tank per-heading apparent scale variation and the existing 55×34×33
-detailed-shadow box mismatch are known visual limitations accepted for this experimental
-integration; normal collision geometry and shadow proxies are unchanged.
+by this preference. Experimental Tank shadows use three bounding boxes derived from the
+same posed generation model: hull, turret, and barrel. The hull shadow snaps to the hull
+sprite heading; the turret/barrel shadows rotate independently around the hull's turret ring.
+Model metres use the same packed world scale as the art. The detailed shadow pass receives
+an explicit ready-Tank-atlas flag, so default graphics and loading fallback retain the older
+55×34×33 proxy. Collision geometry is unchanged. These are silhouette approximations rather
+than the generation model's wheel, hatch and tube meshes.
+The contact-shadow ellipse also uses that hull footprint and its snapped heading, including
+maps without authored sunlight and the detailed-shadow-disabled path. Its geometry is reused
+while turning. Hull scale is calibrated from upper-deck corner area to the modeled deck's
+projected area, instead of fitting the complete silhouette's principal extent. Turret scale
+uses painted body area so barrel extent cannot resize the turret. The packer preserves
+uniform scaling, raw image hashes and the shared ring pivot; generated aspect differences
+are retained rather than stretched into a different shape.
 
 This extra render pass has GPU/memory cost and is not performance-validated. Map bounds and
 overview fitting retain their orthographic policy, so map edges may be visible. Other upright unit kinds and trees remain outside this feature.

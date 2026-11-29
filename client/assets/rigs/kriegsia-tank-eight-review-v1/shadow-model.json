@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "units": "metres",
+  "rotationPivot": [
+    0.25,
+    0,
+    1.56
+  ],
+  "purpose": "Three conservative box proxies derived from the sprite generation models; ornamental surfaces collapse into bounds.",
+  "sources": [
+    {
+      "part": "hull",
+      "file": "client/assets/rigs/kriegsia-tank-eight-review-v1/references/hull/posed-model.json",
+      "sha256": "68665e943f05d729081f92b7324cb4816dc849a07cb363c32e8d769f7cf66846"
+    },
+    {
+      "part": "turret",
+      "file": "client/assets/rigs/kriegsia-tank-eight-review-v1/references/turret/posed-model.json",
+      "sha256": "9e94c0b3eb10e0f1e2dc3aecc6b4dcea5eff839ef18f63294fc8db42fa1781e2"
+    }
+  ],
+  "parts": [
+    {
+      "id": "hull",
+      "group": "hull",
+      "center": [
+        0,
+        0,
+        0.835
+      ],
+      "size": [
+        5.9,
+        3.61,
+        1.57
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "lower-hull",
+        "upper-hull",
+        "turret-ring",
+        "track",
+        "roadwheel0",
+        "roadwheel1",
+        "roadwheel2",
+        "roadwheel3",
+        "roadwheel4",
+        "roadwheel5",
+        "fender",
+        "track",
+        "roadwheel0",
+        "roadwheel1",
+        "roadwheel2",
+        "roadwheel3",
+        "roadwheel4",
+        "roadwheel5",
+        "fender",
+        "engine-grille",
+        "engine-grille"
+      ]
+    },
+    {
+      "id": "turret",
+      "group": "turret",
+      "center": [
+        0.2375,
+        0,
+        1.95
+      ],
+      "size": [
+        3.125,
+        2.44,
+        1
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "turret",
+        "mantlet",
+        "commander-hatch",
+        "roof-hatch",
+        "rear-stowage"
+      ]
+    },
+    {
+      "id": "barrel",
+      "group": "turret",
+      "center": [
+        3.375,
+        0,
+        1.94
+      ],
+      "size": [
+        3.35,
+        0.36,
+        0.36
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "barrel-base",
+        "barrel-tube",
+        "muzzle-brake"
+      ]
+    }
+  ]
+}

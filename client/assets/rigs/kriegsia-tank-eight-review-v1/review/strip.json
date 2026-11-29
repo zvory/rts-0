@@ -1,8 +1,8 @@
 {
   "enabled": true,
   "unit": "tank",
-  "image": "/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png",
-  "imageVersion": "tank-eight-v1",
+  "image": "/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png?v=tank-eight-size-2",
+  "imageVersion": "tank-eight-size-2",
   "frameWidth": 320,
   "frameHeight": 320,
   "frameColumns": 4,
@@ -85,110 +85,126 @@
     ]
   ],
   "groundContactShadow": true,
-  "tankEightReview": true,
+  "tankDirectionalParts": true,
+  "rotationPivot": [
+    0.25,
+    0,
+    1.56
+  ],
+  "worldPerMetre": 11,
   "poseGeometry": {
     "frameBounds": [
       {
-        "x": 124,
-        "y": 99,
-        "width": 70,
-        "height": 124
-      },
-      {
-        "x": 89,
+        "x": 123,
         "y": 97,
-        "width": 140,
-        "height": 135
+        "width": 73,
+        "height": 129
       },
       {
-        "x": 101,
-        "y": 130,
-        "width": 130,
-        "height": 72
-      },
-      {
-        "x": 95,
+        "x": 91,
         "y": 99,
-        "width": 144,
-        "height": 138
+        "width": 136,
+        "height": 130
+      },
+      {
+        "x": 98,
+        "y": 129,
+        "width": 136,
+        "height": 75
+      },
+      {
+        "x": 99,
+        "y": 103,
+        "width": 135,
+        "height": 129
+      },
+      {
+        "x": 124,
+        "y": 102,
+        "width": 71,
+        "height": 130
+      },
+      {
+        "x": 86,
+        "y": 103,
+        "width": 135,
+        "height": 132
+      },
+      {
+        "x": 88,
+        "y": 127,
+        "width": 137,
+        "height": 78
+      },
+      {
+        "x": 88,
+        "y": 95,
+        "width": 138,
+        "height": 130
+      },
+      {
+        "x": 130,
+        "y": 52,
+        "width": 61,
+        "height": 129
       },
       {
         "x": 126,
-        "y": 105,
-        "width": 67,
-        "height": 124
-      },
-      {
-        "x": 85,
-        "y": 102,
-        "width": 137,
-        "height": 135
-      },
-      {
-        "x": 92,
-        "y": 129,
-        "width": 129,
-        "height": 73
-      },
-      {
-        "x": 85,
-        "y": 92,
-        "width": 145,
-        "height": 137
-      },
-      {
-        "x": 132,
-        "y": 58,
-        "width": 57,
-        "height": 121
-      },
-      {
-        "x": 127,
-        "y": 74,
-        "width": 107,
-        "height": 103
-      },
-      {
-        "x": 131,
-        "y": 119,
-        "width": 141,
-        "height": 60
-      },
-      {
-        "x": 128,
-        "y": 113,
-        "width": 113,
-        "height": 97
+        "y": 72,
+        "width": 109,
+        "height": 105
       },
       {
         "x": 132,
         "y": 120,
-        "width": 58,
-        "height": 122
+        "width": 136,
+        "height": 58
       },
       {
-        "x": 87,
-        "y": 115,
-        "width": 108,
-        "height": 100
+        "x": 130,
+        "y": 116,
+        "width": 107,
+        "height": 91
       },
       {
-        "x": 51,
-        "y": 115,
-        "width": 141,
-        "height": 63
+        "x": 132,
+        "y": 120,
+        "width": 59,
+        "height": 123
       },
       {
-        "x": 76,
-        "y": 81,
-        "width": 110,
-        "height": 103
+        "x": 91,
+        "y": 118,
+        "width": 102,
+        "height": 94
+      },
+      {
+        "x": 58,
+        "y": 118,
+        "width": 131,
+        "height": 59
+      },
+      {
+        "x": 85,
+        "y": 88,
+        "width": 98,
+        "height": 93
       }
+    ],
+    "topByDirection": [
+      52,
+      72,
+      120,
+      103,
+      102,
+      103,
+      118,
+      88
     ]
   },
   "teamPaint": {
-    "baseImage": "/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png",
-    "paintImage": "/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png"
+    "baseImage": "/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png?v=tank-eight-size-2",
+    "paintImage": "/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png?v=tank-eight-size-2"
   },
   "targetColorAdjustment": {
     "brightness": 100,
@@ -197,36 +213,36 @@
   },
   "muzzleOffsets": [
     [
-      0.2094631548701817,
-      -58.17713384101866
+      0.22488272821966676,
+      -61.569439977905375
     ],
     [
-      33.352371811305225,
-      -50.07385586095856
+      34.1094267495973,
+      -51.00519682820996
     ],
     [
-      54.87812554296579,
-      -16.554347468766675
+      53.05071700119277,
+      -16.31905881531951
     ],
     [
-      37.406350494542686,
-      15.159733305751177
+      35.240628949915504,
+      13.730073985441733
     ],
     [
       0,
-      32.25560732867753
+      32.89805945713704
     ],
     [
-      -33.848383665776794,
-      17.59940191342565
+      -32.065594101649666,
+      16.154951974607325
     ],
     [
-      -54.17971511804054,
-      -16.300114353188153
+      -50.71698390803021,
+      -15.865331959106136
     ],
     [
-      -40.203631426101694,
-      -45.25154549158971
+      -36.08889341599801,
+      -41.61464802459483
     ]
   ]
 }

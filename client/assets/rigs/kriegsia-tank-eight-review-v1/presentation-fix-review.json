@@ -1,0 +1,66 @@
+{
+  "scope": "Uniform physical-scale registration and model-derived shadows; approved source art unchanged.",
+  "hullDeckArea": {
+    "minimumBefore": 1496.853313043762,
+    "maximumBefore": 1949.371868535476,
+    "target": 1695.899
+  },
+  "shadow": {
+    "boxes": 3,
+    "sourcePrimitives": 29,
+    "parts": [
+      "hull",
+      "turret",
+      "barrel"
+    ],
+    "worldPerMetre": 11,
+    "independentRotations": true
+  },
+  "stills": {
+    "map": "afrika-2v2",
+    "seed": 1,
+    "headingOrder": [
+      "north",
+      "ne",
+      "east",
+      "se",
+      "south",
+      "sw",
+      "west",
+      "nw"
+    ],
+    "worldAnchor": {
+      "x": 3200,
+      "y": 2048
+    },
+    "camera": {
+      "version": 1,
+      "focus": {
+        "x": 3200,
+        "y": 2048
+      },
+      "framingScale": 2.2,
+      "boundsPolicy": "mapOverscroll"
+    },
+    "allReady": true,
+    "renderErrors": []
+  },
+  "video": {
+    "artifactId": "media_96e08d5718b8aeca59475c7078930106",
+    "probe": {
+      "width": 960,
+      "height": 768,
+      "fps": 30,
+      "frames": 480,
+      "duration": 16,
+      "codec": "vp9"
+    },
+    "bytes": 373663,
+    "sha256": "43f104697090f29db398485cbb17b2ce9a33f8f85a39c12564a37195a271ba0b",
+    "method": "Eight two-second fixed-step clips captured at one world anchor, concatenated with Interact media."
+  },
+  "limits": [
+    "Uniform calibration preserves remaining generated aspect/corner differences.",
+    "Three boxes approximate the source geometry; ornaments and wheels are not separately shadowed."
+  ]
+}

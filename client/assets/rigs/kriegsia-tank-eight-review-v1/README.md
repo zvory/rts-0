@@ -5,6 +5,13 @@ User approved this eight-direction batch for merging into experimental graphics 
 The approved NE/SW reference set is saved separately as authoring-only references.
 Default graphics retain the existing tank. No sixteen-direction expansion or firing sprites.
 
+The follow-up presentation fix normalizes deck/turret body area to the same generation
+model (see SIZE_REGISTRATION.md), and replaces the experimental shadow proxy with three
+boxes derived from that model (shadow-model.json). Hull and turret shadows rotate independently
+around the same ring and snap to the rendered headings. The contact-shadow footprint follows
+the hull even without detailed shadows. Original generated source pixels remain unchanged;
+remaining drawn aspect differences are not corrected by nonuniform stretching.
+
 Two built-in image_gen calls: one eight-view hull sheet and one eight-view connected
 turret/barrel sheet. Each received the same assembled 3D tank guide, its approved
 component art, and approved in-game tank reference. Exact prompts are in prompts/;
@@ -21,7 +28,7 @@ This is a source-cell mapping correction, not a visual approval.
 
 The common orthographic camera is 55 degrees above ground / 35 from vertical, azimuth
 and roll fixed. Hull and turret use manual ring/base contact landmarks and uniform
-component-to-model scale; registrations and hashes are in packing.json. No bitmap
+model-area scale; registrations and hashes are in packing.json. See [physical size registration](SIZE_REGISTRATION.md) for the landmark provenance, before/after area measurements and remaining limits. No bitmap
 stretching. The turret pivot follows the hull's modeled ring, and turret direction is
 selected independently from authoritative weaponFacing. Both parts snap to the nearest
 of eight directions. Small procedural recoil uses the existing game recoil clock.
@@ -62,6 +69,6 @@ in-game screenshot at output/kriegsia-55-v5-review/vehicles.png; the generated r
 is already archived here, so skip preparation when replaying the existing candidate.
 
 Capture uses the integrated renderer with `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1`.
-No source installation or restoration is needed. The archived preview-module.js and
-strip.json describe the original candidate; live metadata is in
-client/src/renderer/rigs/tank_eight_metadata.js.
+No source installation or restoration is needed. The archived preview-module.js describes the original candidate. The packer now writes
+review/strip.json and client/src/renderer/rigs/tank_eight_metadata.js together; use
+`node scripts/art/pack-tank-eight-review.mjs --check` to check reproduction.
