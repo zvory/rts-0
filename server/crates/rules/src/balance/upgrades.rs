@@ -76,7 +76,7 @@ pub const SHOP_ARMOR_BONUS_REDUCTION: f32 = 0.5;
 pub const DAO_WAR_RANGE_TILES: f32 = 1.75;
 /// War artwork and collision body shrink together to 70% of the former size.
 pub const DAO_WAR_BODY_SCALE: f32 = 0.7;
-pub const DAO_RANGED_RANGE_TILES: f32 = 5.0;
+pub const DAO_RANGED_RANGE_TILES: f32 = 7.0;
 pub const DAO_WIND_ATTACK_RATE: f32 = 1.5;
 pub const DAO_MAGIC_SPEED_MULTIPLIER: f32 = 1.05;
 
