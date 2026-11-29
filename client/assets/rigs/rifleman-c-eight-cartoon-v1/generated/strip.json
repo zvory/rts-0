@@ -12,6 +12,7 @@
   "anchorY": 0.875,
   "uprightBillboard": true,
   "groundContactShadow": false,
+  "suppressNativeShadow": true,
   "fps": 11,
   "riflemanEightAnimation": true,
   "trenchOccupant": true,

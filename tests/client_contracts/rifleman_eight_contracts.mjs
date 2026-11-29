@@ -6,7 +6,8 @@ import { frameStripFrameIndex, renderFrameStripUnit } from '../../client/src/ren
 import { _experimentalRiflemanFrameStrip } from '../../client/src/renderer/experimental_graphics.js';
 import { frameStripShadowOverrides } from '../../client/src/renderer/frame_strip_shadow_overrides.js';
 import { _drawMuzzleFlashes } from '../../client/src/renderer/muzzle_feedback.js';
-import { RecordingGraphics } from './pixi_fakes.mjs';
+import { RecordingGraphics, installFakePixi } from './pixi_fakes.mjs';
+import { Renderer } from '../../client/src/renderer/index.js';
 import { composeTeamPaintRgba } from '../../client/src/renderer/rigs/team_paint.js';
 import { createInspectionPngPixiFactory, FakeContainer } from '../helpers/rig_inspection_pixi.mjs';
 await import('../rifleman_alpha_contracts.mjs');
@@ -120,4 +121,25 @@ for (const frame of [97, 113, 137, 153]) {
   const [flash] = g.calls.filter(call => call[0] === 'drawCircle');
   assert.equal(flash[1], attacker.x + strip.poseGeometry.muzzleByFrame[frame].x);
   assert.equal(flash[2], attacker.y + strip.poseGeometry.muzzleByFrame[frame].y);
+}
+
+// Opt-in removes a pre-existing legacy ellipse, including without detailed shadows.
+{
+  const restore = installFakePixi();
+  try {
+    const parent = { clientWidth: 640, clientHeight: 480,
+      appendChild(view) { view.parentNode = this; }, removeChild(view) { view.parentNode = null; } };
+    const renderer = await Renderer.create(parent);
+    renderer._map = { tileSize: 32 };
+    const texture = PIXI.Texture.from('rifleman-eight-test');
+    renderer._liveFrameStripTextures.set('rifleman', texture);
+    const state = { playerId: 1, selection: new Set(), resources: {} };
+    renderer._drawUnit(subject, new Map(), state);
+    assert(renderer._liveRigPools.liveUnitRigShadows.has(subject.id));
+    renderer._experimentalGraphicsEnabled = true;
+    renderer._experimentalRiflemanFrameStrip = () => ({ strip, texture });
+    renderer._drawUnit(subject, new Map(), state);
+    assert.equal(renderer._liveRigPools.liveUnitRigShadows.has(subject.id), false, 'no legacy foot oval remains');
+    renderer.destroy();
+  } finally { restore(); }
 }
