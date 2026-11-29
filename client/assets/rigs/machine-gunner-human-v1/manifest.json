@@ -1,0 +1,65 @@
+{
+  "status": "candidate awaiting user model review",
+  "riflemanSource": "client/assets/rigs/rifleman-c-eight-cartoon-v1/references/shadow-model/model.json",
+  "riflemanSourceSha256": "dd58cd630d22d63eaa449196bbb83f7f89b8a1caa1cfe4fbc299f519123f57de",
+  "machineGunner": {
+    "bodyHeightWithoutHelmetMetres": 1.9345,
+    "riflemanBodyHeightMetres": 1.825,
+    "heightRatio": 1.06,
+    "shoulderJointSpanMetres": 0.54,
+    "shoulderWidthRatio": 1.2,
+    "upperArmThicknessRatio": 1.2992000000000001,
+    "source": "Authored proportions for user review, not a human scan"
+  },
+  "weapon": {
+    "name": "MG42",
+    "overallLength": 1.22,
+    "socket": 22,
+    "parentJoint": "hand.R",
+    "localToModel": {
+      "origin": [
+        0.045,
+        -0.8335000000000011,
+        1.2076000000000002
+      ],
+      "basis": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "restAttachment": "Right hand holds pistol grip in T-pose; bipod folded",
+    "bipodJoints": [
+      "mg42_bipod.L",
+      "mg42_bipod.R"
+    ],
+    "firingPolicy": "Prone and deployed bipod required; this candidate contains no firing or setup animations"
+  },
+  "sourceSprites": [
+    {
+      "repoPath": "client/assets/rigs/infantry-animation-55-v1/sources/machine_gunner-sw.png",
+      "purpose": "Merged MG42/short tunic/Pickelhaube/front crossed ammunition appearance"
+    },
+    {
+      "repoPath": "client/assets/rigs/infantry-animation-55-v1/sources/machine_gunner-north.png",
+      "purpose": "Merged rear silhouette, crossed ammunition and belt pouches"
+    },
+    {
+      "url": "https://bushmakow.com/wp-content/uploads/2024/06/548.-Waffen-Geraete-Kraftfahrzeuge-1.1.-1944-compressed_bushmakow.pdf",
+      "purpose": "1944 original technical data lists MG42 length 1.220 m; equipment geometry otherwise simplified from merged sprites"
+    }
+  ],
+  "scope": "Machine-gunner T-pose proportions/equipment only; rifleman comparison unchanged. No image generations, poses or animation batch."
+}
