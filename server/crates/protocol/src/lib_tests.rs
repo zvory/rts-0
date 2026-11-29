@@ -740,7 +740,10 @@ fn compact_snapshot_is_versioned_and_smaller_than_object_json() {
     // Rally plan is appended after the legacy optional slots so earlier compact positions stay stable.
     assert_eq!(
         value["e"][2][27],
-        serde_json::json!([[1, 256.0, 512.0], [2, 320.0, 544.0]])
+        serde_json::json!([
+            [1, 256.0, 512.0, null, [[256.0, 512.0], [512.0, 768.0]]],
+            [2, 320.0, 544.0]
+        ])
     );
     assert_eq!(value["e"][2][34], serde_json::json!(true));
     let repeat_codes = [kind_code(kinds::WORKER), kind_code(kinds::SCOUT_CAR)];
