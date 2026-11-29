@@ -1,0 +1,34 @@
+{
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "cellSize": 512,
+  "pixelsPerMetre": 170,
+  "groundAnchor": [
+    256,
+    347.65
+  ],
+  "pronePivot": "abdomen projected to ground origin",
+  "selectedIdle": "C shoulder carry",
+  "records": [
+    {
+      "heading": "ne",
+      "action": "deploy",
+      "count": 4,
+      "columns": 2,
+      "rows": 2,
+      "file": "references/deploy-ne-guide.png",
+      "sha256": "cb4adc163cade4f25650e14119de98e72a93488f41525bef506ff50cd633f438"
+    },
+    {
+      "heading": "sw",
+      "action": "deploy",
+      "count": 4,
+      "columns": 2,
+      "rows": 2,
+      "file": "references/deploy-sw-guide.png",
+      "sha256": "63e37254d80d2a5e6f8edc1cf0fe82b1e665ef1e00bf3dc3becb1af7902c24ca"
+    }
+  ]
+}

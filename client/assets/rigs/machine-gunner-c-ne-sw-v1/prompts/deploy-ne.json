@@ -1,0 +1,19 @@
+{
+  "tool": "image_gen.imagegen",
+  "heading": "ne",
+  "prompt": "Use case: stylized-concept. Asset type: transparent RTS sprite sheet, FOUR new intermediate getting-down frames for the SAME machine gunner, facing NORTHEAST, seen from behind.\nInput 1 is the authoritative actual posed 3D model sheet: copy its four distinct poses, fixed camera (55 degrees ABOVE GROUND, 35 from vertical), anatomy, facing, progressive lowering, hand/weapon attachment and body placement. Input 2 supplies standing identity/style; input 3 supplies prone identity/style. They are character and surface references, not instructions to repeat their poses.\nCreate exactly a 2 by 2 equally sized cell sheet, reading left-to-right then top-to-bottom: (1) lower onto one knee, taking MG42 off shoulder; (2) both knees down with MG42 forward; (3) lower chest/elbows and stretch legs back; (4) almost fully prone, settling the MG42 onto the opened bipod. These are INTERMEDIATE poses, NOT four standing or four lying duplicates. The endpoint standing and prone sprites already exist and MUST NOT be redrawn here.\nStrong cartoon RTS art exactly matching the supplied existing character: burly short-tunic soldier, natural skin, dark leather Pickelhaube with brass spike, crossed gold cartridge bandoliers visible across front AND back, brown belt/pouches and tucked boots, black steel MG42 with perforated barrel jacket and wooden butt, bipod unfolding as he lowers. Uniform cloth only is opaque vivid magenta with coherent cel shading. Keep skin, leather, wood, brass and steel their natural colors. No symbols or text.\nPreserve the same physical body dimensions, material colors and consistent lighting throughout all four frames. Do NOT fit each pose independently to fill its cell. Uniformly reduce the whole guide's figures approximately 15 percent within their cells so every silhouette has at least 24 pixels of empty padding, while preserving their relative physical scale. No frame borders, labels, ground plane, contact shadows, cast shadows, flashes, smoke or projectiles.\nGenuinely transparent alpha background, not a painted checkerboard, gray, black or magenta background. Entire magenta uniform must remain fully opaque. Return only the four-cell sprite sheet.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/references/deploy-ne-guide.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/idle-ne.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png"
+  ],
+  "transparent_background": true,
+  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-fd104fbd-c1f4-4de1-ba44-c4610d9bd127.png",
+  "status": "candidate, user appearance review pending",
+  "sha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
+  "inputSha256": [
+    "cb4adc163cade4f25650e14119de98e72a93488f41525bef506ff50cd633f438",
+    "e0ec4003666e15bf701001f0b9494f2f96671ea8230a5b7928bbc821a04975de",
+    "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797"
+  ]
+}

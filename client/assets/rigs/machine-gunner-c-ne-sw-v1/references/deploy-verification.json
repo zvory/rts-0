@@ -1,0 +1,34 @@
+{
+  "records": [
+    {
+      "frame": 0,
+      "title": "Lower onto one knee",
+      "maxLengthError": 1.6653345369377348e-16,
+      "minZ": -2.7755575615628914e-17
+    },
+    {
+      "frame": 1,
+      "title": "Both knees down, bring gun forward",
+      "maxLengthError": 5.551115123125783e-16,
+      "minZ": 0
+    },
+    {
+      "frame": 2,
+      "title": "Lower chest and elbows, extend legs",
+      "maxLengthError": 3.3306690738754696e-16,
+      "minZ": -2.7755575615628914e-17
+    },
+    {
+      "frame": 3,
+      "title": "Settle prone and open bipod",
+      "maxLengthError": 1.1102230246251565e-16,
+      "minZ": 0
+    }
+  ],
+  "method": "Fixed-length IK; progressive knee/chest lowering; reverse sequence for getting up; standing and prone endpoints reused",
+  "preservedBaseLayerSha256": {
+    "fixed": "55fd2a349d39a05848b992609fb2288b6b9ec1e5af42ff39241d8204e6d7571c",
+    "paint": "dfc93afcf9752803db68f85a9091987c3be55c00399cf19e8f1f58b943aa8c78",
+    "neutral": "b9a45c6e26e6251c16608ba7d255c43b956fddb3b91b301290ed6385b6bcc563"
+  }
+}
