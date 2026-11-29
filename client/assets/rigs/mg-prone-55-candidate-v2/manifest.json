@@ -1,0 +1,48 @@
+{
+  "status": "candidate-awaiting-user-size-review",
+  "visualReview": {
+    "reviewer": "user",
+    "appearance": "User accepted the center sprite appearance and requested it be shrunk to the proper size.",
+    "size": "Uniform 30 percent reduction applied; awaiting user size review."
+  },
+  "liveRenderingSelected": false,
+  "heading": "ne",
+  "pose": "prone-aim",
+  "camera": {
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "projection": "orthographic"
+  },
+  "source": "sources/ne-prone-55-candidate.png",
+  "sourceSha256": "de7785cc97355b2593c7b023038a9d9951cf4576193cb6a1f4b3e78c3d2125ac",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "frameCount": 1,
+  "anchor": [
+    128,
+    128
+  ],
+  "sourceAbdomen": [
+    665,
+    545
+  ],
+  "sourceHelmetSpanPx": 170,
+  "initialHelmetSpanTexturePx": 22,
+  "targetHelmetSpanTexturePx": 15.399999999999999,
+  "sizeAdjustmentRelativeToFirstPreview": 0.7,
+  "scale": 0.09058823529411765,
+  "worldScale": 0.495,
+  "scaleRelativeToRifleman": 1.1,
+  "normalization": "User-requested uniform 30 percent reduction from the first in-game candidate, preserving abdomen anchor, proportions and worldScale. No nonuniform stretch or rotation.",
+  "frameBounds": {
+    "x": 79,
+    "y": 85,
+    "width": 114,
+    "height": 85
+  },
+  "sourceCorePixels": 302109,
+  "sourceSoftBoundaryPixels": 304500,
+  "clipped": 0,
+  "maxCoverageError": 1,
+  "processing": "Source-resolution magenta material split; one premultiplied area downsample; fixed/paint source-over reconstruction. Zero-alpha RGB does not contribute."
+}

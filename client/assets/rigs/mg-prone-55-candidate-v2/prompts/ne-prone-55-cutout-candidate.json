@@ -1,0 +1,13 @@
+{
+  "status": "candidate-awaiting-user-review",
+  "purpose": "Background/glow cleanup only; not visual approval",
+  "tool": "built-in image_gen",
+  "model": "not exposed",
+  "transparent_background": true,
+  "prompt": "Edit the attached sprite candidate ONLY to clean its transparent cutout. Remove ALL soft glows, blurred brown/magenta/gray halos, ground/contact shadows and background haze outside the actual soldier and MG42. Leave true transparent alpha outside the body, equipment, weapon and bipod. Preserve the entire soldier and weapon EXACTLY: same pose, heading, 55-degree-above-ground camera, body proportions, body size, texture/style, magenta cloth, natural skin/leather/brass/steel, Pickelhaube, crossed brass bandoliers, hands, muzzle, bipod and boots. Do not redraw or rotate the character, do not change anatomy or equipment, do not repaint materials. Retain natural antialiased body edges without a wide glow. Keep generous transparent margins so the full soldier and gun are safely inside the canvas. No text or extra objects. This is alpha/background cleanup only; visual approval remains pending user review.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/mg-prone-camera-correction/client/assets/rigs/mg-prone-55-candidate-v2/sources/ne-prone-55-candidate.png"
+  ],
+  "generatedPath": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-da70f76a-804a-475d-a065-e237761a75ce.png",
+  "file": "sources/ne-prone-55-cutout-candidate.png"
+}
