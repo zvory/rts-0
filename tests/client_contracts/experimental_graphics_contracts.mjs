@@ -140,6 +140,35 @@ const entity = { id: 1, kind: "rifleman", state: "move", x: 100, y: 200, facing:
   assert.equal(frameStripFrameIndex(strip, { ...presented, targetId: null }, { now: 1700 }, animationState) % 16, 0,
     "a unit without a target returns to lowered idle after the combat hold");
 }
+// A formation must vary both its poses and its frame-change times, while each
+// soldier keeps the original cadence and a reproducible phase after recreation.
+{
+  const poses = new Set(), changeTimes = new Set();
+  for (let id = 1; id <= 60; id++) {
+    const soldier = { ...entity, id, facing: Math.PI / 2 };
+    const state = { strip };
+    const frameAt = (now, target = soldier, animationState = state) =>
+      frameStripFrameIndex(strip, target, { now, frameStripMoving: true }, animationState);
+    const first = frameAt(0);
+    poses.add(first);
+    let firstChange = null;
+    for (let now = 0; now < 540; now++) {
+      const frame = frameAt(now);
+      assert.ok(frame >= 2 && frame <= 7, "running stays within its six poses");
+      assert.equal(frameAt(now + 540), frame, "each run loop still lasts 540 ms");
+      assert.equal(frameAt(now + 90), 2 + (frame - 2 + 1) % 6, "each pose still lasts 90 ms");
+      assert.equal(frameAt(now, soldier, { strip }), frame, "sprite recreation preserves the unit phase");
+      assert.equal(frameAt(now, { ...soldier, facing: Math.PI }), frame + 4 * 16,
+        "turning preserves the run phase");
+      if (firstChange == null && frame !== first) firstChange = now;
+    }
+    changeTimes.add(firstChange);
+    frameStripFrameIndex(strip, soldier, { now: 100, frameStripMoving: false }, state);
+    assert.equal(frameAt(200), frameAt(200, soldier, { strip }), "stopping does not reset the phase");
+  }
+  assert.equal(poses.size, 6, "a formation occupies every run pose at the same time");
+  assert.ok(changeTimes.size > 20, "frame changes are staggered within the 90 ms interval");
+}
 const renderHarness = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() },
   layers: { units: new FakeContainer() }, _rigPixiFactory: createInspectionPngPixiFactory() };
 for (let direction = 0; direction < 16; direction++) {
@@ -149,7 +178,10 @@ for (let direction = 0; direction < 16; direction++) {
     entity.weaponFacing = entity.facing + Math.PI;
     for (let phase = 0; phase < 6; phase++) {
       const frame = direction * 16 + 2 + phase;
-      const context = { now: phase * 90, frameStripMoving: true, teamColor: 0x0072b2 };
+      // Find this soldier's first pose rather than assuming a shared zero phase.
+      const cycleStart = Array.from({ length: 540 }, (_, now) => now).find(now =>
+        frameStripFrameIndex(strip, entity, { now, frameStripMoving: true }) % 16 === 2);
+      const context = { now: cycleStart + phase * 90, frameStripMoving: true, teamColor: 0x0072b2 };
       assert.equal(frameStripFrameIndex(strip, entity, context), frame);
       assert.equal(frameStripVisualFacing(strip, entity, context), 0);
       const instance = renderFrameStripUnit(renderHarness, entity, strip, available, {
