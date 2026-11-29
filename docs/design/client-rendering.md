@@ -105,7 +105,7 @@ replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 The experimental graphics preference uses a camera elevation of **55 degrees above the
 ground**, equivalent to **35 degrees away from vertical/top-down** (`CAMERA.experimentalMapTilt`).
 Both match startup and the in-match toggle use that shared value, alongside the 16-direction
-Rifleman, MG42 gunner and loaded Panzerfaust artwork. `rtsExperimentalGraphics=1`
+Rifleman, MG42 gunner, loaded Panzerfaust and Scout Car artwork. `rtsExperimentalGraphics=1`
 explicitly opts a preview link into this preference at startup without persisting it. Switching it off restores top-down projection. `mapTilt` always measures
 from vertical; passing 55 to it would mean a different angle and exceed its current bound.
 `rtsMapTilt=0..45` remains available for isolated angle studies when the preference is off.
@@ -161,6 +161,15 @@ The packed frame origins and muzzle landmarks share the upright projection conve
 No firing-state sprites are required: the normal shot clock drives native flash/tracer
 feedback and a small cannon-only procedural recoil. Missing/pending textures retain the
 existing Tank rig. Disabling the preference restores the existing Tank art.
+Scout Cars use sixteen body directions and sixteen independently aimed gun directions, snapped to
+22.5-degree steps. The body owns the rear-deck plate, white center marker and corner lines; the
+plain gun pole stays centered on that mount for every body/weapon pairing. Each body view is
+registered by its exposed wooden-deck corners using uniform model-area scale and translation.
+Magenta source regions become the shaded team-paint mask; headlights, wood, tires and mount
+remain fixed-color. Three conservative body-only shadow boxes come from the same generation
+model; the gun and pole cast no shadow. Both body and contact shadows snap to the body artwork.
+A separate ready-Scout-atlas flag preserves the ordinary proxy during loading and when the
+preference is off. Runtime atlas dimensions are 1920×1920 (32 frames in six columns).
 The other approved Kriegsia NE/SW pairs are archived authoring references and are not selected
 by this preference. Experimental Tank shadows use three bounding boxes derived from the
 same posed generation model: hull, turret, and barrel. The hull shadow snaps to the hull

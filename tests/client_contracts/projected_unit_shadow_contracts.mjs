@@ -244,6 +244,13 @@ assert.equal(layer.update([tank], { ...camera, experimentalTank: true }), 3,
 assert.equal(uploadedShapes[0].facing, 0);
 assert.equal(uploadedShapes[1].facing, Math.PI / 2);
 assert.equal(uploadedShapes[2].facing, Math.PI / 2);
+const scout = { ...tank, id: 27, kind: 'scout_car', facing: Math.PI / 8, weaponFacing: -Math.PI / 2 };
+assert.equal(layer.update([scout], { ...camera, experimentalTank: true }), 1,
+  'ready tank artwork cannot switch a pending scout atlas to model shadows');
+assert.equal(layer.update([scout], { ...camera, experimentalScout: true }), 3,
+  'ready scout artwork selects three body-only model shadow boxes');
+
+
 
 layer.renderer.render = () => { throw new Error("planned texture render failure"); };
 assert.throws(() => layer.update(entities, camera), /planned texture render failure/);

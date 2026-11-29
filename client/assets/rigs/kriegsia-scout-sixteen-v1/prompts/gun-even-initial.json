@@ -1,0 +1,8 @@
+{
+  "generator": "built-in image_gen",
+  "status": "candidate-local-review-only",
+  "output": "sources/machine_gun-smooth-candidate.png",
+  "referenceOrder": ["references/machine_gun/eight-guide.png", "references/assembled/eight-guide.png"],
+  "prompt": "Create a painted sprite sheet for a fictional strategy videogame. Follow reference 1's eight views of the dark roof accessory exactly; reference 2 shows its context and relative size. Transparent background. Four columns and two rows: N, NE, E, SE / S, SW, W, NW. Fixed orthographic camera 55 degrees above ground, 35 from vertical. Render only the dark accessory with its twin brown rear grips and narrow vertical mounting stem, matching the supplied 3D geometry, in a modest detailed game-art style. The stem must end in a simple narrow flat-cut tip: do not add a square plate, pad, flange or disk at its bottom. No vehicle, people, writing, shadows, or effects. Consistent physical size across views and generous cell margins. This is a nonfunctional artistic game asset.",
+  "note": "This candidate used the model before the cooling-jacket and front-sight primitives were added; the subsequent edit uses the final guide."
+}
