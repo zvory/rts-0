@@ -27,11 +27,7 @@ pub(super) fn movement_cost(
     } else {
         0
     };
-    if !matches!(
-        pass.route_shape,
-        RouteShape::VehicleClearance | RouteShape::TankClearance
-    ) || !uses_oriented_vehicle_body(pass.kind)
-    {
+    if pass.route_shape != RouteShape::VehicleClearance || !uses_oriented_vehicle_body(pass.kind) {
         return tree_cost.saturating_add(slow_cost);
     }
     tree_cost

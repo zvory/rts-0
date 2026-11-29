@@ -45,13 +45,6 @@ pub(super) fn route_accepts_waypoint(
         return true;
     }
 
-    // Keep open-ground lookahead, but never erase the wide transit margin with
-    // hull-only shortcuts. Endpoint connectors still consume nearby waypoints.
-    if e.kind == EntityKind::Tank {
-        return next_waypoint
-            .is_some_and(|next| tank_transit_segment_clear(map, occ, current, next));
-    }
-
     let facing = e.facing();
     if uses_oriented_vehicle_body(e.kind) && facing.is_finite() {
         let forward = (facing.det_cos(), facing.det_sin());
@@ -76,56 +69,6 @@ pub(super) fn route_accepts_waypoint(
     }
 
     route_segment_standable_for_route_skip(map, occ, e, current, next_waypoint)
-}
-
-fn tank_transit_segment_clear(
-    map: &Map,
-    occ: &Occupancy,
-    from: (f32, f32),
-    to: (f32, f32),
-) -> bool {
-    let radius = rts_rules::navigation::tank_transit_waypoint_radius_px(config::TILE_SIZE as f32);
-    let steps = (distance_between(from, to) / (config::TILE_SIZE as f32 * 0.5))
-        .ceil()
-        .max(1.0) as u32;
-    for i in 0..=steps {
-        let t = i as f32 / steps as f32;
-        let p = (from.0 + (to.0 - from.0) * t, from.1 + (to.1 - from.1) * t);
-        let body = UnitBody::Circle(CircleBody {
-            x: p.0,
-            y: p.1,
-            radius,
-        });
-        let (x, y) = map.tile_of(p.0, p.1);
-        let (x, y) = (x as i32, y as i32);
-        // The cached static field proves most open-ground samples in O(1).
-        // Inspect geometry only near its boundary; moving unit bodies are absent.
-        let proven_radius =
-            rts_rules::navigation::tank_transit_grid_radius_tiles(config::TILE_SIZE as f32) + 1;
-        if u32::from(occ.clearance_at_tile_for_movement_body(
-            x,
-            y,
-            crate::game::entity::MovementBodyClass::VehicleBody,
-        )) < proven_radius
-            && body_hits_static_blocker(map, occ, EntityKind::Tank, body)
-        {
-            return false;
-        }
-        let extent = rts_rules::navigation::tank_transit_grid_radius_tiles(config::TILE_SIZE as f32)
-            as i32
-            + 1;
-        let tree_radius = radius + rts_rules::balance::TREE_TRUNK_RADIUS_PX;
-        if occ
-            .tree_trunks_in_tile_rect(x - extent, y - extent, x + extent, y + extent)
-            .any(|tree| {
-                (tree.0 - p.0) * (tree.0 - p.0) + (tree.1 - p.1) * (tree.1 - p.1)
-                    <= tree_radius * tree_radius
-            })
-        {
-            return false;
-        }
-    }
-    true
 }
 
 fn route_segment_standable_for_route_skip(

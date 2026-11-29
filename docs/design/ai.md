@@ -372,8 +372,9 @@ micro retains priority, assignment verifies each unit's reachable component, and
 unreachable guards are replaced locally. Garrison orders precede combat batches and survive
 outbound pushes. The normal hybrid planner staffs terrain cuts with the remaining infantry.
 Garrison rings are seven to nine tiles from the base center, four tiles farther than before.
-Tank routes in the SDK and native movement use the shared three-world-tile static-obstacle
-clearance, with arrival padding to keep turns clear in execution. Body-clear source and actual-goal
+SDK Tank route planning reserves three world tiles from static obstacles, with native arrival
+padding to keep queued corners clear in execution. This is an AI waypoint preference: native Tank
+body-width movement, human orders, and collision/steering rules remain unchanged. Body-clear source and actual-goal
 attachments are bounded to twelve tiles. Production-yard egress may extend to thirty-two tiles
 inside connected five-tile-expanded known building clusters containing a Works. Routing considers
 alternate entries into matching wide components; reusable reachability precomputes endpoint

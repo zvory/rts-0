@@ -427,10 +427,6 @@ const approvedCurrentFactionFiles = new Set([
   // The precomputed path graph uses one existing kind as a geometry/cost representative for each
   // movement-body class. Profile admission remains derived from the request kind and rules APIs.
   "server/crates/sim/src/game/services/pathing/graph.rs",
-  // Tank-specific wide-transit requests preserve ordinary route geometry for other kinds.
-  "server/crates/sim/src/game/services/pathing/authoring.rs",
-  // Wide Tank transit and its inline captured-campus fixtures are intentionally kind-specific.
-  "server/crates/sim/src/game/services/pathing/tank_clearance.rs",
   // Entrenchment Phase 3 gates trench creation on the current player's Entrenchment research.
   "server/crates/sim/src/game/services/entrenchment.rs",
   // Inline projectile tests spawn current units directly.
@@ -692,7 +688,7 @@ const approvedSpecialCaseBudgets = new Map([
   ["server/crates/sim/src/game/services/commands/worker_targets.rs", 2],
   ["server/crates/sim/src/game/services/order_queue/worker_targets.rs", 2],
   ["server/crates/sim/src/game/services/repair.rs", 1],
-  ["server/crates/sim/src/game/services/pathing/graph.rs", 3],
+  ["server/crates/sim/src/game/services/pathing/graph.rs", 2],
   ["server/crates/sim/src/game/services/movement/pivot_recovery.rs", 1],
   ["server/crates/sim/src/game/invariants.rs", 13],
   ["server/crates/sim/src/game/map_authoring.rs", 2],

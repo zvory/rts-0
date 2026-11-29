@@ -1313,3 +1313,7 @@ mod tank_clearance_tests;
 
 #[path = "ground_route/tank_navigation.rs"]
 mod tank_navigation;
+
+#[cfg(test)]
+#[path = "ground_route/tank_execution_tests.rs"]
+mod tank_execution_tests;

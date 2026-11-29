@@ -67,9 +67,7 @@ impl<'a> StaticRouteAnalyzer<'a> {
             goal,
             radius_tiles: config::unit_radius_tiles(kind),
             initial_direction: None,
-            route_shape: if kind == EntityKind::Tank {
-                RouteShape::TankClearance
-            } else if vehicle {
+            route_shape: if vehicle {
                 RouteShape::VehicleClearance
             } else {
                 RouteShape::Normal
@@ -105,9 +103,7 @@ impl<'a> StaticRouteAnalyzer<'a> {
             return unreachable("no_route");
         }
 
-        let route_shape = if kind == EntityKind::Tank {
-            RouteShape::TankClearance
-        } else if vehicle {
+        let route_shape = if vehicle {
             RouteShape::VehicleClearance
         } else {
             RouteShape::Normal

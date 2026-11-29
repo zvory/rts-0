@@ -1,4 +1,4 @@
-//! Shared movement-route policy; physical collision radii remain unchanged.
+//! AI Tank waypoint policy; native movement and physical collision radii remain unchanged.
 /// Tank transit waypoint centers stay at least three world tiles from static obstacle edges.
 /// Path planners add the native waypoint arrival tolerance so turning early does not cut this gap.
 pub const TANK_TRANSIT_CLEARANCE_TILES: u32 = 3;
@@ -15,7 +15,7 @@ pub fn tank_transit_waypoint_radius_px(tile_size: f32) -> f32 {
     TANK_TRANSIT_CLEARANCE_TILES as f32 * tile_size
         + crate::balance::VEHICLE_WAYPOINT_ACCEPTANCE_RADIUS_PX
 }
-/// Native tile-center sampling rounds the protected waypoint radius outward.
+/// Tile-center consumers can round the protected AI waypoint radius outward.
 pub fn tank_transit_grid_radius_tiles(tile_size: f32) -> u32 {
     (tank_transit_waypoint_radius_px(tile_size) / tile_size).ceil() as u32
 }

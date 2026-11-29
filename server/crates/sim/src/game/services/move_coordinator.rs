@@ -1007,9 +1007,7 @@ impl<'a> MoveCoordinator<'a> {
             return true;
         }
         let radius_tiles = config::unit_radius_tiles(kind);
-        let route_shape = if kind == EntityKind::Tank {
-            RouteShape::TankClearance
-        } else if smooth_static_segments && uses_oriented_vehicle_body(kind) {
+        let route_shape = if smooth_static_segments && uses_oriented_vehicle_body(kind) {
             RouteShape::VehicleClearance
         } else {
             RouteShape::Normal
@@ -1833,11 +1831,7 @@ mod tests {
                     (10, 10),
                     (goal_tile.0 as i32, goal_tile.1 as i32),
                     config::unit_radius_tiles(kind),
-                    if kind == EntityKind::Tank {
-                        RouteShape::TankClearance
-                    } else {
-                        RouteShape::VehicleClearance
-                    }
+                    RouteShape::VehicleClearance
                 ),
                 "{kind:?} movement path should use the clearance-aware vehicle route shape"
             );
