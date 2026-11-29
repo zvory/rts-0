@@ -301,7 +301,8 @@ fn vector_field_spares_active_trench_occupants_until_they_leave() {
             apply_magic_anchor_pull(&map, &mut entities, &players, &occ, 2, &runtime);
             let (x, y) = pos(&entities, id);
             assert!(
-                (x - center.0 - config::unit_stats(kind).unwrap().speed * (4.0 / 3.0)).abs() < 0.001,
+                (x - center.0 - config::unit_stats(kind).unwrap().speed * (4.0 / 3.0)).abs()
+                    < 0.001,
                 "{kind:?} owner={owner}"
             );
             assert_eq!(y, center.1);
