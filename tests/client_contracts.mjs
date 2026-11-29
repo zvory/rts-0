@@ -40,6 +40,7 @@ await import("./client_contracts/cultivator_golden_attack_contracts.mjs");
 await import("./client_contracts/team_paint_contracts.mjs");
 await import("./client_contracts/kriegsia_team_paint_contracts.mjs");
 await import("./client_contracts/experimental_graphics_contracts.mjs");
+await import("./client_contracts/rifleman_eight_contracts.mjs");
 await import("./client_contracts/tank_eight_contracts.mjs");
 await import("./client_contracts/scout_sixteen_contracts.mjs");
 await import("./client_contracts/tank_shadow_contracts.mjs");

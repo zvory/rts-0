@@ -132,6 +132,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     }
     rememberRigRenderContext(this, e, pools, renderContext);
     const drawPlan = frameStripDrawPlanFor(routePlan);
+    const suppressNativeShadow = projectedShadow || frameStrip.suppressNativeShadow;
     if (drawPlan.shadowRoute && !projectedShadow && frameStrip.shadowHeightTiles) {
       // A flat airborne sprite casts the same silhouette, translated away from the sun.
       const sun = shadowSunModel(this._map?.sun);
@@ -144,7 +145,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
         silhouetteShadow: true,
         shadowOffset: { x: -sun.directionX * distance, y: -sun.directionY * distance },
       });
-    } else if (drawPlan.shadowRoute && !projectedShadow && !frameStrip.groundContactShadow) {
+    } else if (drawPlan.shadowRoute && !suppressNativeShadow && !frameStrip.groundContactShadow) {
       const sampledAnimation = sampleRigAnimationInto(
         animationStageFor(definition, drawPlan.sampledParts),
         e,
@@ -167,7 +168,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     reconcileActiveLiveRigPools(
       this,
       e.id,
-      projectedShadow
+      suppressNativeShadow
         ? drawPlan.activePoolNames.filter((name) => name !== drawPlan.shadowRoute?.poolName)
         : drawPlan.activePoolNames,
     );

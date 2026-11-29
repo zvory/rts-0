@@ -337,14 +337,15 @@ export class UnifiedGpuShadowLayer {
     const shapes = [];
     for (const entity of entities || []) {
       const vehicleReady = entity.kind === KIND.SCOUT_CAR ? viewport?.experimentalScout : viewport?.experimentalTank;
-      const volumes = (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
+      const frameStripShadow = viewport?.frameStripShadowOverrides?.get(entity.id);
+      const volumes = frameStripShadow?.volumes || (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
         || (viewport?.experimentalInfantry
           ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null)
         || proxyVolumesFor(entity);
       if (!volumes || entity?.visionOnly) continue;
       const x = finite(entity.x, 0);
       const y = finite(entity.y, 0);
-      const facing = viewport?.experimentalInfantry && entity.kind===KIND.MACHINE_GUNNER && entity.setupState!=="packed" ? finite(entity.weaponFacing,finite(entity.facing,0)) : finite(entity.facing, 0);
+      const facing = frameStripShadow ? frameStripShadow.facing : viewport?.experimentalInfantry && entity.kind===KIND.MACHINE_GUNNER && entity.setupState!=="packed" ? finite(entity.weaponFacing,finite(entity.facing,0)) : finite(entity.facing, 0);
       for (const volume of volumes) shapes.push({ entityId: entity.id, x, y, facing, ...volume });
     }
     const mask = unitMaskBounds(viewport, this.map, OCCLUDER_TEXTURE_SCALE, MASK_FILTER_GUTTER_TEXELS);

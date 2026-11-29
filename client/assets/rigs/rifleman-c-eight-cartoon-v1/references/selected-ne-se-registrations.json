@@ -1,0 +1,1138 @@
+[
+  {
+    "heading": "ne",
+    "action": "idle",
+    "pose": 0,
+    "frame": 20,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-ne.png",
+    "sourceSha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+    "sourceCell": {
+      "left": 0,
+      "top": 0,
+      "w": 627,
+      "h": 627
+    },
+    "sourcePivot": [
+      249.44666666666666,
+      594.5
+    ],
+    "scale": 0.15547703180212014,
+    "clipped": 0,
+    "muzzleSource": [
+      469,
+      199
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "idle",
+    "pose": 1,
+    "frame": 21,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-ne.png",
+    "sourceSha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+    "sourceCell": {
+      "left": 627,
+      "top": 0,
+      "w": 627,
+      "h": 627
+    },
+    "sourcePivot": [
+      233.75056669052734,
+      594.5
+    ],
+    "scale": 0.15547703180212014,
+    "clipped": 0,
+    "muzzleSource": [
+      455,
+      199
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "idle",
+    "pose": 2,
+    "frame": 22,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-ne.png",
+    "sourceSha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+    "sourceCell": {
+      "left": 0,
+      "top": 627,
+      "w": 627,
+      "h": 627
+    },
+    "sourcePivot": [
+      251.40529918864098,
+      575.5
+    ],
+    "scale": 0.15547703180212014,
+    "clipped": 0,
+    "muzzleSource": [
+      469,
+      175
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "idle",
+    "pose": 3,
+    "frame": 23,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-ne.png",
+    "sourceSha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+    "sourceCell": {
+      "left": 627,
+      "top": 627,
+      "w": 627,
+      "h": 627
+    },
+    "sourcePivot": [
+      235.91953719008265,
+      576
+    ],
+    "scale": 0.15547703180212014,
+    "clipped": 0,
+    "muzzleSource": [
+      450,
+      176
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "run",
+    "pose": 0,
+    "frame": 72,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-ne.png",
+    "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+    "sourceCell": {
+      "left": 0,
+      "top": 0,
+      "w": 444,
+      "h": 444
+    },
+    "sourcePivot": [
+      241.66520042649503,
+      393.29044475634265
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 30,
+      "horizontalRangeBeforeWorldPx": 3.2669161159471694,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 245.91973684210527,
+        "y": 80.93486842105263
+      }
+    },
+    "scale": 0.24848484848484848,
+    "clipped": 0,
+    "muzzleSource": [
+      299,
+      220
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "run",
+    "pose": 1,
+    "frame": 73,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-ne.png",
+    "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+    "sourceCell": {
+      "left": 444,
+      "top": 0,
+      "w": 443,
+      "h": 444
+    },
+    "sourcePivot": [
+      241.41476529716974,
+      393.29044475634265
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 30,
+      "horizontalRangeBeforeWorldPx": 3.2669161159471694,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 245.66930171277997,
+        "y": 80.8498023715415
+      }
+    },
+    "scale": 0.24848484848484848,
+    "clipped": 0,
+    "muzzleSource": [
+      293,
+      101
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "run",
+    "pose": 2,
+    "frame": 74,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-ne.png",
+    "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+    "sourceCell": {
+      "left": 887,
+      "top": 0,
+      "w": 444,
+      "h": 444
+    },
+    "sourcePivot": [
+      241.9598911158259,
+      393.29044475634265
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 30,
+      "horizontalRangeBeforeWorldPx": 3.2669161159471694,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 246.21442753143614,
+        "y": 80.89543348775645
+      }
+    },
+    "scale": 0.24848484848484848,
+    "clipped": 0,
+    "muzzleSource": [
+      293,
+      102
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "run",
+    "pose": 3,
+    "frame": 75,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-ne.png",
+    "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+    "sourceCell": {
+      "left": 1331,
+      "top": 0,
+      "w": 443,
+      "h": 444
+    },
+    "sourcePivot": [
+      242.37196158705288,
+      393.29044475634265
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 30,
+      "horizontalRangeBeforeWorldPx": 3.2669161159471694,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 246.6264980026631,
+        "y": 80.93342210386152
+      }
+    },
+    "scale": 0.24848484848484848,
+    "clipped": 0,
+    "muzzleSource": [
+      306,
+      259
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "run",
+    "pose": 4,
+    "frame": 76,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-ne.png",
+    "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+    "sourceCell": {
+      "left": 0,
+      "top": 444,
+      "w": 444,
+      "h": 443
+    },
+    "sourcePivot": [
+      242.31085070215164,
+      393.29044475634265
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 30,
+      "horizontalRangeBeforeWorldPx": 3.2669161159471694,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 246.56538711776187,
+        "y": 79.81717631750162
+      }
+    },
+    "scale": 0.24848484848484848,
+    "clipped": 0,
+    "muzzleSource": [
+      337,
+      231
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "run",
+    "pose": 5,
+    "frame": 77,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-ne.png",
+    "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+    "sourceCell": {
+      "left": 444,
+      "top": 444,
+      "w": 443,
+      "h": 443
+    },
+    "sourcePivot": [
+      243.20195709088327,
+      393.29044475634265
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 30,
+      "horizontalRangeBeforeWorldPx": 3.2669161159471694,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 247.4564935064935,
+        "y": 79.81753246753247
+      }
+    },
+    "scale": 0.24848484848484848,
+    "clipped": 0,
+    "muzzleSource": [
+      295,
+      101
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "run",
+    "pose": 6,
+    "frame": 78,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-ne.png",
+    "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+    "sourceCell": {
+      "left": 887,
+      "top": 444,
+      "w": 444,
+      "h": 443
+    },
+    "sourcePivot": [
+      245.60425690916512,
+      393.29044475634265
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 30,
+      "horizontalRangeBeforeWorldPx": 3.2669161159471694,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 249.85879332477535,
+        "y": 79.73299101412067
+      }
+    },
+    "scale": 0.24848484848484848,
+    "clipped": 0,
+    "muzzleSource": [
+      297,
+      99
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "run",
+    "pose": 7,
+    "frame": 79,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-ne.png",
+    "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+    "sourceCell": {
+      "left": 1331,
+      "top": 444,
+      "w": 443,
+      "h": 443
+    },
+    "sourcePivot": [
+      248.87334082224143,
+      393.29044475634265
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 30,
+      "horizontalRangeBeforeWorldPx": 3.2669161159471694,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 253.12787723785166,
+        "y": 79.67391304347827
+      }
+    },
+    "scale": 0.24848484848484848,
+    "clipped": 0,
+    "muzzleSource": [
+      300,
+      99
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "shoot",
+    "pose": 0,
+    "frame": 136,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-ne.png",
+    "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+    "sourceCell": {
+      "left": 0,
+      "top": 0,
+      "w": 444,
+      "h": 444
+    },
+    "sourcePivot": [
+      213.88888888888889,
+      423
+    ],
+    "scale": 0.23283582089552238,
+    "clipped": 0,
+    "muzzleSource": [
+      356,
+      93
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "shoot",
+    "pose": 1,
+    "frame": 137,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-ne.png",
+    "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+    "sourceCell": {
+      "left": 444,
+      "top": 0,
+      "w": 443,
+      "h": 444
+    },
+    "sourcePivot": [
+      214.22916666666666,
+      423
+    ],
+    "scale": 0.23283582089552238,
+    "clipped": 0,
+    "muzzleSource": [
+      353,
+      93
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "shoot",
+    "pose": 2,
+    "frame": 138,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-ne.png",
+    "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+    "sourceCell": {
+      "left": 887,
+      "top": 0,
+      "w": 444,
+      "h": 444
+    },
+    "sourcePivot": [
+      215.5,
+      423
+    ],
+    "scale": 0.23283582089552238,
+    "clipped": 0,
+    "muzzleSource": [
+      352,
+      89
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "shoot",
+    "pose": 3,
+    "frame": 139,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-ne.png",
+    "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+    "sourceCell": {
+      "left": 1331,
+      "top": 0,
+      "w": 443,
+      "h": 444
+    },
+    "sourcePivot": [
+      215.82692307692307,
+      423
+    ],
+    "scale": 0.23283582089552238,
+    "clipped": 0,
+    "muzzleSource": [
+      350,
+      96
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "shoot",
+    "pose": 4,
+    "frame": 140,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-ne.png",
+    "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+    "sourceCell": {
+      "left": 0,
+      "top": 444,
+      "w": 444,
+      "h": 443
+    },
+    "sourcePivot": [
+      214.26923076923077,
+      423
+    ],
+    "scale": 0.23283582089552238,
+    "clipped": 0,
+    "muzzleSource": [
+      353,
+      95
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "shoot",
+    "pose": 5,
+    "frame": 141,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-ne.png",
+    "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+    "sourceCell": {
+      "left": 444,
+      "top": 444,
+      "w": 443,
+      "h": 443
+    },
+    "sourcePivot": [
+      214.40425531914894,
+      423
+    ],
+    "scale": 0.23283582089552238,
+    "clipped": 0,
+    "muzzleSource": [
+      353,
+      93
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "shoot",
+    "pose": 6,
+    "frame": 142,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-ne.png",
+    "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+    "sourceCell": {
+      "left": 887,
+      "top": 444,
+      "w": 444,
+      "h": 443
+    },
+    "sourcePivot": [
+      216.04166666666666,
+      423
+    ],
+    "scale": 0.23283582089552238,
+    "clipped": 0,
+    "muzzleSource": [
+      354,
+      97
+    ]
+  },
+  {
+    "heading": "ne",
+    "action": "shoot",
+    "pose": 7,
+    "frame": 143,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-ne.png",
+    "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+    "sourceCell": {
+      "left": 1331,
+      "top": 444,
+      "w": 443,
+      "h": 443
+    },
+    "sourcePivot": [
+      216.04166666666666,
+      423
+    ],
+    "scale": 0.23283582089552238,
+    "clipped": 0,
+    "muzzleSource": [
+      354,
+      97
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "idle",
+    "pose": 0,
+    "frame": 28,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-se.png",
+    "sourceSha256": "b90801378954863edc3bf50bbc7c673d3570a0fa32cf8cddf59e1f9e195c74e9",
+    "sourceCell": {
+      "left": 0,
+      "top": 0,
+      "w": 627,
+      "h": 627
+    },
+    "sourcePivot": [
+      309.0644355644356,
+      586
+    ],
+    "scale": 0.16,
+    "clipped": 0,
+    "muzzleSource": [
+      535,
+      285
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "idle",
+    "pose": 1,
+    "frame": 29,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-se.png",
+    "sourceSha256": "b90801378954863edc3bf50bbc7c673d3570a0fa32cf8cddf59e1f9e195c74e9",
+    "sourceCell": {
+      "left": 627,
+      "top": 0,
+      "w": 627,
+      "h": 627
+    },
+    "sourcePivot": [
+      308.7748797967885,
+      586
+    ],
+    "scale": 0.16,
+    "clipped": 0,
+    "muzzleSource": [
+      535,
+      285
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "idle",
+    "pose": 2,
+    "frame": 30,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-se.png",
+    "sourceSha256": "b90801378954863edc3bf50bbc7c673d3570a0fa32cf8cddf59e1f9e195c74e9",
+    "sourceCell": {
+      "left": 0,
+      "top": 627,
+      "w": 627,
+      "h": 627
+    },
+    "sourcePivot": [
+      309.29922487947823,
+      586
+    ],
+    "scale": 0.16,
+    "clipped": 0,
+    "muzzleSource": [
+      535,
+      285
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "idle",
+    "pose": 3,
+    "frame": 31,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/idle-se.png",
+    "sourceSha256": "b90801378954863edc3bf50bbc7c673d3570a0fa32cf8cddf59e1f9e195c74e9",
+    "sourceCell": {
+      "left": 627,
+      "top": 627,
+      "w": 627,
+      "h": 627
+    },
+    "sourcePivot": [
+      309.22415641312455,
+      586
+    ],
+    "scale": 0.16,
+    "clipped": 0,
+    "muzzleSource": [
+      535,
+      285
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "run",
+    "pose": 0,
+    "frame": 88,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-se.png",
+    "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+    "sourceCell": {
+      "left": 0,
+      "top": 0,
+      "w": 444,
+      "h": 444
+    },
+    "sourcePivot": [
+      156.93835202241524,
+      424.104658652308
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 38,
+      "horizontalRangeBeforeWorldPx": 9.605659182998794,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 255.84786117836964,
+        "y": 49.19733656174334
+      }
+    },
+    "scale": 0.21025641025641026,
+    "clipped": 0,
+    "muzzleSource": [
+      387,
+      210
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "run",
+    "pose": 1,
+    "frame": 89,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-se.png",
+    "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+    "sourceCell": {
+      "left": 444,
+      "top": 0,
+      "w": 443,
+      "h": 444
+    },
+    "sourcePivot": [
+      157.9671922051345,
+      424.104658652308
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 38,
+      "horizontalRangeBeforeWorldPx": 9.605659182998794,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 256.87670136108886,
+        "y": 51.11449159327462
+      }
+    },
+    "scale": 0.21025641025641026,
+    "clipped": 0,
+    "muzzleSource": [
+      393,
+      212
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "run",
+    "pose": 2,
+    "frame": 90,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-se.png",
+    "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+    "sourceCell": {
+      "left": 887,
+      "top": 0,
+      "w": 444,
+      "h": 444
+    },
+    "sourcePivot": [
+      159.95018877727296,
+      424.104658652308
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 38,
+      "horizontalRangeBeforeWorldPx": 9.605659182998794,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 258.8596979332273,
+        "y": 52.98171701112877
+      }
+    },
+    "scale": 0.21025641025641026,
+    "clipped": 0,
+    "muzzleSource": [
+      389,
+      216
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "run",
+    "pose": 3,
+    "frame": 91,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-se.png",
+    "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+    "sourceCell": {
+      "left": 1331,
+      "top": 0,
+      "w": 443,
+      "h": 444
+    },
+    "sourcePivot": [
+      161.07891399773825,
+      424.104658652308
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 38,
+      "horizontalRangeBeforeWorldPx": 9.605659182998794,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 259.9884231536926,
+        "y": 55.006786427145705
+      }
+    },
+    "scale": 0.21025641025641026,
+    "clipped": 0,
+    "muzzleSource": [
+      389,
+      212
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "run",
+    "pose": 4,
+    "frame": 92,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-se.png",
+    "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+    "sourceCell": {
+      "left": 0,
+      "top": 444,
+      "w": 444,
+      "h": 443
+    },
+    "sourcePivot": [
+      159.22411323269364,
+      424.104658652308
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 38,
+      "horizontalRangeBeforeWorldPx": 9.605659182998794,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 258.133622388648,
+        "y": 56.98108001576665
+      }
+    },
+    "scale": 0.21025641025641026,
+    "clipped": 0,
+    "muzzleSource": [
+      389,
+      215
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "run",
+    "pose": 5,
+    "frame": 93,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-se.png",
+    "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+    "sourceCell": {
+      "left": 444,
+      "top": 444,
+      "w": 443,
+      "h": 443
+    },
+    "sourcePivot": [
+      157.83545458296584,
+      424.104658652308
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 38,
+      "horizontalRangeBeforeWorldPx": 9.605659182998794,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 256.7449637389202,
+        "y": 56.39887187751813
+      }
+    },
+    "scale": 0.21025641025641026,
+    "clipped": 0,
+    "muzzleSource": [
+      389,
+      215
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "run",
+    "pose": 6,
+    "frame": 94,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-se.png",
+    "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+    "sourceCell": {
+      "left": 887,
+      "top": 444,
+      "w": 444,
+      "h": 443
+    },
+    "sourcePivot": [
+      159.28094825729482,
+      424.104658652308
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 38,
+      "horizontalRangeBeforeWorldPx": 9.605659182998794,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 258.1904574132492,
+        "y": 62.15102523659306
+      }
+    },
+    "scale": 0.21025641025641026,
+    "clipped": 0,
+    "muzzleSource": [
+      389,
+      213
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "run",
+    "pose": 7,
+    "frame": 95,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/run-se.png",
+    "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+    "sourceCell": {
+      "left": 1331,
+      "top": 444,
+      "w": 443,
+      "h": 443
+    },
+    "sourcePivot": [
+      161.6518526809419,
+      424.104658652308
+    ],
+    "runRegistration": {
+      "landmark": "helmet crown, fixed upper-body region",
+      "crownHeightSourcePx": 38,
+      "horizontalRangeBeforeWorldPx": 9.605659182998794,
+      "horizontalRangeAfterWorldPx": 0,
+      "perFrameScale": false,
+      "sourceLandmark": {
+        "x": 260.56136183689625,
+        "y": 65.27157561361837
+      }
+    },
+    "scale": 0.21025641025641026,
+    "clipped": 0,
+    "muzzleSource": [
+      392,
+      214
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "shoot",
+    "pose": 0,
+    "frame": 152,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-se.png",
+    "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+    "sourceCell": {
+      "left": 0,
+      "top": 0,
+      "w": 444,
+      "h": 444
+    },
+    "sourcePivot": [
+      211.69827586206895,
+      408
+    ],
+    "scale": 0.22608695652173913,
+    "clipped": 0,
+    "muzzleSource": [
+      373,
+      183
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "shoot",
+    "pose": 1,
+    "frame": 153,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-se.png",
+    "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+    "sourceCell": {
+      "left": 444,
+      "top": 0,
+      "w": 443,
+      "h": 444
+    },
+    "sourcePivot": [
+      211.4140625,
+      408
+    ],
+    "scale": 0.22608695652173913,
+    "clipped": 0,
+    "muzzleSource": [
+      374,
+      172
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "shoot",
+    "pose": 2,
+    "frame": 154,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-se.png",
+    "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+    "sourceCell": {
+      "left": 887,
+      "top": 0,
+      "w": 444,
+      "h": 444
+    },
+    "sourcePivot": [
+      212.10593220338984,
+      408
+    ],
+    "scale": 0.22608695652173913,
+    "clipped": 0,
+    "muzzleSource": [
+      375,
+      150
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "shoot",
+    "pose": 3,
+    "frame": 155,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-se.png",
+    "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+    "sourceCell": {
+      "left": 1331,
+      "top": 0,
+      "w": 443,
+      "h": 444
+    },
+    "sourcePivot": [
+      211.33494753833736,
+      408
+    ],
+    "scale": 0.22608695652173913,
+    "clipped": 0,
+    "muzzleSource": [
+      375,
+      189
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "shoot",
+    "pose": 4,
+    "frame": 156,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-se.png",
+    "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+    "sourceCell": {
+      "left": 0,
+      "top": 444,
+      "w": 444,
+      "h": 443
+    },
+    "sourcePivot": [
+      211.5,
+      407.5
+    ],
+    "scale": 0.22608695652173913,
+    "clipped": 0,
+    "muzzleSource": [
+      374,
+      187
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "shoot",
+    "pose": 5,
+    "frame": 157,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-se.png",
+    "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+    "sourceCell": {
+      "left": 444,
+      "top": 444,
+      "w": 443,
+      "h": 443
+    },
+    "sourcePivot": [
+      211.05899843505478,
+      407.5
+    ],
+    "scale": 0.22608695652173913,
+    "clipped": 0,
+    "muzzleSource": [
+      377,
+      193
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "shoot",
+    "pose": 6,
+    "frame": 158,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-se.png",
+    "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+    "sourceCell": {
+      "left": 887,
+      "top": 444,
+      "w": 444,
+      "h": 443
+    },
+    "sourcePivot": [
+      211.76992753623188,
+      407.5
+    ],
+    "scale": 0.22608695652173913,
+    "clipped": 0,
+    "muzzleSource": [
+      379,
+      194
+    ]
+  },
+  {
+    "heading": "se",
+    "action": "shoot",
+    "pose": 7,
+    "frame": 159,
+    "source": "client/assets/rigs/rifleman-c-ne-se-cartoon-v2/sources/shoot-se.png",
+    "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+    "sourceCell": {
+      "left": 1331,
+      "top": 444,
+      "w": 443,
+      "h": 443
+    },
+    "sourcePivot": [
+      211.0182926829268,
+      407.5
+    ],
+    "scale": 0.22608695652173913,
+    "clipped": 0,
+    "muzzleSource": [
+      379,
+      193
+    ]
+  }
+]

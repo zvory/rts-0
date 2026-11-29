@@ -128,6 +128,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/kriegsia-team-color/generated/mortar_team-atlas.png \
     && test -s ./client/assets/rigs/kriegsia-team-color/generated/scout_car-atlas.png \
     && test -s ./client/assets/rigs/kriegsia-team-color/generated/rocket_launcher-atlas.png \
+    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/paint.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-paint.png \
