@@ -2,10 +2,16 @@ import {STRIP as rifleman} from './rigs/infantry_rifleman_55_metadata.js';
 import {STRIP as machineGunner} from './rigs/infantry_machine_gunner_55_metadata.js';
 import {STRIP as panzerfaust} from './rigs/infantry_panzerfaust_55_metadata.js';
 import {KIND,WEAPON_KIND} from '../protocol.js';
+import {TANK_EIGHT_STRIP} from './rigs/tank_eight_metadata.js';
 
 export function setExperimentalGraphicsEnabled(enabled){
  this._experimentalGraphicsEnabled=enabled===true;
- if(enabled)this._experimentalRiflemanFrameStrip();
+ if(enabled){this._experimentalRiflemanFrameStrip();this._experimentalTankFrameStrip();}
+}
+export function _experimentalTankFrameStrip(entity=null){
+ if(!this._experimentalGraphicsEnabled || entity && entity.kind!==KIND.TANK)return null;
+ const texture=this._visualFrameStripTextureFor('tank-eight',TANK_EIGHT_STRIP);
+ return texture?{strip:TANK_EIGHT_STRIP,texture}:null;
 }
 // The historical method name remains the renderer seam for experimental infantry.
 export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){

@@ -1,0 +1,498 @@
+{
+  "status": "technical-checks-not-appearance-approval",
+  "hullHeadingRemap": [
+    4,
+    5,
+    6,
+    3,
+    0,
+    1,
+    2,
+    7
+  ],
+  "reason": "Front hatches and rear engine grilles/exhaust identify actual generated facing; remap cells without rotating bitmaps.",
+  "zeroClippedPixels": true,
+  "alphaCoverageErrorMax": 1,
+  "records": [
+    {
+      "part": "hull",
+      "heading": "north",
+      "frame": 0,
+      "sourceCellIndex": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        222,
+        249.37912356816724
+      ],
+      "attachmentPoint": [
+        222,
+        196
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4531824039460891,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 0.3023849503333622
+    },
+    {
+      "part": "hull",
+      "heading": "ne",
+      "frame": 1,
+      "sourceCellIndex": 5,
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        207.01266248487875,
+        242.97183696902619
+      ],
+      "attachmentPoint": [
+        215,
+        196
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4869065929871313,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 7.441560399555726
+    },
+    {
+      "part": "hull",
+      "heading": "east",
+      "frame": 2,
+      "sourceCellIndex": 6,
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        204.12928172228047,
+        245.0658061115989
+      ],
+      "attachmentPoint": [
+        217,
+        199
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4273265781538422,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 1.2969958151394962
+    },
+    {
+      "part": "hull",
+      "heading": "se",
+      "frame": 3,
+      "sourceCellIndex": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        213.48410078888892,
+        229.88607993806664
+      ],
+      "attachmentPoint": [
+        221,
+        198
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.5174480374585884,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 5.48605338880833
+    },
+    {
+      "part": "hull",
+      "heading": "south",
+      "frame": 4,
+      "sourceCellIndex": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        222,
+        229.10678292224253
+      ],
+      "attachmentPoint": [
+        222,
+        194
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.43238957797984423,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 0.055592312046996994
+    },
+    {
+      "part": "hull",
+      "heading": "sw",
+      "frame": 5,
+      "sourceCellIndex": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        224.20602733402956,
+        227.81393725450783
+      ],
+      "attachmentPoint": [
+        216,
+        193
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4739305803184857,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 7.7663809410305475
+    },
+    {
+      "part": "hull",
+      "heading": "west",
+      "frame": 6,
+      "sourceCellIndex": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        234.5369841823342,
+        239.87133274973044
+      ],
+      "attachmentPoint": [
+        222,
+        195
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.438701997227532,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 1.8219412936556978
+    },
+    {
+      "part": "hull",
+      "heading": "nw",
+      "frame": 7,
+      "sourceCellIndex": 7,
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        237.7690987407337,
+        246.6884210483336
+      ],
+      "attachmentPoint": [
+        230,
+        201
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.5005840994316808,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 5.723338712150905
+    },
+    {
+      "part": "turret",
+      "heading": "north",
+      "frame": 8,
+      "sourceCellIndex": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        221,
+        331.7439969195294
+      ],
+      "attachmentPoint": [
+        221,
+        274
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4189263097403634,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 0.07754061075536356
+    },
+    {
+      "part": "turret",
+      "heading": "ne",
+      "frame": 9,
+      "sourceCellIndex": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        172.3941337902947,
+        314.60927296664926
+      ],
+      "attachmentPoint": [
+        181,
+        264
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4519111965905357,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 5.88616585522135
+    },
+    {
+      "part": "turret",
+      "heading": "east",
+      "frame": 10,
+      "sourceCellIndex": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        152.70817110099478,
+        293.99389331664014
+      ],
+      "attachmentPoint": [
+        165,
+        250
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.44745172139884803,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 4.964947507693239
+    },
+    {
+      "part": "turret",
+      "heading": "se",
+      "frame": 11,
+      "sourceCellIndex": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        193.61026454534846,
+        280.59331596288183
+      ],
+      "attachmentPoint": [
+        202,
+        245
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.46355303067032283,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 0.43845640560766697
+    },
+    {
+      "part": "turret",
+      "heading": "south",
+      "frame": 12,
+      "sourceCellIndex": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        221,
+        236.62037300856326
+      ],
+      "attachmentPoint": [
+        221,
+        201
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4261551963065963,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 0.18635259349889566
+    },
+    {
+      "part": "turret",
+      "heading": "sw",
+      "frame": 13,
+      "sourceCellIndex": 5,
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        245.35016974965356,
+        257.4254591041167
+      ],
+      "attachmentPoint": [
+        237,
+        222
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.46574948930677074,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 3.3497917428995265
+    },
+    {
+      "part": "turret",
+      "heading": "west",
+      "frame": 14,
+      "sourceCellIndex": 6,
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        271.92404038390026,
+        278.6775352034936
+      ],
+      "attachmentPoint": [
+        260,
+        236
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4612530503860138,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 1.262292624116867
+    },
+    {
+      "part": "turret",
+      "heading": "nw",
+      "frame": 15,
+      "sourceCellIndex": 7,
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        274.8779783572192,
+        279.3287189680253
+      ],
+      "attachmentPoint": [
+        267,
+        233
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4936656487463059,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 4.219889404932985
+    }
+  ]
+}

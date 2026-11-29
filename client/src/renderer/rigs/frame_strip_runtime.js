@@ -1,6 +1,7 @@
 import {infantryPoseFrame} from "./infantry_pose_animation.js";
 import { riflemanPoseFrame } from "./rifleman_pose_animation.js";
 import { updateUprightUnitSprite } from "../upright_unit_sprite.js";
+import { tankEightDirection, updateTankEightParts, destroyTankEightParts } from "./tank_eight_animation.js";
 import { teamPaintTextureFor } from "./team_paint.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
@@ -52,11 +53,13 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
     diagnostics: (label, amount = 1) => renderer._recordRenderDiagnostic?.(label, amount),
   });
   updateUprightUnitSprite(renderer, instance);
+  updateTankEightParts(renderer, instance, entity, renderContext);
   updateTrenchMask(instance, renderContext);
   return instance;
 }
 
 export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationState = null) {
+  if (strip?.tankDirectionalParts) return tankEightDirection(entity.facing);
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;
@@ -358,6 +361,7 @@ class FrameStripUnitInstance {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    destroyTankEightParts(this);
     destroyItemRadiance(this);
     this.shadowBlur?.destroy?.();
     this.container.parent?.removeChild?.(this.container);

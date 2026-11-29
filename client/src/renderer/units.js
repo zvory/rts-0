@@ -115,6 +115,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
   const frameStripKey = liveFrameStripKeyForEntity(e);
   const experimentalContext=this._experimentalGraphicsEnabled && !visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
   const visualFrameStrip = !visualOverride ? pools.visualFrameStrip
+    || this._experimentalTankFrameStrip?.(e)
     || this._experimentalRiflemanFrameStrip?.(e,experimentalContext) || null : null;
   const frameStrip = visualFrameStrip?.strip || (visualOverride ? null : liveFrameStripFor(this._liveFrameStripsByKind, frameStripKey));
   const frameStripTexture = visualFrameStrip?.texture || this._liveFrameStripTextures?.get?.(frameStripKey) || null;

@@ -154,8 +154,20 @@ footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbac
 kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
 the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
 
+The same preference selects the user-approved eight-direction Tank hull and connected
+turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
+each rounded to 45-degree steps; the turret-ring offset follows the hull independently.
+The packed frame origins and muzzle landmarks share the upright projection convention.
+No firing-state sprites are required: the normal shot clock drives native flash/tracer
+feedback and a small cannon-only procedural recoil. Missing/pending textures retain the
+existing Tank rig. Disabling the preference restores the existing Tank art.
+The other approved Kriegsia NE/SW pairs are archived authoring references and are not selected
+by this preference. Tank per-heading apparent scale variation and the existing 55×34×33
+detailed-shadow box mismatch are known visual limitations accepted for this experimental
+integration; normal collision geometry and shadow proxies are unchanged.
+
 This extra render pass has GPU/memory cost and is not performance-validated. Map bounds and
-overview fitting retain their orthographic policy, so map edges may be visible. Upright buildings, trees and other unit kinds remain outside this feature.
+overview fitting retain their orthographic policy, so map edges may be visible. Other upright unit kinds and trees remain outside this feature.
 
 ## 3. Renderer-neutral selection
 

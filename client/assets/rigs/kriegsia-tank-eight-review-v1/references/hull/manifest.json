@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Geometric references for image generation; not final sprites or visual approval",
+  "generator": "scripts/art/render-unit-pose-guide.mjs",
+  "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
+  "modelSource": {
+    "kind": "json-model",
+    "path": "client/assets/rigs/kriegsia-tank-eight-review-v1/references/hull/posed-model.json",
+    "sha256": "68665e943f05d729081f92b7324cb4816dc849a07cb363c32e8d769f7cf66846"
+  },
+  "modelFile": "model.json",
+  "modelSha256": "cf1604e122687c86a844e5fb8e8334b18ff9da366729cf163b85e322ac9bbf42",
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "azimuthDegrees": 0,
+    "rollDegrees": 0
+  },
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "padding": 16,
+    "origin": [
+      512,
+      470
+    ]
+  },
+  "pixelsPerUnit": 58,
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "coordinateConvention": "+x unit-forward, +y anatomical right, +z up; heading rotates model about z; camera remains fixed",
+  "headingOrder": [
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw",
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse"
+  ],
+  "firstFacingRadians": 1.5707963267948966,
+  "headingStepRadians": 0.39269908169872414,
+  "scalePolicy": "Same pixels-per-unit for every view; no per-heading bounding-box fit",
+  "views": [
+    {
+      "heading": "north",
+      "headingIndex": 8,
+      "facingRadians": 4.71238898038469,
+      "image": "guide-north.png",
+      "sha256": "595a7688cb4ea3b8889e410d7b712a58959d7b4e5e261da6c25a7ceeb1a8441b",
+      "bounds": {
+        "left": 407.30999999999995,
+        "top": 281.65212752188336,
+        "right": 616.69,
+        "bottom": 607.3057726482094
+      },
+      "coveredPixels": 66292,
+      "triangleCount": 876,
+      "projectedForward": [
+        0,
+        -47.51081856876152
+      ],
+      "projectedForwardAngleDegrees": -90
+    },
+    {
+      "heading": "ne",
+      "headingIndex": 10,
+      "facingRadians": 5.497787143782138,
+      "image": "guide-ne.png",
+      "sha256": "fb628c672b54ab714ab0add90233d31ca7f2867c6b83082d97430ad83c80c731",
+      "bounds": {
+        "left": 316.98702081656205,
+        "top": 263.5139756407534,
+        "right": 707.0129791834379,
+        "bottom": 626.402147796097
+      },
+      "coveredPixels": 74081,
+      "triangleCount": 876,
+      "projectedForward": [
+        41.01219330881975,
+        -33.595221989695006
+      ],
+      "projectedForwardAngleDegrees": -39.32268990964003
+    },
+    {
+      "heading": "east",
+      "headingIndex": 12,
+      "facingRadians": 6.283185307179586,
+      "image": "guide-east.png",
+      "sha256": "d0f72dc5901f733d99277983617a33f2fe68b03c855ecf860d72a8568173b4f9",
+      "bounds": {
+        "left": 340.9,
+        "top": 337.5022286851387,
+        "right": 683.1,
+        "bottom": 552.9058853869775
+      },
+      "coveredPixels": 72928,
+      "triangleCount": 876,
+      "projectedForward": [
+        58,
+        0
+      ],
+      "projectedForwardAngleDegrees": 0
+    },
+    {
+      "heading": "se",
+      "headingIndex": 14,
+      "facingRadians": 7.0685834705770345,
+      "image": "guide-se.png",
+      "sha256": "d5c9563e7cae39d40c0adc7790187c51ef3e26bba5908c91eee188deba67b8a9",
+      "bounds": {
+        "left": 316.987020816562,
+        "top": 263.5139756407535,
+        "right": 707.012979183438,
+        "bottom": 626.402147796097
+      },
+      "coveredPixels": 74081,
+      "triangleCount": 876,
+      "projectedForward": [
+        41.01219330881975,
+        33.595221989695006
+      ],
+      "projectedForwardAngleDegrees": 39.32268990964003
+    },
+    {
+      "heading": "south",
+      "headingIndex": 0,
+      "facingRadians": 1.5707963267948966,
+      "image": "guide-south.png",
+      "sha256": "19e545d2d5bbab15fc3bfa71886114006d8dc76204ee6857e2bdc1b08794afe3",
+      "bounds": {
+        "left": 407.31,
+        "top": 281.65212752188336,
+        "right": 616.69,
+        "bottom": 607.3057726482094
+      },
+      "coveredPixels": 66298,
+      "triangleCount": 876,
+      "projectedForward": [
+        0,
+        47.51081856876158
+      ],
+      "projectedForwardAngleDegrees": 90
+    },
+    {
+      "heading": "sw",
+      "headingIndex": 2,
+      "facingRadians": 2.356194490192345,
+      "image": "guide-sw.png",
+      "sha256": "20aa794a9a49249f6e056c040c10e9a5b8b47915183e5e61d8da334f8e445b0a",
+      "bounds": {
+        "left": 316.98702081656205,
+        "top": 263.5139756407535,
+        "right": 707.0129791834379,
+        "bottom": 626.402147796097
+      },
+      "coveredPixels": 74081,
+      "triangleCount": 876,
+      "projectedForward": [
+        -41.01219330881975,
+        33.595221989695006
+      ],
+      "projectedForwardAngleDegrees": 140.67731009035998
+    },
+    {
+      "heading": "west",
+      "headingIndex": 4,
+      "facingRadians": 3.141592653589793,
+      "image": "guide-west.png",
+      "sha256": "e281951eaf99d7202adb148770f6cc484669af507e5a048cae8f3f26c6050386",
+      "bounds": {
+        "left": 340.9,
+        "top": 337.5022286851387,
+        "right": 683.1,
+        "bottom": 552.9058853869775
+      },
+      "coveredPixels": 72928,
+      "triangleCount": 876,
+      "projectedForward": [
+        -58,
+        0
+      ],
+      "projectedForwardAngleDegrees": 180
+    },
+    {
+      "heading": "nw",
+      "headingIndex": 6,
+      "facingRadians": 3.9269908169872414,
+      "image": "guide-nw.png",
+      "sha256": "117b63b7007135d262c8b556b20024765e6e2cb7adf46e722724ee077fda1fe4",
+      "bounds": {
+        "left": 316.987020816562,
+        "top": 263.5139756407535,
+        "right": 707.012979183438,
+        "bottom": 626.402147796097
+      },
+      "coveredPixels": 74081,
+      "triangleCount": 876,
+      "projectedForward": [
+        -41.01219330881975,
+        -33.595221989695006
+      ],
+      "projectedForwardAngleDegrees": -140.67731009035998
+    }
+  ]
+}
