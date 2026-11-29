@@ -13,10 +13,11 @@ const state = { _experimentalGraphicsEnabled: false,
 assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'tank' }), null);
 assert.equal(loads, 0);
 state._experimentalGraphicsEnabled = true;
-for (const kind of ['worker', 'scout_car', 'command_car', 'anti_tank_gun', 'mortar_team', 'rocket_launcher']) {
+for (const kind of ['worker', 'command_car', 'anti_tank_gun', 'mortar_team', 'rocket_launcher']) {
   assert.equal(_experimentalTankFrameStrip.call(state, { kind }), null, 'archived paired units stay inactive');
 }
 assert.equal(loads, 0);
+assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'scout_car' }).strip.unit, 'scout_car');
 assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'tank' }).strip, strip);
 state._visualFrameStripTextureFor = () => null;
 assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'tank' }), null, 'pending atlas retains normal art');

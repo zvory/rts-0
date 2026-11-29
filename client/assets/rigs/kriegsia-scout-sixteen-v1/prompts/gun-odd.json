@@ -1,0 +1,20 @@
+{
+  "generator": "built-in image_gen",
+  "prompt": "Turn the eight simple 3D accessory shapes in the input image into painted strategy-game sprites, preserving each cell's exact 3D pose and forward axis. The image is an exact eight-cell template, NOT a general reference. Keep every pose. Four columns two rows.\nForward tube directions in screen space: row1 up-right steep (-63.2 degrees), up-right shallow (-18.7 degrees), down-right shallow (+18.7 degrees), down-right steep (+63.2 degrees); row2 down-left steep (+116.8), down-left shallow (+161.3), up-left shallow (-161.3), up-left steep (-116.8).\nSame dark rectangular roof accessory with perforated forward sleeve, twin brown rear grips, a plain thin vertical stem ending in a narrow flat-cut tip. No footplate or pad. Modest hand-painted game texture, medium grey metal highlights, dark recesses, restrained outlines. Preserve the template's proportions and viewing geometry, including stem length, in all views.\nTransparent background, no shadows, labels, vehicle, people or effects. Orthographic 55 degrees above ground / 35 degrees from vertical. Consistent physical scale.",
+  "referenceOrder": [
+    "references/machine_gun/intermediate-guide.png"
+  ],
+  "transparent_background": true,
+  "headings": [
+    "nne",
+    "ene",
+    "ese",
+    "sse",
+    "ssw",
+    "wsw",
+    "wnw",
+    "nnw"
+  ],
+  "cameraElevationAboveGround": 55,
+  "tiltFromVertical": 35
+}

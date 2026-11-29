@@ -1,4 +1,6 @@
 import { KIND } from '../protocol.js';
+import { SCOUT_SIXTEEN_STRIP } from './rigs/scout_sixteen_metadata.js';
+import { SCOUT_SHADOW_MODEL } from './rigs/scout_shadow_metadata.js';
 import { TANK_EIGHT_STRIP } from './rigs/tank_eight_metadata.js';
 import { tankEightDirection } from './rigs/tank_eight_animation.js';
 import { TANK_SHADOW_MODEL } from './rigs/tank_shadow_metadata.js';
@@ -12,6 +14,15 @@ const [pivotForward, pivotRight] = TANK_SHADOW_MODEL.rotationPivot.map(n => n * 
 // Three boxes replace the one legacy prism only for experimental Tank artwork.
 // Use the same discrete heading as the bitmap and rotate the turret about the hull's ring.
 export function experimentalTankShadowVolumes(entity) {
+  if (entity?.kind === KIND.SCOUT_CAR) {
+    const count = SCOUT_SIXTEEN_STRIP.directional.directionCount;
+    const facing = -Math.PI / 2 + tankEightDirection(entity.facing, count) * Math.PI * 2 / count;
+    return SCOUT_SHADOW_MODEL.parts.map(part => ({
+      center: part.center.map(n => n * SCOUT_SIXTEEN_STRIP.worldPerMetre),
+      size: part.size.map(n => n * SCOUT_SIXTEEN_STRIP.worldPerMetre),
+      yaw: part.yaw, pitch: part.pitch, facing,
+    }));
+  }
   if (entity?.kind !== KIND.TANK) return null;
   const body = -Math.PI / 2 + tankEightDirection(entity.facing) * Math.PI / 4;
   const weapon = -Math.PI / 2 + tankEightDirection(entity.weaponFacing ?? entity.facing) * Math.PI / 4;

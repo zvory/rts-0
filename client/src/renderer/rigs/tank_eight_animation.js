@@ -1,24 +1,26 @@
 import { WEAPON_KIND } from '../../protocol.js';
 import { updateUprightUnitSprite } from '../upright_unit_sprite.js';
 import { rigContainerScale } from './animation.js';
+import { SCOUT_SHADOW_MODEL } from './scout_shadow_metadata.js';
 import { TANK_SHADOW_MODEL } from './tank_shadow_metadata.js';
 
-export function tankEightDirection(angle) {
+export function tankEightDirection(angle, count = 8) {
   const facing = Number.isFinite(angle) ? angle : 0;
-  return ((Math.round((facing + Math.PI / 2) / (Math.PI / 4)) % 8) + 8) % 8;
+  return ((Math.round((facing + Math.PI / 2) / (Math.PI * 2 / count)) % count) + count) % count;
 }
 
 export function tankEightTurretOffset(strip, entity, context = {}) {
-  const body = tankEightDirection(entity.facing);
-  const weapon = tankEightDirection(entity.weaponFacing ?? entity.facing);
-  const ba = -Math.PI / 2 + body * Math.PI / 4;
-  const wa = -Math.PI / 2 + weapon * Math.PI / 4;
-  const pivot = strip.frameOrigins[8 + weapon];
+  const count = strip.directional.directionCount;
+  const body = tankEightDirection(entity.facing, count);
+  const weapon = tankEightDirection(entity.weaponFacing ?? entity.facing, count);
+  const ba = -Math.PI / 2 + body * Math.PI * 2 / count;
+  const wa = -Math.PI / 2 + weapon * Math.PI * 2 / count;
+  const pivot = strip.frameOrigins[count + weapon];
   const forward = strip.rotationPivot[0] * strip.worldPerMetre;
   const recoil = context.recoilWeaponKind === WEAPON_KIND.TANK_CANNON
     ? Math.max(0, Number(context.recoilProgress) || 0) * 1.5 : 0;
   return {
-    frame: 8 + weapon,
+    frame: count + weapon,
     x: (strip.frameWidth * strip.anchorX - pivot[0]) * strip.worldScale
       + forward * (Math.cos(ba) - Math.cos(wa)) - Math.cos(wa) * recoil,
     y: (strip.frameHeight * strip.anchorY - pivot[1]) * strip.worldScale
@@ -31,7 +33,7 @@ export function updateTankEightParts(renderer, instance, entity, context) {
   if (!instance.strip.tankDirectionalParts || instance.silhouetteShadow) return;
   const strip = instance.strip;
   if (instance.groundShadow) {
-    const hull = TANK_SHADOW_MODEL.parts[0];
+    const hull = strip.unit==='scout_car' ? SCOUT_SHADOW_MODEL.contact : TANK_SHADOW_MODEL.parts[0];
     if (instance.tankContactScale !== strip.worldPerMetre) {
       instance.groundShadow.clear().ellipse(0, 0,
         hull.size[0] * strip.worldPerMetre / 2,
@@ -40,7 +42,7 @@ export function updateTankEightParts(renderer, instance, entity, context) {
         hull.center[1] * strip.worldPerMetre);
       instance.tankContactScale = strip.worldPerMetre;
     }
-    instance.groundShadow.rotation = -Math.PI / 2 + tankEightDirection(entity.facing) * Math.PI / 4;
+    instance.groundShadow.rotation = -Math.PI / 2 + tankEightDirection(entity.facing, strip.directional.directionCount) * Math.PI * 2 / strip.directional.directionCount;
   }
   const offset = tankEightTurretOffset(strip, entity, context);
   if (!instance.tankTurret) {
@@ -56,7 +58,7 @@ export function updateTankEightParts(renderer, instance, entity, context) {
   turret.sprite.tint = instance.sprite.tint;
   turret.sprite.visible = true;
   updateUprightUnitSprite(renderer, turret);
-  const hullTop = strip.poseGeometry.frameBounds[tankEightDirection(entity.facing)].y;
+  const hullTop = strip.poseGeometry.frameBounds[tankEightDirection(entity.facing, strip.directional.directionCount)].y;
   const turretTop = strip.poseGeometry.frameBounds[offset.frame].y;
   instance.visualTopY = entity.y + Math.min(
     (hullTop - strip.anchorY * strip.frameHeight) * strip.worldScale + instance.sprite.y,
@@ -72,7 +74,8 @@ export function destroyTankEightParts(instance) {
 }
 
 export function tankEightMuzzle(strip, entity, weaponKind, visualScale = 1, context = {}) {
-  const weapon = tankEightDirection(entity.weaponFacing ?? entity.facing);
+  const count = strip.directional.directionCount;
+  const weapon = tankEightDirection(entity.weaponFacing ?? entity.facing, count);
   const offset = tankEightTurretOffset(strip, entity, context);
   const pivot = strip.frameOrigins[offset.frame];
   // Coax feedback stays near the mantlet; cannon feedback uses the tube tip.

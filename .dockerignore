@@ -160,3 +160,8 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png
 !client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png
 !client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png
+
+# Experimental sixteen-direction Scout Car runtime layers only.
+!client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png
+!client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png
+!client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png

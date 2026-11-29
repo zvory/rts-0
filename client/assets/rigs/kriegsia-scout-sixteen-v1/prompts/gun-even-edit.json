@@ -1,0 +1,11 @@
+{
+  "generator": "built-in image_gen",
+  "status": "candidate-local-review-only",
+  "prompt": "Edit reference 1, a painted fictional videogame sprite sheet. Keep its eight cells, transparent background, twin rear grips, rectangular housing and narrow bottom stem. Replace each plain smooth forward tube with the dark perforated cylindrical sleeve visible in reference 2's 3D guide. Preserve the tube lengths and headings. Use modest illustrated strategy-game detail, not photorealism. No plate at the bottom of any stem. Fixed orthographic camera 55 degrees above ground, 35 from vertical. Four columns and two rows, N NE E SE / S SW W NW.",
+  "referenceOrder": [
+    "sources/machine_gun-smooth-candidate.png",
+    "references/machine_gun/eight-guide.png"
+  ],
+  "cameraElevationAboveGround": 55,
+  "tiltFromVertical": 35
+}

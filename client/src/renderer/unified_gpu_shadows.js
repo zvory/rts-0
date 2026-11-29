@@ -336,7 +336,8 @@ export class UnifiedGpuShadowLayer {
     this.mesh.visible = false;
     const shapes = [];
     for (const entity of entities || []) {
-      const volumes = (viewport?.experimentalTank ? experimentalTankShadowVolumes(entity) : null)
+      const vehicleReady = entity.kind === KIND.SCOUT_CAR ? viewport?.experimentalScout : viewport?.experimentalTank;
+      const volumes = (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
         || (viewport?.experimentalInfantry
           ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null)
         || proxyVolumesFor(entity);

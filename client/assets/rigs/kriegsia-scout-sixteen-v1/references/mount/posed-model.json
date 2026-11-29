@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "name": "scout-rear-centered-mount-only",
+  "units": "metres",
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "pixelsPerUnit": 100,
+  "primitives": [
+    {
+      "id": "fixed-mount-plate",
+      "shape": "box",
+      "center": [
+        -1.2,
+        0,
+        0.97
+      ],
+      "size": [
+        0.8,
+        0.8,
+        0.06
+      ],
+      "color": [
+        27,
+        30,
+        34
+      ]
+    },
+    {
+      "id": "fixed-mount-white-center",
+      "shape": "ellipsoid",
+      "center": [
+        -1.2,
+        0,
+        1.005
+      ],
+      "radii": [
+        0.065,
+        0.065,
+        0.008
+      ],
+      "color": [
+        255,
+        255,
+        255
+      ]
+    }
+  ]
+}

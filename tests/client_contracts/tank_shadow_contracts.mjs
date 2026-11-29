@@ -9,7 +9,7 @@ import { renderFrameStripUnit } from '../../client/src/renderer/rigs/frame_strip
 import { createInspectionPngPixiFactory, FakeContainer } from '../helpers/rig_inspection_pixi.mjs';
 const record=JSON.parse(fs.readFileSync('client/assets/rigs/kriegsia-tank-eight-review-v1/shadow-model.json'));
 assert.equal(model.parts.length,3,'bounded three-box model; no per-wheel or cosmetic shadow meshes');
-assert.equal(experimentalTankShadowVolumes({kind:'scout_car'}),null);
+assert.equal(experimentalTankShadowVolumes({kind:'worker'}),null);
 for(const source of record.sources){assert.equal(crypto.createHash('sha256').update(fs.readFileSync(source.file)).digest('hex'),source.sha256);}
 const sourceModels=record.sources.map(s=>JSON.parse(fs.readFileSync(s.file)));
 for(const part of record.parts){
