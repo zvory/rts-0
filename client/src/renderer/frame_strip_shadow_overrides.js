@@ -6,10 +6,13 @@ import { liveRigKeyForEntity } from './rigs/live_routing.js';
 export function frameStripShadowOverrides(renderer, entities, overrides, state, colorByOwner) {
   const result = new Map();
   for (const entity of entities) {
-    const strip = (overrides.get(liveRigKeyForEntity(entity))
-      || renderer._experimentalRiflemanFrameStrip?.(entity))?.strip;
-    if (!strip?.shadowVolumesByFrame) continue;
+    const override = overrides.get(liveRigKeyForEntity(entity));
+    if (!override && !renderer._experimentalRiflemanFrameStrip?.(entity)) continue;
     const context = renderer._rigRenderContextFor(entity, colorByOwner, state);
+    // Routing can change during launcher recovery before the body updates its
+    // cached context. Select the same strip as the body using this frame's recoil.
+    const strip = (override || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
+    if (!strip?.shadowVolumesByFrame) continue;
     context.frameStripMoving = renderer._frameStripMovementVisual(entity, state).moving;
     const instance = renderer._liveRigPools?.liveUnitRigs?.get(entity.id);
     const frame = frameStripFrameIndex(strip, entity, context, instance || {});

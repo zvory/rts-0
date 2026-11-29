@@ -16,6 +16,22 @@ assert.equal(_experimentalRiflemanFrameStrip.call(renderer).strip, strip, 'opt-i
 renderer._experimentalGraphicsEnabled = false;
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer), null, 'opt-out restores the normal route');
 assert.equal(strip.groundContactShadow, false);
+// Shadows run before the body refreshes _unitRenderContexts. Launcher recovery
+// must use current recoil when entering and leaving the spent-launcher route.
+const launcher = { id: 2, kind: 'panzerfaust', panzerfaustLoaded: false };
+for (const recovering of [true, false]) {
+  const recovery = { recoilWeaponKind: 'panzerfaust_loaded_shot', recoilProgress: 1 };
+  const shadowRenderer = {
+    _experimentalGraphicsEnabled: true,
+    _visualFrameStripTextureFor: () => ({}),
+    _experimentalRiflemanFrameStrip,
+    _unitRenderContexts: new Map([[launcher.id, recovering ? {} : recovery]]),
+    _rigRenderContextFor: () => ({ now: 300, ...(recovering ? recovery : {}) }),
+    _frameStripMovementVisual: () => ({ moving: false }),
+  };
+  const shadows = frameStripShadowOverrides(shadowRenderer, [launcher], new Map(), {}, {});
+  assert.equal(shadows.has(launcher.id), !recovering, 'shadow strip follows current launcher recovery');
+}
 const subject = { id: 1, kind: 'rifleman', x: 100, y: 200, facing: 0, weaponFacing: 0 };
 const all = new Set();
 for (let d = 0; d < 8; d++) {
