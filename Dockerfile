@@ -140,6 +140,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png \
     && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png \
     && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-paint.png \
     && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png \
     && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png \
     && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png \

@@ -39,6 +39,19 @@ Render one heading/state in-game and obtain user visual approval before multiply
 that sprite into a directional batch. Technical projection checks and rendered
 geometry guides do not approve the resulting sprite's appearance.
 
+After the approved prototype, generate related directional variants together in one
+coherent multi-view sheet, normally eight views per image-generation request, rather
+than generating every new direction independently. Supply a matching guide sheet
+with an explicit cell order, one fixed camera and one physical model scale. Keep the
+same approved character/component references and approved assembled context used by
+the successful prototype; do not silently replace or drop them when adding headings.
+For a larger set, use consistent groups and retain those same references across groups.
+Shared generation context reduces design drift in proportions, equipment and details;
+it does not guarantee consistency. Inspect every generated view against the approved
+design and the heading contract, and keep each new sheet labeled as a candidate until
+the user approves it. A targeted single-view retry is for a documented defect or an
+explicitly requested experiment, followed by comparison with the rest of its sheet.
+
 ## Establish the reference and pose plan
 
 - Preserve one approved character reference: proportions, moderate detail, equipment, lighting,

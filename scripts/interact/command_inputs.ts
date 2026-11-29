@@ -39,7 +39,7 @@ const COMMAND_FIELDS = Object.freeze({
   attack: ["c", "units", "target", "tankTrapCluster", "queued"],
   repair: ["c", "units", "target", "queued"],
   deconstruct: ["c", "units", "target", "queued"],
-  pointTanks: ["c", "units", "x", "y"],
+  pointTanks: ["c", "units", "x", "y", "queued"],
   setupAntiTankGuns: ["c", "units", "x", "y", "queued"],
   tearDownAntiTankGuns: ["c", "units"],
   charge: ["c", "units"],

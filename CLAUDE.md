@@ -136,8 +136,12 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
 
 - Generated directional unit art: first render a posed 3D model/mannequin with
   `scripts/art/render-unit-pose-guide.mjs`; use it as the primary pose/camera reference
-  and existing art as the secondary character/style reference. Follow the reproducible
-  [pose-guide method](docs/design/unit-pose-guides.md).
+  and existing art as the secondary character/style reference. After prototype approval,
+  generate related directions together in coherent multi-view sheets (normally eight per
+  request), preserving the successful prototype's approved references across batches.
+  This reduces design drift but does not establish consistency or visual approval. Follow
+  the reproducible [pose-guide method](docs/design/unit-pose-guides.md) and
+  [directional sheet guidance](docs/design/unit-sprite-generation.md#geometry-guided-generation).
   Use that same model as the source of physical scale, attachment pivots and simplified
   shadow boxes. Calibrate generated views against a named, stable body feature rather than
   their whole outlines; review heading changes at a fixed world anchor and camera. Follow

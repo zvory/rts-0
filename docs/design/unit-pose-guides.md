@@ -176,9 +176,13 @@ foreshortening mistakes that a side view can hide.
 5. Show an actual in-game render at the target camera and scale, with a reference unit
    and projected ground-direction guide when useful. User visual approval is required
    before approving the sprite, expanding the directional generation batch, or live use.
-6. After that approval, render further geometry guides with the same camera/model scale
-   and generate the authorized additional sprite candidates. Each new result still needs
-   review; the generator can ignore a guide or change anatomy/equipment.
+6. After that approval, render further geometry guides with the same camera/model scale.
+   Arrange related headings into a matching guide sheet and generate the authorized
+   directional variants together, normally eight views per request, following the
+   [directional sheet guidance](unit-sprite-generation.md#geometry-guided-generation).
+   Preserve the successful prototype's approved art and assembled-context references
+   across requests. Each new result still needs review; shared generation context can
+   reduce drift but the generator can still ignore a guide or change anatomy/equipment.
 
 Keep raw outputs, actual prompts, reference-image order, model/camera data, technical
 packing checks, in-game evidence and user review decisions. A correct geometric

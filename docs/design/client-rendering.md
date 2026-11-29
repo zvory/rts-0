@@ -154,9 +154,13 @@ footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbac
 kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
 the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
 
-The same preference selects the user-approved eight-direction Tank hull and connected
+The same preference selects the user-approved sixteen-direction Tank hull and connected
 turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
-each rounded to 45-degree steps; the turret-ring offset follows the hull independently.
+each rounded to 22.5-degree steps; the modeled turret-ring offset follows the hull independently.
+Hull registration uses the measured deck centre and area; turret registration uses the painted
+body envelope against the same model. Source alpha is preserved without keying out red paint.
+The new intermediate views were generated together as coherent eight-view component sheets;
+remaining generated shape differences are accepted in the user approval record.
 The packed frame origins and muzzle landmarks share the upright projection convention.
 No firing-state sprites are required: the normal shot clock drives native flash/tracer
 feedback and a small cannon-only procedural recoil. Missing/pending textures retain the
