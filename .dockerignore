@@ -171,5 +171,8 @@ client/assets/effects/disciple-arrow/arrow-source.png
 
 # Approved experimental Rifleman runtime layers; sources remain authoring-only.
 !client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png
+!client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/neutral.png
 !client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png
+!client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/fixed.png
 !client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/paint.png
+!client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/paint.png

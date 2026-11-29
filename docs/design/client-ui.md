@@ -2498,9 +2498,10 @@ origins and health-bar anchors. Other world artwork shares the tilted ground pla
 Assets load lazily on opt-in; the normal Rifleman remains visible until that load completes.
 Disabling restores normal routing immediately, including when an earlier load finishes later.
 
-`rifleman_c_eight_metadata.js` selects the user-approved eight-heading cartoon set under the
-experimental flag: S, SW, W, NW, N, NE, E, SE, clockwise from screen south, in 45-degree steps.
-Its 160 cells contain four idle, eight running and eight firing poses per heading.
+`rifleman_sixteen_metadata.js` selects the user-approved sixteen-heading cartoon set under the
+experimental flag: S, SSW, SW, WSW, W, WNW, NW, NNW, N, NNE, NE, ENE, E, ESE, SE, SSE,
+clockwise from screen south, in 22.5-degree steps. Its 320 cells contain four idle, eight running
+and eight firing poses per heading.
 `rifleman_eight_animation.js` uses snapshot-aware movement, body bearing while running and
 weapon bearing while stationary. The existing 350ms presentation-only first-shot windup and
 native muzzle effects remain; server damage, audio and attack timing are unchanged. Targeted
@@ -2514,11 +2515,14 @@ shadow; the foot oval is disabled. Selection stays at the authoritative ground p
 Fixed and magenta paint layers are separated before premultiplied area filtering, preserving dark
 uniform coverage and natural equipment. Runtime assets, raw sheets, exact prompts, guide model,
 selected NE/SE registration references and user approval evidence are preserved under
-`client/assets/rigs/rifleman-c-eight-cartoon-v1/`. The latest approved evidence is
-`normal-actions-preview.json`, showing normal movement, stops and firing rather than a turntable.
-`node scripts/art/pack-rifleman-eight.mjs` and `node scripts/art/build-rifleman-eight-shadows.mjs`
-reproduce the pack and model shadows. Historical sixteen-heading assets remain authoring/test
-references and are no longer selected by the experimental live Rifleman route.
+`client/assets/rigs/rifleman-c-eight-cartoon-v1/` and `rifleman-c-intermediate-cartoon-v1/`.
+The user approved the complete sixteen-direction playable Lab on 2026-11-29.
+`node scripts/art/combine-rifleman-sixteen.mjs` combines those approved sources without changing
+covered pixels, physical scale, muzzle points or shadow boxes. It trims only transparent cell padding
+and translates cell origins/bounds equally, keeping world registration identical while fitting
+320 cells into 2040×1984 textures (102×124 cells, 20 columns). The two source packs retain their
+raw sheets, prompts, exact guide inputs and rebuild scripts. Older prototype sets remain
+authoring/test references.
 See [unit-sprite-generation.md](unit-sprite-generation.md) for generation and matte checks.
 
 
