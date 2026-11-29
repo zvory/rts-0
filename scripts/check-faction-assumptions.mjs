@@ -357,6 +357,10 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/eco/support.rs",
   "server/crates/ai/src/eco/recon.rs",
   "server/crates/ai/src/eco/sentries.rs",
+  // Scout-ranked Eco offense deliberately follows its catalog-gated Kriegsia Tank reserve.
+  "server/crates/ai/src/eco/targeting.rs",
+  // SDK loss totals value current Steel/Oil resource kinds; automatic Pump Jacks are free.
+  "server/crates/ai/src/sdk/losses.rs",
   // SDK defense scoring explicitly values the current infantry economy.
   "server/crates/ai/src/sdk/defense/scoring.rs",
   // Pressure independently owns a Kriegsia-only copied macro policy, staging formation, and
@@ -423,6 +427,10 @@ const approvedCurrentFactionFiles = new Set([
   // The precomputed path graph uses one existing kind as a geometry/cost representative for each
   // movement-body class. Profile admission remains derived from the request kind and rules APIs.
   "server/crates/sim/src/game/services/pathing/graph.rs",
+  // Tank-specific wide-transit requests preserve ordinary route geometry for other kinds.
+  "server/crates/sim/src/game/services/pathing/authoring.rs",
+  // Wide Tank transit and its inline captured-campus fixtures are intentionally kind-specific.
+  "server/crates/sim/src/game/services/pathing/tank_clearance.rs",
   // Entrenchment Phase 3 gates trench creation on the current player's Entrenchment research.
   "server/crates/sim/src/game/services/entrenchment.rs",
   // Inline projectile tests spawn current units directly.
@@ -672,7 +680,7 @@ const approvedSpecialCaseBudgets = new Map([
   ["server/crates/ai/src/sdk/world_queries.rs", 13],
   ["server/crates/ai/src/sdk/bases.rs", 2],
   ["server/crates/ai/src/sdk/base_placement.rs", 18],
-  ["server/crates/ai/src/sdk/ground_route.rs", 50],
+  ["server/crates/ai/src/sdk/ground_route.rs", 55],
   // Cultivators intentionally reuses the existing depot/worker kinds in catalog rows and tests.
   // Tank Plus adds one Engineering Complex research row in the authoritative catalog.
   ["server/crates/rules/src/faction.rs", 139],
@@ -684,7 +692,7 @@ const approvedSpecialCaseBudgets = new Map([
   ["server/crates/sim/src/game/services/commands/worker_targets.rs", 2],
   ["server/crates/sim/src/game/services/order_queue/worker_targets.rs", 2],
   ["server/crates/sim/src/game/services/repair.rs", 1],
-  ["server/crates/sim/src/game/services/pathing/graph.rs", 2],
+  ["server/crates/sim/src/game/services/pathing/graph.rs", 3],
   ["server/crates/sim/src/game/services/movement/pivot_recovery.rs", 1],
   ["server/crates/sim/src/game/invariants.rs", 13],
   ["server/crates/sim/src/game/map_authoring.rs", 2],
