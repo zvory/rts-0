@@ -187,14 +187,23 @@ fn expansion_plan_keeps_rear_posts_and_completion_returns_to_owned_base_plan() {
     assert_eq!(owned.len(), 3);
     defense.finish_completed_expansion(&owned);
     assert_eq!(defense.frontier(), None);
-    let expected = DefensePlanner::with_firing_range_tiles(4.8).plan(&f, &owned, 34);
     let mut a = AiActions::for_frame(&f);
     defense.step(&f, &mut a, &mut planner, &owned);
-    assert_eq!(defense.assigned_posts().len(), expected.slots.len());
+    assert_eq!(defense.assigned_posts().len(), 34);
+    assert!((1..=4).contains(&defense.assigned_sentry_posts().len()));
+    let fixed = defense
+        .assigned_sentry_posts()
+        .values()
+        .copied()
+        .collect::<Vec<_>>();
+    let mut expected = DefensePlanner::with_firing_range_tiles(4.8);
+    expected.reserve_posts(&fixed);
+    let hybrid = expected.plan(&f, &owned, 34 - fixed.len());
     assert!(defense
         .assigned_posts()
         .values()
-        .all(|point| expected.slots.iter().any(|slot| slot.position == *point)));
+        .all(|point| fixed.contains(point)
+            || hybrid.slots.iter().any(|slot| slot.position == *point)));
 }
 
 #[test]
@@ -252,7 +261,8 @@ fn standing_tanks_configure_scaffolds_once_and_replace_destroyed_works() {
 
 #[test]
 fn small_army_keeps_rear_defense_and_has_a_screen_before_future_mines_exist() {
-    let (start, s, sites) = staged(2);
+    let (start, mut s, sites) = staged(2);
+    add_observation_garrisons(&start, &mut s, &sites);
     let f = frame(&start, &s, &sites);
     let owned = owned_sites(&f);
     let site = expansion(&f).unwrap().0;
@@ -275,8 +285,76 @@ fn small_army_keeps_rear_defense_and_has_a_screen_before_future_mines_exist() {
 }
 
 #[test]
+fn infantry_vision_releases_builder_before_tanks_arrive_but_requires_current_clearance() {
+    let (start, mut s, sites) = staged(2);
+    let f = frame(&start, &s, &sites);
+    let site = expansion(&f).unwrap().0;
+    let center = sites.iter().find(|b| b.id == site).unwrap().position;
+    let home = f
+        .owned()
+        .iter()
+        .find(|e| e.kind == EntityKind::ResourceDepot)
+        .unwrap()
+        .position;
+    building(&mut s, 9900, "tank", home, None);
+    let f = frame(&start, &s, &sites);
+    let mut defense = tactics::DefenseAssignments::default();
+    defense.prepare_expansion(site);
+    defense.step(
+        &f,
+        &mut AiActions::for_frame(&f),
+        &mut DefensePlanner::with_firing_range_tiles(4.8),
+        &owned_sites(&f),
+    );
+    assert!(!defense.screen_ids().is_empty());
+    assert!(defense.expansion_push_ids(&f).contains(&9900));
+    s.tick += SCREEN_LEAD_TICKS;
+    s.visible_tiles = vec![1; (start.map.width * start.map.height) as usize];
+    assert!(
+        !defense.ready_for_builder(&frame(&start, &s, &sites), site),
+        "vision alone is insufficient without infantry at the site"
+    );
+    let id = *defense.screen_ids().first().unwrap();
+    let infantry = s.entities.iter_mut().find(|e| e.id == id).unwrap();
+    infantry.x = center.0;
+    infantry.y = center.1;
+    let f = frame(&start, &s, &sites);
+    assert!(
+        defense.ready_for_builder(&f, site),
+        "clear infantry vision must bypass distant tanks"
+    );
+    assert!(
+        defense.expansion_push_ids(&f).contains(&9900),
+        "builder dispatch does not cancel the armored escort"
+    );
+
+    s.visible_tiles.fill(0);
+    assert!(
+        !defense.ready_for_builder(&frame(&start, &s, &sites), site),
+        "old vision is not latched"
+    );
+    s.visible_tiles.fill(1);
+    let mut enemy = s.entities.iter().find(|e| e.id == id).unwrap().clone();
+    enemy.id = 9901;
+    enemy.owner = 2;
+    s.entities.push(enemy);
+    assert!(
+        !defense.ready_for_builder(&frame(&start, &s, &sites), site),
+        "a visible enemy at the site blocks dispatch"
+    );
+    let enemy = s.entities.iter_mut().find(|e| e.id == 9901).unwrap();
+    enemy.x = home.0;
+    enemy.y = home.1;
+    assert!(
+        !defense.ready_for_builder(&frame(&start, &s, &sites), site),
+        "a threat on the Engineer approach still blocks dispatch"
+    );
+}
+
+#[test]
 fn a_changed_screen_post_restarts_the_full_engineer_lead() {
     let (start, mut s, sites) = staged(2);
+    add_observation_garrisons(&start, &mut s, &sites);
     let f = frame(&start, &s, &sites);
     let site = expansion(&f).unwrap().0;
     let mut defense = tactics::DefenseAssignments::default();
@@ -428,6 +506,7 @@ fn strategy_queues_building_without_waiting_for_income_or_cash() {
 #[test]
 fn losing_the_initial_screen_requires_a_fresh_replacement_lead() {
     let (start, mut s, sites) = staged(2);
+    add_observation_garrisons(&start, &mut s, &sites);
     let f = frame(&start, &s, &sites);
     let site = expansion(&f).unwrap().0;
     let mut defense = tactics::DefenseAssignments::default();
@@ -571,9 +650,15 @@ fn command_car_target_is_completed_bases_minus_two() {
 }
 
 #[test]
-fn scout_plane_research_waits_for_four_completed_bases() {
-    for bases in [3, 4] {
+fn tank_plus_and_scout_plane_research_wait_for_four_completed_bases() {
+    for (bases, fourth_complete) in [(3, true), (4, false), (4, true)] {
         let (start, mut s, sites) = staged(bases);
+        if !fourth_complete {
+            let fourth = s.entities.iter_mut().find(|e| e.id == 802).unwrap();
+            fourth.build_progress = Some(0.5);
+            fourth.build_active = true;
+            fourth.state = "construct".into();
+        }
         let home = sites
             .iter()
             .find(|b| b.id == AiBaseSiteId::Start(1))
@@ -590,22 +675,24 @@ fn scout_plane_research_waits_for_four_completed_bases() {
         let f = frame(&start, &s, &sites);
         let mut a = AiActions::for_frame(&f);
         production.step(&f, &mut a);
-        let queued = a.into_requests().iter().any(|r| {
-            matches!(
-                r,
-                AiActionRequest::Research {
-                    upgrade: UpgradeKind::ScoutPlaneUnlock,
-                    ..
-                }
-            )
-        });
-        assert_eq!(queued, bases == 4);
+        let mut requests = a.into_requests();
+        // One producer accepts one new research request per decision; Scout Plane follows.
+        let mut a = AiActions::for_frame(&f);
+        production.step(&f, &mut a);
+        requests.extend(a.into_requests());
+        for target in [UpgradeKind::TankPlus, UpgradeKind::ScoutPlaneUnlock] {
+            let queued = requests.iter().any(|r| {
+                matches!(r,
+                AiActionRequest::Research { building: 9000, upgrade } if *upgrade == target)
+            });
+            assert_eq!(queued, bases == 4 && fourth_complete, "{target:?}");
+        }
         let mut a = AiActions::for_frame(&f);
         production.step(&f, &mut a);
         assert!(!a.into_requests().iter().any(|r| matches!(
             r,
             AiActionRequest::Research {
-                upgrade: UpgradeKind::ScoutPlaneUnlock,
+                upgrade: UpgradeKind::TankPlus | UpgradeKind::ScoutPlaneUnlock,
                 ..
             }
         )));

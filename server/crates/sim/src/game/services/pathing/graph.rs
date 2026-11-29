@@ -26,6 +26,7 @@ struct RoutingProfile {
     movement_body: MovementBodyClass,
     radius_tiles: u32,
     vehicle_clearance: bool,
+    strict_tank_clearance: bool,
     diagonal_pinch: bool,
 }
 
@@ -35,7 +36,13 @@ impl RoutingProfile {
         Self {
             movement_body: movement_body_class(kind),
             radius_tiles,
-            vehicle_clearance: oriented && route_shape == RouteShape::VehicleClearance,
+            vehicle_clearance: oriented
+                && matches!(
+                    route_shape,
+                    RouteShape::VehicleClearance | RouteShape::TankClearance
+                ),
+            strict_tank_clearance: kind == EntityKind::Tank
+                && route_shape == RouteShape::TankClearance,
             diagonal_pinch: oriented,
         }
     }
@@ -48,7 +55,9 @@ impl RoutingProfile {
     }
 
     fn route_shape(self) -> RouteShape {
-        if self.vehicle_clearance {
+        if self.strict_tank_clearance {
+            RouteShape::TankClearance
+        } else if self.vehicle_clearance {
             RouteShape::VehicleClearance
         } else {
             RouteShape::Normal

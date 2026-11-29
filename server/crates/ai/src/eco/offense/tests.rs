@@ -46,40 +46,99 @@ fn step(
     off.step(&f, &mut a, &pool, &tactical);
     a.into_requests()
 }
+fn arm(off: &mut EcoOffense, f: &AiFrame) {
+    let counts = BTreeMap::from([(2, BTreeMap::from([(EntityKind::Rifleman, 15)]))]);
+    let price = AiRulebook::for_frame(f)
+        .unwrap()
+        .cost(EntityKind::Rifleman)
+        .unwrap();
+    let f = f
+        .clone()
+        .with_losses(&counts)
+        .with_lifetime_mined(crate::sdk::AiResourceTotals {
+            steel: (price.steel + price.oil) * 100,
+            oil: 0,
+        });
+    let q = WorldQueries::new(&f);
+    let targets = (1..=f.base_sites().len() / 2)
+        .rev()
+        .filter_map(|rank| q.base(2, rank).map(|b| b.site.id))
+        .collect::<Vec<_>>();
+    off.observe(&f, &targets);
+}
 #[test]
-fn capacity_latches_and_uses_half_map_geographic_rank() {
-    for total in [10, 12] {
-        let (start, mut s, mut sites) = scene();
-        while sites.len() > total {
-            let i = sites
-                .iter()
-                .rposition(|site| matches!(site.id, AiBaseSiteId::ResourceCluster(_)))
-                .unwrap();
-            sites.remove(i);
-        }
-        assert_eq!(sites.len(), total);
-        let mut off = EcoOffense::default();
-        s.supply_used = 299;
-        off.observe(&frame(&start, &s, &sites));
-        assert!(!off.activated);
-        s.supply_used = 300;
-        let f = frame(&start, &s, &sites);
-        off.observe(&f);
-        assert_eq!(
-            off.targets[0],
-            WorldQueries::new(&f).base(2, total / 2).unwrap().site.id
-        );
-        assert_eq!(*off.targets.last().unwrap(), AiBaseSiteId::Start(2));
-        s.supply_used = 100;
-        off.observe(&frame(&start, &s, &sites));
-        assert!(off.activated);
+fn fifteen_percent_latches_and_keeps_the_scouted_target_order() {
+    let (start, mut s, sites) = scene();
+    s.supply_used = 100;
+    let plain = frame(&start, &s, &sites);
+    let price = AiRulebook::for_frame(&plain)
+        .unwrap()
+        .cost(EntityKind::Rifleman)
+        .unwrap();
+    let q = WorldQueries::new(&plain);
+    let targets = [
+        q.base(2, 4).unwrap().site.id,
+        q.base(2, 2).unwrap().site.id,
+        AiBaseSiteId::Start(2),
+    ];
+    let mut off = EcoOffense::default();
+    for count in [14, 15] {
+        let f = plain
+            .clone()
+            .with_lifetime_mined(crate::sdk::AiResourceTotals {
+                steel: (price.steel + price.oil) * 100,
+                oil: 0,
+            })
+            .with_losses(&BTreeMap::from([(
+                2,
+                BTreeMap::from([(EntityKind::Rifleman, count)]),
+            )]));
+        off.observe(&f, &targets);
+        assert_eq!(off.activated, count == 15);
     }
+    assert_eq!(off.targets, targets);
+    off.observe(&plain, &[]);
+    assert!(off.activated);
+    assert_eq!(off.targets, targets);
+}
+#[test]
+fn max_supply_or_zero_lifetime_cannot_trigger_the_loss_threshold() {
+    let (start, s, sites) = scene();
+    let f = frame(&start, &s, &sites);
+    let mut off = EcoOffense::default();
+    off.observe(&f, &[AiBaseSiteId::Start(2)]);
+    assert!(!off.activated);
+    let f = f.with_losses(&BTreeMap::from([(
+        2,
+        BTreeMap::from([(EntityKind::Tank, 10)]),
+    )]));
+    off.observe(&f, &[AiBaseSiteId::Start(2)]);
+    assert!(!off.activated);
+}
+#[test]
+fn trigger_waits_for_scouting_without_losing_its_latch() {
+    let (start, s, sites) = scene();
+    let f = frame(&start, &s, &sites)
+        .with_lifetime_mined(crate::sdk::AiResourceTotals {
+            steel: 1000,
+            oil: 0,
+        })
+        .with_losses(&BTreeMap::from([(
+            2,
+            BTreeMap::from([(EntityKind::Tank, 10)]),
+        )]));
+    let mut off = EcoOffense::default();
+    off.observe(&f, &[]);
+    assert!(off.activated);
+    assert!(!off.has_targets());
+    off.observe(&f, &[AiBaseSiteId::Start(2)]);
+    assert!(off.has_targets());
 }
 #[test]
 fn staging_waits_for_a_cohort_and_new_production_does_not_postpone_it() {
     let (start, mut s, sites) = scene();
     let mut off = EcoOffense::default();
-    off.observe(&frame(&start, &s, &sites));
+    arm(&mut off, &frame(&start, &s, &sites));
     let orders = step(&mut off, &start, &s, &sites, TacticalOwnership::default());
     assert!(!orders.is_empty());
     assert!(off.launched.is_empty());
@@ -143,7 +202,7 @@ fn staging_waits_for_a_cohort_and_new_production_does_not_postpone_it() {
 fn base_clear_requires_observation_and_removes_enemy_buildings_before_restaging() {
     let (start, mut s, sites) = scene();
     let mut off = EcoOffense::default();
-    off.observe(&frame(&start, &s, &sites));
+    arm(&mut off, &frame(&start, &s, &sites));
     let target = off.target(&frame(&start, &s, &sites)).unwrap();
     off.launched.insert(1000);
     let e = s.entities.iter_mut().find(|e| e.id == 1000).unwrap();
@@ -175,15 +234,21 @@ fn outbound_troops_yield_to_micro_without_receiving_reserve_or_post_orders() {
     let (start, s, sites) = scene();
     let f = frame(&start, &s, &sites);
     let mut off = EcoOffense::default();
-    off.observe(&f);
-    let pool = off.controlled(&f, &BTreeSet::new());
+    arm(&mut off, &f);
     let mut defense = crate::eco::tactics::DefenseAssignments::default();
+    let owned = crate::eco::owned_sites(&f);
+    let guards = defense.prepare_sentries(&f, &owned);
+    let pool = off.controlled(&f, &guards);
     let mut planner = crate::sdk::DefensePlanner::new();
     let mut a = AiActions::for_frame(&f);
-    let owned = crate::eco::owned_sites(&f);
     let feedback = defense.step_with_outbound(&f, &mut a, &mut planner, &owned, &pool);
-    assert!(a.is_empty());
-    assert!(feedback.active.is_empty());
+    assert_eq!(feedback.active, guards);
+    assert!(a.into_requests().iter().all(|r| match r {
+        AiActionRequest::Move { units, .. } | AiActionRequest::HoldPosition { units, .. } =>
+            units.iter().all(|id| guards.contains(id)),
+        _ => false,
+    }));
+    let mut a = AiActions::for_frame(&f);
     off.step(&f, &mut a, &pool, &feedback);
     assert!(!a.is_empty());
 }
@@ -192,7 +257,7 @@ fn outbound_troops_yield_to_micro_without_receiving_reserve_or_post_orders() {
 fn new_tanks_get_staging_orders_after_infantry_fills_the_center() {
     let (start, mut s, sites) = scene();
     let mut off = EcoOffense::default();
-    off.observe(&frame(&start, &s, &sites));
+    arm(&mut off, &frame(&start, &s, &sites));
     step(&mut off, &start, &s, &sites, TacticalOwnership::default());
     let template = s.entities.iter().find(|e| e.id == 1010).unwrap().clone();
     for id in 2000..2006 {
@@ -226,7 +291,7 @@ fn armored_wave_launches_with_ninety_percent_of_cohort_tanks_without_waiting_for
         s.entities.push(e);
     }
     let mut off = EcoOffense::default();
-    off.observe(&frame(&start, &s, &sites));
+    arm(&mut off, &frame(&start, &s, &sites));
     step(&mut off, &start, &s, &sites, TacticalOwnership::default());
     let tanks = s
         .entities

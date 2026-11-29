@@ -221,6 +221,9 @@ impl Game {
     /// Own losses plus witnessed enemy deaths, keyed by owner then kind; no hidden totals.
     pub fn known_losses_for(&self, player_id: u32) -> BTreeMap<u32, BTreeMap<EntityKind, u32>>;
 
+    /// Lifetime collection for the requested player; excludes initial funds/refunds, invalid ids return zero.
+    pub fn lifetime_mined_for(&self, player_id: u32) -> ObserverAnalysisResourceTotals;
+
     /// Authoritative observer analysis state for configured spectator-only or all-recipient audiences.
     pub fn observer_analysis(&self) -> ObserverAnalysisPayload;
 
@@ -1624,8 +1627,27 @@ the locked future target for move-then-fire execution. It should not grow
 new validation policy or tick orchestration; those responsibilities remain with command admission,
 queued promotion, or the owning tick system.
 
+Tank transit routes use the shared `rules::navigation` policy in both native pathing and
+AI SDK ground routes/reachability. Normal transit waypoint centers reserve three world tiles
+from static terrain, building/trap footprints, and tree trunks, plus waypoint arrival slack.
+The tile-center grid rounds this protection outward; transient unit bodies do not enlarge it.
+The actual source and destination can each attach to the strict grid through at most twelve
+tiles of body-clear path. Endpoints already transit-clear retain their own wide component;
+other endpoints consider every reachable entry component instead of choosing a greedy isolated
+pocket. Connectors stop when entering wide transit, so endpoint aprons cannot bridge a later
+narrow passage. A longer production connector is limited to thirty-two tiles and remains
+inside a connected industrial campus: the union of known static building footprints expanded
+five tiles, in clusters containing a Vehicle Works. This bounded exception permits real dense
+factory-yard egress without relaxing ordinary terrain transit. The shared rules module owns
+campus geometry and limits. Native routing and SDK route/reachability use matching policies.
+SDK reachability precomputes bounded endpoint membership so repeated `contains` queries are
+constant-time lookups. Tank waypoint consumption retains the planned corners instead of skipping
+arbitrary waypoints on hull-only line of sight. The distinct route shape participates in native
+graph/cache identity. An intervening passage without the required margin yields no route.
+
 Live pathfinding and dev scenarios share a 32,768-node expansion budget per path miss. Requests
-that exhaust the budget return a best-effort path. Cache entries include the effective search
+that exhaust the budget return a best-effort path, except strict Tank transit requests, which
+require a complete connection between their endpoint anchors. Cache entries include the effective search
 budget, so an identical bounded request can reuse its deterministic best-effort result while a
 larger-budget request still searches afresh. The movement coordinator services at most eight
 search-backed tile-path requests per tick; cache hits consume the same scheduling allowance as

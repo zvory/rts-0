@@ -201,6 +201,7 @@ fn canonical_prepared_driver_keeps_retreats_on_non_decision_ticks() {
     let (commands, trace) = CanonicalAiTickDriver::run_prepared_controller(
         &mut controller,
         AiThinkContext {
+            own_lifetime_mined: Default::default(),
             known_losses: Default::default(),
             match_seed: 0,
             start: &start,
@@ -257,6 +258,7 @@ fn custom_strategy_actions_follow_host_retreats_on_decision_ticks() {
     let mut controller = AiController::with_strategy(1, Box::new(MoveStrategy));
 
     let commands = controller.think(AiThinkContext {
+        own_lifetime_mined: Default::default(),
         known_losses: Default::default(),
         match_seed: 0,
         start: &start,
@@ -341,6 +343,7 @@ fn sdk_base_rankings_follow_ground_paths_and_mark_unreachable() {
     snapshot.tick = 8;
     let mut controller = AiController::with_strategy(1, Box::new(InspectBases));
     let context = AiThinkContext {
+        own_lifetime_mined: Default::default(),
         known_losses: Default::default(),
         match_seed: 0,
         start: &start,

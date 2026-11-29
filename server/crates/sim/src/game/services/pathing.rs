@@ -21,6 +21,7 @@ mod graph;
 mod passability;
 mod route_entrance;
 mod route_finalize;
+mod tank_clearance;
 use route_entrance::expand_vehicle_diagonal_steps_to_l_waypoints;
 mod tree_detours;
 pub(in crate::game) use authoring::StaticRouteAnalyzer;
@@ -62,6 +63,8 @@ pub enum RouteShape {
     #[cfg(test)]
     PreferFewerTurns,
     VehicleClearance,
+    /// Strict three-tile static-obstacle Tank transit; body-clear endpoint aprons are bounded.
+    TankClearance,
 }
 
 impl RouteShape {
@@ -70,7 +73,7 @@ impl RouteShape {
             RouteShape::Normal => 0,
             #[cfg(test)]
             RouteShape::PreferFewerTurns => 3,
-            RouteShape::VehicleClearance => VEHICLE_ROUTE_TURN_PENALTY,
+            RouteShape::VehicleClearance | RouteShape::TankClearance => VEHICLE_ROUTE_TURN_PENALTY,
         }
     }
 }

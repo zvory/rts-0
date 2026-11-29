@@ -117,9 +117,17 @@ impl PathingService {
         if !allow_pathfinding {
             return PathingRequestOutcome::Deferred;
         }
-        let pass =
-            self.path_graph
-                .view(map, occupancy, req.kind, req.radius_tiles, req.route_shape);
+        let pass = self.path_graph.view(
+            map,
+            occupancy,
+            req.kind,
+            req.radius_tiles,
+            if req.route_shape == RouteShape::TankClearance {
+                RouteShape::VehicleClearance
+            } else {
+                req.route_shape
+            },
+        );
 
         let search_budget = req.budget.unwrap_or(self.default_budget);
         let static_fingerprint = occupancy.static_fingerprint_for_kind(req.kind);
@@ -140,15 +148,33 @@ impl PathingService {
         }
 
         let (tile_path, expanded_nodes, budget_exhausted) =
-            pathfinding::find_path_with_initial_direction(
-                &pass,
-                req.start,
-                req.goal,
-                search_budget,
-                req.route_shape.turn_penalty(),
-                req.initial_direction,
-                &mut self.search_scratch,
-            );
+            if req.route_shape == RouteShape::TankClearance {
+                let wide = self.path_graph.view(
+                    map,
+                    occupancy,
+                    req.kind,
+                    rts_rules::navigation::tank_transit_grid_radius_tiles(config::TILE_SIZE as f32),
+                    RouteShape::TankClearance,
+                );
+                tank_clearance::find_path(
+                    &pass,
+                    &wide,
+                    &req,
+                    search_budget,
+                    &mut self.search_scratch,
+                    &tank_clearance::production_campus(occupancy),
+                )
+            } else {
+                pathfinding::find_path_with_initial_direction(
+                    &pass,
+                    req.start,
+                    req.goal,
+                    search_budget,
+                    req.route_shape.turn_penalty(),
+                    req.initial_direction,
+                    &mut self.search_scratch,
+                )
+            };
 
         let diagnostics = PathingRequestDiagnostics {
             cache_status: PathCacheStatus::Miss,

@@ -118,6 +118,8 @@ pub fn resolve_live_profile_id_for_match(profile_id: &str) -> &'static str {
 }
 
 pub struct AiThinkContext<'a> {
+    /// Own lifetime collection, supplied by the authoritative host without enemy totals.
+    pub own_lifetime_mined: crate::sdk::AiResourceTotals,
     /// Host-owned seed used only for once-per-match behavior selection.
     pub match_seed: u32,
     pub start: &'a StartPayload,
@@ -221,7 +223,12 @@ impl CanonicalAiTickDriver {
             let snapshot = game.snapshot_for(player_id);
             let retreat_commands = game.worker_retreat_commands_for(player_id);
             let reported_retreat_commands = capture_report.then(|| retreat_commands.clone());
+            let mined = game.lifetime_mined_for(player_id);
             let emitted_commands = controller.think(AiThinkContext {
+                own_lifetime_mined: crate::sdk::AiResourceTotals {
+                    steel: mined.steel,
+                    oil: mined.oil,
+                },
                 known_losses: game.known_losses_for(player_id),
                 match_seed: game.seed(),
                 start: &start,
@@ -469,6 +476,7 @@ impl AiController {
         }
         let snapshot = mirror.frame.snapshot(context.snapshot);
         let inner = AiThinkContext {
+            own_lifetime_mined: context.own_lifetime_mined,
             match_seed: context.match_seed,
             start: &mirror.start,
             snapshot: &snapshot,
@@ -545,7 +553,9 @@ impl AiController {
             return commands;
         };
 
-        let frame = frame.with_losses(&context.known_losses);
+        let frame = frame
+            .with_losses(&context.known_losses)
+            .with_lifetime_mined(context.own_lifetime_mined);
         // The start payload cannot change during this invocation. Reuse one validated context
         // rather than rehashing its terrain, overlays, starts, and resources for each consumer.
         let static_map_context = static_map_context.unwrap_or_else(|| {
@@ -590,7 +600,14 @@ impl AiController {
                     .map(crate::action_emitter::emit_request),
             );
             self.pending_builds.record_commands(tick, &commands);
-            if self.profile_id != self.behavior_profile_id {
+            if self.behavior_profile_id == ECO_AI_ID {
+                self.last_decision_trace = Some(AiDecisionTraceSnapshot {
+                    player_id: self.player,
+                    profile_id: self.profile_id,
+                    trace_tick: tick,
+                    lines: self.eco_strategy.diagnostics(&frame),
+                });
+            } else if self.profile_id != self.behavior_profile_id {
                 self.last_decision_trace = Some(AiDecisionTraceSnapshot {
                     player_id: self.player,
                     profile_id: self.profile_id,

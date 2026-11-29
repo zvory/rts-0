@@ -66,6 +66,7 @@ impl ScriptedPlayer for ProfileBackedScript {
         let (mut commands, trace) = CanonicalAiTickDriver::run_prepared_controller(
             &mut self.controller,
             AiThinkContext {
+                own_lifetime_mined: Default::default(),
                 known_losses: view.known_losses.clone(),
                 match_seed: view.match_seed,
                 start: view.start,
