@@ -389,7 +389,8 @@ known route without visible ground threats are still required.
 Eco permanently enables its offensive once witnessed enemy destroyed-resource value is at least
 15% of its own lifetime mined Steel plus Oil (both totals must be positive). There is no 300-supply
 or seven-base prerequisite. The canonical host supplies only the controller's own collection totals
-through `AiFrame::lifetime_mined`; starting funds/refunds are excluded. SDK loss valuation matches
+through `AiFrame::lifetime_mined`; starting funds/refunds are excluded. Prepared scripted hosts
+forward the same player-specific `Game` counter through `PlayerView`, including observation frames. SDK loss valuation matches
 observer analysis, including zero-cost automatic Pump Jack losses.
 
 Possible enemy sites use enemy-relative geographic ranks up to Eco's completed-base count, bounded

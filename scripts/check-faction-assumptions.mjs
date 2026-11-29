@@ -431,6 +431,8 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/sim/src/game/services/pathing/authoring.rs",
   // Wide Tank transit and its inline captured-campus fixtures are intentionally kind-specific.
   "server/crates/sim/src/game/services/pathing/tank_clearance.rs",
+  // Inline Tank scheduling tests cover kind-specific strict-transit work accounting.
+  "server/crates/sim/src/game/services/pathing/request.rs",
   // Entrenchment Phase 3 gates trench creation on the current player's Entrenchment research.
   "server/crates/sim/src/game/services/entrenchment.rs",
   // Inline projectile tests spawn current units directly.

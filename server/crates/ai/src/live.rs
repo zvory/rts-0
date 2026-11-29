@@ -530,6 +530,7 @@ impl AiController {
 
         let view = PlayerView {
             known_losses: &context.known_losses,
+            own_lifetime_mined: context.own_lifetime_mined,
             match_seed: context.match_seed,
             player_id: self.player,
             tick,
