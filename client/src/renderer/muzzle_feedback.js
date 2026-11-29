@@ -1,3 +1,5 @@
+import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
+import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
 import { STATS } from "../config.js";
 import { KIND, WEAPON_KIND } from "../protocol.js";
 import { gfxNoFill, gfxCircle, gfxStrokeLine, gfxFill, gfxStroke } from "./native_graphics.js";
@@ -28,7 +30,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const target = state.entityById(f.to);
     const targetPos = f.shotOrigin ? f.targetPos : (target || f.targetPos);
 
-    const experimental = attacker.kind === KIND.RIFLEMAN && this._experimentalRiflemanFrameStrip?.();
+    const experimental = this._experimentalRiflemanFrameStrip?.(attacker);
     // The setting can be on while the atlas is still loading (or failed to load).
     // Keep normal-art feedback on its original clock during that fallback.
     let createdAt = f.createdAt;
@@ -65,6 +67,14 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       map: this._map,
       stat,
     });
+    if(experimental?.strip?.infantryAnimation){
+      const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
+      const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
+      const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;
+      const d=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;
+      const defaultPose=experimental.strip.infantryAnimation==='machine_gunner'?(context?.occupiedTrench?15:11):12;
+      origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:d*16+defaultPose,rigContainerScale(context),context?.occupiedTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+    }
     if (experimental) origin = uprightWorldPoint(this, attacker, origin);
     const mx = origin.x;
     const my = origin.y;

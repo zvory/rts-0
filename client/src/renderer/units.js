@@ -113,15 +113,16 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
   }
 
   const frameStripKey = liveFrameStripKeyForEntity(e);
+  const experimentalContext=this._experimentalGraphicsEnabled && !visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
   const visualFrameStrip = !visualOverride ? pools.visualFrameStrip
-    || (e.kind === KIND.RIFLEMAN ? this._experimentalRiflemanFrameStrip?.() : null) || null : null;
+    || this._experimentalRiflemanFrameStrip?.(e,experimentalContext) || null : null;
   const frameStrip = visualFrameStrip?.strip || (visualOverride ? null : liveFrameStripFor(this._liveFrameStripsByKind, frameStripKey));
   const frameStripTexture = visualFrameStrip?.texture || this._liveFrameStripTextures?.get?.(frameStripKey) || null;
   if (frameStrip && !frameStripTexture) {
     throw new Error(`missing live PNG frame-strip texture for unit kind ${e.kind}`);
   }
   if (frameStrip) {
-    const renderContext = pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
+    const renderContext = experimentalContext || pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
     applyRigAlpha(renderContext, pools.alpha);
     const frameStripMovement = pools.renderContext ? null : this._frameStripMovementVisual?.(e, state);
     if (frameStripMovement) {

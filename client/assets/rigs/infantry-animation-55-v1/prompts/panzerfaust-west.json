@@ -1,0 +1,39 @@
+{
+  "unit": "panzerfaust",
+  "heading": "west",
+  "roles": [
+    "idle",
+    "rifle-aim",
+    "run-1",
+    "run-2",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "equip-reach",
+    "equip-unsling",
+    "equip-shoulder",
+    "launcher-aim",
+    "launcher-release",
+    "launcher-recover",
+    "launcher-stow",
+    "rifle-shot"
+  ],
+  "columns": 4,
+  "rows": 4,
+  "status": "candidate-for-experimental-user-review",
+  "tool": "built-in image_gen",
+  "model": "not exposed",
+  "transparent_background": true,
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "prompt": "Use case: stylized-concept. Asset: full character-animation sprite sheet for a historical RTS. Generate exactly FOUR columns by FOUR rows, 16 occupied cells, row-major. Reference 1 is the AUTHORITATIVE posed 3D geometry/camera/layout guide. Reference 2 is the USER-REVIEWED character sheet for this exact heading: use ONLY RIGHT column character, standing only, for character appearance and proportions. Other figures in reference 2 must not appear in the output.\nEvery sprite faces WEST on the ground plane. Fixed orthographic camera 55 degrees ABOVE HORIZONTAL GROUND = 35 degrees from vertical/top-down, zero roll, same camera in every frame. Match reference 1's direction, anatomy, foreshortening, equipment contacts and common physical scale. Replace its crude geometric surfaces with finished character art in reference 2's RTS style. Do not copy an older camera; do not mirror sprites or drift headings. In profile views weapons follow anatomical forward, not camera.\nROW-MAJOR FRAME ROLES (zero-based): 0: idle; 1: rifle-aim; 2: run-1; 3: run-2; 4: run-3; 5: run-4; 6: run-5; 7: run-6; 8: equip-reach; 9: equip-unsling; 10: equip-shoulder; 11: launcher-aim; 12: launcher-release; 13: launcher-recover; 14: launcher-stow; 15: rifle-shot.\nFrames 2\u20137 must be SIX DISTINCT smoothly looping running poses, not copies: alternate foot contact, passing, push-off and airborne recovery, with knees bending, restrained torso bob and opposite leg timing. Carry the gun safely lowered in movement. Keep the same anatomy size, equipment, outfit and camera throughout. Idle is planted, gun lowered. Aimed poses have stock seated at right shoulder and cheek aligned, both hands supporting correctly. Shot/recoil subtly move shoulders/weapon while planted feet remain fixed. No gun firing while running.\nCharacter: Rifleman-sized/slender late-war German grenadier in camouflage uniform and helmet, a BIG Panzerfaust launcher strapped vertically on back, lowered wood-and-steel rifle in one-hand carry different from Rifleman. Camouflage is shades of MAGENTA/purple for team-material extraction, not bright pink fixed material. Natural brown boots/leather/wood, fixed olive/brass launcher and dark steel. Frames 1 and15 are rifle aim/rifle shot with launcher still on back. Frames8\u201314 show reaching for launcher, unslinging, shouldering horizontal launcher, aimed hold, release, recovery and stow. Rifle rests slung during launcher use; launcher leaves back and is held by both hands, never duplicated. No prone sprites. No projectile in source art; projectile/backblast are runtime-rendered separately.\nMATERIALS: shaded saturated magenta ONLY on designated team uniform/paint, preserve natural skin, leather, wood, dark steel, brass cartridges. No magenta skin or metal reflections. Match moderate RTS illustration detail, not photographic/heroic miniature. Genuinely transparent alpha background, NO ground, shadows, scenery, text, grid, arrows, glow, matte, flash, smoke or projectile. Runtime owns effects. Each cell must contain one COMPLETE body and weapon with transparent margins; preserve the guide's COMMON size/registration, do not fill each cell by independently scaling figures. Exactly 16 sprites. New animation candidates for user's experimental in-game review; do not imply visual approval.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/infantry-animation-55/client/assets/rigs/infantry-animation-55-v1/references/guides/panzerfaust-west.png",
+    "/tmp/rts-worktrees/infantry-animation-55/client/assets/rigs/infantry-static-55-review-v1/sources/west.png"
+  ],
+  "file": "sources/panzerfaust-west.png",
+  "generatedPath": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-d503e58b-73cc-4b36-9be1-bf6036f74ae6.png"
+}

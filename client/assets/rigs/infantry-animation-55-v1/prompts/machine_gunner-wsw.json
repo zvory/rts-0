@@ -1,0 +1,41 @@
+{
+  "unit": "machine_gunner",
+  "heading": "wsw",
+  "roles": [
+    "idle",
+    "run-1",
+    "run-2",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "lower",
+    "kneel-bipod",
+    "half-prone",
+    "prone-aim",
+    "prone-shot",
+    "trench-raise",
+    "trench-bipod",
+    "trench-aim",
+    "trench-shot"
+  ],
+  "columns": 4,
+  "rows": 4,
+  "status": "candidate-for-experimental-user-review",
+  "tool": "built-in image_gen",
+  "model": "not exposed",
+  "transparent_background": true,
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "prompt": "Edit IMAGE 2, the MG42 animation sprite sheet, using IMAGE 1 only as authoritative geometry/camera/layout guide and IMAGE 3 middle-column characters as appearance reference. Preserve the SAME sixteen MG animation poses in the SAME FOUR columns \u00d7 FOUR rows and row-major order: idle; run1; run2; run3; run4; run5; run6; lower; kneel-bipod; half-prone; prone-aim; prone-shot; trench-raise; trench-bipod; trench-aim; trench-shot. Keep all characters facing WEST-SOUTHWEST, fixed orthographic 55 degrees above ground / 35 degrees from vertical, same anatomy, Pickelhaube, crossed brass bandoliers and MG42. Keep the original character artwork and pose differences as faithfully as possible. This is a PRECISE BACKGROUND AND MARGIN REPAIR: REMOVE the gray backdrop, floor, cast shadows, haze and glow COMPLETELY. Output genuinely transparent RGBA with ZERO alpha outside the bodies and equipment; do not leave a semitransparent gray matte. Preserve opaque natural dark steel and gray metal highlights, natural skin, brown leather/wood, brass and magenta uniform cloth; background removal must not erase these. Uniformly reduce ALL sixteen sprites by about 20% within their respective cells to provide at least 25 pixels of genuinely transparent margin around complete boots, helmet spike, bipod and muzzle. Complete any previously edge-cropped boot from the pose guide. Do not independently enlarge prone cells, change the shared physical scale, add text, arrows, grid, effects or projectiles. No other changes. All frames remain animation candidates for experimental user review.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/infantry-animation-55/client/assets/rigs/infantry-animation-55-v1/references/guides/machine_gunner-wsw.png",
+    "/tmp/rts-worktrees/infantry-animation-55/client/assets/rigs/infantry-animation-55-v1/sources/rejected/machine_gunner-wsw-v1.png",
+    "/tmp/rts-worktrees/infantry-animation-55/client/assets/rigs/infantry-static-55-review-v1/sources/wsw.png"
+  ],
+  "generatedPath": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-3814e168-50c6-46a8-869c-9cc5ed462a14.png",
+  "file": "sources/machine_gunner-wsw.png",
+  "replacesRejected": "sources/rejected/machine_gunner-wsw-v1.png"
+}

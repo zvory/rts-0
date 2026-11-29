@@ -266,7 +266,7 @@ export function _ringRadius(e) {
     return { rx: body.halfLen + 7, ry: body.halfWidth + 7, cy: 2 };
   }
   const r = (entityBodyRadius(e) || 9) + 6;
-  return { rx: r, ry: r * 0.68, cy: e.kind === KIND.RIFLEMAN && this._experimentalRiflemanFrameStrip?.()?.strip.poseSequence ? 0 : r * 0.36 };
+  return { rx: r, ry: r * 0.68, cy: this._experimentalRiflemanFrameStrip?.(e)?.strip.poseSequence ? 0 : r * 0.36 };
 }
 
 export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ownerFactionId = null) {
@@ -293,7 +293,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
   }
   const barW = halfW * 2;
-  const experimental = e.kind === KIND.RIFLEMAN ? this._experimentalRiflemanFrameStrip?.() : null;
+  const experimental = this._experimentalRiflemanFrameStrip?.(e);
   if (experimental) {
     const scale = rigContainerScale(this._unitRenderContexts?.get?.(e.id));
     const pool = e.shotReveal || e.aboveFogReveal
@@ -331,7 +331,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
     if (dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
-  const barOrigin = e.kind === KIND.RIFLEMAN && this._experimentalRiflemanFrameStrip?.()
+  const barOrigin = this._experimentalRiflemanFrameStrip?.(e)
     ? uprightWorldPoint(this, e, { x: e.x, y: topY }) : { x: e.x, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;

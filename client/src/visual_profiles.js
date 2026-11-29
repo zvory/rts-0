@@ -165,6 +165,12 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
+  Object.freeze({
+    id: "infantry-animation-55",
+    label: "Directional infantry",
+    description: "Camera framing for Rifleman, MG42 and Panzerfaust animation review.",
+    initialCamera: cameraSnapshot(2016, 1900, 1.8),
+  }),
   ...GRASS_SURVEY_PROFILES,
   ...[
     [1, "Autotiled sandy bank", "Neighbor-selected edge and corner masks with sand and pebbles."],

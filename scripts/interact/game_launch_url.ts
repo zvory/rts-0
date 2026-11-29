@@ -81,6 +81,8 @@ function safeToken(value: unknown, fallback: string, maxLength: number) {
 }
 
 function withMapTilt(url: URL) {
+  const experimental = process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS;
+  if (experimental === "1" || experimental === "0") url.searchParams.set("rtsExperimentalGraphics", experimental);
   const tilt = Number(process.env.RTS_INTERACT_MAP_TILT);
   if (Number.isFinite(tilt) && tilt > 0 && tilt <= 45) url.searchParams.set("rtsMapTilt", String(tilt));
   return url.href;

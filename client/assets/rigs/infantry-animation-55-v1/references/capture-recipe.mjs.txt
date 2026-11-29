@@ -1,0 +1,33 @@
+import fs from 'node:fs';import {runCli}from'./scripts/interact/cli.ts';
+process.env.RTS_CLIENT_DIR=process.cwd()+'/client';process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS='1';
+const dir='/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578',evidence={};
+const cmd=async(ns,name,input={})=>{const r=await runCli([ns,name,JSON.stringify(input)]);if(!r.ok)throw Error(JSON.stringify(r.error));return r.result;},save=()=>fs.writeFileSync(dir+'/infantry-animation-55-evidence.json',JSON.stringify(evidence,null,2));
+try{
+ const opened=await cmd('lab','open',{map:'1v1-no-terrain',seed:1,viewport:{width:1100,height:900,deviceScaleFactor:1}}),sessionId=opened.sessionId;evidence.opened=opened;console.log(JSON.stringify({sessionId}));
+ evidence.catalog=await cmd('lab','catalog',{sessionId,categories:['players','units']});
+ await cmd('lab','time',{sessionId,control:{action:'pause'}});
+ await cmd('lab','update',{sessionId,updates:[{operation:'godMode',playerId:1,enabled:true},{operation:'godMode',playerId:2,enabled:true}]});
+ const kinds=['rifleman','machine_gunner','panzerfaust'],names=['rifle','mg','pf'];
+ const spawns=kinds.flatMap((kind,i)=>[{kind,owner:1,alias:names[i],x:1750,y:1800+i*150},{kind:'tank',owner:2,alias:'target-'+names[i],x:2150,y:1800+i*150}]);
+ evidence.spawned=await cmd('lab','spawn',{sessionId,spawns});
+ await cmd('lab','camera',{sessionId,camera:{action:'set',snapshot:{version:1,focus:{x:1950,y:1950},framingScale:2.2,boundsPolicy:'mapOverscroll'}}});
+ await cmd('lab','select',{sessionId,refs:names});
+ evidence.idle=await cmd('lab','screenshot',{sessionId,name:'infantry-55-idle',presentation:'clean',subjects:names,viewport:{width:1100,height:900,deviceScaleFactor:1}});save();console.log('idle captured');
+ for(let i=0;i<3;i++)await cmd('lab','order',{sessionId,playerId:1,command:{c:'move',units:[names[i]],x:1980,y:1800+i*150}});
+ evidence.movement=await cmd('lab','capture-fixed',{sessionId,name:'infantry-55-movement',fps:30,frameCount:90,viewport:{width:1100,height:900,deviceScaleFactor:1}});save();console.log('movement captured');
+ for(const name of names)await cmd('lab','order',{sessionId,playerId:1,command:{c:'attack',units:[name],target:'target-'+name}});
+ evidence.firing=await cmd('lab','capture-fixed',{sessionId,name:'infantry-55-firing',fps:30,frameCount:210,viewport:{width:1100,height:900,deviceScaleFactor:1}});save();console.log('firing captured');
+ evidence.combatInspect=await cmd('lab','inspect',{sessionId,refs:names,limit:20});
+ evidence.combat=await cmd('lab','screenshot',{sessionId,name:'infantry-55-combat',presentation:'clean',subjects:names,viewport:{width:1100,height:900,deviceScaleFactor:1}});save();
+ await cmd('lab','update',{sessionId,updates:[{operation:'research',playerId:2,upgrade:'entrenchment',completed:true}]});
+ await cmd('lab','spawn',{sessionId,spawns:[{kind:'machine_gunner',owner:2,alias:'trench-mg',x:2400,y:2450}]});
+ for(let i=0;i<3;i++)await cmd('lab','time',{sessionId,control:{action:'step',ticks:100}});
+ await cmd('lab','spawn',{sessionId,spawns:[{kind:'tank',owner:1,alias:'trench-target',x:2550,y:2450}]});
+ await cmd('lab','order',{sessionId,playerId:2,command:{c:'attack',units:['trench-mg'],target:'trench-target'}});
+ await cmd('lab','camera',{sessionId,camera:{action:'set',snapshot:{version:1,focus:{x:2470,y:2450},framingScale:3,boundsPolicy:'mapOverscroll'}}});
+ await cmd('lab','select',{sessionId,refs:['trench-mg']});
+ evidence.trenchAnimation=await cmd('lab','capture-fixed',{sessionId,name:'infantry-55-trench-mg',fps:30,frameCount:90,viewport:{width:1100,height:900,deviceScaleFactor:1}});save();
+ evidence.trenchInspect=await cmd('lab','inspect',{sessionId,refs:['trench-mg'],limit:5});
+ evidence.trench=await cmd('lab','screenshot',{sessionId,name:'infantry-55-trench',presentation:'clean',subjects:['trench-mg'],viewport:{width:1100,height:900,deviceScaleFactor:1}});save();console.log('trench captured');
+}catch(error){evidence.error=String(error);save();throw error;}
+finally{await cmd('lab','shutdown');}
