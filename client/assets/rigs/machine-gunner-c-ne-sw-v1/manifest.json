@@ -6,7 +6,8 @@
     "fromVertical": 35
   },
   "guideToAtlas": 0.42251102992553546,
-  "worldPixelsPerMetre": 35.91343754367051,
+  "worldPixelsPerMetre": 31.917794319437057,
+  "bodyLandmarks": "references/body-landmarks.json",
   "processing": "Source alpha; preserve magenta cloth; helmet-spike/sole body calibration for standing/running, guide cloth calibration for prone; one uniform scale per action/heading; single premultiplied downsample; idle soles/shoulders, stable running helmet/spike landmark, prone abdomen registration from exact guide cloth centroid; no baked muzzle flash",
   "registrations": [
     {
@@ -94,10 +95,17 @@
         128,
         192
       ],
-      "scale": 0.32247359944177356,
+      "scale": 0.2635381700320377,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
       "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.0814158266713,
+          300.94768507387755
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -112,10 +120,17 @@
         128,
         192
       ],
-      "scale": 0.32247359944177356,
+      "scale": 0.2635381700320377,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
       "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.50641582667132,
+          300.94768507387755
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -130,10 +145,17 @@
         128,
         192
       ],
-      "scale": 0.32247359944177356,
+      "scale": 0.2635381700320377,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
       "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.13141582667132,
+          300.94768507387755
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -148,10 +170,17 @@
         128,
         192
       ],
-      "scale": 0.32247359944177356,
+      "scale": 0.2635381700320377,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
       "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.71474916000466,
+          300.94768507387755
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -166,10 +195,17 @@
         128,
         192
       ],
-      "scale": 0.32247359944177356,
+      "scale": 0.2635381700320377,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
       "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.43141582667133,
+          300.94768507387755
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -184,10 +220,17 @@
         128,
         192
       ],
-      "scale": 0.32247359944177356,
+      "scale": 0.2635381700320377,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
       "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.79808249333797,
+          300.94768507387755
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -202,10 +245,17 @@
         128,
         192
       ],
-      "scale": 0.32247359944177356,
+      "scale": 0.2635381700320377,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
       "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          225.88141582667132,
+          300.94768507387755
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -220,10 +270,17 @@
         128,
         192
       ],
-      "scale": 0.32247359944177356,
+      "scale": 0.2635381700320377,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-ne.png",
       "sourceSha256": "0e9cb6c90aecb5cef9667e656f785013fc9222a6d0e1ce926405bfa3440eb65e",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.32247359944177356,
+        "sourcePivot": [
+          226.04808249333797,
+          300.94768507387755
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -238,10 +295,17 @@
         128,
         192
       ],
-      "scale": 0.39647954466945984,
+      "scale": 0.3086188253363188,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
       "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          208.63856019842981,
+          298.9532568021486
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -256,10 +320,17 @@
         128,
         192
       ],
-      "scale": 0.39647954466945984,
+      "scale": 0.3086188253363188,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
       "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          209.43612388835723,
+          298.33629213092513
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -274,10 +345,17 @@
         128,
         192
       ],
-      "scale": 0.39647954466945984,
+      "scale": 0.3086188253363188,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
       "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          210.76553004637816,
+          297.6872670333504
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -292,10 +370,17 @@
         128,
         192
       ],
-      "scale": 0.39647954466945984,
+      "scale": 0.3086188253363188,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
       "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          210.20712024428465,
+          297.10974629826654
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -310,10 +395,17 @@
         128,
         192
       ],
-      "scale": 0.39647954466945984,
+      "scale": 0.3086188253363188,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
       "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          209.5394483417421,
+          296.60430796629964
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -328,10 +420,17 @@
         128,
         192
       ],
-      "scale": 0.39647954466945984,
+      "scale": 0.3086188253363188,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
       "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          208.4654775832101,
+          298.28572514084095
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -346,10 +445,17 @@
         128,
         192
       ],
-      "scale": 0.39647954466945984,
+      "scale": 0.3086188253363188,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
       "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          208.71631287782984,
+          298.84284685718256
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -364,10 +470,17 @@
         128,
         192
       ],
-      "scale": 0.39647954466945984,
+      "scale": 0.3086188253363188,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-ne.png",
       "sourceSha256": "4c56c0ad24b236c27cf95c3b86ca2fa98c83904251618318d158674eda652797",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.39647954466945984,
+        "sourcePivot": [
+          208.3580393288646,
+          299.07005071519205
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -454,10 +567,17 @@
         128,
         192
       ],
-      "scale": 0.2972716041169891,
+      "scale": 0.2489159650029384,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
       "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          260.25495728362705,
+          387.759996312308
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -472,10 +592,17 @@
         128,
         192
       ],
-      "scale": 0.2972716041169891,
+      "scale": 0.2489159650029384,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
       "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          252.40971918838895,
+          387.759996312308
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -490,10 +617,17 @@
         128,
         192
       ],
-      "scale": 0.2972716041169891,
+      "scale": 0.2489159650029384,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
       "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          239.3918620455318,
+          387.759996312308
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -508,10 +642,17 @@
         128,
         192
       ],
-      "scale": 0.2972716041169891,
+      "scale": 0.2489159650029384,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
       "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          235.53352871219846,
+          387.759996312308
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -526,10 +667,17 @@
         128,
         192
       ],
-      "scale": 0.2972716041169891,
+      "scale": 0.2489159650029384,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
       "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          236.21352871219847,
+          387.759996312308
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -544,10 +692,17 @@
         128,
         192
       ],
-      "scale": 0.2972716041169891,
+      "scale": 0.2489159650029384,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
       "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          239.89649167516143,
+          387.759996312308
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -562,10 +717,17 @@
         128,
         192
       ],
-      "scale": 0.2972716041169891,
+      "scale": 0.2489159650029384,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
       "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          239.12707709929524,
+          387.759996312308
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -580,10 +742,17 @@
         128,
         192
       ],
-      "scale": 0.2972716041169891,
+      "scale": 0.2489159650029384,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/run-sw.png",
       "sourceSha256": "07873be1e5d955f3275eccf1dea39db872d121577a6e21cd06d49da5504a75f0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2972716041169891,
+        "sourcePivot": [
+          237.20625598492575,
+          387.759996312308
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -598,10 +767,17 @@
         128,
         192
       ],
-      "scale": 0.45305399594424883,
+      "scale": 0.36883713271901514,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
       "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          262.4950919903322,
+          264.42706814528265
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -616,10 +792,17 @@
         128,
         192
       ],
-      "scale": 0.45305399594424883,
+      "scale": 0.36883713271901514,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
       "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          253.34692736596466,
+          264.4848127702771
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -634,10 +817,17 @@
         128,
         192
       ],
-      "scale": 0.45305399594424883,
+      "scale": 0.36883713271901514,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
       "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          243.92156987536444,
+          264.36863041962624
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -652,10 +842,17 @@
         128,
         192
       ],
-      "scale": 0.45305399594424883,
+      "scale": 0.36883713271901514,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
       "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          217.43357665176475,
+          264.2553613176315
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -670,10 +867,17 @@
         128,
         192
       ],
-      "scale": 0.45305399594424883,
+      "scale": 0.36883713271901514,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
       "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          263.8255551268938,
+          217.05344870374768
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -688,10 +892,17 @@
         128,
         192
       ],
-      "scale": 0.45305399594424883,
+      "scale": 0.36883713271901514,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
       "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          254.32172980674784,
+          216.63228957793788
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -706,10 +917,17 @@
         128,
         192
       ],
-      "scale": 0.45305399594424883,
+      "scale": 0.36883713271901514,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
       "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          244.39299562386705,
+          216.83580072847232
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -724,10 +942,17 @@
         128,
         192
       ],
-      "scale": 0.45305399594424883,
+      "scale": 0.36883713271901514,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/prone-sw.png",
       "sourceSha256": "bdbe2b1716115c4e440800dc46ddf6f74987f2b0c76e492a4a5369a80d63beb0",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.45305399594424883,
+        "sourcePivot": [
+          217.8655184495697,
+          216.7809823009206
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -742,10 +967,17 @@
         128,
         192
       ],
-      "scale": 0.3692812938719247,
+      "scale": 0.28540265410871635,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-ne.png",
       "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.3692812938719247,
+        "sourcePivot": [
+          289.68157300025973,
+          440.47781196318033
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -760,10 +992,17 @@
         128,
         192
       ],
-      "scale": 0.3692812938719247,
+      "scale": 0.28540265410871635,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-ne.png",
       "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.3692812938719247,
+        "sourcePivot": [
+          253.92350649136768,
+          439.05223826957484
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -778,10 +1017,17 @@
         128,
         192
       ],
-      "scale": 0.3692812938719247,
+      "scale": 0.28540265410871635,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-ne.png",
       "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.3692812938719247,
+        "sourcePivot": [
+          294.3593887288725,
+          389.7935900150066
+        ]
+      }
     },
     {
       "heading": "ne",
@@ -796,10 +1042,17 @@
         128,
         192
       ],
-      "scale": 0.3692812938719247,
+      "scale": 0.28540265410871635,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-ne.png",
       "sourceSha256": "fba068ae4077e4a1a38b5fcfd78baf392b22c8f61b1f9df77fb3a81494e5eff1",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.3692812938719247,
+        "sourcePivot": [
+          286.6890072277889,
+          371.90911148989505
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -814,10 +1067,17 @@
         128,
         192
       ],
-      "scale": 0.2633459159124913,
+      "scale": 0.23127573944340313,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-sw.png",
       "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2633459159124913,
+        "sourcePivot": [
+          345.43697795226944,
+          456.3132380652569
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -832,10 +1092,17 @@
         128,
         192
       ],
-      "scale": 0.2633459159124913,
+      "scale": 0.23127573944340313,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-sw.png",
       "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2633459159124913,
+        "sourcePivot": [
+          301.27595894983637,
+          486.33768447329584
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -850,10 +1117,17 @@
         128,
         192
       ],
-      "scale": 0.2633459159124913,
+      "scale": 0.23127573944340313,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-sw.png",
       "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2633459159124913,
+        "sourcePivot": [
+          335.9667321289472,
+          381.8337604619812
+        ]
+      }
     },
     {
       "heading": "sw",
@@ -868,10 +1142,17 @@
         128,
         192
       ],
-      "scale": 0.2633459159124913,
+      "scale": 0.23127573944340313,
       "source": "client/assets/rigs/machine-gunner-c-ne-sw-v1/sources/deploy-sw.png",
       "sourceSha256": "ef5e1d684f9aebb242f0c5581fa24bd9f000b4239f1a47eefc04b142c6197c71",
-      "clipped": 0
+      "clipped": 0,
+      "landmarkBaseline": {
+        "scale": 0.2633459159124913,
+        "sourcePivot": [
+          311.9019175819018,
+          339.32734669516856
+        ]
+      }
     }
   ],
   "deployment": {

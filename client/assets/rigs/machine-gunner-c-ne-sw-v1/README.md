@@ -6,7 +6,9 @@ Primary references are actual posed skinned model renders: orthographic camera 5
 
 Canonical geometry and pose rotations are under `references`. The running cycle retargets the existing fixed-length run, preserving the selected right-shoulder carry and adding a free left-arm swing. The prone pose rotates around the abdomen; the gun/bipod remain stable while the upper body reacts. No baked muzzle flash. Runtime uses the game's native MG flash only when the authoritative weapon is deployed.
 
-Processing preserves opaque magenta cloth and natural material colors. Fixed/team-paint layers split before one premultiplied area downsample. One scale per heading/action: standing/running use helmet spike and soles against the model, avoiding the overhead gun as a size reference; prone uses the guide's cloth region. Running registration stabilizes the helmet horizontally and uses a small dip relative to idle. Prone cloth registration preserves the model's abdominal ground anchor. Padding changes do not move the game origin.
+Body sizes now use `references/body-landmarks.json`: named left/right helmet material landmarks are matched to the posed mesh at one shared model scale measured from the accepted standing idle. The cap search has one explicit receiver-overlap annotation in `landmark-overrides.json`. Running is reduced about 16–18%, prone about 19–22%; deployment intermediates use the same calibration. Each complete heading/action retains one uniform scale. Standing idle pixels are unchanged. Elbow and heel model landmarks are retained for inspection; hidden source joints are not guessed. This is a size check, not approval of the drawing’s anatomy.
+
+Processing preserves opaque magenta cloth and natural material colors. Fixed/team-paint layers split before one premultiplied area downsample. The first pilot used helmet-spike/sole and cloth-height measurements; the new named helmet-width calibration supersedes those action sizes. Running registration stabilizes the helmet horizontally and uses a small dip relative to idle. Prone cloth registration preserves the model's abdominal ground anchor. Padding changes do not move the game origin.
 
 Actual model geometry supplies 13 fitted shadow volumes per frame, physically low in prone. Native foot oval is suppressed. The candidate Lab profile `mg-human-ne-sw` changes no normal/live unit art. Setup uses the standing endpoint, four new lowering intermediates and the existing prone endpoint. Recovery runs that same sequence in reverse, using the native setup timer. No firing is shown before deployment completes.
 
@@ -16,6 +18,7 @@ Rebuild:
 node scripts/art/build-machine-gunner-ne-sw-poses.mjs
 node scripts/art/render-machine-gunner-ne-sw-guides.mjs
 # Built-in image generation: retained prompts/inputs; not repeated by these scripts.
+node scripts/art/measure-machine-gunner-landmarks.mjs
 node scripts/art/pack-machine-gunner-ne-sw.mjs
 node scripts/art/build-machine-gunner-deploy-poses.mjs
 node scripts/art/render-machine-gunner-ne-sw-guides.mjs --deploy
@@ -23,10 +26,12 @@ node scripts/art/pack-machine-gunner-deploy.mjs
 node scripts/art/build-machine-gunner-ne-sw-shadows.mjs
 node scripts/art/pack-machine-gunner-deploy.mjs
 node tests/machine_gunner_human_contracts.mjs
-node --experimental-strip-types scripts/art/capture-machine-gunner-deploy.mjs
-node --experimental-strip-types scripts/art/finish-machine-gunner-deploy.mjs
+node --experimental-strip-types scripts/art/capture-machine-gunner-sized.mjs
+node --experimental-strip-types scripts/art/finish-machine-gunner-sized.mjs
 ```
 
 Three.js authoring location can be set with `RTS_THREE_MODULE_ROOT`. Preview capture uses Interact normal authoritative orders and closes its private server/browser afterward. All raw generations and source model inputs remain separate from downsampled runtime assets.
 
 Transition provenance is in `prompts/deploy-ne.json` and `prompts/deploy-sw.json`; source sheets and posed GLBs remain alongside the first pilot. `deploy-preview.json` supersedes the earlier pose-switch recording. Both camera directions remain candidates awaiting user appearance review.
+
+`landmark-preview.json` supersedes both earlier recordings with the reduced running/prone sizes. The accepted idle row remains pixel-identical; body fitting does not stretch individual limbs or fabricate invisible joints.

@@ -1,0 +1,14 @@
+{
+  "status": "Measurement annotations only, not appearance approval",
+  "overrides": [
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 4,
+      "sourceLeft": [178, 150],
+      "sourceRight": [236, 150],
+      "uncertaintySourcePixels": 3,
+      "reason": "The receiver touches the helmet's left edge in this frame; its metal must not be included in the leather-shell measurement. Visible leather outline annotated directly."
+    }
+  ]
+}

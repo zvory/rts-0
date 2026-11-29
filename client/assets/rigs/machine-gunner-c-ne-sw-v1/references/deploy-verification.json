@@ -30,5 +30,10 @@
     "fixed": "55fd2a349d39a05848b992609fb2288b6b9ec1e5af42ff39241d8204e6d7571c",
     "paint": "dfc93afcf9752803db68f85a9091987c3be55c00399cf19e8f1f58b943aa8c78",
     "neutral": "b9a45c6e26e6251c16608ba7d255c43b956fddb3b91b301290ed6385b6bcc563"
+  },
+  "preservedIdleLayerSha256": {
+    "fixed": "6711cab2102ff1020033bd2b3bc297293316675d996a6400fcf30f5ffb262be3",
+    "paint": "82c8a2a269796dbec3826888ed83e469b185e0a792b0071fdf8dcb5d3bbe3d78",
+    "neutral": "cd5c8d2cbf6c00d6883cf8a77636a40d05c6acdd63e8eff135c9a6ad0e811db2"
   }
 }
