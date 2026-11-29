@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "name": "scout_car-machine_gun-v3",
+  "units": "metres",
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "pixelsPerUnit": 100,
+  "primitives": [
+    {
+      "id": "pedestal",
+      "shape": "tube",
+      "start": [
+        -0.75,
+        0,
+        0.9
+      ],
+      "end": [
+        -0.75,
+        0,
+        1.65
+      ],
+      "radius": 0.07,
+      "color": [
+        65,
+        69,
+        71
+      ]
+    },
+    {
+      "id": "receiver",
+      "shape": "box",
+      "center": [
+        -0.48,
+        0,
+        1.72
+      ],
+      "size": [
+        0.6,
+        0.15,
+        0.18
+      ],
+      "color": [
+        65,
+        69,
+        71
+      ]
+    },
+    {
+      "id": "barrel",
+      "shape": "tube",
+      "start": [
+        -0.18,
+        0,
+        1.72
+      ],
+      "end": [
+        0.8,
+        0,
+        1.72
+      ],
+      "radius": 0.045,
+      "color": [
+        65,
+        69,
+        71
+      ]
+    },
+    {
+      "id": "stock",
+      "shape": "box",
+      "center": [
+        -0.9,
+        0,
+        1.72
+      ],
+      "size": [
+        0.3,
+        0.12,
+        0.13
+      ],
+      "color": [
+        120,
+        78,
+        42
+      ]
+    },
+    {
+      "id": "ammo-box",
+      "shape": "box",
+      "center": [
+        -0.5,
+        -0.18,
+        1.65
+      ],
+      "size": [
+        0.3,
+        0.25,
+        0.3
+      ],
+      "color": [
+        65,
+        69,
+        71
+      ]
+    }
+  ]
+}

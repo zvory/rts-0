@@ -1,0 +1,527 @@
+{
+  "status": "technical-packing-only-not-visual-approval",
+  "records": [
+    {
+      "unit": "tank",
+      "part": "hull",
+      "heading": "ne",
+      "frame": 0,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/tank-hull-pair.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 887,
+        "h": 484
+      },
+      "sourceSha256": "ea2decf2ae7b65378a67e6d2c514083e9a381a61245dd53e1d9d5d1f584947b9",
+      "sourcePivot": [
+        475.8977727299873,
+        318.4090548261855
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.384973253182523,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "method": "Manual turret-ring attachment landmark with posed-model common pivot",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 4.112783067717601
+    },
+    {
+      "unit": "tank",
+      "part": "hull",
+      "heading": "sw",
+      "frame": 1,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/tank-hull-pair.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 887,
+        "h": 484
+      },
+      "sourceSha256": "ea2decf2ae7b65378a67e6d2c514083e9a381a61245dd53e1d9d5d1f584947b9",
+      "sourcePivot": [
+        483.22540883943344,
+        303.38113038711015
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.3803356283934621,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "method": "Manual turret-ring attachment landmark with posed-model common pivot",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 5.626060661617487
+    },
+    {
+      "unit": "tank",
+      "part": "turret",
+      "heading": "ne",
+      "frame": 2,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/tank-turret-pair.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 887,
+        "h": 403
+      },
+      "sourceSha256": "f4ef7dad7c2a3dda7e473e1ccb0bff42a6831dcee04b6df0071bc729462a7f04",
+      "sourcePivot": [
+        421.2477530351812,
+        306.11247050799307
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.33092287016842264,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "method": "Manual turret-ring attachment landmark with posed-model common pivot",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 3.754672183695618
+    },
+    {
+      "unit": "tank",
+      "part": "turret",
+      "heading": "sw",
+      "frame": 3,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/tank-turret-pair.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 887,
+        "h": 403
+      },
+      "sourceSha256": "f4ef7dad7c2a3dda7e473e1ccb0bff42a6831dcee04b6df0071bc729462a7f04",
+      "sourcePivot": [
+        468.565277836139,
+        275.0655027736279
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.3362727079822866,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "method": "Manual turret-ring attachment landmark with posed-model common pivot",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 5.407840050659672
+    },
+    {
+      "unit": "scout_car",
+      "part": "body",
+      "heading": "ne",
+      "frame": 0,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/scout_car-body-pair.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 887,
+        "h": 560
+      },
+      "sourceSha256": "43c6ca05eae7748c8d8dce70823bd4636f4f74cd9673f945f406600ec48e862e",
+      "sourcePivot": [
+        415.0319912553995,
+        407.25418828140465
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.36083019866884486,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "method": "Manual rear cargo-floor / pedestal-base contact",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 1.4379699722422856
+    },
+    {
+      "unit": "scout_car",
+      "part": "body",
+      "heading": "sw",
+      "frame": 1,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/scout_car-body-pair.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 887,
+        "h": 560
+      },
+      "sourceSha256": "43c6ca05eae7748c8d8dce70823bd4636f4f74cd9673f945f406600ec48e862e",
+      "sourcePivot": [
+        445.3186130788254,
+        335.47096185123905
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.35591587921996437,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "method": "Manual rear cargo-floor / pedestal-base contact",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 0.4913888762726515
+    },
+    {
+      "unit": "scout_car",
+      "part": "machine_gun",
+      "heading": "ne",
+      "frame": 2,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/scout_car-machine_gun-pair.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 887,
+        "h": 327
+      },
+      "sourceSha256": "3f02436ee7fadb49a631d4636c051dbe83e7a68c4bf195eab6a8a7384483d220",
+      "sourcePivot": [
+        553.1838105646768,
+        262.21837988321903
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.1840948279803479,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "method": "Manual rear cargo-floor / pedestal-base contact",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 2.9093844821458674
+    },
+    {
+      "unit": "scout_car",
+      "part": "machine_gun",
+      "heading": "sw",
+      "frame": 3,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/scout_car-machine_gun-pair.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 887,
+        "h": 327
+      },
+      "sourceSha256": "3f02436ee7fadb49a631d4636c051dbe83e7a68c4bf195eab6a8a7384483d220",
+      "sourcePivot": [
+        317.179477380904,
+        436.1028065903806
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.16346057908743103,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "method": "Manual rear cargo-floor / pedestal-base contact",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 1.027645738564047
+    },
+    {
+      "unit": "command_car",
+      "part": "body",
+      "heading": "ne",
+      "frame": 0,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/command_car-body-pair.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 887,
+        "h": 887
+      },
+      "sourceSha256": "ab69589f9f66bd8b6abccba5786135892c097a18fb9d7897413a7a03f629b355",
+      "sourcePivot": [
+        447.54701832501775,
+        459.3882526630274
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.3002914915229111,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "method": "Uniform component-to-posed-model registration, projected common ground origin",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 1.4063051116980319
+    },
+    {
+      "unit": "command_car",
+      "part": "body",
+      "heading": "sw",
+      "frame": 1,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/command_car-body-pair.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 887,
+        "h": 887
+      },
+      "sourceSha256": "ab69589f9f66bd8b6abccba5786135892c097a18fb9d7897413a7a03f629b355",
+      "sourcePivot": [
+        445.49049719115516,
+        457.7606148727667
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.3001418636230937,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "method": "Uniform component-to-posed-model registration, projected common ground origin",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 1.475067415351532
+    },
+    {
+      "unit": "anti_tank_gun",
+      "part": "body",
+      "heading": "ne",
+      "frame": 0,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/anti_tank_gun-body-pair.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 887,
+        "h": 568
+      },
+      "sourceSha256": "1cb7ef0e75b5456cb629b94cb2bf6d8d2c1d399409ce73648df36ff64c8b27c6",
+      "sourcePivot": [
+        477.16469813010906,
+        334.65817301133734
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.3596813069480421,
+      "worldScale": 0.5,
+      "worldPerMetre": 17,
+      "method": "Uniform component-to-posed-model registration, projected common ground origin",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 2.275991122427911
+    },
+    {
+      "unit": "anti_tank_gun",
+      "part": "body",
+      "heading": "sw",
+      "frame": 1,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/anti_tank_gun-body-pair.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 887,
+        "h": 568
+      },
+      "sourceSha256": "1cb7ef0e75b5456cb629b94cb2bf6d8d2c1d399409ce73648df36ff64c8b27c6",
+      "sourcePivot": [
+        449.02549232417755,
+        335.75162785907276
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.36084194960876737,
+      "worldScale": 0.5,
+      "worldPerMetre": 17,
+      "method": "Uniform component-to-posed-model registration, projected common ground origin",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 6.061889809032039
+    },
+    {
+      "unit": "mortar_team",
+      "part": "body",
+      "heading": "ne",
+      "frame": 0,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/mortar_team-body-pair.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 1086,
+        "h": 724
+      },
+      "sourceSha256": "3322da4e7b56ddffca0cd6436bc865578a9ace98a7cbf490ea254a18222de21b",
+      "sourcePivot": [
+        624.9757321870479,
+        432.9518921586821
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.20222339795986466,
+      "worldScale": 0.5,
+      "worldPerMetre": 14,
+      "method": "Uniform component-to-posed-model registration, projected common ground origin",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 1.6763214925598504
+    },
+    {
+      "unit": "mortar_team",
+      "part": "body",
+      "heading": "sw",
+      "frame": 1,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/mortar_team-body-pair.png",
+      "sourceCell": {
+        "left": 1086,
+        "top": 0,
+        "w": 1085,
+        "h": 724
+      },
+      "sourceSha256": "3322da4e7b56ddffca0cd6436bc865578a9ace98a7cbf490ea254a18222de21b",
+      "sourcePivot": [
+        449.02561905779834,
+        478.53484905709837
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.19450894453248618,
+      "worldScale": 0.5,
+      "worldPerMetre": 14,
+      "method": "Uniform component-to-posed-model registration, projected common ground origin",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 1.1232678215642977
+    },
+    {
+      "unit": "rocket_launcher",
+      "part": "body",
+      "heading": "ne",
+      "frame": 0,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/rocket_launcher-body-pair.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 887,
+        "h": 887
+      },
+      "sourceSha256": "b051c349121645afd47ba681ffc7e18853d7c48356241f6be4fc65a201878c36",
+      "sourcePivot": [
+        440.56837913877,
+        464.8281465448636
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.3043104563603452,
+      "worldScale": 0.5,
+      "worldPerMetre": 13,
+      "method": "Uniform component-to-posed-model registration, projected common ground origin",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 0.5992626999413346
+    },
+    {
+      "unit": "rocket_launcher",
+      "part": "body",
+      "heading": "sw",
+      "frame": 1,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/rocket_launcher-body-pair.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 887,
+        "h": 887
+      },
+      "sourceSha256": "b051c349121645afd47ba681ffc7e18853d7c48356241f6be4fc65a201878c36",
+      "sourcePivot": [
+        463.17541947173123,
+        467.7427947171351
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.30817627012756393,
+      "worldScale": 0.5,
+      "worldPerMetre": 13,
+      "method": "Uniform component-to-posed-model registration, projected common ground origin",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 2.2321090177724727
+    },
+    {
+      "unit": "worker",
+      "part": "body",
+      "heading": "ne",
+      "frame": 0,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/worker-body-pair.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 887,
+        "h": 887
+      },
+      "sourceSha256": "26fb6cb3fbb88eb6d93d12f2b29e711602476f324359cdee028382426e388025",
+      "sourcePivot": [
+        463.42808683853457,
+        635.5
+      ],
+      "texturePivot": [
+        160,
+        260
+      ],
+      "scale": 0.24441379310344827,
+      "worldScale": 0.5,
+      "worldPerMetre": 30,
+      "method": "Boot contact center and hair-to-boot span (44.3 world px); shovel does not shrink worker",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 0.758512055779704
+    },
+    {
+      "unit": "worker",
+      "part": "body",
+      "heading": "sw",
+      "frame": 1,
+      "source": "client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/sources/worker-body-pair.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 887,
+        "h": 887
+      },
+      "sourceSha256": "26fb6cb3fbb88eb6d93d12f2b29e711602476f324359cdee028382426e388025",
+      "sourcePivot": [
+        369.99375,
+        650.5
+      ],
+      "texturePivot": [
+        160,
+        260
+      ],
+      "scale": 0.24783216783216783,
+      "worldScale": 0.5,
+      "worldPerMetre": 30,
+      "method": "Boot contact center and hair-to-boot span (44.3 world px); shovel does not shrink worker",
+      "clipped": 0,
+      "sourceBorderPixels": 0,
+      "principalAngleErrorDegrees": 2.3398396755355293
+    }
+  ]
+}
