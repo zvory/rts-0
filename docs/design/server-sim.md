@@ -2088,7 +2088,8 @@ the normalized line; other prefixes progressively subdivide those intervals. Pha
 serialized u64 `line_rally_sequence` ordinal; successful line-rally spawns advance it once, shared
 by all queued line stages. Failed or blocked spawns do not advance it. Replacing/clearing the first
 rally or clearing Lab production resets it; appending a stage retains it. The 24-bit pattern repeats after 2^24 line-rally units; the u64
-counter also wraps safely. Checkpoint restore and fingerprints preserve the next ordinal.
+counter also wraps safely. Zero is the omitted/default value, preserving fingerprints when no line
+rally has advanced; checkpoint restore and fingerprints preserve every nonzero next ordinal.
 Sampling reads no existing units or pending destinations and bypasses point-rally occupancy
 reservation; normal movement handles terrain and collisions. Only resolved points reach unit
 orders; the original line remains in production state and private selected-building markers.
