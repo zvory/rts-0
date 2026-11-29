@@ -58,9 +58,9 @@ export function destroyTankEightParts(instance) {
   instance.tankTurret = null;
 }
 
-export function tankEightMuzzle(strip, entity, weaponKind, visualScale = 1) {
+export function tankEightMuzzle(strip, entity, weaponKind, visualScale = 1, context = {}) {
   const weapon = tankEightDirection(entity.weaponFacing ?? entity.facing);
-  const offset = tankEightTurretOffset(strip, entity);
+  const offset = tankEightTurretOffset(strip, entity, context);
   const pivot = strip.frameOrigins[offset.frame];
   // Coax feedback stays near the mantlet; cannon feedback uses the tube tip.
   const factor = weaponKind === WEAPON_KIND.TANK_COAX ? 0.55 : 1;

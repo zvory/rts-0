@@ -59,7 +59,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
 }
 
 export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationState = null) {
-  if (strip.tankDirectionalParts) return tankEightDirection(entity.facing);
+  if (strip?.tankDirectionalParts) return tankEightDirection(entity.facing);
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;

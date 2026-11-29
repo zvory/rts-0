@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { _experimentalTankFrameStrip } from '../../client/src/renderer/experimental_graphics.js';
 import { TANK_EIGHT_STRIP as strip } from '../../client/src/renderer/rigs/tank_eight_metadata.js';
 import { tankEightDirection, tankEightMuzzle, tankEightTurretOffset } from '../../client/src/renderer/rigs/tank_eight_animation.js';
-import { renderFrameStripUnit, frameStripFrameIndex } from '../../client/src/renderer/rigs/frame_strip_runtime.js';
+import { renderFrameStripUnit, frameStripFrameIndex, frameStripVisualFacing } from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import { createInspectionPngPixiFactory, FakeContainer } from '../helpers/rig_inspection_pixi.mjs';
+
+assert.equal(frameStripVisualFacing({ facing: 0.7 }), 0.7, 'entity-only facing retains its null-strip fallback');
 
 let loads = 0;
 const state = { _experimentalGraphicsEnabled: false,
@@ -37,6 +39,15 @@ for (let hull = 0; hull < 8; hull++) for (let weapon = 0; weapon < 8; weapon++) 
   const point = tankEightMuzzle(strip, e, 'tank_cannon');
   assert(Number.isFinite(point.x) && Number.isFinite(point.y));
   if (hull === weapon) assert.equal(offset.x, 0, 'shared-heading attachments retain their common pivot');
+  const recoilContext = { recoilWeaponKind: 'tank_cannon', recoilProgress: 1 };
+  const recoilingOffset = tankEightTurretOffset(strip, e, recoilContext);
+  const recoilingMuzzle = tankEightMuzzle(strip, e, 'tank_cannon', 1.25, recoilContext);
+  const restingMuzzle = tankEightMuzzle(strip, e, 'tank_cannon', 1.25);
+  for (const axis of ['x', 'y']) {
+    assert(Math.abs(recoilingMuzzle[axis] - restingMuzzle[axis]
+      - (recoilingOffset[axis] - offset[axis]) * 1.25) < 1e-10,
+    'muzzle and turret share recoil and visual scale');
+  }
   const coax = tankEightTurretOffset(strip, e, { recoilWeaponKind: 'tank_coax', recoilProgress: 1 });
   assert.deepEqual(coax, offset, 'coax cannot recoil the entire turret');
 }

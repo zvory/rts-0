@@ -79,7 +79,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     }
     if (experimental) origin = uprightWorldPoint(this, attacker, origin);
     if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
-      attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id))));
+      attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
+      this._unitRenderContexts?.get?.(attacker.id)));
     const mx = origin.x;
     const my = origin.y;
 

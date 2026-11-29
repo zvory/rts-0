@@ -26,15 +26,15 @@ stretching. The turret pivot follows the hull's modeled ring, and turret directi
 selected independently from authoritative weaponFacing. Both parts snap to the nearest
 of eight directions. Small procedural recoil uses the existing game recoil clock.
 
-The temporary preview maps firing-effect origins to the new turret's muzzle landmarks
+The integrated renderer maps firing-effect origins to the new turret's muzzle landmarks
 and uses the existing game flash/tracer drawing. It changes no firing timing, damage,
 target selection, authority, or wire protocol.
 
 ## Review scene and validation
 
 The blue tank follows queued move orders around an eight-sided circuit while automatically
-engaging the stationary orange tank. Both are invulnerable Lab subjects. Yellow arrows
-show hull facing, cyan arrows weapon facing. The recording uses actual server movement,
+engaging the stationary orange tank. Both are invulnerable Lab subjects. The archived candidate preview used yellow arrows
+for hull facing and cyan arrows for weapon facing; the integrated renderer omits those guides. The recording uses actual server movement,
 target acquisition and shot feedback; no scripted pose replacement or firing-frame art.
 
 Final capture/evidence live under output/kriegsia-tank-eight-review/ from the task root.
@@ -53,7 +53,6 @@ From this worktree with dependencies available:
 ```sh
 node scripts/art/prepare-tank-eight-review.mjs
 node scripts/art/pack-tank-eight-review.mjs
-node scripts/art/install-tank-eight-preview.mjs
 node scripts/art/capture-tank-eight-fixed-demo.mjs
 ```
 
@@ -62,7 +61,7 @@ image tool and remain documented in prompts/. Preparing references expects the a
 in-game screenshot at output/kriegsia-55-v5-review/vehicles.png; the generated reference
 is already archived here, so skip preparation when replaying the existing candidate.
 
-Installation temporarily changes tracked renderer sources and writes a preview module.
-Restore files from review/source-backups.json and remove
-client/src/renderer/rigs/tank_eight_preview.js after capture. The installer records the
-source originals before writing, and rejects missing patch points before any source edit.
+Capture uses the integrated renderer with `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1`.
+No source installation or restoration is needed. The archived preview-module.js and
+strip.json describe the original candidate; live metadata is in
+client/src/renderer/rigs/tank_eight_metadata.js.
