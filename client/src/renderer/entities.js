@@ -253,6 +253,13 @@ function usesVehicleSelectionBody(kind) {
   return kind === KIND.SCOUT_PLANE || isVehicleBodyKind(kind);
 }
 
+function renderedMachineGunnerCandidate(renderer, entity) {
+  const pool = entity.shotReveal || entity.aboveFogReveal
+    ? renderer._liveRigPools?.liveShotRevealRigs : renderer._liveRigPools?.liveUnitRigs;
+  const instance = pool?.get?.(entity.id);
+  return instance?.strip?.mgHumanAnimation ? instance : null;
+}
+
 export function _ringRadius(e) {
   const stat = STATS[e.kind] || {};
   if (isBuilding(e.kind)) {
@@ -266,7 +273,8 @@ export function _ringRadius(e) {
     return { rx: body.halfLen + 7, ry: body.halfWidth + 7, cy: 2 };
   }
   const r = (entityBodyRadius(e) || 9) + 6;
-  const strip = this._experimentalRiflemanFrameStrip?.(e)?.strip;
+  const strip = renderedMachineGunnerCandidate(this, e)?.strip
+    || this._experimentalRiflemanFrameStrip?.(e)?.strip;
   return { rx: r, ry: r * 0.68, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation ? 0 : r * 0.36 };
 }
 
@@ -294,7 +302,8 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
   }
   const barW = halfW * 2;
-  const experimental = this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e);
+  const experimental = renderedMachineGunnerCandidate(this, e)
+    || this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e);
   if (experimental) {
     const scale = rigContainerScale(this._unitRenderContexts?.get?.(e.id));
     const pool = e.shotReveal || e.aboveFogReveal
@@ -332,7 +341,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
     if (dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
-  const barOrigin = (this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e))
+  const barOrigin = experimental
     ? uprightWorldPoint(this, e, { x: e.x, y: topY }) : { x: e.x, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
