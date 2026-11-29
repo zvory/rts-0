@@ -45,7 +45,10 @@ node scripts/art/capture-kriegsia-angle-v5.mjs
 ```
 
 The install step temporarily patches renderer sources. Restore from
-review/source-backups.json, then remove client/src/renderer/rigs/kriegsia_angle_preview.js.
+review/source-backups.json, then remove client/src/renderer/rigs/kriegsia_angle_preview.js
+and review/source-backups.json. The installer checks all patch points before writing,
+keeps recovery sources before installation, and refuses to overwrite an existing preview
+or backup. Capture tools shut down Interact even if capture fails.
 The delivered preview module is archived in review/preview-module.js. The original
 worktree also retained a local preview-client.patch; it is not part of this archive.
 Tracked source restoration and Interact shutdown were completed after final capture.

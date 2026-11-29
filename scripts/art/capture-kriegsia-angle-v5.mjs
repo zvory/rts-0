@@ -1,7 +1,11 @@
 import fs from'node:fs';import path from'node:path';import{runCli}from'../interact/cli.ts';
 const root=path.resolve(import.meta.dirname,'../..');process.chdir(root);const dest='output/kriegsia-55-v5-review';fs.mkdirSync(dest,{recursive:true});
 const call=async(name,input)=>{const r=await runCli(['lab',name,JSON.stringify(input)]);if(!r.ok)throw Error(name+': '+JSON.stringify(r.error));return r.result;};
-const {sessionId}=await call('open',{map:'1v1-no-terrain',seed:1,viewport:{width:1100,height:820,deviceScaleFactor:2}});fs.writeFileSync(dest+'/catalog.json',JSON.stringify(await call('catalog',{sessionId,categories:['players','units']}),null,2));await call('time',{sessionId,control:{action:'pause'}});
+const {sessionId}=await call('open',{map:'1v1-no-terrain',seed:1,viewport:{width:1100,height:820,deviceScaleFactor:2}});
+try {
+fs.writeFileSync(dest+'/catalog.json',JSON.stringify(await call('catalog',{sessionId,categories:['players','units']}),null,2));await call('time',{sessionId,control:{action:'pause'}});
 const groups=[{name:'vehicles',units:['tank','scout_car','command_car'],y:1568},{name:'support-and-worker',units:['anti_tank_gun','mortar_team','worker'],y:1568},{name:'katyusha-and-independent-weapons',units:['rocket_launcher','tank','scout_car'],y:2400}],evidence=[];
 for(const group of groups){const spawns=group.units.flatMap((kind,row)=>['ne','sw'].map((h,col)=>({owner:1,kind,x:col?2208:1888,y:group.y+row*224,alias:kind+'_'+h}))),refs=spawns.map(s=>s.alias);await call('spawn',{sessionId,spawns});const inspected=await call('inspect',{sessionId,refs,limit:8});await call('camera',{sessionId,camera:{action:'set',snapshot:{version:1,focus:{x:2048,y:group.y+224},framingScale:1.3,boundsPolicy:'mapOverscroll'}}});await call('select',{sessionId,refs:[]});const capture=await call('screenshot',{sessionId,name:'paired-v5-'+group.name,presentation:'clean',viewport:{width:1100,height:820,deviceScaleFactor:2},subjects:refs});if(!capture.readiness.ready||capture.readiness.renderErrors.length)throw Error('Invalid capture');const file=path.resolve(dest+'/'+group.name+'.png');if(capture.preview.localPath)fs.copyFileSync(capture.preview.localPath,file);else{const r=await fetch(capture.preview.url);if(!r.ok)throw Error('Capture fetch failed');fs.writeFileSync(file,Buffer.from(await r.arrayBuffer()));}evidence.push({group,file,inspected,...capture});fs.writeFileSync(dest+'/evidence.json',JSON.stringify(evidence,null,2));console.log(JSON.stringify({file,ready:capture.readiness.ready,errors:capture.readiness.renderErrors}));await call('remove',{sessionId,refs});}
-await call('shutdown',{});
+} finally {
+  await call('shutdown',{});
+}

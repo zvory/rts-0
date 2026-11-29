@@ -1,5 +1,20 @@
-import fs from'node:fs';const root='client/assets/rigs/kriegsia-55-ne-sw-candidates-v5',spec=JSON.parse(fs.readFileSync(root+'/review/strips.json')),backups={};fs.writeFileSync('client/src/renderer/rigs/kriegsia_angle_preview.js','// LOCAL CANDIDATE REVIEW ONLY.\nexport const ANGLE_REVIEW_STRIPS='+JSON.stringify(spec)+';\n');
-function patch(f,from,to){if(!(f in backups))backups[f]=fs.readFileSync(f,'utf8');const s=fs.readFileSync(f,'utf8');if(!s.includes(from))throw Error('No patch point '+f);fs.writeFileSync(f,s.replace(from,to));}
+import fs from 'node:fs';
+const root = 'client/assets/rigs/kriegsia-55-ne-sw-candidates-v5';
+const backupFile = root + '/review/source-backups.json';
+const previewFile = 'client/src/renderer/rigs/kriegsia_angle_preview.js';
+if (fs.existsSync(backupFile) || fs.existsSync(previewFile)) {
+  throw Error('Preview or recovery backup already exists. Restore the saved sources and remove the preview module and backup before installing again.');
+}
+const spec = JSON.parse(fs.readFileSync(root + '/review/strips.json'));
+const backups = {}, patched = {};
+function patch(file, from, to) {
+  if (!(file in backups)) patched[file] = backups[file] = fs.readFileSync(file, 'utf8');
+  const source = patched[file];
+  if (!source.includes(from) || source.indexOf(from) !== source.lastIndexOf(from)) {
+    throw Error('Expected one patch point in ' + file);
+  }
+  patched[file] = source.replace(from, to);
+}
 patch('client/src/experimental_graphics_settings.js','export function readExperimentalGraphicsEnabled(storage = undefined) {','export function readExperimentalGraphicsEnabled(storage = undefined) {\n return true;');
 patch('client/src/renderer/index.js','import { presentBattlefield }','import { ANGLE_REVIEW_STRIPS } from "./rigs/kriegsia_angle_preview.js";\nimport { presentBattlefield }');
 patch('client/src/renderer/index.js','this._liveFrameStripsByKind = createLiveFrameStrips();','this._liveFrameStripsByKind = new Map([...createLiveFrameStrips(),...Object.entries(ANGLE_REVIEW_STRIPS)]);');
@@ -16,7 +31,7 @@ patch('client/src/renderer/rigs/frame_strip_runtime.js','    updateItemRadiance(
       const label=new PIXI.Text({text:this.strip.unit.replaceAll('_',' ').toUpperCase()+' '+(frameIndex===0?'NE':'SW')+(cross?' / WEAPON '+(frameIndex===0?'SW':'NE'):''),style:{fontFamily:'monospace',fontSize:12,fill:0xffffff,stroke:{color:0x000000,width:2}}});label.anchor.set(.5,0);label.position.set(0,90);this.container.addChild(label);
     }
     updateItemRadiance(this, entity, renderContext.now || 0);`);
-fs.appendFileSync('client/src/renderer/rigs/frame_strip_runtime.js',`
+patched['client/src/renderer/rigs/frame_strip_runtime.js'] += `
 function reviewHeading(entity){return entity.x<2048?0:1;}
 function updateReviewComponents(renderer,instance,entity){
  const spec=instance.strip.previewReview;if(!spec||instance.silhouetteShadow)return;
@@ -30,5 +45,18 @@ function updateReviewComponents(renderer,instance,entity){
   child.sprite.position.set(offset.x,offset.y);child.sprite.tint=instance.sprite.tint;child.sprite.visible=true;updateUprightUnitSprite(renderer,child);
  }
 }
-`);
-fs.writeFileSync(root+'/review/source-backups.json',JSON.stringify(backups));console.log('Installed local independent-component preview');
+`;
+// Finish every patch in memory and persist recovery data before touching renderer sources.
+fs.writeFileSync(backupFile, JSON.stringify(backups), { flag: 'wx' });
+let previewCreated = false;
+try {
+  fs.writeFileSync(previewFile, '// LOCAL CANDIDATE REVIEW ONLY.\nexport const ANGLE_REVIEW_STRIPS=' + JSON.stringify(spec) + ';\n', { flag: 'wx' });
+  previewCreated = true;
+  for (const [file, source] of Object.entries(patched)) fs.writeFileSync(file, source);
+} catch (error) {
+  for (const [file, source] of Object.entries(backups)) fs.writeFileSync(file, source);
+  if (previewCreated) fs.unlinkSync(previewFile);
+  fs.unlinkSync(backupFile);
+  throw error;
+}
+console.log('Installed local independent-component preview; recovery sources: ' + backupFile);
