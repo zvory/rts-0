@@ -1,16 +1,22 @@
-import { RIFLEMAN_EXPERIMENTAL_FRAME_STRIP } from "./rigs/rifleman_experimental_png_strip.js";
+import {STRIP as rifleman} from './rigs/infantry_rifleman_55_metadata.js';
+import {STRIP as machineGunner} from './rigs/infantry_machine_gunner_55_metadata.js';
+import {STRIP as panzerfaust} from './rigs/infantry_panzerfaust_55_metadata.js';
+import {KIND,WEAPON_KIND} from '../protocol.js';
 
-export function setExperimentalGraphicsEnabled(enabled) {
-  this._experimentalGraphicsEnabled = enabled === true;
-  if (enabled) this._experimentalRiflemanFrameStrip();
+export function setExperimentalGraphicsEnabled(enabled){
+ this._experimentalGraphicsEnabled=enabled===true;
+ if(enabled)this._experimentalRiflemanFrameStrip();
 }
-
-export function _experimentalRiflemanFrameStrip() {
-  if (!this._experimentalGraphicsEnabled) return null;
-  if (!this._experimentalRiflemanStrip) {
-    const strip = RIFLEMAN_EXPERIMENTAL_FRAME_STRIP;
-    const texture = this._visualFrameStripTextureFor("rifleman", strip);
-    if (texture) this._experimentalRiflemanStrip = { strip, texture };
-  }
-  return this._experimentalRiflemanStrip || null;
+// The historical method name remains the renderer seam for experimental infantry.
+export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){
+ if(!this._experimentalGraphicsEnabled)return null;
+ let key='rifleman',strip=rifleman;
+ if(entity?.kind===KIND.MACHINE_GUNNER){key='machine_gunner';strip=machineGunner;}
+ else if(entity?.kind===KIND.PANZERFAUST){
+  const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
+  if(entity.panzerfaustLoaded||Number.isFinite(entity.panzerfaustWindupProgress)||context?.recoilWeaponKind===WEAPON_KIND.PANZERFAUST_LOADED_SHOT&&context?.recoilProgress>0){key='panzerfaust';strip=panzerfaust;}
+ }else if(entity&&entity.kind!==KIND.RIFLEMAN)return null;
+ const cache=this._experimentalInfantryStrips??=new Map();
+ if(!cache.has(key)){const texture=this._visualFrameStripTextureFor(key,strip);if(texture)cache.set(key,{strip,texture});}
+ return cache.get(key)??null;
 }

@@ -31,7 +31,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 
 import { COLORS } from "../config.js";
 import { setExperimentalGraphicsEnabled, _experimentalRiflemanFrameStrip } from "./experimental_graphics.js";
-import { isUnit, isBuilding, isResource } from "../protocol.js";
+import { KIND, isUnit, isBuilding, isResource } from "../protocol.js";
 import { _drawBuilding } from "./buildings.js";
 import {
   _drawAboveFogHp,
@@ -703,6 +703,8 @@ export class Renderer {
           zoom: camera?.zoom,
           viewportWidth: camera?.viewW ?? this.app.renderer.screen?.width,
           viewportHeight: camera?.viewH ?? this.app.renderer.screen?.height,
+          experimentalInfantry: this._experimentalGraphicsEnabled,
+          proneMachineGunnerIds: this._experimentalGraphicsEnabled ? new Set(regularEntities.filter(e=>e.kind===KIND.MACHINE_GUNNER && !(Number(e.occupiedTrenchId)>0) && this._deployedWeaponSetupVisual(e).frameProgress>=.6).map(e=>e.id)) : null,
         }),
       );
     });

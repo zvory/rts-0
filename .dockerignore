@@ -144,3 +144,14 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/kriegsia-team-color/generated/mortar_team-atlas.png
 !client/assets/rigs/kriegsia-team-color/generated/scout_car-atlas.png
 !client/assets/rigs/kriegsia-team-color/generated/rocket_launcher-atlas.png
+
+# Directional infantry candidates explicitly requested behind experimental graphics.
+!client/assets/rigs/infantry-animation-55-v1/generated/rifleman-neutral.png
+!client/assets/rigs/infantry-animation-55-v1/generated/rifleman-fixed.png
+!client/assets/rigs/infantry-animation-55-v1/generated/rifleman-paint.png
+!client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-neutral.png
+!client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-fixed.png
+!client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-paint.png
+!client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png
+!client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png
+!client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png

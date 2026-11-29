@@ -1,0 +1,6939 @@
+{
+  "status": "animation-candidates-authorized-for-experimental-review",
+  "unit": "panzerfaust",
+  "roles": [
+    "idle",
+    "rifle-aim",
+    "run-1",
+    "run-2",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "equip-reach",
+    "equip-unsling",
+    "equip-shoulder",
+    "launcher-aim",
+    "launcher-release",
+    "launcher-recover",
+    "launcher-stow",
+    "rifle-shot"
+  ],
+  "frameCount": 256,
+  "worldScale": 0.6,
+  "maxAlphaError": 1,
+  "registrations": [
+    {
+      "frame": 0,
+      "heading": "south",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        162.27380952380952,
+        268.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 1,
+      "heading": "south",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        163.52450980392155,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 2,
+      "heading": "south",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.27380952380952,
+        268.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 3,
+      "heading": "south",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        155.27380952380952,
+        268.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 4,
+      "heading": "south",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        149.27380952380952,
+        268.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 5,
+      "heading": "south",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.27380952380952,
+        268.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 6,
+      "heading": "south",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        157.27380952380952,
+        268.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 7,
+      "heading": "south",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.27380952380952,
+        268.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 8,
+      "heading": "south",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        184,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 9,
+      "heading": "south",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        134.5144927536232,
+        240
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 10,
+      "heading": "south",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.2,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 11,
+      "heading": "south",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.4047619047619,
+        267.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 12,
+      "heading": "south",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        157.25,
+        267
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 13,
+      "heading": "south",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.8181818181818,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 14,
+      "heading": "south",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        192,
+        274
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 15,
+      "heading": "south",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-south.png",
+      "sourceSha256": "ffbd075317ef43a1218953b1be091c8fe3af22c048e1bca860df649aa73383ce",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        163,
+        272
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3421064390723446,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 16,
+      "heading": "ssw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        168.2641073080481,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 17,
+      "heading": "ssw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        167.73650793650793,
+        283.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 18,
+      "heading": "ssw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        149.2641073080481,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 19,
+      "heading": "ssw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        169.2641073080481,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 20,
+      "heading": "ssw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.2641073080481,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 21,
+      "heading": "ssw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        153.2641073080481,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 22,
+      "heading": "ssw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.2641073080481,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 23,
+      "heading": "ssw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        165.2641073080481,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 24,
+      "heading": "ssw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        123.34318181818182,
+        246
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 25,
+      "heading": "ssw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.51640926640925,
+        279.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 26,
+      "heading": "ssw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.2058823529412,
+        281.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 27,
+      "heading": "ssw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.96213093709883,
+        280.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 28,
+      "heading": "ssw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.65300784655622,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 29,
+      "heading": "ssw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.9111111111111,
+        278.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 30,
+      "heading": "ssw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.475,
+        282.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 31,
+      "heading": "ssw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-ssw.png",
+      "sourceSha256": "c329949d5dbc290846f95c1592669d9ff86fe1f0e878255493a736ccb613b9e7",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.35454545454547,
+        284.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29714820710893053,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 32,
+      "heading": "sw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        150.82916666666665,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 33,
+      "heading": "sw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.88536585365853,
+        287.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 34,
+      "heading": "sw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        128.82916666666665,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 35,
+      "heading": "sw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.82916666666665,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 36,
+      "heading": "sw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        157.82916666666665,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 37,
+      "heading": "sw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.82916666666665,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 38,
+      "heading": "sw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        156.82916666666665,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 39,
+      "heading": "sw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        177.82916666666665,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 40,
+      "heading": "sw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        154.30793650793652,
+        282
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 41,
+      "heading": "sw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.7821052631579,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 42,
+      "heading": "sw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        154.25631868131867,
+        281.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 43,
+      "heading": "sw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.07179487179488,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 44,
+      "heading": "sw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        155.77369281045753,
+        282.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 45,
+      "heading": "sw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.3277551020408,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 46,
+      "heading": "sw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        153.86904761904762,
+        281.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 47,
+      "heading": "sw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-sw.png",
+      "sourceSha256": "8776fb53ead6314bc364147601ba40f6215ab655b34cdc0b076c609180ec054d",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        159.125,
+        279.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29057775694363064,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 48,
+      "heading": "wsw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        168.5,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 49,
+      "heading": "wsw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        172,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 50,
+      "heading": "wsw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.5,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 51,
+      "heading": "wsw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        149.5,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 52,
+      "heading": "wsw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.5,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 53,
+      "heading": "wsw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.5,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 54,
+      "heading": "wsw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        157.5,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 55,
+      "heading": "wsw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        176.5,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 56,
+      "heading": "wsw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.5,
+        267
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 57,
+      "heading": "wsw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        167,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 58,
+      "heading": "wsw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.5,
+        267
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 59,
+      "heading": "wsw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        167.8,
+        267
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 60,
+      "heading": "wsw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.30434782608697,
+        269
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 61,
+      "heading": "wsw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        174.5,
+        269
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 62,
+      "heading": "wsw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.30434782608697,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 63,
+      "heading": "wsw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-wsw.png",
+      "sourceSha256": "2726e34a4989fc7956cec18bb7ddf719ef050cda759388fd52418e25765cef8b",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.8,
+        267
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.35759956156375605,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 64,
+      "heading": "west",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        151,
+        282
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 65,
+      "heading": "west",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        145.8148148148148,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 66,
+      "heading": "west",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        118,
+        282
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 67,
+      "heading": "west",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        132,
+        282
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 68,
+      "heading": "west",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        158,
+        282
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 69,
+      "heading": "west",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        126,
+        282
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 70,
+      "heading": "west",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        127,
+        282
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 71,
+      "heading": "west",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        140,
+        282
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 72,
+      "heading": "west",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        145.21212121212122,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 73,
+      "heading": "west",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        146.5,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 74,
+      "heading": "west",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        144,
+        284
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 75,
+      "heading": "west",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        146,
+        284
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 76,
+      "heading": "west",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        146.28571428571428,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 77,
+      "heading": "west",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        143.60714285714286,
+        285
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 78,
+      "heading": "west",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.5,
+        283
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 79,
+      "heading": "west",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-west.png",
+      "sourceSha256": "b83820a042c203cdfe6eed6d1a15e048cb0639e070997d133db0185b1f48459b",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.8148148148148,
+        285
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29090062111801246,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 80,
+      "heading": "wnw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.1578947368421,
+        255
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 81,
+      "heading": "wnw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        153,
+        256
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 82,
+      "heading": "wnw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.1578947368421,
+        255
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 83,
+      "heading": "wnw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.1578947368421,
+        255
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 84,
+      "heading": "wnw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.1578947368421,
+        255
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 85,
+      "heading": "wnw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.1578947368421,
+        255
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 86,
+      "heading": "wnw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        163.1578947368421,
+        255
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 87,
+      "heading": "wnw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.1578947368421,
+        255
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 88,
+      "heading": "wnw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.73333333333332,
+        256
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 89,
+      "heading": "wnw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.5,
+        255
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 90,
+      "heading": "wnw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.35620915032678,
+        245.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 91,
+      "heading": "wnw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        143.26923076923077,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 92,
+      "heading": "wnw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.08333333333334,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 93,
+      "heading": "wnw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.80185185185184,
+        244.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 94,
+      "heading": "wnw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        153.66666666666666,
+        256
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 95,
+      "heading": "wnw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-wnw.png",
+      "sourceSha256": "14f4e230541a54fac6c7f3ebafaadf1efe53eb53d65b4918318f2e977f959532",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        158,
+        257
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30588952972493344,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 96,
+      "heading": "nw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        134.18321513002365,
+        250.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 97,
+      "heading": "nw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.0909090909091,
+        290
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 98,
+      "heading": "nw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        123.18321513002365,
+        250.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 99,
+      "heading": "nw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        129.18321513002365,
+        250.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 100,
+      "heading": "nw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        131.18321513002365,
+        250.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 101,
+      "heading": "nw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        133.18321513002365,
+        250.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 102,
+      "heading": "nw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        129.18321513002365,
+        250.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 103,
+      "heading": "nw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        133.18321513002365,
+        250.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 104,
+      "heading": "nw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        174.5,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 105,
+      "heading": "nw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.77531748616087,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 106,
+      "heading": "nw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.21952380952382,
+        244
+      ],
+      "texturePivot": [
+        64,
+        111.73404255319149
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 107,
+      "heading": "nw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        170.7675925925926,
+        279
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 108,
+      "heading": "nw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        174.38509316770188,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 109,
+      "heading": "nw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        174.9175170068027,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 110,
+      "heading": "nw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.31839904420548,
+        273
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 111,
+      "heading": "nw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-nw.png",
+      "sourceSha256": "b2b2e90aa70efac77c7f0dfc49285e585c06a9739f74b3a5acb9a2cd516dc994",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        177.9102564102564,
+        273
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3085106382978723,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 112,
+      "heading": "nnw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        170.88,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 113,
+      "heading": "nnw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        150.3,
+        286
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 114,
+      "heading": "nnw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        180.88,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 115,
+      "heading": "nnw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        176.88,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 116,
+      "heading": "nnw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        179.88,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 117,
+      "heading": "nnw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        178.88,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 118,
+      "heading": "nnw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        177.88,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 119,
+      "heading": "nnw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        172.88,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 120,
+      "heading": "nnw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        171.9142857142857,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 121,
+      "heading": "nnw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        187.94545454545454,
+        223
+      ],
+      "texturePivot": [
+        64,
+        110.15441719939315
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 122,
+      "heading": "nnw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        175.35,
+        239
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 123,
+      "heading": "nnw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        176.7251461988304,
+        275.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 124,
+      "heading": "nnw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        143.71428571428572,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 125,
+      "heading": "nnw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.42463768115942,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 126,
+      "heading": "nnw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        174.75762527233115,
+        274.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 127,
+      "heading": "nnw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-nnw.png",
+      "sourceSha256": "1e9070e48454cf3373fd026f2b513a5e8dfee9cd6e29049f531491d0987016ab",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.0297619047619,
+        275.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2394448838807557,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 128,
+      "heading": "north",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.60714285714286,
+        253
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 129,
+      "heading": "north",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.85714285714286,
+        253
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 130,
+      "heading": "north",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        167.60714285714286,
+        253
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 131,
+      "heading": "north",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.60714285714286,
+        253
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 132,
+      "heading": "north",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.60714285714286,
+        253
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 133,
+      "heading": "north",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        163.60714285714286,
+        253
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 134,
+      "heading": "north",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        159.60714285714286,
+        253
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 135,
+      "heading": "north",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        156.60714285714286,
+        253
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 136,
+      "heading": "north",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.58823529411765,
+        252.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 137,
+      "heading": "north",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        184.16666666666669,
+        225
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 138,
+      "heading": "north",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.56666666666666,
+        252.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 139,
+      "heading": "north",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        182.91176470588235,
+        223.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 140,
+      "heading": "north",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        182.44202898550725,
+        221
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 141,
+      "heading": "north",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        159.25,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 142,
+      "heading": "north",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        160.99656750572083,
+        251.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 143,
+      "heading": "north",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-north.png",
+      "sourceSha256": "b5af2a5ae210718d1712c24f85ba7ef18a9ee42305aa3aacef6c977ccbc73a1a",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        183.56666666666666,
+        223.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.312402950310559,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 144,
+      "heading": "nne",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        168.5,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 145,
+      "heading": "nne",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.22727272727272,
+        289
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 146,
+      "heading": "nne",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.5,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 147,
+      "heading": "nne",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        167.5,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 148,
+      "heading": "nne",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        171.5,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 149,
+      "heading": "nne",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.5,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 150,
+      "heading": "nne",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        173.5,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 151,
+      "heading": "nne",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        172.5,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 152,
+      "heading": "nne",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        169.390243902439,
+        291
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 153,
+      "heading": "nne",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.4418604651163,
+        291
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 154,
+      "heading": "nne",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        145.16216216216216,
+        291
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 155,
+      "heading": "nne",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        144.4102564102564,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 156,
+      "heading": "nne",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        149.75757575757575,
+        292
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 157,
+      "heading": "nne",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        148.22727272727272,
+        292
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 158,
+      "heading": "nne",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.5151515151515,
+        292
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 159,
+      "heading": "nne",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-nne.png",
+      "sourceSha256": "7257579c2841eecdae50c5a7b1bc774e5a1866a464289bcdd9aff4b7297d067a",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.7906976744186,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.21265616512764804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 160,
+      "heading": "ne",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        149.19117647058823,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 161,
+      "heading": "ne",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        144.02380952380952,
+        273.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 162,
+      "heading": "ne",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        134.19117647058823,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 163,
+      "heading": "ne",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        141.19117647058823,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 164,
+      "heading": "ne",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.19117647058823,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 165,
+      "heading": "ne",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        134.19117647058823,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 166,
+      "heading": "ne",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.19117647058823,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 167,
+      "heading": "ne",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.19117647058823,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 168,
+      "heading": "ne",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        144.05291005291005,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 169,
+      "heading": "ne",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        142.55217391304348,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 170,
+      "heading": "ne",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        141.62727272727273,
+        273
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 171,
+      "heading": "ne",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        140.79217391304348,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 172,
+      "heading": "ne",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        143.1413043478261,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 173,
+      "heading": "ne",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        142.5,
+        273.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 174,
+      "heading": "ne",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        147.7,
+        274.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 175,
+      "heading": "ne",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-ne.png",
+      "sourceSha256": "9a383ce7604b90ce41492fd96d2ed1e6adb5648d096abc412542e93ae89fcffd",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        146.65,
+        274
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31445783132530125,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 176,
+      "heading": "ene",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        143.68,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 177,
+      "heading": "ene",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        142.2962962962963,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 178,
+      "heading": "ene",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        141.68,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 179,
+      "heading": "ene",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        149.68,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 180,
+      "heading": "ene",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.68,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 181,
+      "heading": "ene",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.68,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 182,
+      "heading": "ene",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        173.68,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 183,
+      "heading": "ene",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.68,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 184,
+      "heading": "ene",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140.5,
+        272
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 185,
+      "heading": "ene",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        142.2258064516129,
+        273
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 186,
+      "heading": "ene",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        143,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 187,
+      "heading": "ene",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        144,
+        272
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 188,
+      "heading": "ene",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.27586206896552,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 189,
+      "heading": "ene",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        143,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 190,
+      "heading": "ene",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        143.07142857142858,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 191,
+      "heading": "ene",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-ene.png",
+      "sourceSha256": "eb047563d8deea6df4633b0028b5c3af35de7eeab0387a1262c1dba310cfc9a7",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        143.5,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3044353074971569,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 192,
+      "heading": "east",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        155.8695652173913,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 193,
+      "heading": "east",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.45,
+        219
+      ],
+      "texturePivot": [
+        64,
+        109.68944099378882
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 194,
+      "heading": "east",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        145.8695652173913,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 195,
+      "heading": "east",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.8695652173913,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 196,
+      "heading": "east",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.8695652173913,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 197,
+      "heading": "east",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        155.8695652173913,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 198,
+      "heading": "east",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.8695652173913,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 199,
+      "heading": "east",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.8695652173913,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 200,
+      "heading": "east",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        159,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 201,
+      "heading": "east",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.8095238095238,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 202,
+      "heading": "east",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.20689655172413,
+        241
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 203,
+      "heading": "east",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        142.07142857142858,
+        241
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 204,
+      "heading": "east",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.20689655172413,
+        234
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 205,
+      "heading": "east",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.65384615384616,
+        234
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 206,
+      "heading": "east",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.54545454545453,
+        235
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 207,
+      "heading": "east",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-east.png",
+      "sourceSha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        141.31578947368422,
+        235
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3827639751552796,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 208,
+      "heading": "ese",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        154.58139534883722,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 209,
+      "heading": "ese",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        139.58139534883722,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 210,
+      "heading": "ese",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        134.58139534883722,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 211,
+      "heading": "ese",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        138.58139534883722,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 212,
+      "heading": "ese",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.58139534883722,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 213,
+      "heading": "ese",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.58139534883722,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 214,
+      "heading": "ese",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        142.58139534883722,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 215,
+      "heading": "ese",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        125.58139534883722,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 216,
+      "heading": "ese",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        148.28205128205127,
+        291
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 217,
+      "heading": "ese",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        145.7,
+        291
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 218,
+      "heading": "ese",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        142.23076923076923,
+        289
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 219,
+      "heading": "ese",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        163.01315789473682,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 220,
+      "heading": "ese",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.4921722113503,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 221,
+      "heading": "ese",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        144,
+        289
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 222,
+      "heading": "ese",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.10416666666666,
+        289
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 223,
+      "heading": "ese",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-ese.png",
+      "sourceSha256": "b0baaceecb7ffc8d29e5eb1b4029e227fe030b74e10b2af12aa041b8f0ff1d26",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        165.19685990338166,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27265755188607793,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 224,
+      "heading": "se",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        154.11111111111111,
+        284
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 225,
+      "heading": "se",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        139.5,
+        285
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 226,
+      "heading": "se",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        136.11111111111111,
+        284
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 227,
+      "heading": "se",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        144.11111111111111,
+        284
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 228,
+      "heading": "se",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        155.11111111111111,
+        284
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 229,
+      "heading": "se",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.11111111111111,
+        284
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 230,
+      "heading": "se",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        140.11111111111111,
+        284
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 231,
+      "heading": "se",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        148.11111111111111,
+        284
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 232,
+      "heading": "se",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        131.38297872340425,
+        285
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 233,
+      "heading": "se",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        114.11538461538461,
+        255.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 234,
+      "heading": "se",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        129,
+        285
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 235,
+      "heading": "se",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.78765880217784,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 236,
+      "heading": "se",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        127.5,
+        286
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 237,
+      "heading": "se",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        128,
+        286
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 238,
+      "heading": "se",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        130.21428571428572,
+        286
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 239,
+      "heading": "se",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-se.png",
+      "sourceSha256": "07443448013746752fc7a35722e421311ac4a643d2ac60b75db28ad087db0ed7",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        127.71111111111111,
+        286
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31790272950025644,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 240,
+      "heading": "sse",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.5,
+        297
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 241,
+      "heading": "sse",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        168.79226475279108,
+        291
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 242,
+      "heading": "sse",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        134.5,
+        297
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 243,
+      "heading": "sse",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        132.5,
+        297
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 244,
+      "heading": "sse",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        146.5,
+        297
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 245,
+      "heading": "sse",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        149.5,
+        297
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 246,
+      "heading": "sse",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        147.5,
+        297
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 247,
+      "heading": "sse",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        142.5,
+        297
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 248,
+      "heading": "sse",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        126.125,
+        290
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 249,
+      "heading": "sse",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        126.29787234042553,
+        296
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 250,
+      "heading": "sse",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        162.10185185185185,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 251,
+      "heading": "sse",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.75,
+        290.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 252,
+      "heading": "sse",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        159.95,
+        289.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 253,
+      "heading": "sse",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        163.36842105263156,
+        290.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 254,
+      "heading": "sse",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        165.96800595238096,
+        290
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 255,
+      "heading": "sse",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/panzerfaust-sse.png",
+      "sourceSha256": "b2103967fd6ca5047e2eae2f119ce7e161ca17300f8e6798e9cf3b1d5f508d83",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.27974870657798,
+        291
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2946719720496895,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    }
+  ]
+}

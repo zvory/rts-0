@@ -85,3 +85,15 @@ node scripts/check-deploy-assets.mjs
 
 Review raster changes at RTS scale in the Lab. A raster unit rendering without its PNG is a defect;
 do not restore an SVG copy to conceal the texture or metadata failure.
+
+## Experimental directional infantry
+
+`infantry-animation-55-v1` preserves raw generations, exact prompts, posed 3D guides and
+user review scope. Its `generated/` fixed/paint/neutral atlases are selected only by the
+default-off experimental preference. The three generated metadata modules describe 256
+frames each (16 poses × 16 headings), explicit per-frame origins and muzzle offsets.
+`infantry_pose_animation.js` maps actual movement, deployment, trench and weapon states;
+Rifleman uses the existing visual ready/recoil clock. Native flashes, launcher backblast
+and the separate projectile remain renderer-owned; server timing and rules are unchanged.
+Only the static directions have user visual approval. The user explicitly requested the
+new animation candidates be merged under the experimental flag for hands-on Lab review.

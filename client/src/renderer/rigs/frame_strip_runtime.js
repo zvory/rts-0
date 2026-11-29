@@ -1,3 +1,4 @@
+import {infantryPoseFrame} from "./infantry_pose_animation.js";
 import { riflemanPoseFrame } from "./rifleman_pose_animation.js";
 import { updateUprightUnitSprite } from "../upright_unit_sprite.js";
 import { teamPaintTextureFor } from "./team_paint.js";
@@ -59,6 +60,9 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;
+  if (strip?.infantryAnimation) {
+    return infantryPoseFrame(animationState || {strip},entity,typeof nowOrContext === "number" ? {now} : renderContext);
+  }
   if (strip?.poseSequence) {
     return riflemanPoseFrame(animationState || { strip }, entity,
       typeof nowOrContext === "number" ? { now } : renderContext);
@@ -202,6 +206,7 @@ export function frameStripWorldScale(strip, entity, renderContext = null, frameI
 }
 
 export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}) {
+  if(strip?.frameOrigins){const p=strip.frameOrigins[frameIndex];return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale};}
   const defaultForwardPx = finite(strip?.originForwardPx, 0);
   const windupFrames = validFrameList(strip, strip?.windupFrames);
   const forwardPx = windupFrames.includes(frameIndex)
@@ -324,7 +329,7 @@ class FrameStripUnitInstance {
       spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx;
     }
     if (this.strip.poseSequence) {
-      const top = this.strip.poseGeometry.topByDirection[this.poseDirection];
+      const top = this.strip.infantryAnimation ? this.strip.poseGeometry.frameBounds[frameIndex].y : this.strip.poseGeometry.topByDirection[this.poseDirection];
       this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     }
     setPoint(this.sprite.position, spriteOffset.x, spriteOffset.y);

@@ -1,0 +1,29 @@
+import {SETUP,WEAPON_KIND} from '../../protocol.js';
+import {riflemanPoseFrame} from './rifleman_pose_animation.js';
+const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
+export function infantryPoseFrame(instance,entity,context){
+ const strip=instance.strip;
+ if(strip.infantryAnimation==='rifleman')return riflemanPoseFrame(instance,entity,context);
+ const moving=typeof context.frameStripMoving==="boolean"?context.frameStripMoving:entity.state==="move",now=Number(context.now)||0;
+ const facing=!moving&&Number.isFinite(entity.weaponFacing)?entity.weaponFacing:Number.isFinite(entity.facing)?entity.facing:0;
+ const direction=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;instance.poseDirection=direction;
+ const firing=Number(context.recoilProgress)>0,mg=strip.infantryAnimation==='machine_gunner',trench=Boolean(context.occupiedTrench);let pose=0;
+ if(mg){
+  const setup=entity.setupState??SETUP.PACKED;
+  if(moving&&setup===SETUP.PACKED)pose=1+Math.floor(now/90)%6;
+  else if(setup===SETUP.DEPLOYED)pose=trench?(firing&&context.recoilWeaponKind===WEAPON_KIND.MACHINE_GUNNER_MG?15:14):(firing&&context.recoilWeaponKind===WEAPON_KIND.MACHINE_GUNNER_MG?11:10);
+  else if(setup===SETUP.SETTING_UP||setup===SETUP.TEARING_DOWN){const p=clamp(context.setupVisual?.frameProgress??context.setupVisual?.prongFactor);pose=trench?[12,13,14,14][Math.min(3,Math.floor(p*4))]:[0,7,8,9,10][Math.min(4,Math.floor(p*5))];}
+ }else{
+  const windup=entity.panzerfaustWindupProgress;
+  if(Number.isFinite(windup))pose=8+Math.min(3,Math.floor(clamp(windup)*4));
+  else if(firing&&context.recoilWeaponKind===WEAPON_KIND.PANZERFAUST_LOADED_SHOT)pose=clamp(context.recoilPhase)<.2?12:clamp(context.recoilPhase)<.65?13:14;
+  else if(moving)pose=2+Math.floor(now/90)%6;
+  else if(firing&&context.recoilWeaponKind===WEAPON_KIND.RIFLEMAN_RIFLE)pose=clamp(context.recoilPhase)*420>=350?15:1;
+  else if(entity.targetId!=null)pose=1;
+ }
+ return direction*16+pose;
+}
+export function experimentalInfantryMuzzle(strip,entity,frame,scale=1,occupiedTrench=false,sinkPx=0){
+ const point=strip.poseGeometry.muzzleByFrame[frame]??{x:0,y:0};
+ return{x:entity.x+point.x*scale,y:entity.y+(point.y+(occupiedTrench?sinkPx:0))*scale};
+}

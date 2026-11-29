@@ -656,3 +656,10 @@ above ground: pass **35**, not 55, to this tilt-from-vertical override. Run `lab
 before changing the angle.
 The HUD stays flat; all world artwork shares the tilted plane. See
 [the rendering contract](design/client-rendering.md#experimental-battlefield-tilt) for limitations.
+
+## Experimental infantry review
+
+Set `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1` before opening a fresh daemon to opt its
+browser into the real experimental-graphics preference and 55-degree camera. A shared
+Lab URL can use `rtsExperimentalGraphics=1` for the same startup opt-in (`0` opts out).
+This does not persist the setting or remove the in-match settings toggle.

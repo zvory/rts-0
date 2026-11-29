@@ -1,0 +1,6939 @@
+{
+  "status": "animation-candidates-authorized-for-experimental-review",
+  "unit": "machine_gunner",
+  "roles": [
+    "idle",
+    "run-1",
+    "run-2",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "lower",
+    "kneel-bipod",
+    "half-prone",
+    "prone-aim",
+    "prone-shot",
+    "trench-raise",
+    "trench-bipod",
+    "trench-aim",
+    "trench-shot"
+  ],
+  "frameCount": 256,
+  "worldScale": 0.6,
+  "maxAlphaError": 1,
+  "registrations": [
+    {
+      "frame": 0,
+      "heading": "south",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        180.95090909090908,
+        237
+      ],
+      "texturePivot": [
+        64,
+        109.5558854718982
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 1,
+      "heading": "south",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        180.95090909090908,
+        237
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 2,
+      "heading": "south",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        184.95090909090908,
+        237
+      ],
+      "texturePivot": [
+        64,
+        104.04013028329041
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 3,
+      "heading": "south",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        181.95090909090908,
+        237
+      ],
+      "texturePivot": [
+        64,
+        107.71730040902894
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 4,
+      "heading": "south",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        185.95090909090908,
+        237
+      ],
+      "texturePivot": [
+        64,
+        104.7755643084381
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 5,
+      "heading": "south",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        191.95090909090908,
+        237
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 6,
+      "heading": "south",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        184.95090909090908,
+        237
+      ],
+      "texturePivot": [
+        64,
+        107.71730040902894
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 7,
+      "heading": "south",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        160.95,
+        246.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 8,
+      "heading": "south",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        121.84210526315789,
+        247
+      ],
+      "texturePivot": [
+        64,
+        111.39447053476746
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 9,
+      "heading": "south",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        162.13269409295225,
+        184.59633454395765
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3224543590621931,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 10,
+      "heading": "south",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.7217892503181,
+        171.7896066060179
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3224543590621931,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 11,
+      "heading": "south",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.09455844908985,
+        174.9517329966052
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3224543590621931,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 12,
+      "heading": "south",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.64999999999998,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 13,
+      "heading": "south",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.74166666666667,
+        274
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 14,
+      "heading": "south",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.42385620915033,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 15,
+      "heading": "south",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-south.png",
+      "sourceSha256": "83828c6f38cef899ce798aa84a05e609ccfd21fc7776381aade502b70b3a3416",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        164.37445887445887,
+        274.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3677170125738525,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 16,
+      "heading": "ssw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.85714285714286,
+        255.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 17,
+      "heading": "ssw",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        180.85714285714286,
+        255.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 18,
+      "heading": "ssw",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.85714285714286,
+        255.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 19,
+      "heading": "ssw",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        171.85714285714286,
+        255.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 20,
+      "heading": "ssw",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.85714285714286,
+        255.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 21,
+      "heading": "ssw",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.85714285714286,
+        255.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 22,
+      "heading": "ssw",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        181.85714285714286,
+        255.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 23,
+      "heading": "ssw",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        155.05769230769232,
+        228
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 24,
+      "heading": "ssw",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        132.21212121212122,
+        241
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 25,
+      "heading": "ssw",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        155.80953882282782,
+        191.0452514242979
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3083310012240962,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 26,
+      "heading": "ssw",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        155.75159616265555,
+        182.77814449527872
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3083310012240962,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 27,
+      "heading": "ssw",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        155.07179327080019,
+        184.15105332940186
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3083310012240962,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 28,
+      "heading": "ssw",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        172.21875,
+        255
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 29,
+      "heading": "ssw",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.33695652173913,
+        262.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 30,
+      "heading": "ssw",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        179.63157894736844,
+        262.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 31,
+      "heading": "ssw",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-ssw.png",
+      "sourceSha256": "d4ffb88d9cb0f318902261b19251b052e8ae3de795d962f23fe3d3be83b8b27f",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        180.25,
+        262.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.34250272358126177,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 32,
+      "heading": "sw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.68421052631578,
+        254
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 33,
+      "heading": "sw",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.68421052631578,
+        254
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 34,
+      "heading": "sw",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.68421052631578,
+        254
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 35,
+      "heading": "sw",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.68421052631578,
+        254
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 36,
+      "heading": "sw",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        159.68421052631578,
+        254
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 37,
+      "heading": "sw",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.68421052631578,
+        254
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 38,
+      "heading": "sw",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.68421052631578,
+        254
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 39,
+      "heading": "sw",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.92857142857144,
+        241
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 40,
+      "heading": "sw",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        168.43259259259258,
+        236
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 41,
+      "heading": "sw",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        144.519306921288,
+        177.69537078433638
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3307544623692811,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 42,
+      "heading": "sw",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        138.21544127122309,
+        179.47115839560104
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3307544623692811,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 43,
+      "heading": "sw",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        138.83589301189807,
+        179.7821204817171
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3307544623692811,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 44,
+      "heading": "sw",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        164.29310344827587,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 45,
+      "heading": "sw",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.1551724137931,
+        260.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 46,
+      "heading": "sw",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        169,
+        260.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 47,
+      "heading": "sw",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-sw.png",
+      "sourceSha256": "0cff2b592491cecc029a8a66e7efd38259fa7ff73eaeb5c0b2318c90991f2beb",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.1574074074074,
+        260.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33134337753902965,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 48,
+      "heading": "wsw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.76,
+        266.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 49,
+      "heading": "wsw",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.76,
+        266.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 50,
+      "heading": "wsw",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.76,
+        266.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 51,
+      "heading": "wsw",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.76,
+        266.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 52,
+      "heading": "wsw",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        160.76,
+        266.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 53,
+      "heading": "wsw",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        153.76,
+        266.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 54,
+      "heading": "wsw",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.76,
+        266.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 55,
+      "heading": "wsw",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        198.14074074074074,
+        234.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 56,
+      "heading": "wsw",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        138.95,
+        217
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 57,
+      "heading": "wsw",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        143.71193706122187,
+        175.5673771464543
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.4098475605596062,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 58,
+      "heading": "wsw",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140.5355870525309,
+        167.47666028098666
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.4098475605596062,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 59,
+      "heading": "wsw",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        138.9569638861597,
+        167.17354876722132
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.4098475605596062,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 60,
+      "heading": "wsw",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.9439393939394,
+        247.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 61,
+      "heading": "wsw",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        175.41304347826087,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 62,
+      "heading": "wsw",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        180,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 63,
+      "heading": "wsw",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-wsw.png",
+      "sourceSha256": "39d037617c2e0e6461677f379d0d5ac2be14491d6fd03a4640d00dfe9789b15e",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        181.10606060606062,
+        250
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3507798144239093,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 64,
+      "heading": "west",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.78787878787878,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 65,
+      "heading": "west",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.78787878787878,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 66,
+      "heading": "west",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.78787878787878,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 67,
+      "heading": "west",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        136.78787878787878,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 68,
+      "heading": "west",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.78787878787878,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 69,
+      "heading": "west",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        119.78787878787878,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 70,
+      "heading": "west",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        107.78787878787878,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 71,
+      "heading": "west",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.65384615384616,
+        269
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 72,
+      "heading": "west",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        193.31944444444446,
+        232.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 73,
+      "heading": "west",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        145.47937320056374,
+        174.0561309786904
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.448187005642643,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 74,
+      "heading": "west",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        132.97641478503616,
+        168.37104159942953
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.448187005642643,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 75,
+      "heading": "west",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        131.5975589587344,
+        166.5700572226109
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.448187005642643,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 76,
+      "heading": "west",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        194.359649122807,
+        242.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 77,
+      "heading": "west",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        186.33783783783784,
+        242
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 78,
+      "heading": "west",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        179.0622335890878,
+        242.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 79,
+      "heading": "west",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-west.png",
+      "sourceSha256": "9598ca8682f60f8c4de6ef146a845244de95c435f9c8a53c2afd21f0440182e5",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        184.93411764705883,
+        241.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.338711855252498,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 80,
+      "heading": "wnw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        168.65,
+        199
+      ],
+      "texturePivot": [
+        64,
+        108.01417171161255
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 81,
+      "heading": "wnw",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        172.65,
+        199
+      ],
+      "texturePivot": [
+        64,
+        108.01417171161255
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 82,
+      "heading": "wnw",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.65,
+        199
+      ],
+      "texturePivot": [
+        64,
+        110.77930654925702
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 83,
+      "heading": "wnw",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.65,
+        199
+      ],
+      "texturePivot": [
+        64,
+        111.96436433681893
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 84,
+      "heading": "wnw",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.65,
+        199
+      ],
+      "texturePivot": [
+        64,
+        109.5942487616951
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 85,
+      "heading": "wnw",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.65,
+        199
+      ],
+      "texturePivot": [
+        64,
+        109.19922949917446
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 86,
+      "heading": "wnw",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        164.65,
+        199
+      ],
+      "texturePivot": [
+        64,
+        109.5942487616951
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 87,
+      "heading": "wnw",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        180.50666666666666,
+        203
+      ],
+      "texturePivot": [
+        64,
+        110.77930654925702
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 88,
+      "heading": "wnw",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        171.47727272727275,
+        196
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 89,
+      "heading": "wnw",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        163.9924973529234,
+        161.51586333505568
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3950312608346505,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 90,
+      "heading": "wnw",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.07357427778416,
+        167.16863193003397
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3950312608346505,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 91,
+      "heading": "wnw",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.7437605547868,
+        164.909948879763
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3950312608346505,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 92,
+      "heading": "wnw",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        178.19354838709677,
+        253
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 93,
+      "heading": "wnw",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        197.9397129186603,
+        239
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 94,
+      "heading": "wnw",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        199.67241379310343,
+        239
+      ],
+      "texturePivot": [
+        65.28364061640066,
+        112
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 95,
+      "heading": "wnw",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-wnw.png",
+      "sourceSha256": "3742c67fa0fce9ce2ef9fba241b17afb71bce925d47bcf854ac869e5ea65684d",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        200.95,
+        239
+      ],
+      "texturePivot": [
+        65.78831177765548,
+        112
+      ],
+      "scale": 0.39501926252063846,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 96,
+      "heading": "nw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.94117647058823,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 97,
+      "heading": "nw",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.94117647058823,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 98,
+      "heading": "nw",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.94117647058823,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 99,
+      "heading": "nw",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.94117647058823,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 100,
+      "heading": "nw",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.94117647058823,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 101,
+      "heading": "nw",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        159.94117647058823,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 102,
+      "heading": "nw",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.94117647058823,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 103,
+      "heading": "nw",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        173.75,
+        227
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 104,
+      "heading": "nw",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        199.50892857142856,
+        246.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 105,
+      "heading": "nw",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        168.78868688497985,
+        183.35657557706827
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3139848381367969,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 106,
+      "heading": "nw",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.4829491441607,
+        182.49306960148098
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3139848381367969,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 107,
+      "heading": "nw",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.6834331643125,
+        180.78747830795467
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3139848381367969,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 108,
+      "heading": "nw",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        225.57142857142856,
+        264.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 109,
+      "heading": "nw",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        224.74264705882354,
+        266.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 110,
+      "heading": "nw",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        219.63947876447875,
+        266.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 111,
+      "heading": "nw",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-nw.png",
+      "sourceSha256": "2bffca959a1126365d2511e1d3016a6fd7bbb9d4c4263d3fbb39d7136b3a5c40",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        218.6576086956522,
+        266
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.27285264792415825,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 112,
+      "heading": "nnw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        182.13888888888889,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 113,
+      "heading": "nnw",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        174.13888888888889,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 114,
+      "heading": "nnw",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        169.13888888888889,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 115,
+      "heading": "nnw",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        163.13888888888889,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 116,
+      "heading": "nnw",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        181.13888888888889,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 117,
+      "heading": "nnw",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        174.13888888888889,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 118,
+      "heading": "nnw",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.13888888888889,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 119,
+      "heading": "nnw",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        176.7840909090909,
+        264.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 120,
+      "heading": "nnw",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        193.22727272727272,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 121,
+      "heading": "nnw",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.07928344542768,
+        187.75624655820857
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3142105003636108,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 122,
+      "heading": "nnw",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        162.63626764327896,
+        176.23095293213797
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3142105003636108,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 123,
+      "heading": "nnw",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.8681216264803,
+        177.28967412408915
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3142105003636108,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 124,
+      "heading": "nnw",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        218.1014534883721,
+        278
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 125,
+      "heading": "nnw",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        194,
+        265.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 126,
+      "heading": "nnw",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        195.29655172413794,
+        267
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 127,
+      "heading": "nnw",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-nnw.png",
+      "sourceSha256": "33f7bdd3dec02f3004266db04803da82bf25d86a49c12636d8aa1364d4e06e2f",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        195.28598484848484,
+        268.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2570522774327122,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 128,
+      "heading": "north",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        168,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 129,
+      "heading": "north",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        162,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 130,
+      "heading": "north",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        165,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 131,
+      "heading": "north",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        161,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 132,
+      "heading": "north",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        177,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 133,
+      "heading": "north",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        157,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 134,
+      "heading": "north",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 135,
+      "heading": "north",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        137.88888888888889,
+        259.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 136,
+      "heading": "north",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.4436026936027,
+        260.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 137,
+      "heading": "north",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.77594189312862,
+        184.2983212513569
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.35845633542616523,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 138,
+      "heading": "north",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        145.4271388833145,
+        182.29348486490187
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.35845633542616523,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 139,
+      "heading": "north",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        146.19858984602678,
+        181.99730357268544
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.35845633542616523,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 140,
+      "heading": "north",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        143.82828282828282,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 141,
+      "heading": "north",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        138.7051282051282,
+        280.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 142,
+      "heading": "north",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        133.7656979761287,
+        279.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 143,
+      "heading": "north",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-north.png",
+      "sourceSha256": "b1bb1f6d176459c9fe8ce410767336eeae73cdfd66a4ac53d62f430d65aab529",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        131.85555555555555,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26144146517302574,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 144,
+      "heading": "nne",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        138.65139751552795,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 145,
+      "heading": "nne",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        136.65139751552795,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 146,
+      "heading": "nne",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        142.65139751552795,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 147,
+      "heading": "nne",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        141.65139751552795,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 148,
+      "heading": "nne",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        141.65139751552795,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 149,
+      "heading": "nne",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        141.65139751552795,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 150,
+      "heading": "nne",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        142.65139751552795,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 151,
+      "heading": "nne",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        148.45555555555558,
+        218
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 152,
+      "heading": "nne",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        123.6574074074074,
+        249.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 153,
+      "heading": "nne",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        143.002178134263,
+        184.43235904849766
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.33448154127781743,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 154,
+      "heading": "nne",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        135.4077104001309,
+        172.71831249935698
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.33448154127781743,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 155,
+      "heading": "nne",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        141.63283159499284,
+        169.6513667074197
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.33448154127781743,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 156,
+      "heading": "nne",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        115.3,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 157,
+      "heading": "nne",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        105.248320268757,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 158,
+      "heading": "nne",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        106.44565217391303,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 159,
+      "heading": "nne",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-nne.png",
+      "sourceSha256": "07e91d35a17381be527762b0c27dba2afe8b1214c5b0c182b607130d72e844c8",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        106.2,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2683229813664597,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 160,
+      "heading": "ne",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.25,
+        233
+      ],
+      "texturePivot": [
+        64,
+        108.53818649885584
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 161,
+      "heading": "ne",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        171.25,
+        233
+      ],
+      "texturePivot": [
+        64,
+        109.63564073226544
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 162,
+      "heading": "ne",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.25,
+        233
+      ],
+      "texturePivot": [
+        64,
+        105.61164187643021
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 163,
+      "heading": "ne",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.25,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 164,
+      "heading": "ne",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.25,
+        233
+      ],
+      "texturePivot": [
+        64,
+        111.83054919908467
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 165,
+      "heading": "ne",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        180.25,
+        233
+      ],
+      "texturePivot": [
+        64,
+        107.07491418764302
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 166,
+      "heading": "ne",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        176.25,
+        233
+      ],
+      "texturePivot": [
+        64,
+        109.26982265446225
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 167,
+      "heading": "ne",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        117.5952380952381,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 168,
+      "heading": "ne",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        132.31971153846155,
+        251
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 169,
+      "heading": "ne",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.83005119309294,
+        179.13948164315417
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3387397311367524,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 170,
+      "heading": "ne",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        144.70917736382808,
+        184.3169225914155
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3387397311367524,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 171,
+      "heading": "ne",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        146.08511963578198,
+        183.02863217614117
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3387397311367524,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 172,
+      "heading": "ne",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        110.8,
+        268.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 173,
+      "heading": "ne",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        94.67857142857143,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 174,
+      "heading": "ne",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        95.88235294117646,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 175,
+      "heading": "ne",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-ne.png",
+      "sourceSha256": "0ca7edfcf9db3fd2c2dd4eac73b0733280c14dfcfa541e9c4e6bb1d9af3ce5f4",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        97.5,
+        274.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3658180778032037,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 176,
+      "heading": "ene",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.8040650406504,
+        205.5
+      ],
+      "texturePivot": [
+        64,
+        109.74664260533825
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 177,
+      "heading": "ene",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        148.8040650406504,
+        205.5
+      ],
+      "texturePivot": [
+        64,
+        109.74664260533825
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 178,
+      "heading": "ene",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        146.8040650406504,
+        205.5
+      ],
+      "texturePivot": [
+        64,
+        109.74664260533825
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 179,
+      "heading": "ene",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        146.8040650406504,
+        205.5
+      ],
+      "texturePivot": [
+        64,
+        110.84929494712104
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 180,
+      "heading": "ene",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.8040650406504,
+        205.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 181,
+      "heading": "ene",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        149.8040650406504,
+        205.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 182,
+      "heading": "ene",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        149.8040650406504,
+        205.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 183,
+      "heading": "ene",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        180
+      ],
+      "texturePivot": [
+        64,
+        111.03307033741817
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 184,
+      "heading": "ene",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        124.46666666666667,
+        200.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 185,
+      "heading": "ene",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.68794580599666,
+        166.67103280965674
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.41433683989375963,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 186,
+      "heading": "ene",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        148.31383879968578,
+        158.43420697444785
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.41433683989375963,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 187,
+      "heading": "ene",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        149.27383065945966,
+        156.52700054719637
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.41433683989375963,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 188,
+      "heading": "ene",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        136.3695652173913,
+        200
+      ],
+      "texturePivot": [
+        64,
+        109.19531643444687
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 189,
+      "heading": "ene",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        125.10526315789474,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 190,
+      "heading": "ene",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        123.34117647058824,
+        201
+      ],
+      "texturePivot": [
+        64,
+        108.82776565385261
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 191,
+      "heading": "ene",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-ene.png",
+      "sourceSha256": "28208b64d71a19f8d3d5f9bca5388f3629477242e29bbaa8621758341df04479",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        125.42424242424242,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.36755078059425883,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 192,
+      "heading": "east",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        151,
+        231.5
+      ],
+      "texturePivot": [
+        64,
+        111.63191699604744
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 193,
+      "heading": "east",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        130,
+        231.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 194,
+      "heading": "east",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        144,
+        231.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 195,
+      "heading": "east",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        123,
+        231.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 196,
+      "heading": "east",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        140,
+        231.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 197,
+      "heading": "east",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        124,
+        231.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 198,
+      "heading": "east",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        130,
+        231.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 199,
+      "heading": "east",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        142.94230769230768,
+        250.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 200,
+      "heading": "east",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        117.86363636363637,
+        213
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 201,
+      "heading": "east",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.38845712450095,
+        177.53150120031373
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.39449403705297253,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 202,
+      "heading": "east",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.60094115308934,
+        184.23264958905452
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.39449403705297253,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 203,
+      "heading": "east",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.4021653015075,
+        184.76058873571617
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.39449403705297253,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 204,
+      "heading": "east",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        126.18947368421053,
+        213
+      ],
+      "texturePivot": [
+        64,
+        109.72219085262563
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 205,
+      "heading": "east",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        117.18452380952381,
+        211.5
+      ],
+      "texturePivot": [
+        64,
+        109.20135644987424
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 206,
+      "heading": "east",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        117.35454545454544,
+        211
+      ],
+      "texturePivot": [
+        64,
+        109.02774498229044
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 207,
+      "heading": "east",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-east.png",
+      "sourceSha256": "1bfc856170b725e8b1eca69f081d1f2a833372b0f8aa92609ab4b18ea8507186",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        115.9625,
+        212
+      ],
+      "texturePivot": [
+        64,
+        109.37496791745804
+      ],
+      "scale": 0.3472229351675992,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 208,
+      "heading": "ese",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        167.8625,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        109.6310917343526
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 209,
+      "heading": "ese",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.8625,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        111.14900860009556
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 210,
+      "heading": "ese",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.8625,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 211,
+      "heading": "ese",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.8625,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 212,
+      "heading": "ese",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        157.8625,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        110.39005016722408
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 213,
+      "heading": "ese",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        159.8625,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 214,
+      "heading": "ese",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.8625,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 215,
+      "heading": "ese",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        135.2962962962963,
+        254
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 216,
+      "heading": "ese",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        148.99769585253458,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 217,
+      "heading": "ese",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        167.88268877105446,
+        176.78908426502258
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3866939364546248,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 218,
+      "heading": "ese",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.2992176194892,
+        167.17823242605195
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3866939364546248,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 219,
+      "heading": "ese",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.00740688858906,
+        165.33898390859568
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3866939364546248,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 220,
+      "heading": "ese",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        136.5,
+        257
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 221,
+      "heading": "ese",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        133.5,
+        261
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 222,
+      "heading": "ese",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        128.2,
+        260
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 223,
+      "heading": "ese",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-ese.png",
+      "sourceSha256": "16bb7b785ac0ecd0a595c73a62149d1031a9575338df8404736b03c56c0ab5fe",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        126.5,
+        260
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.37947921643573823,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 224,
+      "heading": "se",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.46204933586338,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 225,
+      "heading": "se",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        165.46204933586338,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 226,
+      "heading": "se",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        169.46204933586338,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 227,
+      "heading": "se",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        180.46204933586338,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 228,
+      "heading": "se",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.46204933586338,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 229,
+      "heading": "se",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        183.46204933586338,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 230,
+      "heading": "se",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        180.46204933586338,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 231,
+      "heading": "se",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        155.92391304347825,
+        251.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 232,
+      "heading": "se",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        131.96666666666667,
+        237.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 233,
+      "heading": "se",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        162.84939893207962,
+        190.7161777047682
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3329165090551764,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 234,
+      "heading": "se",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.02712330792943,
+        184.90898464781836
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3329165090551764,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 235,
+      "heading": "se",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.5386633146881,
+        183.90872370842192
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.3329165090551764,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 236,
+      "heading": "se",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        136.04208754208753,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 237,
+      "heading": "se",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        131.28736842105263,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 238,
+      "heading": "se",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        137.57142857142858,
+        263
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 239,
+      "heading": "se",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-se.png",
+      "sourceSha256": "ec9397641e613073f8a455892d53f5f95cccbe5bc494e6564c0cdaa641dedbd6",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        139.00932400932402,
+        263.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3145452859923983,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 240,
+      "heading": "sse",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.25,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 241,
+      "heading": "sse",
+      "pose": 1,
+      "role": "run-1",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        163.25,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 242,
+      "heading": "sse",
+      "pose": 2,
+      "role": "run-2",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.25,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 243,
+      "heading": "sse",
+      "pose": 3,
+      "role": "run-3",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.25,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 244,
+      "heading": "sse",
+      "pose": 4,
+      "role": "run-4",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.25,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 245,
+      "heading": "sse",
+      "pose": 5,
+      "role": "run-5",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        163.25,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 246,
+      "heading": "sse",
+      "pose": 6,
+      "role": "run-6",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.25,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 247,
+      "heading": "sse",
+      "pose": 7,
+      "role": "lower",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        171.73850574712645,
+        236
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 248,
+      "heading": "sse",
+      "pose": 8,
+      "role": "kneel-bipod",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.71794871794873,
+        257
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 249,
+      "heading": "sse",
+      "pose": 9,
+      "role": "half-prone",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.97514455703833,
+        197.67290699916498
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.32138679735340764,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 250,
+      "heading": "sse",
+      "pose": 10,
+      "role": "prone-aim",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        146.9411889280852,
+        185.4084962606142
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.32138679735340764,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 251,
+      "heading": "sse",
+      "pose": 11,
+      "role": "prone-shot",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        149.71841755705123,
+        187.94766827145875
+      ],
+      "texturePivot": [
+        64,
+        64
+      ],
+      "scale": 0.32138679735340764,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": true
+    },
+    {
+      "frame": 252,
+      "heading": "sse",
+      "pose": 12,
+      "role": "trench-raise",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        146.55,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 253,
+      "heading": "sse",
+      "pose": 13,
+      "role": "trench-bipod",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        149,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 254,
+      "heading": "sse",
+      "pose": 14,
+      "role": "trench-aim",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        149.85483870967744,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    },
+    {
+      "frame": 255,
+      "heading": "sse",
+      "pose": 15,
+      "role": "trench-shot",
+      "file": "sources/machine_gunner-sse.png",
+      "sourceSha256": "3b94da77ccd570066b511cc3d8d1ae30504d357b252bca8abe5aa72dc632e187",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        149,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.32081072245831976,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false
+    }
+  ]
+}

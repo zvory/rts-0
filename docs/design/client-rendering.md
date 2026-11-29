@@ -105,7 +105,8 @@ replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 The experimental graphics preference uses a camera elevation of **55 degrees above the
 ground**, equivalent to **35 degrees away from vertical/top-down** (`CAMERA.experimentalMapTilt`).
 Both match startup and the in-match toggle use that shared value, alongside the 16-direction
-Rifleman artwork. Switching it off restores top-down projection. `mapTilt` always measures
+Rifleman, MG42 gunner and loaded Panzerfaust artwork. `rtsExperimentalGraphics=1`
+explicitly opts a preview link into this preference at startup without persisting it. Switching it off restores top-down projection. `mapTilt` always measures
 from vertical; passing 55 to it would mean a different angle and exceed its current bound.
 `rtsMapTilt=0..45` remains available for isolated angle studies when the preference is off.
 The tilt is session-local and is not persisted in `CameraSnapshotV1`.
@@ -123,9 +124,11 @@ character inside a bitmap. New directional generations use 55-degree elevation a
 with the same camera for standing, running, prone and trench poses; existing sources retain
 their original generation provenance and require in-game reuse review, especially prone poses.
 The actual inverse-projected ground span controls live-player zoom limits. GPU resources resize with
-viewport/DPR and are disposed on teardown.
+viewport/DPR and are disposed on teardown. The tilted-plane render texture resizes in place
+and stays alive across preference off/on cycles until renderer teardown, preserving Pixi
+bind groups that reference its source.
 
-Experimental Riflemen preserve the baked sprite shape: feet use the ground homography and
+Experimental infantry preserve the baked sprite shape: feet use the ground homography and
 bodies use uniform `zoom/depth` scale. An inverse-projected body quad cancels the sheet's
 warp while retaining its world-Y-sorted layer, fog, alpha and canopy ownership. The body
 click polygon, muzzle origin and health-bar anchor use the same upright offset convention.
@@ -136,6 +139,12 @@ animation when firing (skip the lowered raise and return-to-idle poses). Apply t
 the authoritative occupied-trench flag is active. Leaving restores the complete body and releases the mask on rig teardown. Muzzle
 and health-bar offsets follow the lowered body, and click proxies cover its exposed portion.
 Contact shadows, collision/marquee footprints and selection rings remain on the ground.
+The MG uses abdomen registration and a grounded 40×10×2.5 box shadow when prone;
+its trench setup/firing uses upright poses and the same shallow clipping as Riflemen.
+Loaded Panzerfausts keep their launcher for movement and rifle fire, equip it during
+authoritative windup, and return to Rifleman art after launch recovery. New frame origins
+and muzzle points are explicit packed metadata. Only the experimental preference selects
+these candidate strips; default graphics retain their existing assets.
 Other unit kinds, buildings, trees, effects and world labels share the ground sheet.
 
 This extra render pass has GPU/memory cost and is not performance-validated. Map bounds and
@@ -195,11 +204,13 @@ Both click polygons use the presented projection and reject depth-plane gaps. Ho
 entity-target commands share this picker; marquee and viewport admission retain original bodies.
 Simulation collision, placement, formation spacing, visuals and selection rings are unchanged.
 
-With the default-off experimental-graphics preference enabled, Rifleman point-click proxies
+With the default-off experimental-graphics preference enabled, standing infantry point-click proxies
 use an authored upright body box: 22×46 world pixels centered 20 pixels above the foot anchor,
 with a 28×52 near-miss box. The normal ground circle remains the marquee footprint. This is a
 presentation-only preference, sent to the Pixi worker as `experimentalGraphicsEnabled`; it
 never changes the authoritative entity, fog admission, collision, or command coordinates.
+Deployed MG point-click proxies instead follow a ground rectangle around the abdomen,
+while their collision and marquee footprints remain unchanged.
 
 ## 4. Presentation frame
 

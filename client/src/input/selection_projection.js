@@ -81,11 +81,16 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     ? Math.max(8, Math.max(finitePositive(stat.footW, 1), finitePositive(stat.footH, 1)) * mapTileSize * 0.5)
     : Math.max(8, size);
   const pointClick = clickGeometry(entity, footprint);
-  if (experimentalGraphicsEnabled && entity.kind === KIND.RIFLEMAN) {
+  if (experimentalGraphicsEnabled && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
     // Authored body bounds only; collision, marquee and selection rings keep the ground footprint.
     pointClick.uprightClick = true;
     pointClick.clickFootprint = polygonFootprint(entity.x, entity.y - 20, 28, 52, 0);
     pointClick.directClickFootprint = polygonFootprint(entity.x, entity.y - 20, 22, 46, 0);
+    if(entity.kind===KIND.MACHINE_GUNNER && entity.setupState==="deployed" && !(Number(entity.occupiedTrenchId)>0)){
+      const facing=Number.isFinite(entity.weaponFacing)?entity.weaponFacing:entity.facing||0;pointClick.uprightClick=false;
+      pointClick.clickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,entity.y-Math.sin(facing)*4,58,22,facing);
+      pointClick.directClickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,entity.y-Math.sin(facing)*4,54,18,facing);
+    }
     if (Number.isInteger(Number(entity.occupiedTrenchId)) && Number(entity.occupiedTrenchId) > 0) {
       const { sinkPx, clipY, scale } = EXPERIMENTAL_RIFLEMAN_TRENCH;
       const box = (width, height) => {
