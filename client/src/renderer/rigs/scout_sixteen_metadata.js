@@ -2,8 +2,8 @@
 export const SCOUT_SIXTEEN_STRIP = {
   "enabled": true,
   "unit": "scout_car",
-  "image": "/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png?v=scout-sixteen-1",
-  "imageVersion": "scout-sixteen-1",
+  "image": "/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png?v=scout-sixteen-size-review-2",
+  "imageVersion": "scout-sixteen-size-review-2",
   "frameWidth": 320,
   "frameHeight": 320,
   "frameColumns": 6,
@@ -177,16 +177,16 @@ export const SCOUT_SIXTEEN_STRIP = {
   "poseGeometry": {
     "frameBounds": [
       {
-        "x": 122,
-        "y": 101,
-        "width": 76,
-        "height": 130
+        "x": 116,
+        "y": 88,
+        "width": 88,
+        "height": 149
       },
       {
-        "x": 99,
-        "y": 92,
-        "width": 125,
-        "height": 148
+        "x": 95,
+        "y": 83,
+        "width": 137,
+        "height": 162
       },
       {
         "x": 77,
@@ -195,28 +195,28 @@ export const SCOUT_SIXTEEN_STRIP = {
         "height": 166
       },
       {
-        "x": 77,
-        "y": 112,
-        "width": 166,
-        "height": 110
+        "x": 70,
+        "y": 104,
+        "width": 191,
+        "height": 126
       },
       {
-        "x": 85,
-        "y": 114,
-        "width": 156,
-        "height": 102
-      },
-      {
-        "x": 78,
-        "y": 107,
-        "width": 167,
-        "height": 114
-      },
-      {
-        "x": 81,
-        "y": 96,
+        "x": 83,
+        "y": 111,
         "width": 165,
-        "height": 147
+        "height": 108
+      },
+      {
+        "x": 68,
+        "y": 99,
+        "width": 203,
+        "height": 138
+      },
+      {
+        "x": 74,
+        "y": 90,
+        "width": 187,
+        "height": 168
       },
       {
         "x": 90,
@@ -225,172 +225,172 @@ export const SCOUT_SIXTEEN_STRIP = {
         "height": 160
       },
       {
-        "x": 119,
-        "y": 98,
-        "width": 82,
-        "height": 137
+        "x": 115,
+        "y": 95,
+        "width": 90,
+        "height": 151
       },
       {
-        "x": 113,
-        "y": 92,
-        "width": 113,
-        "height": 135
+        "x": 100,
+        "y": 83,
+        "width": 137,
+        "height": 164
       },
       {
-        "x": 68,
-        "y": 94,
-        "width": 173,
-        "height": 156
-      },
-      {
-        "x": 69,
-        "y": 109,
-        "width": 178,
-        "height": 125
-      },
-      {
-        "x": 77,
-        "y": 114,
-        "width": 159,
-        "height": 105
-      },
-      {
-        "x": 68,
-        "y": 113,
-        "width": 179,
-        "height": 116
-      },
-      {
-        "x": 74,
+        "x": 53,
         "y": 89,
-        "width": 170,
-        "height": 150
+        "width": 194,
+        "height": 175
       },
       {
-        "x": 106,
-        "y": 102,
-        "width": 117,
-        "height": 139
+        "x": 56,
+        "y": 105,
+        "width": 197,
+        "height": 138
       },
       {
-        "x": 148,
-        "y": 110,
-        "width": 23,
-        "height": 81
+        "x": 67,
+        "y": 111,
+        "width": 172,
+        "height": 112
+      },
+      {
+        "x": 53,
+        "y": 106,
+        "width": 200,
+        "height": 130
+      },
+      {
+        "x": 57,
+        "y": 75,
+        "width": 196,
+        "height": 172
+      },
+      {
+        "x": 87,
+        "y": 77,
+        "width": 150,
+        "height": 179
+      },
+      {
+        "x": 147,
+        "y": 105,
+        "width": 25,
+        "height": 86
       },
       {
         "x": 134,
-        "y": 111,
-        "width": 45,
-        "height": 79
+        "y": 115,
+        "width": 44,
+        "height": 75
       },
       {
-        "x": 116,
+        "x": 114,
+        "y": 119,
+        "width": 61,
+        "height": 63
+      },
+      {
+        "x": 109,
         "y": 126,
-        "width": 54,
-        "height": 56
-      },
-      {
-        "x": 108,
-        "y": 122,
-        "width": 88,
-        "height": 51
+        "width": 82,
+        "height": 47
       },
       {
         "x": 105,
-        "y": 118,
-        "width": 68,
-        "height": 42
+        "y": 120,
+        "width": 66,
+        "height": 40
       },
       {
-        "x": 112,
-        "y": 112,
-        "width": 79,
-        "height": 37
+        "x": 113,
+        "y": 113,
+        "width": 77,
+        "height": 36
       },
       {
-        "x": 118,
-        "y": 91,
-        "width": 55,
-        "height": 56
+        "x": 119,
+        "y": 93,
+        "width": 52,
+        "height": 53
       },
       {
-        "x": 126,
-        "y": 88,
-        "width": 54,
-        "height": 87
-      },
-      {
-        "x": 149,
-        "y": 83,
-        "width": 25,
-        "height": 73
-      },
-      {
-        "x": 145,
-        "y": 87,
-        "width": 44,
-        "height": 68
-      },
-      {
-        "x": 153,
-        "y": 96,
-        "width": 50,
-        "height": 46
-      },
-      {
-        "x": 136,
-        "y": 107,
-        "width": 74,
-        "height": 41
+        "x": 129,
+        "y": 92,
+        "width": 47,
+        "height": 77
       },
       {
         "x": 150,
-        "y": 122,
-        "width": 64,
-        "height": 38
+        "y": 86,
+        "width": 23,
+        "height": 68
+      },
+      {
+        "x": 143,
+        "y": 84,
+        "width": 47,
+        "height": 73
+      },
+      {
+        "x": 148,
+        "y": 89,
+        "width": 58,
+        "height": 54
+      },
+      {
+        "x": 127,
+        "y": 101,
+        "width": 86,
+        "height": 47
       },
       {
         "x": 141,
-        "y": 126,
-        "width": 72,
-        "height": 48
+        "y": 115,
+        "width": 76,
+        "height": 45
       },
       {
-        "x": 153,
+        "x": 135,
         "y": 121,
-        "width": 54,
-        "height": 61
+        "width": 80,
+        "height": 53
       },
       {
-        "x": 142,
-        "y": 112,
-        "width": 46,
-        "height": 81
+        "x": 146,
+        "y": 110,
+        "width": 65,
+        "height": 73
+      },
+      {
+        "x": 141,
+        "y": 111,
+        "width": 47,
+        "height": 82
       }
     ],
     "topByDirection": [
-      101,
-      92,
-      76,
-      112,
-      114,
-      107,
-      91,
       88,
       83,
-      87,
-      94,
-      107,
-      114,
-      113,
+      76,
+      104,
+      111,
+      99,
+      90,
+      92,
+      86,
+      83,
       89,
-      102
+      101,
+      111,
+      106,
+      75,
+      77
     ]
   },
   "teamPaint": {
-    "baseImage": "/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png?v=scout-sixteen-1",
-    "paintImage": "/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png?v=scout-sixteen-1"
+    "baseImage": "/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png?v=scout-sixteen-size-review-2",
+    "paintImage": "/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png?v=scout-sixteen-size-review-2"
   },
   "targetColorAdjustment": {
     "brightness": 100,
@@ -400,67 +400,67 @@ export const SCOUT_SIXTEEN_STRIP = {
   "muzzleOffsets": [
     [
       0,
-      -31.69171681754146
+      -34.28543453850268
     ],
     [
-      7.771297326511653,
-      -31.225227706335634
+      7.100195316579066,
+      -29.605634855698323
     ],
     [
-      3.2925874156049475,
-      -23.16833715462762
+      5.5600752554090676,
+      -26.5315238163505
     ],
     [
-      15.788656403488725,
-      -25.37817228772057
+      13.041312540906299,
+      -23.56492533841617
     ],
     [
-      5.1236169536087335,
-      -23.011838790221823
+      4.102355114375169,
+      -22.434825851054857
     ],
     [
-      13.972220503184191,
-      -15.67682123334984
+      13.360418056898592,
+      -15.669314454867799
     ],
     [
-      4.652191614160131,
-      -16.592538434923064
+      3.901351901550181,
+      -16.74896337505014
     ],
     [
-      7.973688740922135,
-      -2.641650804312595
+      6.140378206978948,
+      -5.173365351186523
     ],
     [
       0,
-      -11.688615564569325
+      -12.665336067052502
     ],
     [
-      -5.381457775390373,
-      -11.830472528295765
+      -6.278901851877169,
+      -10.986607202644004
     ],
     [
-      -2.0055205665379816,
-      -18.609375487058973
+      -4.565529613192513,
+      -18.316803024584164
     ],
     [
-      -10.566817924273737,
-      -18.228543701170075
+      -14.84046054631655,
+      -18.67255851904465
     ],
     [
-      -3.954522241008471,
-      -21.47983778629308
+      -8.314703453466786,
+      -23.77923683365915
     ],
     [
-      -8.023601948206668,
-      -22.85184706097448
+      -11.025834948186025,
+      -25.136154778350082
     ],
     [
-      -1.588001640597244,
-      -25.866447458728857
+      -4.557270040863784,
+      -31.293880682166883
     ],
     [
-      -7.443313015795338,
-      -30.569795693927674
+      -7.615636724939451,
+      -30.98725594706554
     ]
   ]
 };

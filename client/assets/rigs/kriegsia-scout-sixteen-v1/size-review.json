@@ -1,0 +1,214 @@
+{
+  "body": {
+    "oldPhysicalAreaRatioRange": [
+      0.5982724374165445,
+      1.0017993055986831
+    ],
+    "previousSpread": 0.674486810598605,
+    "rows": [
+      {
+        "heading": "north",
+        "scaleBefore": 0.46496083787863546,
+        "scaleAfter": 0.5326009312736575,
+        "oldReferenceRatio": 0.7621297372027475
+      },
+      {
+        "heading": "nne",
+        "scaleBefore": 0.634742634157082,
+        "scaleAfter": 0.6953718730956612,
+        "oldReferenceRatio": 0.8332227122169985
+      },
+      {
+        "heading": "ne",
+        "scaleBefore": 0.584529575108003,
+        "scaleAfter": 0.5849781777717572,
+        "oldReferenceRatio": 0.9984668465571553
+      },
+      {
+        "heading": "ene",
+        "scaleBefore": 0.6037223196433913,
+        "scaleAfter": 0.6941336110864501,
+        "oldReferenceRatio": 0.7564640886704421
+      },
+      {
+        "heading": "east",
+        "scaleBefore": 0.5301521031045588,
+        "scaleAfter": 0.5618881770662981,
+        "oldReferenceRatio": 0.8902278755520211
+      },
+      {
+        "heading": "ese",
+        "scaleBefore": 0.6347002939886623,
+        "scaleAfter": 0.7725416599502232,
+        "oldReferenceRatio": 0.6749841613165954
+      },
+      {
+        "heading": "se",
+        "scaleBefore": 0.5375580169927717,
+        "scaleAfter": 0.6104969444155053,
+        "oldReferenceRatio": 0.7753248381580823
+      },
+      {
+        "heading": "sse",
+        "scaleBefore": 0.6937631550320558,
+        "scaleAfter": 0.6931398500786119,
+        "oldReferenceRatio": 1.0017993055986831
+      },
+      {
+        "heading": "south",
+        "scaleBefore": 0.4774284869485471,
+        "scaleAfter": 0.5271339628221984,
+        "oldReferenceRatio": 0.8203036815094815
+      },
+      {
+        "heading": "ssw",
+        "scaleBefore": 0.5842321802400531,
+        "scaleAfter": 0.7103143144743558,
+        "oldReferenceRatio": 0.6765031388205389
+      },
+      {
+        "heading": "sw",
+        "scaleBefore": 0.5433074641425929,
+        "scaleAfter": 0.6091787495773588,
+        "oldReferenceRatio": 0.795429791770755
+      },
+      {
+        "heading": "wsw",
+        "scaleBefore": 0.6724000958622395,
+        "scaleAfter": 0.7424998140109377,
+        "oldReferenceRatio": 0.8200924901902471
+      },
+      {
+        "heading": "west",
+        "scaleBefore": 0.5415632944276295,
+        "scaleAfter": 0.586168563427274,
+        "oldReferenceRatio": 0.8535980148883467
+      },
+      {
+        "heading": "wnw",
+        "scaleBefore": 0.6522980583667113,
+        "scaleAfter": 0.7270407222132673,
+        "oldReferenceRatio": 0.8049607378400607
+      },
+      {
+        "heading": "nw",
+        "scaleBefore": 0.5457670912575066,
+        "scaleAfter": 0.626473952006388,
+        "oldReferenceRatio": 0.7589421152126085
+      },
+      {
+        "heading": "nnw",
+        "scaleBefore": 0.5844634481124684,
+        "scaleAfter": 0.7556276795916109,
+        "oldReferenceRatio": 0.5982724374165445
+      }
+    ]
+  },
+  "machine_gun": {
+    "oldPhysicalAreaRatioRange": [
+      0.6993258948331418,
+      1.2903201671154687
+    ],
+    "previousSpread": 0.8450913610503974,
+    "rows": [
+      {
+        "heading": "north",
+        "scaleBefore": 0.26493361705873053,
+        "scaleAfter": 0.28294554567651675,
+        "oldReferenceRatio": 0.8767351425395652
+      },
+      {
+        "heading": "nne",
+        "scaleBefore": 0.40316851274456994,
+        "scaleAfter": 0.38527245914636765,
+        "oldReferenceRatio": 1.0950584057730053
+      },
+      {
+        "heading": "ne",
+        "scaleBefore": 0.22643003509243842,
+        "scaleAfter": 0.25686611347907085,
+        "oldReferenceRatio": 0.777059793615536
+      },
+      {
+        "heading": "ene",
+        "scaleBefore": 0.44702857903607246,
+        "scaleAfter": 0.4103973275349735,
+        "oldReferenceRatio": 1.1864830268727427
+      },
+      {
+        "heading": "east",
+        "scaleBefore": 0.24323616953608718,
+        "scaleAfter": 0.23302355114375156,
+        "oldReferenceRatio": 1.0895738671743536
+      },
+      {
+        "heading": "ese",
+        "scaleBefore": 0.3890884359190295,
+        "scaleAfter": 0.38158165743699757,
+        "oldReferenceRatio": 1.0397326129222975
+      },
+      {
+        "heading": "se",
+        "scaleBefore": 0.2531755807353034,
+        "scaleAfter": 0.2427472513934985,
+        "oldReferenceRatio": 1.087764766079597
+      },
+      {
+        "heading": "sse",
+        "scaleBefore": 0.4863876394391074,
+        "scaleAfter": 0.4281873050282124,
+        "oldReferenceRatio": 1.2903201671154687
+      },
+      {
+        "heading": "south",
+        "scaleBefore": 0.26885048277196405,
+        "scaleAfter": 0.2491187554490717,
+        "oldReferenceRatio": 1.164685825918215
+      },
+      {
+        "heading": "ssw",
+        "scaleBefore": 0.37996954259104765,
+        "scaleAfter": 0.40675891800856395,
+        "oldReferenceRatio": 0.8726164690547038
+      },
+      {
+        "heading": "sw",
+        "scaleBefore": 0.22259958236170954,
+        "scaleAfter": 0.25917114017105997,
+        "oldReferenceRatio": 0.7376925741371914
+      },
+      {
+        "heading": "wsw",
+        "scaleBefore": 0.367601362967408,
+        "scaleAfter": 0.4231032152017303,
+        "oldReferenceRatio": 0.754851591005695
+      },
+      {
+        "heading": "west",
+        "scaleBefore": 0.2303932561294374,
+        "scaleAfter": 0.2737781438155898,
+        "oldReferenceRatio": 0.7081772578945431
+      },
+      {
+        "heading": "wnw",
+        "scaleBefore": 0.3733636082959905,
+        "scaleAfter": 0.4168742314840972,
+        "oldReferenceRatio": 0.8021468249743978
+      },
+      {
+        "heading": "nw",
+        "scaleBefore": 0.24859757113736042,
+        "scaleAfter": 0.2972741022892709,
+        "oldReferenceRatio": 0.6993258948331418
+      },
+      {
+        "heading": "nnw",
+        "scaleBefore": 0.4166432371043678,
+        "scaleAfter": 0.4214974260943429,
+        "oldReferenceRatio": 0.9770995646592396
+      }
+    ]
+  },
+  "baselineCommit": "5735cc7c5184cadf9e5d6ae686737b93eb7f2564",
+  "note": "Reference-area ratios compare the same newly measured physical features using old and new uniform scales; they do not claim equal screen bounding boxes or identical generated proportions."
+}

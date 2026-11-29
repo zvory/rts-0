@@ -13,11 +13,11 @@ const size=320,worldScale=.5,worldPerMetre=16,width=1920,height=1920;
 const fixed=new PNG({width,height}),paint=new PNG({width,height});
 const expected=new Uint8Array(width*height),records=[],origins=[],bounds=[];
 const gunModel=JSON.parse(fs.readFileSync(`${root}/references/machine_gun/posed-model.json`));
-const receiver=gunModel.primitives.find(p=>p.id==='receiver');
-const gunDeck=[[1,-1],[1,1],[-1,1],[-1,-1]].map(([f,r])=>[receiver.center[0]+f*receiver.size[0]/2,receiver.center[1]+r*receiver.size[1]/2,receiver.center[2]+receiver.size[2]/2]);
+const gunBodyModel={...gunModel,primitives:gunModel.primitives.filter(p=>['receiver','ammo-box'].includes(p.id))};
 const rearDeck={modelCorners:registrationData.deckCorners,sourceCorners:registrationData.views.map(v=>v.bodyCorners)};
 const mountModel=JSON.parse(fs.readFileSync(`${root}/references/mount/posed-model.json`));
 const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const inside=(x,y,polygon)=>{let hit=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const a=polygon[i],b=polygon[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
 const area=ps=>Math.abs(ps.reduce((s,p,i)=>{const q=ps[(i+1)%ps.length];return s+p[0]*q[1]-p[1]*q[0];},0))/2;
 const sourceBytes=Object.fromEntries(['body','gun'].flatMap(part=>['even','odd'].map(family=>{const key=`${part}-${family}`,bytes=fs.readFileSync(`${root}/sources/${key}.png`);if(sha256(bytes)!==registrationData.sources[key])throw Error(`Stale registration ${key}`);return[key,bytes];})));
 for (const [partIndex, part] of ['body','machine_gun'].entries()) {
@@ -30,16 +30,20 @@ for (const [partIndex, part] of ['body','machine_gun'].entries()) {
     const principalExtentScale = guide.stats.principalExtent / src.stats.principalExtent / gm.pixelsPerUnit * worldPerMetre / worldScale;
     let scale, registration;
     if(part==='body'){
-      const corners=rearDeck.sourceCorners[direction];
+      const corners=view.bodyScaleCorners;
       const sourceArea=area(corners);
-      const targetArea=area(rearDeck.modelCorners.map(p=>projectPoint(p,{heading,elevationAboveGround:55,pixelsPerUnit:worldPerMetre/worldScale})));
+      const targetArea=area(registrationData.bodyScaleModelCorners.map(p=>projectPoint(p,{heading,elevationAboveGround:55,pixelsPerUnit:worldPerMetre/worldScale})));
       scale=Math.sqrt(targetArea/sourceArea);
-      registration={method:'rear-wood-deck-area-and-center',corners,sourceArea,targetArea};
+      registration={method:'large-upper-body-model-area-rear-deck-pinned',corners,sourceArea,targetArea};
     }else{
-      const sourceArea=area(view.gunCorners);
-      const targetArea=area(gunDeck.map(p=>projectPoint(p,{heading,elevationAboveGround:55,pixelsPerUnit:worldPerMetre/worldScale})));
+      const polygon=view.gunBodyPolygon;
+      const selected=src.core.filter(p=>inside(p%src.w+src.sourceCell.left,Math.floor(p/src.w)+src.sourceCell.top,polygon));
+      const sourceArea=selected.length;
+      const component=renderGuide(gunBodyModel,{heading,elevationAboveGround:55,pixelsPerUnit:gm.pixelsPerUnit,size:1024,padding:16});
+      const targetArea=component.pixels/gm.pixelsPerUnit**2*(worldPerMetre/worldScale)**2;
       scale=Math.sqrt(targetArea/sourceArea);
-      registration={method:'annotated-receiver-top-model-area',corners:view.gunCorners,sourceArea,targetArea};
+      registration={method:'receiver-and-feed-box-model-silhouette-area',polygon,sourceArea,modelArea:component.pixels,targetArea};
+
     }
     const bodyCenter=part==='body'?rearDeck.sourceCorners[direction].reduce((a,p)=>a.map((v,i)=>v+p[i]/4),[0,0]):null;
     const pivot = (bodyCenter??view.pole).map((n,i) => n - (i ? src.sourceCell.top : src.sourceCell.left));
@@ -120,7 +124,7 @@ for (const team of [0xffffff,0x0072b2,0xd55e00]) {
 }
 if (maxError>1) throw Error('Alpha error');
 const neutral=new PNG({width,height}); neutral.data.set(composeTeamPaintRgba(fixed.data,paint.data,0xffffff));
-const url='/assets/rigs/kriegsia-scout-sixteen-v1/review/',version='scout-sixteen-1';
+const url='/assets/rigs/kriegsia-scout-sixteen-v1/review/',version='scout-sixteen-size-review-2';
 const spec={enabled:true,unit:'scout_car',image:url+`scout-neutral.png?v=${version}`,imageVersion:version,
   frameWidth:size,frameHeight:size,frameColumns:6,frameCount:32,idleFrame:0,
   directional:{firstFacing:-Math.PI/2,directionCount:16,runFrames:0,firingFrames:0},uprightBillboard:true,
