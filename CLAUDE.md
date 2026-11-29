@@ -134,6 +134,13 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
 
 ## Specialized workflows
 
+- Generated sprites: only the user may approve appearance. Agents may reject candidates for
+  defects but must never grant visual approval. Keep fresh generations labeled candidates;
+  obtain explicit user visual approval before calling them approved, multiplying them into a
+  directional batch, or selecting them for live rendering. Automated checks, agent review and
+  passing or merged PRs do not constitute visual approval. Follow
+  [the sprite workflow](docs/design/unit-sprite-generation.md#user-only-visual-approval).
+  This appearance gate does not require additional permission for routine code or documentation PRs.
 - Generated sound effects: follow [the sound provenance policy](docs/sound/REVIEW_PROCESS.md#generated-sound-provenance-required).
   Save each candidate's exact prompt, API/model or generator, settings, invocation, and processing
   history alongside its audio before review; preserve matching provenance when integrating it.
