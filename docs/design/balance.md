@@ -45,6 +45,8 @@ cooldown compensation is applied afterward. Failed/unaffordable attacks do not r
 unload clock independently of the randomized reload, keeping each visible round aligned with launch.
 Attack-speed multipliers are unchanged.
 Base weapon ranges use fractional tiles (`f32`) throughout stat records and attack profiles.
+Magic Adept orb attacks have 7 tiles of base range, matching the Scout Car machine gun.
+Master rank retains this base range.
 The Machine Gunner has 6.1 tiles of base range (7.1 while entrenched), giving an approaching
 attack-moving MG a small standoff margin against a stationary entrenched Rifleman's 6 tiles.
 Direct-fire damage and tank-facing modifiers consume the
