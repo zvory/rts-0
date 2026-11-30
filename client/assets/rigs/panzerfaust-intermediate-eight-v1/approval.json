@@ -1,0 +1,104 @@
+{
+  "status": "user-approved-sixteen-direction-family",
+  "approvedOn": "2026-11-30",
+  "reviewUrl": "http://olympus.tail6943f.ts.net:8103/lab?room=panzer-sixteen-review&scenario=panzerfaust-sixteen-candidates&visualProfile=panzerfaust-sixteen-candidates",
+  "reviewCheckoutHead": "60818ea04",
+  "userDecision": "These assets look fine. Use a sub-agent to merge the new sixteen-direction Panzerfaust Lab. Rebase off latest main with the sprite scale reduction.",
+  "scope": "The 192 newly displayed intermediate-direction source cells and their packed layer pixels, combined with the previously approved eight-direction family. Latest main runtime 70 percent infantry scale is preserved. User-requested idle playback removal and shared infantry selection alignment are separate parent-owned work; source idle drawings remain retained. No approval of death art, extra in-betweens, older rejected sixteen-direction sheets, or the rejected background output is implied.",
+  "headingGroups": {
+    "a": [
+      "nne",
+      "ese",
+      "ssw",
+      "wnw"
+    ],
+    "b": [
+      "ene",
+      "sse",
+      "wsw",
+      "nnw"
+    ]
+  },
+  "assets": [
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/a/fixed.png",
+      "sha256": "d7cc46e357ee4bcafc324136c7b632cb259b187a2ea9374ba383b0fa089762c6"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/a/paint.png",
+      "sha256": "7682e6b66727f7f4a570f513c969b12a961ec0d234a7fe8ef8551ae85b04bcb6"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/a/neutral.png",
+      "sha256": "5f67d8b836c48f898b780622afa400e98d669d9ba38438f84446fc71ad73b237"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/a/strip.json",
+      "sha256": "04d5a06beda034f8f5e24e65b863bd951231b6a61bd87cd832ffe125bd63935c"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/a-run.png",
+      "sha256": "9b695df50a05360accd90f9aff645b92db540c9eb75eb918cf1374f27d67cb53"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/a-shoot.png",
+      "sha256": "1ebfdd1aeffd188a2fc985b540cb233634ba28245336dee79f5b5fa0b9970994"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/a-idle.png",
+      "sha256": "9a8fea960682e171d2203d580f2cf020c2dbc22d1bf54423b047389097f97a1c"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/a-launcher.png",
+      "sha256": "abc776a8e49483627bd741c850d57f94a3c3c4967b21ce11cb79fda3dc7a17e6"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/a-spent-run.png",
+      "sha256": "e656b7c93da77445b5a5c0e1173dd31726ba51a0c9e2241e12d4421b9941d357"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/a-spent-shoot.png",
+      "sha256": "ccd9fb63be29076d73b26a10f1cb85393d4397c916e185be763e3807ecb67d00"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/fixed.png",
+      "sha256": "e0e83cba11874d10c9122896b32e71ddb908d41cd27336c92a1b24d0db596a7b"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/paint.png",
+      "sha256": "30b0c03e14e0b113b8511a2b7aaef0c92eb099629edd292fc249bebc5de71fc2"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/neutral.png",
+      "sha256": "1084df34b3b222e95da682610bbce80b0f2782ee7bfcb3d3532191ba9a9fb11f"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/strip.json",
+      "sha256": "3677f7798d1f73ee76e113c1e228f7fa5f9cf46de87be999a8b1c04d4f4e8ad0"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-run.png",
+      "sha256": "7408c3dbb63076525517bbe495c0f34ce37465ce4305a825530fc1533f001f61"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-shoot.png",
+      "sha256": "7c53ab94c6b58d3ad1e43a857b43c8d076d170daf6c962d096709bce4a88c353"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-idle.png",
+      "sha256": "2e4e021fbf9d971b20c97440bafdc76dbc7ff2ef9d3d31c0b2510f9a98882f8b"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-launcher.png",
+      "sha256": "97309e6671db593634e73b2c45fca71a5d57a0d67fddee21824e0f43f5f8531f"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-spent-run.png",
+      "sha256": "6fedd6205a8628003f06a9c6274e6fb6af057621f46a64051d73b6af8f1d818a"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-spent-shoot.png",
+      "sha256": "8a751d6fd9477db0ce132da2cbbc7ac59d56fcea291077b7320dbecb31de2681"
+    }
+  ]
+}

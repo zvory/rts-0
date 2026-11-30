@@ -55,6 +55,14 @@
       "map": "1v1 No Terrain",
       "playerCount": 2,
       "filename": "panzerfaust-rifleman-motion.json"
+    },
+    {
+      "id": "panzerfaust-sixteen-candidates",
+      "title": "Panzerfaust sixteen-direction review",
+      "description": "Approved cardinal and diagonal rows plus the eight approved intermediate headings. All sixteen directions and loaded/spent actions.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "panzerfaust-sixteen-candidates.json"
     }
   ]
 }
