@@ -15,7 +15,7 @@ use rts_sim::game::Game;
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant as StdInstant};
 
-pub(super) const MAX_CHAT_LOG_ENTRIES: usize = 10_000;
+pub(super) const MAX_CHAT_LOG_ENTRIES: usize = rts_protocol::MAX_REPLAY_CHAT_ENTRIES;
 
 pub(super) fn validate_vision_selection_request(
     vision: &VisionSelectionRequest,

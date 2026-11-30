@@ -22,7 +22,8 @@ in [client-ui.md](client-ui.md), and implementation status lives in
 - The backend root owns its canvas, engine/renderer, scene, and shared GPU resources. Entity/effect
   children own instances only and cannot dispose shared resources.
 - There is no renderer selector or runtime fallback engine. Every route uses Pixi.
-- HUD, lobby, minimap, audio, diagnostics, and Lab panels remain shared external surfaces.
+- HUD, lobby, minimap, audio, observer resource/loss analysis, and Lab panels remain shared external surfaces.
+- AI decision tags use ordinary all-chat; dedicated AI diagnostics and map-analysis overlays are absent.
 
 Rendering work does not change the Rust server, protocol, simulation, fog authority, replay format,
 or command coordinates. A Pixi worker failure is a visible bounded fatal presentation error for
@@ -68,6 +69,7 @@ framingForWorldPoints(points, { paddingCssPx = 0 } = {}) -> CameraSnapshotV1 | n
 fitWorldPoints(points, { paddingCssPx = 0 } = {}) -> boolean
 panByScreenDelta(delta) -> void
 dollyBy(factor, anchorScreen?) -> void
+setMapTilt(degrees) -> void // experimental projection preference, bounded to 0..45
 resize(viewportWidthCssPx, viewportHeightCssPx) -> void
 setMapBounds(worldWidthPx, worldHeightPx) -> void
 snapshot() -> CameraSnapshotV1
@@ -97,6 +99,102 @@ Ordinary live-player sessions limit the visible ground footprint to 100 map tile
 viewport axis. `Match` converts that tile count to a world-pixel span and both camera adapters
 combine it with their existing minimum framing scale on every viewport resize. Spectators,
 replays, Lab sessions, and the Map Editor retain their wider overview ranges.
+
+### Experimental battlefield tilt
+
+The experimental graphics preference uses a camera elevation of **55 degrees above the
+ground**, equivalent to **35 degrees away from vertical/top-down** (`CAMERA.experimentalMapTilt`).
+Both match startup and the in-match toggle use that shared value, alongside the 16-direction
+Rifleman, MG42 gunner, loaded Panzerfaust and Scout Car artwork. `rtsExperimentalGraphics=1`
+explicitly opts a preview link into this preference at startup without persisting it. Switching it off restores top-down projection. `mapTilt` always measures
+from vertical; passing 55 to it would mean a different angle and exceed its current bound.
+`rtsMapTilt=0..45` remains available for isolated angle studies when the preference is off.
+The tilt is session-local and is not persisted in `CameraSnapshotV1`.
+Interact launches accept `RTS_INTERACT_MAP_TILT=35` when starting a fresh daemon.
+
+The orthographic base coefficients optionally include `mapTilt` in detached projection
+records. Public projection, ground picking, visible-ground polygons and selection queries
+share the worker's homography. With centered screen coordinates `(u,v)`, angle `a`, and
+focal distance `d=3*viewportHeight`, projection is
+`(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
+there is no orbit or yaw. The worker draws an overscan ground sheet to a temporary texture,
+then maps it through a perspective mesh. HUD and marquee remain in screen space.
+With experimental graphics enabled, tree artwork is inverse-warped around each tree's
+ground anchor so its sprite stays upright. Tree shadows and flowers remain on the ground
+plane; canopies retain their world-Y sorting, fog coverage, culling and teardown ownership.
+Directional sprite art bakes in its own view: changing terrain tilt does not rotate the
+character inside a bitmap. New directional generations use 55-degree elevation above ground,
+with the same camera for standing, running, prone and trench poses; existing sources retain
+their original generation provenance and require in-game reuse review, especially prone poses.
+The actual inverse-projected ground span controls live-player zoom limits. GPU resources resize with
+viewport/DPR and are disposed on teardown. The tilted-plane render texture resizes in place
+and stays alive across preference off/on cycles until renderer teardown, preserving Pixi
+bind groups that reference its source.
+
+Experimental infantry preserve the baked sprite shape: feet use the ground homography and
+bodies use uniform `zoom/depth` scale. An inverse-projected body quad cancels the sheet's
+warp while retaining its world-Y-sorted layer, fog, alpha and canopy ownership. The body
+click polygon, muzzle origin and health-bar anchor use the same upright offset convention.
+Occupied experimental Riflemen use the approved shallow trench presentation: lower the body
+15 local pixels and clip it at ground-local Y=4 after upright prewarping. Keep all sixteen
+headings, hold the rifle-level aimed pose even without a target, and retain recoil/bolt-cycle
+animation when firing (skip the lowered raise and return-to-idle poses). Apply this only while
+the authoritative occupied-trench flag is active. Leaving restores the complete body and releases the mask on rig teardown. Muzzle
+and health-bar offsets follow the lowered body, and click proxies cover its exposed portion.
+Contact shadows, collision/marquee footprints and selection rings remain on the ground.
+The MG uses abdomen registration and a grounded 40×10×2.5 box shadow when prone;
+its trench setup/firing uses upright poses and the same shallow clipping as Riflemen.
+Loaded Panzerfausts keep their launcher for movement and rifle fire, equip it during
+authoritative windup, and return to Rifleman art after launch recovery. New frame origins
+and muzzle points are explicit packed metadata. Only the experimental preference selects
+these candidate strips; default graphics retain their existing assets.
+With experimental graphics enabled, PNG building bodies use the same upright compensation,
+including every Cultivator atlas (the lotus Nexus, Shop, Portal, Tournament Grounds, Three Dao
+Pavilion and Technique Library), pump jacks and steel mines. Every atlas part retains its
+animated pivot, team tint, alpha and authored paint order. Portal silk and its aperture mask
+share the building anchor so the opening stays aligned. Ground shadows, selection/placement
+footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbacks, other unit
+kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
+the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
+
+The same preference selects the user-approved sixteen-direction Tank hull and connected
+turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
+each rounded to 22.5-degree steps; the modeled turret-ring offset follows the hull independently.
+Hull registration uses the measured deck centre and area; turret registration uses the painted
+body envelope against the same model. Source alpha is preserved without keying out red paint.
+The new intermediate views were generated together as coherent eight-view component sheets;
+remaining generated shape differences are accepted in the user approval record.
+The packed frame origins and muzzle landmarks share the upright projection convention.
+No firing-state sprites are required: the normal shot clock drives native flash/tracer
+feedback and a small cannon-only procedural recoil. Missing/pending textures retain the
+existing Tank rig. Disabling the preference restores the existing Tank art.
+Scout Cars use sixteen body directions and sixteen independently aimed gun directions, snapped to
+22.5-degree steps. The body owns the rear-deck plate, white center marker and corner lines; the
+plain gun pole stays centered on that mount for every body/weapon pairing. Each body view is
+registered by its exposed wooden-deck corners using uniform model-area scale and translation.
+Magenta source regions become the shaded team-paint mask; headlights, wood, tires and mount
+remain fixed-color. Three conservative body-only shadow boxes come from the same generation
+model; the gun and pole cast no shadow. Both body and contact shadows snap to the body artwork.
+A separate ready-Scout-atlas flag preserves the ordinary proxy during loading and when the
+preference is off. Runtime atlas dimensions are 1920×1920 (32 frames in six columns).
+The other approved Kriegsia NE/SW pairs are archived authoring references and are not selected
+by this preference. Experimental Tank shadows use three bounding boxes derived from the
+same posed generation model: hull, turret, and barrel. The hull shadow snaps to the hull
+sprite heading; the turret/barrel shadows rotate independently around the hull's turret ring.
+Model metres use the same packed world scale as the art. The detailed shadow pass receives
+an explicit ready-Tank-atlas flag, so default graphics and loading fallback retain the older
+55×34×33 proxy. Collision geometry is unchanged. These are silhouette approximations rather
+than the generation model's wheel, hatch and tube meshes.
+The contact-shadow ellipse also uses that hull footprint and its snapped heading, including
+maps without authored sunlight and the detailed-shadow-disabled path. Its geometry is reused
+while turning. Hull scale is calibrated from upper-deck corner area to the modeled deck's
+projected area, instead of fitting the complete silhouette's principal extent. Turret scale
+uses painted body area so barrel extent cannot resize the turret. The packer preserves
+uniform scaling, raw image hashes and the shared ring pivot; generated aspect differences
+are retained rather than stretched into a different shape.
+
+This extra render pass has GPU/memory cost and is not performance-validated. Map bounds and
+overview fitting retain their orthographic policy, so map edges may be visible. Other upright unit kinds and trees remain outside this feature.
 
 ## 3. Renderer-neutral selection
 
@@ -151,6 +249,14 @@ circle), then anchor distance, depth and stable id, within existing ownership pr
 Both click polygons use the presented projection and reject depth-plane gaps. Hover and
 entity-target commands share this picker; marquee and viewport admission retain original bodies.
 Simulation collision, placement, formation spacing, visuals and selection rings are unchanged.
+
+With the default-off experimental-graphics preference enabled, standing infantry point-click proxies
+use an authored upright body box: 22×46 world pixels centered 20 pixels above the foot anchor,
+with a 28×52 near-miss box. The normal ground circle remains the marquee footprint. This is a
+presentation-only preference, sent to the Pixi worker as `experimentalGraphicsEnabled`; it
+never changes the authoritative entity, fog admission, collision, or command coordinates.
+Deployed MG point-click proxies instead follow a ground rectangle around the abdomen,
+while their collision and marquee footprints remain unchanged.
 
 ## 4. Presentation frame
 

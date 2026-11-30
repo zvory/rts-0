@@ -8,7 +8,6 @@ fn observer_analysis_payload(tick: u32) -> ObserverAnalysisPayload {
     ObserverAnalysisPayload {
         tick,
         players: Vec::new(),
-        map_analysis: None,
     }
 }
 

@@ -1,3 +1,4 @@
+import {selectPanzerfaustPage} from './rigs/panzerfaust_cardinal_animation.js';
 import { frameStripMovementVisual } from "./frame_strip_movement.js";
 import { supportWeaponSetupVisual } from "./support_weapon_setup_visual.js";
 import { STATS } from "../config.js";
@@ -113,22 +114,32 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
   }
 
   const frameStripKey = liveFrameStripKeyForEntity(e);
-  const visualFrameStrip = !visualOverride ? pools.visualFrameStrip || null : null;
+  let experimentalContext=this._experimentalGraphicsEnabled && !visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
+  let familyMovement=null;
+  if(pools.visualFrameStrip?.directionalPages || this._experimentalGraphicsEnabled && e.kind==='panzerfaust'){
+    experimentalContext=experimentalContext||pools.renderContext||this._rigRenderContextFor?.(e,colorByOwner,state)||{};
+    familyMovement=pools.renderContext?null:this._frameStripMovementVisual?.(e,state);
+    if(familyMovement){experimentalContext.frameStripMoving=familyMovement.moving;experimentalContext.frameStripMovementActivity=familyMovement.activity;}
+  }
+  const visualFrameStrip = !visualOverride ? selectPanzerfaustPage(pools.visualFrameStrip,e,experimentalContext||{})
+    || this._experimentalTankFrameStrip?.(e)
+    || this._experimentalRiflemanFrameStrip?.(e,experimentalContext) || null : null;
   const frameStrip = visualFrameStrip?.strip || (visualOverride ? null : liveFrameStripFor(this._liveFrameStripsByKind, frameStripKey));
   const frameStripTexture = visualFrameStrip?.texture || this._liveFrameStripTextures?.get?.(frameStripKey) || null;
   if (frameStrip && !frameStripTexture) {
     throw new Error(`missing live PNG frame-strip texture for unit kind ${e.kind}`);
   }
   if (frameStrip) {
-    const renderContext = pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
+    const renderContext = experimentalContext || pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
     applyRigAlpha(renderContext, pools.alpha);
-    const frameStripMovement = pools.renderContext ? null : this._frameStripMovementVisual?.(e, state);
+    const frameStripMovement = familyMovement || (pools.renderContext ? null : this._frameStripMovementVisual?.(e, state));
     if (frameStripMovement) {
       renderContext.frameStripMoving = frameStripMovement.moving;
       renderContext.frameStripMovementActivity = frameStripMovement.activity;
     }
     rememberRigRenderContext(this, e, pools, renderContext);
     const drawPlan = frameStripDrawPlanFor(routePlan);
+    const suppressNativeShadow = projectedShadow || frameStrip.suppressNativeShadow;
     if (drawPlan.shadowRoute && !projectedShadow && frameStrip.shadowHeightTiles) {
       // A flat airborne sprite casts the same silhouette, translated away from the sun.
       const sun = shadowSunModel(this._map?.sun);
@@ -141,7 +152,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
         silhouetteShadow: true,
         shadowOffset: { x: -sun.directionX * distance, y: -sun.directionY * distance },
       });
-    } else if (drawPlan.shadowRoute && !projectedShadow) {
+    } else if (drawPlan.shadowRoute && !suppressNativeShadow && !frameStrip.groundContactShadow) {
       const sampledAnimation = sampleRigAnimationInto(
         animationStageFor(definition, drawPlan.sampledParts),
         e,
@@ -164,7 +175,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     reconcileActiveLiveRigPools(
       this,
       e.id,
-      projectedShadow
+      suppressNativeShadow
         ? drawPlan.activePoolNames.filter((name) => name !== drawPlan.shadowRoute?.poolName)
         : drawPlan.activePoolNames,
     );

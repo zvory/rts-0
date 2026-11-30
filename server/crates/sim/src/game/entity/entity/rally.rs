@@ -7,7 +7,7 @@ impl Entity {
     pub fn rally_point(&self) -> Option<(f32, f32)> {
         self.production
             .as_ref()
-            .and_then(|p| p.rally_point)
+            .and_then(|p| p.rally_point.as_ref())
             .map(|r| (r.point.x, r.point.y))
     }
 
@@ -16,6 +16,7 @@ impl Entity {
     pub fn set_rally_point(&mut self, rally: Option<RallyIntent>) {
         if let Some(p) = self.production.as_mut() {
             p.rally_point = rally;
+            p.line_rally_sequence = 0;
         }
     }
 
@@ -32,9 +33,26 @@ impl Entity {
             return Vec::new();
         };
         p.rally_point
-            .into_iter()
-            .chain(p.rally_queue.iter().copied())
+            .iter()
+            .cloned()
+            .chain(p.rally_queue.iter().cloned())
             .collect()
+    }
+
+    /// Advance only after a successful unit spawn, once for all line stages in its plan.
+    pub(in crate::game) fn take_line_rally_sequence(&mut self) -> u64 {
+        let Some(p) = self.production.as_mut() else {
+            return 0;
+        };
+        let ordinal = p.line_rally_sequence;
+        if p.rally_point
+            .iter()
+            .chain(p.rally_queue.iter())
+            .any(|stage| !stage.points.is_empty())
+        {
+            p.line_rally_sequence = ordinal.wrapping_add(1);
+        }
+        ordinal
     }
 
     pub fn clear_rally_stages(&mut self) {
@@ -49,6 +67,7 @@ impl Entity {
         };
         if p.rally_point.is_none() {
             p.rally_point = Some(rally);
+            p.line_rally_sequence = 0;
             return true;
         }
         let total = 1usize.saturating_add(p.rally_queue.len());

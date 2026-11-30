@@ -1,5 +1,5 @@
-import { STATS, entityBodyRadius } from "../config.js";
-import { isBuilding, isResource, isUnit } from "../protocol.js";
+import { STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH } from "../config.js";
+import { KIND, isBuilding, isResource, isUnit } from "../protocol.js";
 import { clickGeometry } from "./click_geometry.js";
 import { DEFAULT_HIT_RADIUS, DEFAULT_TILE_SIZE } from "./constants.js";
 
@@ -14,6 +14,7 @@ export function buildSelectionScene({
   tileSize = DEFAULT_TILE_SIZE,
   generation = 1,
   frameId = 0,
+  experimentalGraphicsEnabled = false,
 } = {}) {
   if (!projection || projection.version !== 1 || typeof projection.project !== "function") {
     throw new TypeError("SelectionSceneV1 requires a ProjectionSnapshotV1");
@@ -21,7 +22,7 @@ export function buildSelectionScene({
   const proxies = [];
   const sourceEntities = Array.isArray(entities) ? entities : [];
   for (let index = 0; index < sourceEntities.length; index += 1) {
-    const proxy = selectionProxyForEntity(sourceEntities[index], tileSize, preparedEntities?.[index]);
+    const proxy = selectionProxyForEntity(sourceEntities[index], tileSize, preparedEntities?.[index], experimentalGraphicsEnabled);
     if (proxy) proxies.push(proxy);
   }
   const rememberedProxies = [];
@@ -39,7 +40,7 @@ export function buildSelectionScene({
   });
 }
 
-export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, prepared = null) {
+export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, prepared = null, experimentalGraphicsEnabled = false) {
   if (
     !entity ||
     entity.shotReveal ||
@@ -79,6 +80,28 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
   const heightPx = isBuilding(entity.kind)
     ? Math.max(8, Math.max(finitePositive(stat.footW, 1), finitePositive(stat.footH, 1)) * mapTileSize * 0.5)
     : Math.max(8, size);
+  const pointClick = clickGeometry(entity, footprint);
+  if (experimentalGraphicsEnabled && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
+    // Authored body bounds only; collision, marquee and selection rings keep the ground footprint.
+    pointClick.uprightClick = true;
+    pointClick.clickFootprint = polygonFootprint(entity.x, entity.y - 20, 28, 52, 0);
+    pointClick.directClickFootprint = polygonFootprint(entity.x, entity.y - 20, 22, 46, 0);
+    if(entity.kind===KIND.MACHINE_GUNNER && entity.setupState==="deployed" && !(Number(entity.occupiedTrenchId)>0)){
+      const facing=Number.isFinite(entity.weaponFacing)?entity.weaponFacing:entity.facing||0;pointClick.uprightClick=false;
+      pointClick.clickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,entity.y-Math.sin(facing)*4,58,22,facing);
+      pointClick.directClickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,entity.y-Math.sin(facing)*4,54,18,facing);
+    }
+    if (Number.isInteger(Number(entity.occupiedTrenchId)) && Number(entity.occupiedTrenchId) > 0) {
+      const { sinkPx, clipY, scale } = EXPERIMENTAL_RIFLEMAN_TRENCH;
+      const box = (width, height) => {
+        const top = (-20 - height / 2 + sinkPx) * scale;
+        const bottom = clipY * scale;
+        return polygonFootprint(entity.x, entity.y + (top + bottom) / 2, width * scale, bottom - top, 0);
+      };
+      pointClick.clickFootprint = box(28, 52);
+      pointClick.directClickFootprint = box(22, 46);
+    }
+  }
   return Object.freeze({
     version: 1,
     id: entity.id,
@@ -89,7 +112,7 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     setupState: typeof entity.setupState === "string" ? entity.setupState : null,
     anchor: Object.freeze({ x: entity.x, y: entity.y, heightPx }),
     footprint,
-    ...clickGeometry(entity, footprint),
+    ...pointClick,
     minScreenRadiusCssPx: 6,
     interaction: prepared?.source === entity && prepared.interaction
       ? prepared.interaction
@@ -112,10 +135,10 @@ export function projectSelectionProxy(proxy, projection) {
   const clickFootprint = proxy.clickFootprint || proxy.footprint;
   const directFootprint = proxy.directClickFootprint || proxy.footprint;
   const screenClickPolygon = clickFootprint === proxy.footprint ? screenPolygon
-    : projectFootprint(clickFootprint, proxy.anchor, projection);
+    : projectFootprint(clickFootprint, proxy.anchor, projection, proxy.uprightClick);
   const screenDirectClickPolygon = directFootprint === proxy.footprint ? screenPolygon
     : directFootprint === clickFootprint ? screenClickPolygon
-    : projectFootprint(directFootprint, proxy.anchor, projection);
+    : projectFootprint(directFootprint, proxy.anchor, projection, proxy.uprightClick);
   return Object.freeze({
     proxy,
     anchor,
@@ -128,14 +151,19 @@ export function projectSelectionProxy(proxy, projection) {
   });
 }
 
-function projectFootprint(footprint, anchor, projection) {
+function projectFootprint(footprint, anchor, projection, upright = false) {
   const worldPoints = footprint?.kind === "polygon"
     ? footprint.points : circlePoints(anchor, footprint?.radiusPx);
   const points = [];
+  const foot = upright ? projection.project(anchor) : null;
+  const uprightScale = upright ? projection.camera.framingScale / foot.depth : 0;
   for (const point of worldPoints) {
     let projected;
     try {
-      projected = projection.project({ x: point.x, y: point.y, heightPx: 0 });
+      projected = upright ? { ...foot,
+        x: foot.x + (point.x - anchor.x) * uprightScale,
+        y: foot.y + (point.y - anchor.y) * uprightScale,
+      } : projection.project({ x: point.x, y: point.y, heightPx: 0 });
     } catch {
       return null;
     }

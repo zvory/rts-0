@@ -646,3 +646,24 @@ or Magic Adept kind to spawn it at Master rank. Catalog `unitOptions` exposes th
 same unit and rank choices as the human palette.
 
 Lab `record-start` also accepts `presentation:"normal"` to retain command-card and placement UI during gesture review. Default remains `clean`.
+
+## Experimental map tilt capture
+
+Start a fresh daemon with `RTS_INTERACT_MAP_TILT=35 node scripts/interact/cli.mjs lab open '{"map":"Chokes"}'`
+to capture the opt-in battlefield-plane prototype (0–45 degrees from top-down). The override
+also applies to game/dev-scenario launches. The standard experimental view is 55 degrees
+above ground: pass **35**, not 55, to this tilt-from-vertical override. Run `lab shutdown`
+before changing the angle.
+The HUD stays flat; all world artwork shares the tilted plane. See
+[the rendering contract](design/client-rendering.md#experimental-battlefield-tilt) for limitations.
+
+## Experimental infantry review
+
+Set `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1` before opening a fresh daemon to opt its
+browser into the real experimental-graphics preference and 55-degree camera. A shared
+Lab URL can use `rtsExperimentalGraphics=1` for the same startup opt-in (`0` opts out).
+This does not persist the setting or remove the in-match settings toggle.
+
+Use `visualProfile:"infantry-animation-55"` (or the same `visualProfile` URL parameter)
+for a camera-only review view centered at world (2016,1900), framing scale1.8. It has
+no art, terrain or effect overrides, so the experimental preference selects the units.

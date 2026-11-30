@@ -1,0 +1,4669 @@
+{
+  "status": "user approved for experimental live rendering",
+  "approval": {
+    "date": "2026-11-29",
+    "scope": "Eight headings, idle/run/fire, dark-magenta opacity and run-height corrections; latest normal-actions preview approved, replacement of previous experimental Rifleman authorized",
+    "evidence": "normal-actions-preview.json"
+  },
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "availableHeadings": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+  ],
+  "unsupportedDirections": "none in the requested eight-direction set",
+  "idleModel": "C (user selected)",
+  "processing": "Raw sources retained; remove red fringe/disconnected noise; split fixed material and magenta team paint at source resolution; premultiplied area downsample once. One scale per action/heading, no per-frame scale. Idle/shoot register soles; run register a stable upper-body landmark horizontally and shared head height vertically, retaining the median placement and vertical stride motion.",
+  "runtimeEffects": "Native game muzzle flash; release at 350ms; no baked effect.",
+  "rejected": [],
+  "registrations": [
+    {
+      "heading": "s",
+      "action": "idle",
+      "pose": 0,
+      "frame": 0,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-s.png",
+      "sourceSha256": "4e8824e8a63a40f62dae8cc3b239a9039139db5ac16e32a261d3ef8cad7c77bf",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        301.005593220339,
+        583
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17144017400526163,
+      "clipped": 0,
+      "muzzleSource": [
+        492,
+        399
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "idle",
+      "pose": 1,
+      "frame": 1,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-s.png",
+      "sourceSha256": "4e8824e8a63a40f62dae8cc3b239a9039139db5ac16e32a261d3ef8cad7c77bf",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        300.9367168754999,
+        583
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17144017400526163,
+      "clipped": 0,
+      "muzzleSource": [
+        492,
+        399
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "idle",
+      "pose": 2,
+      "frame": 2,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-s.png",
+      "sourceSha256": "4e8824e8a63a40f62dae8cc3b239a9039139db5ac16e32a261d3ef8cad7c77bf",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        301.07763206730175,
+        582.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17144017400526163,
+      "clipped": 0,
+      "muzzleSource": [
+        491,
+        396
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "idle",
+      "pose": 3,
+      "frame": 3,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-s.png",
+      "sourceSha256": "4e8824e8a63a40f62dae8cc3b239a9039139db5ac16e32a261d3ef8cad7c77bf",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        301.2682926829268,
+        583
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17144017400526163,
+      "clipped": 0,
+      "muzzleSource": [
+        494,
+        397
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 0,
+      "frame": 32,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-s.png",
+      "sourceSha256": "1a9a0f2827433e6939c3d2ad6732341d338a885f624ca7eba0dfff8108b146ad",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        238.63181847447893,
+        471.90714809412214
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2214705233075887,
+      "clipped": 0,
+      "muzzleSource": [
+        316,
+        318
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 1,
+      "frame": 33,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-s.png",
+      "sourceSha256": "1a9a0f2827433e6939c3d2ad6732341d338a885f624ca7eba0dfff8108b146ad",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        235.95100448599555,
+        471.90714809412214
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2214705233075887,
+      "clipped": 0,
+      "muzzleSource": [
+        303,
+        301
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 2,
+      "frame": 34,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-s.png",
+      "sourceSha256": "1a9a0f2827433e6939c3d2ad6732341d338a885f624ca7eba0dfff8108b146ad",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        230.468142910918,
+        471.90714809412214
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2214705233075887,
+      "clipped": 0,
+      "muzzleSource": [
+        283,
+        270
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 3,
+      "frame": 35,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-s.png",
+      "sourceSha256": "1a9a0f2827433e6939c3d2ad6732341d338a885f624ca7eba0dfff8108b146ad",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        228.92290719108965,
+        471.90714809412214
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2214705233075887,
+      "clipped": 0,
+      "muzzleSource": [
+        292,
+        304
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 4,
+      "frame": 36,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-s.png",
+      "sourceSha256": "1a9a0f2827433e6939c3d2ad6732341d338a885f624ca7eba0dfff8108b146ad",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        236.86127997530457,
+        471.90714809412214
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2214705233075887,
+      "clipped": 0,
+      "muzzleSource": [
+        311,
+        313
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 5,
+      "frame": 37,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-s.png",
+      "sourceSha256": "1a9a0f2827433e6939c3d2ad6732341d338a885f624ca7eba0dfff8108b146ad",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        233.31066771456688,
+        471.90714809412214
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2214705233075887,
+      "clipped": 0,
+      "muzzleSource": [
+        310,
+        301
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 6,
+      "frame": 38,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-s.png",
+      "sourceSha256": "1a9a0f2827433e6939c3d2ad6732341d338a885f624ca7eba0dfff8108b146ad",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        230.94406244832896,
+        471.90714809412214
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2214705233075887,
+      "clipped": 0,
+      "muzzleSource": [
+        311,
+        268
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 7,
+      "frame": 39,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-s.png",
+      "sourceSha256": "1a9a0f2827433e6939c3d2ad6732341d338a885f624ca7eba0dfff8108b146ad",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        230.5350179671144,
+        471.90714809412214
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2214705233075887,
+      "clipped": 0,
+      "muzzleSource": [
+        309,
+        314
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 96,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-s.png",
+      "sourceSha256": "c3d11b6486cc6bf913a1adba949ccf09345baa1bc43f756db2c313da30986837",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        224.9391416944136,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24082436180618183,
+      "clipped": 0,
+      "muzzleSource": [
+        216,
+        294
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 97,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-s.png",
+      "sourceSha256": "c3d11b6486cc6bf913a1adba949ccf09345baa1bc43f756db2c313da30986837",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        224.65889154704945,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24082436180618183,
+      "clipped": 0,
+      "muzzleSource": [
+        217,
+        299
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 98,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-s.png",
+      "sourceSha256": "c3d11b6486cc6bf913a1adba949ccf09345baa1bc43f756db2c313da30986837",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        225.20888888888888,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24082436180618183,
+      "clipped": 0,
+      "muzzleSource": [
+        213,
+        312
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 99,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-s.png",
+      "sourceSha256": "c3d11b6486cc6bf913a1adba949ccf09345baa1bc43f756db2c313da30986837",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        224.80701754385964,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24082436180618183,
+      "clipped": 0,
+      "muzzleSource": [
+        213,
+        314
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 100,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-s.png",
+      "sourceSha256": "c3d11b6486cc6bf913a1adba949ccf09345baa1bc43f756db2c313da30986837",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        225.1,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24082436180618183,
+      "clipped": 0,
+      "muzzleSource": [
+        217,
+        314
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 101,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-s.png",
+      "sourceSha256": "c3d11b6486cc6bf913a1adba949ccf09345baa1bc43f756db2c313da30986837",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        224.5744680851064,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24082436180618183,
+      "clipped": 0,
+      "muzzleSource": [
+        219,
+        305
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 102,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-s.png",
+      "sourceSha256": "c3d11b6486cc6bf913a1adba949ccf09345baa1bc43f756db2c313da30986837",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        224.96335697399527,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24082436180618183,
+      "clipped": 0,
+      "muzzleSource": [
+        217,
+        291
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 103,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-s.png",
+      "sourceSha256": "c3d11b6486cc6bf913a1adba949ccf09345baa1bc43f756db2c313da30986837",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        224.37179487179486,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24082436180618183,
+      "clipped": 0,
+      "muzzleSource": [
+        213,
+        291
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 0,
+      "frame": 4,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-sw.png",
+      "sourceSha256": "103ce6ceccfca359193b902f30025871096f3d8456b8d40156076579ff55e480",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        266.51485788113695,
+        573.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17276006556955226,
+      "clipped": 0,
+      "muzzleSource": [
+        178,
+        441
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 1,
+      "frame": 5,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-sw.png",
+      "sourceSha256": "103ce6ceccfca359193b902f30025871096f3d8456b8d40156076579ff55e480",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        268.91952690166977,
+        574
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17276006556955226,
+      "clipped": 0,
+      "muzzleSource": [
+        179,
+        440
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 2,
+      "frame": 6,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-sw.png",
+      "sourceSha256": "103ce6ceccfca359193b902f30025871096f3d8456b8d40156076579ff55e480",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        268.29527678256045,
+        573.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17276006556955226,
+      "clipped": 0,
+      "muzzleSource": [
+        178,
+        441
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 3,
+      "frame": 7,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-sw.png",
+      "sourceSha256": "103ce6ceccfca359193b902f30025871096f3d8456b8d40156076579ff55e480",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        269.52784794139933,
+        574
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17276006556955226,
+      "clipped": 0,
+      "muzzleSource": [
+        179,
+        442
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 0,
+      "frame": 40,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-sw.png",
+      "sourceSha256": "ff4be1052284bd91f96d40d036a776cd536c3db44890c14ac270a61133fbe304",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        268.45764100326824,
+        441.86014507733364
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2230695071549386,
+      "clipped": 0,
+      "muzzleSource": [
+        132,
+        293
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 1,
+      "frame": 41,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-sw.png",
+      "sourceSha256": "ff4be1052284bd91f96d40d036a776cd536c3db44890c14ac270a61133fbe304",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        262.47742334019733,
+        441.86014507733364
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2230695071549386,
+      "clipped": 0,
+      "muzzleSource": [
+        119,
+        293
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 2,
+      "frame": 42,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-sw.png",
+      "sourceSha256": "ff4be1052284bd91f96d40d036a776cd536c3db44890c14ac270a61133fbe304",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        233.8740438983125,
+        441.86014507733364
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2230695071549386,
+      "clipped": 0,
+      "muzzleSource": [
+        118,
+        259
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 3,
+      "frame": 43,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-sw.png",
+      "sourceSha256": "ff4be1052284bd91f96d40d036a776cd536c3db44890c14ac270a61133fbe304",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        218.86587463296834,
+        441.86014507733364
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2230695071549386,
+      "clipped": 0,
+      "muzzleSource": [
+        81,
+        296
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 4,
+      "frame": 44,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-sw.png",
+      "sourceSha256": "ff4be1052284bd91f96d40d036a776cd536c3db44890c14ac270a61133fbe304",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        232.0435074986368,
+        441.86014507733364
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2230695071549386,
+      "clipped": 0,
+      "muzzleSource": [
+        97,
+        308
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 5,
+      "frame": 45,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-sw.png",
+      "sourceSha256": "ff4be1052284bd91f96d40d036a776cd536c3db44890c14ac270a61133fbe304",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        223.76047551185172,
+        441.86014507733364
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2230695071549386,
+      "clipped": 0,
+      "muzzleSource": [
+        101,
+        301
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 6,
+      "frame": 46,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-sw.png",
+      "sourceSha256": "ff4be1052284bd91f96d40d036a776cd536c3db44890c14ac270a61133fbe304",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        221.1528543973405,
+        441.86014507733364
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2230695071549386,
+      "clipped": 0,
+      "muzzleSource": [
+        113,
+        274
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 7,
+      "frame": 47,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-sw.png",
+      "sourceSha256": "ff4be1052284bd91f96d40d036a776cd536c3db44890c14ac270a61133fbe304",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        210.45522025915204,
+        441.86014507733364
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.2230695071549386,
+      "clipped": 0,
+      "muzzleSource": [
+        81,
+        310
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 104,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-sw.png",
+      "sourceSha256": "9990c058e4ceba16cbe5ac8a16150d8073bd4b111e3fc4224f2030ebfe06e574",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        267.4390243902439,
+        395.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2480893786716983,
+      "clipped": 0,
+      "muzzleSource": [
+        76,
+        286
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 105,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-sw.png",
+      "sourceSha256": "9990c058e4ceba16cbe5ac8a16150d8073bd4b111e3fc4224f2030ebfe06e574",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        266.945652173913,
+        395.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2480893786716983,
+      "clipped": 0,
+      "muzzleSource": [
+        74,
+        281
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 106,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-sw.png",
+      "sourceSha256": "9990c058e4ceba16cbe5ac8a16150d8073bd4b111e3fc4224f2030ebfe06e574",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        267.9642857142857,
+        395.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2480893786716983,
+      "clipped": 0,
+      "muzzleSource": [
+        80,
+        257
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 107,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-sw.png",
+      "sourceSha256": "9990c058e4ceba16cbe5ac8a16150d8073bd4b111e3fc4224f2030ebfe06e574",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        266.93237082066867,
+        395.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2480893786716983,
+      "clipped": 0,
+      "muzzleSource": [
+        75,
+        283
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 108,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-sw.png",
+      "sourceSha256": "9990c058e4ceba16cbe5ac8a16150d8073bd4b111e3fc4224f2030ebfe06e574",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        266.8015306122449,
+        395
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2480893786716983,
+      "clipped": 0,
+      "muzzleSource": [
+        75,
+        284
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 109,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-sw.png",
+      "sourceSha256": "9990c058e4ceba16cbe5ac8a16150d8073bd4b111e3fc4224f2030ebfe06e574",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        266.4800759013283,
+        395
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2480893786716983,
+      "clipped": 0,
+      "muzzleSource": [
+        74,
+        284
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 110,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-sw.png",
+      "sourceSha256": "9990c058e4ceba16cbe5ac8a16150d8073bd4b111e3fc4224f2030ebfe06e574",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        266.9383963494133,
+        395
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2480893786716983,
+      "clipped": 0,
+      "muzzleSource": [
+        75,
+        285
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 111,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-sw.png",
+      "sourceSha256": "9990c058e4ceba16cbe5ac8a16150d8073bd4b111e3fc4224f2030ebfe06e574",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        266.60833333333335,
+        395
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2480893786716983,
+      "clipped": 0,
+      "muzzleSource": [
+        74,
+        284
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "idle",
+      "pose": 0,
+      "frame": 8,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-w.png",
+      "sourceSha256": "071a04fc9a339829b2c3ee1f3d72c92babacbc7da9a55268c2a4e983c7d529ff",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        311.30167597765364,
+        596
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.1711898138491394,
+      "clipped": 0,
+      "muzzleSource": [
+        131,
+        358
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "idle",
+      "pose": 1,
+      "frame": 9,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-w.png",
+      "sourceSha256": "071a04fc9a339829b2c3ee1f3d72c92babacbc7da9a55268c2a4e983c7d529ff",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        287.19161676646706,
+        596
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.1711898138491394,
+      "clipped": 0,
+      "muzzleSource": [
+        106,
+        342
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "idle",
+      "pose": 2,
+      "frame": 10,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-w.png",
+      "sourceSha256": "071a04fc9a339829b2c3ee1f3d72c92babacbc7da9a55268c2a4e983c7d529ff",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        311.91379310344826,
+        570
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.1711898138491394,
+      "clipped": 0,
+      "muzzleSource": [
+        130,
+        327
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "idle",
+      "pose": 3,
+      "frame": 11,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-w.png",
+      "sourceSha256": "071a04fc9a339829b2c3ee1f3d72c92babacbc7da9a55268c2a4e983c7d529ff",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        284.6936416184971,
+        569
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.1711898138491394,
+      "clipped": 0,
+      "muzzleSource": [
+        107,
+        338
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 0,
+      "frame": 48,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-w.png",
+      "sourceSha256": "677a90789c680051cc68df8b8cb448f3e41c730c726e266eb9f4867b24d34bcb",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        240.4773939808285,
+        436.17902245874603
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25741123871170624,
+      "clipped": 0,
+      "muzzleSource": [
+        62,
+        232
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 1,
+      "frame": 49,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-w.png",
+      "sourceSha256": "677a90789c680051cc68df8b8cb448f3e41c730c726e266eb9f4867b24d34bcb",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        237.47777589847303,
+        436.17902245874603
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25741123871170624,
+      "clipped": 0,
+      "muzzleSource": [
+        61,
+        228
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 2,
+      "frame": 50,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-w.png",
+      "sourceSha256": "677a90789c680051cc68df8b8cb448f3e41c730c726e266eb9f4867b24d34bcb",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        232.03278248933287,
+        436.17902245874603
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25741123871170624,
+      "clipped": 0,
+      "muzzleSource": [
+        57,
+        223
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 3,
+      "frame": 51,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-w.png",
+      "sourceSha256": "677a90789c680051cc68df8b8cb448f3e41c730c726e266eb9f4867b24d34bcb",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        230.72704547419795,
+        436.17902245874603
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25741123871170624,
+      "clipped": 0,
+      "muzzleSource": [
+        55,
+        223
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 4,
+      "frame": 52,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-w.png",
+      "sourceSha256": "677a90789c680051cc68df8b8cb448f3e41c730c726e266eb9f4867b24d34bcb",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        230.95045067774285,
+        436.17902245874603
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25741123871170624,
+      "clipped": 0,
+      "muzzleSource": [
+        56,
+        219
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 5,
+      "frame": 53,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-w.png",
+      "sourceSha256": "677a90789c680051cc68df8b8cb448f3e41c730c726e266eb9f4867b24d34bcb",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        227.52113032441272,
+        436.17902245874603
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25741123871170624,
+      "clipped": 0,
+      "muzzleSource": [
+        55,
+        219
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 6,
+      "frame": 54,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-w.png",
+      "sourceSha256": "677a90789c680051cc68df8b8cb448f3e41c730c726e266eb9f4867b24d34bcb",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        227.6854504325054,
+        436.17902245874603
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25741123871170624,
+      "clipped": 0,
+      "muzzleSource": [
+        54,
+        221
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 7,
+      "frame": 55,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-w.png",
+      "sourceSha256": "677a90789c680051cc68df8b8cb448f3e41c730c726e266eb9f4867b24d34bcb",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        226.96787875777449,
+        436.17902245874603
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.25741123871170624,
+      "clipped": 0,
+      "muzzleSource": [
+        51,
+        218
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 112,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-w.png",
+      "sourceSha256": "4364cc8c632946a717ca2fbe9a15f4e9ee19194202e34c1d0fdf86e34aad5d8d",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        248.9662485558673,
+        380
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2772559779288151,
+      "clipped": 0,
+      "muzzleSource": [
+        47,
+        158
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 113,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-w.png",
+      "sourceSha256": "4364cc8c632946a717ca2fbe9a15f4e9ee19194202e34c1d0fdf86e34aad5d8d",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        247.75381388253243,
+        380
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2772559779288151,
+      "clipped": 0,
+      "muzzleSource": [
+        52,
+        159
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 114,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-w.png",
+      "sourceSha256": "4364cc8c632946a717ca2fbe9a15f4e9ee19194202e34c1d0fdf86e34aad5d8d",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        249.99342723004696,
+        380
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2772559779288151,
+      "clipped": 0,
+      "muzzleSource": [
+        53,
+        160
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 115,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-w.png",
+      "sourceSha256": "4364cc8c632946a717ca2fbe9a15f4e9ee19194202e34c1d0fdf86e34aad5d8d",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        247.47699058219177,
+        380
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2772559779288151,
+      "clipped": 0,
+      "muzzleSource": [
+        52,
+        157
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 116,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-w.png",
+      "sourceSha256": "4364cc8c632946a717ca2fbe9a15f4e9ee19194202e34c1d0fdf86e34aad5d8d",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        249.05899935022742,
+        379.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2772559779288151,
+      "clipped": 0,
+      "muzzleSource": [
+        55,
+        152
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 117,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-w.png",
+      "sourceSha256": "4364cc8c632946a717ca2fbe9a15f4e9ee19194202e34c1d0fdf86e34aad5d8d",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        249.07992362247683,
+        379.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2772559779288151,
+      "clipped": 0,
+      "muzzleSource": [
+        53,
+        152
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 118,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-w.png",
+      "sourceSha256": "4364cc8c632946a717ca2fbe9a15f4e9ee19194202e34c1d0fdf86e34aad5d8d",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        248.78149372108396,
+        379.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2772559779288151,
+      "clipped": 0,
+      "muzzleSource": [
+        52,
+        158
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 119,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-w.png",
+      "sourceSha256": "4364cc8c632946a717ca2fbe9a15f4e9ee19194202e34c1d0fdf86e34aad5d8d",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        248.5859534503879,
+        379.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.2772559779288151,
+      "clipped": 0,
+      "muzzleSource": [
+        51,
+        159
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "idle",
+      "pose": 0,
+      "frame": 12,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-nw.png",
+      "sourceSha256": "79558f91271479decf3fe53a06fb7b8db2bc9d459244da0f04fcc7ef19e02bf5",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        339.04098360655735,
+        570
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.1667806697074482,
+      "clipped": 0,
+      "muzzleSource": [
+        112,
+        162
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "idle",
+      "pose": 1,
+      "frame": 13,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-nw.png",
+      "sourceSha256": "79558f91271479decf3fe53a06fb7b8db2bc9d459244da0f04fcc7ef19e02bf5",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        320.736639696334,
+        569.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.1667806697074482,
+      "clipped": 0,
+      "muzzleSource": [
+        97,
+        156
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "idle",
+      "pose": 2,
+      "frame": 14,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-nw.png",
+      "sourceSha256": "79558f91271479decf3fe53a06fb7b8db2bc9d459244da0f04fcc7ef19e02bf5",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        339.1879562043796,
+        558
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.1667806697074482,
+      "clipped": 0,
+      "muzzleSource": [
+        114,
+        135
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "idle",
+      "pose": 3,
+      "frame": 15,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-nw.png",
+      "sourceSha256": "79558f91271479decf3fe53a06fb7b8db2bc9d459244da0f04fcc7ef19e02bf5",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        323.12109929078014,
+        558.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.1667806697074482,
+      "clipped": 0,
+      "muzzleSource": [
+        95,
+        141
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 0,
+      "frame": 56,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-nw.png",
+      "sourceSha256": "71856f6a47408e17dde4f31333b122cfc4bc5b6ce6638ad0aa0bc133dabba6f9",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        216.90438390407206,
+        355.6770446906927
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28046678761346383,
+      "clipped": 0,
+      "muzzleSource": [
+        79,
+        106
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 1,
+      "frame": 57,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-nw.png",
+      "sourceSha256": "71856f6a47408e17dde4f31333b122cfc4bc5b6ce6638ad0aa0bc133dabba6f9",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        215.92666839149467,
+        355.6770446906927
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28046678761346383,
+      "clipped": 0,
+      "muzzleSource": [
+        78,
+        107
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 2,
+      "frame": 58,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-nw.png",
+      "sourceSha256": "71856f6a47408e17dde4f31333b122cfc4bc5b6ce6638ad0aa0bc133dabba6f9",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        216.20301753464807,
+        355.6770446906927
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28046678761346383,
+      "clipped": 0,
+      "muzzleSource": [
+        79,
+        106
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 3,
+      "frame": 59,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-nw.png",
+      "sourceSha256": "71856f6a47408e17dde4f31333b122cfc4bc5b6ce6638ad0aa0bc133dabba6f9",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        215.7743393926273,
+        355.6770446906927
+      ],
+      "texturePivot": [
+        64,
+        109.36188129266151
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28046678761346383,
+      "clipped": 0,
+      "muzzleSource": [
+        78,
+        107
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 4,
+      "frame": 60,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-nw.png",
+      "sourceSha256": "71856f6a47408e17dde4f31333b122cfc4bc5b6ce6638ad0aa0bc133dabba6f9",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        216.89700644697206,
+        355.6770446906927
+      ],
+      "texturePivot": [
+        64,
+        109.36188129266151
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28046678761346383,
+      "clipped": 0,
+      "muzzleSource": [
+        79,
+        105
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 5,
+      "frame": 61,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-nw.png",
+      "sourceSha256": "71856f6a47408e17dde4f31333b122cfc4bc5b6ce6638ad0aa0bc133dabba6f9",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        216.2418381188495,
+        355.6770446906927
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28046678761346383,
+      "clipped": 0,
+      "muzzleSource": [
+        77,
+        105
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 6,
+      "frame": 62,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-nw.png",
+      "sourceSha256": "71856f6a47408e17dde4f31333b122cfc4bc5b6ce6638ad0aa0bc133dabba6f9",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        216.23094760173117,
+        355.6770446906927
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28046678761346383,
+      "clipped": 0,
+      "muzzleSource": [
+        77,
+        106
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 7,
+      "frame": 63,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-nw.png",
+      "sourceSha256": "71856f6a47408e17dde4f31333b122cfc4bc5b6ce6638ad0aa0bc133dabba6f9",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        216.20160519137465,
+        355.6770446906927
+      ],
+      "texturePivot": [
+        64,
+        109.36188129266151
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.28046678761346383,
+      "clipped": 0,
+      "muzzleSource": [
+        77,
+        106
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 120,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-nw.png",
+      "sourceSha256": "7ce5218413f1e3565b345972e46259dc2e2df35dbebc8cd40e9a225985f1654d",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        248.03571428571428,
+        379.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3135215277844829,
+      "clipped": 0,
+      "muzzleSource": [
+        130,
+        78
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 121,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-nw.png",
+      "sourceSha256": "7ce5218413f1e3565b345972e46259dc2e2df35dbebc8cd40e9a225985f1654d",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        247.5094696969697,
+        379.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3135215277844829,
+      "clipped": 0,
+      "muzzleSource": [
+        129,
+        76
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 122,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-nw.png",
+      "sourceSha256": "7ce5218413f1e3565b345972e46259dc2e2df35dbebc8cd40e9a225985f1654d",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        247.84760019792185,
+        379.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3135215277844829,
+      "clipped": 0,
+      "muzzleSource": [
+        131,
+        72
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 123,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-nw.png",
+      "sourceSha256": "7ce5218413f1e3565b345972e46259dc2e2df35dbebc8cd40e9a225985f1654d",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        247.25797101449277,
+        379.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3135215277844829,
+      "clipped": 0,
+      "muzzleSource": [
+        131,
+        71
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 124,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-nw.png",
+      "sourceSha256": "7ce5218413f1e3565b345972e46259dc2e2df35dbebc8cd40e9a225985f1654d",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        248.16145181476844,
+        379
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3135215277844829,
+      "clipped": 0,
+      "muzzleSource": [
+        130,
+        72
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 125,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-nw.png",
+      "sourceSha256": "7ce5218413f1e3565b345972e46259dc2e2df35dbebc8cd40e9a225985f1654d",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        247.1914893617021,
+        379
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3135215277844829,
+      "clipped": 0,
+      "muzzleSource": [
+        128,
+        77
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 126,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-nw.png",
+      "sourceSha256": "7ce5218413f1e3565b345972e46259dc2e2df35dbebc8cd40e9a225985f1654d",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        247.640522875817,
+        379
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3135215277844829,
+      "clipped": 0,
+      "muzzleSource": [
+        129,
+        77
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 127,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-nw.png",
+      "sourceSha256": "7ce5218413f1e3565b345972e46259dc2e2df35dbebc8cd40e9a225985f1654d",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        247.25862068965517,
+        379.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3135215277844829,
+      "clipped": 0,
+      "muzzleSource": [
+        128,
+        78
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "idle",
+      "pose": 0,
+      "frame": 16,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-n.png",
+      "sourceSha256": "4115987bb79f1f2a9d6ebac73d04083b37a3d122340b893820298bc7d727ecb1",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        303.8643507030604,
+        548.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17080233124649308,
+      "clipped": 0,
+      "muzzleSource": [
+        177,
+        89
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "idle",
+      "pose": 1,
+      "frame": 17,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-n.png",
+      "sourceSha256": "4115987bb79f1f2a9d6ebac73d04083b37a3d122340b893820298bc7d727ecb1",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        303.61538461538464,
+        549
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17080233124649308,
+      "clipped": 0,
+      "muzzleSource": [
+        177,
+        89
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "idle",
+      "pose": 2,
+      "frame": 18,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-n.png",
+      "sourceSha256": "4115987bb79f1f2a9d6ebac73d04083b37a3d122340b893820298bc7d727ecb1",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        304.0475708502024,
+        549
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17080233124649308,
+      "clipped": 0,
+      "muzzleSource": [
+        177,
+        89
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "idle",
+      "pose": 3,
+      "frame": 19,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-n.png",
+      "sourceSha256": "4115987bb79f1f2a9d6ebac73d04083b37a3d122340b893820298bc7d727ecb1",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        304.2681189777964,
+        549
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.17080233124649308,
+      "clipped": 0,
+      "muzzleSource": [
+        177,
+        89
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 0,
+      "frame": 64,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-n.png",
+      "sourceSha256": "c4711f61396d34fb2a476ffc6038c21af44626b11ec969f9d396185aaefce82e",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        221.19743305238828,
+        338.0360852983904
+      ],
+      "texturePivot": [
+        64,
+        101.00074895486112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.277880871770152,
+      "clipped": 0,
+      "muzzleSource": [
+        140,
+        48
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 1,
+      "frame": 65,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-n.png",
+      "sourceSha256": "c4711f61396d34fb2a476ffc6038c21af44626b11ec969f9d396185aaefce82e",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        220.2780755499243,
+        338.0360852983904
+      ],
+      "texturePivot": [
+        64,
+        111.28234121035675
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.277880871770152,
+      "clipped": 0,
+      "muzzleSource": [
+        141,
+        47
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 2,
+      "frame": 66,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-n.png",
+      "sourceSha256": "c4711f61396d34fb2a476ffc6038c21af44626b11ec969f9d396185aaefce82e",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        219.51798494619553,
+        338.0360852983904
+      ],
+      "texturePivot": [
+        64,
+        102.9459150572522
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.277880871770152,
+      "clipped": 0,
+      "muzzleSource": [
+        147,
+        41
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 3,
+      "frame": 67,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-n.png",
+      "sourceSha256": "c4711f61396d34fb2a476ffc6038c21af44626b11ec969f9d396185aaefce82e",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        220.32976954476786,
+        338.0360852983904
+      ],
+      "texturePivot": [
+        64,
+        103.22379592902234
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.277880871770152,
+      "clipped": 0,
+      "muzzleSource": [
+        145,
+        44
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 4,
+      "frame": 68,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-n.png",
+      "sourceSha256": "c4711f61396d34fb2a476ffc6038c21af44626b11ec969f9d396185aaefce82e",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        219.4637962243426,
+        338.0360852983904
+      ],
+      "texturePivot": [
+        64,
+        103.5016768007925
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.277880871770152,
+      "clipped": 0,
+      "muzzleSource": [
+        146,
+        39
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 5,
+      "frame": 69,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-n.png",
+      "sourceSha256": "c4711f61396d34fb2a476ffc6038c21af44626b11ec969f9d396185aaefce82e",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        220.18896943450426,
+        338.0360852983904
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.277880871770152,
+      "clipped": 0,
+      "muzzleSource": [
+        146,
+        38
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 6,
+      "frame": 70,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-n.png",
+      "sourceSha256": "c4711f61396d34fb2a476ffc6038c21af44626b11ec969f9d396185aaefce82e",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        219.32300580699328,
+        338.0360852983904
+      ],
+      "texturePivot": [
+        64,
+        103.5016768007925
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.277880871770152,
+      "clipped": 0,
+      "muzzleSource": [
+        149,
+        39
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 7,
+      "frame": 71,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-n.png",
+      "sourceSha256": "c4711f61396d34fb2a476ffc6038c21af44626b11ec969f9d396185aaefce82e",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        220.30120053561245,
+        338.0360852983904
+      ],
+      "texturePivot": [
+        64,
+        103.77955767256265
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.277880871770152,
+      "clipped": 0,
+      "muzzleSource": [
+        149,
+        36
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 128,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-n.png",
+      "sourceSha256": "e9b695033c46e9d6cf034878576daa7827bccb0742075e8c336a7f943818fb5b",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        209.45363196125908,
+        378.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3076210526315789,
+      "clipped": 0,
+      "muzzleSource": [
+        250,
+        34
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 129,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-n.png",
+      "sourceSha256": "e9b695033c46e9d6cf034878576daa7827bccb0742075e8c336a7f943818fb5b",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        209.33620689655174,
+        378.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3076210526315789,
+      "clipped": 0,
+      "muzzleSource": [
+        247,
+        35
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 130,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-n.png",
+      "sourceSha256": "e9b695033c46e9d6cf034878576daa7827bccb0742075e8c336a7f943818fb5b",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        209.61579457364343,
+        378.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3076210526315789,
+      "clipped": 0,
+      "muzzleSource": [
+        248,
+        40
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 131,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-n.png",
+      "sourceSha256": "e9b695033c46e9d6cf034878576daa7827bccb0742075e8c336a7f943818fb5b",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        209.46666666666667,
+        378.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3076210526315789,
+      "clipped": 0,
+      "muzzleSource": [
+        250,
+        40
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 132,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-n.png",
+      "sourceSha256": "e9b695033c46e9d6cf034878576daa7827bccb0742075e8c336a7f943818fb5b",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        209.59146341463415,
+        378.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3076210526315789,
+      "clipped": 0,
+      "muzzleSource": [
+        249,
+        42
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 133,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-n.png",
+      "sourceSha256": "e9b695033c46e9d6cf034878576daa7827bccb0742075e8c336a7f943818fb5b",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        209.0863414634146,
+        378.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3076210526315789,
+      "clipped": 0,
+      "muzzleSource": [
+        248,
+        41
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 134,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-n.png",
+      "sourceSha256": "e9b695033c46e9d6cf034878576daa7827bccb0742075e8c336a7f943818fb5b",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        209.47527281170187,
+        378.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3076210526315789,
+      "clipped": 0,
+      "muzzleSource": [
+        250,
+        35
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 135,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-n.png",
+      "sourceSha256": "e9b695033c46e9d6cf034878576daa7827bccb0742075e8c336a7f943818fb5b",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        209.0595238095238,
+        378.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.3076210526315789,
+      "clipped": 0,
+      "muzzleSource": [
+        248,
+        35
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 0,
+      "frame": 20,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-ne.png",
+      "sourceSha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        249.44666666666666,
+        594.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.15547703180212014,
+      "clipped": 0,
+      "muzzleSource": [
+        467,
+        189
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 1,
+      "frame": 21,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-ne.png",
+      "sourceSha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        233.75056669052734,
+        594.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.15547703180212014,
+      "clipped": 0,
+      "muzzleSource": [
+        452,
+        188
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 2,
+      "frame": 22,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-ne.png",
+      "sourceSha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        251.40529918864098,
+        575.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.15547703180212014,
+      "clipped": 0,
+      "muzzleSource": [
+        462,
+        159
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 3,
+      "frame": 23,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-ne.png",
+      "sourceSha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        235.91953719008265,
+        576
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.15547703180212014,
+      "clipped": 0,
+      "muzzleSource": [
+        448,
+        167
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 0,
+      "frame": 72,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-ne.png",
+      "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        241.66520042649503,
+        393.29044475634265
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.24848484848484848,
+      "clipped": 0,
+      "muzzleSource": [
+        293,
+        101
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 1,
+      "frame": 73,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-ne.png",
+      "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        241.41476529716974,
+        393.29044475634265
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.24848484848484848,
+      "clipped": 0,
+      "muzzleSource": [
+        293,
+        101
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 2,
+      "frame": 74,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-ne.png",
+      "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        241.9598911158259,
+        393.29044475634265
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.24848484848484848,
+      "clipped": 0,
+      "muzzleSource": [
+        292,
+        100
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 3,
+      "frame": 75,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-ne.png",
+      "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        242.37196158705288,
+        393.29044475634265
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.24848484848484848,
+      "clipped": 0,
+      "muzzleSource": [
+        293,
+        101
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 4,
+      "frame": 76,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-ne.png",
+      "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        242.31085070215164,
+        393.29044475634265
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.24848484848484848,
+      "clipped": 0,
+      "muzzleSource": [
+        293,
+        99
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 5,
+      "frame": 77,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-ne.png",
+      "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        243.20195709088327,
+        393.29044475634265
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.24848484848484848,
+      "clipped": 0,
+      "muzzleSource": [
+        293,
+        98
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 6,
+      "frame": 78,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-ne.png",
+      "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        245.60425690916512,
+        393.29044475634265
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.24848484848484848,
+      "clipped": 0,
+      "muzzleSource": [
+        297,
+        99
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 7,
+      "frame": 79,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-ne.png",
+      "sourceSha256": "0529b37c0f186b20d95e6813ff74fa32b346d94fcbd3ff9a8fb8241d2ec0e738",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        248.87334082224143,
+        393.29044475634265
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.24848484848484848,
+      "clipped": 0,
+      "muzzleSource": [
+        300,
+        99
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 136,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-ne.png",
+      "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        213.88888888888889,
+        423
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.23283582089552238,
+      "clipped": 0,
+      "muzzleSource": [
+        355,
+        91
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 137,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-ne.png",
+      "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        214.22916666666666,
+        423
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.23283582089552238,
+      "clipped": 0,
+      "muzzleSource": [
+        353,
+        93
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 138,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-ne.png",
+      "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        215.5,
+        423
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.23283582089552238,
+      "clipped": 0,
+      "muzzleSource": [
+        351,
+        87
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 139,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-ne.png",
+      "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        215.82692307692307,
+        423
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.23283582089552238,
+      "clipped": 0,
+      "muzzleSource": [
+        349,
+        94
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 140,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-ne.png",
+      "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        214.26923076923077,
+        423
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.23283582089552238,
+      "clipped": 0,
+      "muzzleSource": [
+        353,
+        95
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 141,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-ne.png",
+      "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        214.40425531914894,
+        423
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.23283582089552238,
+      "clipped": 0,
+      "muzzleSource": [
+        353,
+        93
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 142,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-ne.png",
+      "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        216.04166666666666,
+        423
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.23283582089552238,
+      "clipped": 0,
+      "muzzleSource": [
+        353,
+        94
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 143,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-ne.png",
+      "sourceSha256": "c6ddb1ef8e90358dd027a9c43e17ee809bb28c9210ab9ea7d8a8b68fdff5f9dd",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        216.04166666666666,
+        423
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.23283582089552238,
+      "clipped": 0,
+      "muzzleSource": [
+        349,
+        90
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "idle",
+      "pose": 0,
+      "frame": 24,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-e.png",
+      "sourceSha256": "add4839661833e599a23454e54b60c2219e8d403108c89e9c9efe32c4295fe41",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        263.76571299842306,
+        514
+      ],
+      "texturePivot": [
+        64,
+        109.46107974699436
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.16705980053541047,
+      "clipped": 0,
+      "muzzleSource": [
+        502,
+        266
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "idle",
+      "pose": 1,
+      "frame": 25,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-e.png",
+      "sourceSha256": "add4839661833e599a23454e54b60c2219e8d403108c89e9c9efe32c4295fe41",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        264.50217391304346,
+        509
+      ],
+      "texturePivot": [
+        64,
+        108.79284054485272
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.16705980053541047,
+      "clipped": 0,
+      "muzzleSource": [
+        502,
+        266
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "idle",
+      "pose": 2,
+      "frame": 26,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-e.png",
+      "sourceSha256": "add4839661833e599a23454e54b60c2219e8d403108c89e9c9efe32c4295fe41",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        263.3497252747253,
+        513
+      ],
+      "texturePivot": [
+        64,
+        109.29401994645895
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.16705980053541047,
+      "clipped": 0,
+      "muzzleSource": [
+        503,
+        265
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "idle",
+      "pose": 3,
+      "frame": 27,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-e.png",
+      "sourceSha256": "add4839661833e599a23454e54b60c2219e8d403108c89e9c9efe32c4295fe41",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        262.79761904761904,
+        514
+      ],
+      "texturePivot": [
+        64,
+        109.62813954752977
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.16705980053541047,
+      "clipped": 0,
+      "muzzleSource": [
+        502,
+        268
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 0,
+      "frame": 80,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-e.png",
+      "sourceSha256": "5be736cc86d6c375baaa2bab47e3fc4d6ee6a68bbea0628eaba3ffe576ecd264",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        198.13965849181082,
+        383.9093733918247
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.260134508310444,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        176
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 1,
+      "frame": 81,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-e.png",
+      "sourceSha256": "5be736cc86d6c375baaa2bab47e3fc4d6ee6a68bbea0628eaba3ffe576ecd264",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        197.37496478199802,
+        383.9093733918247
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.260134508310444,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        178
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 2,
+      "frame": 82,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-e.png",
+      "sourceSha256": "5be736cc86d6c375baaa2bab47e3fc4d6ee6a68bbea0628eaba3ffe576ecd264",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        197.96074137507424,
+        383.9093733918247
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.260134508310444,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        176
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 3,
+      "frame": 83,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-e.png",
+      "sourceSha256": "5be736cc86d6c375baaa2bab47e3fc4d6ee6a68bbea0628eaba3ffe576ecd264",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        197.746240244812,
+        383.9093733918247
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.260134508310444,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        174
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 4,
+      "frame": 84,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-e.png",
+      "sourceSha256": "5be736cc86d6c375baaa2bab47e3fc4d6ee6a68bbea0628eaba3ffe576ecd264",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        197.95414152600162,
+        383.9093733918247
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.260134508310444,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        176
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 5,
+      "frame": 85,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-e.png",
+      "sourceSha256": "5be736cc86d6c375baaa2bab47e3fc4d6ee6a68bbea0628eaba3ffe576ecd264",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        197.40724343113916,
+        383.9093733918247
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.260134508310444,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        178
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 6,
+      "frame": 86,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-e.png",
+      "sourceSha256": "5be736cc86d6c375baaa2bab47e3fc4d6ee6a68bbea0628eaba3ffe576ecd264",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        198.04198871011064,
+        383.9093733918247
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.260134508310444,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        176
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 7,
+      "frame": 87,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-e.png",
+      "sourceSha256": "5be736cc86d6c375baaa2bab47e3fc4d6ee6a68bbea0628eaba3ffe576ecd264",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        198.00766546601253,
+        383.9093733918247
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; stable upper body aligned to standing height with a small running dip",
+      "scale": 0.260134508310444,
+      "clipped": 0,
+      "muzzleSource": [
+        366,
+        176
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 144,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-e.png",
+      "sourceSha256": "fba2459595ba0af27df3e0aa6884942c576597c5718df23a99980a908675547c",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        154.9855139230139,
+        381.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24116405939843252,
+      "clipped": 0,
+      "muzzleSource": [
+        386,
+        172
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 145,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-e.png",
+      "sourceSha256": "fba2459595ba0af27df3e0aa6884942c576597c5718df23a99980a908675547c",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        156.41813658977838,
+        381.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24116405939843252,
+      "clipped": 0,
+      "muzzleSource": [
+        387,
+        173
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 146,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-e.png",
+      "sourceSha256": "fba2459595ba0af27df3e0aa6884942c576597c5718df23a99980a908675547c",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        158.7114668652271,
+        381.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24116405939843252,
+      "clipped": 0,
+      "muzzleSource": [
+        390,
+        168
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 147,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-e.png",
+      "sourceSha256": "fba2459595ba0af27df3e0aa6884942c576597c5718df23a99980a908675547c",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        160.0138138138138,
+        381
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24116405939843252,
+      "clipped": 0,
+      "muzzleSource": [
+        394,
+        168
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 148,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-e.png",
+      "sourceSha256": "fba2459595ba0af27df3e0aa6884942c576597c5718df23a99980a908675547c",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        157.3442484121383,
+        381
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24116405939843252,
+      "clipped": 0,
+      "muzzleSource": [
+        386,
+        169
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 149,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-e.png",
+      "sourceSha256": "fba2459595ba0af27df3e0aa6884942c576597c5718df23a99980a908675547c",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        155.87892271662764,
+        381
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24116405939843252,
+      "clipped": 0,
+      "muzzleSource": [
+        386,
+        176
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 150,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-e.png",
+      "sourceSha256": "fba2459595ba0af27df3e0aa6884942c576597c5718df23a99980a908675547c",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        156.27906976744185,
+        381
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24116405939843252,
+      "clipped": 0,
+      "muzzleSource": [
+        386,
+        172
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 151,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-e.png",
+      "sourceSha256": "fba2459595ba0af27df3e0aa6884942c576597c5718df23a99980a908675547c",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        155.4277185501066,
+        381
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Shared model-guide cloth scale; soles register idle/shoot",
+      "scale": 0.24116405939843252,
+      "clipped": 0,
+      "muzzleSource": [
+        386,
+        172
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "idle",
+      "pose": 0,
+      "frame": 28,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-se.png",
+      "sourceSha256": "b90801378954863edc3bf50bbc7c673d3570a0fa32cf8cddf59e1f9e195c74e9",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        309.0644355644356,
+        586
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.16,
+      "clipped": 0,
+      "muzzleSource": [
+        534,
+        288
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "idle",
+      "pose": 1,
+      "frame": 29,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-se.png",
+      "sourceSha256": "b90801378954863edc3bf50bbc7c673d3570a0fa32cf8cddf59e1f9e195c74e9",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        308.7748797967885,
+        586
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.16,
+      "clipped": 0,
+      "muzzleSource": [
+        534,
+        288
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "idle",
+      "pose": 2,
+      "frame": 30,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-se.png",
+      "sourceSha256": "b90801378954863edc3bf50bbc7c673d3570a0fa32cf8cddf59e1f9e195c74e9",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        309.29922487947823,
+        586
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.16,
+      "clipped": 0,
+      "muzzleSource": [
+        534,
+        288
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "idle",
+      "pose": 3,
+      "frame": 31,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-se.png",
+      "sourceSha256": "b90801378954863edc3bf50bbc7c673d3570a0fa32cf8cddf59e1f9e195c74e9",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourcePivot": [
+        309.22415641312455,
+        586
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.16,
+      "clipped": 0,
+      "muzzleSource": [
+        534,
+        288
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 0,
+      "frame": 88,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-se.png",
+      "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        156.93835202241524,
+        424.104658652308
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.21025641025641026,
+      "clipped": 0,
+      "muzzleSource": [
+        385,
+        222
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 1,
+      "frame": 89,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-se.png",
+      "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        157.9671922051345,
+        424.104658652308
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.21025641025641026,
+      "clipped": 0,
+      "muzzleSource": [
+        391,
+        224
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 2,
+      "frame": 90,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-se.png",
+      "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        159.95018877727296,
+        424.104658652308
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.21025641025641026,
+      "clipped": 0,
+      "muzzleSource": [
+        387,
+        224
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 3,
+      "frame": 91,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-se.png",
+      "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        161.07891399773825,
+        424.104658652308
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.21025641025641026,
+      "clipped": 0,
+      "muzzleSource": [
+        387,
+        223
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 4,
+      "frame": 92,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-se.png",
+      "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        159.22411323269364,
+        424.104658652308
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.21025641025641026,
+      "clipped": 0,
+      "muzzleSource": [
+        386,
+        223
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 5,
+      "frame": 93,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-se.png",
+      "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        157.83545458296584,
+        424.104658652308
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.21025641025641026,
+      "clipped": 0,
+      "muzzleSource": [
+        386,
+        223
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 6,
+      "frame": 94,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-se.png",
+      "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        159.28094825729482,
+        424.104658652308
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.21025641025641026,
+      "clipped": 0,
+      "muzzleSource": [
+        388,
+        220
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 7,
+      "frame": 95,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/run-se.png",
+      "sourceSha256": "93957243dc76583da7f6d7a9acfb98d9b2beb26039d111f7e5ade9a24434e3ad",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        161.6518526809419,
+        424.104658652308
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.21025641025641026,
+      "clipped": 0,
+      "muzzleSource": [
+        342,
+        302
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 0,
+      "frame": 152,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-se.png",
+      "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        211.69827586206895,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.22608695652173913,
+      "clipped": 0,
+      "muzzleSource": [
+        372,
+        191
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 1,
+      "frame": 153,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-se.png",
+      "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        211.4140625,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.22608695652173913,
+      "clipped": 0,
+      "muzzleSource": [
+        373,
+        180
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 2,
+      "frame": 154,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-se.png",
+      "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        212.10593220338984,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.22608695652173913,
+      "clipped": 0,
+      "muzzleSource": [
+        374,
+        158
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 3,
+      "frame": 155,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-se.png",
+      "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        211.33494753833736,
+        408
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.22608695652173913,
+      "clipped": 0,
+      "muzzleSource": [
+        374,
+        197
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 4,
+      "frame": 156,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-se.png",
+      "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        211.5,
+        407.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.22608695652173913,
+      "clipped": 0,
+      "muzzleSource": [
+        372,
+        196
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 5,
+      "frame": 157,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-se.png",
+      "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        211.05899843505478,
+        407.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.22608695652173913,
+      "clipped": 0,
+      "muzzleSource": [
+        377,
+        200
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 6,
+      "frame": 158,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-se.png",
+      "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        211.76992753623188,
+        407.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.22608695652173913,
+      "clipped": 0,
+      "muzzleSource": [
+        379,
+        200
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 7,
+      "frame": 159,
+      "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/shoot-se.png",
+      "sourceSha256": "53386295f4f45bac89011b268856cbd193a09b9dac094f3bb54fdd66ecb38266",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        211.0182926829268,
+        407.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "registrationMethod": "Exact reuse of user-selected NE/SE registrations",
+      "scale": 0.22608695652173913,
+      "clipped": 0,
+      "muzzleSource": [
+        378,
+        199
+      ]
+    }
+  ]
+}

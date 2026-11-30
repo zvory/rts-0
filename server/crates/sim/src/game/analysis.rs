@@ -7,6 +7,22 @@ use crate::protocol::{
 };
 
 impl Game {
+    /// Own lifetime collection excluding initial funds/refunds; invalid player ids return zero.
+    pub fn lifetime_mined_for(
+        &self,
+        player_id: u32,
+    ) -> crate::protocol::ObserverAnalysisResourceTotals {
+        self.state
+            .players
+            .iter()
+            .find(|p| p.id == player_id)
+            .map(|p| crate::protocol::ObserverAnalysisResourceTotals {
+                steel: p.score.resources_mined.steel,
+                oil: p.score.resources_mined.oil,
+            })
+            .unwrap_or_default()
+    }
+
     /// Own authoritative losses and witnessed enemy losses, keyed by owner then kind.
     /// Enemy counts share Death-event fog, smoke, concealment, and team visibility rules.
     /// Missing/invalid players receive an empty result. Counts persist across checkpoints.
@@ -40,7 +56,6 @@ impl Game {
     pub fn observer_analysis(&self) -> ObserverAnalysisPayload {
         ObserverAnalysisPayload {
             tick: self.tick_count(),
-            map_analysis: None,
             players: self
                 .state
                 .players
@@ -61,7 +76,6 @@ impl Game {
                         &player.score.buildings_lost_by_kind,
                     ),
                     resources: player.observer_analysis_resources(self.tick_count()),
-                    ai_diagnostics: None,
                 })
                 .collect(),
         }
@@ -184,3 +198,6 @@ fn progress_fraction(progress: u32, total: u32) -> f32 {
         (progress as f32 / total as f32).clamp(0.0, 1.0)
     }
 }
+
+#[cfg(test)]
+mod lifetime_tests;

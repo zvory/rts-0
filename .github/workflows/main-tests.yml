@@ -209,7 +209,7 @@ jobs:
   rust-nextest:
     name: CI / Rust tests (${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: changed-files
     strategy:
       fail-fast: false

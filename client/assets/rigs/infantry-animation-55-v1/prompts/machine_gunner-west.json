@@ -1,0 +1,41 @@
+{
+  "unit": "machine_gunner",
+  "heading": "west",
+  "issue": "prone boots touch source cell borders and colored fringe exists outside the body",
+  "roles": [
+    "idle",
+    "run-1",
+    "run-2",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "lower",
+    "kneel-bipod",
+    "half-prone",
+    "prone-aim",
+    "prone-shot",
+    "trench-raise",
+    "trench-bipod",
+    "trench-aim",
+    "trench-shot"
+  ],
+  "columns": 4,
+  "rows": 4,
+  "status": "candidate-for-experimental-user-review",
+  "tool": "built-in image_gen",
+  "model": "not exposed",
+  "transparent_background": true,
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "prompt": "Precise image edit: repair ONLY background alpha, edge contamination and cell margins of IMAGE 1. IMAGE 2 is the existing 3D pose/camera reference, for restoring any cut-off boot/equipment only; do not redesign or straighten a weapon. Keep the same sixteen characters/poses in exactly FOUR columns \u00d7 FOUR rows with exactly the same row-major roles: idle; run-1; run-2; run-3; run-4; run-5; run-6; lower; kneel-bipod; half-prone; prone-aim; prone-shot; trench-raise; trench-bipod; trench-aim; trench-shot. All machine_gunner sprites still face WEST, orthographic fixed 55\u00b0 above horizontal ground =35\u00b0 from vertical, unchanged camera, body proportions, loadout, weapons, uniforms, pose differences, and light. Defect to fix: prone boots touch source cell borders and colored fringe exists outside the body. Remove the backdrop, cast shadows, glow, gray/white/yellow/red fringes and detached background junk completely. Output genuinely transparent RGBA: ZERO alpha beyond the body/equipment and its clean natural antialias edge; no semitransparent gray matte. Preserve opaque natural skin, brown boots/leather/wood, brass cartridges and dark/gray weapon steel. Preserve shaded magenta team uniform and camouflage. Do not erase gold bandoliers as background. UNIFORMLY SHRINK all sixteen complete figures to 75% of their current size, centered in their own existing cell with the correct common standing/prone physical scale, so every cell has at least 30 pixels of transparent margin even at boots, muzzle, helmet spike, bipod, launcher. Restore any formerly cropped boot or gear tip. Do not independently zoom a smaller cell to fill it. Keep original gun angles, including imperfect MG angles; do not make aesthetic corrections. No text, labels, grid, shadows, flash, smoke, projectile, trench scenery, new pose or missing cell. These are animation candidates, not visually approved frames.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/infantry-animation-55/client/assets/rigs/infantry-animation-55-v1/sources/rejected/machine_gunner-west-v1.png",
+    "/tmp/rts-worktrees/infantry-animation-55/client/assets/rigs/infantry-animation-55-v1/references/guides/machine_gunner-west.png"
+  ],
+  "generatedPath": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-29f60b29-c64e-48e8-8690-9162995ac04e.png",
+  "file": "sources/machine_gunner-west.png",
+  "replacesRejected": "sources/rejected/machine_gunner-west-v1.png"
+}

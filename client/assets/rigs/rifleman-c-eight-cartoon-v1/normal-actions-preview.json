@@ -1,0 +1,1300 @@
+{
+  "capture": {
+    "sessionId": "lab_deae8b3eb8d741f0802658de4c499807",
+    "authoritative": {
+      "startTick": 28,
+      "endTick": 382
+    },
+    "mapping": {
+      "simulationHz": 30,
+      "outputFps": 30,
+      "rule": "frame i uses startTick + floor(i * 30 / outputFps) plus ticks consumed by scheduled Lab orders; repeated ticks do not interpolate world state",
+      "scheduledOrderTicks": 25
+    },
+    "probe": {
+      "codec": "h264",
+      "codecTag": "avc1",
+      "pixelFormat": "yuv420p",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "width": 1680,
+      "height": 840,
+      "frameRate": "30/1",
+      "frameCount": 330,
+      "durationSeconds": 11
+    },
+    "artifactId": "media_d62e4bfcb2281a27e46b9779b7fc8f4a",
+    "losslessSource": true,
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/ni8X7wIkpgnOz1JbMpvz5Z5j/rifleman-three-normal-actions.mp4",
+      "mimeType": "video/mp4",
+      "bytes": 3549796,
+      "expiresAt": 1796065391689,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+      "poster": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/As0RXxxayq3RJEZb5b5fx-ar/rifleman-three-normal-actions-contact-sheet.png",
+        "mimeType": "image/png",
+        "bytes": 982923,
+        "expiresAt": 1796065391691,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+      }
+    },
+    "frameSummary": {
+      "count": 330,
+      "uniqueHashes": 329,
+      "detailsInManifest": true,
+      "representativeFrames": 6,
+      "localPathsWithheld": true
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "still": {
+    "sessionId": "lab_deae8b3eb8d741f0802658de4c499807",
+    "presentation": "clean",
+    "image": {
+      "mimeType": "image/png",
+      "bytes": 321230,
+      "width": 1680,
+      "height": 840
+    },
+    "readiness": {
+      "frame": 381,
+      "assets": [
+        {
+          "id": "doodad:tree.oak",
+          "kind": "tree.oak",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.pine",
+          "kind": "tree.pine",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.spruce",
+          "kind": "tree.spruce",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.alder",
+          "kind": "tree.alder",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.single",
+          "kind": "wildflower.single",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.cluster",
+          "kind": "wildflower.cluster",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "disciple-arrow",
+          "kind": "warrior",
+          "source": "discipleArrow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "rocket-truck-projectile",
+          "kind": "rocket_launcher",
+          "source": "rocketProjectile",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "throw-sword",
+          "kind": "warrior",
+          "source": "throwSword",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:rocket_launcher",
+          "kind": "rocket_launcher",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:anti_tank_gun",
+          "kind": "anti_tank_gun",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:artillery",
+          "kind": "artillery",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:command_car",
+          "kind": "command_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:mortar_team",
+          "kind": "mortar_team",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:scout_car",
+          "kind": "scout_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:tank",
+          "kind": "tank",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:machine_gunner",
+          "kind": "machine_gunner",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:scout_plane",
+          "kind": "scout_plane",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:warrior",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:bow_novice",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:shop",
+          "kind": "shop",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:portal",
+          "kind": "portal",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:proven_grounds",
+          "kind": "proven_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:tournament_grounds",
+          "kind": "tournament_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:three_dao_pavilion",
+          "kind": "three_dao_pavilion",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:technique_library",
+          "kind": "technique_library",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barbed_wire",
+          "kind": "barbed_wire",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barracks",
+          "kind": "barracks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:training_centre",
+          "kind": "training_centre",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:engineering_complex",
+          "kind": "engineering_complex",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:factory",
+          "kind": "factory",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steelworks",
+          "kind": "steelworks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steel_mine",
+          "kind": "steel_mine",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:pump_jack",
+          "kind": "pump_jack",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot.cultivators",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:rifleman:rifleman-55-1",
+          "kind": "rifleman",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:tank-eight:tank-eight-size-2",
+          "kind": "tank-eight",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "pixel-water",
+          "kind": null,
+          "source": "asset",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:rifleman:rifleman-eight-cartoon-2-opacity-height",
+          "kind": "rifleman",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "ground-decals",
+          "kind": null,
+          "source": "groundDecalAtlas",
+          "status": "ready",
+          "message": null
+        }
+      ],
+      "ready": true,
+      "failedAssets": [],
+      "pendingAssets": [],
+      "renderErrors": [],
+      "missingTextureSubjectIds": [],
+      "groundDecals": {
+        "totalStamped": 0,
+        "pendingDecals": 0,
+        "textureUpdateCount": 0,
+        "textureWidth": 1008,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 2,
+        "assetStatus": "ready",
+        "perspectiveTransition": null,
+        "tankTreads": {
+          "tileCount": 0,
+          "tileTextureSize": 256,
+          "totalSegments": 0,
+          "textureUpdateCount": 0
+        }
+      },
+      "trenches": {
+        "visibleTrenches": 0,
+        "totalStamped": 0,
+        "textureUpdateCount": 1,
+        "textureWidth": 1008,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 1
+      },
+      "visualSamples": {
+        "visibleSamples": 0,
+        "invalidSamples": 0,
+        "totalRendered": 0,
+        "sampleDisplayObjects": 0,
+        "labelDisplayObjects": 0,
+        "layerChildCount": 0
+      },
+      "visualUnitOverrides": {
+        "rules": 0,
+        "activeOverrides": 0,
+        "errors": 0,
+        "candidateCount": 0
+      },
+      "snapshotTick": 382,
+      "roomTime": {
+        "currentTick": 382,
+        "durationTicks": 382,
+        "speed": 0,
+        "paused": true
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 1680,
+        "height": 840,
+        "devicePixelRatio": 1
+      },
+      "camera": {
+        "version": 1,
+        "focus": {
+          "x": 2000,
+          "y": 1900
+        },
+        "framingScale": 4,
+        "boundsPolicy": "mapOverscroll"
+      },
+      "cameraViewport": {
+        "widthCssPx": 1680,
+        "heightCssPx": 840
+      },
+      "cameraWorldBounds": {
+        "minX": 1762.2548412821495,
+        "minY": 1754.8833758180945,
+        "maxX": 2237.7451587178502,
+        "maxY": 2014.7856967912992
+      },
+      "selection": [],
+      "visualProfileId": "rifleman-eight-playtest",
+      "subjects": {
+        "count": 3,
+        "details": [
+          {
+            "id": 91,
+            "kind": "rifleman",
+            "owner": 1,
+            "x": 1904,
+            "y": 1840,
+            "hp": 45,
+            "maxHp": 45,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": []
+          },
+          {
+            "id": 92,
+            "kind": "rifleman",
+            "owner": 1,
+            "x": 2000,
+            "y": 2000,
+            "hp": 45,
+            "maxHp": 45,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": []
+          },
+          {
+            "id": 93,
+            "kind": "rifleman",
+            "owner": 1,
+            "x": 2096,
+            "y": 1840,
+            "hp": 45,
+            "maxHp": 45,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": []
+          }
+        ],
+        "truncated": false
+      },
+      "fonts": {
+        "status": "ready",
+        "supported": true
+      },
+      "frameErrors": [],
+      "missingTextureSubjectCount": 0,
+      "missingTextureSubjectsTruncated": false
+    },
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/wy5k2DFC5TKkXLVPea1UKpZm/rifleman-three-normal-actions-2026-11-29T19-03-11-805Z.png",
+      "mimeType": "image/png",
+      "bytes": 321230,
+      "expiresAt": 1796065392056,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "finalState": {
+    "sessionId": "lab_deae8b3eb8d741f0802658de4c499807",
+    "entities": [
+      {
+        "id": 91,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 1904,
+        "y": 1840,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "alpha"
+      },
+      {
+        "id": 92,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 2000,
+        "y": 2000,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "bravo"
+      },
+      {
+        "id": 93,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 2096,
+        "y": 1840,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "charlie"
+      }
+    ],
+    "players": [
+      {
+        "id": 1,
+        "teamId": 1,
+        "factionId": "kriegsia",
+        "name": "Lab Alpha",
+        "color": "#0072b2"
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "factionId": "kriegsia",
+        "name": "Lab Bravo",
+        "color": "#d55e00"
+      }
+    ],
+    "room": {
+      "tick": 382,
+      "roomTime": {
+        "currentTick": 382,
+        "durationTicks": 382,
+        "speed": 0,
+        "paused": true
+      },
+      "map": {
+        "name": "",
+        "width": 126,
+        "height": 126,
+        "tileSize": 32
+      }
+    },
+    "camera": {
+      "version": 1,
+      "focus": {
+        "x": 2000,
+        "y": 1900
+      },
+      "framingScale": 4,
+      "boundsPolicy": "mapOverscroll"
+    },
+    "cameraViewport": {
+      "widthCssPx": 1680,
+      "heightCssPx": 840
+    },
+    "cameraWorldBounds": {
+      "minX": 1762.2548412821495,
+      "minY": 1754.8833758180945,
+      "maxX": 2237.7451587178502,
+      "maxY": 2014.7856967912992
+    },
+    "selection": [],
+    "truncated": false,
+    "totalMatching": 3
+  },
+  "plan": [
+    {
+      "phase": 0,
+      "unit": "alpha",
+      "bearing": [
+        0,
+        -1
+      ],
+      "stop": {
+        "x": 1840,
+        "y": 1872
+      },
+      "target": "target-0-0",
+      "targetPosition": {
+        "x": 1860,
+        "y": 1728
+      }
+    },
+    {
+      "phase": 0,
+      "unit": "bravo",
+      "bearing": [
+        1,
+        1
+      ],
+      "stop": {
+        "x": 2032,
+        "y": 1936
+      },
+      "target": "target-0-1",
+      "targetPosition": {
+        "x": 2119.6812408671317,
+        "y": 2051.965512114594
+      }
+    },
+    {
+      "phase": 0,
+      "unit": "charlie",
+      "bearing": [
+        -1,
+        0
+      ],
+      "stop": {
+        "x": 2128,
+        "y": 1904
+      },
+      "target": "target-0-2",
+      "targetPosition": {
+        "x": 1984,
+        "y": 1884
+      }
+    },
+    {
+      "phase": 1,
+      "unit": "alpha",
+      "bearing": [
+        1,
+        -1
+      ],
+      "stop": {
+        "x": 1872,
+        "y": 1840
+      },
+      "target": "target-1-0",
+      "targetPosition": {
+        "x": 1987.9655121145936,
+        "y": 1752.318759132868
+      }
+    },
+    {
+      "phase": 1,
+      "unit": "bravo",
+      "bearing": [
+        0,
+        1
+      ],
+      "stop": {
+        "x": 2032,
+        "y": 1968
+      },
+      "target": "target-1-1",
+      "targetPosition": {
+        "x": 2012,
+        "y": 2112
+      }
+    },
+    {
+      "phase": 1,
+      "unit": "charlie",
+      "bearing": [
+        -1,
+        -1
+      ],
+      "stop": {
+        "x": 2096,
+        "y": 1872
+      },
+      "target": "target-1-2",
+      "targetPosition": {
+        "x": 2008.318759132868,
+        "y": 1756.0344878854064
+      }
+    },
+    {
+      "phase": 2,
+      "unit": "alpha",
+      "bearing": [
+        1,
+        0
+      ],
+      "stop": {
+        "x": 1904,
+        "y": 1840
+      },
+      "target": "target-2-0",
+      "targetPosition": {
+        "x": 2048,
+        "y": 1860
+      }
+    },
+    {
+      "phase": 2,
+      "unit": "bravo",
+      "bearing": [
+        -1,
+        1
+      ],
+      "stop": {
+        "x": 2000,
+        "y": 2000
+      },
+      "target": "target-2-1",
+      "targetPosition": {
+        "x": 1884.0344878854064,
+        "y": 2087.6812408671317
+      }
+    },
+    {
+      "phase": 2,
+      "unit": "charlie",
+      "bearing": [
+        0,
+        -1
+      ],
+      "stop": {
+        "x": 2096,
+        "y": 1840
+      },
+      "target": "target-2-2",
+      "targetPosition": {
+        "x": 2116,
+        "y": 1696
+      }
+    }
+  ],
+  "ordersAtFrames": [
+    {
+      "frame": 18,
+      "playerId": 1,
+      "command": {
+        "c": "move",
+        "units": [
+          "alpha"
+        ],
+        "x": 1840,
+        "y": 1872
+      }
+    },
+    {
+      "frame": 18,
+      "playerId": 1,
+      "command": {
+        "c": "move",
+        "units": [
+          "bravo"
+        ],
+        "x": 2032,
+        "y": 1936
+      }
+    },
+    {
+      "frame": 18,
+      "playerId": 1,
+      "command": {
+        "c": "move",
+        "units": [
+          "charlie"
+        ],
+        "x": 2128,
+        "y": 1904
+      }
+    },
+    {
+      "frame": 45,
+      "playerId": 1,
+      "command": {
+        "c": "holdPosition",
+        "units": [
+          "alpha",
+          "bravo",
+          "charlie"
+        ]
+      }
+    },
+    {
+      "frame": 60,
+      "playerId": 2,
+      "command": {
+        "c": "holdPosition",
+        "units": [
+          "target-0-0",
+          "target-0-1",
+          "target-0-2"
+        ]
+      }
+    },
+    {
+      "frame": 60,
+      "playerId": 1,
+      "command": {
+        "c": "attack",
+        "units": [
+          "alpha"
+        ],
+        "target": "target-0-0"
+      }
+    },
+    {
+      "frame": 60,
+      "playerId": 1,
+      "command": {
+        "c": "attack",
+        "units": [
+          "bravo"
+        ],
+        "target": "target-0-1"
+      }
+    },
+    {
+      "frame": 60,
+      "playerId": 1,
+      "command": {
+        "c": "attack",
+        "units": [
+          "charlie"
+        ],
+        "target": "target-0-2"
+      }
+    },
+    {
+      "frame": 114,
+      "playerId": 1,
+      "command": {
+        "c": "move",
+        "units": [
+          "alpha"
+        ],
+        "x": 1872,
+        "y": 1840
+      }
+    },
+    {
+      "frame": 114,
+      "playerId": 1,
+      "command": {
+        "c": "move",
+        "units": [
+          "bravo"
+        ],
+        "x": 2032,
+        "y": 1968
+      }
+    },
+    {
+      "frame": 114,
+      "playerId": 1,
+      "command": {
+        "c": "move",
+        "units": [
+          "charlie"
+        ],
+        "x": 2096,
+        "y": 1872
+      }
+    },
+    {
+      "frame": 141,
+      "playerId": 1,
+      "command": {
+        "c": "holdPosition",
+        "units": [
+          "alpha",
+          "bravo",
+          "charlie"
+        ]
+      }
+    },
+    {
+      "frame": 156,
+      "playerId": 2,
+      "command": {
+        "c": "holdPosition",
+        "units": [
+          "target-1-0",
+          "target-1-1",
+          "target-1-2"
+        ]
+      }
+    },
+    {
+      "frame": 156,
+      "playerId": 1,
+      "command": {
+        "c": "attack",
+        "units": [
+          "alpha"
+        ],
+        "target": "target-1-0"
+      }
+    },
+    {
+      "frame": 156,
+      "playerId": 1,
+      "command": {
+        "c": "attack",
+        "units": [
+          "bravo"
+        ],
+        "target": "target-1-1"
+      }
+    },
+    {
+      "frame": 156,
+      "playerId": 1,
+      "command": {
+        "c": "attack",
+        "units": [
+          "charlie"
+        ],
+        "target": "target-1-2"
+      }
+    },
+    {
+      "frame": 210,
+      "playerId": 1,
+      "command": {
+        "c": "move",
+        "units": [
+          "alpha"
+        ],
+        "x": 1904,
+        "y": 1840
+      }
+    },
+    {
+      "frame": 210,
+      "playerId": 1,
+      "command": {
+        "c": "move",
+        "units": [
+          "bravo"
+        ],
+        "x": 2000,
+        "y": 2000
+      }
+    },
+    {
+      "frame": 210,
+      "playerId": 1,
+      "command": {
+        "c": "move",
+        "units": [
+          "charlie"
+        ],
+        "x": 2096,
+        "y": 1840
+      }
+    },
+    {
+      "frame": 237,
+      "playerId": 1,
+      "command": {
+        "c": "holdPosition",
+        "units": [
+          "alpha",
+          "bravo",
+          "charlie"
+        ]
+      }
+    },
+    {
+      "frame": 252,
+      "playerId": 2,
+      "command": {
+        "c": "holdPosition",
+        "units": [
+          "target-2-0",
+          "target-2-1",
+          "target-2-2"
+        ]
+      }
+    },
+    {
+      "frame": 252,
+      "playerId": 1,
+      "command": {
+        "c": "attack",
+        "units": [
+          "alpha"
+        ],
+        "target": "target-2-0"
+      }
+    },
+    {
+      "frame": 252,
+      "playerId": 1,
+      "command": {
+        "c": "attack",
+        "units": [
+          "bravo"
+        ],
+        "target": "target-2-1"
+      }
+    },
+    {
+      "frame": 252,
+      "playerId": 1,
+      "command": {
+        "c": "attack",
+        "units": [
+          "charlie"
+        ],
+        "target": "target-2-2"
+      }
+    },
+    {
+      "frame": 306,
+      "playerId": 1,
+      "command": {
+        "c": "holdPosition",
+        "units": [
+          "alpha",
+          "bravo",
+          "charlie"
+        ]
+      }
+    }
+  ],
+  "updatesAtFrames": [
+    {
+      "frame": 60,
+      "updates": [
+        {
+          "operation": "owner",
+          "entity": "target-0-0",
+          "owner": 2
+        },
+        {
+          "operation": "owner",
+          "entity": "target-0-1",
+          "owner": 2
+        },
+        {
+          "operation": "owner",
+          "entity": "target-0-2",
+          "owner": 2
+        }
+      ]
+    },
+    {
+      "frame": 114,
+      "updates": [
+        {
+          "operation": "owner",
+          "entity": "target-0-0",
+          "owner": 1
+        },
+        {
+          "operation": "owner",
+          "entity": "target-0-1",
+          "owner": 1
+        },
+        {
+          "operation": "owner",
+          "entity": "target-0-2",
+          "owner": 1
+        }
+      ]
+    },
+    {
+      "frame": 156,
+      "updates": [
+        {
+          "operation": "owner",
+          "entity": "target-1-0",
+          "owner": 2
+        },
+        {
+          "operation": "owner",
+          "entity": "target-1-1",
+          "owner": 2
+        },
+        {
+          "operation": "owner",
+          "entity": "target-1-2",
+          "owner": 2
+        }
+      ]
+    },
+    {
+      "frame": 210,
+      "updates": [
+        {
+          "operation": "owner",
+          "entity": "target-1-0",
+          "owner": 1
+        },
+        {
+          "operation": "owner",
+          "entity": "target-1-1",
+          "owner": 1
+        },
+        {
+          "operation": "owner",
+          "entity": "target-1-2",
+          "owner": 1
+        }
+      ]
+    },
+    {
+      "frame": 252,
+      "updates": [
+        {
+          "operation": "owner",
+          "entity": "target-2-0",
+          "owner": 2
+        },
+        {
+          "operation": "owner",
+          "entity": "target-2-1",
+          "owner": 2
+        },
+        {
+          "operation": "owner",
+          "entity": "target-2-2",
+          "owner": 2
+        }
+      ]
+    },
+    {
+      "frame": 306,
+      "updates": [
+        {
+          "operation": "owner",
+          "entity": "target-2-0",
+          "owner": 1
+        },
+        {
+          "operation": "owner",
+          "entity": "target-2-1",
+          "owner": 1
+        },
+        {
+          "operation": "owner",
+          "entity": "target-2-2",
+          "owner": 1
+        }
+      ]
+    }
+  ],
+  "webm": {
+    "artifactId": "media_967621b9fd1bf95715d8753c199d9ded",
+    "name": "export",
+    "format": "webm",
+    "bytes": 4206273,
+    "losslessSource": false,
+    "createdAt": "2026-11-29T19:04:19.146Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 1680,
+      "height": 840,
+      "fps": 30,
+      "frames": 330,
+      "duration": 11,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "export",
+      "layout": null,
+      "artifacts": [
+        "media_d62e4bfcb2281a27e46b9779b7fc8f4a"
+      ],
+      "labels": null,
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "full clip",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_967621b9fd1bf95715d8753c199d9ded\"}'"
+  },
+  "published": {
+    "artifactId": "media_967621b9fd1bf95715d8753c199d9ded",
+    "name": "export",
+    "format": "webm",
+    "bytes": 4206273,
+    "losslessSource": false,
+    "createdAt": "2026-11-29T19:04:19.146Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/OHy92ALILR3yERDhWC2sbvai/video.webm",
+      "expiresAt": 1796065459284,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  },
+  "fixes": [
+    "Protect dark magenta coat from red-fringe cleanup",
+    "Align running crown with idle height, preserving uniform source scale"
+  ],
+  "turntable": false,
+  "merged": false
+}

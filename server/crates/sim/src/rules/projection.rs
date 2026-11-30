@@ -303,6 +303,10 @@ pub fn project_entity(
     if entity.kind == EntityKind::RocketLauncher {
         view.rocket_rack_count = Some(config::rocket_rack_count(
             entity.ability_cooldown_ticks(ability::AbilityKind::Barrage),
+            entity
+                .movement
+                .as_ref()
+                .map_or(0, |movement| movement.barrage_unload_ticks),
         ));
     }
     let acquired_combat_target = entity.can_attack() && entity.target_id().is_some();
@@ -469,6 +473,11 @@ pub fn project_entity(
                 kind: stage.kind.to_protocol_str().to_string(),
                 x: stage.point.x,
                 y: stage.point.y,
+                points: stage
+                    .points
+                    .iter()
+                    .map(|p| crate::protocol::DebugPathPoint { x: p.x, y: p.y })
+                    .collect(),
                 building_kind: None,
             })
             .collect();
@@ -835,6 +844,7 @@ fn point_marker(kind: &str, x: f32, y: f32) -> Option<OrderPlanMarker> {
         kind: kind.to_string(),
         x,
         y,
+        points: Vec::new(),
         building_kind: None,
     })
 }

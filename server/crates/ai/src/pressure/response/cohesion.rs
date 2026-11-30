@@ -177,6 +177,24 @@ impl PressureResponse {
             .map(|e| e.id)
             .collect();
         let columns = (armor.len() as f32).det_sqrt().ceil().max(1.) as usize;
+        let queries = std::cell::LazyCell::new(|| WorldQueries::new(frame));
+        // Placement reservations only: each unit still decides independently whether
+        // to fight. Preserve valid old destinations before any fallback search runs.
+        let mut retreat_posts: BTreeMap<u32, Point> = BTreeMap::new();
+        for unit in defenders.iter().filter(|e| e.kind == EntityKind::Tank) {
+            if self.fighting.get(&unit.id) != Some(&false) {
+                continue;
+            }
+            if let Some((_, point)) = self.issued.get(&unit.id) {
+                if retreat_posts
+                    .values()
+                    .all(|p| distance(*p, *point) >= 2. * size - 0.01)
+                    && retreat_route(frame, &queries, unit, *point, &visible).is_some()
+                {
+                    retreat_posts.insert(unit.id, *point);
+                }
+            }
+        }
         for unit in &defenders {
             let contact = self
                 .contacts
@@ -225,7 +243,8 @@ impl PressureResponse {
                 .get(&unit.id)
                 .filter(|(tick, p)| {
                     self.fighting.get(&unit.id) == Some(&false)
-                        && frame.tick().saturating_sub(*tick) < 90
+                        && (unit.kind == EntityKind::Tank
+                            || frame.tick().saturating_sub(*tick) < 90)
                         && visible.iter().all(|e| {
                             distance(unit.position, e.position)
                                 >= weapon_reach(frame, e) + 2. * size
@@ -233,6 +252,7 @@ impl PressureResponse {
                         && visible
                             .iter()
                             .all(|e| distance(*p, e.position) >= weapon_reach(frame, e) + 2. * size)
+                        && (unit.kind != EntityKind::Tank || retreat_posts.get(&unit.id) == Some(p))
                 })
                 .map(|(_, p)| *p);
             let destination = if ready {
@@ -248,10 +268,24 @@ impl PressureResponse {
                         )
                     })
                     .unwrap_or((0., 0.));
-                cached.or_else(|| staging_point(frame, unit, target, rear, &visible, slot))
+                let occupied = if unit.kind == EntityKind::Tank {
+                    retreat_posts
+                        .iter()
+                        .filter(|(id, _)| **id != unit.id)
+                        .map(|(_, p)| *p)
+                        .collect::<Vec<_>>()
+                } else {
+                    Vec::new()
+                };
+                cached
+                    .or_else(|| staging_point(frame, unit, target, rear, &visible, slot, &occupied))
             };
             let changed_mode = self.fighting.get(&unit.id) != Some(&ready);
+            if changed_mode && !ready {
+                actions.announce(crate::sdk::AiChatTag::InsufficientForces);
+            }
             let Some(point) = destination else {
+                retreat_posts.remove(&unit.id);
                 if changed_mode || self.issued.remove(&unit.id).is_some() {
                     if let Ok(group) = UnitGroup::new([unit.id]) {
                         let _ = actions.hold_position(&group, false);
@@ -260,6 +294,13 @@ impl PressureResponse {
                 self.fighting.insert(unit.id, ready);
                 continue;
             };
+            if unit.kind == EntityKind::Tank {
+                if ready {
+                    retreat_posts.remove(&unit.id);
+                } else {
+                    retreat_posts.insert(unit.id, point);
+                }
+            }
             let unsafe_goal = !ready
                 && self.issued.get(&unit.id).is_some_and(|(_, p)| {
                     visible
@@ -275,12 +316,37 @@ impl PressureResponse {
                 });
             if reissue {
                 if let Ok(group) = UnitGroup::new([unit.id]) {
+                    let mut retreat_move = false;
                     let result = if ready {
                         actions.attack_move(&group, point.0, point.1, false)
+                    } else if unit.kind == EntityKind::Tank {
+                        if let Some(route) = retreat_route(frame, &queries, unit, point, &visible) {
+                            let points = crate::sdk::ground_route_corners(&route)
+                                .into_iter()
+                                .skip(1)
+                                .take(24)
+                                .collect::<Vec<_>>();
+                            if let Some((first, rest)) = points.split_first() {
+                                retreat_move = true;
+                                actions.move_route(&group, *first, rest)
+                            } else {
+                                actions.hold_position(&group, false)
+                            }
+                        } else {
+                            actions.hold_position(&group, false)
+                        }
                     } else {
+                        retreat_move = true;
                         actions.move_group(&group, point.0, point.1, false)
                     };
                     if result.is_ok() {
+                        if changed_mode {
+                            if ready {
+                                actions.announce(crate::sdk::AiChatTag::Counterattacking);
+                            } else if retreat_move {
+                                actions.announce(crate::sdk::AiChatTag::RetreatOverwhelmed);
+                            }
+                        }
                         self.issued.insert(unit.id, (frame.tick(), point));
                         self.fighting.insert(unit.id, ready);
                     }
@@ -289,6 +355,35 @@ impl PressureResponse {
         }
     }
 }
+// Route safety is current-visible geometry only. Preserve the checked turns in
+// native movement; this does not retain a threat formation or a group encounter.
+fn retreat_route(
+    frame: &AiFrame,
+    q: &WorldQueries<'_>,
+    unit: &AiEntity,
+    point: Point,
+    enemies: &[&AiEntity],
+) -> Option<Vec<Point>> {
+    let size = frame.map().tile_size as f32;
+    let clearance = |p: Point| {
+        enemies
+            .iter()
+            .map(|e| distance(p, e.position) - weapon_reach(frame, e) - 2. * size)
+            .min_by(f32::total_cmp)
+            .unwrap_or(f32::INFINITY)
+    };
+    if clearance(point) < 0. {
+        return None;
+    }
+    let route = q
+        .world_point(unit.position.0, unit.position.1)
+        .zip(q.world_point(point.0, point.1))
+        .and_then(|(from, to)| q.ground_route(from, to, unit.kind))?;
+    route
+        .iter()
+        .all(|p| clearance(p.as_tuple()) >= clearance(unit.position).min(0.) - size * 0.25)
+        .then(|| route.into_iter().map(|p| p.as_tuple()).collect())
+}
 fn staging_point(
     frame: &AiFrame,
     unit: &AiEntity,
@@ -296,6 +391,7 @@ fn staging_point(
     rear: Point,
     enemies: &[&AiEntity],
     slot: Point,
+    reserved: &[Point],
 ) -> Option<Point> {
     let size = frame.map().tile_size as f32;
     let clearance = |p: Point| {
@@ -324,7 +420,6 @@ fn staging_point(
         .max_by(f32::total_cmp)
         .unwrap_or(4. * size);
     let q = WorldQueries::new(frame);
-    let from = q.world_point(unit.position.0, unit.position.1)?;
     for depth in [3., 5., 8., 12.] {
         for side in [0., 2., -2., 4., -4.] {
             let r = reach + depth * size + slot.1.max(0.) * 2. * size;
@@ -333,21 +428,16 @@ fn staging_point(
                 target.0 + away.0 * r - away.1 * side * size,
                 target.1 + away.1 * r + away.0 * side * size,
             );
-            if clearance(p) < 0. {
+            if clearance(p) < 0.
+                || reserved
+                    .iter()
+                    .any(|other| distance(*other, p) < 2. * size - 0.01)
+            {
                 continue;
             }
-            let Some(to) = q.world_point(p.0, p.1) else {
-                continue;
-            };
-            let Some(route) = q.ground_route(from, to, unit.kind) else {
-                continue;
-            };
             // Never walk through an enemy firing envelope to reach the rally. When already under
             // fire, allow a retreat route that does not go deeper into the observed danger.
-            if route
-                .iter()
-                .all(|p| clearance(p.as_tuple()) >= clearance(unit.position).min(0.) - size * 0.25)
-            {
+            if retreat_route(frame, &q, unit, p, enemies).is_some() {
                 return Some(p);
             }
         }

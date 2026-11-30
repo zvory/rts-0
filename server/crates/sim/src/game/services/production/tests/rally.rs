@@ -251,3 +251,210 @@ fn enemy_future_goal_does_not_reserve_rally_tile() {
         "an enemy's private future destination must not influence the rally order"
     );
 }
+
+#[test]
+fn line_rally_samples_arc_length_independently_and_reproducibly() {
+    use crate::game::entity::PointIntent;
+    let mut rally = RallyIntent::new(RallyKind::Move, 100.0, 100.0);
+    rally.points = vec![
+        PointIntent { x: 100.0, y: 100.0 },
+        PointIntent { x: 200.0, y: 100.0 },
+        PointIntent {
+            x: 200.0,
+            y: 1000.0,
+        },
+    ];
+    let mut short_segment = 0;
+    let mut buckets = [0; 10];
+    for unit in 1..=10000 {
+        let p = rally.sample_point(7, unit as u64);
+        assert_eq!(
+            p,
+            rally.sample_point(7, unit as u64),
+            "checkpoint/replay samples must repeat"
+        );
+        let distance = if p.y == 100.0 {
+            short_segment += 1;
+            p.x - 100.0
+        } else {
+            assert_eq!(p.x, 200.0);
+            100.0 + p.y - 100.0
+        };
+        assert!((0.0..1000.0).contains(&distance));
+        buckets[(distance / 100.0) as usize] += 1;
+    }
+    assert!(
+        (850..1150).contains(&short_segment),
+        "sampling must weight segment length, not vertex count"
+    );
+    assert!(
+        buckets.iter().all(|n| (850..1150).contains(n)),
+        "samples should span the whole line: {buckets:?}"
+    );
+    assert_ne!(rally.sample_point(1, 0), rally.sample_point(2, 0));
+}
+
+#[test]
+fn produced_line_rally_ignores_occupied_sample_and_resolves_queued_line() {
+    use crate::game::entity::PointIntent;
+    let map = flat_map(40);
+    let mut entities = EntityStore::new();
+    let barracks = spawn_building_training(
+        &map,
+        &mut entities,
+        5,
+        5,
+        EntityKind::Barracks,
+        EntityKind::Rifleman,
+    );
+    let mut rally = RallyIntent::new(RallyKind::Move, 600.0, 600.0);
+    rally.points = vec![
+        PointIntent { x: 600.0, y: 600.0 },
+        PointIntent {
+            x: 1000.0,
+            y: 600.0,
+        },
+    ];
+    // Reserve the next id with a blocker; the produced unit immediately after it must retain
+    // its exact sampled point even when that point is occupied by a friendly body.
+    let blocker = entities
+        .spawn_unit(1, EntityKind::Rifleman, 800.0, 600.0)
+        .unwrap();
+    let expected = rally.sample_point(barracks, 0);
+    entities
+        .get_mut(blocker)
+        .unwrap()
+        .set_position(expected.x, expected.y);
+    let mut queued = rally.clone();
+    for p in &mut queued.points {
+        p.y += 100.0;
+    }
+    queued.point.y += 100.0;
+    let expected_queued = queued.sample_point(barracks, 0);
+    entities
+        .get_mut(barracks)
+        .unwrap()
+        .set_rally_point(Some(rally.clone()));
+    entities
+        .get_mut(barracks)
+        .unwrap()
+        .append_rally_stage(queued, 4);
+    tick_production(&map, &mut entities, &mut [player(1)]);
+    let produced = entities.get(blocker + 1).expect("rifleman produced");
+    assert_eq!(produced.path_goal(), Some((expected.x, expected.y)));
+    assert!(
+        matches!(produced.queued_orders().first(), Some(OrderIntent::AttackMove(p)) if *p == expected_queued)
+    );
+    assert_eq!(
+        entities.get(barracks).unwrap().rally_plan()[0],
+        rally,
+        "producer retains original line"
+    );
+}
+
+#[test]
+fn line_rally_power_of_two_prefixes_are_evenly_spaced() {
+    use crate::game::entity::PointIntent;
+    let mut rally = RallyIntent::new(RallyKind::Move, 0.0, 0.0);
+    rally.points = vec![
+        PointIntent { x: 0.0, y: 0.0 },
+        PointIntent { x: 1024.0, y: 0.0 },
+    ];
+    for count in [2, 4, 8, 16, 32, 64] {
+        let mut goals: Vec<_> = (0..count).map(|n| rally.sample_point(10, n).x).collect();
+        goals.sort_by(f32::total_cmp);
+        let spacing = 1024.0 / count as f32;
+        for (index, x) in goals.iter().enumerate() {
+            assert_eq!(*x, index as f32 * spacing);
+        }
+    }
+    let boundary = rally.sample_point(u32::MAX, u64::MAX);
+    assert!(boundary.x.is_finite() && (0.0..1024.0).contains(&boundary.x));
+    for n in 0..32 {
+        let a = rally.sample_point(17, n).x;
+        let b = rally.sample_point(18, n).x;
+        assert_eq!(
+            rally.sample_point(17, n),
+            rally.sample_point(27, n),
+            "modulo ten repeats the building phase"
+        );
+        assert!(
+            ((b - a).rem_euclid(1024.0) - 102.4).abs() < 0.0002,
+            "building phases shift the same pattern by a tenth"
+        );
+    }
+}
+
+#[test]
+fn blocked_line_rally_production_does_not_skip_sequence_entries() {
+    use crate::game::entity::PointIntent;
+    let map = flat_map(32);
+    let mut entities = EntityStore::new();
+    let factory = spawn_factory(&map, &mut entities, 8, 8);
+    let mut rally = RallyIntent::new(RallyKind::Move, 600.0, 600.0);
+    rally.points = vec![
+        PointIntent { x: 600.0, y: 600.0 },
+        PointIntent { x: 900.0, y: 600.0 },
+    ];
+    entities
+        .get_mut(factory)
+        .unwrap()
+        .set_rally_point(Some(rally.clone()));
+    let blockers = block_all_spawn_points(&map, &mut entities, factory);
+    let mut players = [player(1)];
+    tick_production(&map, &mut entities, &mut players);
+    assert_eq!(
+        entities
+            .get(factory)
+            .unwrap()
+            .production
+            .as_ref()
+            .unwrap()
+            .line_rally_sequence,
+        0
+    );
+    for blocker in blockers {
+        entities.remove(blocker);
+    }
+    tick_production(&map, &mut entities, &mut players);
+    let produced = entities
+        .iter()
+        .find(|e| e.owner == 1 && e.kind == EntityKind::Tank)
+        .unwrap();
+    let expected = rally.sample_point(factory, 0);
+    assert_eq!(produced.path_goal(), Some((expected.x, expected.y)));
+    assert_eq!(
+        entities
+            .get(factory)
+            .unwrap()
+            .production
+            .as_ref()
+            .unwrap()
+            .line_rally_sequence,
+        1
+    );
+    entities
+        .get_mut(factory)
+        .unwrap()
+        .append_rally_stage(rally.clone(), 4);
+    assert_eq!(
+        entities
+            .get_mut(factory)
+            .unwrap()
+            .take_line_rally_sequence(),
+        1,
+        "appending retains the next ordinal"
+    );
+    entities
+        .get_mut(factory)
+        .unwrap()
+        .set_rally_point(Some(rally));
+    assert_eq!(
+        entities
+            .get_mut(factory)
+            .unwrap()
+            .take_line_rally_sequence(),
+        0,
+        "a new first rally restarts the pattern"
+    );
+}

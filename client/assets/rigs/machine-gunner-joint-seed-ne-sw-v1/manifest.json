@@ -1,0 +1,1031 @@
+{
+  "status": "Joint seed candidates for user review only",
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "guideToAtlas": 0.4024548931238091,
+  "worldPixelsPerMetre": 34.208665915523774,
+  "sourcePixelToWorld": 0.1597444089456869,
+  "seedCanvasWidth": 1774,
+  "targetStandingSpans": [
+    49,
+    51
+  ],
+  "seedStandingSpans": [
+    312,
+    314
+  ],
+  "method": "One eight-cell seed request includes NE/SW idle, run, prone and lowering. Follow-ups retain the same seed and both directions together. One seed-derived whole-body scale for every sheet/cell; only whole-canvas resolution compensation. Pose registration translates only. No small-feature sizing, per-action scales, stretching, pose approval, PR or merge.",
+  "holds": "Idle and firing each retain one seed pose per heading. Four running drawings each hold two runtime ticks. Four lowering intermediates. Native deployed muzzle flash; no baked effects.",
+  "registrations": [
+    {
+      "frame": 0,
+      "heading": "ne",
+      "action": "idle",
+      "slot": 0,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 0,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        232.25968381547753,
+        354.9508094919145
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 1,
+      "heading": "ne",
+      "action": "idle",
+      "slot": 1,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 0,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        232.25968381547753,
+        354.9508094919145
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 2,
+      "heading": "ne",
+      "action": "idle",
+      "slot": 2,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 0,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        232.25968381547753,
+        354.9508094919145
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 3,
+      "heading": "ne",
+      "action": "idle",
+      "slot": 3,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 0,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        232.25968381547753,
+        354.9508094919145
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 8,
+      "heading": "ne",
+      "action": "run",
+      "slot": 0,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 2,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        217.67934753718407,
+        353.0539766529525
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 9,
+      "heading": "ne",
+      "action": "run",
+      "slot": 1,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 2,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        217.67934753718407,
+        353.0539766529525
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 10,
+      "heading": "ne",
+      "action": "run",
+      "slot": 2,
+      "pose": 2,
+      "sheet": "run",
+      "cell": 2,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        214.45457797765226,
+        369.0267044089355
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 11,
+      "heading": "ne",
+      "action": "run",
+      "slot": 3,
+      "pose": 2,
+      "sheet": "run",
+      "cell": 2,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        214.45457797765226,
+        369.0267044089355
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 12,
+      "heading": "ne",
+      "action": "run",
+      "slot": 4,
+      "pose": 4,
+      "sheet": "run",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        230.54663987497202,
+        333.49587376008736
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 13,
+      "heading": "ne",
+      "action": "run",
+      "slot": 5,
+      "pose": 4,
+      "sheet": "run",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        230.54663987497202,
+        333.49587376008736
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 14,
+      "heading": "ne",
+      "action": "run",
+      "slot": 6,
+      "pose": 6,
+      "sheet": "run",
+      "cell": 6,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        195.74445231184666,
+        347.6120795458176
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 15,
+      "heading": "ne",
+      "action": "run",
+      "slot": 7,
+      "pose": 6,
+      "sheet": "run",
+      "cell": 6,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        195.74445231184666,
+        347.6120795458176
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 24,
+      "heading": "ne",
+      "action": "prone",
+      "slot": 0,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        206.4912115495079,
+        266.4232357188057
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 25,
+      "heading": "ne",
+      "action": "prone",
+      "slot": 1,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        206.4912115495079,
+        266.4232357188057
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 26,
+      "heading": "ne",
+      "action": "prone",
+      "slot": 2,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        206.4912115495079,
+        266.4232357188057
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 27,
+      "heading": "ne",
+      "action": "prone",
+      "slot": 3,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        206.4912115495079,
+        266.4232357188057
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 28,
+      "heading": "ne",
+      "action": "prone",
+      "slot": 4,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        206.4912115495079,
+        266.4232357188057
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 29,
+      "heading": "ne",
+      "action": "prone",
+      "slot": 5,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        206.4912115495079,
+        266.4232357188057
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 30,
+      "heading": "ne",
+      "action": "prone",
+      "slot": 6,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        206.4912115495079,
+        266.4232357188057
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 31,
+      "heading": "ne",
+      "action": "prone",
+      "slot": 7,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        206.4912115495079,
+        266.4232357188057
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 40,
+      "heading": "ne",
+      "action": "deploy",
+      "slot": 0,
+      "pose": 0,
+      "sheet": "deploy",
+      "cell": 0,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/deploy.png",
+      "sourceSha256": "eb2897d2df5844ec55ad8b4b2b6ec185357e9da41fddb03d0eb1f2599bdb89d7",
+      "sourcePivot": [
+        228.4806645591266,
+        388.307484396522
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 41,
+      "heading": "ne",
+      "action": "deploy",
+      "slot": 1,
+      "pose": 1,
+      "sheet": "seed",
+      "cell": 6,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        220.29983614389377,
+        311.17164961472395
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 42,
+      "heading": "ne",
+      "action": "deploy",
+      "slot": 2,
+      "pose": 2,
+      "sheet": "deploy",
+      "cell": 4,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/deploy.png",
+      "sourceSha256": "eb2897d2df5844ec55ad8b4b2b6ec185357e9da41fddb03d0eb1f2599bdb89d7",
+      "sourcePivot": [
+        225.34738417926323,
+        331.69058722581684
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 43,
+      "heading": "ne",
+      "action": "deploy",
+      "slot": 3,
+      "pose": 3,
+      "sheet": "deploy",
+      "cell": 6,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/deploy.png",
+      "sourceSha256": "eb2897d2df5844ec55ad8b4b2b6ec185357e9da41fddb03d0eb1f2599bdb89d7",
+      "sourcePivot": [
+        200.792718697645,
+        314.2747010501966
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 4,
+      "heading": "sw",
+      "action": "idle",
+      "slot": 0,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 1,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        218.87984190773875,
+        360.87333896809434
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 5,
+      "heading": "sw",
+      "action": "idle",
+      "slot": 1,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 1,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        218.87984190773875,
+        360.87333896809434
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 6,
+      "heading": "sw",
+      "action": "idle",
+      "slot": 2,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 1,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        218.87984190773875,
+        360.87333896809434
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 7,
+      "heading": "sw",
+      "action": "idle",
+      "slot": 3,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 1,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        218.87984190773875,
+        360.87333896809434
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 16,
+      "heading": "sw",
+      "action": "run",
+      "slot": 0,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 3,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        214.5250991399016,
+        344.4456754802842
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 17,
+      "heading": "sw",
+      "action": "run",
+      "slot": 1,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 3,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        214.5250991399016,
+        344.4456754802842
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 18,
+      "heading": "sw",
+      "action": "run",
+      "slot": 2,
+      "pose": 2,
+      "sheet": "run",
+      "cell": 3,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        225.41293101746172,
+        317.2907344326438
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 19,
+      "heading": "sw",
+      "action": "run",
+      "slot": 3,
+      "pose": 2,
+      "sheet": "run",
+      "cell": 3,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        225.41293101746172,
+        317.2907344326438
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 20,
+      "heading": "sw",
+      "action": "run",
+      "slot": 4,
+      "pose": 4,
+      "sheet": "run",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        237.22272775598302,
+        334.0037783731493
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 21,
+      "heading": "sw",
+      "action": "run",
+      "slot": 5,
+      "pose": 4,
+      "sheet": "run",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        237.22272775598302,
+        334.0037783731493
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 22,
+      "heading": "sw",
+      "action": "run",
+      "slot": 6,
+      "pose": 6,
+      "sheet": "run",
+      "cell": 7,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        248.66446730243797,
+        342.4456754802842
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 23,
+      "heading": "sw",
+      "action": "run",
+      "slot": 7,
+      "pose": 6,
+      "sheet": "run",
+      "cell": 7,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/run.png",
+      "sourceSha256": "17421042dc29ef51db1832aea5e632a4ca6015b6287f3535f4187e501e891da9",
+      "sourcePivot": [
+        248.66446730243797,
+        342.4456754802842
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 32,
+      "heading": "sw",
+      "action": "prone",
+      "slot": 0,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        231.18459826789191,
+        258.3324285505653
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 33,
+      "heading": "sw",
+      "action": "prone",
+      "slot": 1,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        231.18459826789191,
+        258.3324285505653
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 34,
+      "heading": "sw",
+      "action": "prone",
+      "slot": 2,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        231.18459826789191,
+        258.3324285505653
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 35,
+      "heading": "sw",
+      "action": "prone",
+      "slot": 3,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        231.18459826789191,
+        258.3324285505653
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 36,
+      "heading": "sw",
+      "action": "prone",
+      "slot": 4,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        231.18459826789191,
+        258.3324285505653
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 37,
+      "heading": "sw",
+      "action": "prone",
+      "slot": 5,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        231.18459826789191,
+        258.3324285505653
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 38,
+      "heading": "sw",
+      "action": "prone",
+      "slot": 6,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        231.18459826789191,
+        258.3324285505653
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 39,
+      "heading": "sw",
+      "action": "prone",
+      "slot": 7,
+      "pose": 0,
+      "sheet": "seed",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        231.18459826789191,
+        258.3324285505653
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 44,
+      "heading": "sw",
+      "action": "deploy",
+      "slot": 0,
+      "pose": 0,
+      "sheet": "deploy",
+      "cell": 1,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/deploy.png",
+      "sourceSha256": "eb2897d2df5844ec55ad8b4b2b6ec185357e9da41fddb03d0eb1f2599bdb89d7",
+      "sourcePivot": [
+        248.07606104133626,
+        400.8956479273482
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 45,
+      "heading": "sw",
+      "action": "deploy",
+      "slot": 1,
+      "pose": 1,
+      "sheet": "seed",
+      "cell": 7,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+      "sourceSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+      "sourcePivot": [
+        210.3028403607174,
+        324.7634902518821
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 46,
+      "heading": "sw",
+      "action": "deploy",
+      "slot": 2,
+      "pose": 2,
+      "sheet": "deploy",
+      "cell": 5,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/deploy.png",
+      "sourceSha256": "eb2897d2df5844ec55ad8b4b2b6ec185357e9da41fddb03d0eb1f2599bdb89d7",
+      "sourcePivot": [
+        227.66968956705244,
+        319.584718255643
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    },
+    {
+      "frame": 47,
+      "heading": "sw",
+      "action": "deploy",
+      "slot": 3,
+      "pose": 3,
+      "sheet": "deploy",
+      "cell": 7,
+      "source": "client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/deploy.png",
+      "sourceSha256": "eb2897d2df5844ec55ad8b4b2b6ec185357e9da41fddb03d0eb1f2599bdb89d7",
+      "sourcePivot": [
+        245.62661114493804,
+        281.90963209075926
+      ],
+      "texturePivot": [
+        128,
+        192
+      ],
+      "scale": 0.3194888178913738,
+      "clipped": 0
+    }
+  ]
+}

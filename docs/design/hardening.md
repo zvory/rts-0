@@ -53,8 +53,8 @@ The server treats every client as potentially hostile. Scout Planes are exposed 
   ordinary `SimCommand`s through the same `Game::enqueue` seam as humans. Raw-cap rejection drops
   the whole malformed command without trimming; command-budget rejection also emits a private
   "Command supply exceeded" notice.
-- **Formation stroke cap** (`rts-protocol::MAX_FORMATION_POINTS = 64`): `formationMove` requires
-  2–64 submitted points. Live application drops non-finite points, clamps finite coordinates to the
+- **Formation stroke cap** (`rts-protocol::MAX_FORMATION_POINTS = 128`): `formationMove` requires
+  2–128 submitted points. Live application drops non-finite points, clamps finite coordinates to the
   map, collapses adjacent samples within two world pixels, and ignores a stroke with fewer than two
   useful points. Lab/replay artifact validation rejects malformed point counts and non-finite
   coordinates before enqueue. Resolved queued formations store only per-unit point intents, so a
@@ -72,7 +72,9 @@ The server treats every client as potentially hostile. Scout Planes are exposed 
   and do not create an item until payment succeeds.
 - **Building rally cap** (`services/commands.rs` `MAX_RALLY_STAGES = 4`): each production building
   stores at most four move/attack-move rally stages. Non-queued `setRally` replaces the plan; queued
-  `setRally` appends until the cap and ignores further stages.
+  `setRally` appends until the cap and ignores further stages. Each optional line stage has the
+  same 2–128 submitted-vertex cap and sanitization as formations; restored checkpoint stages
+  validate the cap and finite, in-world vertices. Line destinations never inspect occupancy.
 - **Bounds-checked placement** (`services/occupancy.rs` `footprint_tiles`): tile math uses `checked_add` and
   out-of-range build coords are rejected — the tick loop never panics on adversarial input.
 - **Body-aware construction placement**: `services::standability::building_site_clear` is the

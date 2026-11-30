@@ -299,12 +299,16 @@ fn dao_profiles_keep_wind_melee_and_magic_ranged() {
             if dao == UpgradeKind::DaoWind {
                 0.75
             } else {
-                5.0
+                7.0
             }
         );
         assert_eq!(
             combat_rules::engagement_range_tiles(unit.kind, profile.range_tiles),
-            5.0
+            if dao == UpgradeKind::DaoWind {
+                5.0
+            } else {
+                7.0
+            }
         );
         assert_eq!(profile.dmg, 23);
         assert_eq!(profile.cooldown, cooldown);
@@ -408,7 +412,7 @@ fn magic_vehicle_range_uses_center_and_never_acquires_beyond_attack_range() {
                 .get_mut(disciple)
                 .unwrap()
                 .set_disciple_kind_for_test(EntityKind::evolved_disciple(dao).unwrap());
-            let range = 5.0 * config::TILE_SIZE as f32
+            let range = 7.0 * config::TILE_SIZE as f32
                 + entities.get(disciple).unwrap().radius()
                 + RANGE_SLACK;
             let target = entities

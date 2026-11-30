@@ -1,0 +1,1596 @@
+{
+  "recording": {
+    "artifactId": "media_693dc19cd75e96e0913f9952877f9703",
+    "name": "mg-human-ne-sw-actions",
+    "format": "webm",
+    "bytes": 1645035,
+    "losslessSource": false,
+    "createdAt": "2026-11-29T22:21:37.960Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 768,
+      "fps": 30,
+      "frames": 285,
+      "duration": 9.5,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "compare",
+      "layout": "concat",
+      "artifacts": [
+        "media_210f02c0b20cf8b0ccefd4629c614fc5",
+        "media_bc2b2fae5e56cd4318d5d9ee70473654",
+        "media_e8f287f07ab4a4f0031fbe12cebc0dae"
+      ],
+      "labels": [
+        "Shoulder carry - NE / SW",
+        "Running - NE / SW",
+        "Prone firing - NE / SW"
+      ],
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "concatenated full clips",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_693dc19cd75e96e0913f9952877f9703\"}'",
+    "sourceClips": [
+      {
+        "sessionId": "lab_ab24098e97804eb18df060db392ec1b1",
+        "authoritative": {
+          "startTick": 156,
+          "endTick": 245
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1680,
+          "height": 1000,
+          "frameRate": "30/1",
+          "frameCount": 90,
+          "durationSeconds": 3
+        },
+        "artifactId": "media_210f02c0b20cf8b0ccefd4629c614fc5",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/0TBZQUHO4KUGaUleexfeaWjW/mg-human-idle.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 969838,
+          "expiresAt": 1796077155760,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/bE92rPgYkdpPsCHZkZ3iAk11/mg-human-idle-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1090306,
+            "expiresAt": 1796077155394,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 90,
+          "uniqueHashes": 90,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      },
+      {
+        "sessionId": "lab_ab24098e97804eb18df060db392ec1b1",
+        "authoritative": {
+          "startTick": 247,
+          "endTick": 321
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1680,
+          "height": 1000,
+          "frameRate": "30/1",
+          "frameCount": 75,
+          "durationSeconds": 2.5
+        },
+        "artifactId": "media_bc2b2fae5e56cd4318d5d9ee70473654",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/mPeN6bwZwGGyMCb_LqEORWS0/mg-human-run.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 1052276,
+          "expiresAt": 1796077204573,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/ssLUSw-7WPHJfEFEzQj7NIby/mg-human-run-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1100873,
+            "expiresAt": 1796077204577,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 75,
+          "uniqueHashes": 75,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      },
+      {
+        "sessionId": "lab_ab24098e97804eb18df060db392ec1b1",
+        "authoritative": {
+          "startTick": 395,
+          "endTick": 514
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1680,
+          "height": 1000,
+          "frameRate": "30/1",
+          "frameCount": 120,
+          "durationSeconds": 4
+        },
+        "artifactId": "media_e8f287f07ab4a4f0031fbe12cebc0dae",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/r9m2FhGa1rTnC3LSkWwiz0a2/mg-human-prone-fire.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 1846057,
+          "expiresAt": 1796077287295,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/Hce6pmjOYPFUDMgk8Z1I0wSy/mg-human-prone-fire-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1211950,
+            "expiresAt": 1796077286921,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 120,
+          "uniqueHashes": 120,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    ]
+  },
+  "idle": {
+    "sessionId": "lab_ab24098e97804eb18df060db392ec1b1",
+    "presentation": "clean",
+    "image": {
+      "mimeType": "image/png",
+      "bytes": 442576,
+      "width": 1680,
+      "height": 1000
+    },
+    "readiness": {
+      "frame": 79,
+      "assets": [
+        {
+          "id": "doodad:tree.oak",
+          "kind": "tree.oak",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.pine",
+          "kind": "tree.pine",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.spruce",
+          "kind": "tree.spruce",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.alder",
+          "kind": "tree.alder",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.single",
+          "kind": "wildflower.single",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.cluster",
+          "kind": "wildflower.cluster",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "disciple-arrow",
+          "kind": "warrior",
+          "source": "discipleArrow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "rocket-truck-projectile",
+          "kind": "rocket_launcher",
+          "source": "rocketProjectile",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "throw-sword",
+          "kind": "warrior",
+          "source": "throwSword",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:rocket_launcher",
+          "kind": "rocket_launcher",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:anti_tank_gun",
+          "kind": "anti_tank_gun",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:artillery",
+          "kind": "artillery",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:command_car",
+          "kind": "command_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:mortar_team",
+          "kind": "mortar_team",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:scout_car",
+          "kind": "scout_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:tank",
+          "kind": "tank",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:machine_gunner",
+          "kind": "machine_gunner",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:scout_plane",
+          "kind": "scout_plane",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:warrior",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:bow_novice",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:shop",
+          "kind": "shop",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:portal",
+          "kind": "portal",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:proven_grounds",
+          "kind": "proven_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:tournament_grounds",
+          "kind": "tournament_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:three_dao_pavilion",
+          "kind": "three_dao_pavilion",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:technique_library",
+          "kind": "technique_library",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barbed_wire",
+          "kind": "barbed_wire",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barracks",
+          "kind": "barracks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:training_centre",
+          "kind": "training_centre",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:engineering_complex",
+          "kind": "engineering_complex",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:factory",
+          "kind": "factory",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steelworks",
+          "kind": "steelworks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steel_mine",
+          "kind": "steel_mine",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:pump_jack",
+          "kind": "pump_jack",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot.cultivators",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:rifleman:rifleman-sixteen-cartoon-2-lossless-padding",
+          "kind": "rifleman",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:tank-eight:candidate-sixteen-v2-model-registration",
+          "kind": "tank-eight",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "pixel-water",
+          "kind": null,
+          "source": "asset",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:machine_gunner:mg-human-ne-sw-1",
+          "kind": "machine_gunner",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:scout-sixteen:scout-sixteen-size-review-2",
+          "kind": "scout-sixteen",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "ground-decals",
+          "kind": null,
+          "source": "groundDecalAtlas",
+          "status": "ready",
+          "message": null
+        }
+      ],
+      "ready": true,
+      "failedAssets": [],
+      "pendingAssets": [],
+      "renderErrors": [],
+      "missingTextureSubjectIds": [],
+      "groundDecals": {
+        "totalStamped": 0,
+        "pendingDecals": 0,
+        "textureUpdateCount": 0,
+        "textureWidth": 1008,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 2,
+        "assetStatus": "ready",
+        "perspectiveTransition": null,
+        "tankTreads": {
+          "tileCount": 0,
+          "tileTextureSize": 256,
+          "totalSegments": 0,
+          "textureUpdateCount": 0
+        }
+      },
+      "trenches": {
+        "visibleTrenches": 0,
+        "totalStamped": 0,
+        "textureUpdateCount": 1,
+        "textureWidth": 1008,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 1
+      },
+      "visualSamples": {
+        "visibleSamples": 0,
+        "invalidSamples": 0,
+        "totalRendered": 0,
+        "sampleDisplayObjects": 0,
+        "labelDisplayObjects": 0,
+        "layerChildCount": 0
+      },
+      "visualUnitOverrides": {
+        "rules": 0,
+        "activeOverrides": 0,
+        "errors": 0,
+        "candidateCount": 0
+      },
+      "snapshotTick": 156,
+      "roomTime": {
+        "currentTick": 156,
+        "durationTicks": 156,
+        "speed": 0,
+        "paused": true
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 1680,
+        "height": 1000,
+        "devicePixelRatio": 1
+      },
+      "camera": {
+        "version": 1,
+        "focus": {
+          "x": 2000,
+          "y": 1888
+        },
+        "framingScale": 3.3,
+        "boundsPolicy": "mapOverscroll"
+      },
+      "cameraViewport": {
+        "widthCssPx": 1680,
+        "heightCssPx": 1000
+      },
+      "cameraWorldBounds": {
+        "minX": 1711.8240500389693,
+        "minY": 1678.5965019020123,
+        "maxX": 2288.1759499610307,
+        "maxY": 2053.635926105771
+      },
+      "selection": [],
+      "visualProfileId": "mg-human-ne-sw",
+      "subjects": {
+        "count": 3,
+        "details": [
+          {
+            "id": 91,
+            "kind": "machine_gunner",
+            "owner": 1,
+            "x": 1936,
+            "y": 1872,
+            "hp": 55,
+            "maxHp": 55,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": "setting_up",
+            "orderPlan": []
+          },
+          {
+            "id": 92,
+            "kind": "machine_gunner",
+            "owner": 1,
+            "x": 2099.45166015625,
+            "y": 1925.64501953125,
+            "hp": 55,
+            "maxHp": 55,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": "setting_up",
+            "orderPlan": []
+          },
+          {
+            "id": 93,
+            "kind": "rifleman",
+            "owner": 1,
+            "x": 2000,
+            "y": 1888,
+            "hp": 45,
+            "maxHp": 45,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": []
+          }
+        ],
+        "truncated": false
+      },
+      "fonts": {
+        "status": "ready",
+        "supported": true
+      },
+      "frameErrors": [],
+      "missingTextureSubjectCount": 0,
+      "missingTextureSubjectsTruncated": false
+    },
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/Mo6V0vCBOMf-ZS6BtgF_HtRk/mg-human-shoulder-idle-2026-11-29T22-18-16-452Z.png",
+      "mimeType": "image/png",
+      "bytes": 442576,
+      "expiresAt": 1796077097484,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "firing": {
+    "sessionId": "lab_ab24098e97804eb18df060db392ec1b1",
+    "presentation": "clean",
+    "image": {
+      "mimeType": "image/png",
+      "bytes": 479128,
+      "width": 1680,
+      "height": 1000
+    },
+    "readiness": {
+      "frame": 1146,
+      "assets": [
+        {
+          "id": "doodad:tree.oak",
+          "kind": "tree.oak",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.pine",
+          "kind": "tree.pine",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.spruce",
+          "kind": "tree.spruce",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.alder",
+          "kind": "tree.alder",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.single",
+          "kind": "wildflower.single",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.cluster",
+          "kind": "wildflower.cluster",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "disciple-arrow",
+          "kind": "warrior",
+          "source": "discipleArrow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "rocket-truck-projectile",
+          "kind": "rocket_launcher",
+          "source": "rocketProjectile",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "throw-sword",
+          "kind": "warrior",
+          "source": "throwSword",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:rocket_launcher",
+          "kind": "rocket_launcher",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:anti_tank_gun",
+          "kind": "anti_tank_gun",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:artillery",
+          "kind": "artillery",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:command_car",
+          "kind": "command_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:mortar_team",
+          "kind": "mortar_team",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:scout_car",
+          "kind": "scout_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:tank",
+          "kind": "tank",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:machine_gunner",
+          "kind": "machine_gunner",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:scout_plane",
+          "kind": "scout_plane",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:warrior",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:bow_novice",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:shop",
+          "kind": "shop",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:portal",
+          "kind": "portal",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:proven_grounds",
+          "kind": "proven_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:tournament_grounds",
+          "kind": "tournament_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:three_dao_pavilion",
+          "kind": "three_dao_pavilion",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:technique_library",
+          "kind": "technique_library",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barbed_wire",
+          "kind": "barbed_wire",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barracks",
+          "kind": "barracks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:training_centre",
+          "kind": "training_centre",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:engineering_complex",
+          "kind": "engineering_complex",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:factory",
+          "kind": "factory",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steelworks",
+          "kind": "steelworks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steel_mine",
+          "kind": "steel_mine",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:pump_jack",
+          "kind": "pump_jack",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot.cultivators",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:rifleman:rifleman-sixteen-cartoon-2-lossless-padding",
+          "kind": "rifleman",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:tank-eight:candidate-sixteen-v2-model-registration",
+          "kind": "tank-eight",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "pixel-water",
+          "kind": null,
+          "source": "asset",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:machine_gunner:mg-human-ne-sw-1",
+          "kind": "machine_gunner",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:scout-sixteen:scout-sixteen-size-review-2",
+          "kind": "scout-sixteen",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "ground-decals",
+          "kind": null,
+          "source": "groundDecalAtlas",
+          "status": "ready",
+          "message": null
+        }
+      ],
+      "ready": true,
+      "failedAssets": [],
+      "pendingAssets": [],
+      "renderErrors": [],
+      "missingTextureSubjectIds": [],
+      "groundDecals": {
+        "totalStamped": 0,
+        "pendingDecals": 0,
+        "textureUpdateCount": 0,
+        "textureWidth": 1008,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 2,
+        "assetStatus": "ready",
+        "perspectiveTransition": null,
+        "tankTreads": {
+          "tileCount": 0,
+          "tileTextureSize": 256,
+          "totalSegments": 0,
+          "textureUpdateCount": 0
+        }
+      },
+      "trenches": {
+        "visibleTrenches": 0,
+        "totalStamped": 0,
+        "textureUpdateCount": 1,
+        "textureWidth": 1008,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 1
+      },
+      "visualSamples": {
+        "visibleSamples": 0,
+        "invalidSamples": 0,
+        "totalRendered": 0,
+        "sampleDisplayObjects": 0,
+        "labelDisplayObjects": 0,
+        "layerChildCount": 0
+      },
+      "visualUnitOverrides": {
+        "rules": 0,
+        "activeOverrides": 0,
+        "errors": 0,
+        "candidateCount": 0
+      },
+      "snapshotTick": 514,
+      "roomTime": {
+        "currentTick": 514,
+        "durationTicks": 514,
+        "speed": 0,
+        "paused": true
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 1680,
+        "height": 1000,
+        "devicePixelRatio": 1
+      },
+      "camera": {
+        "version": 1,
+        "focus": {
+          "x": 2000,
+          "y": 1888
+        },
+        "framingScale": 3.3,
+        "boundsPolicy": "mapOverscroll"
+      },
+      "cameraViewport": {
+        "widthCssPx": 1680,
+        "heightCssPx": 1000
+      },
+      "cameraWorldBounds": {
+        "minX": 1711.8240500389693,
+        "minY": 1678.5965019020123,
+        "maxX": 2288.1759499610307,
+        "maxY": 2053.635926105771
+      },
+      "selection": [],
+      "visualProfileId": "mg-human-ne-sw",
+      "subjects": {
+        "count": 3,
+        "details": [
+          {
+            "id": 91,
+            "kind": "machine_gunner",
+            "owner": 1,
+            "x": 1968,
+            "y": 1840,
+            "hp": 55,
+            "maxHp": 55,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 94,
+            "weaponFacing": -0.9104491472244263,
+            "commanderFacing": null,
+            "setupState": "deployed",
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 2079.279296875,
+                "y": 1696.720947265625,
+                "target": null
+              }
+            ]
+          },
+          {
+            "id": 92,
+            "kind": "machine_gunner",
+            "owner": 1,
+            "x": 2064,
+            "y": 1968,
+            "hp": 55,
+            "maxHp": 55,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 95,
+            "weaponFacing": 2.481245517730713,
+            "commanderFacing": null,
+            "setupState": "deployed",
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1920.720947265625,
+                "y": 2079.279296875,
+                "target": null
+              }
+            ]
+          },
+          {
+            "id": 93,
+            "kind": "rifleman",
+            "owner": 1,
+            "x": 2000,
+            "y": 1888,
+            "hp": 45,
+            "maxHp": 45,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": []
+          }
+        ],
+        "truncated": false
+      },
+      "fonts": {
+        "status": "ready",
+        "supported": true
+      },
+      "frameErrors": [],
+      "missingTextureSubjectCount": 0,
+      "missingTextureSubjectsTruncated": false
+    },
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/nZ7EOPxyI3QlEKgXJRc08feN/mg-human-prone-firing-2026-11-29T22-21-38-040Z.png",
+      "mimeType": "image/png",
+      "bytes": 479128,
+      "expiresAt": 1796077298324,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "state": {
+    "sessionId": "lab_ab24098e97804eb18df060db392ec1b1",
+    "entities": [
+      {
+        "id": 91,
+        "kind": "machine_gunner",
+        "owner": 1,
+        "x": 1968,
+        "y": 1840,
+        "hp": 55,
+        "maxHp": 55,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 94,
+        "weaponFacing": -0.9104491472244263,
+        "commanderFacing": null,
+        "setupState": "deployed",
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 2079.279296875,
+            "y": 1696.720947265625,
+            "target": null
+          }
+        ],
+        "alias": "ne"
+      },
+      {
+        "id": 92,
+        "kind": "machine_gunner",
+        "owner": 1,
+        "x": 2064,
+        "y": 1968,
+        "hp": 55,
+        "maxHp": 55,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 95,
+        "weaponFacing": 2.481245517730713,
+        "commanderFacing": null,
+        "setupState": "deployed",
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1920.720947265625,
+            "y": 2079.279296875,
+            "target": null
+          }
+        ],
+        "alias": "sw"
+      },
+      {
+        "id": 93,
+        "kind": "rifleman",
+        "owner": 1,
+        "x": 2000,
+        "y": 1888,
+        "hp": 45,
+        "maxHp": 45,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "rifleman"
+      }
+    ],
+    "players": [
+      {
+        "id": 1,
+        "teamId": 1,
+        "factionId": "kriegsia",
+        "name": "Lab Alpha",
+        "color": "#0072b2"
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "factionId": "kriegsia",
+        "name": "Lab Bravo",
+        "color": "#d55e00"
+      }
+    ],
+    "room": {
+      "tick": 514,
+      "roomTime": {
+        "currentTick": 514,
+        "durationTicks": 514,
+        "speed": 0,
+        "paused": true
+      },
+      "map": {
+        "name": "",
+        "width": 126,
+        "height": 126,
+        "tileSize": 32
+      }
+    },
+    "camera": {
+      "version": 1,
+      "focus": {
+        "x": 2000,
+        "y": 1888
+      },
+      "framingScale": 3.3,
+      "boundsPolicy": "mapOverscroll"
+    },
+    "cameraViewport": {
+      "widthCssPx": 1680,
+      "heightCssPx": 1000
+    },
+    "cameraWorldBounds": {
+      "minX": 1711.8240500389693,
+      "minY": 1678.5965019020123,
+      "maxX": 2288.1759499610307,
+      "maxY": 2053.635926105771
+    },
+    "selection": [],
+    "truncated": false,
+    "totalMatching": 3
+  },
+  "webm": {
+    "artifactId": "media_693dc19cd75e96e0913f9952877f9703",
+    "name": "mg-human-ne-sw-actions",
+    "format": "webm",
+    "bytes": 1645035,
+    "losslessSource": false,
+    "createdAt": "2026-11-29T22:21:37.960Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 768,
+      "fps": 30,
+      "frames": 285,
+      "duration": 9.5,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "compare",
+      "layout": "concat",
+      "artifacts": [
+        "media_210f02c0b20cf8b0ccefd4629c614fc5",
+        "media_bc2b2fae5e56cd4318d5d9ee70473654",
+        "media_e8f287f07ab4a4f0031fbe12cebc0dae"
+      ],
+      "labels": [
+        "Shoulder carry - NE / SW",
+        "Running - NE / SW",
+        "Prone firing - NE / SW"
+      ],
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "concatenated full clips",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_693dc19cd75e96e0913f9952877f9703\"}'",
+    "sourceClips": [
+      {
+        "sessionId": "lab_ab24098e97804eb18df060db392ec1b1",
+        "authoritative": {
+          "startTick": 156,
+          "endTick": 245
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1680,
+          "height": 1000,
+          "frameRate": "30/1",
+          "frameCount": 90,
+          "durationSeconds": 3
+        },
+        "artifactId": "media_210f02c0b20cf8b0ccefd4629c614fc5",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/0TBZQUHO4KUGaUleexfeaWjW/mg-human-idle.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 969838,
+          "expiresAt": 1796077155760,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/bE92rPgYkdpPsCHZkZ3iAk11/mg-human-idle-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1090306,
+            "expiresAt": 1796077155394,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 90,
+          "uniqueHashes": 90,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      },
+      {
+        "sessionId": "lab_ab24098e97804eb18df060db392ec1b1",
+        "authoritative": {
+          "startTick": 247,
+          "endTick": 321
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1680,
+          "height": 1000,
+          "frameRate": "30/1",
+          "frameCount": 75,
+          "durationSeconds": 2.5
+        },
+        "artifactId": "media_bc2b2fae5e56cd4318d5d9ee70473654",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/mPeN6bwZwGGyMCb_LqEORWS0/mg-human-run.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 1052276,
+          "expiresAt": 1796077204573,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/ssLUSw-7WPHJfEFEzQj7NIby/mg-human-run-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1100873,
+            "expiresAt": 1796077204577,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 75,
+          "uniqueHashes": 75,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      },
+      {
+        "sessionId": "lab_ab24098e97804eb18df060db392ec1b1",
+        "authoritative": {
+          "startTick": 395,
+          "endTick": 514
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1680,
+          "height": 1000,
+          "frameRate": "30/1",
+          "frameCount": 120,
+          "durationSeconds": 4
+        },
+        "artifactId": "media_e8f287f07ab4a4f0031fbe12cebc0dae",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/r9m2FhGa1rTnC3LSkWwiz0a2/mg-human-prone-fire.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 1846057,
+          "expiresAt": 1796077287295,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/Hce6pmjOYPFUDMgk8Z1I0wSy/mg-human-prone-fire-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1211950,
+            "expiresAt": 1796077286921,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 120,
+          "uniqueHashes": 120,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    ]
+  },
+  "published": {
+    "artifactId": "media_693dc19cd75e96e0913f9952877f9703",
+    "name": "mg-human-ne-sw-actions",
+    "format": "webm",
+    "bytes": 1645035,
+    "losslessSource": false,
+    "createdAt": "2026-11-29T22:21:37.960Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/dQMYD378A1E6v3B5VtkXlgLQ/video.webm",
+      "expiresAt": 1796077301308,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  },
+  "scope": "NE/SW shoulder idle, run and prone firing candidates; entering/leaving prone currently uses a pose switch, transition art not generated in this pass",
+  "appearanceApproved": false
+}

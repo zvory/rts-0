@@ -31,6 +31,7 @@ use rts_sim::game::entity::EntityKind;
 use rts_sim::game::Game;
 use rts_sim::protocol::{Snapshot, StartPayload};
 
+mod chat;
 mod factions;
 mod mirror;
 mod opening;
@@ -125,6 +126,8 @@ pub fn resolve_live_profile_id_for_match(profile_id: &str) -> &'static str {
 }
 
 pub struct AiThinkContext<'a> {
+    /// Own lifetime collection, supplied by the authoritative host without enemy totals.
+    pub own_lifetime_mined: crate::sdk::AiResourceTotals,
     /// Host-owned seed used only for once-per-match behavior selection.
     pub match_seed: u32,
     pub start: &'a StartPayload,
@@ -228,7 +231,12 @@ impl CanonicalAiTickDriver {
             let snapshot = game.snapshot_for(player_id);
             let retreat_commands = game.worker_retreat_commands_for(player_id);
             let reported_retreat_commands = capture_report.then(|| retreat_commands.clone());
+            let mined = game.lifetime_mined_for(player_id);
             let emitted_commands = controller.think(AiThinkContext {
+                own_lifetime_mined: crate::sdk::AiResourceTotals {
+                    steel: mined.steel,
+                    oil: mined.oil,
+                },
                 known_losses: game.known_losses_for(player_id),
                 match_seed: game.seed(),
                 start: &start,
@@ -307,6 +315,7 @@ pub struct AiController {
     last_decision_trace: Option<AiDecisionTraceSnapshot>,
     last_debug_map_layers: Vec<ObserverMapAnalysisLayer>,
     custom_strategy: Option<Box<dyn AiStrategy>>,
+    chat: chat::AiChat,
     strategy_initialized: bool,
     pressure_waves: crate::pressure::PressureWaves,
     retired_barracks: BTreeSet<u32>,
@@ -362,6 +371,7 @@ impl AiController {
             last_decision_trace: None,
             last_debug_map_layers: Vec::new(),
             custom_strategy: None,
+            chat: Default::default(),
             strategy_initialized: false,
             pressure_waves: Default::default(),
             retired_barracks: BTreeSet::new(),
@@ -428,6 +438,11 @@ impl AiController {
         profile_by_id(self.behavior_profile_id).unwrap_or_else(legacy_fallback_profile)
     }
 
+    /// Public decisions waiting for the authoritative host's ordinary all-chat/replay log.
+    pub fn take_chat_messages(&mut self) -> Vec<rts_sim::game::replay::ChatLogEntry> {
+        self.chat.take()
+    }
+
     pub fn think(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
         self.select_for_match(context.match_seed);
         if self.mirror.is_none() {
@@ -478,6 +493,7 @@ impl AiController {
         }
         let snapshot = mirror.frame.snapshot(context.snapshot);
         let inner = AiThinkContext {
+            own_lifetime_mined: context.own_lifetime_mined,
             match_seed: context.match_seed,
             start: &mirror.start,
             snapshot: &snapshot,
@@ -531,6 +547,7 @@ impl AiController {
 
         let view = PlayerView {
             known_losses: &context.known_losses,
+            own_lifetime_mined: context.own_lifetime_mined,
             match_seed: context.match_seed,
             player_id: self.player,
             tick,
@@ -554,7 +571,9 @@ impl AiController {
             return commands;
         };
 
-        let frame = frame.with_losses(&context.known_losses);
+        let frame = frame
+            .with_losses(&context.known_losses)
+            .with_lifetime_mined(context.own_lifetime_mined);
         // The start payload cannot change during this invocation. Reuse one validated context
         // rather than rehashing its terrain, overlays, starts, and resources for each consumer.
         let static_map_context = static_map_context.unwrap_or_else(|| {
@@ -598,6 +617,8 @@ impl AiController {
             }
             let mut actions = AiActions::for_frame(&frame);
             strategy.step(&frame, &mut actions);
+            self.chat
+                .record(tick, self.player, context.start, actions.take_chat_tags());
             commands.extend(
                 actions
                     .into_requests()
@@ -605,7 +626,14 @@ impl AiController {
                     .map(crate::action_emitter::emit_request),
             );
             self.pending_builds.record_commands(tick, &commands);
-            if self.profile_id != self.behavior_profile_id {
+            if self.behavior_profile_id == ECO_AI_ID {
+                self.last_decision_trace = Some(AiDecisionTraceSnapshot {
+                    player_id: self.player,
+                    profile_id: self.profile_id,
+                    trace_tick: tick,
+                    lines: self.eco_strategy.diagnostics(&frame),
+                });
+            } else if self.profile_id != self.behavior_profile_id {
                 self.last_decision_trace = Some(AiDecisionTraceSnapshot {
                     player_id: self.player,
                     profile_id: self.profile_id,

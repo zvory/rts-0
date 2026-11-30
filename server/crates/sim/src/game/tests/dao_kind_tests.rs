@@ -11,7 +11,7 @@ fn dao_kinds_spawn_with_resolved_stats_and_serialize_without_mutable_dao() {
             AbilityKind::DiscipleShield,
             150,
             91,
-            5.0,
+            7.0,
         ),
     ] {
         let unit = Entity::new_unit(1, kind, 200.0, 200.0).unwrap();

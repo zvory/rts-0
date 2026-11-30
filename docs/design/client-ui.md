@@ -35,6 +35,7 @@ src/
   unit_range_settings.js # localStorage-backed selected-unit range overlay toggle
   health_bar_settings.js # localStorage-backed always-show HP-bar toggle (damaged-only by default)
   unit_shadow_settings.js # localStorage-backed detailed-unit-shadow toggle (on by default)
+  experimental_graphics_settings.js # opt-in directional Rifleman graphics (off by default)
   sim_wasm_adapter.js # optional WASM prediction adapter
   state.js        # GameState: holds prev+current snapshot, selection, control groups, display overlays
   state_runtime_reset.js # shared clearing of state derived from one authoritative timeline
@@ -62,7 +63,6 @@ src/
   renderer/feedback_view_model.js # Builder for renderer feedback's narrow per-frame read model
   renderer/lab_tool_preview.js # Armed Lab unit/remove-tool cursor ghosts
   renderer/lab_ruler_overlay.js # Persistent Lab tile ruler geometry and screen-readable labels
-  renderer/observer_map_analysis.js # Observer-only static AI map-analysis world overlay drawer
   fog.js          # Fog overlay: apply authoritative visible/explored grids; local stamping fallback
   input/          # lifecycle facade plus selection, commands, placement, shared camera navigation, UI input routing
   audio.js        # Audio: Web Audio context, buses, one-shots
@@ -88,7 +88,6 @@ src/
   match_history.js # Lobby match-history table and replay launch affordance
   scoreboard.js   # Shared score/result formatting helpers
   status_badge.js # Compact network/frame status badge
-  ai_diagnostics_panel.js # dedicated live/replay AI decision diagnostics panel
   observer_analysis_army_value.js # viewport combat-unit value calculation
   observer_analysis_overlay.js # replay/live spectator analysis overlay
   observer_analysis_preferences.js # persisted observer analysis tab/visibility/window preferences
@@ -97,7 +96,7 @@ src/
   observer_analysis_rows.js # observer analysis player row metadata joiner
   floating_panel_positioner.js # shared app-shell move-only panel interaction and placement
   observer_analysis_signatures.js # dirty-body signatures for observer analysis DOM updates
-  match_observer_diagnostics.js # Match-owned observer/AI diagnostics surface composer
+  match_observer_diagnostics.js # Match-owned resource/loss observer analysis composer
   client_perf_report.js # bounded client frame-profiler upload field shaping
   match_health.js # match network/render health reporter
   client_performance_window.js # bounded minute frame-gap histogram, independent of exceptional reports
@@ -446,8 +445,27 @@ Raster rig workflow:
   part ids, recoil, facing, shadows, effects, and route splits; frame strips may declare a base
   facing offset plus a firing-frame override when authored locomotion and attack poses use different
   forward axes. Cultivator combat strips retain the original character row and carry
-  image-generated golden attack-effect cells in a second row (`attackTrail`). The body keeps
-  its normal team tint through every attack pose; Novice adds six intermediate body and effect
+  image-generated golden attack-effect cells in a second row (`attackTrail`). Their four-row
+  team-color atlases add fixed-material and shaded paint layers (`teamPaint.baseRow=2`,
+  `teamPaint.paintRow=3`, `sheetRows=4`) for every idle, movement and firing cell.
+  `team_paint.js` composites those shared source layers into match-owned palette textures, cached
+  by player color; ordinary batchable sprites then preserve skin, black hair, weapon metal,
+  source alpha, fog/shot-reveal alpha and sunlight without a whole-body multiply. Neutral original
+  cells still supply item bloom, and gold effects are unchanged. HUD and animated minimap icons
+  compose the same fixed/paint rows with an alpha-preserving tint matrix. Match teardown destroys
+  every cached palette. `scripts/art/cultivator-team-color-pipeline.mjs` aligns authored poses and
+  packs both additional layers while retaining original rows byte for byte.
+  Kriegsia Rifleman, Panzerfaust, Machine Gunner and Scout Plane strips, plus Tank,
+  Scout Car, Rocket Truck, Artillery, Anti-Tank Gun and Mortar component atlases use the same
+  fixed/paint contract. `teamPaint.renderRows=1` allocates only their composited character/component
+  row; the existing Cultivator default remains two rows for independent attack effects. Atlas
+  palette textures are cached by owner color just like strips and remain ordinary batched sprites.
+  HUD portraits and animated minimap parts split the same component frames into fixed and paint
+  layers while retaining sampled rig transforms. Mortar tubes receive paint; gunmetal, wood,
+  skin, tan equipment, tires and tracks stay fixed. The Tank roof gun is packed as fixed artwork
+  at its original attachment coordinates. `scripts/art/kriegsia-team-color-pipeline.mjs` reproducibly
+  packs all original frame counts, alpha silhouettes and fixed muzzle tips from retained sources.
+  The body uses the same palette throughout every pose; Novice adds six intermediate body and effect
   frames, while Magic Adept/Master gather hand-centered energy instead of weapon swooshes.
   Novice firing poses use a calibrated `firingWorldScale` and firing-origin overrides so their
   head size and world anchor match idle; the minimap applies the same scale correction.
@@ -661,43 +679,9 @@ completed none. The Losses tab lists destroyed units and buildings by kind, incl
 Steel Mines and Pump Jacks. Resources Lost uses the same panel width and chart dimensions as Resources and Alive Resources, with its definition in a tooltip instead of a heading and paragraph. Resources Lost is the spent steel/oil value of units and buildings that
 died, excluding stockpile changes, harvesting, refunds, and cancelled queues.
 
-`ai_diagnostics_panel.js`
-```js
-shouldMountAiDiagnosticsPanel({ capabilities, players })
-createAiDiagnosticsPanelPreferences(storage?)
-export class AiDiagnosticsPanel {
-  constructor({ root, preferences, getPlayers, onMapLayerVisibilityChange })
-  applyObserverAnalysis(payload)          // renders optional per-player aiDiagnostics trace rows
-  mapLayerVisibility()                    // current map-analysis overlay layer switches
-  destroy()
-}
-```
-`Match` mounts the AI diagnostics panel beside the observer analysis overlay only when the room
-advertises observer-analysis diagnostics and the start roster contains at least one `isAi`
-participant. The panel consumes the same server-authored `observerAnalysis`
-payload, but normalizes and renders `aiDiagnostics` separately so high-churn AI trace lines do not
-dirty-update the general replay/spectator analysis tabs. It owns its generated DOM, persists
-visible/collapsed/selected-AI state plus map-analysis layer toggles under
-`rts.aiDiagnosticsPanel`, uses the shared lab-panel window chrome for drag, resize, collapse,
-keyboard nudge, and viewport clamping, and renders one tab per AI diagnostics row with profile id,
-trace tick, status metrics, and bounded decision trace lines for AI-vs-AI debugging. When
-`observerAnalysis.mapAnalysis` is present, the panel also shows region/choke/base/resource/label
-switches that drive the passive world overlay without writing to `GameState`, command targeting,
-selection, prediction, or fog.
-`match_observer_diagnostics.js` composes both observer surfaces for `Match`, forwards
-`observerAnalysis` messages to each mounted panel, retains the latest optional map-analysis payload
-for renderer consumption, updates the viewport-dependent observer analysis frame surface, and
-centralizes teardown.
-
-`renderer/observer_map_analysis.js`
-```js
-_drawObserverMapAnalysisOverlay(model, { camera })
-```
-The renderer draws server-provided observer map-analysis primitives on a dedicated Graphics/Text
-pair mounted below ordinary command feedback but above fog. It supports tile-rect region fills,
-choke segment bands, base/resource/approach markers, labels, and per-layer visibility from the AI
-diagnostics panel. The overlay is observer-only visual state and does not contribute to hit testing,
-entity pools, minimap blips, local fog sources, or game state.
+`match_observer_diagnostics.js` owns the ordinary observer analysis overlay for `Match`,
+forwards resource and replay-history updates, and centralizes teardown. AI decisions are announced
+through ordinary all-chat; there is no dedicated AI diagnostics panel or AI map-analysis overlay.
 
 `frame_entity_views.js`
 ```js
@@ -1839,6 +1823,12 @@ or append building rally stages and rely on owner-only `rallyPlan` for accepted 
 patches suppress rally command emission. The minimap applies the same resource-target
 classification against known live map resources. Attack
 targeting with only production buildings selected creates `attackMove` rally stages.
+Right-dragging only selected producers draws a line rally using the same three-tile threshold.
+The stroke supports 128 sampled points (also the unit formation limit). Each selected producer
+receives the same bounded line; Shift queues a stage. Selected buildings show the full polyline
+and their regular rally connector/flag at its arc-length midpoint, including optimistic feedback.
+Queued connectors start at the preceding displayed marker; repeated vertices and uneven sampling
+do not shift the midpoint. This is presentation-only; spawn sampling keeps the original polyline.
 Right-dragging selected units promotes to a freehand formation move after three tiles. While attack
 targeting is armed, the same three-tile gesture is available on left-drag: its polyline and
 body-aware provisional slots render red, and release issues one atomic `formationMove` command with
@@ -2498,6 +2488,44 @@ selection rings):
 
 ### 4.2 Rendering & look (PixiJS rigs — neutral PS1 field-command style)
 
+**Experimental Rifleman graphics.** Game settings includes **Use experimental graphics**, a
+localStorage-backed checkbox that defaults off in the lobby, live matches, Lab, spectators, and
+replays. It switches world Rifleman rendering and sets camera elevation to 55 degrees above
+the ground (35 degrees of battlefield tilt from vertical) during a match. Disabling restores top-down projection. It does not alter simulation, HUD portraits,
+or minimap icons. The experimental Rifleman stays upright with perspective-scaled body click bounds, muzzle
+origins and health-bar anchors. Other world artwork shares the tilted ground plane. The render-worker presentation preference
+`experimentalGraphicsEnabled` is a boolean and remains independent of detailed-shadow settings.
+Assets load lazily on opt-in; the normal Rifleman remains visible until that load completes.
+Disabling restores normal routing immediately, including when an earlier load finishes later.
+
+`rifleman_sixteen_metadata.js` selects the user-approved sixteen-heading cartoon set under the
+experimental flag: S, SSW, SW, WSW, W, WNW, NW, NNW, N, NNE, NE, ENE, E, ESE, SE, SSE,
+clockwise from screen south, in 22.5-degree steps. Its 320 cells contain four idle, eight running
+and eight firing poses per heading.
+`rifleman_eight_animation.js` uses snapshot-aware movement, body bearing while running and
+weapon bearing while stationary. The existing 350ms presentation-only first-shot windup and
+native muzzle effects remain; server damage, audio and attack timing are unchanged. Targeted
+units retain an aimed hold between shots. Trench occupants retain the existing lowered-body
+mask, scale and aimed hold. Unloaded Panzerfaust soldiers share this rifle presentation;
+loaded launcher handling and other infantry retain their own strips.
+
+Each frame retains its authored ground origin and muzzle point. HP bars clear the transformed
+visible frame bounds. Thirteen animated, model-derived boxes cast the matching pose's detailed
+shadow; the foot oval is disabled. Selection stays at the authoritative ground position.
+Fixed and magenta paint layers are separated before premultiplied area filtering, preserving dark
+uniform coverage and natural equipment. Runtime assets, raw sheets, exact prompts, guide model,
+selected NE/SE registration references and user approval evidence are preserved under
+`client/assets/rigs/rifleman-c-eight-cartoon-v1/` and `rifleman-c-intermediate-cartoon-v1/`.
+The user approved the complete sixteen-direction playable Lab on 2026-11-29.
+`node scripts/art/combine-rifleman-sixteen.mjs` combines those approved sources without changing
+covered pixels, physical scale, muzzle points or shadow boxes. It trims only transparent cell padding
+and translates cell origins/bounds equally, keeping world registration identical while fitting
+320 cells into 2040×1984 textures (102×124 cells, 20 columns). The two source packs retain their
+raw sheets, prompts, exact guide inputs and rebuild scripts. Older prototype sets remain
+authoring/test references.
+See [unit-sprite-generation.md](unit-sprite-generation.md) for generation and matte checks.
+
+
 This section owns the current Pixi look and module behavior. Renderer-neutral camera,
 presentation, ownership, capture, backend, parity-gate, and benchmark contracts live in
 [client-rendering.md](client-rendering.md) and its active
@@ -2537,7 +2565,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
 
 - Layers (back→front): terrain → ground decals → trench terrain → transient infantry corpses → local visual samples → resource nodes → building shadows → buildings →
   building overlays → unit shadows → occupied-trench shadows → occupied-trench lips → units → smoke/ability ground effects → selection rings →
-  health bars → fog overlay → local visual-sample labels → shot-revealed units → damaged actionable-reveal health bars → observer map-analysis diagnostics → command/hover feedback and miss toasts → placement ghost and Lab ruler →
+  health bars → fog overlay → local visual-sample labels → shot-revealed units → damaged actionable-reveal health bars → command/hover feedback and miss toasts → placement ghost and Lab ruler →
   selection drag-box → (HUD is DOM, not Pixi). Occupied-trench shadows and lips render only when the
   snapshot's `occupiedTrenchId` matches authoritative trench terrain; orphaned ids do not synthesize
   client-only trench geometry. The below-unit occupied-trench berm cue renders at 115% of the
@@ -2839,6 +2867,18 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   `panzerfaustLoaded` flips false at launch—then normal live frame-strip routing resumes for the same
   entity id. These swaps remain local to that lab session; server state, selection, fog, HP bars,
   and the native shadow route remain unchanged.
+- Explicit unit-kind frame-strip overrides precede live rig-key overrides, so reviewed
+  Panzerfaust presentation survives authoritative ammunition consumption. Bounded
+  checked-in `directionalStrips` pages share snapshot-aware facing and animation clocks;
+  body, fog outline, muzzle effects and HP placement use the same rendered page. Page
+  changes within a `panzerfaustFamilyId` preserve rifle target/raise state. Experimental
+  graphics selects the user-approved combined cardinal/diagonal Panzerfaust family;
+  the matching cumulative Lab profile remains available alongside the prior-family
+  comparison. All eight authored headings have loaded/spent running, rifle fire and
+  launcher handling; the diagonal page additionally alternates two approved idle
+  breathing frames on the render clock. Spent idle reuses rifle low-ready. The eight
+  intermediate bearings still snap to their nearest authored heading. Simulation
+  and fog authority are unchanged.
 - Fog: unexplored = 80% dark overlay so terrain remains faintly readable; explored-but-not-visible =
   48% dark overlay; visible = clear. Use a single overlay sprite/graphics updated from `fog`
   grids; soften edges if cheap.
@@ -2876,7 +2916,7 @@ Current areas:
   `match_settings_toggles.js`, `match_auto_spectator.js`, `auto_spectator.js`,
   `client_perf_report.js`, `match_health.js`,
   `frame_profiler.js`, `frame_recovery.js`, `frame_entity_views.js`, `live_pause_overlay.js`,
-  `ai_diagnostics_panel.js`, `observer_analysis_overlay.js`, `observer_analysis_ai.js`,
+  `observer_analysis_overlay.js`,
   `observer_analysis_preferences.js`, `observer_analysis_research.js`, `observer_analysis_rows.js`,
   `observer_analysis_signatures.js`,
   `floating_panel_positioner.js`, `replay_controls.js`, `replay_seek_notice.js`,

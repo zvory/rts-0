@@ -1,0 +1,15 @@
+import '../scripts/art/check-mg-joint-eight.mjs';
+import '../scripts/art/check-mg-joint-sixteen.mjs';
+import assert from 'node:assert/strict';
+import {_experimentalRiflemanFrameStrip as select} from '../client/src/renderer/experimental_graphics.js';
+const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>({})};
+const entity={id:1,kind:'machine_gunner'};
+assert.equal(select.call(renderer,entity).strip.mgHumanAnimation,true);
+assert.equal(select.call(renderer,entity).strip.directional.directionCount,16);
+assert.equal(select.call(renderer,entity).strip.frameCount,160);
+assert.equal(select.call(renderer,{...entity,occupiedTrenchId:7}).strip.trenchOccupant,true);
+assert.equal(select.call(renderer,entity,{occupiedTrench:true}).strip.trenchOccupant,true);
+assert.equal(select.call(renderer,entity,{occupiedTrench:false}).strip.mgHumanAnimation,true);
+renderer._experimentalGraphicsEnabled=false;
+assert.equal(select.call(renderer,entity),null);
+console.log('Experimental MG ground/trench routing and flag gate passed.');

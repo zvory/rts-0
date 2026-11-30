@@ -1,0 +1,20 @@
+{
+  "tool": "image_gen.imagegen",
+  "status": "candidate",
+  "prompt": "Use case: stylized-concept. Generate one coherent EIGHT-cell animation sheet for the SAME machine gunner. This is a continuation of the SINGLE SEED SHEET in reference 2, not an opportunity to redesign or resize him. Reference 1 supplies authoritative posed geometry/camera/cell positions. Reference 2 is the exact generated eight-pose character seed, including BOTH headings and ALL states. Reference 3 preserves the original character identity, and reference 4 preserves the established cartoon Rifleman surface style. Preserve the successful seed's head size, body build, limb lengths, helmet size, boot size, colors, equipment and thin contour treatment in every cell.\n\nWide 2:1 sheet, exactly FOUR equal columns and TWO equal rows. Read left to right, then top to bottom. NE and SW are interleaved PAIRS of the SAME moment. Do NOT put all NE in one sheet and SW in another. Primary guide uses one orthographic camera 55 degrees ABOVE HORIZONTAL GROUND (35 from vertical), one physical model scale and one ground anchor per cell. Copy the eight poses and their relative sizes/placements; don't fit figures individually to the empty cells. Retain generous transparent margins and the guide's foreshortening. Northeast is the back-right view; southwest is the opposite front-left view.\n\nAdult burly German MG42 carrier, dark leather Pickelhaube with brass spike, short tunic/trousers tucked into brown boots, crossed brass cartridge bandoliers front AND back, brown belt/pouches, natural skin, MG42 dark steel perforated jacket and wooden stock. No greatcoat, Stahlhelm, rifle, chibi head, symbols or new equipment. ONLY cloth is shaded opaque vivid MAGENTA, all other materials retain natural color. Same clean simple cartoon planes and lighting as the seed. No heavier black outline than the seed.\n\nGenuinely transparent alpha background. No ground, shadows, checkerboard, text, labels, cell borders, flash, smoke or projectile. Every full figure, spike, gun, boot and bipod stays within its own cell. Action/order: cells 1/2 stage 1 NE/SW: lower onto one knee and take gun off shoulder; 3/4 stage 2 NE/SW: both knees down, MG42 forward; 5/6 stage 3 NE/SW: lower chest/elbows and stretch legs back; 7/8 stage 4 NE/SW: settle nearly prone and open bipod. Copy guide 1, including natural intermediate knee/chest heights. Seed 2 contains the standing, both-knees and final prone reference of the SAME body at the SAME size. Transition between these without enlargement or shrinkage. Hands stay attached correctly; no hip firing; do not replace all four stages with standing or prone duplicates.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/references/deploy-guide.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/references/character-reference.png",
+    "/tmp/rts-worktrees/machine-gunner-deploy/client/assets/rigs/machine-gunner-joint-seed-ne-sw-v1/references/rifleman-style.png"
+  ],
+  "transparent_background": true,
+  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-89b42e78-0539-4a2e-921d-24f367f85a1e.png",
+  "sha256": "eb2897d2df5844ec55ad8b4b2b6ec185357e9da41fddb03d0eb1f2599bdb89d7",
+  "inputSha256": [
+    "b45a5577d21da4342356f56834bf442191148a6077d687578aa3f47b29a2da5e",
+    "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+    "2b8ec7de3020143fcd811c79a8f0f25b8ee53e13c5f7f5eb6f066d45dad2c323",
+    "464527d19c7b7730a01f3a6ec294bc29ea2199367ea3a979961314fb218dd656"
+  ]
+}

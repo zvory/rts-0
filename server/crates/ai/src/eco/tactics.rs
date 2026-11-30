@@ -6,6 +6,11 @@ use crate::sdk::{
 };
 use rts_rules::math::GameplayMath as _;
 use std::collections::{BTreeMap, BTreeSet};
+#[derive(Default)]
+pub(super) struct TacticalOwnership {
+    pub(super) active: BTreeSet<u32>,
+    pub(super) released: BTreeSet<u32>,
+}
 #[derive(Debug)]
 pub(super) struct DefenseAssignments {
     destinations: BTreeMap<u32, (f32, f32)>,
@@ -18,9 +23,13 @@ pub(super) struct DefenseAssignments {
     screen_wave: BTreeSet<u32>,
     guard_posts: BTreeMap<u32, (f32, f32)>,
     armor: super::armor::ArmorAssignments,
+    sentries: super::sentries::Sentries,
     pullback: PullbackMemory,
     response: crate::pressure::response::PressureResponse,
     responding: BTreeSet<u32>,
+    claim_site: Option<AiBaseSiteId>,
+    claim_ready: bool,
+    claim_wave: BTreeSet<u32>,
 }
 impl Default for DefenseAssignments {
     fn default() -> Self {
@@ -34,16 +43,45 @@ impl Default for DefenseAssignments {
             screen_wave: Default::default(),
             guard_posts: Default::default(),
             armor: Default::default(),
+            sentries: Default::default(),
             pullback: Default::default(),
             response: crate::pressure::response::PressureResponse::with_cohesive_reserve(),
             responding: Default::default(),
+            claim_site: None,
+            claim_ready: true,
+            claim_wave: Default::default(),
         }
     }
 }
 impl DefenseAssignments {
+    #[cfg(test)]
+    pub(super) fn assigned_sentry_posts(&self) -> &BTreeMap<u32, (f32, f32)> {
+        self.sentries.posts()
+    }
+    pub(super) fn prepare_sentries(
+        &mut self,
+        frame: &AiFrame,
+        sites: &[AiBaseSiteId],
+    ) -> BTreeSet<u32> {
+        let previous = self
+            .sentries
+            .posts()
+            .keys()
+            .copied()
+            .collect::<BTreeSet<_>>();
+        let ids = self.sentries.refresh(frame, sites, &self.destinations);
+        self.guard_posts
+            .retain(|id, _| !previous.contains(id) || ids.contains(id));
+        self.guard_posts.extend(self.sentries.posts());
+        ids
+    }
+
     pub(super) fn prepare_expansion(&mut self, site: AiBaseSiteId) {
         if self.frontier != Some(site) {
             self.frontier = Some(site);
+            self.claim_site = None;
+            self.claim_ready = false;
+            self.claim_wave.clear();
             self.screen_units.clear();
             self.screen_wave.clear();
             self.reserved_depot = None;
@@ -59,7 +97,6 @@ impl DefenseAssignments {
             self.screen_wave.clear();
         }
     }
-    #[cfg(test)]
     pub(super) fn screen_ids(&self) -> &BTreeSet<u32> {
         &self.screen_units
     }
@@ -105,7 +142,33 @@ impl DefenseAssignments {
             && count > 0
     }
     pub(super) fn ready_for_builder(&self, frame: &AiFrame, site: AiBaseSiteId) -> bool {
-        self.screen_ready(frame, site) && self.builder_route_clear(frame)
+        self.screen_ready(frame, site)
+            && (self.claim_ready || self.infantry_confirms_site(frame, site))
+            && self.builder_route_clear(frame)
+    }
+    fn infantry_confirms_site(&self, frame: &AiFrame, site: AiBaseSiteId) -> bool {
+        let Some(center) = frame
+            .base_sites()
+            .iter()
+            .find(|b| b.id == site)
+            .map(|b| b.position)
+        else {
+            return false;
+        };
+        let size = frame.map().tile_size as f32;
+        let q = crate::sdk::WorldQueries::new(frame);
+        // Current infantry presence and recipient visibility can authorize construction
+        // independently of the armored escort's arrival. Do not latch this evidence.
+        frame.owned().iter().any(|e| {
+            infantry(e.kind)
+                && e.health.current > 0
+                && dist2(e.position, center) <= (10. * size).det_powi(2)
+        }) && q
+            .world_point(center.0, center.1)
+            .is_some_and(|point| q.ground_position_is_observable(point))
+            && !frame.visible_enemies().iter().any(|e| {
+                e.health.current > 0 && dist2(e.position, center) <= (14. * size).det_powi(2)
+            })
     }
     fn builder_route_clear(&self, frame: &AiFrame) -> bool {
         let q = crate::sdk::WorldQueries::new(frame);
@@ -163,13 +226,94 @@ impl DefenseAssignments {
         }
         areas
     }
+    pub(super) fn expansion_push_ids(&self, frame: &AiFrame) -> BTreeSet<u32> {
+        if self.frontier.is_none() || self.claim_ready {
+            return BTreeSet::new();
+        }
+        frame
+            .owned()
+            .iter()
+            .filter(|e| e.kind == EntityKind::Tank && e.health.current > 0)
+            .map(|e| e.id)
+            .collect()
+    }
+    fn claim_goal(&mut self, frame: &AiFrame) -> Option<(f32, f32)> {
+        let Some(site) = self.frontier else {
+            self.claim_site = None;
+            self.claim_ready = true;
+            return None;
+        };
+        let center = frame.base_sites().iter().find(|b| b.id == site)?.position;
+        if self.claim_site != Some(site) {
+            self.claim_site = Some(site);
+            self.claim_ready = false;
+            self.claim_wave = frame
+                .owned()
+                .iter()
+                .filter(|e| e.kind == EntityKind::Tank && e.health.current > 0)
+                .map(|e| e.id)
+                .collect();
+        }
+        self.claim_wave.retain(|id| {
+            frame
+                .owned()
+                .iter()
+                .any(|e| e.id == *id && e.health.current > 0)
+        });
+        let size = frame.map().tile_size as f32;
+        let present = frame
+            .owned()
+            .iter()
+            .filter(|e| {
+                self.claim_wave.contains(&e.id)
+                    && dist2(e.position, center) <= (10. * size).det_powi(2)
+            })
+            .count();
+        let q = crate::sdk::WorldQueries::new(frame);
+        let observable = q
+            .world_point(center.0, center.1)
+            .is_some_and(|p| q.ground_position_is_observable(p));
+        let hostile = frame
+            .visible_enemies()
+            .iter()
+            .any(|e| e.health.current > 0 && dist2(e.position, center) <= (14. * size).det_powi(2));
+        if self.claim_wave.is_empty()
+            || (observable && !hostile && present * 10 >= self.claim_wave.len() * 9)
+        {
+            self.claim_ready = true;
+        }
+        (!self.claim_ready).then_some(center)
+    }
+    pub(super) fn prepare_recon(
+        &mut self,
+        frame: &AiFrame,
+        outbound: &BTreeSet<u32>,
+    ) -> Option<(f32, f32)> {
+        self.guard_posts.retain(|id, _| !outbound.contains(id));
+        let areas = self.defended_areas(frame);
+        self.response.prepare_defended(frame, &areas)
+    }
+    pub(super) fn attacking_ids(&self) -> BTreeSet<u32> {
+        self.response.attacking_ids()
+    }
     pub(super) fn step(
         &mut self,
         frame: &AiFrame,
         actions: &mut AiActions,
         planner: &mut DefensePlanner,
         sites: &[AiBaseSiteId],
-    ) {
+    ) -> TacticalOwnership {
+        self.step_with_outbound(frame, actions, planner, sites, &BTreeSet::new())
+    }
+    pub(super) fn step_with_outbound(
+        &mut self,
+        frame: &AiFrame,
+        actions: &mut AiActions,
+        planner: &mut DefensePlanner,
+        sites: &[AiBaseSiteId],
+        outbound: &BTreeSet<u32>,
+    ) -> TacticalOwnership {
+        let sentries = self.prepare_sentries(frame, sites);
         let members: Vec<_> = frame
             .owned()
             .iter()
@@ -186,10 +330,14 @@ impl DefenseAssignments {
             self.advance_orders.remove(id);
             self.screen_units.remove(id);
         }
+        self.sentries.step(frame, actions, &pullback.active);
         let eligible = members
             .into_iter()
-            .filter(|id| !pullback.active.contains(id))
+            .filter(|id| !pullback.active.contains(id) && !sentries.contains(id))
             .collect();
+        // Outbound troops no longer staff their old posts. Buildings remain home anchors,
+        // and the shared response may still borrow these troops for a real home invasion.
+        self.guard_posts.retain(|id, _| !outbound.contains(id));
         let areas = self.defended_areas(frame);
         let response = self
             .response
@@ -219,7 +367,7 @@ impl DefenseAssignments {
         let infantry: Vec<_> = frame
             .owned()
             .iter()
-            .filter(|e| infantry(e.kind) && e.health.current > 0)
+            .filter(|e| infantry(e.kind) && e.health.current > 0 && !sentries.contains(&e.id))
             .collect();
         if infantry.is_empty() {
             self.destinations.clear();
@@ -241,17 +389,64 @@ impl DefenseAssignments {
             })
             .into_iter()
             .collect::<Vec<_>>();
-        let plan = if let Some(site) = self.frontier {
-            planner.plan_with_expansion(frame, sites, site, infantry.len(), &reservations)
+        planner.reserve_posts(&self.sentries.posts().values().copied().collect::<Vec<_>>());
+        let mut plan = if let Some(site) = self.frontier {
+            planner.plan_claim(frame, sites, site, infantry.len(), &reservations)
         } else {
             planner.plan(frame, sites, infantry.len())
         };
-        self.armor
-            .step(frame, actions, &plan, &unavailable, self.reserved_depot);
+        // Armor and role lookup see both fixed observation garrisons and the hybrid
+        // line, so a reserve post cannot overlap the guards left at a base.
+        let offset = plan.sectors.len();
+        for sector in &self.sentries.plan().sectors {
+            let mut sector = sector.clone();
+            sector.id += offset;
+            for slot in &mut sector.slots {
+                slot.sector_id += offset;
+            }
+            plan.sectors.push(sector);
+        }
+        plan.slots.extend(
+            self.sentries
+                .plan()
+                .slots
+                .iter()
+                .map(|slot| crate::sdk::DefenseSlot {
+                    position: slot.position,
+                    sector_id: slot.sector_id + offset,
+                }),
+        );
+        let armor_unavailable = unavailable.union(outbound).copied().collect();
+        let claim = self.claim_goal(frame);
+        if self.frontier.is_some() {
+            self.armor.step_goal(
+                frame,
+                actions,
+                &plan,
+                &armor_unavailable,
+                self.reserved_depot,
+                (self.frontier, claim),
+            );
+        } else {
+            self.armor.step(
+                frame,
+                actions,
+                &plan,
+                &armor_unavailable,
+                self.reserved_depot,
+            );
+        }
         let previous_screen = self.screen_units.clone();
         self.screen_units.retain(|id| self.responding.contains(id));
-        let mut available: BTreeSet<_> = (0..plan.slots.len()).collect();
-        let mut assigned = BTreeMap::new();
+        let mut available: BTreeSet<_> = (0..plan.slots.len())
+            .filter(|i| {
+                self.sentries.posts().values().all(|p| {
+                    dist2(*p, plan.slots[*i].position)
+                        > (1.4 * frame.map().tile_size as f32).det_powi(2)
+                })
+            })
+            .collect();
+        let mut assigned = self.sentries.posts().clone();
         // Preserve exact surviving posts before matching newly produced/repositioned infantry.
         for e in &infantry {
             if let Some(old) = self.destinations.get(&e.id) {
@@ -304,8 +499,12 @@ impl DefenseAssignments {
                 self.screen_units.insert(*id);
             }
         }
-        for e in infantry {
-            if unavailable.contains(&e.id) {
+        for e in frame
+            .owned()
+            .iter()
+            .filter(|e| self::infantry(e.kind) && e.health.current > 0)
+        {
+            if unavailable.contains(&e.id) || outbound.contains(&e.id) || sentries.contains(&e.id) {
                 continue;
             }
             let resume = response.released.contains(&e.id) || pullback.released.contains(&e.id);
@@ -370,15 +569,31 @@ impl DefenseAssignments {
                         .any(|e| e.id == *id && e.health.current > 0)
                 }));
         }
-        self.guard_posts
-            .extend(assigned.iter().map(|(id, p)| (*id, *p)));
-        self.guard_posts.extend(self.armor.guard_posts());
+        self.guard_posts.extend(
+            assigned
+                .iter()
+                .filter(|(id, _)| !outbound.contains(id))
+                .map(|(id, p)| (*id, *p)),
+        );
+        self.guard_posts.extend(
+            self.armor
+                .guard_posts()
+                .filter(|(id, _)| !outbound.contains(id)),
+        );
         self.held.retain(|id| assigned.contains_key(id));
         self.destinations = assigned;
+        TacticalOwnership {
+            active: unavailable.union(&sentries).copied().collect(),
+            released: response
+                .released
+                .union(&pullback.released)
+                .copied()
+                .collect(),
+        }
     }
 }
 
-fn infantry(kind: EntityKind) -> bool {
+pub(super) fn infantry(kind: EntityKind) -> bool {
     matches!(
         kind,
         EntityKind::Rifleman | EntityKind::MachineGunner | EntityKind::Panzerfaust

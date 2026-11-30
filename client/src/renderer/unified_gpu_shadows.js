@@ -1,3 +1,6 @@
+import {DIRECTIONAL_INFANTRY_VISUAL_SCALE} from './rigs/infantry_visual_scale.js';
+import {experimentalInfantryShadowVolumes} from "./infantry_shadow_pose.js";
+import {experimentalTankShadowVolumes} from "./tank_shadow_pose.js";
 import { KIND } from "../protocol.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import { projectedUnitShadowCandidate } from "./projected_unit_shadow_model_candidates.js";
@@ -7,6 +10,7 @@ import { projectedUnitShadowCandidate } from "./projected_unit_shadow_model_cand
 const PROXIES = Object.freeze({
   [KIND.RIFLEMAN]: [{ length: 10, width: 7, height: 15 }, { length: 6, width: 6, height: 22, forward: 0.8 }],
   [KIND.MACHINE_GUNNER]: [{ length: 13, width: 10, height: 15 }, { length: 7, width: 7, height: 22, forward: 0.8 }],
+  [KIND.BOW_NOVICE]: [{ length: 15, width: 12, height: 16 }, { length: 7, width: 7, height: 22, forward: 0.8 }],
   [KIND.WARRIOR]: [{ length: 15, width: 12, height: 16 }, { length: 7, width: 7, height: 22, forward: 0.8 }],
   [KIND.WIND_ADEPT]: [{ length: 15, width: 12, height: 16 }, { length: 7, width: 7, height: 22, forward: 0.8 }],
   [KIND.WAR_ADEPT]: [{ length: 15, width: 12, height: 16 }, { length: 7, width: 7, height: 22, forward: 0.8 }],
@@ -333,11 +337,19 @@ export class UnifiedGpuShadowLayer {
     this.mesh.visible = false;
     const shapes = [];
     for (const entity of entities || []) {
-      const volumes = proxyVolumesFor(entity);
+      const vehicleReady = entity.kind === KIND.SCOUT_CAR ? viewport?.experimentalScout : viewport?.experimentalTank;
+      const frameStripShadow = viewport?.frameStripShadowOverrides?.get(entity.id);
+      let volumes = frameStripShadow?.volumes || (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
+        || (viewport?.experimentalInfantry
+          ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null)
+        || proxyVolumesFor(entity);
       if (!volumes || entity?.visionOnly) continue;
+      if (!frameStripShadow && viewport?.experimentalInfantry && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
+        volumes = volumes.map(part => ({...part, center:part.center.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE), size:part.size.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE)}));
+      }
       const x = finite(entity.x, 0);
       const y = finite(entity.y, 0);
-      const facing = finite(entity.facing, 0);
+      const facing = frameStripShadow ? frameStripShadow.facing : viewport?.experimentalInfantry && entity.kind===KIND.MACHINE_GUNNER && entity.setupState!=="packed" ? finite(entity.weaponFacing,finite(entity.facing,0)) : finite(entity.facing, 0);
       for (const volume of volumes) shapes.push({ entityId: entity.id, x, y, facing, ...volume });
     }
     const mask = unitMaskBounds(viewport, this.map, OCCLUDER_TEXTURE_SCALE, MASK_FILTER_GUTTER_TEXELS);

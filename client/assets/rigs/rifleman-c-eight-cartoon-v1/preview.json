@@ -1,0 +1,633 @@
+{
+  "capture": {
+    "sessionId": "lab_55e484bfaef24ce59c970d93592e6bb9",
+    "authoritative": {
+      "startTick": 25,
+      "endTick": 504
+    },
+    "mapping": {
+      "simulationHz": 30,
+      "outputFps": 30,
+      "rule": "frame i uses startTick + floor(i * 30 / outputFps) plus ticks consumed by scheduled Lab orders; repeated ticks do not interpolate world state",
+      "scheduledOrderTicks": 0
+    },
+    "probe": {
+      "codec": "h264",
+      "codecTag": "avc1",
+      "pixelFormat": "yuv420p",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "width": 1440,
+      "height": 640,
+      "frameRate": "30/1",
+      "frameCount": 480,
+      "durationSeconds": 16
+    },
+    "artifactId": "media_690be5afdf4dc78d2be5a74360b32dbd",
+    "losslessSource": true,
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/CmaSWQYykGqkdXsA43bbQQlQ/rifleman-eight-directions-turntable.mp4",
+      "mimeType": "video/mp4",
+      "bytes": 3448012,
+      "expiresAt": 1796064008160,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+      "poster": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/uXX7FMcttFmTy44cXFCK5qHe/rifleman-eight-directions-turntable-contact-sheet.png",
+        "mimeType": "image/png",
+        "bytes": 792304,
+        "expiresAt": 1796064008162,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+      }
+    },
+    "frameSummary": {
+      "count": 480,
+      "uniqueHashes": 479,
+      "detailsInManifest": true,
+      "representativeFrames": 6,
+      "localPathsWithheld": true
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "still": {
+    "sessionId": "lab_55e484bfaef24ce59c970d93592e6bb9",
+    "presentation": "clean",
+    "image": {
+      "mimeType": "image/png",
+      "bytes": 202740,
+      "width": 1440,
+      "height": 640
+    },
+    "readiness": {
+      "frame": 519,
+      "assets": [
+        {
+          "id": "doodad:tree.oak",
+          "kind": "tree.oak",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.pine",
+          "kind": "tree.pine",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.spruce",
+          "kind": "tree.spruce",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.alder",
+          "kind": "tree.alder",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.single",
+          "kind": "wildflower.single",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.cluster",
+          "kind": "wildflower.cluster",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "disciple-arrow",
+          "kind": "warrior",
+          "source": "discipleArrow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "rocket-truck-projectile",
+          "kind": "rocket_launcher",
+          "source": "rocketProjectile",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "throw-sword",
+          "kind": "warrior",
+          "source": "throwSword",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:rocket_launcher",
+          "kind": "rocket_launcher",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:anti_tank_gun",
+          "kind": "anti_tank_gun",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:artillery",
+          "kind": "artillery",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:command_car",
+          "kind": "command_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:mortar_team",
+          "kind": "mortar_team",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:scout_car",
+          "kind": "scout_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:tank",
+          "kind": "tank",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:machine_gunner",
+          "kind": "machine_gunner",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:scout_plane",
+          "kind": "scout_plane",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:warrior",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:bow_novice",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:shop",
+          "kind": "shop",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:portal",
+          "kind": "portal",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:proven_grounds",
+          "kind": "proven_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:tournament_grounds",
+          "kind": "tournament_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:three_dao_pavilion",
+          "kind": "three_dao_pavilion",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:technique_library",
+          "kind": "technique_library",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barbed_wire",
+          "kind": "barbed_wire",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barracks",
+          "kind": "barracks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:training_centre",
+          "kind": "training_centre",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:engineering_complex",
+          "kind": "engineering_complex",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:factory",
+          "kind": "factory",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steelworks",
+          "kind": "steelworks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steel_mine",
+          "kind": "steel_mine",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:pump_jack",
+          "kind": "pump_jack",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot.cultivators",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:rifleman:rifleman-55-1",
+          "kind": "rifleman",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:tank-eight:tank-eight-size-2",
+          "kind": "tank-eight",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "pixel-water",
+          "kind": null,
+          "source": "asset",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:rifleman:rifleman-eight-cartoon-1",
+          "kind": "rifleman",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "ground-decals",
+          "kind": null,
+          "source": "groundDecalAtlas",
+          "status": "ready",
+          "message": null
+        }
+      ],
+      "ready": true,
+      "failedAssets": [],
+      "pendingAssets": [],
+      "renderErrors": [],
+      "missingTextureSubjectIds": [],
+      "groundDecals": {
+        "totalStamped": 0,
+        "pendingDecals": 0,
+        "textureUpdateCount": 0,
+        "textureWidth": 1008,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 2,
+        "assetStatus": "ready",
+        "perspectiveTransition": null,
+        "tankTreads": {
+          "tileCount": 0,
+          "tileTextureSize": 256,
+          "totalSegments": 0,
+          "textureUpdateCount": 0
+        }
+      },
+      "trenches": {
+        "visibleTrenches": 0,
+        "totalStamped": 0,
+        "textureUpdateCount": 1,
+        "textureWidth": 1008,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 1
+      },
+      "visualSamples": {
+        "visibleSamples": 0,
+        "invalidSamples": 0,
+        "totalRendered": 0,
+        "sampleDisplayObjects": 0,
+        "labelDisplayObjects": 0,
+        "layerChildCount": 0
+      },
+      "visualUnitOverrides": {
+        "rules": 0,
+        "activeOverrides": 0,
+        "errors": 0,
+        "candidateCount": 0
+      },
+      "snapshotTick": 504,
+      "roomTime": {
+        "currentTick": 504,
+        "durationTicks": 504,
+        "speed": 0,
+        "paused": true
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 640,
+        "devicePixelRatio": 1
+      },
+      "camera": {
+        "version": 1,
+        "focus": {
+          "x": 1984,
+          "y": 1880
+        },
+        "framingScale": 5,
+        "boundsPolicy": "mapOverscroll"
+      },
+      "cameraViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 640
+      },
+      "cameraWorldBounds": {
+        "minX": 1820.9747483077597,
+        "minY": 1791.5479624034099,
+        "maxX": 2147.02525169224,
+        "maxY": 1949.9646151870777
+      },
+      "selection": [],
+      "visualProfileId": "rifleman-eight-turntable",
+      "subjects": {
+        "count": 3,
+        "details": [
+          {
+            "id": 91,
+            "kind": "rifleman",
+            "owner": 1,
+            "x": 1888,
+            "y": 1904,
+            "hp": 45,
+            "maxHp": 45,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": []
+          },
+          {
+            "id": 92,
+            "kind": "rifleman",
+            "owner": 1,
+            "x": 1984,
+            "y": 1904,
+            "hp": 45,
+            "maxHp": 45,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": []
+          },
+          {
+            "id": 93,
+            "kind": "rifleman",
+            "owner": 1,
+            "x": 2080,
+            "y": 1904,
+            "hp": 45,
+            "maxHp": 45,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": []
+          }
+        ],
+        "truncated": false
+      },
+      "fonts": {
+        "status": "ready",
+        "supported": true
+      },
+      "frameErrors": [],
+      "missingTextureSubjectCount": 0,
+      "missingTextureSubjectsTruncated": false
+    },
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/OfN4nUpRe4reI5DDNJ8cQa5T/rifleman-eight-turntables-2026-11-29T18-40-08-230Z.png",
+      "mimeType": "image/png",
+      "bytes": 202740,
+      "expiresAt": 1796064008470,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "webm": {
+    "artifactId": "media_3aae2677e3191ce830b3dc2044a179fc",
+    "name": "export",
+    "format": "webm",
+    "bytes": 4002258,
+    "losslessSource": false,
+    "createdAt": "2026-11-29T18:41:12.439Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 1440,
+      "height": 640,
+      "fps": 30,
+      "frames": 480,
+      "duration": 16,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "export",
+      "layout": null,
+      "artifacts": [
+        "media_690be5afdf4dc78d2be5a74360b32dbd"
+      ],
+      "labels": null,
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "full clip",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_3aae2677e3191ce830b3dc2044a179fc\"}'"
+  },
+  "published": {
+    "artifactId": "media_3aae2677e3191ce830b3dc2044a179fc",
+    "name": "export",
+    "format": "webm",
+    "bytes": 4002258,
+    "losslessSource": false,
+    "createdAt": "2026-11-29T18:41:12.439Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/yRNsS7A-hkIXFXsZG0g3EPYV/video.webm",
+      "expiresAt": 1796064072573,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  },
+  "roles": [
+    "idle",
+    "run in place",
+    "shoot"
+  ],
+  "headings": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "secondsPerHeading": 2,
+  "animationReviewOnly": true,
+  "merged": false
+}

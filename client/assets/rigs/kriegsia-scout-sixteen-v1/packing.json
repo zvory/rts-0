@@ -1,0 +1,2018 @@
+{
+  "status": "candidate-local-preview-only-not-appearance-approved",
+  "records": [
+    {
+      "part": "body",
+      "heading": "north",
+      "frame": 0,
+      "sourceKey": "body-even",
+      "sourceCellIndex": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        223.5,
+        253.67876394413875
+      ],
+      "attachmentPoint": [
+        223.5,
+        280
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.5326009312736575,
+      "principalExtentScale": 0.4673306083540961,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            180,
+            107
+          ],
+          [
+            266,
+            107
+          ],
+          [
+            272,
+            316
+          ],
+          [
+            175,
+            316
+          ]
+        ],
+        "sourceArea": 19123.5,
+        "targetArea": 5424.643761248983
+      },
+      "clipped": 0,
+      "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
+      "principalAngleErrorDegrees": 0.13981165788720773
+    },
+    {
+      "part": "body",
+      "heading": "nne",
+      "frame": 1,
+      "sourceKey": "body-odd",
+      "sourceCellIndex": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        215.13264049263302,
+        221.53331558747016
+      ],
+      "attachmentPoint": [
+        194,
+        238.25
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.6953718730956612,
+      "principalExtentScale": 0.5766172003533195,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            227,
+            110
+          ],
+          [
+            287,
+            128
+          ],
+          [
+            219,
+            273
+          ],
+          [
+            144,
+            249
+          ]
+        ],
+        "sourceArea": 11170.5,
+        "targetArea": 5401.406378960935
+      },
+      "clipped": 0,
+      "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
+      "principalAngleErrorDegrees": 0.6194720350609941
+    },
+    {
+      "part": "body",
+      "heading": "ne",
+      "frame": 2,
+      "sourceKey": "body-even",
+      "sourceCellIndex": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        205.91694584401705,
+        242.28494106861763
+      ],
+      "attachmentPoint": [
+        159.5,
+        250.5
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.5849781777717572,
+      "principalExtentScale": 0.45743143931639807,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            725,
+            101
+          ],
+          [
+            777,
+            143
+          ],
+          [
+            608,
+            293
+          ],
+          [
+            550,
+            249
+          ]
+        ],
+        "sourceArea": 15591,
+        "targetArea": 5335.23191290276
+      },
+      "clipped": 0,
+      "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
+      "principalAngleErrorDegrees": 2.1177248552182277
+    },
+    {
+      "part": "body",
+      "heading": "ene",
+      "frame": 3,
+      "sourceKey": "body-odd",
+      "sourceCellIndex": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        221.85971934193657,
+        218.7783994418958
+      ],
+      "attachmentPoint": [
+        170.75,
+        211
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.6941336110864501,
+      "principalExtentScale": 0.5601372315443395,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            749,
+            137
+          ],
+          [
+            780,
+            185
+          ],
+          [
+            590,
+            248
+          ],
+          [
+            567,
+            197
+          ]
+        ],
+        "sourceArea": 10867.5,
+        "targetArea": 5236.194825658778
+      },
+      "clipped": 0,
+      "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
+      "principalAngleErrorDegrees": 1.0562369315029514
+    },
+    {
+      "part": "body",
+      "heading": "east",
+      "frame": 4,
+      "sourceKey": "body-even",
+      "sourceCellIndex": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        209.84100016215342,
+        244.03237330265875
+      ],
+      "attachmentPoint": [
+        141.5,
+        213
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.5618881770662981,
+      "principalExtentScale": 0.48640939367029973,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            1224,
+            178
+          ],
+          [
+            1224,
+            248
+          ],
+          [
+            989,
+            247
+          ],
+          [
+            989,
+            179
+          ]
+        ],
+        "sourceArea": 16215,
+        "targetArea": 5119.372615988483
+      },
+      "clipped": 0,
+      "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
+      "principalAngleErrorDegrees": 0.9054688557582722
+    },
+    {
+      "part": "body",
+      "heading": "ese",
+      "frame": 5,
+      "sourceKey": "body-odd",
+      "sourceCellIndex": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        207.9224089620219,
+        215.90224519926443
+      ],
+      "attachmentPoint": [
+        162,
+        177.75
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.7725416599502232,
+      "principalExtentScale": 0.583662600043943,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            1206,
+            190
+          ],
+          [
+            1188,
+            225
+          ],
+          [
+            1006,
+            191
+          ],
+          [
+            1024,
+            142
+          ]
+        ],
+        "sourceArea": 8382,
+        "targetArea": 5002.5504063181725
+      },
+      "clipped": 0,
+      "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
+      "principalAngleErrorDegrees": 2.4246764185240863
+    },
+    {
+      "part": "body",
+      "heading": "se",
+      "frame": 6,
+      "sourceKey": "body-even",
+      "sourceCellIndex": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        207.4767179360084,
+        221.99471929724447
+      ],
+      "attachmentPoint": [
+        163,
+        157
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.6104969444155053,
+      "principalExtentScale": 0.4759297532443337,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            1654,
+            253
+          ],
+          [
+            1614,
+            284
+          ],
+          [
+            1435,
+            157
+          ],
+          [
+            1498,
+            113
+          ]
+        ],
+        "sourceArea": 13156.5,
+        "targetArea": 4903.513319074205
+      },
+      "clipped": 0,
+      "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
+      "principalAngleErrorDegrees": 0.19501791775638821
+    },
+    {
+      "part": "body",
+      "heading": "sse",
+      "frame": 7,
+      "sourceKey": "body-odd",
+      "sourceCellIndex": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        242.4506910310421,
+        208.33279646129137
+      ],
+      "attachmentPoint": [
+        221.25,
+        141.25
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.6931398500786119,
+      "principalExtentScale": 0.5971366063819008,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            1633,
+            260
+          ],
+          [
+            1576,
+            278
+          ],
+          [
+            1510,
+            130
+          ],
+          [
+            1571,
+            109
+          ]
+        ],
+        "sourceArea": 10068.5,
+        "targetArea": 4837.338853016045
+      },
+      "clipped": 0,
+      "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
+      "principalAngleErrorDegrees": 0.4561851414990201
+    },
+    {
+      "part": "body",
+      "heading": "south",
+      "frame": 8,
+      "sourceKey": "body-even",
+      "sourceCellIndex": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        223,
+        223.2509240801097
+      ],
+      "attachmentPoint": [
+        223,
+        130.5
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.5271339628221984,
+      "principalExtentScale": 0.4394283764331508,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            254,
+            750
+          ],
+          [
+            185,
+            750
+          ],
+          [
+            175,
+            540
+          ],
+          [
+            271,
+            540
+          ]
+        ],
+        "sourceArea": 17325,
+        "targetArea": 4814.101470727997
+      },
+      "clipped": 0,
+      "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
+      "principalAngleErrorDegrees": 0.22280411717412107
+    },
+    {
+      "part": "body",
+      "heading": "ssw",
+      "frame": 9,
+      "sourceKey": "body-odd",
+      "sourceCellIndex": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        206.06191374948708,
+        216.96082281397162
+      ],
+      "attachmentPoint": [
+        226.75,
+        151.5
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.7103143144743558,
+      "principalExtentScale": 0.596365800295276,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            212,
+            710
+          ],
+          [
+            153,
+            689
+          ],
+          [
+            211,
+            555
+          ],
+          [
+            276,
+            579
+          ]
+        ],
+        "sourceArea": 9587.5,
+        "targetArea": 4837.33885301603
+      },
+      "clipped": 0,
+      "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
+      "principalAngleErrorDegrees": 0.8196505737070083
+    },
+    {
+      "part": "body",
+      "heading": "sw",
+      "frame": 10,
+      "sourceKey": "body-even",
+      "sourceCellIndex": 5,
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        238.9270394093659,
+        202.63536061729025
+      ],
+      "attachmentPoint": [
+        283.5,
+        137.5
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.6091787495773588,
+      "principalExtentScale": 0.4508171574062896,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            582,
+            713
+          ],
+          [
+            549,
+            683
+          ],
+          [
+            727,
+            535
+          ],
+          [
+            783,
+            578
+          ]
+        ],
+        "sourceArea": 13213.5,
+        "targetArea": 4903.51331907422
+      },
+      "clipped": 0,
+      "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
+      "principalAngleErrorDegrees": 1.0990609599389245
+    },
+    {
+      "part": "body",
+      "heading": "wsw",
+      "frame": 11,
+      "sourceKey": "body-odd",
+      "sourceCellIndex": 5,
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        231.71955160259373,
+        206.94590063309226
+      ],
+      "attachmentPoint": [
+        279.5,
+        167.25
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.7424998140109377,
+      "principalExtentScale": 0.5805977129033489,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            586,
+            679
+          ],
+          [
+            564,
+            638
+          ],
+          [
+            743,
+            578
+          ],
+          [
+            767,
+            623
+          ]
+        ],
+        "sourceArea": 9074,
+        "targetArea": 5002.550406318158
+      },
+      "clipped": 0,
+      "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
+      "principalAngleErrorDegrees": 0.18044382620138322
+    },
+    {
+      "part": "body",
+      "heading": "west",
+      "frame": 12,
+      "sourceKey": "body-even",
+      "sourceCellIndex": 6,
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        234.4898338193391,
+        220.74694439961237
+      ],
+      "attachmentPoint": [
+        300,
+        191
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.586168563427274,
+      "principalExtentScale": 0.48593572939881724,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            995,
+            674
+          ],
+          [
+            995,
+            611
+          ],
+          [
+            1226,
+            602
+          ],
+          [
+            1226,
+            668
+          ]
+        ],
+        "sourceArea": 14899.5,
+        "targetArea": 5119.372615988497
+      },
+      "clipped": 0,
+      "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
+      "principalAngleErrorDegrees": 0.5226097753608201
+    },
+    {
+      "part": "body",
+      "heading": "wnw",
+      "frame": 13,
+      "sourceKey": "body-odd",
+      "sourceCellIndex": 6,
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        225.95359429051803,
+        209.17633573074076
+      ],
+      "attachmentPoint": [
+        274.75,
+        201.75
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.7270407222132673,
+      "principalExtentScale": 0.5605692494384589,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            992,
+            637
+          ],
+          [
+            1012,
+            591
+          ],
+          [
+            1205,
+            632
+          ],
+          [
+            1183,
+            680
+          ]
+        ],
+        "sourceArea": 9906,
+        "targetArea": 5236.194825658793
+      },
+      "clipped": 0,
+      "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
+      "principalAngleErrorDegrees": 2.2637666022026224
+    },
+    {
+      "part": "body",
+      "heading": "nw",
+      "frame": 14,
+      "sourceKey": "body-even",
+      "sourceCellIndex": 7,
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        223.4075748112084,
+        226.07908217719694
+      ],
+      "attachmentPoint": [
+        266.75,
+        233.75
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.626473952006388,
+      "principalExtentScale": 0.4596957323633035,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            1430,
+            574
+          ],
+          [
+            1476,
+            543
+          ],
+          [
+            1654,
+            680
+          ],
+          [
+            1602,
+            724
+          ]
+        ],
+        "sourceArea": 13594,
+        "targetArea": 5335.231912902775
+      },
+      "clipped": 0,
+      "sourceSha256": "8e4a00edb4c33124e77ded84b1b891e7b8f3b595428c6a2ca397b2c0bb1c5914",
+      "principalAngleErrorDegrees": 0.2739728673826676
+    },
+    {
+      "part": "body",
+      "heading": "nnw",
+      "frame": 15,
+      "sourceKey": "body-odd",
+      "sourceCellIndex": 7,
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        225.55253374153583,
+        211.6163494723057
+      ],
+      "attachmentPoint": [
+        245,
+        227
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.7556276795916109,
+      "principalExtentScale": 0.5788980820203916,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "large-upper-body-model-area-rear-deck-pinned",
+        "corners": [
+          [
+            1480,
+            572
+          ],
+          [
+            1534,
+            554
+          ],
+          [
+            1623,
+            692
+          ],
+          [
+            1567,
+            714
+          ]
+        ],
+        "sourceArea": 9460,
+        "targetArea": 5401.406378960921
+      },
+      "clipped": 0,
+      "sourceSha256": "4154862031038af13b4bef17bfcebfd8b747cb1f35fedf8c7dfa1c5e740e1842",
+      "principalAngleErrorDegrees": 0.8740743364379
+    },
+    {
+      "part": "machine_gun",
+      "heading": "north",
+      "frame": 16,
+      "sourceKey": "gun-even",
+      "sourceCellIndex": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        222,
+        320.34652258989934
+      ],
+      "attachmentPoint": [
+        222,
+        366
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.28294554567651675,
+      "principalExtentScale": 0.25514981859070945,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            210,
+            198
+          ],
+          [
+            244,
+            198
+          ],
+          [
+            244,
+            225
+          ],
+          [
+            248,
+            246
+          ],
+          [
+            247,
+            277
+          ],
+          [
+            231,
+            292
+          ],
+          [
+            193,
+            291
+          ],
+          [
+            177,
+            265
+          ],
+          [
+            178,
+            224
+          ],
+          [
+            209,
+            224
+          ]
+        ],
+        "sourceArea": 5280,
+        "modelArea": 4128,
+        "targetArea": 422.7072
+      },
+      "clipped": 0,
+      "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
+      "principalAngleErrorDegrees": 3.1129461822932853
+    },
+    {
+      "part": "machine_gun",
+      "heading": "nne",
+      "frame": 17,
+      "sourceKey": "gun-odd",
+      "sourceCellIndex": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        218.14195241304984,
+        266.6867437724166
+      ],
+      "attachmentPoint": [
+        180,
+        294
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.38527245914636765,
+      "principalExtentScale": 0.37799010654453885,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            160,
+            213
+          ],
+          [
+            177,
+            198
+          ],
+          [
+            210,
+            206
+          ],
+          [
+            219,
+            221
+          ],
+          [
+            208,
+            251
+          ],
+          [
+            184,
+            271
+          ],
+          [
+            163,
+            255
+          ],
+          [
+            154,
+            242
+          ]
+        ],
+        "sourceArea": 3063,
+        "modelArea": 4440,
+        "targetArea": 454.656
+      },
+      "clipped": 0,
+      "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
+      "principalAngleErrorDegrees": 1.128030470179965
+    },
+    {
+      "part": "machine_gun",
+      "heading": "ne",
+      "frame": 18,
+      "sourceKey": "gun-even",
+      "sourceCellIndex": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        287.7083786950193,
+        325.5786215005138
+      ],
+      "attachmentPoint": [
+        182,
+        340
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.25686611347907085,
+      "principalExtentScale": 0.2867079409219657,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            574,
+            224
+          ],
+          [
+            624,
+            190
+          ],
+          [
+            654,
+            193
+          ],
+          [
+            681,
+            219
+          ],
+          [
+            689,
+            242
+          ],
+          [
+            666,
+            263
+          ],
+          [
+            621,
+            284
+          ],
+          [
+            578,
+            259
+          ]
+        ],
+        "sourceArea": 7091,
+        "modelArea": 4569,
+        "targetArea": 467.8656
+      },
+      "clipped": 0,
+      "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
+      "principalAngleErrorDegrees": 6.594993748053412
+    },
+    {
+      "part": "machine_gun",
+      "heading": "ene",
+      "frame": 19,
+      "sourceKey": "gun-odd",
+      "sourceCellIndex": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        241.44543145912695,
+        271.8395652571982
+      ],
+      "attachmentPoint": [
+        155,
+        256
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4103973275349735,
+      "principalExtentScale": 0.4159662764883686,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            582,
+            177
+          ],
+          [
+            620,
+            165
+          ],
+          [
+            635,
+            174
+          ],
+          [
+            650,
+            183
+          ],
+          [
+            653,
+            204
+          ],
+          [
+            610,
+            220
+          ],
+          [
+            589,
+            211
+          ],
+          [
+            581,
+            199
+          ]
+        ],
+        "sourceArea": 2742,
+        "modelArea": 4510,
+        "targetArea": 461.824
+      },
+      "clipped": 0,
+      "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
+      "principalAngleErrorDegrees": 1.4552688848367552
+    },
+    {
+      "part": "machine_gun",
+      "heading": "east",
+      "frame": 20,
+      "sourceKey": "gun-even",
+      "sourceCellIndex": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        331.7902103093053,
+        406.5541494920818
+      ],
+      "attachmentPoint": [
+        167,
+        327
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.23302355114375156,
+      "principalExtentScale": 0.29962720744854804,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            1012,
+            195
+          ],
+          [
+            1032,
+            195
+          ],
+          [
+            1035,
+            167
+          ],
+          [
+            1091,
+            167
+          ],
+          [
+            1094,
+            196
+          ],
+          [
+            1116,
+            196
+          ],
+          [
+            1118,
+            248
+          ],
+          [
+            1108,
+            259
+          ],
+          [
+            1014,
+            259
+          ]
+        ],
+        "sourceArea": 8126,
+        "modelArea": 4309,
+        "targetArea": 441.2416
+      },
+      "clipped": 0,
+      "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
+      "principalAngleErrorDegrees": 4.39919450010774
+    },
+    {
+      "part": "machine_gun",
+      "heading": "ese",
+      "frame": 21,
+      "sourceKey": "gun-odd",
+      "sourceCellIndex": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        246.97347856478393,
+        299.12823729586603
+      ],
+      "attachmentPoint": [
+        154,
+        219
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.38158165743699757,
+      "principalExtentScale": 0.404266174129955,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            1031,
+            148
+          ],
+          [
+            1054,
+            138
+          ],
+          [
+            1097,
+            150
+          ],
+          [
+            1100,
+            187
+          ],
+          [
+            1080,
+            198
+          ],
+          [
+            1034,
+            186
+          ],
+          [
+            1028,
+            158
+          ]
+        ],
+        "sourceArea": 3157,
+        "modelArea": 4489,
+        "targetArea": 459.6736
+      },
+      "clipped": 0,
+      "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
+      "principalAngleErrorDegrees": 3.584586167423822
+    },
+    {
+      "part": "machine_gun",
+      "heading": "se",
+      "frame": 22,
+      "sourceKey": "gun-even",
+      "sourceCellIndex": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        326.8566749641502,
+        453.9950815418273
+      ],
+      "attachmentPoint": [
+        215,
+        286
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.2427472513934985,
+      "principalExtentScale": 0.2952118509762306,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            1510,
+            147
+          ],
+          [
+            1555,
+            137
+          ],
+          [
+            1616,
+            176
+          ],
+          [
+            1615,
+            215
+          ],
+          [
+            1586,
+            245
+          ],
+          [
+            1539,
+            225
+          ],
+          [
+            1507,
+            194
+          ]
+        ],
+        "sourceArea": 7919,
+        "modelArea": 4557,
+        "targetArea": 466.6368
+      },
+      "clipped": 0,
+      "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
+      "principalAngleErrorDegrees": 5.440954090965761
+    },
+    {
+      "part": "machine_gun",
+      "heading": "sse",
+      "frame": 23,
+      "sourceKey": "gun-odd",
+      "sourceCellIndex": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        258.31919543212814,
+        300.1640295750742
+      ],
+      "attachmentPoint": [
+        224,
+        189
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4281873050282124,
+      "principalExtentScale": 0.39803958848482845,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            1531,
+            125
+          ],
+          [
+            1564,
+            122
+          ],
+          [
+            1588,
+            151
+          ],
+          [
+            1592,
+            173
+          ],
+          [
+            1567,
+            187
+          ],
+          [
+            1547,
+            174
+          ],
+          [
+            1539,
+            146
+          ]
+        ],
+        "sourceArea": 2477,
+        "modelArea": 4435,
+        "targetArea": 454.144
+      },
+      "clipped": 0,
+      "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
+      "principalAngleErrorDegrees": 0.30388777105582676
+    },
+    {
+      "part": "machine_gun",
+      "heading": "south",
+      "frame": 24,
+      "sourceKey": "gun-even",
+      "sourceCellIndex": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        222,
+        435.68111224079814
+      ],
+      "attachmentPoint": [
+        222,
+        235
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.2491187554490717,
+      "principalExtentScale": 0.27009481697627774,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            195,
+            545
+          ],
+          [
+            246,
+            545
+          ],
+          [
+            269,
+            565
+          ],
+          [
+            270,
+            610
+          ],
+          [
+            250,
+            636
+          ],
+          [
+            222,
+            651
+          ],
+          [
+            202,
+            650
+          ],
+          [
+            192,
+            626
+          ]
+        ],
+        "sourceArea": 6869,
+        "modelArea": 4163,
+        "targetArea": 426.2912
+      },
+      "clipped": 0,
+      "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
+      "principalAngleErrorDegrees": 2.556595271113565
+    },
+    {
+      "part": "machine_gun",
+      "heading": "ssw",
+      "frame": 25,
+      "sourceKey": "gun-odd",
+      "sourceCellIndex": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        204.8728417442834,
+        326.02024007946983
+      ],
+      "attachmentPoint": [
+        241,
+        209
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.40675891800856395,
+      "principalExtentScale": 0.392206260174587,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            221,
+            561
+          ],
+          [
+            257,
+            571
+          ],
+          [
+            264,
+            598
+          ],
+          [
+            254,
+            635
+          ],
+          [
+            228,
+            632
+          ],
+          [
+            205,
+            618
+          ],
+          [
+            211,
+            582
+          ]
+        ],
+        "sourceArea": 2946,
+        "modelArea": 4760,
+        "targetArea": 487.424
+      },
+      "clipped": 0,
+      "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
+      "principalAngleErrorDegrees": 2.5115786267778617
+    },
+    {
+      "part": "machine_gun",
+      "heading": "sw",
+      "frame": 26,
+      "sourceKey": "gun-even",
+      "sourceCellIndex": 5,
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        144.2317747275344,
+        427.34909475256063
+      ],
+      "attachmentPoint": [
+        249,
+        270
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.25917114017105997,
+      "principalExtentScale": 0.29653786497967993,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            642,
+            602
+          ],
+          [
+            692,
+            564
+          ],
+          [
+            726,
+            567
+          ],
+          [
+            744,
+            598
+          ],
+          [
+            744,
+            630
+          ],
+          [
+            709,
+            660
+          ],
+          [
+            681,
+            677
+          ],
+          [
+            646,
+            650
+          ]
+        ],
+        "sourceArea": 7810,
+        "modelArea": 5123,
+        "targetArea": 524.5952
+      },
+      "clipped": 0,
+      "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
+      "principalAngleErrorDegrees": 6.09800249287224
+    },
+    {
+      "part": "machine_gun",
+      "heading": "wsw",
+      "frame": 27,
+      "sourceKey": "gun-odd",
+      "sourceCellIndex": 5,
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        198.15054489359437,
+        303.2647914180553
+      ],
+      "attachmentPoint": [
+        282,
+        231
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4231032152017303,
+      "principalExtentScale": 0.40879776435010506,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            680,
+            610
+          ],
+          [
+            726,
+            594
+          ],
+          [
+            745,
+            609
+          ],
+          [
+            748,
+            634
+          ],
+          [
+            719,
+            658
+          ],
+          [
+            695,
+            653
+          ],
+          [
+            681,
+            632
+          ]
+        ],
+        "sourceArea": 2927,
+        "modelArea": 5117,
+        "targetArea": 523.9808
+      },
+      "clipped": 0,
+      "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
+      "principalAngleErrorDegrees": 0.146208311849648
+    },
+    {
+      "part": "machine_gun",
+      "heading": "west",
+      "frame": 28,
+      "sourceKey": "gun-even",
+      "sourceCellIndex": 6,
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        138.7404472657055,
+        368.71172513811956
+      ],
+      "attachmentPoint": [
+        279,
+        301
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.2737781438155898,
+      "principalExtentScale": 0.30493398510350883,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            1107,
+            606
+          ],
+          [
+            1191,
+            604
+          ],
+          [
+            1200,
+            684
+          ],
+          [
+            1135,
+            689
+          ],
+          [
+            1132,
+            663
+          ],
+          [
+            1102,
+            660
+          ]
+        ],
+        "sourceArea": 6686,
+        "modelArea": 4894,
+        "targetArea": 501.1456
+      },
+      "clipped": 0,
+      "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
+      "principalAngleErrorDegrees": 0.8686170437479177
+    },
+    {
+      "part": "machine_gun",
+      "heading": "wnw",
+      "frame": 29,
+      "sourceKey": "gun-odd",
+      "sourceCellIndex": 6,
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        182.89765648950473,
+        280.5934686289621
+      ],
+      "attachmentPoint": [
+        268,
+        265
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4168742314840972,
+      "principalExtentScale": 0.42743277390567286,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            1127,
+            633
+          ],
+          [
+            1152,
+            634
+          ],
+          [
+            1187,
+            644
+          ],
+          [
+            1189,
+            681
+          ],
+          [
+            1170,
+            690
+          ],
+          [
+            1119,
+            674
+          ],
+          [
+            1112,
+            648
+          ]
+        ],
+        "sourceArea": 3011,
+        "modelArea": 5110,
+        "targetArea": 523.264
+      },
+      "clipped": 0,
+      "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
+      "principalAngleErrorDegrees": 0.733405069910873
+    },
+    {
+      "part": "machine_gun",
+      "heading": "nw",
+      "frame": 30,
+      "sourceKey": "gun-even",
+      "sourceCellIndex": 7,
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        185.6603905672833,
+        307.5388961983341
+      ],
+      "attachmentPoint": [
+        277,
+        320
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.2972741022892709,
+      "principalExtentScale": 0.3001968933574449,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            1537,
+            651
+          ],
+          [
+            1579,
+            620
+          ],
+          [
+            1613,
+            649
+          ],
+          [
+            1648,
+            674
+          ],
+          [
+            1667,
+            707
+          ],
+          [
+            1642,
+            723
+          ],
+          [
+            1599,
+            712
+          ],
+          [
+            1560,
+            687
+          ]
+        ],
+        "sourceArea": 5920,
+        "modelArea": 5109,
+        "targetArea": 523.1616
+      },
+      "clipped": 0,
+      "sourceSha256": "0b3efcac52b2c7dc53a80489d453eed50dc9cb5eef5903ee86bbd67ef77aa945",
+      "principalAngleErrorDegrees": 4.1949155601046755
+    },
+    {
+      "part": "machine_gun",
+      "heading": "nnw",
+      "frame": 31,
+      "sourceKey": "gun-odd",
+      "sourceCellIndex": 7,
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        233.13610073734998,
+        259.0341407974801
+      ],
+      "attachmentPoint": [
+        268,
+        284
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4214974260943429,
+      "principalExtentScale": 0.3832611106287974,
+      "worldScale": 0.5,
+      "worldPerMetre": 16,
+      "registration": {
+        "method": "receiver-and-feed-box-model-silhouette-area",
+        "polygon": [
+          [
+            1549,
+            672
+          ],
+          [
+            1573,
+            661
+          ],
+          [
+            1597,
+            669
+          ],
+          [
+            1628,
+            685
+          ],
+          [
+            1628,
+            708
+          ],
+          [
+            1592,
+            716
+          ],
+          [
+            1568,
+            715
+          ],
+          [
+            1555,
+            688
+          ]
+        ],
+        "sourceArea": 2743,
+        "modelArea": 4759,
+        "targetArea": 487.3216
+      },
+      "clipped": 0,
+      "sourceSha256": "9208bf42bbd9efb80ae4279ba7647bbe54781016b938d42861c0f221fe73eb70",
+      "principalAngleErrorDegrees": 2.3740624552079908
+    }
+  ],
+  "alphaCoverageErrorMax": 1
+}

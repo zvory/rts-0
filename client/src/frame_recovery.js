@@ -116,7 +116,6 @@ function runMatchFrame(match, now, { capture = false } = {}) {
     const projection = match.camera.projectionSnapshot();
     const visualTimeMs = match.renderClock?.now?.() ?? now;
     const visualSamples = match.visualProfile?.staticSamples || [];
-    const observerMapAnalysis = match.observerDiagnostics?.mapOverlayModel?.() || null;
     const screenOverlay = match.input?.screenOverlay?.snapshot?.() || null;
     const feedbackView = time(
       "match.rendererFeedbackView",
@@ -160,7 +159,6 @@ function runMatchFrame(match, now, { capture = false } = {}) {
       playerId: match.state.playerId,
       spectator: match.state.spectator,
       visualSamples,
-      observerMapAnalysis,
       screenOverlay,
       visualTimeMs,
       mode: capture ? "fixedCapture" : "live",
@@ -174,6 +172,7 @@ function runMatchFrame(match, now, { capture = false } = {}) {
     );
 
     const selectionScene = time("match.selectionScene", () => buildSelectionScene({
+      experimentalGraphicsEnabled: match.state.experimentalGraphicsEnabled === true,
       entities: frameViews.interpolatedEntities,
       rememberedEntities: match.state.rememberedBuildings,
       preparedEntities: frameViews.preparedEntities,

@@ -10,8 +10,7 @@ use super::room_task::{PendingClientCommandAck, RoomPlayer};
 use super::snapshot_fanout::{SnapshotFanout, SnapshotFanoutPayload};
 use super::snapshots::union_events;
 use crate::protocol::{
-    Event, MatchConclusion, MatchConclusionReason, ObserverAnalysisAiDiagnostics,
-    ObserverAnalysisPayload, PlayerScore, ServerMessage,
+    ChatScope, Event, MatchConclusion, MatchConclusionReason, PlayerScore, ServerMessage,
 };
 use rts_ai::{AiAlivePolicy, AiController, CanonicalAiTickDriver};
 use rts_sim::game::replay::ReplayStartComposition;
@@ -45,6 +44,7 @@ pub(super) struct LiveTickDriver<'a> {
     pub(super) order: &'a [u32],
     pub(super) outcome_sent: &'a mut HashSet<u32>,
     pub(super) branch_live_seat_by_connection: &'a HashMap<u32, u32>,
+    pub(super) match_chat_log: &'a mut Vec<rts_sim::game::replay::ChatLogEntry>,
     pub(super) ai_controllers: &'a mut [AiController],
     pub(super) pending_client_command_acks: &'a mut Vec<PendingClientCommandAck>,
     pub(super) pending_recipient_notices: &'a mut HashMap<u32, Vec<Event>>,
@@ -212,6 +212,24 @@ impl LiveTickDriver<'_> {
                 AiAlivePolicy::Normal
             };
             CanonicalAiTickDriver::run(game, self.ai_controllers, alive_policy);
+            for controller in self.ai_controllers.iter_mut() {
+                for entry in controller.take_chat_messages() {
+                    let message = ServerMessage::Chat {
+                        scope: ChatScope::Game,
+                        channel: entry.channel,
+                        tick: Some(entry.tick),
+                        sender_id: entry.sender_id,
+                        sender_name: entry.sender_name.clone(),
+                        text: entry.text.clone(),
+                    };
+                    for (id, player) in self.players.iter() {
+                        send_or_log(self.room, *id, &player.msg_tx, message.clone());
+                    }
+                    if self.match_chat_log.len() < rts_protocol::MAX_REPLAY_CHAT_ENTRIES {
+                        self.match_chat_log.push(entry);
+                    }
+                }
+            }
         });
     }
 
@@ -327,7 +345,7 @@ impl LiveTickDriver<'_> {
             return;
         }
 
-        let full_analysis = self.observer_analysis_with_ai_diagnostics(game);
+        let full_analysis = game.observer_analysis();
         for id in spectator_ids {
             let Some(player) = self.players.get(&id) else {
                 continue;
@@ -343,41 +361,6 @@ impl LiveTickDriver<'_> {
                 )),
             );
         }
-    }
-
-    fn observer_analysis_with_ai_diagnostics(&self, game: &Game) -> ObserverAnalysisPayload {
-        let mut analysis = game.observer_analysis();
-        analysis.map_analysis = self
-            .ai_controllers
-            .iter()
-            .find_map(|controller| controller.latest_map_analysis_diagnostics());
-        if let Some(map_analysis) = analysis.map_analysis.as_mut() {
-            for layer in self
-                .ai_controllers
-                .iter()
-                .flat_map(|controller| controller.latest_debug_map_layers())
-            {
-                map_analysis.layers.push(layer);
-            }
-        }
-        for controller in self.ai_controllers.iter() {
-            let Some(trace) = controller.latest_decision_trace() else {
-                continue;
-            };
-            let Some(player) = analysis
-                .players
-                .iter_mut()
-                .find(|player| player.id == trace.player_id)
-            else {
-                continue;
-            };
-            player.ai_diagnostics = Some(ObserverAnalysisAiDiagnostics {
-                profile_id: trace.profile_id.to_string(),
-                trace_tick: trace.trace_tick,
-                lines: trace.lines,
-            });
-        }
-        analysis
     }
 
     fn send_new_defeats(&mut self, game: &Game, alive: &[u32]) {

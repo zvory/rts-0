@@ -24,7 +24,6 @@ export function playerAnalysisRows({ analysis, players }) {
       buildingsLost: player.buildingsLost,
       resourcesLost: player.resourcesLost,
       resources: player.resources,
-      aiDiagnostics: player.aiDiagnostics,
     });
   }
   rows.sort((a, b) => a.id - b.id);

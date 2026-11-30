@@ -83,6 +83,12 @@ client/assets/rigs/**/*.*
 !client/assets/rigs/mortar-bulky-white/generated/mortar-bulky-white-atlas.png
 !client/assets/rigs/mortar-png-pass-04/generated/mortar-m2-wheeled-baseplate-pass-04-alpha.png
 !client/assets/rigs/rifleman-pass-02/generated/rifleman-pass-02-recoil-strip.png
+!client/assets/rigs/rifleman-experimental/neutral-atlas.png
+!client/assets/rigs/rifleman-experimental/fixed-atlas.png
+!client/assets/rigs/rifleman-experimental/paint-atlas.png
+!client/assets/rigs/rifleman-experimental-v3/neutral-atlas.png
+!client/assets/rigs/rifleman-experimental-v3/fixed-atlas.png
+!client/assets/rigs/rifleman-experimental-v3/paint-atlas.png
 !client/assets/rigs/rifleman-pass-02/generated/rifleman-down-rifle-iteration/rifleman-down-rifle-strip.png
 !client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/recoil-pass-01/rifleman-recoil-review-strip.png
 !client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/recoil-pass-01/rifleman-panzerfaust-windup-runtime-strip.png
@@ -119,3 +125,87 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/cultivator-golden/generated/wind-master-runtime-strip.png
 !client/assets/rigs/cultivator-golden/generated/war-master-runtime-strip.png
 !client/assets/rigs/cultivator-golden/generated/magic-master-runtime-strip.png
+!client/assets/rigs/cultivator-team-color/generated/warrior-runtime-strip.png
+!client/assets/rigs/cultivator-team-color/generated/wind-melee-b-runtime-strip.png
+!client/assets/rigs/cultivator-team-color/generated/war-yari-runtime-strip.png
+!client/assets/rigs/cultivator-team-color/generated/magic-runtime-strip.png
+!client/assets/rigs/cultivator-team-color/generated/wind-master-runtime-strip.png
+!client/assets/rigs/cultivator-team-color/generated/war-master-runtime-strip.png
+!client/assets/rigs/cultivator-team-color/generated/magic-master-runtime-strip.png
+
+# Approved Kriegsia runtime palettes; retain authoring assets only in Git.
+!client/assets/rigs/kriegsia-team-color/generated/rifleman-atlas.png
+!client/assets/rigs/kriegsia-team-color/generated/panzerfaust-atlas.png
+!client/assets/rigs/kriegsia-team-color/generated/machine_gunner-atlas.png
+!client/assets/rigs/kriegsia-team-color/generated/scout_plane-atlas.png
+!client/assets/rigs/kriegsia-team-color/generated/tank-atlas.png
+!client/assets/rigs/kriegsia-team-color/generated/artillery-atlas.png
+!client/assets/rigs/kriegsia-team-color/generated/anti_tank_gun-atlas.png
+!client/assets/rigs/kriegsia-team-color/generated/mortar_team-atlas.png
+!client/assets/rigs/kriegsia-team-color/generated/scout_car-atlas.png
+!client/assets/rigs/kriegsia-team-color/generated/rocket_launcher-atlas.png
+
+# Directional infantry candidates explicitly requested behind experimental graphics.
+!client/assets/rigs/infantry-animation-55-v1/generated/rifleman-neutral.png
+!client/assets/rigs/infantry-animation-55-v1/generated/rifleman-fixed.png
+!client/assets/rigs/infantry-animation-55-v1/generated/rifleman-paint.png
+!client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-neutral.png
+!client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-fixed.png
+!client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-paint.png
+!client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png
+!client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png
+!client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png
+
+# Approved eight-direction tank, selected only by experimental graphics.
+!client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png
+!client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png
+!client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png
+!client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-neutral.png
+!client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-fixed.png
+!client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-paint.png
+
+# Experimental sixteen-direction Scout Car runtime layers only.
+!client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png
+!client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png
+!client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png
+
+# Approved experimental Rifleman runtime layers; sources remain authoring-only.
+!client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png
+!client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/neutral.png
+!client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png
+!client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/fixed.png
+!client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/paint.png
+!client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/paint.png
+
+# Candidate MG animation Lab runtime layers only
+!client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/neutral.png
+!client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/fixed.png
+!client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/paint.png
+
+# Approved experimental ground MG runtime textures only.
+!client/assets/rigs/machine-gunner-joint-eight-v1/generated/neutral.png
+!client/assets/rigs/machine-gunner-joint-eight-v1/generated/fixed.png
+!client/assets/rigs/machine-gunner-joint-eight-v1/generated/paint.png
+
+# Opt-in Panzerfaust cardinal key-pose review textures
+!client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-neutral.png
+!client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-fixed.png
+!client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-paint.png
+
+# Approved full sixteen-direction MG runtime layers.
+!client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/neutral.png
+!client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/fixed.png
+!client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/paint.png
+
+# User-approved combined Panzerfaust runtime layers; authoring sources stay excluded.
+!client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/neutral.png
+!client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/fixed.png
+!client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/paint.png
+!client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/neutral.png
+!client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/fixed.png
+!client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/paint.png
+
+# Approved cumulative Panzerfaust diagonal actions.
+!client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/neutral.png
+!client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/fixed.png
+!client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/paint.png

@@ -262,6 +262,19 @@ fn validate_entity(
     }
     entities::validate_ownership(entity)?;
     entities::validate_tournament_state(entity)?;
+    let rallies = entity.rally_plan();
+    validate_count("entities.rallyPlan", rallies.len(), 4)?;
+    for rally in rallies {
+        if !in_world(rally.point.x, rally.point.y, world)
+            || (!rally.points.is_empty()
+                && !(2..=crate::protocol::MAX_FORMATION_POINTS).contains(&rally.points.len()))
+            || rally.points.iter().any(|p| !in_world(p.x, p.y, world))
+        {
+            return Err(CheckpointPayloadError::InvalidValue {
+                field: "entities.rallyPlan",
+            });
+        }
+    }
     if entity.dao_advance_ticks > 15
         || (entity.dao_advance_ticks > 0 && entity.dao().is_none())
         || entity.shield.as_ref().is_some_and(|shield| {
@@ -288,7 +301,7 @@ fn validate_entity(
         });
     }
     if entity.chosen_dao.is_some_and(|choice| {
-        entity.kind != crate::game::entity::EntityKind::Warrior
+        !entity.kind.is_novice()
             || !matches!(
                 choice,
                 crate::game::upgrade::UpgradeKind::DaoWind

@@ -15,8 +15,6 @@
 #game-screen.branch-background #selection-area,
 #game-screen.branch-background #command-card,
 #game-screen.branch-background .replay-analysis-overlay,
-#game-screen.branch-background .ai-diagnostics-panel-host,
-#game-screen.branch-background .ai-diagnostics-show,
 #game-screen.branch-background #room-time-controls {
   opacity: 0;
   pointer-events: none;

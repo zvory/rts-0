@@ -1,6 +1,6 @@
 import { entityBodyRadius } from "../config.js";
 
-export const FORMATION_LINE_MAX_POINTS = 64;
+export const FORMATION_LINE_MAX_POINTS = 128;
 
 const SAMPLE_STEP_PX = 8;
 const MIN_SLOT_SPACING_PX = 24;

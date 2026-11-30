@@ -785,7 +785,7 @@ fn ai_only_live_start_payload_advertises_speed_controls_without_seek() {
 }
 
 #[test]
-fn ai_only_live_spectator_all_view_scopes_omniscient_map_analysis() {
+fn ai_only_live_spectator_analysis_contains_resources_without_ai_diagnostics() {
     let mut task = RoomTask::new(
         "ai-only-live-ai-diagnostics-test".to_string(),
         RoomMode::Normal,
@@ -809,40 +809,11 @@ fn ai_only_live_spectator_all_view_scopes_omniscient_map_analysis() {
 
     let analysis = take_observer_analysis(&writer, "AI-only spectator observer analysis");
     assert_eq!(analysis.players.len(), 2);
-    assert!(
-        analysis.map_analysis.is_none(),
-        "all-player union should not expose omniscient-only map analysis"
-    );
-    let ai_rows: Vec<_> = analysis
-        .players
-        .iter()
-        .filter_map(|player| {
-            player
-                .ai_diagnostics
-                .as_ref()
-                .map(|diagnostics| (player.id, diagnostics))
-        })
-        .collect();
-
-    assert_eq!(
-        ai_rows.len(),
-        2,
-        "both AI players should expose decision diagnostics"
-    );
-    for (_player_id, diagnostics) in ai_rows {
-        assert!(!diagnostics.profile_id.is_empty());
-        assert!(diagnostics.trace_tick <= analysis.tick);
-        assert!(diagnostics
-            .lines
-            .iter()
-            .any(|line| line.contains("profile=")));
-        assert!(
-            diagnostics
-                .lines
-                .iter()
-                .any(|line| line.contains("goal=") || line.contains("selected=rush_ai")),
-            "legacy decisions report goals; delegated Rush decisions report the selected strategy"
-        );
+    let json = serde_json::to_value(analysis).unwrap();
+    assert!(json.get("mapAnalysis").is_none());
+    for player in json["players"].as_array().unwrap() {
+        assert!(player.get("aiDiagnostics").is_none());
+        assert!(player.get("resources").is_some());
     }
 }
 
@@ -1362,4 +1333,75 @@ fn replay_phase_ignores_gameplay_commands() {
         panic!("replay phase should remain active");
     };
     assert!(replay.game.command_log().is_empty());
+}
+
+#[test]
+fn ai_decision_all_chat_reaches_players_spectators_and_replay() {
+    use crate::protocol::{ChatChannel, ChatScope};
+    use rts_ai::sdk::{AiActions, AiChatTag, AiFrame, AiStrategy};
+    struct Announcer;
+    impl AiStrategy for Announcer {
+        fn step(&mut self, _: &AiFrame, actions: &mut AiActions) {
+            actions.announce(AiChatTag::AttackThreshold);
+        }
+    }
+    let mut task = RoomTask::new(
+        "ai-public-chat".into(),
+        RoomMode::Normal,
+        None,
+        false,
+        DrainHandle::default(),
+    );
+    task.selected_map = "Chokes".into();
+    let mut human = add_test_room_player(&mut task, 10_001, true);
+    let mut spectator = add_test_room_spectator(&mut task, 10_099);
+    task.host_id = Some(10_001);
+    task.on_add_ai(10_001, Some(2), Some("eco_ai".into()));
+    task.start_match();
+    let ai_id = task.ai_controllers.first().unwrap().player_id();
+    task.ai_controllers = vec![rts_ai::AiController::with_strategy(
+        ai_id,
+        Box::new(Announcer),
+    )];
+    while human.reliable_rx.try_recv().is_ok() {}
+    while spectator.reliable_rx.try_recv().is_ok() {}
+    for _ in 0..10 {
+        task.on_tick(TokioInstant::now());
+    }
+    let sender_name = match &task.phase {
+        Phase::InGame(game) => {
+            game.start_payload()
+                .players
+                .into_iter()
+                .find(|p| p.id == ai_id)
+                .unwrap()
+                .name
+        }
+        _ => panic!("expected live game"),
+    };
+    for writer in [&mut human, &mut spectator] {
+        assert!(matches!(next_chat(writer), Some(ServerMessage::Chat {
+            scope: ChatScope::Game, channel: ChatChannel::All, sender_id, sender_name: ref name, ref text, tick: Some(_)
+        }) if sender_id == ai_id && *name == sender_name && text == "15% attack triggered"));
+        assert!(
+            next_chat(writer).is_none(),
+            "per-unit/decision repeats are suppressed"
+        );
+    }
+    assert_eq!(task.match_chat_log.len(), 1);
+    let Phase::InGame(game) = &task.phase else {
+        panic!("expected game")
+    };
+    let artifact = task
+        .finalize_replay_artifact(game, None, game.scores(), None)
+        .unwrap();
+    assert_eq!(artifact.chat_log, task.match_chat_log);
+    let mut replay = ReplaySession::new(artifact).unwrap();
+    let mut played = Vec::new();
+    while replay.current_tick() < 10 {
+        replay.enqueue_for_current_tick().unwrap();
+        replay.tick(None);
+        played.extend(replay.take_chat_through_current_tick());
+    }
+    assert_eq!(played, task.match_chat_log);
 }

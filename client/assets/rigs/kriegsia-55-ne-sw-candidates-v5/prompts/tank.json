@@ -1,0 +1,12 @@
+{
+  "unit": "tank",
+  "generator": "built-in image_gen",
+  "status": "candidate-awaiting-user-review",
+  "prompt": "Rapid prototype painted RTS sprites for ONE unit. Reference 1 is the assembled 3D model: follow its camera and physical facing. Reference 2 is existing production artwork for identity/materials only. Reference 3 shows the original unit in-game for context, NOT pose.\nTiger-style tank. Magenta hull and turret, dark tracks and connected dark steel barrel. Output 2 rows: hull only; turret WITH attached barrel as one piece. Both rows use the same scale and matching turret-ring attachment.\nTwo equal columns: LEFT NE (front points UP-RIGHT, rear DOWN-LEFT); RIGHT SW (front DOWN-LEFT, rear UP-RIGHT). Do not duplicate the same facing. Turn the same object 180 degrees, keep camera fixed: orthographic 55 degrees above ground. Copy the guide silhouettes and placement, add readable painted detail. For split rows infer attachment from the ASSEMBLED guide; no isolated component guide is provided. Maintain same pixels per metre within each unit sheet. Transparent background, generous margins, no ground, shadows, labels or text. Modest detail for rapid review.",
+  "referenced_image_paths": [
+    "/private/tmp/rts-worktrees/kriegdia-angle-candidates/client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/references/tank/assembled-pair.png",
+    "/private/tmp/rts-worktrees/kriegdia-angle-candidates/client/assets/rigs/roster-team-color-review/source/tank.png",
+    "/private/tmp/rts-worktrees/kriegdia-angle-candidates/client/assets/rigs/kriegsia-55-ne-sw-candidates-v5/references/tank/original-in-game.png"
+  ],
+  "transparent_background": true
+}

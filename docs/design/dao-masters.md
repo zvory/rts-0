@@ -28,7 +28,7 @@ Armored melee damage dealer; swept helmet crest, pointed shoulders and forked ya
 Description, automatic availability, free advancement, supply and unchanged properties
 as above, retaining War armor and 1.75-tile spear reach, reducing Throw Sword cooldown from 40 to 20 seconds, and retaining the Adept’s 2× automatic Charge for up to four seconds, ending on the first primary attack, loss of a legal target, or replacement of the engagement order. Advancement preserves an existing cooldown. Relative to War
 Adept: render and collision radius ×1.2, movement ×1.1 (2.31 px/tick), ordinary attack
-damage ×1.2 then ×2 (35→42→84, after existing rounded War damage bonus), maximum HP ×1.4
+damage ×1.2 then ×1.5 (35→42→63, after existing rounded War damage bonus), maximum HP ×1.4
 (176→246). Primary armor penetration remains 100% at both ranks. No ability-damage changes.
 
 ## Magic Master: Phase 0/1

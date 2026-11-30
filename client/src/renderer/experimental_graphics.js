@@ -1,0 +1,45 @@
+import {scaleDirectionalInfantryStrip} from './rigs/infantry_visual_scale.js';
+import {STRIP as rifleman} from './rigs/rifleman_sixteen_metadata.js';
+import {STRIP as machineGunner} from './rigs/machine_gunner_sixteen_metadata.js';
+import {STRIP as machineGunnerTrench} from './rigs/infantry_machine_gunner_55_metadata.js';
+import {PANZERFAUST_COMBINED_PAGES} from './rigs/panzerfaust_combined_review.js';
+import {selectPanzerfaustPage} from './rigs/panzerfaust_cardinal_animation.js';
+import {KIND} from '../protocol.js';
+import {SCOUT_SIXTEEN_STRIP} from './rigs/scout_sixteen_metadata.js';
+import {TANK_EIGHT_STRIP} from './rigs/tank_eight_metadata.js';
+const scaledRifleman=scaleDirectionalInfantryStrip(rifleman);
+const scaledMachineGunner=scaleDirectionalInfantryStrip(machineGunner);
+const scaledMachineGunnerTrench=scaleDirectionalInfantryStrip(machineGunnerTrench);
+
+export function setExperimentalGraphicsEnabled(enabled){
+ this._experimentalGraphicsEnabled=enabled===true;
+ if(enabled){this._experimentalRiflemanFrameStrip();this._experimentalTankFrameStrip();}
+}
+export function _experimentalTankFrameStrip(entity=null){
+ if(!this._experimentalGraphicsEnabled || entity && entity.kind!==KIND.TANK && entity.kind!==KIND.SCOUT_CAR)return null;
+ const strip=entity?.kind===KIND.SCOUT_CAR?SCOUT_SIXTEEN_STRIP:TANK_EIGHT_STRIP;
+ const texture=this._visualFrameStripTextureFor(entity?.kind===KIND.SCOUT_CAR?'scout-sixteen':'tank-eight',strip);
+ return texture?{strip,texture}:null;
+}
+// The historical method name remains the renderer seam for experimental infantry.
+export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){
+ if(!this._experimentalGraphicsEnabled)return null;
+ let key='rifleman',strip=scaledRifleman;
+ if(entity?.kind===KIND.MACHINE_GUNNER){
+  const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
+  const trench=context?.occupiedTrench===true||Number(entity.occupiedTrenchId)>0;
+  key=trench?'machine_gunner-trench':'machine_gunner';strip=trench?scaledMachineGunnerTrench:scaledMachineGunner;
+ }
+ else if(entity?.kind===KIND.PANZERFAUST){
+  const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
+  const cache=this._experimentalInfantryStrips??=new Map();
+  if(!cache.has('panzerfaust-combined')){
+   const pages=PANZERFAUST_COMBINED_PAGES.map(source=>{const strip=scaleDirectionalInfantryStrip(source);return {strip,texture:this._visualFrameStripTextureFor('panzerfaust-combined',strip)};});
+   if(pages.every(page=>page.texture))cache.set('panzerfaust-combined',{directionalPages:pages});
+  }
+  return selectPanzerfaustPage(cache.get('panzerfaust-combined'),entity,context||{})||null;
+ }else if(entity&&entity.kind!==KIND.RIFLEMAN)return null;
+ const cache=this._experimentalInfantryStrips??=new Map();
+ if(!cache.has(key)){const texture=this._visualFrameStripTextureFor(key,strip);if(texture)cache.set(key,{strip,texture});}
+ return cache.get(key)??null;
+}

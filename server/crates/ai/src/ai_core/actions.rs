@@ -291,6 +291,7 @@ fn command_trace_label(command: &Command) -> String {
         Command::Stop { units } => format!("stop units={}", id_list(units)),
         Command::HoldPosition { units, .. } => format!("hold_position units={}", id_list(units)),
         Command::SetRally {
+            points: _,
             building,
             x,
             y,

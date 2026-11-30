@@ -32,8 +32,21 @@ Scout Car MG and Tank coax retain 12-tick cooldowns.
 Mortar Fire has a further 50% cooldown increase to 180 ticks (6 seconds).
 Novice and all Dao Adept/Master ordinary attack rates are reduced a further 30%,
 using whole-tick cooldowns: 91 ticks for Novice/War/Magic and 61 for Wind.
-Non-attack ability timers and attack-speed multipliers are unchanged.
+Each committed repeating unit attack adds an OpenBW-style pseudorandom offset of -1, 0, +1,
+or +2 simulation ticks to the final modified reload (minimum one tick). This includes melee,
+arrows/orbs, rifles/MGs, both Tank weapons, Mortar Fire, artillery and the Rocket Truck barrage
+reload. Ekat, buildings, one-shot weapon windups, burst spacing and non-attack ability timers
+are excluded. First-shot readiness is unchanged; subsequent volleys drift apart. The offset
+averages +0.5 tick, so sustained attack rates are slightly lower than the listed base cadence.
+Offsets are a stable integer hash of entity id, weapon/attack id and firing tick, so replay and
+checkpoint continuation reproduce them without adding state or consuming the damage RNG stream.
+Mortar manual-ability and weapon reload gates use the same offset; artillery command-phase
+cooldown compensation is applied afterward. Failed/unaffordable attacks do not randomize reload. Rocket rack ammunition follows the existing
+unload clock independently of the randomized reload, keeping each visible round aligned with launch.
+Attack-speed multipliers are unchanged.
 Base weapon ranges use fractional tiles (`f32`) throughout stat records and attack profiles.
+Magic Adept orb attacks have 7 tiles of base range, matching the Scout Car machine gun.
+Master rank retains this base range.
 The Machine Gunner has 6.1 tiles of base range (7.1 while entrenched), giving an approaching
 attack-moving MG a small standoff margin against a stationary entrenched Rifleman's 6 tiles.
 Direct-fire damage and tank-facing modifiers consume the
@@ -757,6 +770,7 @@ Unit stats (hp, dmg, range[tiles], cooldown[ticks], speed[px/tick], sight[tiles]
 | worker          | 40  | 4   | 1     | 48 | 2.0   | 10    | 50  | 0   | 1   | 150 (5s) |
 | golem           | 160 | 16  | 1     | 48 | 2.0   | 10    | 0   | 0   | 4   | 396 (~13.2s); provisional free Ekat worker-like economy body trained at Zamok; mines at 4x worker load; can be consumed by Ekat for full heal |
 | warrior         | 58  | 23  | 0.75   | 91 | 2.0   | 11    | 50  | 0   | 2   | 300 (~10s); Cultivator Portal-trained melee bruiser; 50% armor penetration; no projectile or tracer |
+| bow_novice      | 48  | 5   | 5     | 32 | 2.0   | 11    | 50  | 0   | 2   | 300 (10s); Portal-trained immediately; no research; earns insight and evolves to any Dao at 60; zero penetration; stops to shoot with a five-tick post-shot movement pause; no Charge |
 | rifleman        | 45  | 5   | 5     | 32 | 1.6   | 11    | 35  | 0   | 1   | 300 (~10s) |
 | panzerfaust     | 45  | 5 rifle / 100 launcher | 5 | 32 rifle / one lifetime launcher | 1.6 | 11 | 55 | 10 | 1 | 300 (~10s); requires completed Panzerfausts research |
 | machine_gunner  | 55  | 4   | 6.1   | 10  | 1.28  | 11    | 75  | 10  | 2   | 400 (~13s) |
@@ -788,7 +802,7 @@ footprint plus a one-tile perimeter around it. Sight 0 buildings do not reveal f
 | engineering_complex           | Engineering Complex        | 98 | 1     | 100 steel + 100 oil | 3x3  | 450       | research-only building for Artillery, Rockets, Tank Production, Tank Plus, Smoke Plus, and Scout Plane; its first command-card slot remains empty to preserve existing research hotkeys; requires a Resource Depot and Training Centre |
 | factory                    | Vehicle Works      | 120 | 1     | 125 steel + 125 oil | 3x3  | 749       | Mobile Warfare path building; trains scout_car immediately, command_car after a completed Engineering Complex, and tank after Tank Production research; requires a Resource Depot and Training Centre |
 | steelworks                 | Gun Works          | 120 | 1     | 150 steel + 100 oil | 3x3  | 599       | Superior Firepower path building; trains mortar_team immediately, Anti-Tank Guns after ever owning a completed Engineering Complex (temporary hack), Artillery after Artillery research, and Rocket Trucks after Rockets research; requires a Resource Depot and Training Centre |
-| tank_trap                  | Tank Trap          | 72 | 0     | 20 steel + 0 oil | 1x1  | 150       | engineer-built vehicle obstacle available from the worker build card after a completed Training Centre; A-clicking a visible or remembered completed trap creates a four-tile clear-area Attack Move objective whose actionable traps outrank ordinary enemies; workers deconstruct completed traps in 75 ticks and refund the cost to the deconstructing player; sparse orthogonal pairs close the single tile between them for vehicle movement only; armored, no trains, no supply, no weapon, no fog reveal, not an elimination building |
+| tank_trap                  | Tank Trap          | 72 | 0     | 15 steel + 0 oil | 1x1  | 120       | engineer-built vehicle obstacle available from the worker build card after a completed Training Centre; A-clicking a visible or remembered completed trap creates a four-tile clear-area Attack Move objective whose actionable traps outrank ordinary enemies; workers deconstruct completed traps in 60 ticks and refund the cost to the deconstructing player; sparse orthogonal pairs close the single tile between them for vehicle movement only; armored, no trains, no supply, no weapon, no fog reveal, not an elimination building |
 | steel_mine                 | Steel Mine         | 37  | 1     | 0 | 1x1  | 720       | free permanent Resource Depot background job on in-range Steel patches; mines 2 steel per 40 ticks; unarmored, immobile, no trains, no supply, and no weapon |
 | pump_jack                  | Pump Jack          | 56  | 1     | 150 steel | 1x1  | 300      | manual Engineer or Serf construction; also a free 1080-tick permanent Resource Depot background job on in-range Oil patches; mines 2 oil per 40 ticks; unarmored, immobile, no trains, no supply, no weapon, and does not block shots or line of sight |
 
@@ -833,7 +847,7 @@ The marker uses existing upgrade snapshot/checkpoint persistence. **TODO: remove
 tech requirements are revisited, including the marker grant and server/client/AI exceptions.
 Other units retain their current prerequisites.
 
-Barbed Wire: Engineer-built, completed Training Centre required; 5 steel, 120 ticks per 1×1
+Barbed Wire: Engineer-built, completed Training Centre required; 4 steel, 90 ticks per 1×1
 segment, 2 crossing HP, no sight/supply or blocking. Untargetable and immune to weapon damage.
 Tank entry immediately destroys the segment; other ground unit entries consume one HP.
 Infantry and mortar teams additionally take 10 direct HP
@@ -860,8 +874,8 @@ See [Cultivators](cultivators.md#three-dao-pavilion-prototype) for the approved 
 
 ### Disciple insight and Dao specializations
 
-Player-facing ranks are **Novice** for the base `warrior` and **Wind Adept**,
-**War Adept**, or **Magic Adept** for its permanent Dao specialization. Each Adept is a distinct authoritative unit kind; the base retains the `warrior` identifier.
+Player-facing base units are **Sword Disciple** (`warrior`) and **Bow Novice** (`bow_novice`), which can permanently evolve into **Wind Adept**,
+**War Adept**, or **Magic Adept**. Each base and Adept is a distinct authoritative unit kind.
 
 
 See [Dao evolution playtest](dao-insight.md). Entity-owned `insight` and authoritative unit `kind` persist
@@ -876,7 +890,7 @@ insight from actual hostile HP damage (one insight per unit HP removed, quarter-
 `dao_wind`, `dao_of_heaviness` (War), `dao_of_magic` (Magic).
 
 `DISCIPLE_SHIELD_CAPACITY` (150), `DISCIPLE_SHIELD_RADIUS_TILES` (2.1), and `DISCIPLE_SHIELD_DURATION_TICKS` are mirrored for the Shield HP and lifetime bars and checked by faction catalog parity. `DISCIPLE_EVOLVED_INSIGHT_CAP` (200) is also parity-checked. Master Shield capacity and duration are sent as public cast-time maxima with each visible field for accurate bars.
-Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md). Wind Adepts and Masters have 14 tiles of base sight, one less than the Scout Car’s 15 (Novices, War, and Magic retain 11). Wind uses the base Disciple’s 0.75-tile sword reach, retaining 23 damage, 25% penetration (50% at Master rank), 61-tick cooldown, moving attacks, 2.7025 px/tick movement, and Blink. Its five-tile automatic engagement closes to melee reach. Magic uses a five-tile orb primary, retaining 23 damage, 25% penetration (50% at Master rank), and 91-tick cooldown, and stops to fire. Novices retain automatic Charge at 1.5× speed for one second. War Adepts and Masters charge at 2× speed for up to four seconds, ending on their first committed primary attack (including a miss), loss of a legal target, or replacement of the engagement order. Both use the existing 15-second cooldown from activation against a hostile unit within five tiles (center distance), at least two tiles away or moving away; Charge has no selectable command and does not grant moving attacks. Wind Blink reaches twelve tiles with no return recast, while Ekat retains its five-tile Dash and return. Wind Adepts hold one Blink charge; Masters hold two. Each spent charge recharges sequentially in eighteen seconds, and promotion grants the additional ready charge without resetting an existing recharge. War uses 1.75-tile spear reach (`DAO_WAR_RANGE_TILES`) and 100% primary armor penetration at both ranks, with 35 primary damage at Adept rank and 84 at Master rank (the ordinary rounded 42 doubled). Its cooldown, defensive armor and HP bonuses remain unchanged. Novice primary penetration remains 50%; ability weapons retain their own penetration. Its sprite scale remains 0.56. The Novice collision/interaction radius is 17 world pixels; Wind and Magic retain independent 26-pixel radii, while War retains 18.2 pixels (26 × `DAO_WAR_BODY_SCALE`, 0.7). Master body scaling is unchanged. Proving/Tournament Grounds choose spawn exits using the finished Adept’s body before materializing and evolving the queued Novice, so a smaller entrant cannot create an overlapping larger exit body. Novice artwork is unchanged, and its direct/outer click radius remains 19.5 pixels independently of the smaller collision/marquee footprint. The two starting Novices stand five tiles toward the enemy from the Nexus to clear the base with its larger body. These footprints cover the rendered torsos instead of allowing tightly stacked bodies. Sprite origins center each torso on the authoritative position, including the War atlas's forward-offset torso. Weapons, scarves, and the presentation-only 11.2-pixel War lunge may extend outside the body footprint. `DAO_WAR_BODY_SCALE` remains mirrored for artwork, selection, and collision geometry. `DAO_WAR_RANGE_TILES` and `DAO_RANGED_RANGE_TILES` are mirrored in client config and range overlays.
+Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md). Wind Adepts and Masters have 14 tiles of base sight, one less than the Scout Car’s 15 (Novices, War, and Magic retain 11). Wind uses the base Disciple’s 0.75-tile sword reach, retaining 23 damage, 25% penetration (50% at Master rank), 61-tick cooldown, moving attacks, 2.7025 px/tick movement, and Blink. Its five-tile automatic engagement closes to melee reach. Magic uses a five-tile orb primary, retaining 23 damage, 25% penetration (50% at Master rank), and 91-tick cooldown, and stops to fire. Novices retain automatic Charge at 1.5× speed for one second. War Adepts and Masters charge at 2× speed for up to four seconds, ending on their first committed primary attack (including a miss), loss of a legal target, or replacement of the engagement order. Both use the existing 15-second cooldown from activation against a hostile unit within five tiles (center distance), at least two tiles away or moving away; Charge has no selectable command and does not grant moving attacks. Wind Blink reaches twelve tiles with no return recast, while Ekat retains its five-tile Dash and return. Wind Adepts hold one Blink charge; Masters hold two. Each spent charge recharges sequentially in eighteen seconds, and promotion grants the additional ready charge without resetting an existing recharge. War uses 1.75-tile spear reach (`DAO_WAR_RANGE_TILES`) and 100% primary armor penetration at both ranks, with 35 primary damage at Adept rank and 63 at Master rank (the ordinary rounded 42 multiplied by 1.5). Its cooldown, defensive armor and HP bonuses remain unchanged. Novice primary penetration remains 50%; ability weapons retain their own penetration. Its sprite scale remains 0.56. The Novice collision/interaction radius is 17 world pixels; Wind and Magic retain independent 26-pixel radii, while War retains 18.2 pixels (26 × `DAO_WAR_BODY_SCALE`, 0.7). Master body scaling is unchanged. Proving/Tournament Grounds choose spawn exits using the finished Adept’s body before materializing and evolving the queued Novice, so a smaller entrant cannot create an overlapping larger exit body. Novice artwork is unchanged, and its direct/outer click radius remains 19.5 pixels independently of the smaller collision/marquee footprint. The two starting Novices stand five tiles toward the enemy from the Nexus to clear the base with its larger body. These footprints cover the rendered torsos instead of allowing tightly stacked bodies. Sprite origins center each torso on the authoritative position, including the War atlas's forward-offset torso. Weapons, scarves, and the presentation-only 11.2-pixel War lunge may extend outside the body footprint. `DAO_WAR_BODY_SCALE` remains mirrored for artwork, selection, and collision geometry. `DAO_WAR_RANGE_TILES` and `DAO_RANGED_RANGE_TILES` are mirrored in client config and range overlays.
 
 War Adepts can cast Throw Sword with a 40-second cooldown; War Masters retain the normal 20-second cooldown. Advancement preserves a cooldown already in progress. It uses fractional ability range metadata: 7.5 tiles, 100/11 px/tick, and a
 0.9-tile damage width and zero armor penetration (5/10 damage against armored
@@ -934,7 +948,7 @@ placement, cancellation, damage, fog and destruction apply. See [Shop](shop.md) 
 At 200 insight, each living Adept automatically becomes its matching Master and fully
 heals. Relative to that path’s Adept, size/collision ×1.2, movement ×1.1, ordinary
 attack damage ×1.2 (nearest integer), maximum HP ×1.4. No resource or supply cost,
-research or attack-rate change; War Masters halve Throw Sword cooldown to 20 seconds and double their otherwise rank-scaled primary damage from 42 to 84; both War ranks share the four-second, 2× Charge; Magic Masters double Shield capacity to 300 HP and extend lifetime to fifteen seconds; Wind Masters gain a second Blink charge; no repeat advancement. Adept maximum HP is 150 (Wind/Magic) or 176 (War), a 30% increase rounded to
+research or attack-rate change; War Masters halve Throw Sword cooldown to 20 seconds and increase their otherwise rank-scaled primary damage by 50%, from 42 to 63; both War ranks share the four-second, 2× Charge; Magic Masters double Shield capacity to 300 HP and extend lifetime to fifteen seconds; Wind Masters gain a second Blink charge; no repeat advancement. Adept maximum HP is 150 (Wind/Magic) or 176 (War), a 30% increase rounded to
 whole HP; Novices have 58 HP. Master HP follows the existing ×1.4 advancement
 multiplier after Adept rounding: 210 (Wind/Magic) or 246 (War). See [Master rules and review](dao-masters.md).
 
@@ -1032,3 +1046,8 @@ the Pavilion: 100 steel / 25 oil, 560 build ticks, 120 HP. Charge, Shield and Th
 are permanent independent unlocks at 100 steel / 100 oil each and take 20 seconds.
 Novice/War Charge, Magic Shield and War Throw Sword are gated at both ranks.
 Wind Blink and Magic Vector Field need no research.
+
+Bow Novice approved brief and complete rules: [Bow Novice](bow-novice.md). Both base kinds
+share the existing insight, shop inventory, tournament/training and Dao evolution rules.
+Bow Novice uses the preserved Wind archer strip and `disciple_arrow` profile (5 damage,
+5 tiles, 32 ticks, zero penetration). Sword Disciple retains its existing melee rules.

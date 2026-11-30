@@ -39,6 +39,22 @@
       "map": "Lighting Test",
       "playerCount": 2,
       "filename": "lighting-test.json"
+    },
+    {
+      "id": "panzerfaust-cardinal-candidate",
+      "title": "Panzerfaust cardinal candidates",
+      "description": "Four cardinal directions and four key poses; candidate review with temporary animation holds. Riflemen for scale; invulnerable practice targets.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "panzerfaust-cardinal-candidate.json"
+    },
+    {
+      "id": "panzerfaust-rifleman-motion",
+      "title": "Panzerfaust combined review",
+      "description": "Four cardinal directions plus four Rifleman-motion diagonals together, with Rifleman scale references and infantry targets. Intermediate angles snap to the nearest of these eight views; diagonal idle and launcher/spent poses remain placeholders.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "panzerfaust-rifleman-motion.json"
     }
   ]
 }

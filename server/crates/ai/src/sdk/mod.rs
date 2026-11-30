@@ -6,6 +6,7 @@
 pub(crate) mod actions;
 pub(crate) mod base_placement;
 mod bases;
+mod chat;
 mod defense;
 mod frame;
 mod ground_route;
@@ -20,15 +21,18 @@ pub use actions::{
     ReservationNamespace, UnitGroup, MAX_ACTIONS_PER_STEP,
 };
 pub use bases::{AiBaseDepot, AiBaseEvidence, AiBaseSite, AiBaseSiteId, AiRankedBase};
+pub use chat::AiChatTag;
 pub use defense::{
     DefenseMode, DefensePlan, DefensePlanner, DefenseReservation, DefenseSector, DefenseSlot,
     DEFENSE_PLANNER_SOURCE,
 };
 pub use frame::{
-    AiAbilityState, AiBuildObservation, AiBuildObservationPhase, AiCompletion, AiCultivatorState, AiShield,
-    AiDao, AiEconomy, AiEntity, AiEntityState, AiFrame, AiHealth, AiMap, AiPlayer, AiProduction, AiRememberedContact,
-    AiResource, AiResourceAmount, AiSmokeCloud, AiTerrain,
+    AiAbilityState, AiBuildObservation, AiBuildObservationPhase, AiCompletion, AiCultivatorState,
+    AiDao, AiEconomy, AiEntity, AiEntityState, AiFrame, AiHealth, AiMap, AiPlayer, AiProduction,
+    AiRememberedContact, AiResource, AiResourceAmount, AiResourceTotals, AiShield, AiSmokeCloud,
+    AiTerrain,
 };
+pub(crate) use ground_route::ground_route_corners;
 pub use ground_route::AiGroundReachability;
 pub use losses::AiLosses;
 pub use pullback::{PullbackMemory, PullbackMove, PullbackParams, PullbackPlan, PullbackUnit};

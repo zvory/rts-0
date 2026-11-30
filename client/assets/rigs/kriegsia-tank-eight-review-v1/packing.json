@@ -1,0 +1,772 @@
+{
+  "status": "technical-checks-not-appearance-approval",
+  "hullHeadingRemap": [
+    4,
+    5,
+    6,
+    3,
+    0,
+    1,
+    2,
+    7
+  ],
+  "reason": "Uniform physical model-area calibration, with ring-pinned registration; raw images are unchanged.",
+  "zeroClippedPixels": true,
+  "alphaCoverageErrorMax": 1,
+  "hullDeckAreaSpreadBefore": 0.30231322705332064,
+  "hullDeckAreaSpreadAfter": 1.0880185641326534e-14,
+  "records": [
+    {
+      "part": "hull",
+      "heading": "north",
+      "frame": 0,
+      "sourceCellIndex": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        222,
+        247.75416840050224
+      ],
+      "attachmentPoint": [
+        222,
+        196
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.467411230569065,
+      "principalExtentScale": 0.4531824039460891,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "upper-deck-model-area",
+        "sourceArea": 31050,
+        "targetArea": 6783.594675247819,
+        "deckCorners": [
+          [
+            151,
+            525
+          ],
+          [
+            286,
+            525
+          ],
+          [
+            286,
+            755
+          ],
+          [
+            151,
+            755
+          ]
+        ],
+        "modelDeckAreaWorldPixels": 1695.8986688119548,
+        "previousDeckAreaWorldPixels": 1594.2179357998407,
+        "packedDeckAreaWorldPixels": 1695.898668811955
+      },
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 0.3023849503333622
+    },
+    {
+      "part": "hull",
+      "heading": "ne",
+      "frame": 1,
+      "sourceCellIndex": 5,
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        206.7052818464087,
+        244.77947727598917
+      ],
+      "attachmentPoint": [
+        215,
+        196
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.46886310354525507,
+      "principalExtentScale": 0.4869065929871313,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "upper-deck-model-area",
+        "sourceArea": 30858,
+        "targetArea": 6783.594675247761,
+        "deckCorners": [
+          [
+            683,
+            529
+          ],
+          [
+            788,
+            615
+          ],
+          [
+            612,
+            767
+          ],
+          [
+            509,
+            681
+          ]
+        ],
+        "modelDeckAreaWorldPixels": 1695.8986688119403,
+        "previousDeckAreaWorldPixels": 1828.9384647056545,
+        "packedDeckAreaWorldPixels": 1695.8986688119403
+      },
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 7.441560399555726
+    },
+    {
+      "part": "hull",
+      "heading": "east",
+      "frame": 2,
+      "sourceCellIndex": 6,
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        204.6506017214579,
+        243.19994085948017
+      ],
+      "attachmentPoint": [
+        217,
+        199
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.44536582884014814,
+      "principalExtentScale": 0.4273265781538422,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "upper-deck-model-area",
+        "sourceArea": 34200,
+        "targetArea": 6783.594675247747,
+        "deckCorners": [
+          [
+            1254,
+            587
+          ],
+          [
+            1254,
+            707
+          ],
+          [
+            969,
+            707
+          ],
+          [
+            969,
+            587
+          ]
+        ],
+        "modelDeckAreaWorldPixels": 1695.8986688119367,
+        "previousDeckAreaWorldPixels": 1561.298437591544,
+        "packedDeckAreaWorldPixels": 1695.8986688119367
+      },
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 1.2969958151394962
+    },
+    {
+      "part": "hull",
+      "heading": "se",
+      "frame": 3,
+      "sourceCellIndex": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        212.9419799229628,
+        232.18601887836797
+      ],
+      "attachmentPoint": [
+        221,
+        198
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4826355927814873,
+      "principalExtentScale": 0.5174480374585884,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "upper-deck-model-area",
+        "sourceArea": 29122,
+        "targetArea": 6783.594675247776,
+        "deckCorners": [
+          [
+            1692,
+            240
+          ],
+          [
+            1585,
+            322
+          ],
+          [
+            1428,
+            167
+          ],
+          [
+            1533,
+            87
+          ]
+        ],
+        "modelDeckAreaWorldPixels": 1695.898668811944,
+        "previousDeckAreaWorldPixels": 1949.371868535476,
+        "packedDeckAreaWorldPixels": 1695.898668811944
+      },
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 5.48605338880833
+    },
+    {
+      "part": "hull",
+      "heading": "south",
+      "frame": 4,
+      "sourceCellIndex": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        222,
+        227.23928206391633
+      ],
+      "attachmentPoint": [
+        222,
+        194
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4566827593565039,
+      "principalExtentScale": 0.43238957797984423,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "upper-deck-model-area",
+        "sourceArea": 32526,
+        "targetArea": 6783.594675247819,
+        "deckCorners": [
+          [
+            290,
+            319
+          ],
+          [
+            151,
+            319
+          ],
+          [
+            151,
+            85
+          ],
+          [
+            290,
+            85
+          ]
+        ],
+        "modelDeckAreaWorldPixels": 1695.8986688119548,
+        "previousDeckAreaWorldPixels": 1520.2713154143473,
+        "packedDeckAreaWorldPixels": 1695.8986688119548
+      },
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 0.055592312046996994
+    },
+    {
+      "part": "hull",
+      "heading": "sw",
+      "frame": 5,
+      "sourceCellIndex": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        224.38155730839253,
+        228.55862031063373
+      ],
+      "attachmentPoint": [
+        216,
+        193
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.46400533378585956,
+      "principalExtentScale": 0.4739305803184857,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "upper-deck-model-area",
+        "sourceArea": 31507.5,
+        "targetArea": 6783.594675247761,
+        "deckCorners": [
+          [
+            618,
+            339
+          ],
+          [
+            511,
+            259
+          ],
+          [
+            685,
+            96
+          ],
+          [
+            791,
+            184
+          ]
+        ],
+        "modelDeckAreaWorldPixels": 1695.8986688119403,
+        "previousDeckAreaWorldPixels": 1769.2264294335578,
+        "packedDeckAreaWorldPixels": 1695.8986688119405
+      },
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 7.7663809410305475
+    },
+    {
+      "part": "hull",
+      "heading": "west",
+      "frame": 6,
+      "sourceCellIndex": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        233.77830373969013,
+        237.1559267080952
+      ],
+      "attachmentPoint": [
+        222,
+        195
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4669602789632844,
+      "principalExtentScale": 0.438701997227532,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "upper-deck-model-area",
+        "sourceArea": 31110,
+        "targetArea": 6783.594675247761,
+        "deckCorners": [
+          [
+            981,
+            262
+          ],
+          [
+            981,
+            140
+          ],
+          [
+            1236,
+            140
+          ],
+          [
+            1236,
+            262
+          ]
+        ],
+        "modelDeckAreaWorldPixels": 1695.8986688119403,
+        "previousDeckAreaWorldPixels": 1496.853313043762,
+        "packedDeckAreaWorldPixels": 1695.8986688119405
+      },
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 1.8219412936556978
+    },
+    {
+      "part": "hull",
+      "heading": "nw",
+      "frame": 7,
+      "sourceCellIndex": 7,
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        238.15647672361388,
+        248.96650876189145
+      ],
+      "attachmentPoint": [
+        230,
+        201
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4768097094259661,
+      "principalExtentScale": 0.5005840994316808,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "upper-deck-model-area",
+        "sourceArea": 29838,
+        "targetArea": 6783.594675247761,
+        "deckCorners": [
+          [
+            1427,
+            610
+          ],
+          [
+            1537,
+            533
+          ],
+          [
+            1699,
+            684
+          ],
+          [
+            1587,
+            766
+          ]
+        ],
+        "modelDeckAreaWorldPixels": 1695.8986688119403,
+        "previousDeckAreaWorldPixels": 1869.2346346842467,
+        "packedDeckAreaWorldPixels": 1695.8986688119403
+      },
+      "clipped": 0,
+      "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+      "principalAngleErrorDegrees": 5.723338712150905
+    },
+    {
+      "part": "turret",
+      "heading": "north",
+      "frame": 8,
+      "sourceCellIndex": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        221,
+        327.784654185465
+      ],
+      "attachmentPoint": [
+        221,
+        274
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4497654564393335,
+      "principalExtentScale": 0.4189263097403634,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "painted-turret-model-area",
+        "sourceArea": 12350,
+        "guideArea": 17364,
+        "targetArea": 2498.268727705113
+      },
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 0.07754061075536356
+    },
+    {
+      "part": "turret",
+      "heading": "ne",
+      "frame": 9,
+      "sourceCellIndex": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        172.59668741039684,
+        313.4180981098321
+      ],
+      "attachmentPoint": [
+        181,
+        264
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4628040734004935,
+      "principalExtentScale": 0.4519111965905357,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "painted-turret-model-area",
+        "sourceArea": 11762,
+        "guideArea": 17510,
+        "targetArea": 2519.274673008323
+      },
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 5.88616585522135
+    },
+    {
+      "part": "turret",
+      "heading": "east",
+      "frame": 10,
+      "sourceCellIndex": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        152.2616129908286,
+        295.59217702362537
+      ],
+      "attachmentPoint": [
+        165,
+        250
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4317658111690367,
+      "principalExtentScale": 0.44745172139884803,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "painted-turret-model-area",
+        "sourceArea": 13094,
+        "guideArea": 16966,
+        "targetArea": 2441.005945303211
+      },
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 4.964947507693239
+    },
+    {
+      "part": "turret",
+      "heading": "se",
+      "frame": 11,
+      "sourceCellIndex": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        193.06455982771428,
+        282.90845933565873
+      ],
+      "attachmentPoint": [
+        202,
+        245
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4352429451196407,
+      "principalExtentScale": 0.46355303067032283,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "painted-turret-model-area",
+        "sourceArea": 12676,
+        "guideArea": 16690,
+        "targetArea": 2401.296076099881
+      },
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 0.43845640560766697
+    },
+    {
+      "part": "turret",
+      "heading": "south",
+      "frame": 12,
+      "sourceCellIndex": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        221,
+        236.0551584912162
+      ],
+      "attachmentPoint": [
+        221,
+        201
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.43302634206552154,
+      "principalExtentScale": 0.4261551963065963,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "painted-turret-model-area",
+        "sourceArea": 12513,
+        "guideArea": 16308,
+        "targetArea": 2346.33531510107
+      },
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 0.18635259349889566
+    },
+    {
+      "part": "turret",
+      "heading": "sw",
+      "frame": 13,
+      "sourceCellIndex": 5,
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        245.8443953913326,
+        259.5222033359611
+      ],
+      "attachmentPoint": [
+        237,
+        222
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.43972336428301717,
+      "principalExtentScale": 0.46574948930677074,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "painted-turret-model-area",
+        "sourceArea": 12419,
+        "guideArea": 16690,
+        "targetArea": 2401.296076099881
+      },
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 3.3497917428995265
+    },
+    {
+      "part": "turret",
+      "heading": "west",
+      "frame": 14,
+      "sourceCellIndex": 6,
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        272.7848355271997,
+        281.7584217023988
+      ],
+      "attachmentPoint": [
+        260,
+        236
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.43019716509444134,
+      "principalExtentScale": 0.4612530503860138,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "painted-turret-model-area",
+        "sourceArea": 13185,
+        "guideArea": 16960,
+        "targetArea": 2440.142687277051
+      },
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 1.262292624116867
+    },
+    {
+      "part": "turret",
+      "heading": "nw",
+      "frame": 15,
+      "sourceCellIndex": 7,
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        275.8273540873102,
+        284.91179617388514
+      ],
+      "attachmentPoint": [
+        267,
+        233
+      ],
+      "texturePivot": [
+        160,
+        176
+      ],
+      "scale": 0.4405722550675485,
+      "principalExtentScale": 0.4936656487463059,
+      "worldScale": 0.5,
+      "worldPerMetre": 11,
+      "registration": {
+        "method": "painted-turret-model-area",
+        "sourceArea": 12979,
+        "guideArea": 17510,
+        "targetArea": 2519.274673008323
+      },
+      "clipped": 0,
+      "sourceSha256": "a0c46c454aeb61d9ff0c91a200b062699fc65178ba0eeaf526808985831af2ce",
+      "principalAngleErrorDegrees": 4.219889404932985
+    }
+  ]
+}

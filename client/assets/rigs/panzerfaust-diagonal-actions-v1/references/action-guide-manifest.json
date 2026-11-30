@@ -1,0 +1,411 @@
+{
+  "status": "geometry-only-not-appearance-approval",
+  "headings": [
+    "ne",
+    "se",
+    "sw",
+    "nw"
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "pixelsPerUnit": 120,
+  "cellSize": 512,
+  "sheets": {
+    "idle": {
+      "sha256": "926ff06dd8e82a244008c21ce029567f428659a81f13f7c092f71d28bea7cd7f",
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "heading": "ne",
+          "role": "idle",
+          "bounds": {
+            "left": 208.8588745030457,
+            "top": 84.14805802008493,
+            "right": 307.816975076253,
+            "bottom": 244.02163286528918
+          }
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "heading": "ne",
+          "role": "idle-breathe",
+          "bounds": {
+            "left": 208.8588745030457,
+            "top": 83.59742464118793,
+            "right": 307.816975076253,
+            "bottom": 244.02163286528918
+          }
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "heading": "ne",
+          "role": "unsling",
+          "bounds": {
+            "left": 228.64312951206645,
+            "top": 74.59848531220499,
+            "right": 367.34592569807353,
+            "bottom": 244.02163286528918
+          }
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "heading": "ne",
+          "role": "launcher-aim",
+          "bounds": {
+            "left": 228.64312951206645,
+            "top": 60.832650839779916,
+            "right": 367.34592569807353,
+            "bottom": 244.02163286528918
+          }
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "heading": "se",
+          "role": "idle",
+          "bounds": {
+            "left": 225.96657553452448,
+            "top": 59.12540991741554,
+            "right": 307.4153298556688,
+            "bottom": 263.4603261264603
+          }
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "heading": "se",
+          "role": "idle-breathe",
+          "bounds": {
+            "left": 225.96657553452448,
+            "top": 58.574776538518506,
+            "right": 307.4153298556688,
+            "bottom": 262.90969274756327
+          }
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "heading": "se",
+          "role": "unsling",
+          "bounds": {
+            "left": 229.78482555455938,
+            "top": 98.781970754886,
+            "right": 346.981250399901,
+            "bottom": 260.7033982670688
+          }
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "heading": "se",
+          "role": "launcher-aim",
+          "bounds": {
+            "left": 229.79540437942904,
+            "top": 98.781970754886,
+            "right": 346.981250399901,
+            "bottom": 260.7033982670688
+          }
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "heading": "sw",
+          "role": "idle",
+          "bounds": {
+            "left": 204.18302492374698,
+            "top": 89.7086464873448,
+            "right": 303.14112549695426,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "heading": "sw",
+          "role": "idle-breathe",
+          "bounds": {
+            "left": 204.18302492374698,
+            "top": 89.15801310844779,
+            "right": 303.14112549695426,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "heading": "sw",
+          "role": "unsling",
+          "bounds": {
+            "left": 144.65407430192647,
+            "top": 98.781970754886,
+            "right": 283.3568704879335,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "heading": "sw",
+          "role": "launcher-aim",
+          "bounds": {
+            "left": 144.65407430192647,
+            "top": 98.781970754886,
+            "right": 283.3568704879335,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "heading": "nw",
+          "role": "idle",
+          "bounds": {
+            "left": 204.58467014433123,
+            "top": 98.781970754886,
+            "right": 286.0334244654755,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "heading": "nw",
+          "role": "idle-breathe",
+          "bounds": {
+            "left": 204.58467014433123,
+            "top": 98.231337375989,
+            "right": 286.0334244654755,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "heading": "nw",
+          "role": "unsling",
+          "bounds": {
+            "left": 165.018749600099,
+            "top": 57.91671991042543,
+            "right": 282.21517444544065,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "heading": "nw",
+          "role": "launcher-aim",
+          "bounds": {
+            "left": 165.018749600099,
+            "top": 44.15088543800033,
+            "right": 282.20459562057096,
+            "bottom": 252.36251556617898
+          }
+        }
+      ]
+    },
+    "launcher": {
+      "sha256": "350071e08ab4b73bb5246c7f124625841193d2cede361128a3f302c4f2d92374",
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "heading": "ne",
+          "role": "reach",
+          "bounds": {
+            "left": 228.64312951206645,
+            "top": 86.29944461376635,
+            "right": 367.34592569807353,
+            "bottom": 244.02163286528918
+          }
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "heading": "ne",
+          "role": "shoulder",
+          "bounds": {
+            "left": 228.64312951206645,
+            "top": 60.832650839779916,
+            "right": 367.34592569807353,
+            "bottom": 244.02163286528918
+          }
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "heading": "ne",
+          "role": "empty-release",
+          "bounds": {
+            "left": 228.64312951206645,
+            "top": 79.40449324122369,
+            "right": 345.09545442950497,
+            "bottom": 244.02163286528918
+          }
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "heading": "ne",
+          "role": "empty-lower",
+          "bounds": {
+            "left": 221.54168550508246,
+            "top": 98.781970754886,
+            "right": 338.9482414131533,
+            "bottom": 244.02163286528918
+          }
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "heading": "se",
+          "role": "reach",
+          "bounds": {
+            "left": 229.7822071002954,
+            "top": 98.781970754886,
+            "right": 346.981250399901,
+            "bottom": 260.7033982670688
+          }
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "heading": "se",
+          "role": "shoulder",
+          "bounds": {
+            "left": 229.79540437942904,
+            "top": 98.781970754886,
+            "right": 346.981250399901,
+            "bottom": 260.7033982670688
+          }
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "heading": "se",
+          "role": "empty-release",
+          "bounds": {
+            "left": 229.69562773986044,
+            "top": 98.781970754886,
+            "right": 324.73077913133244,
+            "bottom": 260.7033982670688
+          }
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "heading": "se",
+          "role": "empty-lower",
+          "bounds": {
+            "left": 221.54168550508248,
+            "top": 98.781970754886,
+            "right": 318.5835661149808,
+            "bottom": 260.7033982670688
+          }
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "heading": "sw",
+          "role": "reach",
+          "bounds": {
+            "left": 144.65407430192647,
+            "top": 98.781970754886,
+            "right": 283.3568704879335,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "heading": "sw",
+          "role": "shoulder",
+          "bounds": {
+            "left": 144.65407430192647,
+            "top": 98.781970754886,
+            "right": 283.3568704879335,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "heading": "sw",
+          "role": "empty-release",
+          "bounds": {
+            "left": 166.90454557049503,
+            "top": 98.781970754886,
+            "right": 283.3568704879335,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "heading": "sw",
+          "role": "empty-lower",
+          "bounds": {
+            "left": 173.0517585868467,
+            "top": 98.781970754886,
+            "right": 290.45831449491754,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "heading": "nw",
+          "role": "reach",
+          "bounds": {
+            "left": 165.018749600099,
+            "top": 69.6176792119868,
+            "right": 282.2177928997046,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "heading": "nw",
+          "role": "shoulder",
+          "bounds": {
+            "left": 165.018749600099,
+            "top": 44.15088543800033,
+            "right": 282.20459562057096,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "heading": "nw",
+          "role": "empty-release",
+          "bounds": {
+            "left": 187.26922086866756,
+            "top": 62.722727839444104,
+            "right": 282.3043722601396,
+            "bottom": 252.36251556617898
+          }
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "heading": "nw",
+          "role": "empty-lower",
+          "bounds": {
+            "left": 193.41643388501925,
+            "top": 98.781970754886,
+            "right": 290.45831449491754,
+            "bottom": 252.36251556617898
+          }
+        }
+      ]
+    }
+  }
+}

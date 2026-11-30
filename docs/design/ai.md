@@ -16,7 +16,7 @@ The player-facing lobby supports five AI profile IDs:
 - jeffs_ai_v1_1 — Jeff's AI (V1.1), the default opponent: Jeff's AI V1.0 plus the V1.1 changes, played with the feature set fixed in `JEFF_V1_1_FEATURES` (profiles.rs). On a symmetric map it decides in one frame, as if on the start it won more from (`live/mirror.rs`), so both starts play the same way.
 - rush_ai — Rush AI, an immediate infantry attack with forward construction.
 - pressure_ai — Pressure AI, the AI 2.1 economy and technology with independent forward staging and a value-based response.
-- eco_ai — Eco AI, a defensive six-base economy using the SDK cut/garrison planner, Machine Gunner/Panzerfaust infantry, and staged Tank production.
+- eco_ai — Eco AI, an expanding economy using the SDK cut/garrison planner, Machine Gunner/Panzerfaust infantry, Command Car-supported Tanks, and capacity-triggered staged assaults.
 
 `ai_turtle` is deprecated and internal-only. It remains registered for offline self-play,
 diagnostics, and observer-only AI sessions, but it is not exposed in the lobby and the server
@@ -136,6 +136,11 @@ Entity records retain the public `occupied_trench_id` from that same recipient s
 strategies can recognize active entrenchment without inspecting enemy research or private state.
 Owned entities, currently visible allies, currently visible enemies, and remembered contacts are
 separate collections. A remembered contact is stale last-seen knowledge, never a current target.
+`AiFrame::lifetime_mined()` exposes only the controller's own authoritative cumulative Steel/Oil
+collection, excluding initial money/refunds. The canonical host gets it through
+`Game::lifetime_mined_for(player)` and prepared hosts pass `AiThinkContext::own_lifetime_mined`.
+The value is unchanged by Jeff's coordinate mirror. Automatic Pump Jack deaths keep their counts
+but contribute zero resource value, matching observer analysis.
 
 Static resource locations are public, but `AiResourceAmount::Unknown` is retained until a
 recipient-scoped resource delta or visible node reveals a quantity. The public frame never exposes
@@ -158,7 +163,7 @@ and radius are public for every visible Shield.
 order. Its supported helpers are paid explicit-site build, `build_when_funded` (travel now,
 wait for funding at the site), unpriced `queue_build`/`queue_train`, resume-without-repay, train, standing
 production repeat, research, gather, move, atomic Move routes, attack-move, attack-move routes, direct attack, Hold Position, and Anti-Tank
-Gun setup. Cultivator helpers cover free self-targeted casts (`cast_self`, such as a Novice's Dao
+Gun setup, and ordinary `use_ability` commands. Cultivator helpers cover free self-targeted casts (`cast_self`, such as a Novice's Dao
 choice), free point casts (`cast_at`: Throw Sword, Shield, Blink), Vector Field with its direction,
 Shop purchases (`buy_item`, which pays the item's Oil and refuses a second copy of the same item for
 the same recipient in one step), and Tournament Grounds entry (a reserved move onto the Grounds'
@@ -169,7 +174,7 @@ player's completed Daos, each producer's paid current Dao, and Daos emitted earl
 canonicalizes tactical unit IDs into a sorted, deduplicated, non-empty set; caller-ordered worker,
 resource-node, and producer candidate lists are not normalized. `attack_move_route` reserves a
 group once and emits an initial unqueued AttackMove followed by queued waypoints in order. Its
-whole route must fit the local action capacity before any request or reservation changes.
+whole route must fit the local action capacity before any request or reservation changes. `use_ability` reserves its actors and action capacity, while native execution validates ability carrier, readiness, targeting, and cost; policies can inspect owned entities’ projected ability states.
 
 The builder tracks Steel, Oil, and free Supply plus independent actor, resource-node, and producer
 reservation namespaces. Every helper completes local preflight before changing the budget,
@@ -308,11 +313,16 @@ the previous surviving partition extended with new sites. Each search evaluates 
 candidate merges, preserving useful shared cuts across the fifth-site transition without
 exponential subset enumeration. Removed sites invalidate any old group containing them. The planner does not choose expansion timing,
 assign entity IDs, issue orders, or take tactical ownership from its caller.
-Garrison sectors use the public base center and offer posts in a three-to-five-tile ring around
+Garrison sectors use the public base center and offer posts in a seven-to-nine-tile ring around
 it. After a forward-facing first post, successive posts maximize separation around the legal
 ring instead of clustering at one forward point. Known obstacles, entrenchment restrictions,
 reachable paths, reserved building footprints and Engineer access still restrict available posts;
 a blocked or exhausted ring leaves staffing unallocated rather than piling units onto a fallback.
+`with_garrison_posts_per_base(n)` opts into fixed observation rings (one to sixteen posts per
+completed requested base), allocating scarce budgets in rounds instead of economic weights.
+`reserve_posts` excludes another formation's planned posts from slot allocation without turning
+friendly guards into walls for route reachability or cut geometry. Eco uses a four-post observer
+planner alongside its normal hybrid planner and includes both sets when parking armor.
 `plan_with_expansion` combines validated completed owned sites with one prospective site in the
 same geometry and economic staffing allocation. It never substitutes the expansion for the owned
 base set. With nonzero budget it allocates one physically supported expansion post first, so a
@@ -322,6 +332,9 @@ ordinary all-owned-base planning has no per-base minimum. `plan_expansion_reserv
 cut and garrison scoring reserve the structure plus a one-tile Engineer access ring and defender
 body radius. Changed reservations invalidate cached placements; all sector/global slots remain
 consistent. Unsupported space stays unallocated rather than duplicating a surviving post.
+`plan_claim` uses the same combined owned/prospective geometry and reservations, while allowing
+known hostile occupation of the prospective site for a deliberate territorial assault. It does
+not legalize occupied construction footprints or relax the ordinary expansion helper's checks.
 
 Staffing combines uniquely attributed remaining-Steel/production value with decreasing urgency
 as enemy ground approach time increases. Each 100 remaining Steel contributes one economic value
@@ -345,8 +358,8 @@ Its economy builds one Barracks and a Training Centre on one base, enables Machi
 auto-production, and completes Entrenchment before expanding. At two completed bases it builds
 an Engineering Complex, queues Tank Production research on its scaffold, then builds the first
 Vehicle Works and second Barracks. Panzerfaust and Methamphetamines research are queued at two
-bases. At three bases it targets two Works and three Barracks (the Barracks cap); at four bases it completes the third
-Works before expanding to bases five and six. Expansion stops at six completed bases. Beyond six,
+bases. At three bases it requests one Command Car and targets two Works and three Barracks (the Barracks cap); at four bases it completes the third
+Works before resuming expansion. Expansion targets half the map’s base sites plus one (seven on Classic). After that target,
 all completed Works actively producing Tanks without a resource wait trigger another Works;
 desired capacity persists to replace destroyed Works. No stockpile or income threshold drives
 these decisions.
@@ -357,20 +370,125 @@ a Panzerfaust's Oil wait from blocking a Machine Gunner producer. Every Vehicle 
 auto-production enabled, including during travel, construction, research and resource waits.
 Standing orders are configured once per state transition, including on unfinished buildings, and
 recover after producer destruction. Eco does not maintain a spending ledger or forecast income.
-It uses `queue_build`, `queue_research`, and (only to replace a missing Engineer) `queue_train`
+It uses `queue_build`, `queue_research`, and `queue_train` for a missing Engineer or Command Car
 without requiring funds. The native scheduler pays eligible manual orders before automatic
 production for both human and AI seats. Travelling Engineers and research on unfinished buildings
 become spending priorities only once their orders can start, matching player behavior. Paid automatic
 jobs continue working. Supply uses the game's fixed cap and native production waits.
-Tanks form one concentrated reserve near the centroid of completed owned base sites, weighted
+Tanks form one concentrated reserve near the centroid of owned and prospective expansion base sites, weighted
 by remaining Steel stock (unknown deposits use the same 312.5 planning estimate as defense scoring).
 When all deposits are exhausted, the average completed-base position is the fallback. The nearest
 body-clear reachable reserve anchor is chosen; disconnected components form local reserves rather
 than crossing impassable terrain. Stable posts form a square grid with two-tile spacing, exclude infantry slots
-and the reserved Depot footprint, and tolerate small centroid shifts without reshuffling parked units. Combat regrouping uses
-separate two-tile Tank grid destinations as well. Bounded atomic Move
+and the reserved Depot footprint, and tolerate small centroid shifts without reshuffling parked units. Local combat staging also uses
+separate two-tile Tank grid destinations. Bounded atomic Move
 route batches reserve each Tank once and retain all queued corners, gathering armor without acquiring fights en route; idle/stalled units retry and released
 responders return to reserve. Armor does not entrench. Supply and standing production remain native.
+Eco targets one Command Car per completed base beyond the second, replaces losses,
+and keeps Tank auto-production enabled. The car follows the greatest Tank concentration within
+a nine-tile clustering radius, prioritizing attacking/mobilized Tanks over idle reserves. It parks
+two tiles toward home from the cluster, uses body-aware queued routes and a two-tile destination
+deadband, and casts ready Breakthrough when it can cover an engaged Tank group with visible enemies
+nearby or while escorting a claim. Cars rotate casts and wait for active Breakthrough to expire. Support commands run before large infantry batches so the action cap cannot starve the car.
+
+At four completed bases Eco queues Tank Plus, then Scout Plane research at an Engineering Complex. After the
+research completes, one ready Command Car launch is held for an incoming defensive incident;
+spare ready carriers rotate sorties toward public enemy-side base sites, excluding known friendly
+Depots. The reserve is a ready ability, not a stored plane unit. Defensive sorties may spend it;
+routine flights resume only when another ready launch can remain in reserve. Same-area sorties
+are deduplicated for their thirty-second lifetime, with local cooldown bookkeeping preventing
+repeated orders before the native snapshot updates. Defensive observations refresh before reconnaissance without issuing troop orders; the troop
+controller then consumes that preparation once in the same tick. Reconnaissance runs before support movement
+and Breakthrough, and uses only current defensive contacts and public geography. Defensive flights must be able
+to reach the incident within eighty percent of their lifetime, preserving observation time; an
+unreachable incident neither spends the reserve nor creates a covered-area record.
+
+Recon sortie coverage is reconciled with observed living owned planes after launch; losing a
+plane releases coverage immediately rather than waiting for its nominal lifetime.
+
+Eco uses the earlier visible-enemy local combat assessment, with HP-adjusted value and the
+existing ninety-percent local parity gate. Individual Tank retreat posts stay fixed while safe;
+current-visible route checks retain queued corners so the simulator follows the checked retreat
+instead of replanning an endpoint-only move. Current-step placement reservations keep independent retreat destinations two tiles apart,
+including fallback positions around new obstacles. No group waits for members to gather at these posts.
+It does not retain a remembered enemy formation or
+an armor encounter, require ninety-percent group regrouping, or hold tanks after an incident
+clears while waiting for a shared rally. Tanks are recruited at two per observed enemy Tank;
+a Scout Car alone does not mobilize them. Bounded incident/contact bookkeeping still prevents
+unlimited pursuit and releases a contact when its last position is visibly clear.
+
+Each completed owned base leaves one eighth of its assigned healthy infantry on observation
+garrison duty, rounded down and capped at four. Seven infantry reserve none, eight reserve one,
+sixteen reserve two, and thirty-two or more reserve four. Counts use persistent home assignments
+rather than temporary combat positions, so mobilization cannot erase its own watcher quota.
+Guards come from that base's local home roster; scarce bases do not import troops from another
+base to force a minimum. The SDK spreads the selected posts around the ring for vision. Wounded
+micro retains priority, assignment verifies each unit's reachable component, and dead or
+unreachable guards are replaced locally. Garrison orders precede combat batches and survive
+outbound pushes. The normal hybrid planner staffs terrain cuts with the remaining infantry.
+Garrison rings are seven to nine tiles from the base center, four tiles farther than before.
+SDK Tank route planning reserves three world tiles from static obstacles, with native arrival
+padding to keep queued corners clear in execution. This is an AI waypoint preference: native Tank
+body-width movement, human orders, and collision/steering rules remain unchanged. Body-clear source and actual-goal
+attachments are bounded to twelve tiles. Production-yard egress may extend to thirty-two tiles
+inside connected five-tile-expanded known building clusters containing a Works. Routing considers
+alternate entries into matching wide components; reusable reachability precomputes endpoint
+membership. Normal transit does not fall back to a narrow corridor, and unit bodies do not inflate
+the obstacle buffer.
+The earlier entire-reserve expansion claim remains: tanks escort a proposed base until clear,
+then return to the updated reserve centroid. This is separate from defensive threat recruitment.
+Engineer dispatch need not wait for that escort: living infantry within ten tiles can confirm
+the currently observable site center is clear of visible enemies within fourteen tiles. This
+evidence is checked afresh at dispatch; the infantry screen's five-second lead and the Engineer's
+known route without visible ground threats are still required.
+
+Eco permanently enables its offensive once witnessed enemy destroyed-resource value is at least
+15% of its own lifetime mined Steel plus Oil (both totals must be positive). There is no 300-supply
+or seven-base prerequisite. The canonical host supplies only the controller's own collection totals
+through `AiFrame::lifetime_mined`; starting funds/refunds are excluded. Prepared scripted hosts
+forward the same player-specific `Game` counter through `PlayerView`, including observation frames. SDK loss valuation matches
+observer analysis, including zero-cost automatic Pump Jack losses.
+
+Possible enemy sites use enemy-relative geographic ranks up to Eco's completed-base count, bounded
+to half the map, excluding friendly/cleared sites. Their convex hull retains collinear boundary
+bases. Eco scouts the three hull sites nearest its Tank centroid (owned Depot centroid if no Tanks).
+A survey requires a living Scout Plane within eighteen tiles and a currently observable site center;
+confirming an empty site additionally requires a flyover within five tiles.
+It records HP-weighted nominal Steel-plus-Oil value of visible armed defenders within fourteen
+tiles. Confirmed unoccupied sites are skipped; they resolve a survey without becoming zero-defense attack targets.
+Unknown sites never score zero. A scouting batch stays fixed until its actual targets are cleared;
+empty-only batches recompute the hull, with empty observations excluded for sixty seconds.
+Once all three candidates have observations, Eco commits to weakest first, second-weakest next,
+with stable-ID ties. That batch order stays fixed during combat; after it is cleared, the hull is
+recomputed. Scout targeting reuses the existing spare-car/reserved-defense-flight mechanism.
+Eco reports six named decisions through ordinary game all-chat: `15% attack triggered`,
+`Not enough forces`, `Retreating: enemy force is overwhelming`, `Attacking`, `Counterattacking`,
+and `Taking a new base`. The threshold message means activation, not launch. `Attacking` requires
+an accepted offensive wave order; `Counterattacking` requires an accepted home-response attack
+order on entering fighting mode. The local below-90% strength gate reports insufficient forces;
+a retreat message additionally requires an accepted movement order on entering withdrawal mode.
+Wounded-unit repair micro does not report overwhelming-enemy retreats. A new expansion frontier
+reports taking a base. These typed notices do not consume action capacity, reserve actors, use
+randomness, or alter decisions. Duplicate unit events collapse within a decision and each category
+has a ten-second simulation-time cooldown. The authoritative roster supplies sender identity.
+Live and offline hosts preserve the same all-chat rows in replay `chatLog`, capped at the shared
+10,000-entry replay limit. Ordinary observer resource/loss statistics remain; the in-game AI
+diagnostics panel, trace payload, and map-analysis rendering are removed. Offline decision traces
+and internal strategy map analysis remain available to tools.
+Once a scouted attack queue exists, it owns the armor ahead of optional expansion escorts; infantry
+expansion screening and the Engineer route check continue. Each target uses Pressure’s staging geometry in three parallel ranks, two tiles apart. Ordinary movement gathers the cohort; attack-move begins at launch. Cohort membership
+is frozen so ongoing production cannot postpone departure. An armored cohort attacks once 90% of
+its surviving Tanks are within two tiles of their posts, taking all ready infantry with it.
+Precise parking still uses the normal 0.9-tile arrival radius; launch readiness is more tolerant. Late infantry does not
+hold the armor. Infantry-only cohorts retain the 90% healthy purchase-value gate. Later reinforcement
+cohorts form in batches of at least 20. New Tanks search the full formation frontage, so existing
+infantry posts cannot leave them without orders inside a smaller Tank-only slot budget.
+A new target is selected only after the current site's center/resource positions are observable,
+no known enemy Depot or relevant visible enemies remain, and attackers have reached the area.
+Each new target restages the surviving army. Outbound troops yield to shared wounded micro and
+home-defense mobilization, resume their offensive mission after release, and do not receive normal
+post/reserve commands or count as staffed home-line anchors. Expansion screens retain their roles. Each new claim sends the entire available Tank reserve in a spaced attack-move formation, with Breakthrough, before the Engineer is released once the site is observed and clear.
+
 Construction reuses the established Jeff/Pressure outward ring placement search for ordinary
 buildings. Expansion Depots use the SDK's Pressure-derived resource-centered placement query,
 which keeps Steel and Oil coverage instead of moving the Depot outward from its resource cluster.

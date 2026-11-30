@@ -1,0 +1,101 @@
+[
+  {
+    "id": "tank-hull",
+    "unit": "tank",
+    "part": "hull",
+    "sourceSheetBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1774,
+      "height": 484
+    }
+  },
+  {
+    "id": "tank-turret",
+    "unit": "tank",
+    "part": "turret",
+    "sourceSheetBounds": {
+      "x": 0,
+      "y": 484,
+      "width": 1774,
+      "height": 403
+    }
+  },
+  {
+    "id": "scout_car-body",
+    "unit": "scout_car",
+    "part": "body",
+    "sourceSheetBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1774,
+      "height": 560
+    }
+  },
+  {
+    "id": "scout_car-machine_gun",
+    "unit": "scout_car",
+    "part": "machine_gun",
+    "sourceSheetBounds": {
+      "x": 0,
+      "y": 560,
+      "width": 1774,
+      "height": 327
+    }
+  },
+  {
+    "id": "command_car-body",
+    "unit": "command_car",
+    "part": "body",
+    "sourceSheetBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1774,
+      "height": 887
+    }
+  },
+  {
+    "id": "anti_tank_gun-body",
+    "unit": "anti_tank_gun",
+    "part": "body",
+    "sourceSheetBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1774,
+      "height": 568
+    }
+  },
+  {
+    "id": "mortar_team-body",
+    "unit": "mortar_team",
+    "part": "body",
+    "sourceSheetBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 2171,
+      "height": 724
+    }
+  },
+  {
+    "id": "rocket_launcher-body",
+    "unit": "rocket_launcher",
+    "part": "body",
+    "sourceSheetBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1774,
+      "height": 887
+    }
+  },
+  {
+    "id": "worker-body",
+    "unit": "worker",
+    "part": "body",
+    "sourceSheetBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1774,
+      "height": 887
+    }
+  }
+]

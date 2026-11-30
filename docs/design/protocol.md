@@ -125,7 +125,7 @@ the transport envelope only and is intentionally absent from replay/simulation c
 | `c`          | Fields | Meaning |
 |--------------|--------|---------|
 | `move`       | `units: u32[]`, `x: f32`, `y: f32`, `queued?: bool` | Move selected units to a world point. Infantry ignore enemies until they arrive or receive another order; tanks and scout cars keep driving and fire at in-range enemies without chasing. When `queued` is true, store future movement intent instead of replacing the active order. |
-| `formationMove` | `units: u32[]`, `points: {x:f32,y:f32}[]`, `attackMove?: bool`, `queued?: bool` | Move selected units into a freehand formation along a world-space polyline. `attackMove` gives every resolved unit goal attack-move semantics; absent/false preserves ordinary move behavior. The submitted stroke must contain 2–64 finite points; the server clamps points to map bounds and collapses near-duplicate neighbors. Long strokes distribute one rank across the full arc length, while short strokes create parallel ranks. Legal final goals remain authoritative and may shift from the stroke for body standability, uniqueness, terrain, reachability, or known-trench preference. Queued formation moves store one resolved move or attack-move point intent per accepted unit, not the polyline. |
+| `formationMove` | `units: u32[]`, `points: {x:f32,y:f32}[]`, `attackMove?: bool`, `queued?: bool` | Move selected units into a freehand formation along a world-space polyline. `attackMove` gives every resolved unit goal attack-move semantics; absent/false preserves ordinary move behavior. The submitted stroke must contain 2–128 finite points; the server clamps points to map bounds and collapses near-duplicate neighbors. Long strokes distribute one rank across the full arc length, while short strokes create parallel ranks. Legal final goals remain authoritative and may shift from the stroke for body standability, uniqueness, terrain, reachability, or known-trench preference. Queued formation moves store one resolved move or attack-move point intent per accepted unit, not the polyline. |
 | `attackMove` | `units: u32[]`, `x: f32`, `y: f32`, `queued?: bool` | Move toward a world point while engaging enemies that enter current weapon range. The unit may pause to fire, then resumes the player-issued destination; enemy sightings never replace that path with pursuit movement. Mortar Teams move without acquiring or firing and require explicit `mortarFire` commands. Artillery treats the order as permission to spend its normal shell cost: it stops for currently team-visible enemy units in its 10-to-35-tile range band, or buildings only when no unit is eligible, sets up, and repeats minimum-radius fire while targets remain. Candidate aim points rank exposed unarmored targets (including support weapons and light cars) first, combat infantry second, and armored units last, then use a lightweight sum of enemy purchase value inside the dispersion circle within that tier; deployed guns prefer targets already inside their current firing field before redeploying. Automatic artillery fire retains ordinary friendly fire, does not coordinate overkill between guns, and resumes the original route after a one-second no-target grace. When `queued` is true, store future attack-move intent instead of replacing the active order. |
 | `clearObstacleArea` | `units: u32[]`, `target: u32`, `queued?: bool` | Contextual A-click order for a completed neutral Tank Trap that is either currently team-visible or present in the issuing player's authoritative remembered-building intel. The client submits only the known trap id; the server resolves the objective center from current or remembered state and rejects never-observed ids. Units attack-move to a standable inspection point near that center, engage ordinary enemies encountered under normal attack-move rules, and dynamically give every currently actionable completed neutral Tank Trap inside the four-tile objective radius priority over ordinary targets. Hidden traps are not targeted until current vision makes them actionable. When `queued` is true, store the resolved center and objective as one future intent. There is no standalone clear-area hotkey or arbitrary ground form of this command. |
 | `attack`     | `units: u32[]`, `target: u32`, `tankTrapCluster?: bool`, `queued?: bool` | Direct-target attack. Ordinary combat units keep this target locked, pursue it until reaching their current weapon range band, then stop and fire; Mortar Teams ignore the firing behavior and require explicit `mortarFire` commands. The order does not switch to a different target while its commanded target remains legal and visible. Explicit attack commands may target an enemy entity, a neutral completed Tank Trap, or an entity owned by the issuing player, allowing deliberate self-attacks on stuck friendly units/buildings. Allied teammates' entities are not valid self-attack targets, and ordinary automatic attack-move/idle acquisition remains enemy-only. The legacy `tankTrapCluster` form remains parseable for replay compatibility: when true and `target` is a visible completed neutral Tank Trap, it captures that trap plus the visible completed traps within four tiles as one atomic direct-attack list. Current clients use `clearObstacleArea` for contextual Tank Trap A-clicks. When `queued` is true, store the direct or legacy cluster attack as one future intent instead of replacing the active order. |
@@ -148,7 +148,7 @@ the transport envelope only and is intentionally absent from replay/simulation c
 | `cancel`     | `building: u32`, `construction?: bool` | With `construction: true`, cancel an owned unfinished building for a full construction-cost refund; an extractor scaffold instead cancels and refunds its owning Resource Depot item. Otherwise cancel the latest item in a completed building's production queue; cancelling its active extractor item also removes the linked scaffold. The explicit construction scope prevents a delayed scaffold action from cancelling production after the building completes. Attached builders return to ordinary order handling when a construction site is canceled. |
 | `stop`       | `units: u32[]` | Clear orders and return selected units to ordinary idle behavior. |
 | `holdPosition` | `units: u32[]`, `queued?: bool` | Stand ground. Without `queued`, clear active and queued unit orders immediately. With `queued: true`, append a terminal hold-position intent so units complete earlier queued stages before standing ground. Held units still fire at enemies already in weapon range and can still be pushed by collision resolution. |
-| `setRally`   | `building: u32`, `x: f32`, `y: f32`, `kind?: "move"|"attackMove"`, `queued?: bool` | Set or append a unit-producing building rally stage. `kind` defaults to `"move"` on the wire. Freshly produced units receive the building's rally plan as active + queued orders; plain move rally stages become attack-move orders for ordinary combat units, while Engineers and faction gatherers keep plain move orders. Extractor production ignores rally plans. The building prefers the spawn exit nearest the first stage. Ignored for buildings the player doesn't own, non-producers (depot, training centre, engineering_complex), or buildings still under construction. Points are clamped into map bounds. When `queued` is true, append until the four-stage building rally cap is reached; otherwise replace the whole rally plan. |
+| `setRally`   | `building: u32`, `x: f32`, `y: f32`, `kind?: "move"|"attackMove"`, `queued?: bool`, `points?: {x:f32,y:f32}[]` | Set or append a unit-producing building rally stage. `kind` defaults to `"move"` on the wire. Freshly produced units receive the building's rally plan as active + queued orders; plain move rally stages become attack-move orders for ordinary combat units, while Engineers and faction gatherers keep plain move orders. Extractor production ignores rally plans. A nonempty `points` array makes the stage a line rally (2–128 submitted vertices, sanitized like `formationMove`); `x,y` becomes the first sanitized vertex. Each produced unit uses the next fraction in the shared binary-subdivision pattern (0, 1/2, 1/4, 3/4, ...), offset by `(building entity id % 10) / 10` and wrapped along the line’s arc length. A per-building production ordinal survives checkpoint/restore, advances only on successful line-rally spawns, and resets when the first rally is replaced. Sampling ignores unit occupancy and future destinations. The building prefers the spawn exit nearest the first stage marker. Ignored for buildings the player doesn't own, non-producers (depot, training centre, engineering_complex). Unfinished producers retain rallies for completion. Points are clamped into map bounds. When `queued` is true, append until the four-stage building rally cap is reached; otherwise replace the whole rally plan. |
 
 Servers MUST ignore commands referencing commanded units/buildings the player does not own, unknown
 ids, illegal placements, or unaffordable immediate actions (fail silently or emit a `notice` event).
@@ -688,7 +688,7 @@ AI, self-play and dev contexts. Explicit `kriegsia`, `ekat` and `cultivators` re
 playable lifecycle policy; the `phase2_empty_fixture` test fixture and unknown ids remain restricted. Cultivators uses the
 `cultivators.standard` loadout; Nexus is a faction-specific presentation name for
 `resource_depot`, and Serf is the presentation name for `worker`, while Portal uses the dedicated `portal` entity kind (compact kind code 28).
-Cultivator Novices use `warrior` (compact kind code 29); evolved Adepts use
+Sword Disciples use `warrior` (compact kind code 29), Bow Novices use `bow_novice` (41); both evolve. Evolved Adepts use
 `wind_adept` (35), `war_adept` (36), and `magic_adept` (37). Their generic
 base/War/Wind attack events carry `warrior_sword` (compact weapon-kind code 12). The retained arrow identity is `disciple_arrow` (13), and Magic orbs use `disciple_orb` (14), through the same fog-filtered attack event and immediate authoritative damage timing.
 
@@ -939,7 +939,7 @@ safe for the recipient or the recipient is an owner/spectator/full-world viewer.
 MessagePack compact binary snapshot frames are the live WebSocket snapshot path. Each binary frame
 starts with the ASCII magic `RTSM`, a one-byte snapshot codec version (`1`), then a MessagePack map
 containing the same compact snapshot object shape shown below. The active snapshot codec is
-`messagepack-compact`, codec version 1, compact snapshot version 78. The client also accepts compact
+`messagepack-compact`, codec version 1, compact snapshot version 79. The client also accepts compact
 snapshot versions 51 through 62: version 52 only appends a kind code, version 53 appends the
 optional `unitsKilled` entity slot, version 54 appends an optional `rocket` style bit to mortar
 launch/impact event records, and version 55 adds the `artilleryIncoming` event code, so the older
@@ -977,7 +977,7 @@ adds an explicit application compression envelope.
 ```
 {
   "t": "snapshot",
-  "v": 78,
+  "v": 79,
   "gr": groundDecalRevision, // omitted when zero
   "gd": [afterRevision, [    // omitted when this tick has no discovered/created revision
     [id, decalClass, sourceKindCode, x, y, owner, seed, facing, weaponFacing, radiusTiles]
@@ -1019,7 +1019,7 @@ Compact numeric codes:
 
 | Vocabulary | Codes |
 |------------|-------|
-| `kind` | 1 `worker`, 2 `rifleman`, 3 `machine_gunner`, 4 `anti_tank_gun`, 5 `tank`, 6 `resource_depot`, 7 `depot`, 8 `barracks`, 9 `training_centre`, 10 `factory`, 11 `steel`, 12 `oil`, 13 `steelworks`, 14 `scout_car`, 15 `mortar_team`, 16 `artillery`, 17 `engineering_complex`, 18 `command_car`, 19 `ekat`, 20 `zamok`, 21 `tank_trap`, 30 `barbed_wire`, 22 `golem`, 23 `pump_jack`, 24 `panzerfaust`, 25 `scout_plane`, 26 `steel_mine`, 27 `rocket_launcher`, 28 `portal`, 29 `warrior`, 31 `three_dao_pavilion`, 32 `tournament_grounds`, 33 `proven_grounds`, 34 `shop`, 35 `wind_adept`, 36 `war_adept`, 37 `magic_adept`, 38 `healing_seal`, 39 `shop_delivery`, 40 `technique_library` |
+| `kind` | 1 `worker`, 2 `rifleman`, 3 `machine_gunner`, 4 `anti_tank_gun`, 5 `tank`, 6 `resource_depot`, 7 `depot`, 8 `barracks`, 9 `training_centre`, 10 `factory`, 11 `steel`, 12 `oil`, 13 `steelworks`, 14 `scout_car`, 15 `mortar_team`, 16 `artillery`, 17 `engineering_complex`, 18 `command_car`, 19 `ekat`, 20 `zamok`, 21 `tank_trap`, 30 `barbed_wire`, 22 `golem`, 23 `pump_jack`, 24 `panzerfaust`, 25 `scout_plane`, 26 `steel_mine`, 27 `rocket_launcher`, 28 `portal`, 29 `warrior`, 31 `three_dao_pavilion`, 32 `tournament_grounds`, 33 `proven_grounds`, 34 `shop`, 35 `wind_adept`, 36 `war_adept`, 37 `magic_adept`, 38 `healing_seal`, 39 `shop_delivery`, 40 `technique_library`, 41 `bow_novice` |
 | `state` | 1 `idle`, 2 `move`, 3 `attack`, 4 `gather`, 5 `build`, 6 `train`, 7 `construct`, 8 `dead` |
 | `setupState` | 1 `packed`, 2 `setting_up`, 3 `deployed`, 4 `tearing_down` |
 | `orderStage` | 1 `move`, 2 `attackMove`, 3 `attack`, 4 `gather`, 5 `build`, 6 `smoke`, 7 `setupAntiTankGuns`, 8 `charge`, 9 `mortarFire`, 10 `pointFire`, 11 `breakthrough`, 12 `ekatTeleport`, 13 `ekatLineShot`, 14 `ekatMagicAnchor`, 15 `deconstruct`, 16 `ekatConsumeGolem`, 17 `blanketFire`, 18 `dismissScoutPlane`, 19 `scoutPlane`, 20 `holdPosition`, 21 `barrage`, 22 `evolveWind`, 23 `evolveWar`, 24 `evolveMagic`, 25 `discipleShield`, 26 `throwSword`, 27 `regen`, 28 `escapeTreasure`, 29 `windDash`, 30 `healingSeal`, 31 `haste`, 32 `doubleDamage`, 33 `armorTreasure`, 34 `vitalityTreasure`, 35 `vectorField`, 36 `repair`, 37 `doubleXp`, 38 `breakthroughTreasure` |
@@ -1070,7 +1070,8 @@ rather than leaking enemy positions through fog. Production building rally point
 separately through `rally` and `rallyPlan` and are not part of `orderPlan`. `rallyPlan` is appended
 after `debugPath` in compact snapshots to preserve older optional slot positions; it follows the
 same owner-private projection policy, is capped at four stages, and uses the same `[kind, x, y]`
-compact stage encoding with `move` and `attackMove` stages.
+compact stage encoding for point rallies with `move` and `attackMove` stages; line rallies
+append a null building-kind slot and a bounded array of vertex pairs.
 The `abilities` slot is owner-only and capped at 16 entries. Each compact ability cooldown is
 `[ability, cooldownLeft, remainingUses?, autocastEnabled?, activeObjectId?, availableTick?, lockoutUntilTick?, expiresIn?, chargeRechargeLeft?]`,
 where `ability` uses the `ability` compact code table above. Novices project `charge` with
@@ -1916,62 +1917,8 @@ must not receive this message.
         last5s: { steel: u32, oil: u32 },
         lastMinute: { steel: u32, oil: u32 }
       },
-      aiDiagnostics?: {
-        profileId: string,
-        traceTick: u32,
-        lines: string[]
-      }
     }
-  ],
-  mapAnalysis?: {
-    mapWidth: u32,
-    mapHeight: u32,
-    tileSize: u32,
-    layers: [
-      {
-        id: string,
-        label: string,
-        defaultVisible: bool,
-        primitives: [
-          {
-            kind: "tileRect",
-            id: string,
-            tileX: u32,
-            tileY: u32,
-            tileW: u32,
-            tileH: u32,
-            fill: "#rrggbb",
-            stroke: "#rrggbb",
-            alpha: f32,
-            label?: string,
-            tooltip?: string
-          } | {
-            kind: "marker",
-            id: string,
-            x: f32,
-            y: f32,
-            radius: f32,
-            shape: "circle" | "diamond" | "square",
-            color: "#rrggbb",
-            label?: string,
-            tooltip?: string
-          } | {
-            kind: "line",
-            id: string,
-            x1: f32,
-            y1: f32,
-            x2: f32,
-            y2: f32,
-            color: "#rrggbb",
-            alpha: f32,
-            width: f32,
-            label?: string,
-            tooltip?: string
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }
 ```
 `players` lists every active observed player. `units` is the current living unit inventory by kind.
@@ -1994,21 +1941,12 @@ payouts for that player, `last5s` counts payouts in the most recent five simulat
 `lastMinute` counts payouts in the most recent sixty simulated seconds. Starting resources, lab
 resource edits, refunds, deconstruction refunds, spending, and current stockpile deltas are
 excluded.
-`aiDiagnostics`, when present, contains the latest bounded live AI decision trace for that player:
-the selected profile id, the AI observation tick that produced the trace, and the formatted trace
-lines from the AI decision manager.
-`mapAnalysis`, when present, contains static AI-owned map-analysis overlay primitives built from
-public start-payload terrain, starts, and resource nodes, plus optional live AI plan overlays for
-spectators. Live AI-vs-AI spectator diagnostics use it to draw region fills, choke bands with
-approach markers, base markers, resource-cluster markers, and AI intent lines/markers such as turtle
-defended choke lines, Machine Gunner slots, Anti-Tank Gun backlines, and setup-facing rays. `label`
-is short always-visible overlay text; `tooltip` is longer human-readable hover text explaining what
-the primitive represents. `mapAnalysis` is optional because replay analysis and non-AI live rooms do
-not currently own an AI controller cache for this data.
-
-Observer analysis follows each viewer's observer selection. Narrowed views contain only selected
-player rows and omit unscoped `mapAnalysis`; omniscient views retain all player rows and map layers.
-It is observer-only data for analysis overlays, not an active-player information surface.
+Observer analysis contains resource, loss, production and army statistics only. AI decision
+announcements use ordinary `chat` with `scope: "game"`, `channel: "all"`, authoritative seat
+identity and simulation tick; their rows are retained in replay `chatLog` alongside human chat.
+Live and offline writers share the 10,000-entry replay chat limit. The retired `aiDiagnostics`
+and `mapAnalysis` fields are not emitted. Observer analysis follows each viewer's selection,
+retaining only selected player rows; it is not an active-player information surface.
 Replay playback recomputes the payload from the current authoritative replay `Game` state after
 normal playback ticks and at sampled progress points while an incremental seek advances from its
 restored keyframe to the target tick. Analysis state is not serialized separately in
@@ -2264,3 +2202,16 @@ server/src/protocol.rs re-exports the authoritative protocol contract unchanged.
 Compact snapshot version 78 adds these identities. Existing build/research commands, queues,
 cancellation, completed-upgrade lists and owner-only research visibility apply. No new fields
 or events are introduced. See [Technique Library](technique-library.md).
+
+### Bow Novice identity
+
+`bow_novice` uses compact entity kind code 41. `warrior` (29) is displayed as Sword
+Disciple. Both base kinds share the existing insight/chosenDao/evolution snapshot fields
+and evolution commands; Bow Novice attacks emit existing `disciple_arrow` (weapon code 13)
+events, with the same visibility gates and immediate damage as other direct-fire weapons.
+No new message, event, or snapshot field is introduced.
+
+Compact snapshot version 79 extends an owner-only `rallyPlan` marker with optional line points:
+`[kindCode, x, y, buildingKindCodeOrNull, [[x,y], ...]]`. Point-only markers keep their
+three/four-slot encoding. Expanded JSON markers use `points: [{x,y}, ...]`. Selected-building
+privacy gates also protect line vertices.

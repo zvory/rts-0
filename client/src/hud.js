@@ -454,7 +454,9 @@ export class HUD {
   _renderCommandCard(frameViews = null) {
     const card = this.elCommand;
     if (!card) return;
-    let descriptorCard = buildCommandCardDescriptors(this._commandDescriptorContext(frameViews));
+    const context = this._commandDescriptorContext(frameViews);
+    card.hidden = context.selection.length === 0;
+    let descriptorCard = buildCommandCardDescriptors(context);
     if (this.hotkeyProfiles && !descriptorCard.readOnly) descriptorCard = this.hotkeyProfiles.resolveCard(descriptorCard);
     const cardSig = `${descriptorCard.signature}|hotkeys:${this.hotkeyProfiles?.revision || 0}` +
       `|unitIconColor:${this._selectedOwnerColor()}`;
@@ -598,7 +600,7 @@ export class HUD {
         const shop = ctx.currentEntities.filter((e) => e.owner === ctx.playerId
           && e.kind === KIND.SHOP && e.hp > 0 && e.buildProgress == null).sort((a, b) => a.id - b.id)[0];
         const buyers = ctx.selection.filter((e) => e.owner === ctx.playerId &&
-          [KIND.WARRIOR, KIND.WIND_ADEPT, KIND.WAR_ADEPT, KIND.MAGIC_ADEPT].includes(e.kind));
+          [KIND.WARRIOR, KIND.BOW_NOVICE, KIND.WIND_ADEPT, KIND.WAR_ADEPT, KIND.MAGIC_ADEPT].includes(e.kind));
         if (shop && buyers.length) this.commandInteraction.issueCommand(
           cmd.useAbility(intent.ability, [shop.id, ...buyers.map((e) => e.id)], null, null, false));
         return;

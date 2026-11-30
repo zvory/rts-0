@@ -18,7 +18,7 @@ import { buildControlGroupSummaries } from "../../client/src/hud_control_groups.
 
 withFakeHudDocument(({ FakeElement }) => {
   const players = [{ id: 1, factionId: "cultivators" }];
-  for (const [dao, label] of [[null, "Novice"], ["wind", "Wind Adept"],
+  for (const [dao, label] of [[null, "Sword Disciple"], ["wind", "Wind Adept"],
     ["war", "War Adept"], ["magic", "Magic Adept"]]) {
     const entity = { id: 1, owner: 1, kind: ({ wind: KIND.WIND_ADEPT, war: KIND.WAR_ADEPT, magic: KIND.MAGIC_ADEPT })[dao] || KIND.WARRIOR, dao };
     const state = {
@@ -55,6 +55,7 @@ withFakeHudDocument(({ FakeElement }) => {
     return `<span>${dao || "sword"}</span>`;
   });
   selectionPanel.render();
+  assert(!panel.hidden, "nonempty selection shows the selection panel");
   selectionPanel.render();
   assert(portraits.length === 2, "unchanged multi-selection reuses its portraits");
   selected[0].dao = "wind";
@@ -67,6 +68,13 @@ withFakeHudDocument(({ FakeElement }) => {
   selectionPanel.render();
   assert(portraits.length === 6 && portraits[5] === "magic",
     "each selected Disciple's Dao participates in portrait cache invalidation");
+  selected.length = 0;
+  selectionPanel.render();
+  selectionPanel.render();
+  assert(panel.hidden && panel.innerHTML === "", "empty selection hides the panel across cached frames");
+  selected.push({ id: 3, owner: 1, kind: KIND.WARRIOR });
+  selectionPanel.render();
+  assert(!panel.hidden, "reselection restores the selection panel");
   selectionPanel.destroy();
 });
 
@@ -228,8 +236,8 @@ for (const masterFirst of [true, false]) {
       kind = selectedKind;
       hud._renderSelectedPanel();
       const html = panel.children[0].innerHTML;
-      assert(html.includes(`>${armored ? "Armored" : "Unarmored"}</abbr>`),
-        `${kind} selection reports its armor classification`);
+      assert(html.includes(`>${armored ? "75%" : "0%"}</abbr>`),
+        `${kind} selection reports its armor damage reduction percentage`);
       assert(html.includes(armored ? "75% less HP damage" : "no armor damage reduction") &&
         html.includes('title="') && (!armored || html.includes("Armor-piercing attacks")),
       `${kind} armor hover explains damage protection and penetration`);

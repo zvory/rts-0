@@ -64,6 +64,7 @@ pub mod kinds {
     pub const WORKER: &str = "worker";
     pub const GOLEM: &str = "golem";
     pub const WARRIOR: &str = "warrior";
+    pub const BOW_NOVICE: &str = "bow_novice";
     pub const WIND_ADEPT: &str = "wind_adept";
     pub const WAR_ADEPT: &str = "war_adept";
     pub const MAGIC_ADEPT: &str = "magic_adept";
@@ -266,7 +267,7 @@ pub mod notices {
 /// transport-side optimization for `ServerMessage::Snapshot`.
 pub const PREDICTION_PROTOCOL_VERSION: u32 = 1;
 
-pub const COMPACT_SNAPSHOT_VERSION: u8 = 78;
+pub const COMPACT_SNAPSHOT_VERSION: u8 = 79;
 
 pub const SNAPSHOT_CODEC_COMPACT_JSON: &str = "compact-json";
 pub const SNAPSHOT_CODEC_MESSAGEPACK_COMPACT: &str = "messagepack-compact";
@@ -435,6 +436,7 @@ const KIND_CODES: &[(&str, u8)] = &[
     (kinds::WORKER, 1),
     (kinds::GOLEM, 22),
     (kinds::WARRIOR, 29),
+    (kinds::BOW_NOVICE, 41),
     (kinds::WIND_ADEPT, 35),
     (kinds::WAR_ADEPT, 36),
     (kinds::MAGIC_ADEPT, 37),
@@ -821,6 +823,7 @@ fn kind_vocabulary() -> BTreeMap<&'static str, &'static str> {
         ("WORKER", kinds::WORKER),
         ("GOLEM", kinds::GOLEM),
         ("WARRIOR", kinds::WARRIOR),
+        ("BOW_NOVICE", kinds::BOW_NOVICE),
         ("WIND_ADEPT", kinds::WIND_ADEPT),
         ("WAR_ADEPT", kinds::WAR_ADEPT),
         ("MAGIC_ADEPT", kinds::MAGIC_ADEPT),
@@ -1192,6 +1195,8 @@ fn compact_slot_schemas() -> CompactSlotSchemas {
             code_field(0, "kind", "orderStage"),
             field(1, "x"),
             field(2, "y"),
+            optional_field(3, "buildingKind"),
+            optional_field(4, "points"),
         ],
         net_status: vec![
             field(0, "serverLagMs"),
