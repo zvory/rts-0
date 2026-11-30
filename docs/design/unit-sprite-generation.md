@@ -246,3 +246,14 @@ The source guides, prompts and deterministic packers remain alongside the assets
 Diagonal idle/run holds, nearest-cardinal launcher/spent placeholders, and snapping
 between supported headings remain as displayed. This approval does not cover the
 rejected twelve-direction sheets or later candidate generations.
+
+On the same date, the user approved `panzerfaust-cumulative`, adding all 64 diagonal
+idle, launcher-handling/fire, spent-run and spent-rifle source cells. Their exact
+reviewed source/layer hashes are in
+`client/assets/rigs/panzerfaust-diagonal-actions-v1/approval.json`. The normal
+experimental family now uses this 100-slot diagonal page with the unchanged
+cardinal page. Loaded diagonal run/rifle pixels and anchors are retained exactly.
+Four extra idle-breathing frames complete the page; spent idle holds rifle low-ready.
+All eight headings now have the core loaded/spent actions. The other eight bearings
+still snap to the closest authored view; no sixteen-heading completeness is implied.
+The older `panzerfaust-rifleman-motion` Lab profile retains the prior family.

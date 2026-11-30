@@ -43,5 +43,6 @@ export function panzerfaustCardinalFrame(instance,entity,context={}){
   pose=now-(instance.cardinalRifleReadyAt??now)<120?5:6;
  }
  if(moving||entity.targetId==null)instance.cardinalRifleTarget=null;
+ if(loaded&&pose===0&&instance.strip?.candidateBreathingFrames&&Math.floor(now/650)%2===1)return instance.strip.candidateBreathingFrames[direction];
  return base+pose;
 }

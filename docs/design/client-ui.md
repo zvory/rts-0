@@ -2873,9 +2873,12 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   body, fog outline, muzzle effects and HP placement use the same rendered page. Page
   changes within a `panzerfaustFamilyId` preserve rifle target/raise state. Experimental
   graphics selects the user-approved combined cardinal/diagonal Panzerfaust family;
-  the matching Lab profile remains available. Intermediate views and diagonal launcher/
-  spent actions retain the reviewed nearest-heading placeholders. Simulation and fog
-  authority are unchanged.
+  the matching cumulative Lab profile remains available alongside the prior-family
+  comparison. All eight authored headings have loaded/spent running, rifle fire and
+  launcher handling; the diagonal page additionally alternates two approved idle
+  breathing frames on the render clock. Spent idle reuses rifle low-ready. The eight
+  intermediate bearings still snap to their nearest authored heading. Simulation
+  and fog authority are unchanged.
 - Fog: unexplored = 80% dark overlay so terrain remains faintly readable; explored-but-not-visible =
   48% dark overlay; visible = clear. Use a single overlay sprite/graphics updated from `fog`
   grids; soften edges if cheap.

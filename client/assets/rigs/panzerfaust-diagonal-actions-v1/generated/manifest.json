@@ -1,0 +1,1442 @@
+{
+  "status": "user-approved-cumulative-family",
+  "headingIndices": [
+    10,
+    14,
+    2,
+    6
+  ],
+  "worldScale": 0.5,
+  "maxAlphaError": 1,
+  "registrations": [
+    {
+      "frame": 0,
+      "heading": "ne",
+      "role": "idle",
+      "column": 0,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        160.15847665847667,
+        272
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 96,
+      "heading": "ne",
+      "role": "idle-breathe",
+      "column": 1,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        164.39732142857144,
+        272
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 10,
+      "heading": "ne",
+      "role": "unsling",
+      "column": 2,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        137.54285714285714,
+        272
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 12,
+      "heading": "ne",
+      "role": "launcher-aim",
+      "column": 3,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        138.18055555555554,
+        272
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 9,
+      "heading": "ne",
+      "role": "launcher-reach",
+      "column": 0,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        144.18125,
+        298
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 11,
+      "heading": "ne",
+      "role": "launcher-shoulder",
+      "column": 1,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        144.43235294117648,
+        298
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 13,
+      "heading": "ne",
+      "role": "launcher-release",
+      "column": 2,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        144.25714285714287,
+        298
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 14,
+      "heading": "ne",
+      "role": "launcher-lower",
+      "column": 3,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        131.92857142857144,
+        298
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 61,
+      "heading": "ne",
+      "role": "spent-run-0",
+      "column": 0,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.00106214587478,
+        239.54126727438643
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 62,
+      "heading": "ne",
+      "role": "spent-run-1",
+      "column": 1,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.72304538606306,
+        241.76744276170044
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 63,
+      "heading": "ne",
+      "role": "spent-run-2",
+      "column": 2,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        161.04494483154605,
+        241.5328219497619
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 64,
+      "heading": "ne",
+      "role": "spent-run-3",
+      "column": 3,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        161.17767731273315,
+        244.33489248242097
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 65,
+      "heading": "ne",
+      "role": "spent-rifle-0",
+      "column": 0,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        146.29166666666669,
+        298
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 67,
+      "heading": "ne",
+      "role": "spent-rifle-1",
+      "column": 1,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        139.425,
+        298
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 68,
+      "heading": "ne",
+      "role": "spent-rifle-2",
+      "column": 2,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        143.34099378881987,
+        298
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 66,
+      "heading": "ne",
+      "role": "spent-rifle-3",
+      "column": 3,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        147.02651515151516,
+        298
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 60,
+      "heading": "ne",
+      "role": "spent-idle",
+      "column": 0,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        146.29166666666669,
+        298
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 15,
+      "heading": "se",
+      "role": "idle",
+      "column": 0,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        163.5138888888889,
+        266
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 97,
+      "heading": "se",
+      "role": "idle-breathe",
+      "column": 1,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        170.29020979020981,
+        267
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 25,
+      "heading": "se",
+      "role": "unsling",
+      "column": 2,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        148.13888888888889,
+        272
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 27,
+      "heading": "se",
+      "role": "launcher-aim",
+      "column": 3,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        148.22777777777776,
+        272
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 24,
+      "heading": "se",
+      "role": "launcher-reach",
+      "column": 0,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        162.36363636363637,
+        284
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 26,
+      "heading": "se",
+      "role": "launcher-shoulder",
+      "column": 1,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        161.45915032679738,
+        284
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 28,
+      "heading": "se",
+      "role": "launcher-release",
+      "column": 2,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        162.04342105263157,
+        284
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 29,
+      "heading": "se",
+      "role": "launcher-lower",
+      "column": 3,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        197.5686274509804,
+        284
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 70,
+      "heading": "se",
+      "role": "spent-run-0",
+      "column": 0,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        154.56126092526824,
+        242.00494955298052
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 71,
+      "heading": "se",
+      "role": "spent-run-1",
+      "column": 1,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.61090925747476,
+        242.65877869834003
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 72,
+      "heading": "se",
+      "role": "spent-run-2",
+      "column": 2,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.77128792206702,
+        242.917378424126
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 73,
+      "heading": "se",
+      "role": "spent-run-3",
+      "column": 3,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.6864466176436,
+        245.6418885708336
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 74,
+      "heading": "se",
+      "role": "spent-rifle-0",
+      "column": 0,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        174.5934065934066,
+        256
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 76,
+      "heading": "se",
+      "role": "spent-rifle-1",
+      "column": 1,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        162.0077399380805,
+        256
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 77,
+      "heading": "se",
+      "role": "spent-rifle-2",
+      "column": 2,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        163.3235294117647,
+        256
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 75,
+      "heading": "se",
+      "role": "spent-rifle-3",
+      "column": 3,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        176.33333333333334,
+        256
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 69,
+      "heading": "se",
+      "role": "spent-idle",
+      "column": 0,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        174.5934065934066,
+        256
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 30,
+      "heading": "sw",
+      "role": "idle",
+      "column": 0,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        143.29464285714286,
+        266
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 98,
+      "heading": "sw",
+      "role": "idle-breathe",
+      "column": 1,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        145.07142857142856,
+        269
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 40,
+      "heading": "sw",
+      "role": "unsling",
+      "column": 2,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        105.16304347826087,
+        277
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 42,
+      "heading": "sw",
+      "role": "launcher-aim",
+      "column": 3,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        151.475,
+        270
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 39,
+      "heading": "sw",
+      "role": "launcher-reach",
+      "column": 0,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        152.8125,
+        282
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 41,
+      "heading": "sw",
+      "role": "launcher-shoulder",
+      "column": 1,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        155.17857142857144,
+        282
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 43,
+      "heading": "sw",
+      "role": "launcher-release",
+      "column": 2,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.91578947368419,
+        282
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 44,
+      "heading": "sw",
+      "role": "launcher-lower",
+      "column": 3,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        108.8409090909091,
+        282
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 79,
+      "heading": "sw",
+      "role": "spent-run-0",
+      "column": 0,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        154.26802776038005,
+        240.90769443399608
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 80,
+      "heading": "sw",
+      "role": "spent-run-1",
+      "column": 1,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        154.13213189657552,
+        241.19523411495652
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 81,
+      "heading": "sw",
+      "role": "spent-run-2",
+      "column": 2,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        160.04797029184178,
+        244.60410598207756
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 82,
+      "heading": "sw",
+      "role": "spent-run-3",
+      "column": 3,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.97920947505165,
+        242.4788875983605
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 83,
+      "heading": "sw",
+      "role": "spent-rifle-0",
+      "column": 0,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        163.775,
+        292
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 85,
+      "heading": "sw",
+      "role": "spent-rifle-1",
+      "column": 1,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        164.81410256410254,
+        292
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 86,
+      "heading": "sw",
+      "role": "spent-rifle-2",
+      "column": 2,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        166.9920634920635,
+        292
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 84,
+      "heading": "sw",
+      "role": "spent-rifle-3",
+      "column": 3,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        166.5625,
+        292
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 78,
+      "heading": "sw",
+      "role": "spent-idle",
+      "column": 0,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        163.775,
+        292
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 45,
+      "heading": "nw",
+      "role": "idle",
+      "column": 0,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        171.88636363636363,
+        270
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 99,
+      "heading": "nw",
+      "role": "idle-breathe",
+      "column": 1,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        169.0479797979798,
+        270
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 55,
+      "heading": "nw",
+      "role": "unsling",
+      "column": 2,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        154.66923076923078,
+        266
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 57,
+      "heading": "nw",
+      "role": "launcher-aim",
+      "column": 3,
+      "source": "idle",
+      "sourceSha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        186.15384615384616,
+        266
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 54,
+      "heading": "nw",
+      "role": "launcher-reach",
+      "column": 0,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        160.95833333333331,
+        266
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 56,
+      "heading": "nw",
+      "role": "launcher-shoulder",
+      "column": 1,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        161.30555555555554,
+        266
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 58,
+      "heading": "nw",
+      "role": "launcher-release",
+      "column": 2,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        162.1642857142857,
+        266
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 59,
+      "heading": "nw",
+      "role": "launcher-lower",
+      "column": 3,
+      "source": "launcher",
+      "sourceSha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        162.54365079365078,
+        266
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 88,
+      "heading": "nw",
+      "role": "spent-run-0",
+      "column": 0,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        158.1788552997658,
+        237.60128686760726
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 89,
+      "heading": "nw",
+      "role": "spent-run-1",
+      "column": 1,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        155.02072261333237,
+        239.21291270285198
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 90,
+      "heading": "nw",
+      "role": "spent-run-2",
+      "column": 2,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        154.9771909727448,
+        237.95898950218844
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 91,
+      "heading": "nw",
+      "role": "spent-run-3",
+      "column": 3,
+      "source": "spent-run",
+      "sourceSha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.5550492957717,
+        243.686340134764
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 92,
+      "heading": "nw",
+      "role": "spent-rifle-0",
+      "column": 0,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        170.059375,
+        272
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 94,
+      "heading": "nw",
+      "role": "spent-rifle-1",
+      "column": 1,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        169.84712482468444,
+        273
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 95,
+      "heading": "nw",
+      "role": "spent-rifle-2",
+      "column": 2,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        169.46153846153845,
+        274
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 93,
+      "heading": "nw",
+      "role": "spent-rifle-3",
+      "column": 3,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        169.1590909090909,
+        274
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 87,
+      "heading": "nw",
+      "role": "spent-idle",
+      "column": 0,
+      "source": "spent-shoot",
+      "sourceSha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        170.059375,
+        272
+      ],
+      "clipped": 0
+    }
+  ],
+  "notes": "All 64 new source cells packed; prior loaded diagonal run/fire pixels retained. Four breathing frames extend the shared pose layout."
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "idle",
+    "output": {
+      "file": "sources/idle.png",
+      "status": "candidate-awaiting-user-review",
+      "originalPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-91ad157b-b5fa-4c16-a0c7-974f51f70090.png"
+    },
+    "tool": "built-in image_gen"
+  },
+  {
+    "id": "launcher",
+    "output": {
+      "file": "sources/launcher.png",
+      "status": "candidate-awaiting-user-review",
+      "originalPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-1db9341f-efb5-4dde-9563-9e7505e40960.png"
+    },
+    "tool": "built-in image_gen"
+  },
+  {
+    "id": "spent-run",
+    "output": {
+      "file": "sources/spent-run.png",
+      "status": "candidate-awaiting-user-review",
+      "originalPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-7b0e31be-dffe-427b-84af-442556c2b2fe.png"
+    },
+    "tool": "built-in image_gen"
+  },
+  {
+    "id": "spent-shoot",
+    "output": {
+      "file": "sources/spent-shoot.png",
+      "status": "candidate-awaiting-user-review",
+      "originalPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-053ef427-052c-4eb2-8e3c-fce801fe0a18.png"
+    },
+    "tool": "built-in image_gen"
+  }
+]

@@ -204,3 +204,8 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/neutral.png
 !client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/fixed.png
 !client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/paint.png
+
+# Approved cumulative Panzerfaust diagonal actions.
+!client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/neutral.png
+!client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/fixed.png
+!client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/paint.png

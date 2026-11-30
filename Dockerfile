@@ -158,6 +158,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/paint.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png \
