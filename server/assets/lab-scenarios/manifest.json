@@ -87,6 +87,14 @@
       "map": "Classic",
       "playerCount": 2,
       "filename": "anti-tank-sixteen-model-review.json"
+    },
+    {
+      "id": "infantry-idle-alignment-review",
+      "title": "Infantry idle and alignment review",
+      "description": "Candidate static idle and lower selection oval alignment. Rifleman, Panzerfaust and machine-gunner rows at unchanged 70 percent scale.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "infantry-idle-alignment-review.json"
     }
   ]
 }
