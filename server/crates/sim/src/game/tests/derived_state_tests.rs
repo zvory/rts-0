@@ -667,6 +667,7 @@ fn movement_economy_checkpoint_preserves_production_research_rally_and_allocator
     baseline.enqueue(
         1,
         Command::SetRally {
+            points: vec![rally_a, (rally_a.0 + 128.0, rally_a.1)],
             building: barracks,
             x: rally_a.0,
             y: rally_a.1,
@@ -677,6 +678,7 @@ fn movement_economy_checkpoint_preserves_production_research_rally_and_allocator
     baseline.enqueue(
         1,
         Command::SetRally {
+            points: vec![rally_b, (rally_b.0 + 128.0, rally_b.1)],
             building: barracks,
             x: rally_b.0,
             y: rally_b.1,
@@ -770,6 +772,86 @@ fn movement_economy_checkpoint_preserves_production_research_rally_and_allocator
         &mut restored,
         4,
         "post-production rally path checkpoint continuation",
+    );
+    assert_eq!(
+        baseline
+            .state
+            .entities
+            .get(barracks)
+            .unwrap()
+            .production
+            .as_ref()
+            .unwrap()
+            .line_rally_sequence,
+        1
+    );
+    baseline.enqueue(
+        1,
+        Command::Train {
+            building: barracks,
+            unit: EntityKind::Rifleman,
+        },
+    );
+    restored.enqueue(
+        1,
+        Command::Train {
+            building: barracks,
+            unit: EntityKind::Rifleman,
+        },
+    );
+    tick_pair_and_assert_equivalent(&mut baseline, &mut restored, "queue second line-rally unit");
+    for game in [&mut baseline, &mut restored] {
+        let production = game
+            .state
+            .entities
+            .get_mut(barracks)
+            .unwrap()
+            .production
+            .as_mut()
+            .unwrap();
+        let front = production.queue.first_mut().unwrap();
+        front.progress = front.total.saturating_sub(1);
+    }
+    restored = restore_checkpoint_and_assert_equivalent(
+        &baseline,
+        "nonzero line-rally ordinal checkpoint",
+    );
+    let next_unit = baseline.state.entities.next_id_for_test();
+    tick_pair_and_assert_equivalent(
+        &mut baseline,
+        &mut restored,
+        "second line-rally spawn after restore",
+    );
+    assert!(baseline.state.entities.get(next_unit).is_some());
+    assert_eq!(
+        baseline
+            .state
+            .entities
+            .get(barracks)
+            .unwrap()
+            .production
+            .as_ref()
+            .unwrap()
+            .line_rally_sequence,
+        2
+    );
+    assert_eq!(
+        baseline.replay_end_state_hash().unwrap(),
+        restored.replay_end_state_hash().unwrap()
+    );
+    let production = restored
+        .state
+        .entities
+        .get_mut(barracks)
+        .unwrap()
+        .production
+        .as_mut()
+        .unwrap();
+    production.line_rally_sequence += 1;
+    assert_ne!(
+        baseline.replay_end_state_hash().unwrap(),
+        restored.replay_end_state_hash().unwrap(),
+        "next ordinal is semantic fingerprint state"
     );
 }
 

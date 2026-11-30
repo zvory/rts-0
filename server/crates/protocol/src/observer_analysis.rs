@@ -5,8 +5,6 @@ use serde::{Deserialize, Serialize};
 pub struct ObserverAnalysisPayload {
     pub tick: u32,
     pub players: Vec<ObserverAnalysisPlayer>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub map_analysis: Option<ObserverMapAnalysisDiagnostics>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -22,16 +20,6 @@ pub struct ObserverAnalysisPlayer {
     pub buildings_lost: Vec<ObserverAnalysisKindCount>,
     pub resources_lost: ObserverAnalysisResourcesLost,
     pub resources: ObserverAnalysisResources,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ai_diagnostics: Option<ObserverAnalysisAiDiagnostics>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct ObserverAnalysisAiDiagnostics {
-    pub profile_id: String,
-    pub trace_tick: u32,
-    pub lines: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -188,44 +176,6 @@ mod tests {
     fn observer_analysis_serializes_contract_shape() {
         let msg = ServerMessage::ObserverAnalysis(ObserverAnalysisPayload {
             tick: 77,
-            map_analysis: Some(ObserverMapAnalysisDiagnostics {
-                map_width: 126,
-                map_height: 126,
-                tile_size: 32,
-                layers: vec![ObserverMapAnalysisLayer {
-                    id: "components".to_string(),
-                    label: "Components".to_string(),
-                    default_visible: true,
-                    primitives: vec![
-                        ObserverMapAnalysisPrimitive::TileRect {
-                            id: "component:0".to_string(),
-                            tile_x: 2,
-                            tile_y: 3,
-                            tile_w: 10,
-                            tile_h: 8,
-                            fill: "#3da5d9".to_string(),
-                            stroke: "#3da5d9".to_string(),
-                            alpha: 0.12,
-                            label: Some("C0 80t clr8".to_string()),
-                            tooltip: Some(
-                                "Static map-analysis component tile rectangle".to_string(),
-                            ),
-                        },
-                        ObserverMapAnalysisPrimitive::Line {
-                            id: "line:debug".to_string(),
-                            x1: 16.0,
-                            y1: 32.0,
-                            x2: 96.0,
-                            y2: 32.0,
-                            color: "#00d4ff".to_string(),
-                            alpha: 0.8,
-                            width: 3.0,
-                            label: Some("debug line".to_string()),
-                            tooltip: Some("Line primitive with hover text".to_string()),
-                        },
-                    ],
-                }],
-            }),
             players: vec![ObserverAnalysisPlayer {
                 id: 1,
                 units: vec![ObserverAnalysisKindCount {
@@ -277,39 +227,13 @@ mod tests {
                         oil: 20,
                     },
                 },
-                ai_diagnostics: Some(ObserverAnalysisAiDiagnostics {
-                    profile_id: "ai_2_1".to_string(),
-                    trace_tick: 72,
-                    lines: vec![
-                        "profile=ai_2_1 tick=72".to_string(),
-                        "goal=Production status=Selected blockers=- intents=Train:Rifleman"
-                            .to_string(),
-                    ],
-                }),
             }],
         });
         let json = serde_json::to_value(msg).expect("observer analysis should serialize");
 
         assert_eq!(json["t"], "observerAnalysis");
         assert_eq!(json["tick"], 77);
-        assert_eq!(json["mapAnalysis"]["mapWidth"], 126);
-        assert_eq!(json["mapAnalysis"]["layers"][0]["id"], "components");
-        assert_eq!(
-            json["mapAnalysis"]["layers"][0]["primitives"][0]["kind"],
-            "tileRect"
-        );
-        assert_eq!(
-            json["mapAnalysis"]["layers"][0]["primitives"][0]["tileW"],
-            10
-        );
-        assert_eq!(
-            json["mapAnalysis"]["layers"][0]["primitives"][1]["kind"],
-            "line"
-        );
-        assert_eq!(
-            json["mapAnalysis"]["layers"][0]["primitives"][1]["tooltip"],
-            "Line primitive with hover text"
-        );
+        assert!(json.get("mapAnalysis").is_none());
         assert_eq!(json["players"][0]["id"], 1);
         assert_eq!(json["players"][0]["units"][0]["kind"], "rifleman");
         assert_eq!(json["players"][0]["units"][0]["count"], 3);
@@ -327,12 +251,7 @@ mod tests {
         assert_eq!(json["players"][0]["resources"]["lifetime"]["steel"], 120);
         assert_eq!(json["players"][0]["resources"]["last5s"]["oil"], 10);
         assert_eq!(json["players"][0]["resources"]["lastMinute"]["steel"], 120);
-        assert_eq!(json["players"][0]["aiDiagnostics"]["profileId"], "ai_2_1");
-        assert_eq!(json["players"][0]["aiDiagnostics"]["traceTick"], 72);
-        assert_eq!(
-            json["players"][0]["aiDiagnostics"]["lines"][1],
-            "goal=Production status=Selected blockers=- intents=Train:Rifleman"
-        );
+        assert!(json["players"][0].get("aiDiagnostics").is_none());
     }
 
     #[test]

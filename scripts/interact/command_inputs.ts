@@ -39,7 +39,7 @@ const COMMAND_FIELDS = Object.freeze({
   attack: ["c", "units", "target", "tankTrapCluster", "queued"],
   repair: ["c", "units", "target", "queued"],
   deconstruct: ["c", "units", "target", "queued"],
-  pointTanks: ["c", "units", "x", "y"],
+  pointTanks: ["c", "units", "x", "y", "queued"],
   setupAntiTankGuns: ["c", "units", "x", "y", "queued"],
   tearDownAntiTankGuns: ["c", "units"],
   charge: ["c", "units"],
@@ -55,7 +55,7 @@ const COMMAND_FIELDS = Object.freeze({
   cancel: ["c", "building"],
   stop: ["c", "units"],
   holdPosition: ["c", "units"],
-  setRally: ["c", "building", "x", "y", "kind", "queued"],
+  setRally: ["c", "building", "x", "y", "kind", "queued", "points"],
 });
 
 export type CommandInput = Record<string, unknown>;
@@ -543,8 +543,8 @@ function validateGameCommand(value: unknown) {
   for (const field of ["x", "y", "directionX", "directionY"]) {
     if (allowed.includes(field) && (value.c !== "useAbility" || value[field] != null)) finite(value[field], `order.command.${field}`);
   }
-  if (allowed.includes("points")) {
-    array(value.points, "order.command.points", 2, 64, (point, index) => {
+  if (allowed.includes("points") && (value.c !== "setRally" || value.points != null)) {
+    array(value.points, "order.command.points", 2, 128, (point, index) => {
       record(point, `order.command.points[${index}]`);
       exact(point, ["x", "y"], `order.command.points[${index}]`);
       finite(point.x, `order.command.points[${index}].x`);

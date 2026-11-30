@@ -287,6 +287,8 @@ export class Match {
     this.renderer.setProjectedUnitShadowsEnabled?.(
       this.state.showProjectedUnitShadowsEnabled,
     );
+    this.camera.setMapTilt?.(this.state.experimentalGraphicsEnabled ? CAMERA.experimentalMapTilt : this.camera.mapTilt);
+    this.renderer.setExperimentalGraphicsEnabled?.(this.state.experimentalGraphicsEnabled);
     this.fog = this._timeInit(
       "match.fog",
       () => new Fog(this.state.map.width, this.state.map.height, this.state.map.terrain),
@@ -482,7 +484,6 @@ export class Match {
       capabilities: this.capabilities,
       replayViewer: this.replayViewer,
       observerAnalysisOverlayPreferences: options.observerAnalysisOverlayPreferences || null,
-      aiDiagnosticsPanelPreferences: options.aiDiagnosticsPanelPreferences || null,
       getEntities: () => this.state.entitiesInterpolated(1, { includePrediction: false }),
       getCameraBounds: () => this.cameraWorldBounds(),
       getPlayers: () => this.state.players,

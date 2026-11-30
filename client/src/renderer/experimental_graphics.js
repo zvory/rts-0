@@ -1,0 +1,30 @@
+import {STRIP as rifleman} from './rigs/rifleman_sixteen_metadata.js';
+import {STRIP as machineGunner} from './rigs/infantry_machine_gunner_55_metadata.js';
+import {STRIP as panzerfaust} from './rigs/infantry_panzerfaust_55_metadata.js';
+import {KIND,WEAPON_KIND} from '../protocol.js';
+import {SCOUT_SIXTEEN_STRIP} from './rigs/scout_sixteen_metadata.js';
+import {TANK_EIGHT_STRIP} from './rigs/tank_eight_metadata.js';
+
+export function setExperimentalGraphicsEnabled(enabled){
+ this._experimentalGraphicsEnabled=enabled===true;
+ if(enabled){this._experimentalRiflemanFrameStrip();this._experimentalTankFrameStrip();}
+}
+export function _experimentalTankFrameStrip(entity=null){
+ if(!this._experimentalGraphicsEnabled || entity && entity.kind!==KIND.TANK && entity.kind!==KIND.SCOUT_CAR)return null;
+ const strip=entity?.kind===KIND.SCOUT_CAR?SCOUT_SIXTEEN_STRIP:TANK_EIGHT_STRIP;
+ const texture=this._visualFrameStripTextureFor(entity?.kind===KIND.SCOUT_CAR?'scout-sixteen':'tank-eight',strip);
+ return texture?{strip,texture}:null;
+}
+// The historical method name remains the renderer seam for experimental infantry.
+export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){
+ if(!this._experimentalGraphicsEnabled)return null;
+ let key='rifleman',strip=rifleman;
+ if(entity?.kind===KIND.MACHINE_GUNNER){key='machine_gunner';strip=machineGunner;}
+ else if(entity?.kind===KIND.PANZERFAUST){
+  const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
+  if(entity.panzerfaustLoaded||Number.isFinite(entity.panzerfaustWindupProgress)||context?.recoilWeaponKind===WEAPON_KIND.PANZERFAUST_LOADED_SHOT&&context?.recoilProgress>0){key='panzerfaust';strip=panzerfaust;}
+ }else if(entity&&entity.kind!==KIND.RIFLEMAN)return null;
+ const cache=this._experimentalInfantryStrips??=new Map();
+ if(!cache.has(key)){const texture=this._visualFrameStripTextureFor(key,strip);if(texture)cache.set(key,{strip,texture});}
+ return cache.get(key)??null;
+}

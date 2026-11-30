@@ -1,5 +1,13 @@
+import {machineGunnerHumanFrame} from "./machine_gunner_human_animation.js";
+import { riflemanEightFrame } from "./rifleman_eight_animation.js";
+import {infantryPoseFrame} from "./infantry_pose_animation.js";
+import { riflemanPoseFrame } from "./rifleman_pose_animation.js";
+import { updateUprightUnitSprite } from "../upright_unit_sprite.js";
+import { tankEightDirection, updateTankEightParts, destroyTankEightParts } from "./tank_eight_animation.js";
+import { teamPaintTextureFor } from "./team_paint.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
+import { EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
 import { SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
@@ -10,6 +18,8 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
   const pool = renderer._liveRigPools?.[options.poolName];
   if (!pool) return null;
   const renderContext = options.renderContext || {};
+  const sourceTexture = texture;
+  if (strip.teamPaint) texture = teamPaintTextureFor(texture, renderContext.teamColor);
   if (typeof options.alpha === "number") renderContext.shotRevealAlpha = options.alpha;
 
   let instance = pool.get(entity.id);
@@ -26,6 +36,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
       texture,
       renderer._rigPixiFactory ?? createDefaultFrameStripPixiFactory(),
       options.silhouetteShadow === true,
+      sourceTexture,
     );
     renderer._recordRenderDiagnostic?.(`renderer.frameStrip.instance.created.${options.poolName}`);
     renderer._recordRenderDiagnostic?.("renderer.pixi.displayObject.created.frameStripContainer");
@@ -43,13 +54,47 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
     shadowOffset: options.shadowOffset,
     diagnostics: (label, amount = 1) => renderer._recordRenderDiagnostic?.(label, amount),
   });
+  updateUprightUnitSprite(renderer, instance);
+  updateTankEightParts(renderer, instance, entity, renderContext);
+  updateTrenchMask(instance, renderContext);
   return instance;
 }
 
-export function frameStripFrameIndex(strip, entity, nowOrContext = 0) {
+export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationState = null) {
+  if (strip?.tankDirectionalParts) return tankEightDirection(entity.facing, strip.directional.directionCount);
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;
+  if (strip?.mgHumanAnimation) return machineGunnerHumanFrame(strip, entity, typeof nowOrContext === "number" ? {now} : renderContext);
+  if (strip?.riflemanEightAnimation) return riflemanEightFrame(strip, entity, typeof nowOrContext === "number" ? { now } : renderContext, animationState || {});
+  if (strip?.infantryAnimation) {
+    return infantryPoseFrame(animationState || {strip},entity,typeof nowOrContext === "number" ? {now} : renderContext);
+  }
+  if (strip?.poseSequence) {
+    return riflemanPoseFrame(animationState || { strip }, entity,
+      typeof nowOrContext === "number" ? { now } : renderContext);
+  }
+  if (strip?.directional) {
+    const moving = frameStripEntityIsMoving(entity, renderContext);
+    const firing = strip.directional.firingFrames > 0 && finite(renderContext.recoilProgress, 0) > 0
+      && (!strip.firingWeaponKinds?.length || strip.firingWeaponKinds.includes(renderContext.recoilWeaponKind));
+    const facing = (firing || !moving) && Number.isFinite(entity?.weaponFacing)
+      ? entity.weaponFacing : finite(entity?.facing, 0);
+    const count = Math.max(1, Math.trunc(finite(strip.directional.directionCount, strip.frameCount)));
+    const turn = (facing - finite(strip.directional.firstFacing, 0)) / (2 * Math.PI);
+    const direction = ((Math.round(turn * count) % count) + count) % count;
+    if (firing) {
+      const phase = Math.min(strip.directional.firingFrames - 1,
+        Math.floor(clamp01(finite(renderContext.recoilPhase, 0)) * strip.directional.firingFrames));
+      return validFrame(strip, strip.directional.firingStart + direction * strip.directional.firingFrames + phase);
+    }
+    const poses = Math.max(0, Math.trunc(finite(strip.directional.runFrames, 0)));
+    if (moving && poses > 0) {
+      const phase = Math.floor(Math.max(0, finite(now, 0)) * finite(strip.fps, 10) / 1000) % poses;
+      return validFrame(strip, finite(strip.directional.runStart, count) + direction * poses + phase);
+    }
+    return direction;
+  }
   const setupFrame = frameStripSetupFrameIndex(strip, entity, renderContext, idleFrame);
   if (setupFrame != null) return setupFrame;
   const windupFrame = frameStripWindupFrameIndex(strip, entity, idleFrame);
@@ -122,6 +167,8 @@ function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback 
 
 export function frameStripVisualFacing(stripOrEntity, maybeEntity = null, renderContext = null, frameIndex = null) {
   const strip = maybeEntity ? stripOrEntity : null;
+  // Oblique directional art already contains the view of the upright body.
+  if (strip?.directional) return 0;
   const entity = maybeEntity ?? stripOrEntity;
   const resolvedFrame = frameIndex ?? frameStripFrameIndex(strip, entity, renderContext ?? {});
   const facingOffset = frameStripFacingOffset(strip, resolvedFrame);
@@ -166,6 +213,7 @@ export function frameStripWorldScale(strip, entity, renderContext = null, frameI
 }
 
 export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}) {
+  if(strip?.frameOrigins){const p=strip.frameOrigins[frameIndex];return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale};}
   const defaultForwardPx = finite(strip?.originForwardPx, 0);
   const windupFrames = validFrameList(strip, strip?.windupFrames);
   const forwardPx = windupFrames.includes(frameIndex)
@@ -201,18 +249,20 @@ function createDefaultFrameStripPixiFactory(pixi = globalThis.PIXI) {
     createRectangle: (x, y, width, height) => new pixi.Rectangle(x, y, width, height),
     createTexture: (source, rectangle) => new pixi.Texture({ source, frame: rectangle }),
     createSprite: (spriteTexture) => new pixi.Sprite(spriteTexture),
+    createGraphics: () => new pixi.Graphics(),
     createShadowBlur: () => new pixi.BlurFilter({ strength: 2, quality: 4, resolution: 2 }),
   };
 }
 
 class FrameStripUnitInstance {
-  constructor(kind, strip, texture, pixiFactory, silhouetteShadow = false) {
+  constructor(kind, strip, texture, pixiFactory, silhouetteShadow = false, sourceTexture = texture) {
     this.kind = kind;
     this.strip = strip;
     this.texture = texture;
     this._pixiFactory = pixiFactory;
     this.container = pixiFactory.createContainer();
     this.frameTextures = [];
+    this.itemGlowFrames = [];
     this._frameIndex = -1;
     this._destroyed = false;
     this.silhouetteShadow = silhouetteShadow;
@@ -225,13 +275,22 @@ class FrameStripUnitInstance {
     const frameHeight = Math.max(1, finite(strip.frameHeight, 1));
     const frameCount = Math.max(1, Math.trunc(finite(strip.frameCount, 1)));
     const baseTexture = texture.source;
+    const columns = Math.max(1, Math.trunc(finite(strip.frameColumns, frameCount)));
     for (let i = 0; i < frameCount; i += 1) {
-      const rectangle = pixiFactory.createRectangle(i * frameWidth, 0, frameWidth, frameHeight);
+      const rectangle = pixiFactory.createRectangle((i % columns) * frameWidth, Math.floor(i / columns) * frameHeight, frameWidth, frameHeight);
       this.frameTextures.push(pixiFactory.createTexture(baseTexture, rectangle));
+      if (strip.teamPaint && !silhouetteShadow) {
+        this.itemGlowFrames.push(pixiFactory.createTexture(sourceTexture.source, rectangle));
+      }
     }
 
+    if (strip.groundContactShadow && !silhouetteShadow) {
+      this.groundShadow = pixiFactory.createGraphics();
+      this.groundShadow.ellipse(0, 0, 7, 2.5).fill({ color: 0x000000, alpha: 0.28 });
+      this.container.addChild(this.groundShadow);
+    }
     this.sprite = pixiFactory.createSprite(this.frameTextures[0]);
-    this.sprite.anchor?.set?.(0.5, 0.5);
+    this.sprite.anchor?.set?.(finite(strip.anchorX, 0.5), finite(strip.anchorY, 0.5));
     this.sprite.position?.set?.(0, 0);
     this.container.addChild(this.sprite);
     this.trailTextures = [];
@@ -262,19 +321,30 @@ class FrameStripUnitInstance {
     applyWorldYDepth(this.container, entity);
     const scale = rigContainerScale(renderContext);
     setPoint(this.container.scale, scale, scale);
-    const frameIndex = frameStripFrameIndex(this.strip, entity, renderContext);
+    const frameIndex = frameStripFrameIndex(this.strip, entity, renderContext, this);
     this.container.rotation = frameStripVisualFacing(this.strip, entity, renderContext, frameIndex);
     if (frameIndex !== this._frameIndex) {
       this.sprite.texture = this.frameTextures[frameIndex] ?? this.frameTextures[0];
+      this.itemGlowTexture = this.itemGlowFrames[frameIndex] ?? null;
       this._frameIndex = frameIndex;
     }
 
     const worldScale = frameStripWorldScale(this.strip, entity, renderContext, frameIndex);
     setPoint(this.sprite.scale, worldScale, worldScale);
     const spriteOffset = frameStripSpriteOffset(this.strip, frameIndex, renderContext);
+    if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
+      spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx;
+    }
+    if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation) {
+      const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
+      this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
+    } else if (this.strip.poseSequence) {
+      const top = this.strip.infantryAnimation ? this.strip.poseGeometry.frameBounds[frameIndex].y : this.strip.poseGeometry.topByDirection[this.poseDirection];
+      this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
+    }
     setPoint(this.sprite.position, spriteOffset.x, spriteOffset.y);
     this.sprite.alpha = 1;
-    this.sprite.tint = this.silhouetteShadow ? 0x000000 : tintForSlot(this.strip.tintSlot, renderContext);
+    this.sprite.tint = this.silhouetteShadow ? 0x000000 : this.strip.teamPaint ? 0xffffff : tintForSlot(this.strip.tintSlot, renderContext);
     this.sprite.visible = true;
     updateItemRadiance(this, entity, renderContext.now || 0);
     if (this.trailSprite) {
@@ -298,15 +368,22 @@ class FrameStripUnitInstance {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    destroyTankEightParts(this);
     destroyItemRadiance(this);
     this.shadowBlur?.destroy?.();
     this.container.parent?.removeChild?.(this.container);
+    this.sprite.mask = null;
+    if (this.uprightMesh) this.uprightMesh.mask = null;
+    this.trenchMask?.destroy?.();
+    this.trenchMask = null;
     this.sprite?.destroy?.({ texture: false, textureSource: false });
     this.trailSprite?.destroy?.({ texture: false, textureSource: false });
     for (const texture of this.trailTextures) texture?.destroy?.(false);
     this.trailTextures = [];
     for (const texture of this.frameTextures) texture?.destroy?.(false);
     this.frameTextures = [];
+    for (const texture of this.itemGlowFrames) texture.destroy?.(false);
+    this.itemGlowFrames = [];
     this.container.destroy?.({ children: true });
   }
 }
@@ -372,4 +449,21 @@ function setPoint(point, x, y) {
 
 function finite(value, fallback) {
   return Number.isFinite(value) ? value : fallback;
+}
+
+// The mask stays in ground coordinates; both normal and prewarped body quads
+// disappear below the near lip without clipping the ground shadow.
+function updateTrenchMask(instance, context) {
+  if (!instance.strip.trenchOccupant) return;
+  const occupied = context.occupiedTrench;
+  if (occupied && !instance.silhouetteShadow && !instance.trenchMask) {
+    const mask = instance._pixiFactory.createGraphics();
+    mask.rect(-100, -150, 200, 150 + EXPERIMENTAL_RIFLEMAN_TRENCH.clipY).fill({ color: 0xffffff });
+    instance.container.addChild(mask);
+    instance.trenchMask = mask;
+  }
+  const mask = occupied && !instance.silhouetteShadow ? instance.trenchMask : null;
+  instance.sprite.mask = mask;
+  if (instance.uprightMesh) instance.uprightMesh.mask = mask;
+  if (instance.trenchMask) instance.trenchMask.visible = Boolean(mask);
 }

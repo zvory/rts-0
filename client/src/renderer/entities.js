@@ -1,9 +1,12 @@
+import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { drawCarriedItemRosette } from "./carried_items.js";
+import { rigContainerScale } from "./rigs/animation.js";
 import { createDaoCorona } from "./dao_corona.js";
 import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graphics.js";
 import {
   carriedItemMask,
   COLORS,
+  EXPERIMENTAL_RIFLEMAN_TRENCH,
   STATS,
   entityBodyRadius,
   DISCIPLE_INSIGHT_REQUIRED,
@@ -250,6 +253,13 @@ function usesVehicleSelectionBody(kind) {
   return kind === KIND.SCOUT_PLANE || isVehicleBodyKind(kind);
 }
 
+function renderedMachineGunnerCandidate(renderer, entity) {
+  const pool = entity.shotReveal || entity.aboveFogReveal
+    ? renderer._liveRigPools?.liveShotRevealRigs : renderer._liveRigPools?.liveUnitRigs;
+  const instance = pool?.get?.(entity.id);
+  return instance?.strip?.mgHumanAnimation ? instance : null;
+}
+
 export function _ringRadius(e) {
   const stat = STATS[e.kind] || {};
   if (isBuilding(e.kind)) {
@@ -263,7 +273,9 @@ export function _ringRadius(e) {
     return { rx: body.halfLen + 7, ry: body.halfWidth + 7, cy: 2 };
   }
   const r = (entityBodyRadius(e) || 9) + 6;
-  return { rx: r, ry: r * 0.68, cy: r * 0.36 };
+  const strip = renderedMachineGunnerCandidate(this, e)?.strip
+    || this._experimentalRiflemanFrameStrip?.(e)?.strip;
+  return { rx: r, ry: r * 0.68, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation ? 0 : r * 0.36 };
 }
 
 export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ownerFactionId = null) {
@@ -290,6 +302,24 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
   }
   const barW = halfW * 2;
+  const experimental = renderedMachineGunnerCandidate(this, e)
+    || this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e);
+  if (experimental) {
+    const scale = rigContainerScale(this._unitRenderContexts?.get?.(e.id));
+    const pool = e.shotReveal || e.aboveFogReveal
+      ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
+    const instance = pool?.get?.(e.id);
+    if (Number.isFinite(instance?.visualTopY)) topY = instance.visualTopY - 8;
+    else if (experimental.strip.poseGeometry) {
+      const strip = experimental.strip;
+      const facing = Number.isFinite(e.weaponFacing) ? e.weaponFacing : e.facing || 0;
+      const count = strip.directional.directionCount;
+      const step = Math.PI * 2 / count;
+      const direction = ((Math.round((facing - strip.directional.firstFacing) / step) % count) + count) % count;
+      topY = e.y + ((strip.poseGeometry.topByDirection?.[direction] ?? Math.min(...strip.poseGeometry.frameBounds.map((b,i)=>b.y + strip.anchorY*strip.frameHeight - strip.frameOrigins[i][1]))) - strip.anchorY * strip.frameHeight) * strip.worldScale * scale
+        + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * scale : 0) - 8;
+    } else topY = e.y - 48 * scale;
+  }
   const barH = 4;
   if (isDiscipleKind(e.kind) || (e.kind === KIND.WORKER && ownerFactionId === "cultivators")) topY += barH / 2;
   const maxHp = Number.isFinite(e.maxHp) && e.maxHp > 0 ? e.maxHp : 0;
@@ -311,7 +341,9 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
     if (dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
-  g.position.set(e.x, topY);
+  const barOrigin = experimental
+    ? uprightWorldPoint(this, e, { x: e.x, y: topY }) : { x: e.x, y: topY };
+  g.position.set(barOrigin.x, barOrigin.y);
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
   let color = Number.isFinite(ownerColor)
     ? ownerColor

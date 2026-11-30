@@ -1,0 +1,20 @@
+{
+  "restoredAlphaSample": {
+    "source": [
+      685,
+      538
+    ],
+    "sourceRgba": [
+      182,
+      45,
+      102,
+      252
+    ],
+    "beforeAlpha": 14,
+    "afterAlpha": 252
+  },
+  "deckAreaSpread": 4.440892098500626e-16,
+  "views": 32,
+  "clipped": 0,
+  "alphaReconstructionError": 1
+}

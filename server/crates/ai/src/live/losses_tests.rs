@@ -6,9 +6,23 @@ fn strategy_receives_cumulative_loss_summaries_on_first_and_later_decisions() {
     impl AiStrategy for InspectLosses {
         fn initialize(&mut self, frame: &AiFrame) {
             assert_eq!(frame.own_losses().units_lost(), 3);
+            assert_eq!(
+                frame.lifetime_mined(),
+                crate::sdk::AiResourceTotals {
+                    steel: 1234,
+                    oil: 567
+                }
+            );
         }
         fn step(&mut self, frame: &AiFrame, _: &mut AiActions) {
             assert_eq!(frame.own_losses().units_lost(), 3);
+            assert_eq!(
+                frame.lifetime_mined(),
+                crate::sdk::AiResourceTotals {
+                    steel: 1234,
+                    oil: 567
+                }
+            );
             assert_eq!(frame.own_losses().buildings_lost(), 1);
             assert_eq!(
                 frame.own_losses().units[&rts_rules::EntityKind::Rifleman],
@@ -30,6 +44,10 @@ fn strategy_receives_cumulative_loss_summaries_on_first_and_later_decisions() {
     for tick in [7, 8, 9, 17] {
         snapshot.tick = tick;
         controller.think(AiThinkContext {
+            own_lifetime_mined: crate::sdk::AiResourceTotals {
+                steel: 1234,
+                oil: 567,
+            },
             match_seed: game.seed(),
             start: &start,
             snapshot: &snapshot,

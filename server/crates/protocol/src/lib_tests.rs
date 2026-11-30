@@ -430,30 +430,35 @@ fn representative_snapshot() -> Snapshot {
             kind: "move".to_string(),
             x: 96.0,
             y: 112.0,
+            points: Vec::new(),
             building_kind: None,
         },
         OrderPlanMarker {
             kind: "setupAntiTankGuns".to_string(),
             x: 128.0,
             y: 160.0,
+            points: Vec::new(),
             building_kind: None,
         },
         OrderPlanMarker {
             kind: abilities::CHARGE.to_string(),
             x: 176.0,
             y: 208.0,
+            points: Vec::new(),
             building_kind: None,
         },
         OrderPlanMarker {
             kind: abilities::SMOKE.to_string(),
             x: 192.0,
             y: 224.0,
+            points: Vec::new(),
             building_kind: None,
         },
         OrderPlanMarker {
             kind: abilities::POINT_FIRE.to_string(),
             x: 320.0,
             y: 352.0,
+            points: Vec::new(),
             building_kind: None,
         },
     ];
@@ -509,12 +514,17 @@ fn representative_snapshot() -> Snapshot {
             kind: "move".to_string(),
             x: 256.0,
             y: 512.0,
+            points: vec![
+                DebugPathPoint { x: 256.0, y: 512.0 },
+                DebugPathPoint { x: 512.0, y: 768.0 },
+            ],
             building_kind: None,
         },
         OrderPlanMarker {
             kind: "attackMove".to_string(),
             x: 320.0,
             y: 544.0,
+            points: Vec::new(),
             building_kind: None,
         },
     ];
@@ -730,7 +740,10 @@ fn compact_snapshot_is_versioned_and_smaller_than_object_json() {
     // Rally plan is appended after the legacy optional slots so earlier compact positions stay stable.
     assert_eq!(
         value["e"][2][27],
-        serde_json::json!([[1, 256.0, 512.0], [2, 320.0, 544.0]])
+        serde_json::json!([
+            [1, 256.0, 512.0, null, [[256.0, 512.0], [512.0, 768.0]]],
+            [2, 320.0, 544.0]
+        ])
     );
     assert_eq!(value["e"][2][34], serde_json::json!(true));
     let repeat_codes = [kind_code(kinds::WORKER), kind_code(kinds::SCOUT_CAR)];

@@ -246,17 +246,27 @@ pub(crate) fn production_system(
                         e.set_facing(facing);
                     }
                 }
-                if let Some(b) = entities.get_mut(id) {
+                let ordinal = if let Some(b) = entities.get_mut(id) {
                     b.remove_front_production();
-                }
+                    b.take_line_rally_sequence()
+                } else {
+                    0
+                };
                 if let Some(player) = players.iter_mut().find(|p| p.id == owner) {
                     player.record_entity_created(unit);
                 }
                 // Send the new unit through the building's rally plan. Plain rally stages default
                 // to attack-move for combat units, but Engineers and faction gatherers keep move
                 // rally behavior.
-                if let Some(first) = rally_plan.first().copied() {
-                    if unit == EntityKind::Warrior
+                let sampled_plan: Vec<_> = rally_plan
+                    .iter()
+                    .map(|stage| {
+                        let point = stage.sample_point(id, ordinal);
+                        RallyIntent::new(stage.kind, point.x, point.y)
+                    })
+                    .collect();
+                if let Some(first) = sampled_plan.first() {
+                    if unit.is_novice()
                         && entities
                             .get(id)
                             .is_some_and(|e| e.kind == EntityKind::Portal)
@@ -280,10 +290,13 @@ pub(crate) fn production_system(
                         spawned,
                         (first.point.x, first.point.y),
                         rally_stage_attacks(unit_can_gather, first),
+                        rally_plan
+                            .first()
+                            .is_none_or(|stage| stage.points.is_empty()),
                         (fog, smokes),
                     );
                     if let Some(e) = entities.get_mut(spawned) {
-                        for stage in rally_plan.iter().skip(1).copied() {
+                        for stage in sampled_plan.iter().skip(1) {
                             e.append_queued_order(rally_order_intent(unit_can_gather, stage));
                         }
                     }
@@ -318,11 +331,11 @@ fn production_ticks(kind: EntityKind) -> Option<u32> {
         .or_else(|| config::building_stats(kind).map(|stats| stats.build_ticks))
 }
 
-fn rally_stage_attacks(unit_can_gather: bool, rally: RallyIntent) -> bool {
+fn rally_stage_attacks(unit_can_gather: bool, rally: &RallyIntent) -> bool {
     matches!(rally.kind, RallyKind::AttackMove) || !unit_can_gather
 }
 
-fn rally_order_intent(unit_can_gather: bool, rally: RallyIntent) -> OrderIntent {
+fn rally_order_intent(unit_can_gather: bool, rally: &RallyIntent) -> OrderIntent {
     if rally_stage_attacks(unit_can_gather, rally) {
         OrderIntent::attack_move_to(rally.point.x, rally.point.y)
     } else {

@@ -1,0 +1,218 @@
+# Generated unit sprites
+
+Workflow for new or regenerated raster unit art. Read the
+[raster handoff](raster-unit-art-handoff.md) for production ownership and rendering contracts.
+The live experimental Rifleman set has sixteen user-approved headings (idle, run and firing),
+selected behind the existing experimental graphics setting. Track heading/state completeness separately
+for every new or reworked unit; a reference set does not establish completeness for another unit.
+
+## User-only visual approval
+
+Only the user may approve a generated sprite's appearance. An agent may reject a candidate for
+defects, but must never visually approve it. Automated checks, agent reviews and passing or
+merged PRs establish technical evidence only; none grants visual approval.
+
+Label fresh generations **candidates** and keep them authoring-only until the user explicitly
+approves their appearance. Obtain that approval before treating a new sprite as approved,
+multiplying it into a directional batch, or selecting it for live rendering. Record which exact
+candidate and scope the user approved alongside the art's provenance. Approval of a reference
+does not approve subsequent generations; silence or a request to generate more art is not approval.
+
+This gate concerns generated sprite appearance. Routine code and documentation PRs retain the
+normal authorized delivery workflow and do not need an additional visual-approval permission step.
+
+## Geometry-guided generation
+
+Use the [3D pose-guide workflow](unit-pose-guides.md) for new directional unit art.
+Create or reuse a 3D unit model, skeleton/mannequin or posed mesh, render it at the
+specified camera and heading, and supply that image as the generator's primary
+pose/camera reference. Existing user-approved sprite art is a secondary reference
+for character design and style. It must not override the guide's view.
+
+`node scripts/art/render-unit-pose-guide.mjs --heading ne --out target/unit-pose-guides/mg-prone`
+reproduces the reusable mannequin route. The tool also accepts editable posed-model
+JSON and existing in-game coarse shadow models, and can render all sixteen headings
+without changing camera or scale. Preserve its model, PNGs and metadata with the
+actual generation inputs. Its prompt scaffold is a starting point; record the exact
+prompt actually sent to the built-in image generator.
+
+Render one heading/state in-game and obtain user visual approval before multiplying
+that sprite into a directional batch. Technical projection checks and rendered
+geometry guides do not approve the resulting sprite's appearance.
+
+After the approved prototype, generate related directional variants together in one
+coherent multi-view sheet, normally eight views per image-generation request, rather
+than generating every new direction independently. Supply a matching guide sheet
+with an explicit cell order, one fixed camera and one physical model scale. Keep the
+same approved character/component references and approved assembled context used by
+the successful prototype; do not silently replace or drop them when adding headings.
+For a larger set, use consistent groups and retain those same references across groups.
+Shared generation context reduces design drift in proportions, equipment and details;
+it does not guarantee consistency. Inspect every generated view against the approved
+design and the heading contract, and keep each new sheet labeled as a candidate until
+the user approves it. A targeted single-view retry is for a documented defect or an
+explicitly requested experiment, followed by comparison with the rest of its sheet.
+
+## Establish the reference and pose plan
+
+- Preserve one approved character reference: proportions, moderate detail, equipment, lighting,
+  elevated oblique camera, and orthographic projection. New directional generations use
+  **55 degrees elevation above the horizontal ground plane**, equivalently **35 degrees
+  from vertical/top-down**, with zero camera roll and a fixed azimuth. Keep camera and character
+  scale consistent across poses and headings. Review at actual RTS size as well as enlarged.
+- Put both angle conventions in every new generation prompt and manifest: camera elevation
+  above ground `55`, tilt from vertical `35`. Compass headings such as NE at 45 degrees are
+  rotations around the ground plane, not camera elevation. Specify the camera explicitly;
+  "isometric", "elevated", or "same camera as reference" alone is insufficient.
+- Existing approved sources may come from an older baked view. Use them for character/style
+  reference while making the new 55-degree camera requirement authoritative. Do not rewrite
+  historical prompts or relabel old source art as generated at 55 degrees. Review reuse in-game.
+- Specify the loadout and anatomical handedness. A rifle stock meets the intended shoulder;
+  support and operating hands keep their roles. Mirroring a sprite can incorrectly reverse these.
+- Declare which states are in scope, including transitions. Track omitted death, portrait,
+  minimap, deployment, or ability art explicitly rather than implying that idle/run/fire is a
+  complete presentation set.
+- Prototype one heading through the entire in-game sequence before multiplying it into the full
+  heading set. Respect requested contact-sheet review stages and prototype-only scope.
+
+## Author distinct states and transitions
+
+| State | Rifleman pose and motion |
+| --- | --- |
+| Relaxed idle | Natural planted stance, head upright, rifle lowered. |
+| Running | Both hands hold a low diagonal carry across the torso; alternating strides and modest body bob. |
+| Stop and shoulder | Settle the feet, establish the staggered stance, lift the stock to the shoulder, lower the cheek to the stock. |
+| Aimed combat hold | Eye aligned with sights, stock touching shoulder, front foot forward and rear foot behind, knees flexed, slight forward lean. |
+| Shot and recoil | Small rifle/shoulder compression; boots stay planted and the stock stays seated. |
+| Bolt cycle and re-aim | Operating hand moves to the receiver and returns; support hand stabilizes the rifle; return to the aimed hold. |
+| Leave combat or resume movement | Deliberate transition to lowered idle or running carry. |
+
+Remain raised between repeated shots. Do not replay low-ready → raise → lower on every cooldown.
+Keep the planted foot locations consistent through aim, recoil and bolt motion. Running feet move
+as part of the gait; do not register every run frame on whichever boot happens to be lowest.
+
+Frame count should buy visible articulation. Start planning around six to eight distinct running
+poses and six to eight weapon-handling key poses, with reusable idle/aim holds and any necessary
+transition poses. The approved west sheet is a reference, not a requirement to duplicate its exact
+index layout. Add intermediate recoil/bolt poses where playback needs them; near-identical images
+do not solve a frozen animation. Record frame roles, durations, holds, loop seams and precedence
+in metadata, and verify that the renderer actually selects every authored phase.
+
+Separate animation timing from simulation timing. The west demo delays shot presentation by
+350 ms to show a shoulder windup; that is a prototype convention, not a production attack rule.
+Before shipping, define how acquisition/readying, actual shot release, muzzle effects, recoil and
+damage line up. Additional headings must not silently bake in a gameplay timing change.
+
+## Declare the heading contract
+
+- Record the heading count, angle convention, first heading, clockwise/counterclockwise order,
+  and exact source-cell mapping before prompting or packing.
+- Sixteen headings means 22.5-degree steps. The experimental Rifleman convention starts at screen
+  south (`firstFacing = pi/2`, positive Y down); west is index 4, north index 8 and east index 12.
+  Other rigs may have different conventions; read their metadata.
+- Keep the 55-degree camera fixed while rotating the character. Preserve handedness and the depth ordering
+  of the near/far arm, boot, weapon and equipment as the view changes.
+- South is a ground-plane heading, not an eye-level portrait. Require the same elevated view:
+  visible helmet crown/shoulder tops, shortened face under the brim, and foreshortened torso and
+  equipment. Reject a camera change even if the compass direction is correct.
+- Prone and trench art uses the same 55-degree camera as standing art. A north-facing prone
+  body must foreshorten along the projected ground plane; a near-profile body cannot validate
+  elevation by itself. Check N/S and diagonal views against in-game ground-direction guides,
+  while keeping anatomy/weapon handedness. Terrain tilt does not correct a baked shallow view.
+- Verify all headings, opposite views, adjacent-heading transitions and the final-to-first wrap.
+  Check both body-facing locomotion and weapon-facing combat. A sixteen-heading sheet routed to
+  eight reachable headings is a failed integration even if the contact sheet looks correct.
+
+## Generate team materials deliberately
+
+Use shaded magenta for designated team paint, cloth uniforms and helmets on a genuinely
+transparent background. Preserve natural skin, hair, leather, wood, dark steel, rubber and boots.
+Specify exactly which materials are team-colored; do not infer them later from white brightness
+or generate separate blue/orange versions. Fixed materials must not receive magenta reflections.
+
+In this workflow magenta marks materials, not the background. Older background-keyed assets
+belong to their original pipelines; do not combine a magenta background key with magenta team
+materials. Keep shadows, native muzzle flashes, tracers and other independently rendered effects
+out of the body sheets when the runtime owns them.
+
+Use the built-in image generator for art, label reference versus edit-target roles, preserve raw
+outputs and exact prompts/settings/reference paths, and version outputs without overwriting the
+approved source. Do not invent a model identifier when the tool does not expose it. Keep assets
+consumed by the project in the project, rather than referencing only a generator cache.
+
+## Register and pack without breaking the matte
+
+The authoritative world position is the projected ground point at the feet. Place the standing
+stance's foot-contact center at the sprite anchor, with the body extending upward from it.
+Movement, orders, collision and selection refer to this ground point, not the torso center.
+For running, carry that ground reference through the gait using body registration; raised boots
+must not redefine the unit position. A renderer-owned contact shadow and selection ring should
+make this correspondence visible during review.
+
+Health bars belong above the visible sprite. Derive their clearance from the transformed visible
+bounds (or a conservative envelope across the active pose family), including scale, anchor and
+sprite offsets. Do not reuse an overhead radius or a hardcoded torso-height offset. Verify the
+bar's bottom clears the sprite in idle, running and weapon-handling poses for every heading,
+including when the bar becomes visible through selection or damage.
+
+1. Keep each generated image's RGB and alpha together. Remove disconnected artifacts while
+   preserving its connected soft-alpha boundary; a threshold used to locate the body must not
+   become a hard final cutout.
+2. Follow the [shared-model size and shadow rules](unit-pose-guides.md#shared-model-size-and-shadows):
+   calibrate using a named physical body feature against the pose model, not the whole outline,
+   and derive simplified shadow groups from that same model and its pivots.
+   Align using uniform scale and translation, stable body landmarks and ground contact. Keep a
+   shared scale across a pose family. Preserve authored head/shoulder motion rather than centering
+   the helmet independently in every frame. Document anchors, world scale and registration.
+3. A bounding-box fit is not contour registration. Do not force an old alpha outline onto new RGB,
+   stretch width and height independently, or fill uncovered pixels with old white artwork. That
+   combination reintroduced pale fixed-color pixels in the Rifleman prototype. Exact silhouette
+   preservation requires a separately validated contour/material transfer.
+4. Extract the Cultivator magenta chroma/purity mask at source resolution. Split fixed and paint
+   contributions before downsampling; classifying a filtered mix of magenta and neighboring skin
+   or steel can create an incorrect fixed-material seam.
+5. Filter coverage and color together in premultiplied form with area sampling. Convert the
+   filtered contributions to the runtime's fixed/paint source-over format. Check the recomposed
+   alpha against independently filtered source coverage, allowing only PNG quantization error.
+6. Decontaminate matte colors conservatively from nearby reliable material samples. Preserve
+   legitimate skin and metal highlights. Do not remove halos by globally eroding the silhouette
+   or blurring the sprite. Check the texture-filtering/premultiplication path too.
+
+Keep cell margins and sampling gutters sufficient for the configured renderer. Every browser
+texture must fit the existing 2048-pixel limit in both dimensions. Use explicit atlas geometry,
+frame metadata and versioned image URLs; do not infer frame layout from a contact-sheet appearance.
+
+## Automated checks and visual review
+
+Every new packer should have deterministic rebuild verification and focused checks for:
+
+- Correct source grid, pose count, heading count and reachable runtime frame mappings.
+- Nonempty body and paint coverage in every required cell; no clipped opaque/soft-alpha edges,
+  stray components, unexpected border pixels, duplicate gait poses or unexplained scale/anchor jumps.
+- Bright low-saturation fixed-color pixels near the silhouette, including helmet and uniform
+  edges. Flag candidates for review: skin and metal highlights are not automatically defects.
+  Calibrate thresholds per asset and retain before/after evidence. The west cleanup reduced one
+  such detector from 113 candidates to 1; those numbers are not universal acceptance limits.
+- Stable alpha across team palettes, unchanged fixed materials, correct neutral reconstruction,
+  and agreement between composed alpha and independently filtered source coverage.
+- Playback holds, transitions, loop seams, planted combat feet, muzzle origin and flash timing.
+
+Inspect light/dark/grass backgrounds at native size and magnified, using multiple team colors.
+Use the processed game-size sprites as the style/detail review target. Clearly distinguish large
+raw generation sheets from these final-scale previews; raw source detail is not a different
+approved rendering style.
+Review contact sheets across every heading and animation phase. Use Interact for an actual game
+capture: lowered idle → running → stop/shoulder → several shots → return to movement/idle when
+that transition is in scope. A rotating sprite over a game screenshot does not validate gameplay
+integration. Prefer fixed-step capture when real-time capture reports deficient frame coverage.
+Test animation selection with rendering faster than the 30Hz server snapshots
+(60/144/240Hz), including repeated positions, stops and heading changes. A 30fps
+fixed capture alone can hide idle/run flicker. Reuse the renderer's snapshot-aware
+movement signal rather than classifying each zero-delta rendered frame as idle.
+
+Verify renderer-owned contact shadows, selection/hit bounds, HP bars, muzzle/tracer origins and
+asset readiness at the new scale and camera angle. The unit must remain grounded and selectable.
+Retain raw art, manifests, prompts, processing scripts, checks and representative in-game evidence.
+Do not scale generation to the remaining headings until the user has explicitly visually approved
+the candidate and the reference pose/state plan, mask pipeline and one-heading in-game sequence
+have passed their review stage. Technical review cannot substitute for that user approval.

@@ -1,0 +1,31 @@
+{
+  "frameCount": 160,
+  "directionCount": 8,
+  "framesPerDirection": {
+    "idle": 4,
+    "run": 8,
+    "shoot": 8
+  },
+  "sourceBoundaryContacts": 0,
+  "packedClippedPixels": 0,
+  "preservedNeSeFrames": 40,
+  "preservedNeSePixels": "Source art and registration retained; packed alpha intentionally corrected to restore dark coat pixels",
+  "preservedNeSeShadows": "Exact volume equality",
+  "allFramesHaveModelShadow": true,
+  "checks": [
+    "client architecture",
+    "turntable headings and pose cycles",
+    "stationary entity positions and bearings",
+    "muzzle effect starts on displayed shot frame",
+    "projected unit shadow contracts",
+    "git diff check",
+    "dark-magenta alpha regression",
+    "bounded scheduled Lab updates",
+    "normal-actions capture without render errors"
+  ],
+  "previewOnly": true,
+  "merged": false,
+  "maskCorrection": "Only strongly red fringe is removed; dark-magenta cloth is retained",
+  "runningAlignment": "Six new directions: crown 1.5 world pixels below matching idle crown, replacing low guide-anchor placement",
+  "normalActions": "Three riflemen execute real move, stop and attack orders in parallel, across eight aggregate directions"
+}

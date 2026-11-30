@@ -37,6 +37,16 @@ await import("./client_contracts/presentation_coordinator_contracts.mjs");
 await import("./client_contracts/pixi_presentation_adapter_contracts.mjs");
 await import("./client_contracts/frame_strip_runtime_contracts.mjs");
 await import("./client_contracts/cultivator_golden_attack_contracts.mjs");
+await import("./client_contracts/team_paint_contracts.mjs");
+await import("./client_contracts/kriegsia_team_paint_contracts.mjs");
+await import("./client_contracts/experimental_graphics_contracts.mjs");
+await import("./client_contracts/rifleman_eight_contracts.mjs");
+await import("./rifleman_sixteen_contracts.mjs");
+await import("./client_contracts/tank_eight_contracts.mjs");
+await import("./client_contracts/scout_sixteen_contracts.mjs");
+await import("./client_contracts/tank_shadow_contracts.mjs");
+await import("./tank_eight_size_contracts.mjs");
+await import("./unit_pose_guide_contracts.mjs");
 await import("./client_contracts/machine_gunner_white_strip_contracts.mjs");
 await import("./client_contracts/rifleman_png_strip_contracts.mjs");
 await import("./client_contracts/launch_url_contracts.mjs");
@@ -167,3 +177,5 @@ await import("./client_contracts/item_radiance_contracts.mjs");
 await import("./client_contracts/shop_full_cursor_contracts.mjs");
 
 await import("./client_contracts/carried_items_contracts.mjs");
+
+await import("./infantry_animation_contracts.mjs");

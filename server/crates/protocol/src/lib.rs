@@ -19,6 +19,9 @@ mod lab_scenario;
 mod messagepack_frame;
 mod observer_analysis;
 mod server_message;
+/// Maximum retained game-chat rows in live and offline replay artifacts.
+pub const MAX_REPLAY_CHAT_ENTRIES: usize = 10_000;
+
 pub use chat::{ChatChannel, ChatScope, ChatSendPayload, ChatText};
 pub use client_message::ClientMessage;
 pub use client_net_report::{
@@ -220,6 +223,8 @@ pub enum Command {
     /// Set or append a unit-producing building rally stage. `kind` defaults to a plain move stage
     /// on the wire; production applies plain rally stages as attack-move for non-workers.
     SetRally {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        points: Vec<FormationPoint>,
         building: u32,
         x: f32,
         y: f32,

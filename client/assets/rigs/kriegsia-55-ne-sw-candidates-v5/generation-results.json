@@ -1,0 +1,64 @@
+{
+  "generator": "built-in image_gen",
+  "calls": 7,
+  "status": "user-approved-ne-sw-appearance",
+  "records": [
+    {
+      "unit": "tank",
+      "source": "sources/tank-sheet.png",
+      "generatorOutput": "/Users/az/.codex/generated_images/01a2274f-1745-7b53-9ebd-e409e8aac489/exec-34702504-b0ba-4edf-93f5-feaf9c993f73.png",
+      "request": "prompts/tank.json",
+      "sourceSha256": "d7ffa072bbc4664fce0da252bad37e9d4a5a59360fe2a3bc34efd3d6a4ad0dd5"
+    },
+    {
+      "unit": "scout_car",
+      "source": "sources/scout_car-sheet.png",
+      "generatorOutput": "/Users/az/.codex/generated_images/01a2274f-1745-7b53-9ebd-e409e8aac489/exec-994670d9-98e0-43d2-8207-3f24b20b6149.png",
+      "request": "prompts/scout_car.json",
+      "sourceSha256": "3956690c42f99423f023ff163cd00d1e7f30f5f311b9c951a015f1b40f885c0b"
+    },
+    {
+      "unit": "command_car",
+      "source": "sources/command_car-sheet.png",
+      "generatorOutput": "/Users/az/.codex/generated_images/01a2274f-1745-7b53-9ebd-e409e8aac489/exec-cc1b957f-57f5-4a81-bc75-412cdfba7ad2.png",
+      "request": "prompts/command_car.json",
+      "sourceSha256": "c13689dd2cece35c86abc5356c6054cfba5e10413990a7f11d8f0e408f2dc9a6"
+    },
+    {
+      "unit": "anti_tank_gun",
+      "source": "sources/anti_tank_gun-sheet.png",
+      "generatorOutput": "/Users/az/.codex/generated_images/01a2274f-1745-7b53-9ebd-e409e8aac489/exec-0c9cdd0e-8ffb-4785-a7e1-87de683b7dda.png",
+      "request": "prompts/anti_tank_gun.json",
+      "sourceSha256": "f68506c91599bba34d358fa4f0d9911c5b553563bd2ba109f622d645cdcb34c0"
+    },
+    {
+      "unit": "mortar_team",
+      "source": "sources/mortar_team-sheet.png",
+      "generatorOutput": "/Users/az/.codex/generated_images/01a2274f-1745-7b53-9ebd-e409e8aac489/exec-26870292-7219-4cf2-b137-28c8cb8b97e9.png",
+      "request": "prompts/mortar_team.json",
+      "sourceSha256": "969eb3bb3999abb295380ff9ac23e660617e553b33b6dca0c8dc503183ca29d1"
+    },
+    {
+      "unit": "rocket_launcher",
+      "source": "sources/rocket_launcher-sheet.png",
+      "generatorOutput": "/Users/az/.codex/generated_images/01a2274f-1745-7b53-9ebd-e409e8aac489/exec-c632f13b-3ab2-44f8-91d0-9f2695fe7ef8.png",
+      "request": "prompts/rocket_launcher.json",
+      "sourceSha256": "81f294307965436e13fc87901aa265cabe67e7d33faa6518d22576df6a4caffd"
+    },
+    {
+      "unit": "worker",
+      "source": "sources/worker-sheet.png",
+      "generatorOutput": "/Users/az/.codex/generated_images/01a2274f-1745-7b53-9ebd-e409e8aac489/exec-604a642e-bbbd-470c-a90a-4dd8190b8cc7.png",
+      "request": "prompts/worker.json",
+      "sourceSha256": "a1cbef8009699c52282c44c79e6695c32066a8b53f3c9f5694654c45ca5050da"
+    }
+  ],
+  "baseCommit": "80256868ffbdfe8073e2c6ffbd1e901a560e20df",
+  "review": {
+    "captures": "output/kriegsia-55-v5-review",
+    "renderErrors": [],
+    "allCapturesReady": true,
+    "appearanceApproval": "explicit-user-approval",
+    "atSplit": "Generator left recoil/barrel on carriage row; preview uses assembled first row only, second-row recoil candidate preserved in source sheet."
+  }
+}

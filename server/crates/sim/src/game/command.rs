@@ -147,6 +147,8 @@ pub enum SimCommand {
         queued: bool,
     },
     SetRally {
+        #[serde(default)]
+        points: Vec<(f32, f32)>,
         building: u32,
         x: f32,
         y: f32,
@@ -449,6 +451,7 @@ impl SimCommand {
                 SimCommand::HoldPosition { units, queued }
             }
             protocol::Command::SetRally {
+                points,
                 building,
                 x,
                 y,
@@ -456,6 +459,7 @@ impl SimCommand {
                 queued,
             } => match RallyKind::from_protocol_str(kind.as_deref()) {
                 Some(kind) => SimCommand::SetRally {
+                    points: points.into_iter().map(|p| (p.x, p.y)).collect(),
                     building,
                     x,
                     y,
@@ -703,12 +707,17 @@ impl SimCommand {
                 queued: *queued,
             },
             SimCommand::SetRally {
+                points,
                 building,
                 x,
                 y,
                 kind,
                 queued,
             } => protocol::Command::SetRally {
+                points: points
+                    .iter()
+                    .map(|&(x, y)| protocol::FormationPoint { x, y })
+                    .collect(),
                 building: *building,
                 x: *x,
                 y: *y,
@@ -805,6 +814,7 @@ mod tests {
         assert_eq!(
             SimCommand::from_protocol(command),
             SimCommand::SetRally {
+                points: Vec::new(),
                 building: 3,
                 x: 10.0,
                 y: 20.0,
@@ -814,6 +824,7 @@ mod tests {
         );
 
         let command = SimCommand::SetRally {
+            points: vec![(10.0, 20.0), (200.0, 400.0)],
             building: 3,
             x: 10.0,
             y: 20.0,

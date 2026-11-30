@@ -1,3 +1,4 @@
+import { updateUprightDoodadSprite } from "./upright_doodad_sprite.js";
 import { loadWorkerSafeTexture } from "./raster_primitives.js";
 import {
   DOODAD_MANIFEST,
@@ -105,7 +106,7 @@ export class DoodadLayer {
     return this.records.size;
   }
 
-  updateVisibility(camera = null) {
+  updateVisibility(camera = null, renderer = null) {
     if (this.destroyed) return 0;
     const projectedExtent = camera?.projectedExtent?.(
       { x: 0, y: 0, heightPx: 0 },
@@ -127,6 +128,7 @@ export class DoodadLayer {
         }, cullMargin);
       instance.display.visible = inView;
       if (instance.shadow) instance.shadow.visible = inView;
+      updateUprightDoodadSprite(this.pixi, renderer, instance, inView);
       if (!inView) continue;
       visible += 1;
     }
@@ -147,7 +149,8 @@ export class DoodadLayer {
     }
     for (const id of candidates) {
       const instance = this.instances.get(id);
-      if (!instance || instance.display.visible === false || instance.record.y <= y) continue;
+      if (!instance || instance.record.y <= y
+        || (instance.display.visible === false && !instance.uprightMesh?.visible)) continue;
       const bounds = canopyBounds(instance);
       if (
         x + radius >= bounds.left
@@ -218,6 +221,8 @@ export class DoodadLayer {
   _remove(id) {
     const instance = this.instances.get(id);
     if (!instance) return;
+    instance.uprightMesh?.parent?.removeChild?.(instance.uprightMesh);
+    instance.uprightMesh?.destroy?.({ texture: false, textureSource: false });
     instance.display.parent?.removeChild?.(instance.display);
     instance.display.destroy?.({ texture: false, textureSource: false });
     if (instance.shadow) {

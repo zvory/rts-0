@@ -1,3 +1,4 @@
+// observerAnalysis carries resource/army statistics; AI decision tags use ordinary all-chat.
 // replayResourceHistory also carries players[] with id, lifetimeSteel/lifetimeOil and absolute steel/oil, aliveSteel/aliveOil, lostSteel/lostOil, unitSteel/unitOil values for up to four players.
 // replayResourceHistory samples carry signed steel/oil trailing-five-second collection totals (client displays totals / 5 per second) and aliveSteel/aliveOil lifetime-minus-loss advantages, lostSteel/lostOil destroyed-value differences, and unitSteel/unitOil current-army-value differences.
 //! Lobby color preferences use the shared SetPreferredColor DTO.
@@ -155,7 +156,7 @@ mod tests {
 
 // Cultivator Shop: wire kind shop, compact kind code 34; no additional snapshot fields.
 
-// Novice warrior (29) evolves into distinct kinds wind_adept (35), war_adept (36),
+// Sword Disciple warrior (29) and Bow Novice bow_novice (41) evolve into distinct kinds wind_adept (35), war_adept (36),
 // or magic_adept (37). EntityView.dao is derived presentation metadata, not engine identity.
 
 // EntityView daoMaster: public Master rank at compact slot 52 (v65).

@@ -20,6 +20,7 @@ pub(super) fn is_kind(e: &EntityView, kind: EntityKind) -> bool {
 #[derive(Clone, Copy)]
 pub(crate) struct PlayerView<'a> {
     pub(crate) match_seed: u32,
+    pub(crate) own_lifetime_mined: crate::sdk::AiResourceTotals,
     pub(crate) player_id: u32,
     pub(crate) tick: u32,
     pub(crate) start: &'a StartPayload,
@@ -29,6 +30,18 @@ pub(crate) struct PlayerView<'a> {
 }
 
 impl PlayerView<'_> {
+    #[cfg(test)]
+    pub(crate) fn collected_by(
+        game: &rts_sim::game::Game,
+        player_id: u32,
+    ) -> crate::sdk::AiResourceTotals {
+        let totals = game.lifetime_mined_for(player_id);
+        crate::sdk::AiResourceTotals {
+            steel: totals.steel,
+            oil: totals.oil,
+        }
+    }
+
     pub(super) fn observation(
         self,
         pending_builds: impl IntoIterator<Item = AiBuildIntent>,
@@ -39,7 +52,8 @@ impl PlayerView<'_> {
             self.player_id,
             pending_builds.into_iter().map(AiBuildObservation::from),
             Some(self.alive_player_ids),
-        )?;
+        )?
+        .with_lifetime_mined(self.own_lifetime_mined);
         AiObservation::from_frame(&frame)
     }
 }

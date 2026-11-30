@@ -52,7 +52,7 @@ under the HP bar for everyone who can see the unit, including enemies. Exact ins
 reset to zero insight and have a cap of 200. Wind, War, and Magic continue earning insight from
 actual hostile HP damage; Magic also earns Vector Field insight as described below; reaching 200 automatically advances living Adepts to their matching
 [Master rank](dao-masters.md), fully healing to 1.4 times their Adept maximum HP. Masters
-are 1.2 times Adept size and 1.1 times speed. Wind and Magic deal 1.2 times ordinary attack damage (23→28); War doubles its rounded rank-scaled damage (35→42→84). Wind and Magic primary penetration rises from 25% to 50%; War retains 100%. They
+are 1.2 times Adept size and 1.1 times speed. Wind and Magic deal 1.2 times ordinary attack damage (23→28); War increases its rounded rank-scaled damage by 50% (35→42→63). Wind and Magic primary penetration rises from 25% to 50%; War retains 100%. They
 reset insight to zero and stop earning it; no further advancement or repeat healing. Adept bars
 and selected-unit details use the new cap. Tournament winners follow the same rules. No new targeting or hidden-position information is exposed.
 State is checkpointed with the entity and snapshots use appended compact slots.
@@ -190,3 +190,11 @@ promotion. Existing insight caps apply, so over-cap
 rewards and terminal Masters grant none. Spending/resetting insight on evolution does not remove
 Cosmic Energy. It accumulates with saturating u32 arithmetic, survives checkpoints/replays, and
 has no spending action or effect yet. Lab-authored initial insight does not generate income.
+
+## Bow Novice
+
+Bow Novice (`bow_novice`) is a second base cultivator. It shares Sword Disciple
+(`warrior`, formerly Novice) combat insight, chosen/random Dao evolution at 60,
+item capacity, Cosmic Energy, conversion admissions and subsequent Master progression.
+It has no Charge. Its arrow primary uses Rifleman damage/range/cadence and zero armor
+penetration. See [approved Bow Novice rules](bow-novice.md).

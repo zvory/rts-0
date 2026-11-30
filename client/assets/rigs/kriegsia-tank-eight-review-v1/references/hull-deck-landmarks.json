@@ -1,0 +1,189 @@
+{
+  "purpose": "Uniform physical-size registration of the upper deck, excluding tracks, lower sides, exhaust and transparent cell margins.",
+  "provenance": {
+    "method": "Manually inspected four top armor-deck corner intersections on the unchanged approved source sheet.",
+    "source": "sources/hull-eight.png",
+    "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+    "coordinates": "Absolute source-image pixel coordinates; x right, y down.",
+    "cornerOrder": [
+      "front-left",
+      "front-right",
+      "rear-right",
+      "rear-left"
+    ],
+    "model": "references/hull/posed-model.json",
+    "primitiveId": "upper-hull",
+    "modelSurface": "Top face of the upper-hull box: center z + half box height.",
+    "toleranceSourcePixels": 4
+  },
+  "headings": [
+    {
+      "heading": "north",
+      "corners": [
+        [
+          151,
+          525
+        ],
+        [
+          286,
+          525
+        ],
+        [
+          286,
+          755
+        ],
+        [
+          151,
+          755
+        ]
+      ]
+    },
+    {
+      "heading": "ne",
+      "corners": [
+        [
+          683,
+          529
+        ],
+        [
+          788,
+          615
+        ],
+        [
+          612,
+          767
+        ],
+        [
+          509,
+          681
+        ]
+      ]
+    },
+    {
+      "heading": "east",
+      "corners": [
+        [
+          1254,
+          587
+        ],
+        [
+          1254,
+          707
+        ],
+        [
+          969,
+          707
+        ],
+        [
+          969,
+          587
+        ]
+      ]
+    },
+    {
+      "heading": "se",
+      "corners": [
+        [
+          1692,
+          240
+        ],
+        [
+          1585,
+          322
+        ],
+        [
+          1428,
+          167
+        ],
+        [
+          1533,
+          87
+        ]
+      ]
+    },
+    {
+      "heading": "south",
+      "corners": [
+        [
+          290,
+          319
+        ],
+        [
+          151,
+          319
+        ],
+        [
+          151,
+          85
+        ],
+        [
+          290,
+          85
+        ]
+      ]
+    },
+    {
+      "heading": "sw",
+      "corners": [
+        [
+          618,
+          339
+        ],
+        [
+          511,
+          259
+        ],
+        [
+          685,
+          96
+        ],
+        [
+          791,
+          184
+        ]
+      ]
+    },
+    {
+      "heading": "west",
+      "corners": [
+        [
+          981,
+          262
+        ],
+        [
+          981,
+          140
+        ],
+        [
+          1236,
+          140
+        ],
+        [
+          1236,
+          262
+        ]
+      ]
+    },
+    {
+      "heading": "nw",
+      "corners": [
+        [
+          1427,
+          610
+        ],
+        [
+          1537,
+          533
+        ],
+        [
+          1699,
+          684
+        ],
+        [
+          1587,
+          766
+        ]
+      ]
+    }
+  ]
+}

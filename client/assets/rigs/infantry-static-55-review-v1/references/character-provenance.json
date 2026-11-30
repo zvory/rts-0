@@ -1,0 +1,25 @@
+{
+  "references": [
+    {
+      "file": "rifleman-character.png",
+      "source": "../rifleman-experimental-v3/sources/ne-source-v2.png",
+      "processing": "Exact row-major cell 0 from 4x4 source, RGB/alpha preserved; character/style reference only"
+    },
+    {
+      "file": "mg-character.png",
+      "source": "../infantry-sixteen-authoring-v1/references/mg-carry-ne.png",
+      "processing": "Exact row-major cell 0 from 4x4 source, RGB/alpha preserved; character/style reference only"
+    },
+    {
+      "file": "panzerfaust-character.png",
+      "source": "../infantry-sixteen-authoring-v1/references/panzerfaust-carry-sw.png",
+      "processing": "Exact row-major cell 0 from 4x4 source, RGB/alpha preserved; character/style reference only"
+    }
+  ],
+  "mgProneReference": {
+    "file": "mg-ne-prone-user-reviewed.png",
+    "source": "../mg-prone-55-candidate-v2/sources/ne-prone-55-candidate.png",
+    "userFeedback": "User accepted the NE appearance and requested uniform 30 percent size reduction; subsequent in-game comparison described as much better",
+    "cameraRole": "Appearance reference; geometric guide has priority for each target facing"
+  }
+}

@@ -1,3 +1,6 @@
+import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
+import { presentBattlefield } from "./map_tilt.js";
+import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
 import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer, updateTerrainMaterials } from "./grass.js";
@@ -28,7 +31,8 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 // This module is worker-owned production code; main-thread client modules must not import it.
 
 import { COLORS } from "../config.js";
-import { isUnit, isBuilding, isResource } from "../protocol.js";
+import { setExperimentalGraphicsEnabled, _experimentalRiflemanFrameStrip, _experimentalTankFrameStrip } from "./experimental_graphics.js";
+import { KIND, isUnit, isBuilding, isResource } from "../protocol.js";
 import { _drawBuilding } from "./buildings.js";
 import {
   _drawAboveFogHp,
@@ -76,7 +80,6 @@ import { buildRendererFeedbackView } from "./feedback_view_model.js";
 import { LabRulerOverlay } from "./lab_ruler_overlay.js";
 import { createEntityPools, LAYERS, _sweep } from "./layers.js";
 import { GroundDecalLayer, _drawGroundDecals, _initGroundDecalsForMap } from "./decals.js";
-import { _drawObserverMapAnalysisOverlay } from "./observer_map_analysis.js";
 import {
   TrenchDecalLayer,
   _drawOccupiedTrenches,
@@ -261,26 +264,6 @@ export class Renderer {
     this._terrainSprite = null; // PIXI.Sprite of the cached terrain RenderTexture
     this._fogGfx = new PIXI.Graphics();
     this.layers.fog.addChild(this._fogGfx);
-    this._observerMapAnalysisGfx = new PIXI.Graphics();
-    this._observerMapAnalysisHitLayer = new PIXI.Container();
-    this._observerMapAnalysisLabels = new PIXI.Container();
-    this._observerMapAnalysisLabelPool = new Map();
-    this._observerMapAnalysisHitPool = new Map();
-    this._observerMapAnalysisTooltip = new PIXI.Text({ text: "", style: {
-      fontFamily: "Inter, system-ui, sans-serif",
-      fontSize: 13,
-      fontWeight: "700",
-      fill: 0xfff3c4,
-      stroke: { color: 0x0f1115, width: 4 },
-      wordWrap: true,
-      wordWrapWidth: 320,
-    } });
-    this._observerMapAnalysisTooltip.visible = false;
-    this._observerMapAnalysisTooltip.anchor?.set?.(0.5, 1);
-    this.layers.feedback.addChild(this._observerMapAnalysisGfx);
-    this.layers.feedback.addChild(this._observerMapAnalysisHitLayer);
-    this.layers.feedback.addChild(this._observerMapAnalysisLabels);
-    this.layers.feedback.addChild(this._observerMapAnalysisTooltip);
     this._feedbackGfx = new PIXI.Graphics();
     this.layers.feedback.addChild(this._feedbackGfx);
     this._discipleProjectiles = new DiscipleProjectileVisuals({
@@ -413,11 +396,12 @@ export class Renderer {
   present(nowMs = this.visualNow()) {
     if (this._destroyed) throw new Error("Cannot present a destroyed Pixi renderer.");
     updateTerrainMaterials(this, nowMs);
+    const present = () => presentBattlefield(this);
     if (this._gpuShadowTimer) {
-      this._gpuShadowTimer.measure("renderer.present.total", () => this.app.render());
+      this._gpuShadowTimer.measure("renderer.present.total", present);
       this._gpuShadowTimer.poll();
     } else {
-      this.app.render();
+      present();
     }
     if (this._gpuCompletePresentations) {
       this.app.renderer.gl.finish();
@@ -621,7 +605,6 @@ export class Renderer {
     visualUnitOverrides = null,
     visualFrameStripOverrides = null,
     visualGrassTechnique = 0, visualShorelineTechnique = 0,
-    observerMapAnalysis = null,
     feedbackView: preparedFeedbackView = null,
     reconciledGroundDecals = null,
     onGroundDecalsStaged = null,
@@ -632,9 +615,10 @@ export class Renderer {
     this._profiler = profiler || null;
     const time = (label, fn) => profiler ? profiler.time(label, fn) : fn();
     // Drive the world container from the camera (single transform for all layers).
+    this._mapTiltDegrees = camera.mapTilt || 0;
     this.world.position.set(-camera.x * camera.zoom, -camera.y * camera.zoom);
     this.world.scale.set(camera.zoom);
-    time("renderer.doodads", () => this._doodads?.updateVisibility(camera));
+    time("renderer.doodads", () => this._doodads?.updateVisibility(camera, this));
     for (const key of Object.keys(this._seen)) this._seen[key].clear();
     let entities = [];
     let regularEntities = [];
@@ -718,8 +702,13 @@ export class Renderer {
           x: camera?.x,
           y: camera?.y,
           zoom: camera?.zoom,
-          viewportWidth: this.app.renderer.screen?.width,
-          viewportHeight: this.app.renderer.screen?.height,
+          viewportWidth: camera?.viewW ?? this.app.renderer.screen?.width,
+          viewportHeight: camera?.viewH ?? this.app.renderer.screen?.height,
+          frameStripShadowOverrides: frameStripShadowOverrides(this, regularEntities, visualFrameStripOverrideMap, state, colorByOwner),
+          experimentalInfantry: this._experimentalGraphicsEnabled,
+          experimentalTank: Boolean(this._experimentalTankFrameStrip?.()),
+          experimentalScout: Boolean(this._experimentalTankFrameStrip?.({kind:KIND.SCOUT_CAR})),
+          proneMachineGunnerIds: this._experimentalGraphicsEnabled ? new Set(regularEntities.filter(e=>e.kind===KIND.MACHINE_GUNNER && !(Number(e.occupiedTrenchId)>0) && this._deployedWeaponSetupVisual(e).frameProgress>=.6).map(e=>e.id)) : null,
         }),
       );
     });
@@ -832,12 +821,6 @@ export class Renderer {
       this._drawSafely("smokes", () => this._drawSmokes(feedbackView));
     });
     time("renderer.fogDraw", () => this._drawSafely("fog", () => this._drawFog(fog)));
-    time("renderer.observerMapAnalysis", () => {
-      this._drawSafely(
-        "observerMapAnalysis",
-        () => this._drawObserverMapAnalysisOverlay(observerMapAnalysis, { camera }),
-      );
-    });
     time("renderer.feedbackOverlays", () => {
       this._drawSafely("smokeCanisters", () => this._drawSmokeCanisters(feedbackView));
       this._drawSafely("commandFeedback", () => this._drawCommandFeedback(feedbackView));
@@ -1336,12 +1319,6 @@ export class Renderer {
     this._throwSwordVisuals?.destroy();
     this._discipleProjectiles?.destroy();
     this._feedbackGfx.destroy();
-    this._observerMapAnalysisGfx.destroy();
-    this._observerMapAnalysisHitLayer.destroy({ children: true });
-    this._observerMapAnalysisLabels.destroy({ children: true });
-    this._observerMapAnalysisTooltip.destroy();
-    this._observerMapAnalysisLabelPool.clear();
-    this._observerMapAnalysisHitPool.clear();
     this._smokeGfx.destroy();
     this._abilityObjectGfx.destroy();
     this._placementGfx.destroy();
@@ -1372,6 +1349,7 @@ export class Renderer {
     // Detach the canvas from the DOM, then destroy the app + WebGL context.
     const view = this.app.canvas;
     if (view && view.parentNode) view.parentNode.removeChild(view);
+    this._mapTiltPresentation?.destroy();
     this.app.destroy({ removeView: true }, { children: true, texture: true, textureSource: true });
   }
 }
@@ -1382,6 +1360,7 @@ function destroyRendererTextureMap(map) {
 }
 
 function destroyRendererOwnedTexture(texture) {
+  destroyTeamPaintTextures(texture);
   if (!texture?.rtsRendererOwnedTexture) return;
   if (texture.destroyed) return;
   texture.destroy?.(true);
@@ -1408,10 +1387,13 @@ function patchStaticDoodads(update) {
 }
 
 function updateStaticDoodadVisibility(camera) {
-  return this._doodads?.updateVisibility(camera) || 0;
+  return this._doodads?.updateVisibility(camera, this) || 0;
 }
 
 Object.assign(Renderer.prototype, {
+  setExperimentalGraphicsEnabled,
+  _experimentalRiflemanFrameStrip,
+  _experimentalTankFrameStrip,
   buildStaticMap: buildStaticMapWithDoodads,
   replaceStaticDoodads,
   patchStaticDoodads,
@@ -1421,7 +1403,6 @@ Object.assign(Renderer.prototype, {
   _initGroundDecalsForMap,
   _initTrenchesForMap,
   _drawGroundDecals,
-  _drawObserverMapAnalysisOverlay,
   _drawTrenches,
   _drawOccupiedTrenches,
   _drawVisualSamples,

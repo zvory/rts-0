@@ -1,0 +1,17 @@
+{
+  "generator": "built-in image_gen",
+  "status": "candidates-awaiting-user-visual-review",
+  "outputs": {
+    "hull": "Generated images are saved to /Users/az/.codex/generated_images/01a228ab-d280-7a63-8de7-40b813d09a40 as /Users/az/.codex/generated_images/01a228ab-d280-7a63-8de7-40b813d09a40/exec-db296ed3-118b-4eac-a4a4-ebc84c6e54ef.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "turret": "Generated images are saved to /Users/az/.codex/generated_images/01a228ab-d280-7a63-8de7-40b813d09a40 as /Users/az/.codex/generated_images/01a228ab-d280-7a63-8de7-40b813d09a40/exec-955b6f3e-c485-4d85-aa2f-4387eba69786.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+  },
+  "rejected": {
+    "reason": "Copied cardinal/diagonal headings instead of required intermediate headings",
+    "hull": "Generated images are saved to /Users/az/.codex/generated_images/01a228ab-d280-7a63-8de7-40b813d09a40 as /Users/az/.codex/generated_images/01a228ab-d280-7a63-8de7-40b813d09a40/exec-af810981-628e-4727-8afa-c7e33f64fb9f.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+    "turret": "Generated images are saved to /Users/az/.codex/generated_images/01a228ab-d280-7a63-8de7-40b813d09a40 as /Users/az/.codex/generated_images/01a228ab-d280-7a63-8de7-40b813d09a40/exec-12be09c1-205e-4f35-bf3f-4798ad1b91b6.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+  },
+  "sourceHashes": {
+    "hull": "78873b1577ecd7954b0d0303f909b3216b85f58eb55fb51564adf6e3394d4581",
+    "turret": "3cb016a02ea9013169263874383583b663824b96797a47b0180b028b1c6242bb"
+  }
+}

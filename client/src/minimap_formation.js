@@ -1,4 +1,5 @@
 import { isUnit, KIND } from "./protocol.js";
+import { isProducerBuilding } from "./config.js";
 import { ownOwner } from "./minimap_targeting.js";
 
 /** Mouse/locked-cursor formation gestures; touch and pen retain tap/pan semantics. */
@@ -10,11 +11,14 @@ export class MinimapFormation {
       .filter((e) => ownOwner(minimap.state, e.owner, minimap.controlPolicy) &&
         isUnit(e.kind) && e.kind !== KIND.SCOUT_PLANE).map((e) => e.id);
     this.unitIds = unitIds;
+    this.producerIds = () => (minimap.state.selectedEntities() || [])
+      .filter((e) => ownOwner(minimap.state, e.owner, minimap.controlPolicy) && isProducerBuilding(e.kind)).map((e) => e.id);
     this.gesture = createGesture?.({
       state: minimap.state,
       commandInteraction: minimap.commandInteraction,
       _groundAtScreen: (x, y) => ({ x, y }),
       _selectedOwnUnitIds: unitIds,
+      _selectedProducerBuildingIds: this.producerIds,
       _selectedOwnLandUnitIds: unitIds,
       _intent: () => minimap._intent(),
       _onRightClick: (p, ev) => minimap._issueOrder(p.x, p.y, !!ev.shiftKey),
@@ -42,7 +46,7 @@ export class MinimapFormation {
     const kind = ev.button === 2 && !target ? "move"
       : ev.button === 0 && target === "attack" ? "attackMove" : null;
     if (!this.gesture || !kind || !m._commandsEnabled() || intent?.placement ||
-        intent?.activeLabTool || !this.unitIds().length) return false;
+        intent?.activeLabTool || (!this.unitIds().length && !this.producerIds().length)) return false;
     const p = this.point(ev);
     if (!p) return false;
     if (native) m.inputRouter?.pointerMove(m._routerEvent(ev, "dom"));

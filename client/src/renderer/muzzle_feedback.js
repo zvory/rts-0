@@ -1,3 +1,5 @@
+import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
+import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
 import { STATS } from "../config.js";
 import { KIND, WEAPON_KIND } from "../protocol.js";
 import { gfxNoFill, gfxCircle, gfxStrokeLine, gfxFill, gfxStroke } from "./native_graphics.js";
@@ -5,11 +7,19 @@ import { clamp01, rendererVisualNow } from "./shared.js";
 import { attackFeedbackKindForWeapon, attackFeedbackOriginForWeapon } from "./attack_feedback_origin.js";
 import { muzzleFeedbackStyle } from "./weapon_feedback_style.js";
 import { isDiscipleProjectile } from "./disciple_projectiles.js";
+import { experimentalRiflemanMuzzle } from "./rigs/rifleman_experimental_png_strip.js";
+import { uprightWorldPoint } from "./upright_unit_sprite.js";
+import { rigContainerScale } from "./rigs/animation.js";
+import { tankEightMuzzle } from "./rigs/tank_eight_animation.js";
 
 export function _drawMuzzleFlashes(state, colorByOwner) {
   const g = this._feedbackGfx;
   if (!state || typeof state.liveMuzzleFlashes !== "function") return;
   const now = rendererVisualNow(this);
+  const shotTimes = this._experimentalShotTimes ??= new Map();
+  for (const [key, timing] of shotTimes) {
+    if (now > timing.expiresAt) shotTimes.delete(key);
+  }
   const flashes = state.liveMuzzleFlashes(now);
   this._discipleProjectiles?.update(flashes, now, g, colorByOwner);
   if (!flashes.length) return;
@@ -21,8 +31,27 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const target = state.entityById(f.to);
     const targetPos = f.shotOrigin ? f.targetPos : (target || f.targetPos);
 
-    const age = now - f.createdAt;
-    if (age < 0) continue;
+    const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
+    const renderedInstance = renderedPool?.get?.(attacker.id);
+    const experimental = renderedInstance?.strip?.mgHumanAnimation
+      ? {strip:renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
+    const tank = this._experimentalTankFrameStrip?.(attacker);
+    // The setting can be on while the atlas is still loading (or failed to load).
+    // Keep normal-art feedback on its original clock during that fallback.
+    let createdAt = f.createdAt;
+    if (f.experimentalDelayMs) {
+      const key = `${f.from}:${f.createdAt}`;
+      let timing = shotTimes.get(key);
+      if (!timing) {
+        timing = { createdAt: f.createdAt - (experimental ? 0 : f.experimentalDelayMs),
+          expiresAt: f.createdAt + 240 };
+        shotTimes.set(key, timing);
+      }
+      // Loading the atlas midway through a shot must not play that shot twice.
+      createdAt = timing.createdAt;
+    }
+    const age = now - createdAt;
+    if (age < 0 || age > 240) continue;
     const t = clamp01(age / 240);
     const fade = 1 - t;
 
@@ -32,7 +61,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     if (baseR <= 0) continue;
 
     const stat = STATS[feedbackKind] || STATS[attacker.kind] || {};
-    const origin = attackFeedbackOriginForWeapon({
+    let origin = experimental
+      ? experimentalRiflemanMuzzle(attacker, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)), this._unitRenderContexts?.get?.(attacker.id)?.occupiedTrench) : attackFeedbackOriginForWeapon({
       definitionsByKind: this._liveRigDefinitionsByKind,
       attacker,
       weaponKind: f.weaponKind,
@@ -42,11 +72,32 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       map: this._map,
       stat,
     });
+    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation || experimental?.strip?.mgHumanAnimation){
+      const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
+      const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
+      const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;
+      const d=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;
+      const defaultPose=experimental.strip.infantryAnimation==='machine_gunner'?(context?.occupiedTrench?15:11):12;
+      let fallbackFrame = d * 16 + defaultPose;
+      if (experimental.strip.riflemanEightAnimation || experimental.strip.mgHumanAnimation) {
+        const spec = experimental.strip.directional, count = spec.directionCount;
+        const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
+        fallbackFrame = spec.firingStart + direction * spec.firingFrames + 1;
+      }
+      // The MG candidate has no trench pose/sink; keep its flash on the rendered barrel.
+      const sinkInTrench = context?.occupiedTrench
+        && (!experimental.strip.mgHumanAnimation || experimental.strip.trenchOccupant);
+      origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+    }
+    if (experimental) origin = uprightWorldPoint(this, attacker, origin);
+    if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
+      attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
+      this._unitRenderContexts?.get?.(attacker.id)));
     const mx = origin.x;
     const my = origin.y;
 
     if (targetPos && f.shotOrigin) {
-      const sx = f.shotOrigin[0], sy = f.shotOrigin[1];
+      const sx = experimental || tank ? mx : f.shotOrigin[0], sy = experimental || tank ? my : f.shotOrigin[1];
       const dx = targetPos.x - sx, dy = targetPos.y - sy;
       const distance = Math.hypot(dx, dy);
       const head = Math.min(distance, age * 2.7);
@@ -65,8 +116,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
 
     }
 
-    const rigOwnsTankCannonFlash = attacker.kind === KIND.TANK && f.weaponKind !== WEAPON_KIND.TANK_COAX;
-    const suppressCircularFlash = feedbackKind === KIND.RIFLEMAN;
+    const rigOwnsTankCannonFlash = !tank && attacker.kind === KIND.TANK && f.weaponKind !== WEAPON_KIND.TANK_COAX;
+    const suppressCircularFlash = feedbackKind === KIND.RIFLEMAN && !experimental;
     if (!rigOwnsTankCannonFlash && !suppressCircularFlash) {
       // Flash: bright core that scales up slightly then fades.
       const r = baseR * (0.7 + 0.45 * t);

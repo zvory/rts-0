@@ -1,0 +1,11 @@
+{
+  "generator": "built-in image_gen",
+  "status": "candidate-local-review-only",
+  "prompt": "Use case: stylized-concept. Asset: candidate RTS component sprite atlas for local review only. Reference 1 is the authoritative shared 3D model: fixed orthographic camera 55 degrees elevation above horizontal ground, 35 degrees from vertical, zero roll. Reference 2 supplies character, materials and painted game style only. Make exactly FOUR columns by TWO rows, eight equally sized cells: row 1 NORTH/up, NORTHEAST/up-right, EAST/right, SOUTHEAST/down-right; row 2 SOUTH/down, SOUTHWEST/down-left, WEST/left, NORTHWEST/up-left. Same object physically rotated 45 degrees each view. Same pixels per metre across cells. Transparent background, generous margins, no text, no shadows, no ground, no effects. Generate BODY ONLY of this open-top scout car. Magenta painted body, black four tires and bumpers, glass windshield, two brown front seats and exposed wood rear cargo floor. Front hood, headlights and grille face named direction; cargo bed is at rear. NO machine gun, pedestal, crew or driver. Match the model proportions exactly, restrained detail matching reference 2.",
+  "referenceOrder": [
+    "assembled/eight-guide.png",
+    "existing body-pair.png"
+  ],
+  "cameraElevationAboveGround": 55,
+  "tiltFromVertical": 35
+}

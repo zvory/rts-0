@@ -35,9 +35,11 @@ import { MatchHistory, requestReplayRoom } from "./match_history.js";
 import {
   applyMatchHealthBars,
   applyMatchProjectedUnitShadows,
+  applyMatchExperimentalGraphics,
   applyMatchUnitRanges,
 } from "./match_settings_toggles.js";
 import { readPredictionEnabled, writePredictionEnabled } from "./prediction_settings.js";
+import { readExperimentalGraphicsEnabled, writeExperimentalGraphicsEnabled } from "./experimental_graphics_settings.js";
 import { readUnitRangesEnabled, writeUnitRangesEnabled } from "./unit_range_settings.js";
 import {
   readAlwaysShowHealthBarsEnabled,
@@ -54,7 +56,6 @@ import {
   writeExclusiveFullscreenEnabled,
 } from "./exclusive_fullscreen_settings.js";
 import { createObserverAnalysisOverlayPreferences } from "./observer_analysis_overlay.js";
-import { createAiDiagnosticsPanelPreferences } from "./ai_diagnostics_panel.js";
 import { ReplayViewer } from "./replay_viewer.js";
 import { createRoomCapabilities } from "./room_capabilities.js";
 import { selectInitialCameraView } from "./camera_view_selection.js";
@@ -297,10 +298,10 @@ export class App {
     this.unitRangesEnabled = readUnitRangesEnabled();
     this.healthBarsAlwaysEnabled = readAlwaysShowHealthBarsEnabled();
     this.projectedUnitShadowsEnabled = readProjectedUnitShadowsEnabled();
+    this.experimentalGraphicsEnabled = readExperimentalGraphicsEnabled();
     this.exclusiveFullscreenEnabled = exclusiveFullscreenSupported() &&
       readExclusiveFullscreenEnabled();
     this.observerAnalysisOverlayPreferences = createObserverAnalysisOverlayPreferences();
-    this.aiDiagnosticsPanelPreferences = createAiDiagnosticsPanelPreferences();
     this.matchLaunchDone = false;
     this.matchLaunchFailed = false;
     /** AI observation id received at match resolution and retained through replay playback. */
@@ -874,6 +875,8 @@ export class App {
         unitRangesEnabled: this.unitRangesEnabled,
         healthBarsAlwaysEnabled: this.healthBarsAlwaysEnabled,
         projectedUnitShadowsEnabled: this.projectedUnitShadowsEnabled,
+        experimentalGraphicsEnabled: this.experimentalGraphicsEnabled,
+        onExperimentalGraphicsEnabledChange: (enabled) => this.setExperimentalGraphicsEnabled(enabled),
         exclusiveFullscreenEnabled: this.exclusiveFullscreenEnabled,
         autoSpectatorEnabled: interactAutoSpectatorEnabled(),
         onPredictionEnabledChange: (enabled) => this.setPredictionEnabled(enabled),
@@ -885,7 +888,6 @@ export class App {
           this.setExclusiveFullscreenEnabled(enabled),
         onAutoSpectatorEnabledChange: (enabled) => this.setAutoSpectatorEnabled(enabled),
         observerAnalysisOverlayPreferences: this.observerAnalysisOverlayPreferences,
-        aiDiagnosticsPanelPreferences: this.aiDiagnosticsPanelPreferences,
         capabilities,
         cameraMaxZoom: labMetadata ? CAMERA.labMaxZoom : undefined,
         labMetadata,
@@ -1261,6 +1263,13 @@ export class App {
     this.projectedUnitShadowsEnabled = !!enabled;
     writeProjectedUnitShadowsEnabled(this.projectedUnitShadowsEnabled);
     applyMatchProjectedUnitShadows(this.match, this.projectedUnitShadowsEnabled);
+    this.refreshSettingsAfterPreferenceChange();
+  }
+
+  setExperimentalGraphicsEnabled(enabled) {
+    this.experimentalGraphicsEnabled = !!enabled;
+    writeExperimentalGraphicsEnabled(this.experimentalGraphicsEnabled);
+    applyMatchExperimentalGraphics(this.match, this.experimentalGraphicsEnabled);
     this.refreshSettingsAfterPreferenceChange();
   }
 

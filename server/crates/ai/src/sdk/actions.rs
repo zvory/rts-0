@@ -247,6 +247,7 @@ pub struct AiActions {
     budget: ActionBudget,
     reservations: ActionReservations,
     requests: Vec<AiActionRequest>,
+    chat_tags: BTreeSet<super::AiChatTag>,
     owned_kinds: BTreeMap<u32, EntityKind>,
     resource_ids: BTreeSet<u32>,
 }
@@ -263,6 +264,7 @@ impl AiActions {
             ),
             reservations: ActionReservations::default(),
             requests: Vec::new(),
+            chat_tags: BTreeSet::new(),
             owned_kinds: frame
                 .owned()
                 .iter()
@@ -282,9 +284,19 @@ impl AiActions {
             budget,
             reservations: ActionReservations::default(),
             requests: Vec::new(),
+            chat_tags: BTreeSet::new(),
             owned_kinds: BTreeMap::new(),
             resource_ids: BTreeSet::new(),
         }
+    }
+
+    /// Report a named decision without consuming command capacity or actor reservations.
+    pub fn announce(&mut self, tag: super::AiChatTag) {
+        self.chat_tags.insert(tag);
+    }
+
+    pub(crate) fn take_chat_tags(&mut self) -> BTreeSet<super::AiChatTag> {
+        std::mem::take(&mut self.chat_tags)
     }
 
     pub fn len(&self) -> usize {
@@ -661,6 +673,27 @@ impl AiActions {
             group,
             AiActionRequest::HoldPosition {
                 units: group.0.clone(),
+                queued,
+            },
+        )
+    }
+
+    /// Issue an ordinary ability command. The caller observes public own ability readiness;
+    /// the authoritative game validates carrier, target, costs and cooldown at execution.
+    pub fn use_ability(
+        &mut self,
+        group: &UnitGroup,
+        ability: AbilityKind,
+        target: Option<(f32, f32)>,
+        queued: bool,
+    ) -> Result<(), ActionError> {
+        self.emit_reserved_group(
+            group,
+            AiActionRequest::UseAbility {
+                units: group.0.clone(),
+                ability,
+                x: target.map(|p| p.0),
+                y: target.map(|p| p.1),
                 queued,
             },
         )

@@ -10,7 +10,7 @@ fn dao_primary_attacks_apply_ranked_penetration_and_war_master_damage_to_tanks()
         (EntityKind::MagicAdept, false, 10),
         (EntityKind::MagicAdept, true, 18),
         (EntityKind::WarAdept, false, 35),
-        (EntityKind::WarAdept, true, 84),
+        (EntityKind::WarAdept, true, 63),
     ] {
         for double_damage in [false, true] {
             let mut entities = EntityStore::new();

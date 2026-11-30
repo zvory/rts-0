@@ -70,6 +70,7 @@ export const MINIMAP_FOG_EXPLORED_ALPHA = 0.48;
 export const MINIMAP_FOG_UNEXPLORED_ALPHA = 0.8;
 
 export const CAMERA = Object.freeze({
+  experimentalMapTilt: 35, // Degrees from vertical: 55 degrees above the ground.
   minZoom: 0.4,
   maxZoom: 2.0,
   labMaxZoom: 8.0,
@@ -95,3 +96,6 @@ export const DEFAULT_MAP_SUN = Object.freeze({
   elevationDegrees: 45,
   warmth: 23,
 });
+
+// Approved shallow depth, in unscaled upright body pixels.
+export const EXPERIMENTAL_RIFLEMAN_TRENCH = Object.freeze({ sinkPx: 15, clipY: 4, scale: 0.85 });

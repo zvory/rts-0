@@ -235,6 +235,23 @@ assert.equal(layer.unitGeometry.instanceCount, 0,
   "turning detailed unit shadows off clears the retained instanced draw instead of redrawing stale boxes");
 layer.setUnitShadowsEnabled(true);
 
+const tank = { id: 500, kind: KIND.TANK, x: 100, y: 200, facing: 0, weaponFacing: Math.PI / 2 };
+assert.equal(layer.update([tank], camera), 1, "normal tank retains the legacy single-box shadow");
+assert.equal(layer.update([tank], { ...camera, experimentalInfantry: true }), 1,
+  "a pending tank atlas retains the normal shadow proxy");
+assert.equal(layer.update([tank], { ...camera, experimentalTank: true }), 3,
+  "ready experimental tank uses only hull, turret and barrel boxes");
+assert.equal(uploadedShapes[0].facing, 0);
+assert.equal(uploadedShapes[1].facing, Math.PI / 2);
+assert.equal(uploadedShapes[2].facing, Math.PI / 2);
+const scout = { ...tank, id: 27, kind: 'scout_car', facing: Math.PI / 8, weaponFacing: -Math.PI / 2 };
+assert.equal(layer.update([scout], { ...camera, experimentalTank: true }), 1,
+  'ready tank artwork cannot switch a pending scout atlas to model shadows');
+assert.equal(layer.update([scout], { ...camera, experimentalScout: true }), 3,
+  'ready scout artwork selects three body-only model shadow boxes');
+
+
+
 layer.renderer.render = () => { throw new Error("planned texture render failure"); };
 assert.throws(() => layer.update(entities, camera), /planned texture render failure/);
 assert.equal(layer.mesh.visible, false, "failed uploads leave the projected mesh hidden");

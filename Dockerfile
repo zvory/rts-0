@@ -85,6 +85,12 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/mortar-bulky-white/generated/mortar-bulky-white-atlas.png \
     && test -s ./client/assets/rigs/mortar-png-pass-04/generated/mortar-m2-wheeled-baseplate-pass-04-alpha.png \
     && test -s ./client/assets/rigs/rifleman-pass-02/generated/rifleman-pass-02-recoil-strip.png \
+    && test -s ./client/assets/rigs/rifleman-experimental/neutral-atlas.png \
+    && test -s ./client/assets/rigs/rifleman-experimental/fixed-atlas.png \
+    && test -s ./client/assets/rigs/rifleman-experimental/paint-atlas.png \
+    && test -s ./client/assets/rigs/rifleman-experimental-v3/neutral-atlas.png \
+    && test -s ./client/assets/rigs/rifleman-experimental-v3/fixed-atlas.png \
+    && test -s ./client/assets/rigs/rifleman-experimental-v3/paint-atlas.png \
     && test -s ./client/assets/rigs/rifleman-pass-02/generated/rifleman-down-rifle-iteration/rifleman-down-rifle-strip.png \
     && test -s ./client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/recoil-pass-01/rifleman-recoil-review-strip.png \
     && test -s ./client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/recoil-pass-01/rifleman-panzerfaust-windup-runtime-strip.png \
@@ -105,6 +111,50 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/cultivator-golden/generated/wind-master-runtime-strip.png \
     && test -s ./client/assets/rigs/cultivator-golden/generated/war-master-runtime-strip.png \
     && test -s ./client/assets/rigs/cultivator-golden/generated/magic-master-runtime-strip.png \
+    && test -s ./client/assets/rigs/cultivator-team-color/generated/warrior-runtime-strip.png \
+    && test -s ./client/assets/rigs/cultivator-team-color/generated/wind-melee-b-runtime-strip.png \
+    && test -s ./client/assets/rigs/cultivator-team-color/generated/war-yari-runtime-strip.png \
+    && test -s ./client/assets/rigs/cultivator-team-color/generated/magic-runtime-strip.png \
+    && test -s ./client/assets/rigs/cultivator-team-color/generated/wind-master-runtime-strip.png \
+    && test -s ./client/assets/rigs/cultivator-team-color/generated/war-master-runtime-strip.png \
+    && test -s ./client/assets/rigs/cultivator-team-color/generated/magic-master-runtime-strip.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/rifleman-atlas.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/panzerfaust-atlas.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/machine_gunner-atlas.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/scout_plane-atlas.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/tank-atlas.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/artillery-atlas.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/anti_tank_gun-atlas.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/mortar_team-atlas.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/scout_car-atlas.png \
+    && test -s ./client/assets/rigs/kriegsia-team-color/generated/rocket_launcher-atlas.png \
+    && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-neutral.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-fixed.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-paint.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-neutral.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-fixed.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-paint.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png \
     && test -s ./client/assets/effects/disciple-arrow/arrow.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/truck.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/rocket.png \

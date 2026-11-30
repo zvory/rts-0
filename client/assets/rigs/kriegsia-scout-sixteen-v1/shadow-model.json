@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "units": "metres",
+  "purpose": "Three conservative body-only boxes derived from the actual scout generation model. No gun or pole shadow.",
+  "source": {
+    "file": "client/assets/rigs/kriegsia-scout-sixteen-v1/references/body/posed-model.json",
+    "sha256": "6dfab918f5cb407336657ff04e1dd2b69f4793ece5a1e54db59d79e5bf0ffb27"
+  },
+  "contact": {
+    "center": [
+      0,
+      0,
+      0.52
+    ],
+    "size": [
+      4.2,
+      1.75,
+      0.3
+    ]
+  },
+  "parts": [
+    {
+      "id": "running-gear",
+      "group": "body",
+      "center": [
+        0.075,
+        0,
+        0.505
+      ],
+      "size": [
+        4.38,
+        2.2,
+        1.01
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "front-fender",
+        "rear-fender",
+        "front-fender",
+        "rear-fender",
+        "chassis",
+        "tire-0--1",
+        "hub-0--1",
+        "tire-0-1",
+        "hub-0-1",
+        "tire-1--1",
+        "hub-1--1",
+        "tire-1-1",
+        "hub-1-1",
+        "bumper-front",
+        "bumper-rear"
+      ]
+    },
+    {
+      "id": "body-shell",
+      "group": "body",
+      "center": [
+        0.0975,
+        0,
+        1.0125
+      ],
+      "size": [
+        4.225,
+        1.78,
+        0.605
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "front-headlight",
+        "front-headlight",
+        "floor",
+        "hood",
+        "nose-grille",
+        "left-side",
+        "right-side",
+        "rear-panel",
+        "open-rear-wood-floor"
+      ]
+    },
+    {
+      "id": "cabin",
+      "group": "body",
+      "center": [
+        0.14,
+        0,
+        1.38
+      ],
+      "size": [
+        0.98,
+        1.65,
+        0.96
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "steering-wheel",
+        "windshield",
+        "front-seat",
+        "front-seat-back",
+        "front-seat",
+        "front-seat-back"
+      ]
+    }
+  ]
+}

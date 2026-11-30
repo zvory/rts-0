@@ -1,0 +1,19 @@
+{
+  "tool": "built-in image_gen",
+  "model": "not exposed",
+  "transparent_background": true,
+  "generations": [
+    {
+      "direction": "ne",
+      "prompt": "Use case: precise-object-edit. Edit target image 1 is the existing 4x4 sixteen-frame NORTHEAST rear three-quarter MG42 machine-gunner animation sheet. Add TWO CROSSED AMMUNITION BANDOLIERS to this same character in EVERY frame. These are broad dark leather/webbing straps carrying clear closely spaced BRASS CARTRIDGES with visible gold/brass tips. They run from each shoulder to the opposite hip, wrapping around the torso to form a large unmistakable X across BOTH the BACK and CHEST. In this back view make the large brass-cartridge X across his upper/middle back especially prominent and readable. Their purpose is an immediately recognizable RTS silhouette/material accent from behind; make cartridges chunky and readable at tiny game scale, not microscopic decorative stitching. Preserve natural metallic brass, dark straps; bandoliers are FIXED MATERIAL, not magenta team cloth. Cloth remains shaded saturated magenta; skin natural. Change ONLY adding the two crossed bandoliers, with minimal natural occlusion of cloth. Keep exact original full-body height, burly proportions, helmet/spike, camera, heading, all sixteen existing poses, leg articulation, planted feet, MG42 construction and hand placement, cell layout and margins. Do NOT make him taller in this source image; runtime scales him later. The same bandoliers stay attached and move consistently with his torso in every run/aim/recoil pose. Exact 4 columns by 4 rows, same cell arrangement. True transparent background. No shadows, effects, labels, text or new scenery. Every character and weapon fully within its cell.",
+      "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-4d6dd633-66ee-497d-ba03-908e58ebd787.png"
+    },
+    {
+      "direction": "sw",
+      "prompt": "Use case: precise-object-edit. Edit target image 1 is the existing 4x4 sixteen-frame SOUTHWEST front three-quarter MG42 machine-gunner animation sheet. Add TWO CROSSED AMMUNITION BANDOLIERS to this same character in EVERY frame. These are broad dark leather/webbing straps carrying clear closely spaced BRASS CARTRIDGES with visible gold/brass tips. They run from each shoulder to the opposite hip, wrapping around the torso to form a large unmistakable X across BOTH the BACK and CHEST. In this front view show the corresponding brass-cartridge X across the chest, correctly partially occluded by arms and MG42. Their purpose is an immediately recognizable RTS silhouette/material accent from behind; make cartridges chunky and readable at tiny game scale, not microscopic decorative stitching. Preserve natural metallic brass, dark straps; bandoliers are FIXED MATERIAL, not magenta team cloth. Cloth remains shaded saturated magenta; skin natural. Change ONLY adding the two crossed bandoliers, with minimal natural occlusion of cloth. Keep exact original full-body height, burly proportions, helmet/spike, camera, heading, all sixteen existing poses, leg articulation, planted feet, MG42 construction and hand placement, cell layout and margins. Do NOT make him taller in this source image; runtime scales him later. The same bandoliers stay attached and move consistently with his torso in every run/aim/recoil pose. Exact 4 columns by 4 rows, same cell arrangement. True transparent background. No shadows, effects, labels, text or new scenery. Every character and weapon fully within its cell.",
+      "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-c141503a-e9c4-4e2f-baaf-d6dd913b65af.png"
+    }
+  ],
+  "runtimeScale": "0.495 = rifleman 0.45 * 1.1",
+  "scope": "Preview art only"
+}

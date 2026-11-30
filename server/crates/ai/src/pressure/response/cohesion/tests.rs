@@ -217,26 +217,43 @@ fn outnumbered_defenders_stage_outside_stationary_tank_reach() {
 }
 
 #[test]
-fn armor_regroups_at_separate_two_tile_grid_slots() {
-    let (start, s) = fixture(0, 4, 5);
+fn individual_tank_retreats_keep_separate_two_tile_destinations() {
+    assert_separate_tank_retreat_destinations(false);
+}
+
+#[test]
+fn blocked_tank_retreat_post_does_not_overlap_another_tanks_fallback() {
+    assert_separate_tank_retreat_destinations(true);
+}
+
+fn assert_separate_tank_retreat_destinations(block_first_post: bool) {
+    let (mut start, s) = fixture(0, 4, 5);
+    if block_first_post {
+        // Tank 100's next lateral candidate is also Tank 101's first candidate.
+        start
+            .map
+            .unwalkable_tiles
+            .push(rts_sim::protocol::MapTile { x: 53, y: 61 });
+    }
     let mut response = PressureResponse::with_cohesive_reserve();
-    let points: Vec<_> = run(&mut response, &start, &s)
+    let points: BTreeMap<_, _> = run(&mut response, &start, &s)
         .into_iter()
         .filter_map(|a| match a {
             AiActionRequest::Move { units, x, y, .. }
                 if units.iter().any(|id| (100..104).contains(id)) =>
             {
-                Some((x, y))
+                Some((units[0], (x, y)))
             }
             _ => None,
         })
         .collect();
     assert_eq!(points.len(), 4);
+    let points = points.values().copied().collect::<Vec<_>>();
     for (i, p) in points.iter().enumerate() {
         for q in points.iter().skip(i + 1) {
             assert!(
                 distance(*p, *q) >= 2. * 32. - 0.01,
-                "regrouping armor needs separate spaced destinations"
+                "retreating armor needs separate spaced destinations"
             );
         }
     }
@@ -284,4 +301,226 @@ fn infantry_still_recruits_a_fifty_percent_overmatch() {
         2,
         "one equal-value enemy still recruits two infantry even though one may now fight"
     );
+}
+
+#[test]
+fn a_scout_car_alone_does_not_mobilize_tanks() {
+    let (start, mut s) = fixture(8, 10, 0);
+    s.entities.iter_mut().find(|e| e.owner == 2).unwrap().kind = "scout_car".into();
+    let mut response = PressureResponse::with_cohesive_reserve();
+    let orders = run(&mut response, &start, &s);
+    assert!(!orders.iter().any(|r|matches!(r,AiActionRequest::AttackMove{units,..}|AiActionRequest::Move{units,..} if units.iter().any(|id| (100..110).contains(id)))));
+}
+#[test]
+fn cleared_incident_releases_tanks_without_waiting_for_regrouping() {
+    let (start, mut s) = fixture(0, 4, 4);
+    let mut response = PressureResponse::with_cohesive_reserve();
+    run(&mut response, &start, &s);
+    assert!(!response.responders.is_empty());
+    s.entities.retain(|e| e.owner == 1);
+    s.visible_tiles.fill(1);
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert!(response.responders.is_empty());
+}
+
+#[test]
+fn simulator_executes_the_checked_withdrawal_around_a_wall_and_known_firing_area() {
+    use rts_sim::game::command::SimCommand;
+    use rts_sim::game::lab::{LabOp, LabOpOutcome, LabSpawnEntity};
+    use rts_sim::protocol::Command;
+    let players = [1, 2].map(|id| PlayerInit {
+        id,
+        team_id: id,
+        faction_id: "kriegsia".into(),
+        name: format!("P{id}"),
+        color: "#ffffff".into(),
+        is_ai: true,
+    });
+    let mut map =
+        rts_sim::game::map::Map::load_for_players("Classic", &[(1, 1), (2, 2)], 7).unwrap();
+    map.terrain.fill(0);
+    map.elevation.fill(0);
+    map.doodads.clear();
+    map.concealment_tiles.clear();
+    map.no_vehicle_tiles.clear();
+    map.no_building_tiles.clear();
+    map.no_entrenchment_tiles.clear();
+    map.damage_reduction_tiles.clear();
+    map.slow_movement_tiles.clear();
+    map.unwalkable_tiles.clear();
+    map.base_sites.clear();
+    for y in 58..63 {
+        map.unwalkable_tiles.push((45, y));
+    }
+    let metadata = rts_sim::game::map::Map::metadata_for_name("Classic").unwrap();
+    let mut game = Game::new_lab(&players, 7, map, metadata);
+    let initial = game
+        .snapshot_full_for(1)
+        .entities
+        .iter()
+        .map(|e| e.id)
+        .collect();
+    game.apply_lab_op(LabOp::DeleteEntities(initial)).unwrap();
+    let mut own = BTreeSet::new();
+    let rifle_reach = rts_rules::combat::attack_profile(EntityKind::Rifleman).range_tiles * 32.;
+    let rifle = (1456., 1936. + rifle_reach + 64. - 16.);
+    for (owner, kind, p) in [
+        (1, EntityKind::Tank, (1200., 1936.)),
+        (1, EntityKind::Tank, (1200., 1872.)),
+        (2, EntityKind::Tank, (2256., 1936.)),
+        (2, EntityKind::Tank, (2320., 1936.)),
+        (2, EntityKind::Tank, (2256., 2000.)),
+        (2, EntityKind::Tank, (2320., 2000.)),
+        (2, EntityKind::Rifleman, rifle),
+    ] {
+        let result = game
+            .apply_lab_op(LabOp::SpawnEntity(LabSpawnEntity {
+                owner,
+                kind,
+                x: p.0,
+                y: p.1,
+                completed: true,
+                dao: None,
+                dao_master: false,
+                faction_id: None,
+            }))
+            .unwrap();
+        if let LabOpOutcome::Spawned { entity_id } = result {
+            if owner == 1 {
+                own.insert(entity_id);
+            }
+        }
+    }
+    assert_eq!(own.len(), 2);
+    let start = game.start_payload();
+    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut destinations = BTreeMap::new();
+    let mut queued = false;
+    let initial_hp = game
+        .snapshot_full_for(1)
+        .entities
+        .iter()
+        .filter(|e| own.contains(&e.id))
+        .map(|e| (e.id, e.hp))
+        .collect::<BTreeMap<_, _>>();
+    for _ in 0..1200 {
+        if game.current_tick() % 9 == 0 {
+            // Deliberately disclose this tiny scene: this test verifies executed movement,
+            // while separate observation tests verify fog filtering and memory.
+            let mut s = game.snapshot_full_for(1);
+            s.visible_tiles.fill(1);
+            let f = AiFrame::from_host(&start, &s, 1, [], Some(&[1, 2])).unwrap();
+            let area = DefendedArea {
+                anchor: (2128., 1936.),
+                radius_tiles: None,
+                members: own.clone(),
+            };
+            let mut a = AiActions::for_frame(&f);
+            response.step_defended(&f, &own, &[area], &mut a);
+            for action in a.into_requests() {
+                match action {
+                    AiActionRequest::Move {
+                        units,
+                        x,
+                        y,
+                        queued: is_queued,
+                    } => {
+                        queued |= is_queued;
+                        for id in &units {
+                            destinations.insert(*id, (x, y));
+                        }
+                        game.enqueue(
+                            1,
+                            SimCommand::from_protocol(Command::Move {
+                                units,
+                                x,
+                                y,
+                                queued: is_queued,
+                            }),
+                        );
+                    }
+                    AiActionRequest::HoldPosition { units, queued } => {
+                        game.enqueue(
+                            1,
+                            SimCommand::from_protocol(Command::HoldPosition { units, queued }),
+                        );
+                    }
+                    AiActionRequest::AttackMove { .. } => {
+                        panic!("the two-versus-four group must keep withdrawing")
+                    }
+                    _ => {}
+                }
+            }
+        }
+        game.tick();
+        let s = game.snapshot_full_for(1);
+        let tanks = s
+            .entities
+            .iter()
+            .filter(|e| own.contains(&e.id))
+            .collect::<Vec<_>>();
+        assert_eq!(tanks.len(), 2);
+        for e in &tanks {
+            assert_eq!(
+                e.hp, initial_hp[&e.id],
+                "executed retreat entered enemy fire at tick{} ({},{})",
+                s.tick, e.x, e.y
+            );
+            assert!(
+                distance((e.x, e.y), rifle) > rifle_reach,
+                "executed path crossed the Rifleman's firing area"
+            );
+        }
+        if destinations.len() == 2
+            && tanks
+                .iter()
+                .all(|e| distance((e.x, e.y), destinations[&e.id]) <= 64.)
+        {
+            assert!(
+                queued,
+                "the checked detour must be preserved as queued waypoints"
+            );
+            assert!(
+                s.tick > 10,
+                "arrival must be produced by native movement, not manual relocation"
+            );
+            return;
+        }
+    }
+    panic!("native Tanks did not finish the queued safe withdrawal");
+}
+
+#[test]
+fn public_tags_report_strength_gate_and_accepted_response_transitions() {
+    let (start, mut s) = fixture(1, 0, 0);
+    s.entities.iter_mut().find(|e| e.owner == 1).unwrap().hp = 89;
+    let mut response = PressureResponse::with_cohesive_reserve();
+    let tags = |response: &mut PressureResponse, s: &Snapshot| {
+        let f = AiFrame::from_host(&start, s, 1, [], Some(&[1, 2])).unwrap();
+        let mut actions = AiActions::for_frame(&f);
+        let eligible = f.owned().iter().map(|e| e.id).collect();
+        let areas = [DefendedArea {
+            anchor: (66.5 * 32., 60.5 * 32.),
+            radius_tiles: None,
+            members: BTreeSet::from([0]),
+        }];
+        response.step_defended(&f, &eligible, &areas, &mut actions);
+        actions.take_chat_tags()
+    };
+    assert_eq!(
+        tags(&mut response, &s),
+        BTreeSet::from([
+            crate::sdk::AiChatTag::RetreatOverwhelmed,
+            crate::sdk::AiChatTag::InsufficientForces
+        ])
+    );
+    s.tick = 9;
+    s.entities.iter_mut().find(|e| e.owner == 1).unwrap().hp = 100;
+    assert_eq!(
+        tags(&mut response, &s),
+        BTreeSet::from([crate::sdk::AiChatTag::Counterattacking])
+    );
+    s.tick = 18;
+    assert!(tags(&mut response, &s).is_empty());
 }

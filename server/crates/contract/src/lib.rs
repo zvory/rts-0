@@ -835,6 +835,8 @@ pub struct ResourceDelta {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct OrderPlanMarker {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<DebugPathPoint>,
     pub kind: String,
     pub x: f32,
     pub y: f32,

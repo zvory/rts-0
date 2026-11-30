@@ -4,7 +4,7 @@ use crate::sdk::{AiBaseSite, AiBuildObservation, AiBuildObservationPhase};
 use rts_sim::game::{Game, PlayerInit};
 use rts_sim::protocol::{Snapshot, StartPayload};
 
-fn fixture() -> (StartPayload, Snapshot, Vec<AiBaseSite>) {
+pub(super) fn fixture() -> (StartPayload, Snapshot, Vec<AiBaseSite>) {
     let players = [1, 2].map(|id| PlayerInit {
         id,
         team_id: id,
@@ -23,12 +23,18 @@ fn fixture() -> (StartPayload, Snapshot, Vec<AiBaseSite>) {
     let sites = cache.get_or_analyze(&start).base_sites().to_vec();
     (start, s, sites)
 }
-fn frame(start: &StartPayload, s: &Snapshot, sites: &[AiBaseSite]) -> AiFrame {
+pub(super) fn frame(start: &StartPayload, s: &Snapshot, sites: &[AiBaseSite]) -> AiFrame {
     AiFrame::from_host(start, s, 1, [], Some(&[1, 2]))
         .unwrap()
         .with_base_sites(sites)
 }
-fn building(s: &mut Snapshot, id: u32, kind: &str, p: (f32, f32), progress: Option<f32>) {
+pub(super) fn building(
+    s: &mut Snapshot,
+    id: u32,
+    kind: &str,
+    p: (f32, f32),
+    progress: Option<f32>,
+) {
     let mut e = s
         .entities
         .iter()
@@ -51,6 +57,34 @@ fn building(s: &mut Snapshot, id: u32, kind: &str, p: (f32, f32), progress: Opti
     }
     .into();
     s.entities.push(e);
+}
+/// Fixtures exercising expansion/combat need infantry in addition to the new
+/// four-per-base observation floor. Station those guards on the real SDK posts.
+pub(super) fn add_observation_garrisons(
+    start: &StartPayload,
+    s: &mut Snapshot,
+    sites: &[AiBaseSite],
+) {
+    let f = frame(start, s, sites);
+    let owned = owned_sites(&f);
+    let plan = DefensePlanner::with_garrison_posts_per_base(4).plan(&f, &owned, owned.len() * 4);
+    let template = s
+        .entities
+        .iter()
+        .find(|e| e.owner == 1 && e.kind == "resource_depot")
+        .unwrap()
+        .clone();
+    for (i, slot) in plan.slots.iter().enumerate() {
+        let mut e = template.clone();
+        e.id = 20000 + i as u32;
+        e.kind = "rifleman".into();
+        e.x = slot.position.0;
+        e.y = slot.position.1;
+        e.hp = 100;
+        e.max_hp = 100;
+        e.state = "idle".into();
+        s.entities.push(e);
+    }
 }
 #[test]
 fn incomplete_depots_do_not_unlock_research_or_capacity() {
@@ -270,7 +304,7 @@ fn fixed_supply_cap_never_builds_useless_depots_and_scaffolds_resume() {
 }
 
 #[test]
-fn six_base_busy_vehicle_works_add_capacity_and_remember_destroyed_overflow() {
+fn target_base_busy_vehicle_works_add_capacity_and_remember_destroyed_overflow() {
     let (start, mut s, sites) = fixture();
     let home = sites
         .iter()
@@ -280,9 +314,9 @@ fn six_base_busy_vehicle_works_add_capacity_and_remember_destroyed_overflow() {
     let candidates: Vec<_> = sites
         .iter()
         .filter(|b| matches!(b.id, AiBaseSiteId::ResourceCluster(_)))
-        .take(5)
+        .take(6)
         .collect();
-    assert_eq!(candidates.len(), 5);
+    assert_eq!(candidates.len(), 6);
     for (i, b) in candidates.iter().enumerate() {
         building(&mut s, 800 + i as u32, "resource_depot", b.position, None);
     }
@@ -332,7 +366,7 @@ fn six_base_busy_vehicle_works_add_capacity_and_remember_destroyed_overflow() {
         e.prod_queue = Some(1);
     }
     let f = frame(&start, &s, &sites);
-    assert_eq!(owned_sites(&f).len(), 6);
+    assert_eq!(owned_sites(&f).len(), 7);
     let mut eco = EcoStrategy::default();
     let mut a = AiActions::for_frame(&f);
     eco.step(&f, &mut a);
@@ -390,6 +424,7 @@ fn second_base_completes_both_required_upgrades_before_third_expansion() {
         None,
     );
     building(&mut s, 805, "factory", (home.0 + 512., home.1 + 256.), None);
+    add_observation_garrisons(&start, &mut s, &sites);
     for upgrades in [vec!["entrenchment"], vec!["entrenchment", "panzerfausts"]] {
         s.upgrades = upgrades.into_iter().map(str::to_string).collect();
         let f = frame(&start, &s, &sites);
@@ -734,7 +769,7 @@ fn assigned_expansion_screen_advances_before_engineer_while_rear_posts_remain() 
         assert!(
             requests.iter().any(|r| matches!(r,
                 AiActionRequest::AttackMove { units,x,y,.. } if units.contains(id)
-                    && line.slots.iter().any(|slot| construction::dist2(slot.position,(*x,*y))<1.)
+                    && eco.defense.assigned_posts().get(id).is_some_and(|point| construction::dist2(*point,(*x,*y))<1.)
             )),
             "infantry {id} must attack-move to the future line even while fighting"
         );
@@ -946,6 +981,7 @@ fn pressure_response_mobilizes_mgs_keeps_ownership_and_rejoins_expansion_screen(
 #[test]
 fn cleared_visible_contact_releases_screen_without_thirty_second_expansion_delay() {
     let (start, mut s, sites) = fixture();
+    add_observation_garrisons(&start, &mut s, &sites);
     s.visible_tiles = vec![1; (start.map.width * start.map.height) as usize];
     let mut enemy = s
         .entities
@@ -1049,6 +1085,7 @@ fn contact_clearance_requires_visible_open_ground_without_smoke() {
 #[test]
 fn engineer_uses_its_route_instead_of_waiting_for_every_combat_contact() {
     let (start, mut s, sites) = fixture();
+    add_observation_garrisons(&start, &mut s, &sites);
     s.visible_tiles.fill(0);
     let f = frame(&start, &s, &sites);
     let site = expansion(&f).unwrap().0;
@@ -1119,6 +1156,7 @@ fn engineer_uses_its_route_instead_of_waiting_for_every_combat_contact() {
 #[test]
 fn retry_footprint_is_shared_by_defense_and_the_engineer() {
     let (start, mut s, sites) = fixture();
+    add_observation_garrisons(&start, &mut s, &sites);
     let f = frame(&start, &s, &sites);
     let q = WorldQueries::new(&f);
     let site = expansion(&f).unwrap().0;
@@ -1176,3 +1214,35 @@ mod tanks;
 mod armor;
 
 mod micro;
+
+mod sentries;
+
+#[test]
+fn threshold_chat_is_once_and_does_not_claim_an_offensive_launch() {
+    let (start, s, sites) = fixture();
+    let plain = frame(&start, &s, &sites);
+    let cost = AiRulebook::for_frame(&plain)
+        .unwrap()
+        .cost(EntityKind::Rifleman)
+        .unwrap();
+    let f = plain
+        .with_lifetime_mined(crate::sdk::AiResourceTotals {
+            steel: (cost.steel + cost.oil) * 100,
+            oil: 0,
+        })
+        .with_losses(&std::collections::BTreeMap::from([(
+            2,
+            std::collections::BTreeMap::from([(EntityKind::Rifleman, 15)]),
+        )]));
+    let mut strategy = EcoStrategy::default();
+    let mut actions = AiActions::for_frame(&f);
+    strategy.step(&f, &mut actions);
+    let tags = actions.take_chat_tags();
+    assert!(tags.contains(&AiChatTag::AttackThreshold));
+    assert!(!tags.contains(&AiChatTag::Attacking));
+    let mut actions = AiActions::for_frame(&f);
+    strategy.step(&f, &mut actions);
+    assert!(!actions
+        .take_chat_tags()
+        .contains(&AiChatTag::AttackThreshold));
+}
