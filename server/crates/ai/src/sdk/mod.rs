@@ -25,8 +25,8 @@ pub use defense::{
     DEFENSE_PLANNER_SOURCE,
 };
 pub use frame::{
-    AiAbilityState, AiBuildObservation, AiBuildObservationPhase, AiCompletion, AiEconomy, AiEntity,
-    AiEntityState, AiFrame, AiHealth, AiMap, AiPlayer, AiProduction, AiRememberedContact,
+    AiAbilityState, AiBuildObservation, AiBuildObservationPhase, AiCompletion, AiCultivatorState, AiShield,
+    AiDao, AiEconomy, AiEntity, AiEntityState, AiFrame, AiHealth, AiMap, AiPlayer, AiProduction, AiRememberedContact,
     AiResource, AiResourceAmount, AiSmokeCloud, AiTerrain,
 };
 pub use ground_route::AiGroundReachability;

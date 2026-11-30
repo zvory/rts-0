@@ -1,12 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use rts_rules::faction::AbilityKind;
+use rts_rules::faction::AbilityTargetMode;
 use rts_rules::faction::UpgradeKind;
 use rts_rules::EntityKind;
 use rts_sim::game::entity::RallyKind;
 use rts_sim::game::upgrade;
 
-use super::AiFrame;
+use super::{AiCost, AiFrame};
 
 /// Maximum actions retained from one strategy step.
 pub const MAX_ACTIONS_PER_STEP: usize = 256;
@@ -37,6 +38,14 @@ pub enum ActionBlocker {
         id: u32,
     },
     ActionCapacity,
+    /// The helper does not cover this ability: wrong targeting mode, a paid ability, or a unit
+    /// in the group that does not carry it.
+    UnsupportedAbility(AbilityKind),
+    /// This step already bought this item for this recipient.
+    ItemAlreadyBought {
+        recipient: u32,
+        item: AbilityKind,
+    },
 }
 
 /// A local-preflight error. It says nothing about later simulation validation or completion.
@@ -248,7 +257,12 @@ pub struct AiActions {
     reservations: ActionReservations,
     requests: Vec<AiActionRequest>,
     owned_kinds: BTreeMap<u32, EntityKind>,
+    owned_positions: BTreeMap<u32, (f32, f32)>,
     resource_ids: BTreeSet<u32>,
+    /// Dao researches that already hold a price tier: completed, paid and in progress, or
+    /// emitted earlier this step.
+    dao_tiers_taken: usize,
+    shop_deliveries: BTreeSet<(u32, AbilityKind)>,
 }
 
 impl AiActions {
@@ -268,11 +282,18 @@ impl AiActions {
                 .iter()
                 .map(|entity| (entity.id, entity.kind))
                 .collect(),
+            owned_positions: frame
+                .owned()
+                .iter()
+                .map(|entity| (entity.id, entity.position))
+                .collect(),
             resource_ids: frame
                 .resources()
                 .iter()
                 .map(|resource| resource.id)
                 .collect(),
+            dao_tiers_taken: dao_tiers_taken(frame),
+            shop_deliveries: BTreeSet::new(),
         }
     }
 
@@ -283,7 +304,25 @@ impl AiActions {
             reservations: ActionReservations::default(),
             requests: Vec::new(),
             owned_kinds: BTreeMap::new(),
+            owned_positions: BTreeMap::new(),
             resource_ids: BTreeSet::new(),
+            dao_tiers_taken: 0,
+            shop_deliveries: BTreeSet::new(),
+        }
+    }
+
+    /// What `research` would pay now for `upgrade`. Dao research gets dearer with each Dao the
+    /// player has completed, has paid for, or has emitted earlier this step.
+    pub fn research_cost(&self, upgrade: UpgradeKind) -> AiCost {
+        if is_dao(upgrade) {
+            let (steel, oil, _) = rts_rules::balance::dao_research_tier(self.dao_tiers_taken);
+            AiCost { steel, oil }
+        } else {
+            let definition = upgrade::definition(upgrade);
+            AiCost {
+                steel: definition.cost_steel,
+                oil: definition.cost_oil,
+            }
         }
     }
 
@@ -501,15 +540,19 @@ impl AiActions {
         let definition = upgrade::definition(research);
         let producer =
             self.preflight_producer(producers, |kind| kind == definition.researched_at)?;
+        let price = self.research_cost(research);
         let cost = ActionCost {
-            steel: definition.cost_steel,
-            oil: definition.cost_oil,
+            steel: price.steel,
+            oil: price.oil,
             supply: 0,
         };
         self.preflight_cost(cost)?;
         self.preflight_capacity()?;
         self.budget.reserve(cost);
         self.reservations.reserve_production_building(producer);
+        if is_dao(research) {
+            self.dao_tiers_taken += 1;
+        }
         self.requests.push(AiActionRequest::Research {
             building: producer,
             upgrade: research,
@@ -529,6 +572,10 @@ impl AiActions {
             self.preflight_producer(producers, |kind| kind == definition.researched_at)?;
         self.preflight_capacity()?;
         self.reservations.reserve_production_building(producer);
+        // A queued Dao may be paid at once; price later Dao calls this step as if it were.
+        if is_dao(research) {
+            self.dao_tiers_taken += 1;
+        }
         self.requests.push(AiActionRequest::Research {
             building: producer,
             upgrade: research,
@@ -702,6 +749,173 @@ impl AiActions {
         )
     }
 
+    /// Cast a free self-targeted ability, such as a Novice's Dao choice (`EvolveWind`,
+    /// `EvolveWar`, `EvolveMagic`). Every unit must be owned and carry the ability.
+    ///
+    /// Casts neither reserve their casters nor need them unreserved, so a strategy may cast and
+    /// then move the same units in one step.
+    pub fn cast_self(
+        &mut self,
+        group: &UnitGroup,
+        ability: AbilityKind,
+        queued: bool,
+    ) -> Result<(), ActionError> {
+        self.preflight_cast(group, ability, AbilityTargetMode::SelfTarget)?;
+        self.preflight_capacity()?;
+        self.requests.push(AiActionRequest::UseAbility {
+            units: group.0.clone(),
+            ability,
+            target_id: None,
+            x: None,
+            y: None,
+            queued,
+        });
+        Ok(())
+    }
+
+    /// Cast a free ability aimed at a world point, such as Throw Sword, Shield or Blink
+    /// (`WindDash`). Every unit must be owned and carry the ability. Out-of-range casts walk to
+    /// range first. Vector Field has its own helper, because it needs a direction.
+    ///
+    /// Casts neither reserve their casters nor need them unreserved.
+    pub fn cast_at(
+        &mut self,
+        group: &UnitGroup,
+        ability: AbilityKind,
+        x: f32,
+        y: f32,
+        queued: bool,
+    ) -> Result<(), ActionError> {
+        if ability == AbilityKind::VectorField {
+            return Err(ActionBlocker::UnsupportedAbility(ability).into());
+        }
+        self.preflight_cast(group, ability, AbilityTargetMode::WorldPoint)?;
+        self.preflight_capacity()?;
+        self.requests.push(AiActionRequest::UseAbility {
+            units: group.0.clone(),
+            ability,
+            target_id: None,
+            x: Some(x),
+            y: Some(y),
+            queued,
+        });
+        Ok(())
+    }
+
+    /// Place a Magic Adept's Vector Field centred on (x, y), pushing every ground unit inside
+    /// along (direction_x, direction_y). Casts neither reserve nor need unreserved casters.
+    pub fn vector_field(
+        &mut self,
+        group: &UnitGroup,
+        (x, y): (f32, f32),
+        (direction_x, direction_y): (f32, f32),
+    ) -> Result<(), ActionError> {
+        self.preflight_cast(group, AbilityKind::VectorField, AbilityTargetMode::WorldPoint)?;
+        self.preflight_capacity()?;
+        self.requests.push(AiActionRequest::VectorField {
+            units: group.0.clone(),
+            x,
+            y,
+            direction_x,
+            direction_y,
+        });
+        Ok(())
+    }
+
+    /// Buy a Shop item for one friendly unit; the first owned Shop in `shops` sells it and the
+    /// item flies to the recipient. Pays the item's Oil from this step's budget. The simulation
+    /// still checks the Shop is complete, the recipient is visible and has a free slot, and the
+    /// shared Escape cooldown; it refuses without charging. Returns the selling Shop.
+    pub fn buy_item(
+        &mut self,
+        shops: &[u32],
+        item: AbilityKind,
+        recipient: u32,
+    ) -> Result<u32, ActionError> {
+        if !super::frame::is_shop_item(item) {
+            return Err(ActionBlocker::UnsupportedAbility(item).into());
+        }
+        if shops.is_empty() {
+            return Err(ActionBlocker::EmptyCandidates(ReservationNamespace::Producer).into());
+        }
+        let shop = shops
+            .iter()
+            .find(|id| self.owned_kinds.get(id) == Some(&EntityKind::Shop))
+            .copied()
+            .ok_or(ActionBlocker::NoCompatibleProducer)?;
+        if self.shop_deliveries.contains(&(recipient, item)) {
+            return Err(ActionBlocker::ItemAlreadyBought { recipient, item }.into());
+        }
+        let price = rts_rules::faction::ability_cost_for_carrier(item, EntityKind::Shop);
+        let cost = ActionCost {
+            steel: price.steel,
+            oil: price.oil,
+            supply: 0,
+        };
+        self.preflight_cost(cost)?;
+        self.preflight_capacity()?;
+        self.budget.reserve(cost);
+        self.shop_deliveries.insert((recipient, item));
+        self.requests.push(AiActionRequest::UseAbility {
+            units: vec![shop],
+            ability: item,
+            target_id: Some(recipient),
+            x: None,
+            y: None,
+            queued: false,
+        });
+        Ok(shop)
+    }
+
+    /// Send owned Novices into an owned Tournament Grounds: four entrants make one random
+    /// Adept. Entering is a move onto the Grounds' exact centre, so it reserves the group like
+    /// any move.
+    pub fn enter_tournament(&mut self, group: &UnitGroup, grounds: u32) -> Result<(), ActionError> {
+        if self.owned_kinds.get(&grounds) != Some(&EntityKind::TournamentGrounds) {
+            return Err(ActionBlocker::NoKnownCandidate(ReservationNamespace::Producer).into());
+        }
+        if let Some(kind) = group
+            .0
+            .iter()
+            .map(|id| self.owned_kinds.get(id).copied())
+            .find(|kind| *kind != Some(EntityKind::Warrior))
+        {
+            return Err(match kind {
+                Some(kind) => ActionBlocker::UnsupportedKind(kind),
+                None => ActionBlocker::NoKnownCandidate(ReservationNamespace::Actor),
+            }
+            .into());
+        }
+        let Some(&(x, y)) = self.owned_positions.get(&grounds) else {
+            return Err(ActionBlocker::NoKnownCandidate(ReservationNamespace::Producer).into());
+        };
+        self.move_group(group, x, y, false)
+    }
+
+    /// Free abilities only: every unit is owned, carries `ability`, and pays nothing to cast it,
+    /// and the ability uses `mode`.
+    fn preflight_cast(
+        &self,
+        group: &UnitGroup,
+        ability: AbilityKind,
+        mode: AbilityTargetMode,
+    ) -> Result<(), ActionError> {
+        let definition = rts_rules::faction::ability_definition(ability);
+        if definition.target_mode != mode {
+            return Err(ActionBlocker::UnsupportedAbility(ability).into());
+        }
+        for id in &group.0 {
+            let Some(kind) = self.owned_kinds.get(id).copied() else {
+                return Err(ActionBlocker::NoKnownCandidate(ReservationNamespace::Actor).into());
+            };
+            let cost = rts_rules::faction::ability_cost_for_carrier(ability, kind);
+            if !definition.carriers.contains(&kind) || cost.steel > 0 || cost.oil > 0 {
+                return Err(ActionBlocker::UnsupportedAbility(ability).into());
+            }
+        }
+        Ok(())
+    }
+
     fn emit_reserved_group(
         &mut self,
         group: &UnitGroup,
@@ -823,6 +1037,33 @@ impl AiActions {
     }
 }
 
+fn is_dao(upgrade: UpgradeKind) -> bool {
+    matches!(
+        upgrade,
+        UpgradeKind::DaoWind | UpgradeKind::DaoOfHeaviness | UpgradeKind::DaoOfMagic
+    )
+}
+
+/// Dao researches holding a price tier: completed ones, plus each owned producer's current Dao
+/// research once it is paid (no longer waiting for resources).
+fn dao_tiers_taken(frame: &AiFrame) -> usize {
+    let completed = frame
+        .completed_upgrades()
+        .iter()
+        .filter(|upgrade| is_dao(**upgrade))
+        .count();
+    let paid = frame
+        .owned()
+        .iter()
+        .filter_map(|entity| entity.production)
+        .filter(|production| {
+            production.current_upgrade.is_some_and(is_dao)
+                && production.waiting_for_resources == Some(false)
+        })
+        .count();
+    completed + paid
+}
+
 fn cost_for_unit(kind: EntityKind) -> ActionCost {
     let (steel, oil) = rts_rules::economy::cost(kind);
     ActionCost {
@@ -919,11 +1160,24 @@ pub(crate) enum AiActionRequest {
     UseAbility {
         units: Vec<u32>,
         ability: AbilityKind,
+        /// A unit target, such as a Shop item's recipient.
+        target_id: Option<u32>,
         x: Option<f32>,
         y: Option<f32>,
         queued: bool,
+    },
+    /// Magic Adept Vector Field: a field at (x, y) pushing ground units along (dx, dy).
+    VectorField {
+        units: Vec<u32>,
+        x: f32,
+        y: f32,
+        direction_x: f32,
+        direction_y: f32,
     },
 }
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod cultivator_tests;

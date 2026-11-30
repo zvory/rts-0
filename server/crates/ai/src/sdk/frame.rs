@@ -141,11 +141,93 @@ pub struct AiAbilityState {
     pub charge_recharge_left: Option<u16>,
 }
 
+/// A Cultivator Dao path. Wind, War and Magic Adepts are their own entity kinds; this names the
+/// path a Novice has chosen but not yet taken.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum AiDao {
+    Wind,
+    War,
+    Magic,
+}
+
+impl AiDao {
+    pub const ALL: [Self; 3] = [Self::Wind, Self::War, Self::Magic];
+
+    /// The free Novice ability that chooses this path.
+    pub const fn evolve_ability(self) -> AbilityKind {
+        match self {
+            Self::Wind => AbilityKind::EvolveWind,
+            Self::War => AbilityKind::EvolveWar,
+            Self::Magic => AbilityKind::EvolveMagic,
+        }
+    }
+
+    /// The Pavilion research that unlocks training this path's Adept at a Portal.
+    pub const fn research(self) -> UpgradeKind {
+        match self {
+            Self::Wind => UpgradeKind::DaoWind,
+            Self::War => UpgradeKind::DaoOfHeaviness,
+            Self::Magic => UpgradeKind::DaoOfMagic,
+        }
+    }
+
+    /// The Adept this path becomes.
+    pub const fn adept(self) -> EntityKind {
+        match self {
+            Self::Wind => EntityKind::WindAdept,
+            Self::War => EntityKind::WarAdept,
+            Self::Magic => EntityKind::MagicAdept,
+        }
+    }
+
+    fn from_protocol(id: &str) -> Option<Self> {
+        match id {
+            "wind" => Some(Self::Wind),
+            "war" => Some(Self::War),
+            "magic" => Some(Self::Magic),
+            _ => None,
+        }
+    }
+}
+
+/// Cultivator fighter state (Novices, Adepts and Masters), as the recipient snapshot shows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AiCultivatorState {
+    /// Public for every visible fighter. Novices evolve at 60; Adepts become Masters at 200.
+    pub insight: u32,
+    /// Public: an Adept that has advanced to Master rank. Masters earn no more insight.
+    pub master: bool,
+    /// A Novice at full insight that has not evolved yet (it evolves once its body fits).
+    pub dao_ready: bool,
+    /// Owner/ally only: the path this Novice will take. `None` when none is chosen (it will pick
+    /// one at random) and for every enemy.
+    pub chosen_dao: Option<AiDao>,
+    /// Public glow strength: how many distinct items it carries (0-6). `None` when the fighter is
+    /// only seen, not actionable.
+    pub item_radiance_tier: Option<u8>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AiSmokeCloud {
     pub id: u32,
     pub position: (f32, f32),
     pub radius_tiles: f32,
+    pub expires_in: u16,
+}
+
+/// A Magic Adept's Shield in sight: a fixed bubble that gives every friendly unit inside it 75%
+/// armor against fire from outside it, until its HP is spent or it expires. Overlapping Shields do
+/// not add armor: each hit drains only the first covering Shield (lowest caster id).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AiShield {
+    pub id: u32,
+    pub owner: u32,
+    /// The casting Adept, when the snapshot names it.
+    pub caster_id: Option<u32>,
+    pub position: (f32, f32),
+    pub hp: u32,
+    pub max_hp: u32,
+    pub radius: f32,
     pub expires_in: u16,
 }
 
@@ -170,6 +252,37 @@ pub struct AiEntity {
     /// Owner-only: whether an own Panzerfaust still carries its rocket (`None` for every other
     /// kind and for allies' and enemies' units).
     pub panzerfaust_loaded: Option<bool>,
+    /// Cultivator fighter state; `None` for every other kind.
+    pub cultivator: Option<AiCultivatorState>,
+    /// Owner/ally only: Novices waiting inside a Tournament Grounds (`None` for every other kind
+    /// and for enemies' Grounds).
+    pub tournament_entrants: Option<u8>,
+}
+
+impl AiEntity {
+    /// Owner-only: the Shop items this unit carries, in snapshot order. Deliveries still in
+    /// flight are not listed. Empty for allies' and enemies' units.
+    pub fn carried_items(&self) -> impl Iterator<Item = AbilityKind> + '_ {
+        self.abilities
+            .iter()
+            .map(|ability| ability.kind)
+            .filter(|kind| is_shop_item(*kind))
+    }
+}
+
+/// Goods a Shop sells and delivers to a friendly unit.
+pub(crate) fn is_shop_item(kind: AbilityKind) -> bool {
+    matches!(
+        kind,
+        AbilityKind::Regen
+            | AbilityKind::EscapeTreasure
+            | AbilityKind::Haste
+            | AbilityKind::DoubleXp
+            | AbilityKind::BreakthroughTreasure
+            | AbilityKind::DoubleDamage
+            | AbilityKind::ArmorTreasure
+            | AbilityKind::VitalityTreasure
+    )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -238,6 +351,7 @@ pub struct AiFrame {
     submitted_builds: Vec<AiBuildObservation>,
     completed_upgrades: Vec<UpgradeKind>,
     smokes: Vec<AiSmokeCloud>,
+    shields: Vec<AiShield>,
     /// Completed Tank Traps in sight. They are neutral once built, so they are neither allies nor
     /// enemies.
     tank_traps: Vec<AiEntity>,
@@ -334,6 +448,10 @@ impl AiFrame {
     }
     pub fn smokes(&self) -> &[AiSmokeCloud] {
         &self.smokes
+    }
+    /// Shields in sight, own and enemy, sorted by id.
+    pub fn shields(&self) -> &[AiShield] {
+        &self.shields
     }
     pub fn tank_traps(&self) -> &[AiEntity] {
         &self.tank_traps
@@ -501,6 +619,26 @@ impl AiFrame {
             })
             .collect::<Vec<_>>();
         smokes.sort_by_key(|cloud| cloud.id);
+        let shield_radius = rts_rules::balance::DISCIPLE_SHIELD_RADIUS_TILES * start.map.tile_size as f32;
+        let mut shields = snapshot
+            .ability_objects
+            .iter()
+            .filter(|object| object.kind == rts_sim::protocol::ability_object_kinds::SHIELD)
+            .map(|object| {
+                let state = object.owner_state.as_ref();
+                AiShield {
+                    id: object.id,
+                    owner: object.owner,
+                    caster_id: object.source_caster_id,
+                    position: (object.x, object.y),
+                    hp: state.and_then(|s| s.hp).map_or(0, u32::from),
+                    max_hp: state.and_then(|s| s.max_hp).map_or(0, u32::from),
+                    radius: state.and_then(|s| s.radius).unwrap_or(shield_radius),
+                    expires_in: object.expires_in.unwrap_or(0),
+                }
+            })
+            .collect::<Vec<_>>();
+        shields.sort_by_key(|shield| shield.id);
 
         Some(Self {
             own_losses: Default::default(),
@@ -581,6 +719,7 @@ impl AiFrame {
             submitted_builds,
             completed_upgrades,
             smokes,
+            shields,
             tank_traps,
         })
     }
@@ -650,6 +789,16 @@ fn normalize_entity(
             })
             .collect(),
         panzerfaust_loaded: view.panzerfaust_loaded.filter(|_| owned),
+        // The snapshot already gates each field: insight, rank and glow are public for visible
+        // fighters; chosen Dao and Grounds entrants reach only the owner and allies.
+        cultivator: view.insight.map(|insight| AiCultivatorState {
+            insight,
+            master: view.dao_master.unwrap_or(false),
+            dao_ready: view.dao_ready.unwrap_or(false),
+            chosen_dao: view.chosen_dao.as_deref().and_then(AiDao::from_protocol),
+            item_radiance_tier: view.item_radiance_tier,
+        }),
+        tournament_entrants: view.tournament_entrants,
     })
 }
 

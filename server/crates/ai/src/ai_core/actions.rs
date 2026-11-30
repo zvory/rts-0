@@ -93,7 +93,8 @@ impl<'a> AiActionContext<'a> {
                     | AiActionRequest::Build { units, .. }
                     | AiActionRequest::SetupAntiTankGuns { units, .. }
                     | AiActionRequest::PointTanks { units, .. }
-                    | AiActionRequest::UseAbility { units, .. } => (units, false),
+                    | AiActionRequest::UseAbility { units, .. }
+                    | AiActionRequest::VectorField { units, .. } => (units, false),
                     AiActionRequest::Train { .. }
                     | AiActionRequest::SetRally { .. }
                     | AiActionRequest::AdjustProductionRepeat { .. }
@@ -978,6 +979,7 @@ pub(crate) fn use_world_ability(
     ctx.emit_action(AiActionRequest::UseAbility {
         units: vec![unit],
         ability,
+        target_id: None,
         x: Some(x),
         y: Some(y),
         queued: false,

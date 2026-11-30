@@ -429,7 +429,7 @@ impl RoomTask {
             inits.push(PlayerInit {
                 id: ai.id,
                 team_id: ai.team_id,
-                faction_id: ai.faction_id.clone(),
+                faction_id: ai.faction_id(),
                 name,
                 color: self.ai_color(seat),
                 is_ai: true,

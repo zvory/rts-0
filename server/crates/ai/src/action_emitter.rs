@@ -119,16 +119,30 @@ pub(crate) fn emit_request(request: AiActionRequest) -> SimCommand {
         AiActionRequest::UseAbility {
             units,
             ability,
+            target_id,
             x,
             y,
             queued,
         } => SimCommand::UseAbility {
-            target_id: None,
+            target_id,
             units,
             ability,
             x,
             y,
             queued,
+        },
+        AiActionRequest::VectorField {
+            units,
+            x,
+            y,
+            direction_x,
+            direction_y,
+        } => SimCommand::VectorField {
+            units,
+            x,
+            y,
+            direction_x,
+            direction_y,
         },
     }
 }

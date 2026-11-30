@@ -456,7 +456,6 @@ impl RoomTask {
         self.ai_players.push(AiSlot {
             id,
             team_id,
-            faction_id: default_faction_id_for(FactionRequestContext::AiSeat),
             profile_id,
         });
         crate::log_debug!(room = %self.room, ai_id = id, "AI opponent added");
@@ -896,7 +895,7 @@ impl RoomTask {
             players.push(LobbyPlayer {
                 id: ai.id,
                 team_id: ai.team_id,
-                faction_id: ai.faction_id.clone(),
+                faction_id: ai.faction_id(),
                 name,
                 ready: true,
                 color: self.ai_color(seat),

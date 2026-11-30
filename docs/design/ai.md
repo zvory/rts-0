@@ -29,6 +29,45 @@ observer-only sessions, but is hidden and rejected as a direct selection in huma
 Unsupported or internal IDs fall back to Jeff's AI when adding a seat and are ignored when changing a
 seat; stale internal seats are normalized to Jeff's AI when humans join and again at match start.
 
+`jeffs_cult` — Jeffs Cult, the Cultivator AI (`server/crates/ai/src/jeffs_cult/`), is an
+internal-only typed strategy locked to the Cultivators faction. Like AI 2.1 it is available to
+offline tools and observer-only sessions, not human lobbies or the random pool. It copies
+soupman's Cultivator games. Opening (`build.rs`): the Serf builds a Portal at once, the Portal
+trains Novices up to three, the Serf builds the Three Dao Pavilion once the Portal is up, and the
+first Dao is researched the moment the Pavilion finishes; the Technique Library follows the first Dao, and Shield is researched there after the first two Magic Adepts (or by 2:00). Only the Magic-first branch exists
+(`build.rs`, `build/production.rs`): Magic Adepts on repeat, the natural Nexus after three Adepts
+(production pauses to save for it, and stays paused while the Serf walks there, because a build
+pays on arrival), a third Nexus at 4:00 and one more every 90 s up to eight, and enough Portals to
+spend the extractors' income. Dao of War comes when the first enemy Tank is seen (or by 3:45);
+then the War Adept share follows the Tanks seen in the last minute (25% to 70%), and War Adepts
+throw their swords at Tanks first (`war.rs`) once Throw Sword is researched (Throw Sword and Charge follow Dao of War when money is spare). Spare Steel after 5:00 buys a Tournament Grounds and
+a Novice Portal; every Novice walks into the Grounds, four for one random Adept. Spare Oil after
+6:00 buys a Shop, then Vitality and Armor for the strongest Adepts. A second Serf comes at 5:00.
+Saving for a Dao or the Shield research stops every Portal; saving for a Nexus stops them all only for the first
+expansion, half for later ones, gives up after 45 s and retries after 30 s, and lets Portals run
+while the Serf walks to a paid site as long as the bank still covers it. Army
+(`army.rs`, `intel.rs`): it waits at home on Novices, attacks once four Adepts are out, and after
+the first Tank only with a 1.3x edge over the enemy army seen in the last minute (or 200 supply);
+it reinforces the main body, retreats from fights the enemy wins by half again or from two Tanks
+without War Adepts, and comes home for a real base attack (any 2 power at the main Nexus). Micro (`magic.rs`): a Magic Adept casts
+Shield only where it would prevent at least half of what a fully used Shield can (the
+blockable fire on uncovered fighters, and on 3x3 or larger buildings it can centre on, for as long as
+the Shield survives the full drain: a Tank's cannon pierces Shields, its coaxial machine gun does not); fighters a healthy friendly Shield (60 HP, 1 s left) already holds do not
+count, and a new Shield's centre stays 3 tiles from every healthy one, so Shields are never
+stacked (overlapping Shields add no armor; each hit drains only one). Vector Field goes on a clump
+of three or more enemies with no own unit in or beside it, pushing away from the army; enemies in a trench are immune and do not count.
+
+Every AI profile plays Kriegsia unless `PROFILE_FACTION_LOCKS` in
+`server/crates/ai/src/live/factions.rs` locks it to another faction; only `jeffs_cult` is locked
+(to `cultivators`).
+`rts_ai::live_profile_faction_id` is the one answer for a profile's faction. The lobby derives
+each AI seat's faction from its profile (validated as an AI-seat request) whenever it broadcasts
+the lobby or starts a match, so the faction follows any profile change or internal-profile
+replacement. Profile matchups (ai-matchup, ai-arena, the balance matrix and the 120 game test)
+give each side its profile's faction. A locked profile cannot be a composition member or in the
+random pool, because those hosts fix the seat's faction before picking a member; tests enforce
+this, and that every lock names a live profile and a playable faction.
+
 `server/crates/ai/src/compositions.rs` defines compositions as weighted lists of registered concrete
 profiles. Add another member and its positive integer weight to extend a composition; nested
 compositions are deliberately not supported. Each controller chooses one member on its first host
@@ -106,11 +145,27 @@ Opponent production queue length/payment state and non-owned construction activi
 Likewise, `AiBuildObservation` means only that this controller inferred an outstanding submitted
 build; it is not an accepted, legal, or active-build receipt.
 
+Cultivator fighters (Novices, Adepts and Masters) carry `AiEntity::cultivator`, read straight from
+the recipient snapshot, which already gates each field: insight, Master rank, Dao readiness and the
+item glow tier are public for visible fighters; the pending Dao choice (`AiDao`) reaches only the
+owner and allies. Owned Tournament Grounds report `tournament_entrants`, and
+`AiEntity::carried_items()` lists the Shop items an owned unit carries (deliveries in flight are not
+listed). Every other kind has `cultivator: None`. `AiFrame::shields()` lists the Magic Shields in sight
+(`AiShield`: owner, caster when shown, position, HP, maximum HP, radius and ticks left); Shield HP
+and radius are public for every visible Shield.
+
 `AiActions` is a typed per-think builder that retains at most 256 emitted actions in helper-call
 order. Its supported helpers are paid explicit-site build, `build_when_funded` (travel now,
 wait for funding at the site), unpriced `queue_build`/`queue_train`, resume-without-repay, train, standing
 production repeat, research, gather, move, atomic Move routes, attack-move, attack-move routes, direct attack, Hold Position, and Anti-Tank
-Gun setup. `UnitGroup`
+Gun setup. Cultivator helpers cover free self-targeted casts (`cast_self`, such as a Novice's Dao
+choice), free point casts (`cast_at`: Throw Sword, Shield, Blink), Vector Field with its direction,
+Shop purchases (`buy_item`, which pays the item's Oil and refuses a second copy of the same item for
+the same recipient in one step), and Tournament Grounds entry (a reserved move onto the Grounds'
+exact centre, Novices only). Casts check that every unit is owned and carries a free ability of the
+right targeting mode; they neither reserve their casters nor need them unreserved, so a strategy may
+cast and then move the same units in one step. `research_cost` prices Dao research by tier: the
+player's completed Daos, each producer's paid current Dao, and Daos emitted earlier in the step. `UnitGroup`
 canonicalizes tactical unit IDs into a sorted, deduplicated, non-empty set; caller-ordered worker,
 resource-node, and producer candidate lists are not normalized. `attack_move_route` reserves a
 group once and emits an initial unqueued AttackMove followed by queued waypoints in order. Its

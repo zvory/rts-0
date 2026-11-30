@@ -10,8 +10,8 @@ use serde::Serialize;
 use super::SELFPLAY_ARTIFACT_DIR;
 use crate::ai_core::profiles::{profile_by_id, required_profiles};
 use crate::live::{
-    AiAlivePolicy, AiController, AiControllerTickInvocation, CanonicalAiTickDriver,
-    DEFAULT_LIVE_PROFILE_ID,
+    live_profile_faction_id, AiAlivePolicy, AiController, AiControllerTickInvocation,
+    CanonicalAiTickDriver, DEFAULT_LIVE_PROFILE_ID,
 };
 use rts_sim::game::entity::EntityKind;
 use rts_sim::game::map::Map;
@@ -322,7 +322,11 @@ pub fn available_profile_ids() -> Vec<&'static str> {
     required_profiles()
         .into_iter()
         .map(|profile| profile.id)
-        .chain([crate::rush::RUSH_AI_ID, crate::eco::ECO_AI_ID])
+        .chain([
+            crate::rush::RUSH_AI_ID,
+            crate::eco::ECO_AI_ID,
+            crate::jeffs_cult::JEFFS_CULT_ID,
+        ])
         .chain(crate::compositions::COMPOSITIONS.iter().map(|c| c.id))
         .collect()
 }
@@ -332,6 +336,7 @@ pub fn canonical_profile_id(input: &str) -> Option<&'static str> {
         "ai" | "default" => Some(DEFAULT_LIVE_PROFILE_ID),
         crate::rush::RUSH_AI_ID => Some(crate::rush::RUSH_AI_ID),
         crate::eco::ECO_AI_ID => Some(crate::eco::ECO_AI_ID),
+        crate::jeffs_cult::JEFFS_CULT_ID => Some(crate::jeffs_cult::JEFFS_CULT_ID),
         id => crate::compositions::composition_by_id(id)
             .map(|c| c.id)
             .or_else(|| profile_by_id(id).map(|profile| profile.id)),
@@ -354,11 +359,12 @@ pub fn run_profile_matchup_result(
         }
     }
 
+    // Each side plays its profile's faction: Kriegsia unless the profile is locked.
     let players = vec![
         PlayerInit {
             id: 1,
             team_id: 1,
-            faction_id: "kriegsia".to_string(),
+            faction_id: live_profile_faction_id(profile_a).to_string(),
             name: profile_a.to_string(),
             color: "#4cc9f0".to_string(),
             is_ai: true,
@@ -366,7 +372,7 @@ pub fn run_profile_matchup_result(
         PlayerInit {
             id: 2,
             team_id: 2,
-            faction_id: "kriegsia".to_string(),
+            faction_id: live_profile_faction_id(profile_b).to_string(),
             name: profile_b.to_string(),
             color: "#f72585".to_string(),
             is_ai: true,
@@ -1060,9 +1066,11 @@ mod tests {
                 "pressure_ai",
                 "rush_ai",
                 "eco_ai",
+                "jeffs_cult",
                 "ai_2_3"
             ]
         );
+        assert_eq!(canonical_profile_id("jeffs_cult"), Some("jeffs_cult"));
         assert_eq!(canonical_profile_id(AI_2_1_ID), Some(AI_2_1_ID));
         assert_eq!(canonical_profile_id(AI_TURTLE_ID), Some(AI_TURTLE_ID));
         assert_eq!(canonical_profile_id("unsupported_profile"), None);
@@ -1208,6 +1216,44 @@ mod tests {
         .expect("Classic command log must replay on its captured map");
         assert!(result.replay_verified);
         assert_eq!(result.map_name, "Classic");
+    }
+
+    #[test]
+    fn jeffs_cult_opens_like_soupman_and_replays_exactly() {
+        let result = run_profile_matchup_result(ProfileMatchupOptions {
+            profile_a: "jeffs_cult".to_string(),
+            profile_b: "eco_ai".to_string(),
+            seed: 3,
+            // 1:45: soupman's first Magic Adept comes at about 1:30.
+            max_ticks: 3_150,
+            verify_replay: true,
+            save_replay_name: None,
+            replay_dir: None,
+            map_name: Some("Classic".to_string()),
+        })
+        .expect("a Cultivator matchup runs and replays");
+        assert!(result.replay_verified);
+
+        let count = |player: usize, kind: &str| {
+            result.players[player]
+                .final_counts
+                .get(kind)
+                .copied()
+                .unwrap_or(0)
+        };
+        assert_eq!(result.players[0].profile, "jeffs_cult");
+        // Cultivators, not Kriegsia: no Riflemen. Eco keeps Kriegsia's.
+        assert_eq!(count(0, "rifleman"), 0);
+        assert!(count(1, "rifleman") > 0);
+        // soupman's opening: Portal, Novices up to three, Pavilion, Dao of Magic, Magic Adepts.
+        assert!(count(0, "portal") >= 1);
+        assert_eq!(count(0, "three_dao_pavilion"), 1);
+        // The Technique Library follows the first Dao (Shield is researched there).
+        assert_eq!(count(0, "technique_library"), 1);
+        assert!((1..=3).contains(&count(0, "warrior")));
+        assert!(count(0, "magic_adept") >= 1);
+        // Extractors are switched on, so the Nexus adds to its 6 mines and 1 pump.
+        assert!(count(0, "steel_mine") + count(0, "pump_jack") > 7);
     }
 
     #[test]

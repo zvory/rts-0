@@ -166,6 +166,35 @@ pub(crate) fn profile_identity_by_id(id: &str) -> Option<AiProfileIdentity> {
             fingerprint: profile_fingerprint(&sources, label, None, summary, &modules, &[]),
         });
     }
+    if id == crate::jeffs_cult::JEFFS_CULT_ID {
+        let label = "Jeffs Cult";
+        let summary = "Cultivator AI locked to the Cultivators faction: soupman opening, Magic-first Adept timing, income-scaled expansions and Portals, Tank-driven War Adept share, Shield and Vector Field micro.";
+        let modules = ["typed_strategy_sdk", "cultivators_faction_lock"];
+        // A strategy implementation, not an AiProfile record: fingerprint its sources and the
+        // SDK seams it reads so arena manifests identify the policy that actually ran.
+        let sources = (
+            include_str!("../jeffs_cult/mod.rs"),
+            include_str!("../jeffs_cult/build.rs"),
+            include_str!("../jeffs_cult/build/production.rs"),
+            include_str!("../jeffs_cult/intel.rs"),
+            include_str!("../jeffs_cult/war.rs"),
+            include_str!("../jeffs_cult/army.rs"),
+            include_str!("../jeffs_cult/magic.rs"),
+            include_str!("../live/factions.rs"),
+            include_str!("../sdk/actions.rs"),
+            include_str!("../sdk/frame.rs"),
+        );
+        return Some(AiProfileIdentity {
+            composition: None,
+            profile_id: id.to_string(),
+            label: label.to_string(),
+            base_profile_id: None,
+            summary: summary.to_string(),
+            modules: modules.iter().map(|s| s.to_string()).collect(),
+            overlays: Vec::new(),
+            fingerprint: profile_fingerprint(&sources, label, None, summary, &modules, &[]),
+        });
+    }
     if id == crate::rush::RUSH_AI_ID {
         let label = "Rush AI";
         let summary =
