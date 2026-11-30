@@ -1,0 +1,451 @@
+{
+  "status": "unapproved-candidates-authoring-only",
+  "tool": "built-in image_gen",
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "grid": [
+    4,
+    4
+  ],
+  "roles": [
+    "run-1",
+    "run-2",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "run-7",
+    "run-8",
+    "idle",
+    "rifle-aim",
+    "rifle-shot",
+    "equip-reach",
+    "equip-unsling",
+    "launcher-aim",
+    "launcher-release",
+    "launcher-stow"
+  ],
+  "references": [
+    {
+      "file": "client/assets/rigs/rifleman-c-eight-cartoon-v1/references/run-n-guide.png",
+      "sha256": "3cef1f8f71898d01e2ca256fab559606ee0949188ce4ce14542f7c5e3d5144f5"
+    },
+    {
+      "file": "client/assets/rigs/infantry-animation-55-v1/references/guides/panzerfaust-north.png",
+      "sha256": "50529eee5922293ea8dbc82d8b61a20e2090621026d800fadc59e15748c573e7"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-keyposes-v1/sources/cardinal-keyposes.png",
+      "sha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044"
+    },
+    {
+      "file": "client/assets/rigs/rifleman-c-eight-cartoon-v1/references/run-e-guide.png",
+      "sha256": "a1410e0109eb37c9bc736bc2d97cf183f475326eaaf0dbd57fdf676ccd9585e6"
+    },
+    {
+      "file": "client/assets/rigs/infantry-animation-55-v1/references/guides/panzerfaust-east.png",
+      "sha256": "1c85b9f5fae2e19a61906db5ce9f8db2531780c984cf0baadb1010eb275c6dae"
+    },
+    {
+      "file": "client/assets/rigs/rifleman-c-eight-cartoon-v1/references/run-s-guide.png",
+      "sha256": "4f9c46c88b05f11273001b8842cc7e6a33a8d1c562ac8975bb82d47e25c15db7"
+    },
+    {
+      "file": "client/assets/rigs/infantry-animation-55-v1/references/guides/panzerfaust-south.png",
+      "sha256": "280b926614588adb3f2d72e39a4baabe965f8b935ebb9fbb328497435ddb0505"
+    },
+    {
+      "file": "client/assets/rigs/rifleman-c-eight-cartoon-v1/references/run-w-guide.png",
+      "sha256": "7e736e930117529070748ce7ce0d54b75e5707dba58aeaa848e0e38ac3ea9eda"
+    },
+    {
+      "file": "client/assets/rigs/infantry-animation-55-v1/references/guides/panzerfaust-west.png",
+      "sha256": "7e65dc20090be4698e14a62f2209fbbab246b63a28763d79626befab86365e65"
+    }
+  ],
+  "outputs": [
+    {
+      "heading": "north",
+      "file": "sources/north.png",
+      "sha256": "476a50fdcc78984e6c84b992c1648250732d3be290ddbf8b6a639f4d010e044c",
+      "width": 1254,
+      "height": 1254,
+      "integerCellDimensions": false,
+      "transparentPixels": 1160698,
+      "opaquePixels": 542,
+      "cells": [
+        {
+          "role": "run-1",
+          "visiblePixels": 13665
+        },
+        {
+          "role": "run-2",
+          "visiblePixels": 12951
+        },
+        {
+          "role": "run-3",
+          "visiblePixels": 14338
+        },
+        {
+          "role": "run-4",
+          "visiblePixels": 13909
+        },
+        {
+          "role": "run-5",
+          "visiblePixels": 13657
+        },
+        {
+          "role": "run-6",
+          "visiblePixels": 13515
+        },
+        {
+          "role": "run-7",
+          "visiblePixels": 13505
+        },
+        {
+          "role": "run-8",
+          "visiblePixels": 13815
+        },
+        {
+          "role": "idle",
+          "visiblePixels": 16758
+        },
+        {
+          "role": "rifle-aim",
+          "visiblePixels": 14577
+        },
+        {
+          "role": "rifle-shot",
+          "visiblePixels": 14274
+        },
+        {
+          "role": "equip-reach",
+          "visiblePixels": 17056
+        },
+        {
+          "role": "equip-unsling",
+          "visiblePixels": 16750
+        },
+        {
+          "role": "launcher-aim",
+          "visiblePixels": 17539
+        },
+        {
+          "role": "launcher-release",
+          "visiblePixels": 17309
+        },
+        {
+          "role": "launcher-stow",
+          "visiblePixels": 16953
+        }
+      ]
+    },
+    {
+      "heading": "east",
+      "file": "sources/east.png",
+      "sha256": "c902ad82a1c5c17101530fdb9c723e120986e1b7f1df6c294994f198c8c32ee3",
+      "width": 1254,
+      "height": 1254,
+      "integerCellDimensions": false,
+      "transparentPixels": 1144494,
+      "opaquePixels": 858,
+      "cells": [
+        {
+          "role": "run-1",
+          "visiblePixels": 18336
+        },
+        {
+          "role": "run-2",
+          "visiblePixels": 17896
+        },
+        {
+          "role": "run-3",
+          "visiblePixels": 17792
+        },
+        {
+          "role": "run-4",
+          "visiblePixels": 18010
+        },
+        {
+          "role": "run-5",
+          "visiblePixels": 16883
+        },
+        {
+          "role": "run-6",
+          "visiblePixels": 16926
+        },
+        {
+          "role": "run-7",
+          "visiblePixels": 16909
+        },
+        {
+          "role": "run-8",
+          "visiblePixels": 17761
+        },
+        {
+          "role": "idle",
+          "visiblePixels": 17889
+        },
+        {
+          "role": "rifle-aim",
+          "visiblePixels": 19594
+        },
+        {
+          "role": "rifle-shot",
+          "visiblePixels": 19443
+        },
+        {
+          "role": "equip-reach",
+          "visiblePixels": 19501
+        },
+        {
+          "role": "equip-unsling",
+          "visiblePixels": 18492
+        },
+        {
+          "role": "launcher-aim",
+          "visiblePixels": 18649
+        },
+        {
+          "role": "launcher-release",
+          "visiblePixels": 17913
+        },
+        {
+          "role": "launcher-stow",
+          "visiblePixels": 18521
+        }
+      ]
+    },
+    {
+      "heading": "south",
+      "file": "sources/south.png",
+      "sha256": "bdf5ebc5df6cb901af84ed7394b367e41c3b604e9627eb098a3ee048eb0773cc",
+      "width": 1254,
+      "height": 1254,
+      "integerCellDimensions": false,
+      "transparentPixels": 1234432,
+      "opaquePixels": 626,
+      "cells": [
+        {
+          "role": "run-1",
+          "visiblePixels": 15534
+        },
+        {
+          "role": "run-2",
+          "visiblePixels": 14663
+        },
+        {
+          "role": "run-3",
+          "visiblePixels": 13183
+        },
+        {
+          "role": "run-4",
+          "visiblePixels": 15433
+        },
+        {
+          "role": "run-5",
+          "visiblePixels": 14968
+        },
+        {
+          "role": "run-6",
+          "visiblePixels": 15346
+        },
+        {
+          "role": "run-7",
+          "visiblePixels": 13845
+        },
+        {
+          "role": "run-8",
+          "visiblePixels": 13907
+        },
+        {
+          "role": "idle",
+          "visiblePixels": 19021
+        },
+        {
+          "role": "rifle-aim",
+          "visiblePixels": 17588
+        },
+        {
+          "role": "rifle-shot",
+          "visiblePixels": 16724
+        },
+        {
+          "role": "equip-reach",
+          "visiblePixels": 18819
+        },
+        {
+          "role": "equip-unsling",
+          "visiblePixels": 18141
+        },
+        {
+          "role": "launcher-aim",
+          "visiblePixels": 16879
+        },
+        {
+          "role": "launcher-release",
+          "visiblePixels": 16455
+        },
+        {
+          "role": "launcher-stow",
+          "visiblePixels": 17871
+        }
+      ]
+    },
+    {
+      "heading": "west",
+      "file": "sources/west.png",
+      "sha256": "411af5f91b5f0f09e7cb5706e1bf48f1ab62d406349cfb7a8518ef09fa652b2b",
+      "width": 1261,
+      "height": 1247,
+      "integerCellDimensions": false,
+      "transparentPixels": 1162131,
+      "opaquePixels": 707,
+      "cells": [
+        {
+          "role": "run-1",
+          "visiblePixels": 18435
+        },
+        {
+          "role": "run-2",
+          "visiblePixels": 18186
+        },
+        {
+          "role": "run-3",
+          "visiblePixels": 17463
+        },
+        {
+          "role": "run-4",
+          "visiblePixels": 17960
+        },
+        {
+          "role": "run-5",
+          "visiblePixels": 17966
+        },
+        {
+          "role": "run-6",
+          "visiblePixels": 17075
+        },
+        {
+          "role": "run-7",
+          "visiblePixels": 16834
+        },
+        {
+          "role": "run-8",
+          "visiblePixels": 17462
+        },
+        {
+          "role": "idle",
+          "visiblePixels": 17719
+        },
+        {
+          "role": "rifle-aim",
+          "visiblePixels": 18886
+        },
+        {
+          "role": "rifle-shot",
+          "visiblePixels": 18755
+        },
+        {
+          "role": "equip-reach",
+          "visiblePixels": 19152
+        },
+        {
+          "role": "equip-unsling",
+          "visiblePixels": 18311
+        },
+        {
+          "role": "launcher-aim",
+          "visiblePixels": 20002
+        },
+        {
+          "role": "launcher-release",
+          "visiblePixels": 19125
+        },
+        {
+          "role": "launcher-stow",
+          "visiblePixels": 18959
+        }
+      ]
+    },
+    {
+      "heading": "east-contaminated-rejected",
+      "file": "sources/east-contaminated-rejected.png",
+      "sha256": "e3342ec661e406ae0cd7aa3743e9819756c0993dce68fd592d3c766dcbd7076f",
+      "width": 1254,
+      "height": 1254,
+      "integerCellDimensions": false,
+      "transparentPixels": 19604,
+      "opaquePixels": 168,
+      "cells": [
+        {
+          "role": "run-1",
+          "visiblePixels": 17651
+        },
+        {
+          "role": "run-2",
+          "visiblePixels": 17071
+        },
+        {
+          "role": "run-3",
+          "visiblePixels": 17227
+        },
+        {
+          "role": "run-4",
+          "visiblePixels": 17335
+        },
+        {
+          "role": "run-5",
+          "visiblePixels": 16239
+        },
+        {
+          "role": "run-6",
+          "visiblePixels": 16286
+        },
+        {
+          "role": "run-7",
+          "visiblePixels": 16115
+        },
+        {
+          "role": "run-8",
+          "visiblePixels": 17106
+        },
+        {
+          "role": "idle",
+          "visiblePixels": 17223
+        },
+        {
+          "role": "rifle-aim",
+          "visiblePixels": 18739
+        },
+        {
+          "role": "rifle-shot",
+          "visiblePixels": 18600
+        },
+        {
+          "role": "equip-reach",
+          "visiblePixels": 18766
+        },
+        {
+          "role": "equip-unsling",
+          "visiblePixels": 17735
+        },
+        {
+          "role": "launcher-aim",
+          "visiblePixels": 18065
+        },
+        {
+          "role": "launcher-release",
+          "visiblePixels": 17378
+        },
+        {
+          "role": "launcher-stow",
+          "visiblePixels": 17964
+        }
+      ]
+    }
+  ],
+  "checks": "PNG decode, 16 nonempty proportional cells, transparent and opaque alpha. Some dimensions are not divisible by four: source registration required before packing. No claim of animation continuity or visual approval."
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "heading": "north",
+    "tool": "built-in image_gen",
+    "status": "unapproved-candidate",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/rifleman-c-eight-cartoon-v1/references/run-n-guide.png",
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/infantry-animation-55-v1/references/guides/panzerfaust-north.png",
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/panzerfaust-cardinal-keyposes-v1/sources/cardinal-keyposes.png"
+    ],
+    "prompt": "Use case: stylized-concept. Create a candidate RTS Panzerfaust infantry animation sprite sheet, exactly 4 columns x 4 rows, sixteen full-body drawings, ALL facing NORTH (back view facing straight up). Image 1 is the authoritative existing rifleman SKINNED MODEL RUN ANIMATION: reuse its eight consecutive poses, exact leg phases, foot lift, torso lean, body bob, camera and foreshortening for the FIRST TWO ROWS of output (run frames 1 through 8 left to right, top to bottom). Transfer that motion onto the Panzerfaust character, keep short camo jacket and trousers rather than copying rifleman's long coat. Rifle carried in both hands, launcher secured on back throughout running. Image 2 is the authoritative geometry/camera reference for stationary rifle and launcher actions, not running; match its named actions to the specified output order. Image 3 is the APPROVED CHARACTER, EQUIPMENT, MATERIAL AND ART STYLE reference: use ONLY its north row (row 1), maintaining the exact helmet cover, camouflage, brown leather webbing/pouches, boots, olive/tan launcher with large warhead, rifle, anatomy and body scale.\nOutput row 1: run 1, run 2, run 3, run 4. Row 2: run 5, run 6, run 7, run 8.\nOutput row 3: relaxed idle rifle low and launcher slung; rifle shoulder aim launcher slung; rifle shot with subtle recoil launcher slung; right hand reaching back to unclip launcher while rifle secured on sling.\nOutput row 4: launcher unslung in front carry rifle slung; launcher shoulder aim rifle slung; launcher discharge follow-through with warhead gone and empty tube retained, rifle slung; lowering/stowing launcher rifle slung.\nOne fixed orthographic camera 55 degrees above horizontal ground / 35 degrees from vertical; fixed heading, zero roll, never mirroring. Same human proportions and one physical scale in EVERY cell. Preserve handedness and plausible hands touching weapons. Match approved shaded illustrative chunky sprite style. Clothing and helmet cover saturated pure MAGENTA with darker magenta camouflage, skin natural, leather brown, steel charcoal, launcher olive/tan. Strong team material separation. Keep all full bodies and weapons within equal regularly spaced cells with generous transparent padding. No ground or cast shadows, no muzzle flash, smoke, projectile, labels, text, borders or grid. True transparent alpha background. These are unapproved candidate frames.",
+    "output": "sources/north.png"
+  },
+  {
+    "heading": "east",
+    "tool": "built-in image_gen",
+    "status": "unapproved-candidate",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/rifleman-c-eight-cartoon-v1/references/run-e-guide.png",
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/infantry-animation-55-v1/references/guides/panzerfaust-east.png",
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/panzerfaust-cardinal-keyposes-v1/sources/cardinal-keyposes.png"
+    ],
+    "prompt": "Use case: stylized-concept. Create a candidate RTS Panzerfaust infantry animation sprite sheet, exactly 4 columns x 4 rows, sixteen full-body drawings, ALL facing EAST (right-facing view). Image 1 is the authoritative existing rifleman SKINNED MODEL RUN ANIMATION: reuse its eight consecutive poses, exact leg phases, foot lift, torso lean, body bob, camera and foreshortening for the FIRST TWO ROWS of output (run frames 1 through 8 left to right, top to bottom). Transfer that motion onto the Panzerfaust character, keep short camo jacket and trousers rather than copying rifleman's long coat. Rifle carried in both hands, launcher secured on back throughout running. Image 2 is the authoritative geometry/camera reference for stationary rifle and launcher actions, not running; match its named actions to the specified output order. Image 3 is the APPROVED CHARACTER, EQUIPMENT, MATERIAL AND ART STYLE reference: use ONLY its east row (row 2), maintaining the exact helmet cover, camouflage, brown leather webbing/pouches, boots, olive/tan launcher with large warhead, rifle, anatomy and body scale.\nOutput row 1: run 1, run 2, run 3, run 4. Row 2: run 5, run 6, run 7, run 8.\nOutput row 3: relaxed idle rifle low and launcher slung; rifle shoulder aim launcher slung; rifle shot with subtle recoil launcher slung; right hand reaching back to unclip launcher while rifle secured on sling.\nOutput row 4: launcher unslung in front carry rifle slung; launcher shoulder aim rifle slung; launcher discharge follow-through with warhead gone and empty tube retained, rifle slung; lowering/stowing launcher rifle slung.\nOne fixed orthographic camera 55 degrees above horizontal ground / 35 degrees from vertical; fixed heading, zero roll, never mirroring. Same human proportions and one physical scale in EVERY cell. Preserve handedness and plausible hands touching weapons. Match approved shaded illustrative chunky sprite style. Clothing and helmet cover saturated pure MAGENTA with darker magenta camouflage, skin natural, leather brown, steel charcoal, launcher olive/tan. Strong team material separation. Keep all full bodies and weapons within equal regularly spaced cells with generous transparent padding. No ground or cast shadows, no muzzle flash, smoke, projectile, labels, text, borders or grid. True transparent alpha background. These are unapproved candidate frames.",
+    "output": "sources/east.png"
+  },
+  {
+    "heading": "south",
+    "tool": "built-in image_gen",
+    "status": "unapproved-candidate",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/rifleman-c-eight-cartoon-v1/references/run-s-guide.png",
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/infantry-animation-55-v1/references/guides/panzerfaust-south.png",
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/panzerfaust-cardinal-keyposes-v1/sources/cardinal-keyposes.png"
+    ],
+    "prompt": "Use case: stylized-concept. Create a candidate RTS Panzerfaust infantry animation sprite sheet, exactly 4 columns x 4 rows, sixteen full-body drawings, ALL facing SOUTH (front view facing straight down). Image 1 is the authoritative existing rifleman SKINNED MODEL RUN ANIMATION: reuse its eight consecutive poses, exact leg phases, foot lift, torso lean, body bob, camera and foreshortening for the FIRST TWO ROWS of output (run frames 1 through 8 left to right, top to bottom). Transfer that motion onto the Panzerfaust character, keep short camo jacket and trousers rather than copying rifleman's long coat. Rifle carried in both hands, launcher secured on back throughout running. Image 2 is the authoritative geometry/camera reference for stationary rifle and launcher actions, not running; match its named actions to the specified output order. Image 3 is the APPROVED CHARACTER, EQUIPMENT, MATERIAL AND ART STYLE reference: use ONLY its south row (row 3), maintaining the exact helmet cover, camouflage, brown leather webbing/pouches, boots, olive/tan launcher with large warhead, rifle, anatomy and body scale.\nOutput row 1: run 1, run 2, run 3, run 4. Row 2: run 5, run 6, run 7, run 8.\nOutput row 3: relaxed idle rifle low and launcher slung; rifle shoulder aim launcher slung; rifle shot with subtle recoil launcher slung; right hand reaching back to unclip launcher while rifle secured on sling.\nOutput row 4: launcher unslung in front carry rifle slung; launcher shoulder aim rifle slung; launcher discharge follow-through with warhead gone and empty tube retained, rifle slung; lowering/stowing launcher rifle slung.\nOne fixed orthographic camera 55 degrees above horizontal ground / 35 degrees from vertical; fixed heading, zero roll, never mirroring. Same human proportions and one physical scale in EVERY cell. Preserve handedness and plausible hands touching weapons. Match approved shaded illustrative chunky sprite style. Clothing and helmet cover saturated pure MAGENTA with darker magenta camouflage, skin natural, leather brown, steel charcoal, launcher olive/tan. Strong team material separation. Keep all full bodies and weapons within equal regularly spaced cells with generous transparent padding. No ground or cast shadows, no muzzle flash, smoke, projectile, labels, text, borders or grid. True transparent alpha background. These are unapproved candidate frames.",
+    "output": "sources/south.png"
+  },
+  {
+    "heading": "west",
+    "tool": "built-in image_gen",
+    "status": "unapproved-candidate",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/rifleman-c-eight-cartoon-v1/references/run-w-guide.png",
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/infantry-animation-55-v1/references/guides/panzerfaust-west.png",
+      "/tmp/rts-worktrees/panzerfaust-cardinal-animation/client/assets/rigs/panzerfaust-cardinal-keyposes-v1/sources/cardinal-keyposes.png"
+    ],
+    "prompt": "Use case: stylized-concept. Create a candidate RTS Panzerfaust infantry animation sprite sheet, exactly 4 columns x 4 rows, sixteen full-body drawings, ALL facing WEST (left-facing view). Image 1 is the authoritative existing rifleman SKINNED MODEL RUN ANIMATION: reuse its eight consecutive poses, exact leg phases, foot lift, torso lean, body bob, camera and foreshortening for the FIRST TWO ROWS of output (run frames 1 through 8 left to right, top to bottom). Transfer that motion onto the Panzerfaust character, keep short camo jacket and trousers rather than copying rifleman's long coat. Rifle carried in both hands, launcher secured on back throughout running. Image 2 is the authoritative geometry/camera reference for stationary rifle and launcher actions, not running; match its named actions to the specified output order. Image 3 is the APPROVED CHARACTER, EQUIPMENT, MATERIAL AND ART STYLE reference: use ONLY its west row (row 4), maintaining the exact helmet cover, camouflage, brown leather webbing/pouches, boots, olive/tan launcher with large warhead, rifle, anatomy and body scale.\nOutput row 1: run 1, run 2, run 3, run 4. Row 2: run 5, run 6, run 7, run 8.\nOutput row 3: relaxed idle rifle low and launcher slung; rifle shoulder aim launcher slung; rifle shot with subtle recoil launcher slung; right hand reaching back to unclip launcher while rifle secured on sling.\nOutput row 4: launcher unslung in front carry rifle slung; launcher shoulder aim rifle slung; launcher discharge follow-through with warhead gone and empty tube retained, rifle slung; lowering/stowing launcher rifle slung.\nOne fixed orthographic camera 55 degrees above horizontal ground / 35 degrees from vertical; fixed heading, zero roll, never mirroring. Same human proportions and one physical scale in EVERY cell. Preserve handedness and plausible hands touching weapons. Match approved shaded illustrative chunky sprite style. Clothing and helmet cover saturated pure MAGENTA with darker magenta camouflage, skin natural, leather brown, steel charcoal, launcher olive/tan. Strong team material separation. Keep all full bodies and weapons within equal regularly spaced cells with generous transparent padding. No ground or cast shadows, no muzzle flash, smoke, projectile, labels, text, borders or grid. True transparent alpha background. These are unapproved candidate frames.",
+    "output": "sources/west.png"
+  },
+  {
+    "heading": "east",
+    "tool": "built-in image_gen",
+    "status": "unapproved-candidate-cleanup",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-217ebfd9-b56f-4be6-9815-0082aa4e889f.png"
+    ],
+    "prompt": "Use case: background-extraction. Edit target: supplied east-facing 4x4 Panzerfaust sprite sheet. Remove ALL the cloudy gray, white, red, yellow and magenta background contamination surrounding the sixteen soldiers and replace it with genuine fully transparent alpha. Keep ONLY the soldier silhouettes and their actual attached equipment. Preserve all sixteen drawings, poses, original 4x4 cell positions, scale, camera, magenta camouflage clothing and helmet, natural skin, brown leather, olive launchers, charcoal/brown rifles exactly. Do not redraw character details or change any poses. No backdrop, shadows, glows, debris, haze or new pixels outside the soldier/equipment silhouettes. Clean transparent cutout edges.",
+    "output": "sources/east.png",
+    "replaces": "sources/east-contaminated-rejected.png"
+  }
+]
