@@ -1,3 +1,4 @@
+import {panzerfaustCardinalFrame} from './panzerfaust_cardinal_animation.js';
 import {machineGunnerHumanFrame} from "./machine_gunner_human_animation.js";
 import { riflemanEightFrame } from "./rifleman_eight_animation.js";
 import {infantryPoseFrame} from "./infantry_pose_animation.js";
@@ -23,6 +24,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
   if (typeof options.alpha === "number") renderContext.shotRevealAlpha = options.alpha;
 
   let instance = pool.get(entity.id);
+  const continuedRifleState=instance?.strip?.panzerfaustFamilyId&&instance.strip.panzerfaustFamilyId===strip.panzerfaustFamilyId?{cardinalRifleTarget:instance.cardinalRifleTarget,cardinalRifleReadyAt:instance.cardinalRifleReadyAt}:null;
   if (instance && !instance.matchesFrameStripUnit?.(entity.kind, strip, texture)) {
     instance.destroy?.();
     pool.delete(entity.id);
@@ -38,6 +40,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
       options.silhouetteShadow === true,
       sourceTexture,
     );
+    if(continuedRifleState)Object.assign(instance,continuedRifleState);
     renderer._recordRenderDiagnostic?.(`renderer.frameStrip.instance.created.${options.poolName}`);
     renderer._recordRenderDiagnostic?.("renderer.pixi.displayObject.created.frameStripContainer");
     renderer._recordRenderDiagnostic?.("renderer.pixi.displayObject.created.frameStripSprite");
@@ -65,6 +68,7 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;
+  if (strip?.panzerfaustCardinalAnimation) return panzerfaustCardinalFrame(animationState || {strip}, entity, typeof nowOrContext === 'number' ? {now} : renderContext);
   if (strip?.mgHumanAnimation) return machineGunnerHumanFrame(strip, entity, typeof nowOrContext === "number" ? {now} : renderContext);
   if (strip?.riflemanEightAnimation) return riflemanEightFrame(strip, entity, typeof nowOrContext === "number" ? { now } : renderContext, animationState || {});
   if (strip?.infantryAnimation) {
@@ -335,7 +339,7 @@ class FrameStripUnitInstance {
     if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
       spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx;
     }
-    if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation) {
+    if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation || this.strip.panzerfaustCardinalAnimation) {
       const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
       this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     } else if (this.strip.poseSequence) {

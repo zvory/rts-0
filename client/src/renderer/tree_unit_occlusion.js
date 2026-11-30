@@ -113,7 +113,8 @@ function drawActualUnitOutline(entity, state, colorByOwner, options) {
       liveRigOverlay: options.overlayPool,
       ...(options.renderContext ? { renderContext: { ...options.renderContext } } : {}),
       visualOverride: options.visualUnitOverrides?.get?.(entity.id) || null,
-      visualFrameStrip: options.visualFrameStripOverrides?.get?.(liveRigKeyForEntity(entity)) || null,
+      visualFrameStrip: options.visualFrameStripOverrides?.get?.(entity.kind)
+        || options.visualFrameStripOverrides?.get?.(liveRigKeyForEntity(entity)) || null,
     });
     if (options.teamFill) this._attachForestUnitOutline?.(entity, colorByOwner);
     return true;

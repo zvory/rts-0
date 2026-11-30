@@ -32,7 +32,7 @@ for (const recovering of [true, false]) {
     _frameStripMovementVisual: () => ({ moving: false }),
   };
   const shadows = frameStripShadowOverrides(shadowRenderer, [launcher], new Map(), {}, {});
-  assert.equal(shadows.has(launcher.id), !recovering, 'shadow strip follows current launcher recovery');
+  assert.equal(shadows.has(launcher.id), false, 'approved Panzerfaust retains the reviewed generic shadow for loaded and spent poses');
 }
 const subject = { id: 1, kind: 'rifleman', x: 100, y: 200, facing: 0, weaponFacing: 0 };
 const all = new Set();

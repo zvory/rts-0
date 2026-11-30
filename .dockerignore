@@ -196,3 +196,11 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/neutral.png
 !client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/fixed.png
 !client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/paint.png
+
+# User-approved combined Panzerfaust runtime layers; authoring sources stay excluded.
+!client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/neutral.png
+!client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/fixed.png
+!client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/paint.png
+!client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/neutral.png
+!client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/fixed.png
+!client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/paint.png

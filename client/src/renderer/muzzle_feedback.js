@@ -33,7 +33,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
 
     const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const renderedInstance = renderedPool?.get?.(attacker.id);
-    const experimental = renderedInstance?.strip?.mgHumanAnimation
+    const experimental = renderedInstance?.strip?.mgHumanAnimation || renderedInstance?.strip?.panzerfaustCardinalAnimation
       ? {strip:renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
     const tank = this._experimentalTankFrameStrip?.(attacker);
     // The setting can be on while the atlas is still loading (or failed to load).
@@ -72,7 +72,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       map: this._map,
       stat,
     });
-    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation || experimental?.strip?.mgHumanAnimation){
+    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation || experimental?.strip?.mgHumanAnimation || experimental?.strip?.panzerfaustCardinalAnimation){
       const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
       const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
       const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;

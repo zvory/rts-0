@@ -257,7 +257,7 @@ function renderedMachineGunnerCandidate(renderer, entity) {
   const pool = entity.shotReveal || entity.aboveFogReveal
     ? renderer._liveRigPools?.liveShotRevealRigs : renderer._liveRigPools?.liveUnitRigs;
   const instance = pool?.get?.(entity.id);
-  return instance?.strip?.mgHumanAnimation ? instance : null;
+  return instance?.strip?.mgHumanAnimation || instance?.strip?.panzerfaustCardinalAnimation ? instance : null;
 }
 
 export function _ringRadius(e) {

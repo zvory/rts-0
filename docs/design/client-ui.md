@@ -2867,6 +2867,15 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   `panzerfaustLoaded` flips false at launch—then normal live frame-strip routing resumes for the same
   entity id. These swaps remain local to that lab session; server state, selection, fog, HP bars,
   and the native shadow route remain unchanged.
+- Explicit unit-kind frame-strip overrides precede live rig-key overrides, so reviewed
+  Panzerfaust presentation survives authoritative ammunition consumption. Bounded
+  checked-in `directionalStrips` pages share snapshot-aware facing and animation clocks;
+  body, fog outline, muzzle effects and HP placement use the same rendered page. Page
+  changes within a `panzerfaustFamilyId` preserve rifle target/raise state. Experimental
+  graphics selects the user-approved combined cardinal/diagonal Panzerfaust family;
+  the matching Lab profile remains available. Intermediate views and diagonal launcher/
+  spent actions retain the reviewed nearest-heading placeholders. Simulation and fog
+  authority are unchanged.
 - Fog: unexplored = 80% dark overlay so terrain remains faintly readable; explored-but-not-visible =
   48% dark overlay; visible = clear. Use a single overlay sprite/graphics updated from `fog`
   grids; soften edges if cheap.
