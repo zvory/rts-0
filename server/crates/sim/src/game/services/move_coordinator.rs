@@ -189,6 +189,11 @@ impl<'a> MoveCoordinator<'a> {
             .collect();
     }
 
+    /// The tick this coordinator schedules for; repath ticks recorded on units use this clock.
+    pub(in crate::game) fn tick(&self) -> u32 {
+        self.tick
+    }
+
     pub(in crate::game) fn enable_diagnostics(&mut self) {
         self.diagnostics_enabled = true;
     }
