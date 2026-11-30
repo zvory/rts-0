@@ -131,6 +131,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/paint.png \
     && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png \

@@ -216,3 +216,15 @@ Retain raw art, manifests, prompts, processing scripts, checks and representativ
 Do not scale generation to the remaining headings until the user has explicitly visually approved
 the candidate and the reference pose/state plan, mask pipeline and one-heading in-game sequence
 have passed their review stage. Technical review cannot substitute for that user approval.
+
+### Approved opposing-pair MG baseline
+
+The experimental ground machine gunner uses `machine-gunner-joint-eight-v1`.
+Each pair seed includes the full idle/run/prone/lowering range in both opposing
+headings, followed by paired run and lowering sheets. Every subsequent request
+retains the original NE/SW seed and original successful activity contacts; a new
+pair never replaces that canonical source. Exact provenance lives beside the art.
+The 2026-11-29 user approval includes the exported E/W prone proportional
+adjustments. Rebuilds apply that export once about the original pivots, preserving
+NE/SW pixels exactly. The legacy standing trench strip remains active in trenches.
+Additional headings remain candidates until explicitly approved by the user.

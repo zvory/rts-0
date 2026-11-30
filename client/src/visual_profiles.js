@@ -166,7 +166,7 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
- Object.freeze({id:"mg-human-ne-sw",label:"MG shoulder carry NE/SW",description:"Idle, running and prone firing candidates.",initialCamera:cameraSnapshot(2000,1900,3),frameStripOverrides:[{id:"mg-human-ne-sw",kind:KIND.MACHINE_GUNNER,strip:MG_HUMAN}]}),
+ Object.freeze({id:"mg-human-ne-sw",label:"MG shoulder carry",description:"Eight-direction idle, running, deployment and prone firing.",initialCamera:cameraSnapshot(2000,1900,3),frameStripOverrides:[{id:"mg-human-ne-sw",kind:KIND.MACHINE_GUNNER,strip:MG_HUMAN}]}),
   Object.freeze({
     id: "infantry-animation-55",
     label: "Directional infantry",

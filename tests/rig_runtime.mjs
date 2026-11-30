@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './machine_gunner_human_contracts.mjs';
 import { assertAntiTankTrailContracts } from "./helpers/anti_tank_trail_contracts.mjs";
 import assert from "node:assert/strict";
 import { assertMachineGunnerOverlayContracts } from "./helpers/machine_gunner_overlay_contracts.mjs";

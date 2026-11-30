@@ -181,3 +181,8 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/neutral.png
 !client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/fixed.png
 !client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/paint.png
+
+# Approved experimental ground MG runtime textures only.
+!client/assets/rigs/machine-gunner-joint-eight-v1/generated/neutral.png
+!client/assets/rigs/machine-gunner-joint-eight-v1/generated/fixed.png
+!client/assets/rigs/machine-gunner-joint-eight-v1/generated/paint.png
