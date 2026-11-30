@@ -814,13 +814,17 @@ try {
     menuHidden: document.getElementById("settings-menu")?.hidden,
     selected: window.__rts.match.state.selection.size,
     commandCardHidden: document.getElementById("command-card")?.hidden,
+    selectionPanelHidden: document.getElementById("selected-panel")?.hidden,
+    commandCardDisplay: getComputedStyle(document.getElementById("command-card")).display,
+    selectionPanelDisplay: getComputedStyle(document.getElementById("selected-panel")).display,
     commandSlots: document.querySelectorAll("#command-card .cmd-empty").length,
     commandButtons: document.querySelectorAll("#command-card button").length,
   }));
   ok(afterGameplayEscape.menuHidden && afterGameplayEscape.selected === 0,
      `ESCAPE: gameplay cancel clears selection without opening settings (hidden=${afterGameplayEscape.menuHidden}, selected=${afterGameplayEscape.selected})`);
-  ok(!afterGameplayEscape.commandCardHidden && afterGameplayEscape.commandSlots === 12 && afterGameplayEscape.commandButtons === 0,
-     `COMMAND CARD: empty selection keeps an inert 4×3 card (hidden=${afterGameplayEscape.commandCardHidden}, slots=${afterGameplayEscape.commandSlots}, buttons=${afterGameplayEscape.commandButtons})`);
+  ok(afterGameplayEscape.commandCardHidden && afterGameplayEscape.selectionPanelHidden &&
+     afterGameplayEscape.commandCardDisplay === "none" && afterGameplayEscape.selectionPanelDisplay === "none",
+     "SELECTION HUD: clearing selection hides both the selection panel and command card");
 
   const beforePan = await page.evaluate(() => {
     const m = window.__rts.match, s = m.state;
@@ -835,6 +839,11 @@ try {
       selected: s.selection.size,
     };
   });
+  await page.waitForFunction(() =>
+    !document.getElementById("command-card").hidden &&
+    !document.getElementById("selected-panel").hidden,
+  { timeout: 3000 });
+  ok(true, "SELECTION HUD: selecting an entity restores both panels");
   await page.keyboard.down("Space");
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();

@@ -55,6 +55,7 @@ withFakeHudDocument(({ FakeElement }) => {
     return `<span>${dao || "sword"}</span>`;
   });
   selectionPanel.render();
+  assert(!panel.hidden, "nonempty selection shows the selection panel");
   selectionPanel.render();
   assert(portraits.length === 2, "unchanged multi-selection reuses its portraits");
   selected[0].dao = "wind";
@@ -67,6 +68,13 @@ withFakeHudDocument(({ FakeElement }) => {
   selectionPanel.render();
   assert(portraits.length === 6 && portraits[5] === "magic",
     "each selected Disciple's Dao participates in portrait cache invalidation");
+  selected.length = 0;
+  selectionPanel.render();
+  selectionPanel.render();
+  assert(panel.hidden && panel.innerHTML === "", "empty selection hides the panel across cached frames");
+  selected.push({ id: 3, owner: 1, kind: KIND.WARRIOR });
+  selectionPanel.render();
+  assert(!panel.hidden, "reselection restores the selection panel");
   selectionPanel.destroy();
 });
 

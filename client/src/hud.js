@@ -454,7 +454,9 @@ export class HUD {
   _renderCommandCard(frameViews = null) {
     const card = this.elCommand;
     if (!card) return;
-    let descriptorCard = buildCommandCardDescriptors(this._commandDescriptorContext(frameViews));
+    const context = this._commandDescriptorContext(frameViews);
+    card.hidden = context.selection.length === 0;
+    let descriptorCard = buildCommandCardDescriptors(context);
     if (this.hotkeyProfiles && !descriptorCard.readOnly) descriptorCard = this.hotkeyProfiles.resolveCard(descriptorCard);
     const cardSig = `${descriptorCard.signature}|hotkeys:${this.hotkeyProfiles?.revision || 0}` +
       `|unitIconColor:${this._selectedOwnerColor()}`;

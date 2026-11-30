@@ -149,6 +149,7 @@ export class HudSelectionPanel {
       : typeof this.state?.selectedEntities === "function"
       ? this.state.selectedEntities()
       : [];
+    panel.hidden = !sel || sel.length === 0;
     this.carriedItems.setSelection(sel || [], this.state.players || []);
     if (!sel || sel.length === 0) {
       if (this._renderSig === "empty") {
