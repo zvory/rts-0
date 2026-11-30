@@ -337,7 +337,7 @@ class FrameStripUnitInstance {
     setPoint(this.sprite.scale, worldScale, worldScale);
     const spriteOffset = frameStripSpriteOffset(this.strip, frameIndex, renderContext);
     if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
-      spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx;
+      spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (this.strip.infantryVisualScale ?? 1);
     }
     if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation || this.strip.panzerfaustCardinalAnimation) {
       const top = this.strip.poseGeometry.frameBounds[frameIndex].y;

@@ -317,7 +317,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
       const step = Math.PI * 2 / count;
       const direction = ((Math.round((facing - strip.directional.firstFacing) / step) % count) + count) % count;
       topY = e.y + ((strip.poseGeometry.topByDirection?.[direction] ?? Math.min(...strip.poseGeometry.frameBounds.map((b,i)=>b.y + strip.anchorY*strip.frameHeight - strip.frameOrigins[i][1]))) - strip.anchorY * strip.frameHeight) * strip.worldScale * scale
-        + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * scale : 0) - 8;
+        + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) * scale : 0) - 8;
     } else topY = e.y - 48 * scale;
   }
   const barH = 4;

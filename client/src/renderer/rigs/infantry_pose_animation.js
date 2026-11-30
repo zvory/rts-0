@@ -28,5 +28,5 @@ export function infantryPoseFrame(instance,entity,context){
 }
 export function experimentalInfantryMuzzle(strip,entity,frame,scale=1,occupiedTrench=false,sinkPx=0){
  const point=strip.poseGeometry.muzzleByFrame[frame]??{x:0,y:0};
- return{x:entity.x+point.x*scale,y:entity.y+(point.y+(occupiedTrench?sinkPx:0))*scale};
+ return{x:entity.x+point.x*scale,y:entity.y+(point.y+(occupiedTrench?sinkPx*(strip.infantryVisualScale??1):0))*scale};
 }

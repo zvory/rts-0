@@ -1,3 +1,4 @@
+import {scaleDirectionalInfantryStrip} from './rigs/infantry_visual_scale.js';
 import {STRIP as rifleman} from './rigs/rifleman_sixteen_metadata.js';
 import {STRIP as machineGunner} from './rigs/machine_gunner_sixteen_metadata.js';
 import {STRIP as machineGunnerTrench} from './rigs/infantry_machine_gunner_55_metadata.js';
@@ -6,6 +7,9 @@ import {selectPanzerfaustPage} from './rigs/panzerfaust_cardinal_animation.js';
 import {KIND} from '../protocol.js';
 import {SCOUT_SIXTEEN_STRIP} from './rigs/scout_sixteen_metadata.js';
 import {TANK_EIGHT_STRIP} from './rigs/tank_eight_metadata.js';
+const scaledRifleman=scaleDirectionalInfantryStrip(rifleman);
+const scaledMachineGunner=scaleDirectionalInfantryStrip(machineGunner);
+const scaledMachineGunnerTrench=scaleDirectionalInfantryStrip(machineGunnerTrench);
 
 export function setExperimentalGraphicsEnabled(enabled){
  this._experimentalGraphicsEnabled=enabled===true;
@@ -20,17 +24,17 @@ export function _experimentalTankFrameStrip(entity=null){
 // The historical method name remains the renderer seam for experimental infantry.
 export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){
  if(!this._experimentalGraphicsEnabled)return null;
- let key='rifleman',strip=rifleman;
+ let key='rifleman',strip=scaledRifleman;
  if(entity?.kind===KIND.MACHINE_GUNNER){
   const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
   const trench=context?.occupiedTrench===true||Number(entity.occupiedTrenchId)>0;
-  key=trench?'machine_gunner-trench':'machine_gunner';strip=trench?machineGunnerTrench:machineGunner;
+  key=trench?'machine_gunner-trench':'machine_gunner';strip=trench?scaledMachineGunnerTrench:scaledMachineGunner;
  }
  else if(entity?.kind===KIND.PANZERFAUST){
   const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
   const cache=this._experimentalInfantryStrips??=new Map();
   if(!cache.has('panzerfaust-combined')){
-   const pages=PANZERFAUST_COMBINED_PAGES.map(strip=>({strip,texture:this._visualFrameStripTextureFor('panzerfaust-combined',strip)}));
+   const pages=PANZERFAUST_COMBINED_PAGES.map(source=>{const strip=scaleDirectionalInfantryStrip(source);return {strip,texture:this._visualFrameStripTextureFor('panzerfaust-combined',strip)};});
    if(pages.every(page=>page.texture))cache.set('panzerfaust-combined',{directionalPages:pages});
   }
   return selectPanzerfaustPage(cache.get('panzerfaust-combined'),entity,context||{})||null;
