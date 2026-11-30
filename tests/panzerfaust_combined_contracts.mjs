@@ -24,7 +24,7 @@ console.log('Combined Panzerfaust: cardinal/diagonal source selection, intermedi
 // after ammunition consumption, and wait for both atlas pages to be ready.
 const {_experimentalRiflemanFrameStrip:route}=await import('../client/src/renderer/experimental_graphics.js');
 let ready=false;
-const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor(key,strip){return strip===strips[1]&&!ready?null:{page:strip.imageVersion};}};
+const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor(key,strip){return strip.image===strips[1].image&&!ready?null:{page:strip.imageVersion};}};
 const south={kind:'panzerfaust',panzerfaustLoaded:true,state:'idle',facing:Math.PI/2};
 assert.equal(route.call(renderer,south),null,'an incomplete family must not become live');
 ready=true;
@@ -32,7 +32,8 @@ for(let h=0;h<16;h++){
  const e={...south,state:'move',facing:Math.PI/2+h*Math.PI/8};
  const context={frameStripMoving:true};
  const actual=route.call(renderer,e,context),expected=selectPanzerfaustPage(family,e,context);
- assert.equal(actual.strip,expected.strip,'normal route must match the approved Lab');
+ assert.equal(actual.strip.image,expected.strip.image,'normal route keeps the approved artwork');
+ assert.equal(actual.strip.worldScale,expected.strip.worldScale*.7,'normal route applies the approved infantry calibration');
  assert.equal(route.call(renderer,{...e,panzerfaustLoaded:false},context).strip,actual.strip,'spent loadout keeps the same family');
 }
 renderer._experimentalGraphicsEnabled=false;
