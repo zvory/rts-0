@@ -46,7 +46,8 @@ pub(super) fn throw_swords(
             .iter()
             .filter(|e| {
                 let d = dist(e.position, adept.position);
-                d <= THROW_TILES * tile && (e.kind == EntityKind::Tank || d >= MIN_THROW_TILES * tile)
+                d <= THROW_TILES * tile
+                    && (e.kind == EntityKind::Tank || d >= MIN_THROW_TILES * tile)
             })
             .min_by(|a, b| {
                 rank(a).cmp(&rank(b)).then_with(|| {
@@ -60,7 +61,13 @@ pub(super) fn throw_swords(
             continue;
         };
         if actions
-            .cast_at(&group, AbilityKind::ThrowSword, target.position.0, target.position.1, false)
+            .cast_at(
+                &group,
+                AbilityKind::ThrowSword,
+                target.position.0,
+                target.position.1,
+                false,
+            )
             .is_ok()
         {
             casters.insert(adept.id);

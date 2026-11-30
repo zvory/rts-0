@@ -71,9 +71,19 @@ impl Builder {
         let war_due = census.tank_seen_tick.is_some() || census.seconds() >= WAR_DAO_BY_SECONDS;
         let war_done = census.has_dao(AiDao::War);
         let wanted: [(bool, EntityKind, UpgradeKind, bool); 5] = [
-            (census.daos_done.is_empty() && census.daos_researching.is_empty(), PAVILION, FIRST_DAO.research(), true),
+            (
+                census.daos_done.is_empty() && census.daos_researching.is_empty(),
+                PAVILION,
+                FIRST_DAO.research(),
+                true,
+            ),
             (shield_due, LIBRARY, UpgradeKind::TechniqueShield, true),
-            (census.has_dao(FIRST_DAO) && war_due, PAVILION, AiDao::War.research(), true),
+            (
+                census.has_dao(FIRST_DAO) && war_due,
+                PAVILION,
+                AiDao::War.research(),
+                true,
+            ),
             (war_done, LIBRARY, UpgradeKind::TechniqueThrowSword, false),
             (war_done, LIBRARY, UpgradeKind::TechniqueCharge, false),
         ];
@@ -142,8 +152,7 @@ impl Builder {
             return;
         }
         let steel = frame.economy().steel;
-        if !census.grounds_ready || portals.len() < 3 || steel < NOVICE_PORTAL_OFF_STEEL
-        {
+        if !census.grounds_ready || portals.len() < 3 || steel < NOVICE_PORTAL_OFF_STEEL {
             self.novice_portal = false;
         } else if steel >= NOVICE_PORTAL_ON_STEEL {
             self.novice_portal = true;
@@ -169,18 +178,25 @@ impl Builder {
                 continue;
             }
             if let Some(old) = current {
-                if actions.set_production_repeat(&[portal.id], old, false).is_err() {
+                if actions
+                    .set_production_repeat(&[portal.id], old, false)
+                    .is_err()
+                {
                     continue;
                 }
                 self.repeats.remove(&portal.id);
             }
             if let Some(new) = wanted {
-                if actions.set_production_repeat(&[portal.id], new, true).is_ok() {
+                if actions
+                    .set_production_repeat(&[portal.id], new, true)
+                    .is_ok()
+                {
                     self.repeats.insert(portal.id, new);
                 }
             }
         }
-        self.repeats.retain(|id, _| portals.iter().any(|p| p.id == *id));
+        self.repeats
+            .retain(|id, _| portals.iter().any(|p| p.id == *id));
     }
 
     /// How many of the running Adept Portals make War Adepts: the share times the Portals,
@@ -236,7 +252,11 @@ impl Builder {
         self.entry_progress.retain(|id, _| alive.contains(id));
         self.entry_stopped.retain(|id| alive.contains(id));
         let mut stalled = Vec::new();
-        for novice in frame.owned().iter().filter(|e| self.entering.contains_key(&e.id)) {
+        for novice in frame
+            .owned()
+            .iter()
+            .filter(|e| self.entering.contains_key(&e.id))
+        {
             let p = self
                 .entry_progress
                 .entry(novice.id)
@@ -344,9 +364,7 @@ impl Builder {
             let master = |e: &AiEntity| e.cultivator.is_some_and(|c| c.master);
             master(b)
                 .cmp(&master(a))
-                .then_with(|| {
-                    crate::jeffs_cult::power(b).total_cmp(&crate::jeffs_cult::power(a))
-                })
+                .then_with(|| crate::jeffs_cult::power(b).total_cmp(&crate::jeffs_cult::power(a)))
                 .then_with(|| a.id.cmp(&b.id))
         });
         for item in SHOP_ITEMS {

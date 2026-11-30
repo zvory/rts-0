@@ -16,8 +16,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{alive, armed_enemy, dist, is_fighter, power, toward, Census, NEXUS, SERF};
 use crate::sdk::{
-    AiActions, AiBaseSiteId, AiCompletion, AiEntity, AiEntityState, AiFrame, AiRulebook,
-    AiTerrain, EntityKind, KnownBuildSite, KnownBuildSiteExclusions, WorldQueries,
+    AiActions, AiBaseSiteId, AiCompletion, AiEntity, AiEntityState, AiFrame, AiRulebook, AiTerrain,
+    EntityKind, KnownBuildSite, KnownBuildSiteExclusions, WorldQueries,
 };
 
 mod production;
@@ -151,7 +151,10 @@ impl Builder {
             let queries = WorldQueries::new(frame);
             nexus_site = expansion_site(frame, census, &queries, &self.exclusions);
             if nexus_site.is_none() {
-                let no_site = ExpansionGate { site: false, ..gate };
+                let no_site = ExpansionGate {
+                    site: false,
+                    ..gate
+                };
                 next = next_building(frame, census, no_site);
             }
         }
@@ -306,8 +309,12 @@ impl Builder {
             .filter(|e| e.state != AiEntityState::Build)
             .filter(|e| !frame.submitted_builds().iter().any(|b| b.worker_id == e.id))
             .collect();
-        self.last_builds
-            .retain(|id, _| frame.owned().iter().any(|e| e.id == *id && e.health.current > 0));
+        self.last_builds.retain(|id, _| {
+            frame
+                .owned()
+                .iter()
+                .any(|e| e.id == *id && e.health.current > 0)
+        });
         for serf in &free {
             let Some((kind, x, y)) = self.last_builds.remove(&serf.id) else {
                 continue;
@@ -315,12 +322,16 @@ impl Builder {
             // A rejected order must not keep picking the same footprint.
             let built = frame.owned().iter().any(|e| {
                 e.kind == kind
-                    && rules.entity(kind).and_then(|r| r.footprint).is_some_and(|f| {
-                        (e.position.0 / size - (x as f32 + f.width_tiles as f32 / 2.0)).abs() < 0.1
-                            && (e.position.1 / size - (y as f32 + f.height_tiles as f32 / 2.0))
-                                .abs()
+                    && rules
+                        .entity(kind)
+                        .and_then(|r| r.footprint)
+                        .is_some_and(|f| {
+                            (e.position.0 / size - (x as f32 + f.width_tiles as f32 / 2.0)).abs()
                                 < 0.1
-                    })
+                                && (e.position.1 / size - (y as f32 + f.height_tiles as f32 / 2.0))
+                                    .abs()
+                                    < 0.1
+                        })
             });
             if !built {
                 if let Some(tile) = queries.tile(x, y) {
@@ -339,7 +350,13 @@ impl Builder {
         if let Some(building) = frame.owned().iter().find(|e| {
             rules.can_build(serf.kind, e.kind)
                 && !e.kind.is_resource_extractor()
-                && matches!(e.completion, AiCompletion::UnderConstruction { active: Some(false), .. })
+                && matches!(
+                    e.completion,
+                    AiCompletion::UnderConstruction {
+                        active: Some(false),
+                        ..
+                    }
+                )
         }) {
             if let Some(foot) = rules.entity(building.kind).and_then(|r| r.footprint) {
                 let x = (building.position.0 / size - foot.width_tiles as f32 / 2.0 + 0.5).max(0.0)
@@ -367,7 +384,9 @@ impl Builder {
                 Some(enemy) => toward(census.home, enemy, 6.0 * size),
                 None => census.home,
             };
-            let start = queries.world_point(anchor.0, anchor.1).and_then(|p| queries.world_to_tile(p));
+            let start = queries
+                .world_point(anchor.0, anchor.1)
+                .and_then(|p| queries.world_to_tile(p));
             start.and_then(|tile| {
                 let map = frame.map();
                 crate::ai_shared::find_build_spot_near_start_with(
@@ -421,7 +440,10 @@ fn adept_lanes(frame: &AiFrame, kind: EntityKind, x: u32, y: u32) -> bool {
     let size = map.tile_size as f32;
     let gap = ADEPT_LANE_TILES;
     let (left, top) = (i64::from(x), i64::from(y));
-    let (right, bottom) = (left + i64::from(stats.foot_w), top + i64::from(stats.foot_h));
+    let (right, bottom) = (
+        left + i64::from(stats.foot_w),
+        top + i64::from(stats.foot_h),
+    );
     let crowded = frame.owned().iter().any(|e| {
         if !e.kind.is_building() || e.kind.is_resource_extractor() {
             return false;
@@ -448,7 +470,12 @@ fn adept_lanes(frame: &AiFrame, kind: EntityKind, x: u32, y: u32) -> bool {
             let open = map
                 .terrain
                 .get((uy * map.width + ux) as usize)
-                .is_some_and(|t| !matches!(t, AiTerrain::Rock | AiTerrain::Water | AiTerrain::Unknown(_)));
+                .is_some_and(|t| {
+                    !matches!(
+                        t,
+                        AiTerrain::Rock | AiTerrain::Water | AiTerrain::Unknown(_)
+                    )
+                });
             if !open || map.unwalkable_tiles.contains(&(ux, uy)) {
                 return false;
             }
@@ -458,11 +485,7 @@ fn adept_lanes(frame: &AiFrame, kind: EntityKind, x: u32, y: u32) -> bool {
 }
 
 /// What the Serf builds next.
-fn next_building(
-    frame: &AiFrame,
-    census: &Census,
-    gate: ExpansionGate,
-) -> Option<EntityKind> {
+fn next_building(frame: &AiFrame, census: &Census, gate: ExpansionGate) -> Option<EntityKind> {
     let complete = |kind: EntityKind| {
         frame
             .owned()
@@ -501,8 +524,7 @@ fn next_building(
         return None;
     }
     if nexuses < 2 && gate.site {
-        return (adepts >= NATURAL_AFTER_ADEPTS || seconds >= NATURAL_BY_SECONDS)
-            .then_some(NEXUS);
+        return (adepts >= NATURAL_AFTER_ADEPTS || seconds >= NATURAL_BY_SECONDS).then_some(NEXUS);
     }
     if portals < 2 {
         return Some(PORTAL);
@@ -511,8 +533,7 @@ fn next_building(
     if gate.site
         && gate.due
         && gate.defended
-        && nexuses >= 2
-        && nexuses < MAX_NEXUSES
+        && (2..MAX_NEXUSES).contains(&nexuses)
         && complete(NEXUS) == nexuses
     {
         return Some(NEXUS);
@@ -589,7 +610,6 @@ impl Builder {
             defended,
         }
     }
-
 }
 
 /// Enough Portals to spend the extractors' income on Adepts, plus one to burn the bank, plus
@@ -675,7 +695,10 @@ fn nexus_footprint_at(
             }
         }
     }
-    candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| (a.1, a.2).cmp(&(b.1, b.2))));
+    candidates.sort_by(|a, b| {
+        a.0.total_cmp(&b.0)
+            .then_with(|| (a.1, a.2).cmp(&(b.1, b.2)))
+    });
     candidates.first().map(|&(_, x, y)| (x, y))
 }
 
@@ -685,16 +708,20 @@ fn nexus_order_walking(frame: &AiFrame, rules: AiRulebook) -> bool {
         return false;
     };
     let size = frame.map().tile_size as f32;
-    frame.submitted_builds().iter().filter(|b| b.kind == NEXUS).any(|b| {
-        let centre = (
-            (b.tile_x as f32 + foot.width_tiles as f32 / 2.0) * size,
-            (b.tile_y as f32 + foot.height_tiles as f32 / 2.0) * size,
-        );
-        !frame
-            .owned()
-            .iter()
-            .any(|e| e.kind == NEXUS && dist(e.position, centre) < size)
-    })
+    frame
+        .submitted_builds()
+        .iter()
+        .filter(|b| b.kind == NEXUS)
+        .any(|b| {
+            let centre = (
+                (b.tile_x as f32 + foot.width_tiles as f32 / 2.0) * size,
+                (b.tile_y as f32 + foot.height_tiles as f32 / 2.0) * size,
+            );
+            !frame
+                .owned()
+                .iter()
+                .any(|e| e.kind == NEXUS && dist(e.position, centre) < size)
+        })
 }
 
 fn idle(e: &AiEntity) -> bool {

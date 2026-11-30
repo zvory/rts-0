@@ -50,8 +50,11 @@ const GUARD_RANGE_TILES: f32 = 14.0;
 /// Each post takes the Adept kind it has least of against the army's own Adept mix, so every
 /// Nexus has roughly the same guard (nearest-Adept picks left 74% of the posts with two or more
 /// guards all one kind; this leaves 25%).
-const GUARD_KINDS: [EntityKind; 3] =
-    [EntityKind::MagicAdept, EntityKind::WarAdept, EntityKind::WindAdept];
+const GUARD_KINDS: [EntityKind; 3] = [
+    EntityKind::MagicAdept,
+    EntityKind::WarAdept,
+    EntityKind::WindAdept,
+];
 /// Guards go with the army while it attacks (those at a Nexus under attack stay) and go back to
 /// their posts once it has been out of Attack this long; their power counts for the decision to
 /// attack. (Standing guards idled 98% of their time and cost the pushes their freshest units:
@@ -165,11 +168,17 @@ impl Army {
             .filter(|e| !(census.grounds_ready && e.kind == super::NOVICE))
             .collect();
         self.orders.retain(|id, _| all.iter().any(|f| f.id == *id));
-        let enemies: Vec<&AiEntity> = frame.visible_enemies().iter().filter(|e| armed_enemy(e)).collect();
+        let enemies: Vec<&AiEntity> = frame
+            .visible_enemies()
+            .iter()
+            .filter(|e| armed_enemy(e))
+            .collect();
         let mut plan: Plan = BTreeMap::new();
         let staging = staging(frame, census);
         let pushing = self.mode == Mode::Attack
-            || self.attack_ended.is_some_and(|t| census.tick.saturating_sub(t) < REPOST_TICKS);
+            || self
+                .attack_ended
+                .is_some_and(|t| census.tick.saturating_sub(t) < REPOST_TICKS);
         if pushing {
             // With the army on the attack only guards already defending their Nexus stay.
             let stances = &self.stances;
@@ -181,8 +190,11 @@ impl Army {
         }
         self.fallback_guards(frame, census, &all, &enemies, staging, casters, &mut plan);
         // The army proper: everyone not guarding a base.
-        let fighters: Vec<&AiEntity> =
-            all.iter().copied().filter(|f| !self.guards.contains_key(&f.id)).collect();
+        let fighters: Vec<&AiEntity> = all
+            .iter()
+            .copied()
+            .filter(|f| !self.guards.contains_key(&f.id))
+            .collect();
         if fighters.is_empty() {
             self.set_mode(Mode::Gather, census.tick);
             self.issue(plan, actions);
@@ -191,8 +203,11 @@ impl Army {
         let threat = base_threat(frame, &enemies, tile);
         let total_power: f32 = fighters.iter().map(|f| power(f)).sum();
         // The guards join an attack, so they count for starting one.
-        let reserve: f32 =
-            all.iter().filter(|f| self.guards.contains_key(&f.id)).map(|f| power(f)).sum();
+        let reserve: f32 = all
+            .iter()
+            .filter(|f| self.guards.contains_key(&f.id))
+            .map(|f| power(f))
+            .sum();
         let centre = army_centre(&fighters, self.target.unwrap_or(staging), tile);
         let ours: f32 = fighters
             .iter()
@@ -351,8 +366,10 @@ impl Army {
         if bases.len() < 2 {
             self.guarding = false;
         }
-        let bases: Vec<&AiEntity> =
-            bases.into_iter().filter(|b| dist(b.position, staging) > skip).collect();
+        let bases: Vec<&AiEntity> = bases
+            .into_iter()
+            .filter(|b| dist(b.position, staging) > skip)
+            .collect();
         self.guards.retain(|unit, nexus| {
             all.iter().any(|f| f.id == *unit) && bases.iter().any(|b| b.id == *nexus)
         });
@@ -365,13 +382,24 @@ impl Army {
             .iter()
             .enumerate()
             .map(|(i, b)| {
-                (*b, if i == 0 { GUARDS_PER_BASE * FRONT_GUARD_FACTOR } else { GUARDS_PER_BASE })
+                (
+                    *b,
+                    if i == 0 {
+                        GUARDS_PER_BASE * FRONT_GUARD_FACTOR
+                    } else {
+                        GUARDS_PER_BASE
+                    },
+                )
             })
             .collect();
         // A Nexus that stopped being the front one gives its extra guards back.
         for (base, n) in &want {
             while self.guard_count(base.id) > *n {
-                let Some(unit) = self.guards.iter().find(|(_, g)| **g == base.id).map(|(u, _)| *u)
+                let Some(unit) = self
+                    .guards
+                    .iter()
+                    .find(|(_, g)| **g == base.id)
+                    .map(|(u, _)| *u)
                 else {
                     break;
                 };
@@ -382,7 +410,11 @@ impl Army {
         // Over budget (the army shrank): the rearmost bases give theirs back first.
         for (base, _) in want.iter().rev() {
             while self.guards.len() > budget {
-                let Some(unit) = self.guards.iter().find(|(_, g)| **g == base.id).map(|(u, _)| *u)
+                let Some(unit) = self
+                    .guards
+                    .iter()
+                    .find(|(_, g)| **g == base.id)
+                    .map(|(u, _)| *u)
                 else {
                     break;
                 };
@@ -456,7 +488,8 @@ impl Army {
         let now = census.tick;
         let front = census.enemy_start.unwrap_or(census.home);
         let bases = Self::bases(frame, census);
-        self.stances.retain(|nexus, _| bases.iter().any(|b| b.id == *nexus));
+        self.stances
+            .retain(|nexus, _| bases.iter().any(|b| b.id == *nexus));
         let find = |id: u32| all.iter().copied().find(|f| f.id == id);
         let help = self.last_centre.unwrap_or(staging);
         for base in &bases {
@@ -478,10 +511,17 @@ impl Army {
                     || dist(p, anchor) <= GROUP_TILES * tile
                     || rally.is_some_and(|r| dist(p, r) <= GROUP_TILES * tile)
             };
-            let attackers: Vec<&AiEntity> =
-                enemies.iter().copied().filter(|e| in_zone(e.position)).collect();
+            let attackers: Vec<&AiEntity> = enemies
+                .iter()
+                .copied()
+                .filter(|e| in_zone(e.position))
+                .collect();
             let threat: f32 = attackers.iter().map(|e| power(e)).sum();
-            let ours: f32 = all.iter().filter(|f| in_zone(f.position)).map(|f| power(f)).sum();
+            let ours: f32 = all
+                .iter()
+                .filter(|f| in_zone(f.position))
+                .map(|f| power(f))
+                .sum();
             let stance = if attackers.is_empty() {
                 prev.filter(|s| now.saturating_sub(s.seen) < GUARD_RELEASE_TICKS)
             } else {
@@ -494,7 +534,11 @@ impl Army {
                     Some(s) if !s.fighting => s.rally,
                     _ => rally_point(frame, base.position, &attackers, help, RALLY_TILES * tile),
                 };
-                Some(Stance { fighting, rally, seen: now })
+                Some(Stance {
+                    fighting,
+                    rally,
+                    seen: now,
+                })
             };
             let post = toward(base.position, front, GUARD_POST_TILES * tile);
             let Some(stance) = stance else {
@@ -535,7 +579,14 @@ impl Army {
         if self.needs_order(f, point, attack, casters, census) {
             let key = ((point.0 / 8.0) as i64, (point.1 / 8.0) as i64, attack);
             plan.entry(key).or_default().push(f.id);
-            self.orders.insert(f.id, Order { point, attack, tick: census.tick });
+            self.orders.insert(
+                f.id,
+                Order {
+                    point,
+                    attack,
+                    tick: census.tick,
+                },
+            );
         }
     }
 
@@ -633,7 +684,10 @@ fn rally_point(
     }
     let dir = (dir.0 / len, dir.1 / len);
     for step in [1.0, 0.75, 0.5, 0.25] {
-        let p = (base.0 + dir.0 * length * step, base.1 + dir.1 * length * step);
+        let p = (
+            base.0 + dir.0 * length * step,
+            base.1 + dir.1 * length * step,
+        );
         if walkable(frame, p) {
             return p;
         }
@@ -653,9 +707,12 @@ fn walkable(frame: &AiFrame, p: (f32, f32)) -> bool {
         return false;
     }
     let index = (y * map.width + x) as usize;
-    map.terrain
-        .get(index)
-        .is_some_and(|t| !matches!(t, AiTerrain::Rock | AiTerrain::Water | AiTerrain::Unknown(_)))
+    map.terrain.get(index).is_some_and(|t| {
+        !matches!(
+            t,
+            AiTerrain::Rock | AiTerrain::Water | AiTerrain::Unknown(_)
+        )
+    })
 }
 
 /// Armed enemies near own buildings: where they are and how strong.
@@ -668,7 +725,11 @@ fn base_threat(frame: &AiFrame, enemies: &[&AiEntity], tile: f32) -> Option<((f3
         .collect();
     let near: Vec<&&AiEntity> = enemies
         .iter()
-        .filter(|e| buildings.iter().any(|b| dist(*b, e.position) <= BASE_THREAT_TILES * tile))
+        .filter(|e| {
+            buildings
+                .iter()
+                .any(|b| dist(*b, e.position) <= BASE_THREAT_TILES * tile)
+        })
         .collect();
     let first = near.first()?;
     let total: f32 = near.iter().map(|e| power(e)).sum();
@@ -725,5 +786,8 @@ fn pick_target(
 }
 
 fn is_adept(kind: EntityKind) -> bool {
-    matches!(kind, EntityKind::MagicAdept | EntityKind::WarAdept | EntityKind::WindAdept)
+    matches!(
+        kind,
+        EntityKind::MagicAdept | EntityKind::WarAdept | EntityKind::WindAdept
+    )
 }

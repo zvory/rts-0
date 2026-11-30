@@ -22,9 +22,9 @@ mod rush;
 
 pub use live::{
     canonical_live_profile_id, is_player_live_profile_id, live_profile_faction_id,
-    live_profile_label, random_live_profile_id, resolve_live_profile_id_for_match, AiAlivePolicy, AiController,
-    AiDecisionTraceSnapshot, AiThinkContext, CanonicalAiTickDriver, DEFAULT_LIVE_PROFILE_ID,
-    LIVE_PROFILE_IDS,
+    live_profile_label, random_live_profile_id, resolve_live_profile_id_for_match, AiAlivePolicy,
+    AiController, AiDecisionTraceSnapshot, AiThinkContext, CanonicalAiTickDriver,
+    DEFAULT_LIVE_PROFILE_ID, LIVE_PROFILE_IDS,
 };
 
 #[cfg(test)]

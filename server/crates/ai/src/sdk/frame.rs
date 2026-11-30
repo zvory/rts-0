@@ -636,7 +636,8 @@ impl AiFrame {
             })
             .collect::<Vec<_>>();
         smokes.sort_by_key(|cloud| cloud.id);
-        let shield_radius = rts_rules::balance::DISCIPLE_SHIELD_RADIUS_TILES * start.map.tile_size as f32;
+        let shield_radius =
+            rts_rules::balance::DISCIPLE_SHIELD_RADIUS_TILES * start.map.tile_size as f32;
         let mut shields = snapshot
             .ability_objects
             .iter()

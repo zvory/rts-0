@@ -7,8 +7,8 @@ use rts_sim::game::lab::{LabOp, LabSetCompletedResearch, LabSetPlayerResources, 
 use rts_sim::game::{Game, PlayerInit};
 
 use crate::sdk::{
-    AbilityKind, ActionBlocker, AiActions, AiCost, AiDao, AiEntity, AiFrame, EntityKind,
-    UnitGroup, UpgradeKind,
+    AbilityKind, ActionBlocker, AiActions, AiCost, AiDao, AiEntity, AiFrame, EntityKind, UnitGroup,
+    UpgradeKind,
 };
 
 const CULT: u32 = 1;
@@ -168,10 +168,21 @@ fn magic_adepts_cast_shield_and_vector_field() {
     }))
     .expect("grant Shield research");
     let start = frame(&game);
-    let at = start.owned().iter().find(|e| e.id == magic).unwrap().position;
+    let at = start
+        .owned()
+        .iter()
+        .find(|e| e.id == magic)
+        .unwrap()
+        .position;
     let mut actions = AiActions::for_frame(&start);
     actions
-        .cast_at(&group([magic]), AbilityKind::DiscipleShield, at.0, at.1, false)
+        .cast_at(
+            &group([magic]),
+            AbilityKind::DiscipleShield,
+            at.0,
+            at.1,
+            false,
+        )
         .expect("Shield is a free point ability");
     actions
         .vector_field(&group([magic]), (at.0 + 64.0, at.1), (1.0, 0.0))
@@ -198,9 +209,11 @@ fn a_shop_item_is_paid_and_delivered_once() {
     let start = frame(&game);
     let novice = owned(&start, EntityKind::Warrior)[0].id;
     let mut actions = AiActions::for_frame(&start);
-    let price =
-        rts_rules::faction::ability_cost_for_carrier(AbilityKind::VitalityTreasure, EntityKind::Shop)
-            .oil;
+    let price = rts_rules::faction::ability_cost_for_carrier(
+        AbilityKind::VitalityTreasure,
+        EntityKind::Shop,
+    )
+    .oil;
 
     assert_eq!(
         actions.buy_item(&[shop], AbilityKind::VitalityTreasure, novice),
@@ -298,12 +311,21 @@ fn dao_research_is_priced_by_how_many_daos_are_already_bought() {
         .research(&pavilions, UpgradeKind::DaoWind)
         .expect("first Dao");
     assert_eq!(actions.remaining_budget().oil, 900);
-    assert_eq!(actions.research_cost(UpgradeKind::DaoOfMagic), tier(100, 200));
+    assert_eq!(
+        actions.research_cost(UpgradeKind::DaoOfMagic),
+        tier(100, 200)
+    );
     run(&mut game, actions, 2);
 
     // The paid, running research holds its tier in the next frame as well.
     let after = frame(&game);
-    assert!((900..=902).contains(&after.economy().oil), "first Dao paid 100 Oil");
+    assert!(
+        (900..=902).contains(&after.economy().oil),
+        "first Dao paid 100 Oil"
+    );
     let actions = AiActions::for_frame(&after);
-    assert_eq!(actions.research_cost(UpgradeKind::DaoOfMagic), tier(100, 200));
+    assert_eq!(
+        actions.research_cost(UpgradeKind::DaoOfMagic),
+        tier(100, 200)
+    );
 }

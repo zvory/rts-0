@@ -25,7 +25,10 @@ fn game() -> Game {
         is_ai: true,
     };
     Game::new_without_ai_controllers(
-        &[player(CULT, CULTIVATORS_FACTION_ID), player(FOE, "kriegsia")],
+        &[
+            player(CULT, CULTIVATORS_FACTION_ID),
+            player(FOE, "kriegsia"),
+        ],
         17,
     )
 }
@@ -66,7 +69,12 @@ fn field(game: &Game) -> ((f32, f32), (f32, f32)) {
 /// Spawn a completed unit at the first legal point near (x, y).
 fn spawn(game: &mut Game, owner: u32, kind: EntityKind, at: (f32, f32)) -> u32 {
     let size = tile(game);
-    let before: Vec<u32> = game.snapshot_for(owner).entities.iter().map(|e| e.id).collect();
+    let before: Vec<u32> = game
+        .snapshot_for(owner)
+        .entities
+        .iter()
+        .map(|e| e.id)
+        .collect();
     for ring in 0..6 {
         for step in 0..8 {
             let angle = step as f32 * std::f32::consts::TAU / 8.0;
@@ -125,7 +133,15 @@ fn skirmish_with(kind: EntityKind, count: usize, gap: f32) -> (Game, Vec<u32>) {
     ];
     for i in 0..riflemen {
         let side = (i as f32 - (riflemen as f32 - 1.0) / 2.0) * 0.9;
-        spawn(&mut game, FOE, kind, at(8.0 + gap, side * if kind == EntityKind::Tank { 2.0 } else { 1.0 }));
+        spawn(
+            &mut game,
+            FOE,
+            kind,
+            at(
+                8.0 + gap,
+                side * if kind == EntityKind::Tank { 2.0 } else { 1.0 },
+            ),
+        );
     }
     (game, adepts)
 }
@@ -204,7 +220,10 @@ fn no_shield_goes_on_units_a_healthy_shield_already_holds() {
         }
         decide(&mut game, &mut magic);
         tick(&mut game, 2);
-        assert!(shield_ids(&game).is_subset(&first), "no stacking on a healthy Shield");
+        assert!(
+            shield_ids(&game).is_subset(&first),
+            "no stacking on a healthy Shield"
+        );
     }
 }
 
@@ -236,7 +255,10 @@ fn a_failing_shield_is_replaced_by_the_next_adept() {
         replaced = true;
         break;
     }
-    assert!(replaced, "the second Adept takes over when the first Shield fails");
+    assert!(
+        replaced,
+        "the second Adept takes over when the first Shield fails"
+    );
 }
 
 #[test]

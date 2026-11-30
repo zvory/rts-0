@@ -1,7 +1,5 @@
 use crate::ai_core::profiles::{AI_2_1_ID, AI_TURTLE_ID};
-use crate::live::{
-    live_profile_faction_id, AiAlivePolicy, AiController, CanonicalAiTickDriver,
-};
+use crate::live::{live_profile_faction_id, AiAlivePolicy, AiController, CanonicalAiTickDriver};
 use rts_sim::game::{Game, PlayerInit};
 
 pub struct LiveSelfPlay {

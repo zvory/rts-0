@@ -42,7 +42,10 @@ mod tests {
 
     #[test]
     fn jeffs_cult_plays_cultivators() {
-        assert_eq!(live_profile_faction_id(JEFFS_CULT_ID), CULTIVATORS_FACTION_ID);
+        assert_eq!(
+            live_profile_faction_id(JEFFS_CULT_ID),
+            CULTIVATORS_FACTION_ID
+        );
     }
 
     #[test]
@@ -64,7 +67,10 @@ mod tests {
             Some(CULTIVATORS_FACTION_ID)
         );
         assert_eq!(locked_faction(locks, "ai"), Some(CULTIVATORS_FACTION_ID));
-        assert_eq!(locked_faction(locks, "default"), Some(CULTIVATORS_FACTION_ID));
+        assert_eq!(
+            locked_faction(locks, "default"),
+            Some(CULTIVATORS_FACTION_ID)
+        );
         assert_eq!(locked_faction(locks, crate::rush::RUSH_AI_ID), None);
         assert_eq!(locked_faction(locks, "not_a_profile"), None);
     }

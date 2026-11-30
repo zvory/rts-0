@@ -844,7 +844,11 @@ impl AiActions {
         (x, y): (f32, f32),
         (direction_x, direction_y): (f32, f32),
     ) -> Result<(), ActionError> {
-        self.preflight_cast(group, AbilityKind::VectorField, AbilityTargetMode::WorldPoint)?;
+        self.preflight_cast(
+            group,
+            AbilityKind::VectorField,
+            AbilityTargetMode::WorldPoint,
+        )?;
         self.preflight_capacity()?;
         self.requests.push(AiActionRequest::VectorField {
             units: group.0.clone(),

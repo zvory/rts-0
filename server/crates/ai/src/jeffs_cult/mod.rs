@@ -29,9 +29,9 @@ mod army;
 mod build;
 mod intel;
 mod magic;
-mod war;
 #[cfg(test)]
 mod tests;
+mod war;
 
 pub(crate) const JEFFS_CULT_ID: &str = "jeffs_cult";
 
@@ -249,10 +249,7 @@ pub(super) fn toward(from: (f32, f32), to: (f32, f32), length: f32) -> (f32, f32
 pub(super) fn is_fighter(kind: EntityKind) -> bool {
     matches!(
         kind,
-        EntityKind::Warrior
-            | EntityKind::MagicAdept
-            | EntityKind::WarAdept
-            | EntityKind::WindAdept
+        EntityKind::Warrior | EntityKind::MagicAdept | EntityKind::WarAdept | EntityKind::WindAdept
     )
 }
 
@@ -292,7 +289,8 @@ pub(super) fn armed_enemy(e: &AiEntity) -> bool {
     e.kind.is_unit()
         && e.health.current > 0
         && !matches!(e.kind, EntityKind::Worker)
-        && rts_rules::balance::unit_stats(e.kind).is_some_and(|s| s.dmg > 0 || e.kind == EntityKind::Artillery)
+        && rts_rules::balance::unit_stats(e.kind)
+            .is_some_and(|s| s.dmg > 0 || e.kind == EntityKind::Artillery)
 }
 
 /// Enemy weapon reach in world pixels.

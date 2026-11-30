@@ -46,6 +46,9 @@ use rts_rules::faction::{AbilityKind, UpgradeKind};
 use super::{alive, armed_enemy, dist, is_fighter, reach, Census};
 use crate::sdk::{AiActions, AiEntity, AiFrame, EntityKind, UnitGroup};
 
+/// A Vector Field candidate: its weight, centre and push direction.
+type FieldPick = (f32, (f32, f32), (f32, f32));
+
 /// Cast range is 5 tiles; stay a little inside it so the cast never walks.
 const SHIELD_CAST_TILES: f32 = 4.7;
 /// A new Shield counts a fighter as inside only with margin, because fighters drift...
@@ -99,7 +102,11 @@ impl Magic {
         census: &Census,
         actions: &mut AiActions,
     ) -> BTreeSet<u32> {
-        let enemies: Vec<&AiEntity> = frame.visible_enemies().iter().filter(|e| armed_enemy(e)).collect();
+        let enemies: Vec<&AiEntity> = frame
+            .visible_enemies()
+            .iter()
+            .filter(|e| armed_enemy(e))
+            .collect();
         let fighters: Vec<&AiEntity> = frame
             .owned()
             .iter()
@@ -132,10 +139,12 @@ impl Magic {
             .filter(|f| !casters.contains(&f.id))
             .collect();
         for caster in ready {
-            let mut best: Option<(f32, (f32, f32), (f32, f32))> = None;
+            let mut best: Option<FieldPick> = None;
             // Enemies in a trench are immune to Vector Field.
-            let pushable: Vec<&&AiEntity> =
-                enemies.iter().filter(|e| e.occupied_trench_id.is_none()).collect();
+            let pushable: Vec<&&AiEntity> = enemies
+                .iter()
+                .filter(|e| e.occupied_trench_id.is_none())
+                .collect();
             for anchor in &pushable {
                 let clump: Vec<&&&AiEntity> = pushable
                     .iter()
@@ -214,7 +223,11 @@ pub(super) fn shields_only(
     census: &Census,
     actions: &mut AiActions,
 ) -> BTreeSet<u32> {
-    let enemies: Vec<&AiEntity> = frame.visible_enemies().iter().filter(|e| armed_enemy(e)).collect();
+    let enemies: Vec<&AiEntity> = frame
+        .visible_enemies()
+        .iter()
+        .filter(|e| armed_enemy(e))
+        .collect();
     let fighters: Vec<&AiEntity> = frame
         .owned()
         .iter()
@@ -263,7 +276,10 @@ fn shields(
     };
     let mut covered: Vec<bool> = wards
         .iter()
-        .map(|w| live.iter().any(|s| holds(w, *s, radius * LIVE_COVER_FRACTION)))
+        .map(|w| {
+            live.iter()
+                .any(|s| holds(w, *s, radius * LIVE_COVER_FRACTION))
+        })
         .collect();
     let shots = incoming_fire(&wards, enemies, tile);
     if shots.is_empty() {
@@ -290,7 +306,10 @@ fn shields(
                 continue;
             }
             // Rule 4: never on top of a healthy Shield; bubbles may only touch at the edges.
-            if live.iter().any(|s| dist(*s, spot) < MIN_SPACING_TILES * tile) {
+            if live
+                .iter()
+                .any(|s| dist(*s, spot) < MIN_SPACING_TILES * tile)
+            {
                 continue;
             }
             let held: Vec<usize> = (0..wards.len())
@@ -304,7 +323,11 @@ fn shields(
             let blockable: f32 = into.iter().map(|s| s.blockable).sum();
             // The Shield lasts until it expires or the fire drains it, and blocks its share of the
             // blockable fire for that long.
-            let lasts = if drain > 0.0 { seconds.min(capacity / drain) } else { 0.0 };
+            let lasts = if drain > 0.0 {
+                seconds.min(capacity / drain)
+            } else {
+                0.0
+            };
             let soak = blockable * balance::DISCIPLE_SHIELD_ARMOR_REDUCTION * lasts;
             let better = best.is_none_or(|(b, n, _)| soak > b || (soak == b && held.len() > n));
             if better {
@@ -476,6 +499,9 @@ fn fire_rates(kind: EntityKind) -> (f32, f32) {
     }
     weapons.iter().fold((0.0, 0.0), |(drain, blockable), w| {
         let r = rate(w.dmg, w.cooldown);
-        (drain + r, blockable + r * (1.0 - w.armor_penetration.clamp(0.0, 1.0)))
+        (
+            drain + r,
+            blockable + r * (1.0 - w.armor_penetration.clamp(0.0, 1.0)),
+        )
     })
 }

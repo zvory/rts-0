@@ -421,7 +421,7 @@ fn ability_requests_share_actor_ownership_and_fail_atomically_when_full() {
     assert!(a.move_group(&group, 10., 20., false).is_err());
     assert_eq!(state(&a), before);
     assert!(
-        matches!(&a.requests[0],AiActionRequest::UseAbility{units,ability:AbilityKind::Breakthrough,x:None,y:None,queued:false}if units==&[7])
+        matches!(&a.requests[0],AiActionRequest::UseAbility{units,ability:AbilityKind::Breakthrough,x:None,y:None,target_id:None,queued:false}if units==&[7])
     );
     let mut full = actions(0, 0, 0);
     for id in 0..MAX_ACTIONS_PER_STEP as u32 {
