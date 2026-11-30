@@ -2867,6 +2867,15 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   `panzerfaustLoaded` flips false at launch—then normal live frame-strip routing resumes for the same
   entity id. These swaps remain local to that lab session; server state, selection, fog, HP bars,
   and the native shadow route remain unchanged.
+- A checked-in Lab visual profile may set `mapTiltDegrees` to hold its review camera
+  independently of the Experimental Graphics preference. `Match` applies it at
+  initialization and retains it when that preference changes; profiles without a
+  camera override preserve the usual camera behavior. The anti-tank candidate and
+  exact-model comparison profiles use 35 degrees from vertical (55 above ground).
+  Their directional support strips keep generated carriage/leg pixels fixed during
+  recoil, translate the separate upper assembly in the packer, and add a small
+  renderer-owned whole-unit kick. The body, contact/model shadows, muzzle and HP
+  clearance share that presentation offset; authoritative entity positions do not move.
 - Explicit unit-kind frame-strip overrides precede live rig-key overrides, so reviewed
   Panzerfaust presentation survives authoritative ammunition consumption. Bounded
   checked-in `directionalStrips` pages share snapshot-aware facing and animation clocks;

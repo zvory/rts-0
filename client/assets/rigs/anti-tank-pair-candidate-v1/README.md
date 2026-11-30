@@ -1,5 +1,10 @@
 # Anti-tank gun opposing-pair candidates
 
+Historical first pass, superseded by
+[`../anti-tank-pair-candidate-v2`](../anti-tank-pair-candidate-v2/README.md)
+after user feedback about camera alignment and firing-leg motion. The current
+`anti-tank-pair` profile uses that replacement; these original sources remain for provenance.
+
 Authoring-only NE/SW first pass. The user accepted revision 2 of the editable 3D
 model on 2026-11-30. Generated appearance and animation are **not approved**.
 Normal-match routing is unchanged; the `anti-tank-pair` Lab visual profile opts in.

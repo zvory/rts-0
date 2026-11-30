@@ -1,4 +1,5 @@
 import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
+import {supportRecoilOffset} from './rigs/directional_support_recoil.js';
 import {panzerfaustCardinalFrame} from "./rigs/panzerfaust_cardinal_animation.js";
 import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
 import { STATS } from "../config.js";
@@ -92,6 +93,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       const sinkInTrench = context?.occupiedTrench
         && (!experimental.strip.mgHumanAnimation || experimental.strip.trenchOccupant);
       origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+      const kick=supportRecoilOffset(experimental.strip,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,context);
+      origin.x+=kick.x*rigContainerScale(context);origin.y+=kick.y*rigContainerScale(context);
     }
     if (experimental) origin = uprightWorldPoint(this, attacker, origin);
     if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,

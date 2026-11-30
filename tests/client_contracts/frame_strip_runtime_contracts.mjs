@@ -14,7 +14,7 @@ import { RIFLEMAN_PNG_FRAME_STRIP } from "../../client/src/renderer/rigs/riflema
 import { WARRIOR_PNG_FRAME_STRIP } from "../../client/src/renderer/rigs/warrior_png_strip.js";
 import { WAR_PNG_FRAME_STRIP } from "../../client/src/renderer/rigs/disciple_png_strips.js";
 import { sampleWeaponRecoilCycle } from "../../client/src/weapon_recoil_cycle.js";
-import {STRIP as AT_PAIR} from '../../client/src/renderer/rigs/anti_tank_pair_candidate_metadata.js';
+import {STRIP as AT_PAIR} from '../../client/src/renderer/rigs/anti_tank_layered_candidate_metadata.js';
 
 // The partial two-view support-weapon family must expose every authored phase,
 // use commanded setup heading, and reverse cleanly on the existing deployment clock.
@@ -39,6 +39,12 @@ for (let direction=0;direction<2;direction++) {
   assert(frameStripFrameIndex(AT_PAIR,{...gun,setupState:SETUP.DEPLOYED},
     {recoilProgress:1,recoilPhase:.4,recoilWeaponKind:WEAPON_KIND.RIFLEMAN_RIFLE})===2+direction,'unrelated weapon cannot trigger AT recoil');
   assert(frameStripVisualFacing(AT_PAIR,gun)===0,'directional support gun is never rotated as a flat bitmap');
+  const frame=20+direction*4,context={recoilProgress:1,recoilWeaponKind:WEAPON_KIND.ANTI_TANK_GUN};
+  const kick=frameStripSpriteOffset(AT_PAIR,frame,context);
+  assert(Math.abs(kick.x+Math.cos(facing)*.8)<1e-9,'whole-gun kick is code-driven along the snapped bore axis');
+  assert(Math.abs(kick.y+Math.sin(facing)*Math.sin(55*Math.PI/180)*.8)<1e-9,'kick uses the same 55-degree ground projection');
+  const restored=frameStripSpriteOffset(AT_PAIR,frame,{...context,recoilProgress:0});
+  assert(restored.x===0&&restored.y===0,'whole-gun kick returns to the axle anchor');
 }
 
 // Sample the real sword clock: the Yari clip must finish in 400 ms even though

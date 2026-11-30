@@ -1,4 +1,5 @@
 import {panzerfaustCardinalFrame} from './panzerfaust_cardinal_animation.js';
+import {supportRecoilOffset,supportRecoilGroundOffset} from './directional_support_recoil.js';
 import {machineGunnerHumanFrame} from "./machine_gunner_human_animation.js";
 import { riflemanEightFrame } from "./rifleman_eight_animation.js";
 import {infantryPoseFrame} from "./infantry_pose_animation.js";
@@ -233,7 +234,7 @@ export function frameStripWorldScale(strip, entity, renderContext = null, frameI
 }
 
 export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}) {
-  if(strip?.frameOrigins){const p=strip.frameOrigins[frameIndex];return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale};}
+  if(strip?.frameOrigins){const p=strip.frameOrigins[frameIndex],kick=supportRecoilOffset(strip,frameIndex,renderContext);return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale+kick.x,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale+kick.y};}
   const defaultForwardPx = finite(strip?.originForwardPx, 0);
   const windupFrames = validFrameList(strip, strip?.windupFrames);
   const forwardPx = windupFrames.includes(frameIndex)
@@ -306,7 +307,10 @@ class FrameStripUnitInstance {
 
     if (strip.groundContactShadow && !silhouetteShadow) {
       this.groundShadow = pixiFactory.createGraphics();
-      this.groundShadow.ellipse(0, 0, 7, 2.5).fill({ color: 0x000000, alpha: 0.28 });
+      if(strip.groundContactPoints){
+        for(const p of strip.groundContactPoints)this.groundShadow.ellipse(p.x,p.y,p.rx,p.ry);
+        this.groundShadow.fill({color:0x000000,alpha:.28});
+      }else this.groundShadow.ellipse(0, 0, 7, 2.5).fill({ color: 0x000000, alpha: 0.28 });
       this.container.addChild(this.groundShadow);
     }
     this.sprite = pixiFactory.createSprite(this.frameTextures[0]);
@@ -342,6 +346,11 @@ class FrameStripUnitInstance {
     const scale = rigContainerScale(renderContext);
     setPoint(this.container.scale, scale, scale);
     const frameIndex = frameStripFrameIndex(this.strip, entity, renderContext, this);
+    if(this.groundShadow&&this.strip.groundContactPoints){
+      const kick=supportRecoilGroundOffset(this.strip,frameIndex,renderContext);
+      setPoint(this.groundShadow.position,kick.x,kick.y);
+      this.groundShadow.rotation=this.strip.directional.firstFacing+this.strip.frameDirections[frameIndex]*Math.PI*2/this.strip.directional.directionCount;
+    }
     this.container.rotation = frameStripVisualFacing(this.strip, entity, renderContext, frameIndex);
     if (frameIndex !== this._frameIndex) {
       this.sprite.texture = this.frameTextures[frameIndex] ?? this.frameTextures[0];

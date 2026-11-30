@@ -1,6 +1,11 @@
 import { CAMERA } from "./config.js";
 import { MOVEMENT_PATH_DIAGNOSTICS } from "./protocol.js";
 
+export function matchMapTilt(match, experimentalEnabled, fallback = 0) {
+  const profileTilt = match?.visualProfile?.mapTiltDegrees;
+  return Number.isFinite(profileTilt) ? profileTilt : experimentalEnabled ? CAMERA.experimentalMapTilt : fallback;
+}
+
 export function configureMatchDisplayPreferences(match, options = {}) {
   if (!match?.state) return;
   match.onUnitRangesEnabledChange = options.onUnitRangesEnabledChange;
@@ -26,7 +31,7 @@ export function applyMatchExperimentalGraphics(match, enabled) {
   if (!match?.state) return;
   match.state.experimentalGraphicsEnabled = !!enabled;
   if (!enabled) match.state.restoreExperimentalShotTiming?.();
-  match.camera?.setMapTilt?.(enabled ? CAMERA.experimentalMapTilt : 0);
+  match.camera?.setMapTilt?.(matchMapTilt(match, enabled));
   match.renderer?.setExperimentalGraphicsEnabled?.(!!enabled);
 }
 
