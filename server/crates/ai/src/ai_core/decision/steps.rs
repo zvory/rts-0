@@ -497,6 +497,13 @@ pub(super) fn late_orders(
     let held = route_line_reserved | local_defense_assigned;
     jeff_v1_1::rifle_raid::raid(actions, observation, map_analysis, memory, intents, &held);
     actions.mark("rifleraid");
+    // Jeff's AI V1.1 counter-strikes the enemy's outer bases in its power spike (`counter`,
+    // testing), last, so its orders stand.
+    let mut held = held;
+    held.extend(forward_defensive_tank);
+    held.extend(expansion_footprint_blockers.iter().copied());
+    jeff_v1_1::counter::strike(actions, observation, map_analysis, memory, intents, &held);
+    actions.mark("counter");
 }
 
 /// Home defense's staging when local defense did not take over: the current Jeff's home Riflemen,
@@ -631,6 +638,7 @@ pub(super) fn finish_trace(
         .chain(memory.jeff_v1_1.tank_raid.units())
         .chain(memory.jeff_v1_1.spotters.units())
         .chain(memory.jeff_v1_1.rifle_raid.units())
+        .chain(memory.jeff_v1_1.counter.units())
         .chain(memory.jeff_v1_1.deny.units())
         .collect();
     jeff_v1_1::matchup::finish(
@@ -649,6 +657,7 @@ pub(super) fn finish_trace(
     jeff_v1_1::later_intel::finish(decision, observation, memory);
     // Its Tanks off the push keep off Panzerfaust waves (`pfhold`, testing), over every other order.
     jeff_v1_1::pf_hold::finish(decision, observation, memory);
+    jeff_v1_1::counter::finish(decision, memory);
     if memory.profile_id().is_some_and(is_jeff_v1_1) {
         // Which system holds each Tank, for the decision trace: two short lines, under the
         // trace's line cap.

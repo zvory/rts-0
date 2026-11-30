@@ -570,6 +570,7 @@ impl AiDecisionMemory {
             .chain(self.jeff_v1_1.rifle_raid.units())
             .chain(self.jeff_v1_1.nat_guns.units())
             .chain(self.jeff_v1_1.later_intel.units())
+            .chain(self.jeff_v1_1.counter.units())
             .collect()
     }
 
@@ -594,6 +595,7 @@ impl AiDecisionMemory {
             || self.jeff_v1_1.breakout.holds(id)
             || self.jeff_v1_1.push.convoy_holds(id)
             || self.jeff_v1_1.later_intel.units().any(|unit| unit == id)
+            || self.jeff_v1_1.counter.holds(id)
     }
 
     /// How many Tanks Jeff keeps home, the home Tank included: three for every four Tanks in the
