@@ -973,7 +973,15 @@ fn bounded_decision_trace_lines(lines: Vec<String>) -> Vec<String> {
 }
 
 fn truncate_decision_trace_line(mut line: String) -> String {
-    if let Some((index, _)) = line.char_indices().nth(LIVE_DECISION_TRACE_MAX_LINE_CHARS) {
+    // Local bench hook (drop before ship): `RTS_AI_TRACE_CHARS` raises the per-line cap.
+    static MAX_CHARS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    let max_chars = *MAX_CHARS.get_or_init(|| {
+        std::env::var("RTS_AI_TRACE_CHARS")
+            .ok()
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(LIVE_DECISION_TRACE_MAX_LINE_CHARS)
+    });
+    if let Some((index, _)) = line.char_indices().nth(max_chars) {
         line.truncate(index);
     }
     line
