@@ -42,12 +42,12 @@ const loads=[],renderer={_experimentalGraphicsEnabled:false,_visualFrameStripTex
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'machine_gunner'}),null);assert.equal(loads.length,0,'default-off preference must not load experimental art');
 renderer._experimentalGraphicsEnabled=true;
 const rifle=_experimentalRiflemanFrameStrip.call(renderer,{kind:'rifleman'}).strip,gunner=_experimentalRiflemanFrameStrip.call(renderer,{kind:'machine_gunner'}).strip,loaded=_experimentalRiflemanFrameStrip.call(renderer,{kind:'panzerfaust',panzerfaustLoaded:true}).strip;
-assert.equal(rifle.riflemanEightAnimation,true);assert.equal(gunner.infantryAnimation,'machine_gunner');assert.equal(loaded.infantryAnimation,'panzerfaust');
+assert.equal(rifle.riflemanEightAnimation,true);assert.equal(gunner.mgHumanAnimation,true);assert.equal(loaded.infantryAnimation,'panzerfaust');
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'panzerfaust',panzerfaustLoaded:false},{recoilWeaponKind:WEAPON_KIND.PANZERFAUST_LOADED_SHOT,recoilProgress:1}).strip,loaded,'launch recovery survives the authoritative loaded flag being consumed');
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'panzerfaust',panzerfaustLoaded:false},{}).strip,rifle,'spent launcher returns to rifleman art');
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'tank'}),null);assert.equal(new Set(loads).size,3,'each unit owns a distinct experimental texture cache key');
 for(const strip of [rifle,gunner,loaded]){
- const count=strip===rifle?320:256,headings=16;
+ const count=strip===rifle?320:strip===gunner?80:256,headings=strip===gunner?8:16;
  assert.equal(strip.frameCount,count);assert(strip.frameWidth*strip.frameColumns<=2048);assert(strip.frameHeight*Math.ceil(strip.frameCount/strip.frameColumns)<=2048);assert.equal(strip.directional.directionCount,headings);
  assert.equal(strip.frameOrigins.length,count);assert.equal(strip.poseGeometry.muzzleByFrame.length,count);
  for(let f=0;f<count;f++){const b=strip.poseGeometry.frameBounds[f];assert(b.width>0&&b.height>0&&b.x>=0&&b.y>=0&&b.x+b.width<=strip.frameWidth&&b.y+b.height<=strip.frameHeight);assert(strip.frameOrigins[f].every(Number.isFinite));assert(Number.isFinite(strip.poseGeometry.muzzleByFrame[f].x)&&Number.isFinite(strip.poseGeometry.muzzleByFrame[f].y));}

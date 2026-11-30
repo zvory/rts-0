@@ -82,7 +82,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       if (experimental.strip.riflemanEightAnimation || experimental.strip.mgHumanAnimation) {
         const spec = experimental.strip.directional, count = spec.directionCount;
         const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
-        fallbackFrame = spec.firingStart + direction * spec.firingFrames + 1;
+        fallbackFrame = spec.firingStart + direction * spec.firingFrames + Math.min(1, spec.firingFrames - 1);
       }
       // The MG candidate has no trench pose/sink; keep its flash on the rendered barrel.
       const sinkInTrench = context?.occupiedTrench

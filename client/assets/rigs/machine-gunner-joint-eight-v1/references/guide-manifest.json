@@ -1,0 +1,651 @@
+{
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "cellSize": 640,
+  "pixelsPerMetre": 170,
+  "groundAnchor": [
+    320,
+    411.65
+  ],
+  "sheets": {
+    "ns-seed": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "idle",
+          "pose": 0,
+          "heading": "n"
+        },
+        {
+          "cell": 1,
+          "action": "idle",
+          "pose": 0,
+          "heading": "s"
+        },
+        {
+          "cell": 2,
+          "action": "run",
+          "pose": 0,
+          "heading": "n"
+        },
+        {
+          "cell": 3,
+          "action": "run",
+          "pose": 0,
+          "heading": "s"
+        },
+        {
+          "cell": 4,
+          "action": "prone",
+          "pose": 0,
+          "heading": "n"
+        },
+        {
+          "cell": 5,
+          "action": "prone",
+          "pose": 0,
+          "heading": "s"
+        },
+        {
+          "cell": 6,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "n"
+        },
+        {
+          "cell": 7,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "s"
+        }
+      ],
+      "sha256": "989630d2e0e40a30c9899db07110ea9dfb05f043ff917ea9f9920470cdcb44d4"
+    },
+    "ns-run": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "run",
+          "pose": 0,
+          "heading": "n"
+        },
+        {
+          "cell": 1,
+          "action": "run",
+          "pose": 0,
+          "heading": "s"
+        },
+        {
+          "cell": 2,
+          "action": "run",
+          "pose": 2,
+          "heading": "n"
+        },
+        {
+          "cell": 3,
+          "action": "run",
+          "pose": 2,
+          "heading": "s"
+        },
+        {
+          "cell": 4,
+          "action": "run",
+          "pose": 4,
+          "heading": "n"
+        },
+        {
+          "cell": 5,
+          "action": "run",
+          "pose": 4,
+          "heading": "s"
+        },
+        {
+          "cell": 6,
+          "action": "run",
+          "pose": 6,
+          "heading": "n"
+        },
+        {
+          "cell": 7,
+          "action": "run",
+          "pose": 6,
+          "heading": "s"
+        }
+      ],
+      "sha256": "404f654c4b7aac9b503c817e78c4636cde503985a9887fe618bae69a4ae54625"
+    },
+    "ns-deploy": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "deploy",
+          "pose": 0,
+          "heading": "n"
+        },
+        {
+          "cell": 1,
+          "action": "deploy",
+          "pose": 0,
+          "heading": "s"
+        },
+        {
+          "cell": 2,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "n"
+        },
+        {
+          "cell": 3,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "s"
+        },
+        {
+          "cell": 4,
+          "action": "deploy",
+          "pose": 2,
+          "heading": "n"
+        },
+        {
+          "cell": 5,
+          "action": "deploy",
+          "pose": 2,
+          "heading": "s"
+        },
+        {
+          "cell": 6,
+          "action": "deploy",
+          "pose": 3,
+          "heading": "n"
+        },
+        {
+          "cell": 7,
+          "action": "deploy",
+          "pose": 3,
+          "heading": "s"
+        }
+      ],
+      "sha256": "03b5686e23749dc9911e9870b0da3c561350681dd3a9b31e7657bab7fb7a3126"
+    },
+    "ew-seed": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "idle",
+          "pose": 0,
+          "heading": "e"
+        },
+        {
+          "cell": 1,
+          "action": "idle",
+          "pose": 0,
+          "heading": "w"
+        },
+        {
+          "cell": 2,
+          "action": "run",
+          "pose": 0,
+          "heading": "e"
+        },
+        {
+          "cell": 3,
+          "action": "run",
+          "pose": 0,
+          "heading": "w"
+        },
+        {
+          "cell": 4,
+          "action": "prone",
+          "pose": 0,
+          "heading": "e"
+        },
+        {
+          "cell": 5,
+          "action": "prone",
+          "pose": 0,
+          "heading": "w"
+        },
+        {
+          "cell": 6,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "e"
+        },
+        {
+          "cell": 7,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "w"
+        }
+      ],
+      "sha256": "0488cebb3707f175dec388630fd58c1ccfe4d56acf7230211cc20c2166f581d9"
+    },
+    "ew-run": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "run",
+          "pose": 0,
+          "heading": "e"
+        },
+        {
+          "cell": 1,
+          "action": "run",
+          "pose": 0,
+          "heading": "w"
+        },
+        {
+          "cell": 2,
+          "action": "run",
+          "pose": 2,
+          "heading": "e"
+        },
+        {
+          "cell": 3,
+          "action": "run",
+          "pose": 2,
+          "heading": "w"
+        },
+        {
+          "cell": 4,
+          "action": "run",
+          "pose": 4,
+          "heading": "e"
+        },
+        {
+          "cell": 5,
+          "action": "run",
+          "pose": 4,
+          "heading": "w"
+        },
+        {
+          "cell": 6,
+          "action": "run",
+          "pose": 6,
+          "heading": "e"
+        },
+        {
+          "cell": 7,
+          "action": "run",
+          "pose": 6,
+          "heading": "w"
+        }
+      ],
+      "sha256": "3f41d743afca7cd4cf470c6d28b87d5ce64f5004868cfc32d190d9dc094fb511"
+    },
+    "ew-deploy": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "deploy",
+          "pose": 0,
+          "heading": "e"
+        },
+        {
+          "cell": 1,
+          "action": "deploy",
+          "pose": 0,
+          "heading": "w"
+        },
+        {
+          "cell": 2,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "e"
+        },
+        {
+          "cell": 3,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "w"
+        },
+        {
+          "cell": 4,
+          "action": "deploy",
+          "pose": 2,
+          "heading": "e"
+        },
+        {
+          "cell": 5,
+          "action": "deploy",
+          "pose": 2,
+          "heading": "w"
+        },
+        {
+          "cell": 6,
+          "action": "deploy",
+          "pose": 3,
+          "heading": "e"
+        },
+        {
+          "cell": 7,
+          "action": "deploy",
+          "pose": 3,
+          "heading": "w"
+        }
+      ],
+      "sha256": "a49af4ec1ec1714b1579562d9aafadff520c16b4ef23f29689caa52bbe37a718"
+    },
+    "nwse-seed": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "idle",
+          "pose": 0,
+          "heading": "nw"
+        },
+        {
+          "cell": 1,
+          "action": "idle",
+          "pose": 0,
+          "heading": "se"
+        },
+        {
+          "cell": 2,
+          "action": "run",
+          "pose": 0,
+          "heading": "nw"
+        },
+        {
+          "cell": 3,
+          "action": "run",
+          "pose": 0,
+          "heading": "se"
+        },
+        {
+          "cell": 4,
+          "action": "prone",
+          "pose": 0,
+          "heading": "nw"
+        },
+        {
+          "cell": 5,
+          "action": "prone",
+          "pose": 0,
+          "heading": "se"
+        },
+        {
+          "cell": 6,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "nw"
+        },
+        {
+          "cell": 7,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "se"
+        }
+      ],
+      "sha256": "c6ca309f3ba96a2de0d757b190c1275145191a4c50316384ba0e591e0bc219e6"
+    },
+    "nwse-run": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "run",
+          "pose": 0,
+          "heading": "nw"
+        },
+        {
+          "cell": 1,
+          "action": "run",
+          "pose": 0,
+          "heading": "se"
+        },
+        {
+          "cell": 2,
+          "action": "run",
+          "pose": 2,
+          "heading": "nw"
+        },
+        {
+          "cell": 3,
+          "action": "run",
+          "pose": 2,
+          "heading": "se"
+        },
+        {
+          "cell": 4,
+          "action": "run",
+          "pose": 4,
+          "heading": "nw"
+        },
+        {
+          "cell": 5,
+          "action": "run",
+          "pose": 4,
+          "heading": "se"
+        },
+        {
+          "cell": 6,
+          "action": "run",
+          "pose": 6,
+          "heading": "nw"
+        },
+        {
+          "cell": 7,
+          "action": "run",
+          "pose": 6,
+          "heading": "se"
+        }
+      ],
+      "sha256": "2f4d0ca361ff9b8ae7562a620c23ac4b894293ed58b001ae1b58042b47da9edd"
+    },
+    "nwse-deploy": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "deploy",
+          "pose": 0,
+          "heading": "nw"
+        },
+        {
+          "cell": 1,
+          "action": "deploy",
+          "pose": 0,
+          "heading": "se"
+        },
+        {
+          "cell": 2,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "nw"
+        },
+        {
+          "cell": 3,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "se"
+        },
+        {
+          "cell": 4,
+          "action": "deploy",
+          "pose": 2,
+          "heading": "nw"
+        },
+        {
+          "cell": 5,
+          "action": "deploy",
+          "pose": 2,
+          "heading": "se"
+        },
+        {
+          "cell": 6,
+          "action": "deploy",
+          "pose": 3,
+          "heading": "nw"
+        },
+        {
+          "cell": 7,
+          "action": "deploy",
+          "pose": 3,
+          "heading": "se"
+        }
+      ],
+      "sha256": "996b4bf2044621d25d135b56ff85aaac47782ad266cb3639cd1ca91e96e5a9a0"
+    },
+    "nesw-seed": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "idle",
+          "pose": 0,
+          "heading": "ne"
+        },
+        {
+          "cell": 1,
+          "action": "idle",
+          "pose": 0,
+          "heading": "sw"
+        },
+        {
+          "cell": 2,
+          "action": "run",
+          "pose": 0,
+          "heading": "ne"
+        },
+        {
+          "cell": 3,
+          "action": "run",
+          "pose": 0,
+          "heading": "sw"
+        },
+        {
+          "cell": 4,
+          "action": "prone",
+          "pose": 0,
+          "heading": "ne"
+        },
+        {
+          "cell": 5,
+          "action": "prone",
+          "pose": 0,
+          "heading": "sw"
+        },
+        {
+          "cell": 6,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "ne"
+        },
+        {
+          "cell": 7,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "sw"
+        }
+      ],
+      "sha256": "77d511e6e60a67a52d2cbb9beab7b82a76ad62d5dde0a3b72a30bfd6e22d6b87"
+    },
+    "nesw-run": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "run",
+          "pose": 0,
+          "heading": "ne"
+        },
+        {
+          "cell": 1,
+          "action": "run",
+          "pose": 0,
+          "heading": "sw"
+        },
+        {
+          "cell": 2,
+          "action": "run",
+          "pose": 2,
+          "heading": "ne"
+        },
+        {
+          "cell": 3,
+          "action": "run",
+          "pose": 2,
+          "heading": "sw"
+        },
+        {
+          "cell": 4,
+          "action": "run",
+          "pose": 4,
+          "heading": "ne"
+        },
+        {
+          "cell": 5,
+          "action": "run",
+          "pose": 4,
+          "heading": "sw"
+        },
+        {
+          "cell": 6,
+          "action": "run",
+          "pose": 6,
+          "heading": "ne"
+        },
+        {
+          "cell": 7,
+          "action": "run",
+          "pose": 6,
+          "heading": "sw"
+        }
+      ],
+      "sha256": "0bb29b608ce5da1a295222573015cc309b973d56bd66d38dd876a8db8673a439"
+    },
+    "nesw-deploy": {
+      "cells": [
+        {
+          "cell": 0,
+          "action": "deploy",
+          "pose": 0,
+          "heading": "ne"
+        },
+        {
+          "cell": 1,
+          "action": "deploy",
+          "pose": 0,
+          "heading": "sw"
+        },
+        {
+          "cell": 2,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "ne"
+        },
+        {
+          "cell": 3,
+          "action": "deploy",
+          "pose": 1,
+          "heading": "sw"
+        },
+        {
+          "cell": 4,
+          "action": "deploy",
+          "pose": 2,
+          "heading": "ne"
+        },
+        {
+          "cell": 5,
+          "action": "deploy",
+          "pose": 2,
+          "heading": "sw"
+        },
+        {
+          "cell": 6,
+          "action": "deploy",
+          "pose": 3,
+          "heading": "ne"
+        },
+        {
+          "cell": 7,
+          "action": "deploy",
+          "pose": 3,
+          "heading": "sw"
+        }
+      ],
+      "sha256": "b45a5577d21da4342356f56834bf442191148a6077d687578aa3f47b29a2da5e"
+    }
+  },
+  "modelSha256": "e668cc6cd9f664d95c6ac5178a3abdc894b74eaf3d2bb79111453c3aa2301a3c"
+}
