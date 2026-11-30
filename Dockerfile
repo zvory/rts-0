@@ -149,6 +149,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-paint.png \
+    && test -s ./client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-neutral.png \
+    && test -s ./client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-fixed.png \
+    && test -s ./client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-paint.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png \

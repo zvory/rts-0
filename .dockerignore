@@ -187,6 +187,11 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/machine-gunner-joint-eight-v1/generated/fixed.png
 !client/assets/rigs/machine-gunner-joint-eight-v1/generated/paint.png
 
+# Opt-in Panzerfaust cardinal key-pose review textures
+!client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-neutral.png
+!client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-fixed.png
+!client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-paint.png
+
 # Approved full sixteen-direction MG runtime layers.
 !client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/neutral.png
 !client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/fixed.png
