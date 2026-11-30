@@ -647,6 +647,8 @@ pub(super) fn finish_trace(
     jeff_v1_1::nat_guns::finish(decision, observation, map_analysis, memory);
     // Its later-base scout (`siteintel`, testing) owns its Rifleman.
     jeff_v1_1::later_intel::finish(decision, observation, memory);
+    // Its Tanks off the push keep off Panzerfaust waves (`pfhold`, testing), over every other order.
+    jeff_v1_1::pf_hold::finish(decision, observation, memory);
     if memory.profile_id().is_some_and(is_jeff_v1_1) {
         // Which system holds each Tank, for the decision trace: two short lines, under the
         // trace's line cap.

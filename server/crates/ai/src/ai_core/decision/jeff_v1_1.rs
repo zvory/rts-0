@@ -23,6 +23,7 @@ pub(super) mod natclear;
 pub(super) mod natsiege;
 pub(super) mod natural;
 pub(super) mod paid_pump;
+pub(super) mod pf_hold;
 pub(super) mod push;
 pub(super) mod resume;
 pub(super) mod reveal;
@@ -80,6 +81,7 @@ pub(super) struct V1_1Memory {
     pub(super) home_duel: home_duel::HomeDuelMemory,
     pub(super) nat_guns: nat_guns::NatGunsMemory,
     pub(super) later_intel: later_intel::LaterIntelMemory,
+    pub(super) pf_hold: pf_hold::PfHoldMemory,
     /// Enemy fighters seen dying and Jeff's fighters lost so far (`AiDecisionMemory::note_losses`).
     pub(super) kills: u32,
     pub(super) deaths: u32,
