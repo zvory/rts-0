@@ -1,5 +1,5 @@
 import {STRIP as rifleman} from './rigs/rifleman_sixteen_metadata.js';
-import {STRIP as machineGunner} from './rigs/machine_gunner_human_metadata.js';
+import {STRIP as machineGunner} from './rigs/machine_gunner_sixteen_metadata.js';
 import {STRIP as machineGunnerTrench} from './rigs/infantry_machine_gunner_55_metadata.js';
 import {STRIP as panzerfaust} from './rigs/infantry_panzerfaust_55_metadata.js';
 import {KIND,WEAPON_KIND} from '../protocol.js';

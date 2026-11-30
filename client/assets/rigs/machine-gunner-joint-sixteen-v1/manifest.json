@@ -1,0 +1,98 @@
+{
+  "status": "user-approved",
+  "approved": true,
+  "scope": "User-approved sixteen-direction MG generation and runtime atlas",
+  "canonicalSeed": "../machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+  "canonicalSeedSha256": "397d63721115bf31e9dbe5d84fd208beb12142bee64e68228f784a147b0b213d",
+  "headings": [
+    "NNE",
+    "ENE",
+    "ESE",
+    "SSE",
+    "SSW",
+    "WSW",
+    "WNW",
+    "NNW"
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "degreesFromVertical": 35
+  },
+  "sourceSheets": [
+    {
+      "path": "sources/nnessw-seed.png",
+      "sha256": "dc899380373dbb5636ca955719c7bb35f1c086e284f7cb3ecda8b59ecf6299e1"
+    },
+    {
+      "path": "sources/nnessw-run.png",
+      "sha256": "050b2345fdc60245abca70922080c4950cb68d4d0667687292533d649dd761b5"
+    },
+    {
+      "path": "sources/nnessw-deploy.png",
+      "sha256": "52b612f0fd21e7e2f089df3bf869c3f06ac4c2a0da38f9451fe407ea56c30d7f"
+    },
+    {
+      "path": "sources/enewsw-seed.png",
+      "sha256": "f7a06fcea67870f873b5e3b4544333b87f45b76bc0a369a934a0b03596d28243"
+    },
+    {
+      "path": "sources/enewsw-run.png",
+      "sha256": "eb78f999753b4505d73730986ef53ab6ca55e9a12d0870cb6580e5a1aa043001"
+    },
+    {
+      "path": "sources/enewsw-deploy.png",
+      "sha256": "60d08d218575a601fdf19ed329e6f7d7177179e0c58cb1108813a3d03f5fb7b1"
+    },
+    {
+      "path": "sources/esewnw-seed.png",
+      "sha256": "cc6e06e7de3c890b0e4c9cf49dbe59c7fb8f68cdc5727c16f618cf4808400158"
+    },
+    {
+      "path": "sources/esewnw-run.png",
+      "sha256": "91788c01825b128757693ac41b0a5d2808f209b5bdbdd7dbbc0623de8a7f694e"
+    },
+    {
+      "path": "sources/esewnw-deploy.png",
+      "sha256": "44da2b505102d683ae90391e018d6b9c116f3aa940be74a8427698353f06b226"
+    },
+    {
+      "path": "sources/ssennw-seed.png",
+      "sha256": "a9790b85a15c015d1d83eeb7b03edc2bf716071c3d1bf7353a099a51a8e0da45"
+    },
+    {
+      "path": "sources/ssennw-run.png",
+      "sha256": "7fc2a745547da7e04545526ff0159ee263b2f7c28be8e37c0b265906156aabe9"
+    },
+    {
+      "path": "sources/ssennw-deploy.png",
+      "sha256": "32723ae6e6f302a0af5c5d3b0c55956496d3578cfe80ece1b7d3151cced0a7db"
+    }
+  ],
+  "notes": [
+    "Original NE/SW seed and animation contacts remain in every new invocation.",
+    "Original eight-direction runtime pixels, origins, user scaling, muzzles and shadows are retained exactly.",
+    "Rejected attempts are archived; selectedInvocationRecords identifies the twelve selected sheets."
+  ],
+  "selectedInvocationRecords": [
+    "prompts/nnessw-seed.json",
+    "prompts/nnessw-run-corrected.json",
+    "prompts/nnessw-deploy-corrected.json",
+    "prompts/enewsw-seed.json",
+    "prompts/enewsw-run-invocation.json",
+    "prompts/enewsw-deploy-corrected.json",
+    "prompts/esewnw-seed.json",
+    "prompts/esewnw-run-invocation.json",
+    "prompts/esewnw-deploy-corrected.json",
+    "prompts/ssennw-seed.json",
+    "prompts/ssennw-run-invocation.json",
+    "prompts/ssennw-deploy-corrected.json"
+  ],
+  "verification": {
+    "selectedSheets": 12,
+    "sourceCells": 96,
+    "allIncludeOriginalNeSwSeed": true,
+    "allSourceAndInputHashesMatch": true,
+    "visualApproval": "user-approved after playable sixteen-heading Lab review"
+  },
+  "approvalRecord": "approval.json"
+}
