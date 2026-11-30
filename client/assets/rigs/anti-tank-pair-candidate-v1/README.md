@@ -30,8 +30,10 @@ from vertical). Eight setup poses open the attached trails from zero to 30 degre
 four firing poses translate the complete recoil group by 0, .22, .12 and 0 metres.
 Both directions are rendered together for each generation request.
 
-`provenance.json` records exact prompt files, reference order, output hashes and
-tool identity. The built-in image tool does not expose a model identifier.
+`provenance.json` records the setup prompt, reference order, output hashes and
+tool identity. The firing prompt capture contains only `undefined`; its exact
+request is unavailable, so firing generation is not fully reproducible. The
+built-in image tool does not expose a model identifier.
 `references/style-concept.png` is the earlier rendered style candidate, not a
 replacement for the accepted 3D geometry or an approved production sprite.
 
