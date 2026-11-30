@@ -6,6 +6,9 @@ import { renderGuide } from './unit-pose-guide/geometry.mjs';
 import { projectPoint } from './unit-pose-guide/geometry.mjs';
 import { composeTeamPaintRgba } from '../../client/src/renderer/rigs/team_paint.js';
 
+// Restores the legacy scout/tank body silhouette area ratio across all 16 headings.
+// Measured by measure-scout-relative-scale.mjs against the unscaled size-review-2 strip.
+const relativeScale = 0.5283464534962455;
 const root = 'client/assets/rigs/kriegsia-scout-sixteen-v1';
 const registrationData=JSON.parse(fs.readFileSync(`${root}/registration.json`));
 const contract={headings:registrationData.views.map(v=>v.heading)};
@@ -128,12 +131,12 @@ const url='/assets/rigs/kriegsia-scout-sixteen-v1/review/',version='scout-sixtee
 const spec={enabled:true,unit:'scout_car',image:url+`scout-neutral.png?v=${version}`,imageVersion:version,
   frameWidth:size,frameHeight:size,frameColumns:6,frameCount:32,idleFrame:0,
   directional:{firstFacing:-Math.PI/2,directionCount:16,runFrames:0,firingFrames:0},uprightBillboard:true,
-  worldScale,anchorX:0.5,anchorY:0.5,frameOrigins:origins,groundContactShadow:true,
-  tankDirectionalParts:true,rotationPivot:[-1.2,0,1.01],worldPerMetre,fixedMount:{plateCenter:[-1.2,0,.97],plateSize:[.8,.8,.06],contact:[-1.2,0,1.01]},
+  worldScale:worldScale*relativeScale,anchorX:0.5,anchorY:0.5,frameOrigins:origins,groundContactShadow:true,
+  tankDirectionalParts:true,rotationPivot:[-1.2,0,1.01],worldPerMetre:worldPerMetre*relativeScale,fixedMount:{plateCenter:[-1.2,0,.97],plateSize:[.8,.8,.06],contact:[-1.2,0,1.01]},
   poseGeometry:{frameBounds:bounds,topByDirection:Array.from({length:16},(_,i)=>Math.min(bounds[i].y,bounds[i+16].y))},
   teamPaint:{baseImage:url+`scout-fixed.png?v=${version}`,paintImage:url+`scout-paint.png?v=${version}`},
   targetColorAdjustment:{brightness:100,saturation:100,hue:100}};
-spec.muzzleOffsets=records.filter(r=>r.part==='machine_gun').map((r,i)=>registrationData.views[i].tip.map((n,c)=>(n-(c?r.sourceCell.top:r.sourceCell.left)-r.sourcePivot[c])*r.scale*worldScale));
+spec.muzzleOffsets=records.filter(r=>r.part==='machine_gun').map((r,i)=>registrationData.views[i].tip.map((n,c)=>(n-(c?r.sourceCell.top:r.sourceCell.left)-r.sourcePivot[c])*r.scale*worldScale*relativeScale));
 const packing={status:'candidate-local-preview-only-not-appearance-approved',records,alphaCoverageErrorMax:maxError};
 const write=(file,bytes)=>{if(process.argv.includes('--check')){if(!fs.existsSync(file)||!fs.readFileSync(file).equals(Buffer.from(bytes)))throw Error(`Stale generated file ${file}`);}else fs.writeFileSync(file,bytes);};
 fs.mkdirSync(`${root}/review`,{recursive:true});
