@@ -186,3 +186,8 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/machine-gunner-joint-eight-v1/generated/neutral.png
 !client/assets/rigs/machine-gunner-joint-eight-v1/generated/fixed.png
 !client/assets/rigs/machine-gunner-joint-eight-v1/generated/paint.png
+
+# Approved full sixteen-direction MG runtime layers.
+!client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/neutral.png
+!client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/fixed.png
+!client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/paint.png
