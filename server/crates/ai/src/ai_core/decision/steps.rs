@@ -645,6 +645,8 @@ pub(super) fn finish_trace(
     jeff_v1_1::faust_pack::finish(decision, observation, memory);
     // Jeff's AI V1.1's natural guns (`natguns`) own their guns and watcher, over every other order.
     jeff_v1_1::nat_guns::finish(decision, observation, map_analysis, memory);
+    // Its later-base scout (`siteintel`, testing) owns its Rifleman.
+    jeff_v1_1::later_intel::finish(decision, observation, memory);
     if memory.profile_id().is_some_and(is_jeff_v1_1) {
         // Which system holds each Tank, for the decision trace: two short lines, under the
         // trace's line cap.
@@ -709,7 +711,7 @@ pub(super) fn finish_trace(
             decision.trace.rifle_raid = Some(memory.jeff_v1_1.rifle_raid.trace());
         }
         decision.trace.strike = Some(format!(
-            "v1_1_meth {} opening={:?} trade={}/{} value={}/{} ahead={} {} {}",
+            "v1_1_meth {} opening={:?} trade={}/{} value={}/{} ahead={} {} {} {}",
             memory.jeff_v1_1.meth_strike.trace(),
             memory.jeff_v1_1.opening,
             memory.jeff_v1_1.kills,
@@ -718,7 +720,8 @@ pub(super) fn finish_trace(
             memory.jeff_v1_1.value_lost,
             jeff_v1_1::trading_ahead(memory),
             memory.jeff_v1_1.spotters.trace(),
-            memory.jeff_v1_1.field_gate.trace()
+            memory.jeff_v1_1.field_gate.trace(),
+            memory.jeff_v1_1.later_intel.trace()
         ));
     }
 }

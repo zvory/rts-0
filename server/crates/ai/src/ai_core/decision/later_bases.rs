@@ -192,6 +192,8 @@ where
         return status;
     }
     note_dry_wells(observation, &mut memory.later_bases);
+    // `siteintel` (testing): Jeff's losses and the site scout, every decision.
+    jeff_v1_1::later_intel::note(observation, memory, map_analysis);
     let v1_1 = is_jeff_v1_1(profile.id) && !jeff_v1_1::off("base3");
     memory.later_bases.v1_1 = v1_1;
     memory.later_bases.base_retry = v1_1 && !jeff_v1_1::off("baseretry");
@@ -387,6 +389,12 @@ where
             } else {
                 Vec::new()
             };
+            // `siteintel` (testing): bases 4 and later pass over held and far-side sites.
+            let intel = if depots >= 3 {
+                jeff_v1_1::later_intel::view(observation, memory, enemy)
+            } else {
+                None
+            };
             let mut site = None;
             for avoid_worn in [true, false] {
                 if !avoid_worn && (site.is_some() || worn_bases.is_empty()) {
@@ -402,6 +410,7 @@ where
                         !site_is_rejected(&rejected, (x, y), radius)
                             && ceiling.is_none_or(|c| exposure((x, y)) < c - EXPOSURE_MARGIN)
                             && !enemy_near(x, y)
+                            && intel.as_ref().is_none_or(|view| view.allows((x, y)))
                             && !(avoid_worn
                                 && worn_bases
                                     .iter()
@@ -429,7 +438,20 @@ where
             let site_center = site.and_then(|site| {
                 building_center(site, EntityKind::ResourceDepot, observation.map.tile_size)
             });
-            if let Some((site, site_center)) = site.zip(site_center) {
+            if site.is_none() && intel.is_some() {
+                jeff_v1_1::later_intel::note_skip(memory);
+            }
+            // `siteintel` (testing): a site no Jeff unit has seen lately gets a scout first.
+            let vetted = match (site, site_center) {
+                (Some(site), Some(center)) if intel.is_some() => {
+                    jeff_v1_1::later_intel::vet(observation, memory, site, center)
+                }
+                _ => true,
+            };
+            if !vetted {
+                memory.jeff_v1_1.field_gate.wait.push_str("/scout");
+            }
+            if let (true, Some((site, site_center))) = (vetted, site.zip(site_center)) {
                 let state = &mut memory.later_bases;
                 state.site = Some(site);
                 state.guard_site = Some(site);
@@ -438,7 +460,7 @@ where
                 state.build_attempt_tick = None;
                 state.guard_release_tick = None;
                 select_guards(observation, memory, site_center);
-            } else if v1_1 {
+            } else if v1_1 && vetted {
                 memory.jeff_v1_1.field_gate.wait.push_str("/nosite");
             }
             if let (true, Some(site)) = (v1_1, memory.later_bases.site) {

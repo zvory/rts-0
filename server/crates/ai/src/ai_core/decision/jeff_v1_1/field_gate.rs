@@ -144,10 +144,29 @@ pub(in crate::ai_core::decision) fn base_due(
         HOME_TILES * ts,
         tick.saturating_sub(HOME_QUIET_TICKS),
     );
-    let due = short && trading && strong && quiet;
+    // `basematch` (testing): the army test gives way while Jeff knows of more enemy bases than he
+    // has, by `bmlead`: the army stays the bar for out-expanding the enemy, not for keeping up.
+    let enemy_bases = push::enemy_main(observation).map_or(0, |main| {
+        push::known_depots(observation, memory, main).len() + 1
+    });
+    // `basedark` (testing): enemy-side sites held out of Jeff's sight count as enemy bases too.
+    let dark = if super::later_intel::dark_on(memory) {
+        super::later_intel::dark_bases(memory)
+    } else {
+        0
+    };
+    let enemy_bases = enemy_bases + dark;
+    let own_bases = observation
+        .owned
+        .iter()
+        .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.hp > 0)
+        .count();
+    let matched = !super::off("basematch")
+        && enemy_bases as f32 >= own_bases as f32 + param("bmlead", 1.0);
+    let due = short && trading && (strong || matched) && quiet;
     let peak = memory.jeff_v1_1.field_gate.peak;
     memory.jeff_v1_1.field_gate.note = format!(
-        "{}:A{}({}/{})T{}S{}({}/{})Q{}",
+        "{}:A{}({}/{})T{}S{}({}/{})Q{}E{}D{}M{}",
         u8::from(due),
         u8::from(short),
         later,
@@ -156,7 +175,10 @@ pub(in crate::ai_core::decision) fn base_due(
         u8::from(strong),
         ours,
         theirs as u32,
-        u8::from(quiet)
+        u8::from(quiet),
+        enemy_bases,
+        dark,
+        u8::from(matched)
     );
     due
 }
