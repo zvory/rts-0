@@ -719,9 +719,9 @@ pub(super) fn finish_trace(
             memory.jeff_v1_1.value_killed,
             memory.jeff_v1_1.value_lost,
             jeff_v1_1::trading_ahead(memory),
+            memory.jeff_v1_1.later_intel.trace(),
             memory.jeff_v1_1.spotters.trace(),
-            memory.jeff_v1_1.field_gate.trace(),
-            memory.jeff_v1_1.later_intel.trace()
+            memory.jeff_v1_1.field_gate.trace()
         ));
     }
 }
