@@ -135,6 +135,17 @@ Experimental infantry preserve the baked sprite shape: feet use the ground homog
 bodies use uniform `zoom/depth` scale. An inverse-projected body quad cancels the sheet's
 warp while retaining its world-Y-sorted layer, fog, alpha and canopy ownership. The body
 click polygon, muzzle origin and health-bar anchor use the same upright offset convention.
+Directional Rifleman, Panzerfaust and MG artwork retains its 70% visual calibration.
+On open ground, each frame's visible lower bound (excluding transparent atlas padding)
+is translated to the lower edge of its unchanged selection oval. That ground point is
+the upright body anchor for all headings, moving/firing poses and prone MG frames;
+world-Y sorting, collision, marquee footprints and command coordinates retain the
+authoritative entity anchor. Muzzle and HP projection, body click proxies and model
+shadow ground positions follow the translated body anchor. Trench sinking/clipping
+retains its existing anchor and is not re-registered to the oval.
+Stationary Rifleman, Panzerfaust and packed MG hold their first authored idle pose per
+heading. Idle/breathing source frames remain in their atlases for authoring, but are
+not played. Locomotion, deployment, launcher handling and firing/recovery still animate.
 Occupied experimental Riflemen use the approved shallow trench presentation: lower the body
 15 local pixels and clip it at ground-local Y=4 after upright prewarping. Keep all sixteen
 headings, hold the rifle-level aimed pose even without a target, and retain recoil/bolt-cycle

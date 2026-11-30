@@ -2,6 +2,7 @@ import {DIRECTIONAL_INFANTRY_VISUAL_SCALE} from './rigs/infantry_visual_scale.js
 import {experimentalInfantryShadowVolumes} from "./infantry_shadow_pose.js";
 import {experimentalTankShadowVolumes} from "./tank_shadow_pose.js";
 import { KIND } from "../protocol.js";
+import { directionalInfantryGroundOffset } from '../config.js';
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import { projectedUnitShadowCandidate } from "./projected_unit_shadow_model_candidates.js";
 
@@ -348,7 +349,7 @@ export class UnifiedGpuShadowLayer {
         volumes = volumes.map(part => ({...part, center:part.center.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE), size:part.size.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE)}));
       }
       const x = finite(entity.x, 0);
-      const y = finite(entity.y, 0);
+      const y = finite(entity.y, 0) + (frameStripShadow?.groundOffsetY ?? (viewport?.experimentalInfantry ? directionalInfantryGroundOffset(entity) : 0));
       const facing = frameStripShadow ? frameStripShadow.facing : viewport?.experimentalInfantry && entity.kind===KIND.MACHINE_GUNNER && entity.setupState!=="packed" ? finite(entity.weaponFacing,finite(entity.facing,0)) : finite(entity.facing, 0);
       for (const volume of volumes) shapes.push({ entityId: entity.id, x, y, facing, ...volume });
     }

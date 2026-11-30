@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import {STRIP as rifleman} from '../../client/src/renderer/rigs/rifleman_sixteen_metadata.js';
+import {STRIP as mg} from '../../client/src/renderer/rigs/machine_gunner_sixteen_metadata.js';
+import {PANZERFAUST_COMBINED_PAGES} from '../../client/src/renderer/rigs/panzerfaust_combined_review.js';
+import {scaleDirectionalInfantryStrip} from '../../client/src/renderer/rigs/infantry_visual_scale.js';
+import {frameStripFrameIndex,frameStripSpriteOffset} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
+import {infantryGroundAnchor} from '../../client/src/renderer/rigs/infantry_ground_alignment.js';
+import {experimentalInfantryMuzzle} from '../../client/src/renderer/rigs/infantry_pose_animation.js';
+import {uprightBodyCorners} from '../../client/src/renderer/upright_unit_sprite.js';
+import {_ringRadius} from '../../client/src/renderer/entities.js';
+import {tiltScreen} from '../../client/src/camera_tilt.js';
+
+const families=[['rifleman',rifleman],['machine_gunner',mg],...PANZERFAUST_COMBINED_PAGES.map(s=>['panzerfaust',s])];
+for(const [kind,source] of families){
+ const strip=scaleDirectionalInfantryStrip(source);
+ assert.equal(strip.worldScale,source.worldScale*.7,'latest 70% calibration is retained');
+ const entity={id:1,kind,x:400,y:300,state:'idle',panzerfaustLoaded:true,setupState:'packed'};
+ const ring=_ringRadius.call({_experimentalRiflemanFrameStrip:()=>({strip})},entity);
+ const anchor=infantryGroundAnchor(entity);
+ assert.equal(anchor.y,entity.y+ring.cy+ring.ry,'body ground anchor is the lower edge of the unchanged oval');
+ for(const heading of strip.panzerfaustHeadingIndices??Array.from({length:16},(_,i)=>i)){
+  entity.facing=entity.weaponFacing=Math.PI/2+heading*Math.PI/8;
+  const held=new Set([0,100,650,1300,3000,10000].map(now=>frameStripFrameIndex(strip,entity,{now,frameStripMoving:false},{})));
+  assert.equal(held.size,1,'stationary infantry never cycles idle artwork');
+  const motion=new Set([0,91,181,271,361,541,721].map(now=>frameStripFrameIndex(strip,{...entity,state:'move'},{now,frameStripMoving:true},{})));
+  assert(motion.size>1,'walking/running animation remains enabled');
+ }
+ // Compare the actual projected quad's visible lower edge with the ring point,
+ // across every authored action frame, camera tilt, depth and transient scale.
+ for(let frame=0;frame<strip.frameCount;frame++){
+  const b=strip.poseGeometry.frameBounds[frame],offset=frameStripSpriteOffset(strip,frame);
+  const bottom=(b.y+b.height-strip.anchorY*strip.frameHeight)*strip.worldScale+offset.y;
+  assert(Math.abs(bottom)<1e-9,'visible lower edge has no residual padding/pose offset');
+  for(const mapTilt of [0,35,45])for(const y of [100,500,900])for(const scale of [.8,1,1.25]){
+   const view={viewW:1200,viewH:950,mapTilt},ground={x:400,y:y+ring.cy+ring.ry};
+   const corners=uprightBodyCorners(view,ground,[{x:0,y:bottom*scale}]);
+   const actual=tiltScreen(view,corners[0]),expected=tiltScreen(view,ground);
+   assert(Math.abs(actual.y-expected.y)<1e-8,'projected sprite bottom meets projected oval bottom at all depths');
+  }
+  const muzzle=experimentalInfantryMuzzle(strip,entity,frame);
+  const sourcePoint=strip.poseGeometry.muzzleByFrame[frame],pivot=strip.frameOrigins[frame];
+  const pixelY=pivot[1]+sourcePoint.y/strip.worldScale;
+  const renderedY=anchor.y+(pixelY-strip.anchorY*strip.frameHeight)*strip.worldScale+offset.y;
+  assert(Math.abs(muzzle.y-renderedY)<1e-8,'muzzle follows the same visible pixel translation');
+ }
+ const trench={occupiedTrench:true},frame=frameStripFrameIndex(strip,entity,trench,{});
+ assert.equal(infantryGroundAnchor(entity,trench).y,entity.y,'trench anchor retains authored sink/clip policy');
+ assert.equal(frameStripSpriteOffset(strip,frame,trench).y,(strip.anchorY*strip.frameHeight-strip.frameOrigins[frame][1])*strip.worldScale);
+ assert.equal(source.frameCount,strip.frameCount,'authored idle frames remain in the assets');
+}
+console.log('Infantry: static idle playback, preserved motion/assets/70% scale, all-frame oval-bottom projection and muzzle alignment passed.');

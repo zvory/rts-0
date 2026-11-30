@@ -1,4 +1,4 @@
-import { STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH } from "../config.js";
+import { STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH, directionalInfantryGroundOffset } from "../config.js";
 import { KIND, isBuilding, isResource, isUnit } from "../protocol.js";
 import { clickGeometry } from "./click_geometry.js";
 import { DEFAULT_HIT_RADIUS, DEFAULT_TILE_SIZE } from "./constants.js";
@@ -84,12 +84,14 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
   if (experimentalGraphicsEnabled && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
     // Authored body bounds only; collision, marquee and selection rings keep the ground footprint.
     pointClick.uprightClick = true;
-    pointClick.clickFootprint = polygonFootprint(entity.x, entity.y - 20, 28, 52, 0);
-    pointClick.directClickFootprint = polygonFootprint(entity.x, entity.y - 20, 22, 46, 0);
+    const groundY = entity.y + directionalInfantryGroundOffset(entity);
+    pointClick.uprightAnchor = Object.freeze({x: entity.x, y: groundY, heightPx: 0});
+    pointClick.clickFootprint = polygonFootprint(entity.x, groundY - 20, 28, 52, 0);
+    pointClick.directClickFootprint = polygonFootprint(entity.x, groundY - 20, 22, 46, 0);
     if(entity.kind===KIND.MACHINE_GUNNER && entity.setupState==="deployed" && !(Number(entity.occupiedTrenchId)>0)){
       const facing=Number.isFinite(entity.weaponFacing)?entity.weaponFacing:entity.facing||0;pointClick.uprightClick=false;
-      pointClick.clickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,entity.y-Math.sin(facing)*4,58,22,facing);
-      pointClick.directClickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,entity.y-Math.sin(facing)*4,54,18,facing);
+      pointClick.clickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,groundY-Math.sin(facing)*4,58,22,facing);
+      pointClick.directClickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,groundY-Math.sin(facing)*4,54,18,facing);
     }
     if (Number.isInteger(Number(entity.occupiedTrenchId)) && Number(entity.occupiedTrenchId) > 0) {
       const { sinkPx, clipY, scale } = EXPERIMENTAL_RIFLEMAN_TRENCH;
@@ -135,10 +137,10 @@ export function projectSelectionProxy(proxy, projection) {
   const clickFootprint = proxy.clickFootprint || proxy.footprint;
   const directFootprint = proxy.directClickFootprint || proxy.footprint;
   const screenClickPolygon = clickFootprint === proxy.footprint ? screenPolygon
-    : projectFootprint(clickFootprint, proxy.anchor, projection, proxy.uprightClick);
+    : projectFootprint(clickFootprint, proxy.uprightAnchor || proxy.anchor, projection, proxy.uprightClick);
   const screenDirectClickPolygon = directFootprint === proxy.footprint ? screenPolygon
     : directFootprint === clickFootprint ? screenClickPolygon
-    : projectFootprint(directFootprint, proxy.anchor, projection, proxy.uprightClick);
+    : projectFootprint(directFootprint, proxy.uprightAnchor || proxy.anchor, projection, proxy.uprightClick);
   return Object.freeze({
     proxy,
     anchor,

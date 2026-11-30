@@ -13,5 +13,5 @@ export function riflemanEightFrame(strip, entity, context, instance = {}) {
   const age = now - (instance.riflemanShot ?? -Infinity) - 350;
   if (age < 490) return spec.firingStart + direction * 8 + Math.max(0, Math.min(7, 1 + Math.floor(age / 70)));
   if (context.occupiedTrench || entity.targetId != null) return spec.firingStart + direction * 8;
-  return direction * 4 + Math.floor(now * spec.idleFps / 1000) % 4;
+  return direction * 4;
 }
