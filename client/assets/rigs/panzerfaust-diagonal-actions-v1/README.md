@@ -1,9 +1,10 @@
 # Diagonal Panzerfaust action candidates
 
-Four new **unapproved** sheets made with built-in image_gen on 2026-11-30,
+Four sheets made with built-in image_gen on 2026-11-30,
 after the user approved the existing combined cardinal/diagonal Lab presentation.
-That approval belongs to the displayed previous family and does not approve these
-new drawings. These sheets remain local authoring candidates with no runtime binding.
+The user subsequently approved these drawings in the cumulative playable Lab.
+`approval.json` records that exact source/layer hash scope. The experimental graphics
+family now uses them; the previous family remains separately reviewable in Lab.
 
 All sheets use rows NE, SE, SW, NW. Each has four columns:
 
@@ -67,18 +68,18 @@ approval scope in the prior displayed family, never approval of the new sheets.
   pouches and webbing. Motion was guided by the original Rifleman clips; generated
   artwork is not guaranteed to follow those clips exactly.
 
-No default graphics change, Lab replacement or approval decision is made here.
-The existing reviewed Lab remains unchanged while the approved prior set is integrated.
+Default graphics remain unchanged. This approval and integration covers the eight
+authored headings only; the other eight intermediate headings still snap.
 
-## Cumulative local Lab
+## Approved cumulative Lab
 
-The local `panzerfaust-cumulative` visual profile combines the approved cardinal
+The `panzerfaust-cumulative` visual profile combines the approved cardinal
 page and existing loaded diagonal run/fire pixels with all 64 new source cells.
 New diagonal idle, windup, launcher release/recovery and spent movement/rifle
 sequences replace the previous cardinal placeholders. Four extra idle-breathing
-frames complete the 100-slot diagonal page. The sheet button exposes all four new
-raw sheets and eight prior source sheets. The previous Lab remains separately
-selectable for comparison. No default graphics routing or approval changes.
+frames complete the 100-slot diagonal page. Raw source sheets remain alongside the art; the temporary page-global review
+gallery is not part of the shipped client. The previous Lab remains separately
+selectable for comparison. Default graphics remain unchanged.
 
 Rebuild with `node scripts/art/pack-panzerfaust-diagonal-actions.mjs`; append
 `--check` to verify deterministic output. Existing loaded run/fire pixels and

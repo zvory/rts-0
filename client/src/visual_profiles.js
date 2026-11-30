@@ -1,5 +1,4 @@
-import {STRIP as PANZERFAUST_NEW_ACTIONS} from './renderer/rigs/panzerfaust_diagonal_action_metadata.js';
-import {PANZERFAUST_COMBINED_PAGES} from './renderer/rigs/panzerfaust_combined_review.js';
+import {PANZERFAUST_COMBINED_PAGES,PANZERFAUST_PREVIOUS_PAGES} from './renderer/rigs/panzerfaust_combined_review.js';
 import {STRIP as PANZERFAUST_CARDINAL} from "./renderer/rigs/panzerfaust_cardinal_candidate_metadata.js";
 import {STRIP as MG_HUMAN} from "./renderer/rigs/machine_gunner_sixteen_metadata.js";
 import { KIND } from "./protocol.js";
@@ -169,8 +168,8 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
- Object.freeze({id:"panzerfaust-cumulative",label:"Panzerfaust cumulative candidates",description:"Previous cardinal and diagonal animations plus all 64 new idle, launcher and spent-loadout candidate drawings.",initialCamera:cameraSnapshot(2080,1810,1.5),frameStripOverrides:[{id:"panzerfaust-cumulative",kind:KIND.PANZERFAUST,strip:PANZERFAUST_COMBINED_PAGES[0],directionalStrips:[{...PANZERFAUST_COMBINED_PAGES[0],panzerfaustFamilyId:"panzerfaust-cumulative-candidates"},PANZERFAUST_NEW_ACTIONS]}]}),
- Object.freeze({id:"panzerfaust-rifleman-motion",label:"Panzerfaust combined review",description:"Approved cardinal animations and Rifleman-motion diagonals; diagonal launcher and spent poses retain nearest-cardinal placeholders.",initialCamera:cameraSnapshot(2100,1810,1.3),frameStripOverrides:[{id:"panzerfaust-rifleman-motion",kind:KIND.PANZERFAUST,strip:PANZERFAUST_COMBINED_PAGES[0],directionalStrips:PANZERFAUST_COMBINED_PAGES}]}),
+ Object.freeze({id:"panzerfaust-cumulative",label:"Panzerfaust cumulative candidates",description:"Previous cardinal and diagonal animations plus all 64 new idle, launcher and spent-loadout candidate drawings.",initialCamera:cameraSnapshot(2080,1810,1.5),frameStripOverrides:[{id:"panzerfaust-cumulative",kind:KIND.PANZERFAUST,strip:PANZERFAUST_COMBINED_PAGES[0],directionalStrips:PANZERFAUST_COMBINED_PAGES}]}),
+ Object.freeze({id:"panzerfaust-rifleman-motion",label:"Panzerfaust combined review",description:"Approved cardinal animations and Rifleman-motion diagonals; diagonal launcher and spent poses retain nearest-cardinal placeholders.",initialCamera:cameraSnapshot(2100,1810,1.3),frameStripOverrides:[{id:"panzerfaust-rifleman-motion",kind:KIND.PANZERFAUST,strip:PANZERFAUST_PREVIOUS_PAGES[0],directionalStrips:PANZERFAUST_PREVIOUS_PAGES}]}),
  Object.freeze({id:"panzerfaust-cardinal",label:"Panzerfaust cardinal candidate",description:"Sixteen candidate key poses across four cardinal directions; temporary animation holds.",initialCamera:cameraSnapshot(2000,1900,2.5),frameStripOverrides:[{id:"panzerfaust-cardinal",kind:KIND.PANZERFAUST,rigKey:LOADED_RIFLEMAN_RIG_KEY,strip:PANZERFAUST_CARDINAL}]}),
  Object.freeze({id:"mg-sixteen",label:"MG16 shoulder carry",description:"Sixteen-direction MG42 review with native trench routing.",initialCamera:cameraSnapshot(2000,1900,1.5)}),
  Object.freeze({id:"mg-human-ne-sw",label:"MG shoulder carry",description:"Sixteen-direction idle, running, deployment and prone firing.",initialCamera:cameraSnapshot(2000,1900,3),frameStripOverrides:[{id:"mg-human-ne-sw",kind:KIND.MACHINE_GUNNER,strip:MG_HUMAN}]}),
