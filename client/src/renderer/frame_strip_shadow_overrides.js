@@ -26,9 +26,9 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
       ...part, center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),
     }));
     const spec = strip.directional;
-    const direction = frame < spec.runStart ? Math.floor(frame / spec.idleFrames)
+    const direction = strip.frameDirections?.[frame] ?? (frame < spec.runStart ? Math.floor(frame / spec.idleFrames)
       : frame < spec.firingStart ? Math.floor((frame - spec.runStart) / spec.runFrames)
-        : Math.floor((frame - spec.firingStart) / spec.firingFrames);
+        : Math.floor((frame - spec.firingStart) / spec.firingFrames));
     result.set(entity.id, { volumes, facing: spec.firstFacing + direction * Math.PI * 2 / spec.directionCount });
   }
   return result;

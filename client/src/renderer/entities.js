@@ -257,7 +257,7 @@ function renderedMachineGunnerCandidate(renderer, entity) {
   const pool = entity.shotReveal || entity.aboveFogReveal
     ? renderer._liveRigPools?.liveShotRevealRigs : renderer._liveRigPools?.liveUnitRigs;
   const instance = pool?.get?.(entity.id);
-  return instance?.strip?.mgHumanAnimation || instance?.strip?.panzerfaustCardinalAnimation ? instance : null;
+  return instance?.strip?.mgHumanAnimation || instance?.strip?.panzerfaustCardinalAnimation || instance?.strip?.directional?.setupFrames > 0 ? instance : null;
 }
 
 export function _ringRadius(e) {
@@ -275,7 +275,7 @@ export function _ringRadius(e) {
   const r = (entityBodyRadius(e) || 9) + 6;
   const strip = renderedMachineGunnerCandidate(this, e)?.strip
     || this._experimentalRiflemanFrameStrip?.(e)?.strip;
-  return { rx: r, ry: r * 0.68, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation ? 0 : r * 0.36 };
+  return { rx: r, ry: r * 0.68, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation || strip?.directional?.setupFrames > 0 ? 0 : r * 0.36 };
 }
 
 export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ownerFactionId = null) {

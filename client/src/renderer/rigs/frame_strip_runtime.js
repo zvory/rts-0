@@ -82,11 +82,27 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
     const moving = frameStripEntityIsMoving(entity, renderContext);
     const firing = strip.directional.firingFrames > 0 && finite(renderContext.recoilProgress, 0) > 0
       && (!strip.firingWeaponKinds?.length || strip.firingWeaponKinds.includes(renderContext.recoilWeaponKind));
-    const facing = (firing || !moving) && Number.isFinite(entity?.weaponFacing)
-      ? entity.weaponFacing : finite(entity?.facing, 0);
+    const deploying = strip.directional.setupFrames > 0
+      && (entity?.setupState === SETUP.SETTING_UP || entity?.setupState === SETUP.TEARING_DOWN);
+    const facing = deploying && Number.isFinite(entity?.setupFacing) ? entity.setupFacing
+      : (firing || !moving) && Number.isFinite(entity?.weaponFacing)
+        ? entity.weaponFacing : finite(entity?.facing, 0);
     const count = Math.max(1, Math.trunc(finite(strip.directional.directionCount, strip.frameCount)));
     const turn = (facing - finite(strip.directional.firstFacing, 0)) / (2 * Math.PI);
     const direction = ((Math.round(turn * count) % count) + count) % count;
+    // Partial directional support-weapon previews share the authoritative setup clock.
+    if (strip.directional.setupFrames > 0) {
+      const setup = entity?.setupState || SETUP.PACKED;
+      if (setup === SETUP.SETTING_UP || setup === SETUP.TEARING_DOWN) {
+        const progress = clamp01(finite(renderContext.setupVisual?.frameProgress,
+          finite(renderContext.setupVisual?.prongFactor, 0)));
+        const phase = Math.min(strip.directional.setupFrames - 1,
+          Math.floor(progress * strip.directional.setupFrames));
+        return validFrame(strip, strip.directional.setupStart + direction * strip.directional.setupFrames + phase);
+      }
+      if (setup !== SETUP.DEPLOYED) return validFrame(strip, direction);
+      if (!firing) return validFrame(strip, strip.directional.deployedStart + direction);
+    }
     if (firing) {
       const phase = Math.min(strip.directional.firingFrames - 1,
         Math.floor(clamp01(finite(renderContext.recoilPhase, 0)) * strip.directional.firingFrames));
@@ -339,7 +355,7 @@ class FrameStripUnitInstance {
     if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
       spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (this.strip.infantryVisualScale ?? 1);
     }
-    if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation || this.strip.panzerfaustCardinalAnimation) {
+    if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation || this.strip.panzerfaustCardinalAnimation || this.strip.directional?.setupFrames > 0) {
       const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
       this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     } else if (this.strip.poseSequence) {

@@ -34,7 +34,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
 
     const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const renderedInstance = renderedPool?.get?.(attacker.id);
-    const experimental = renderedInstance?.strip?.mgHumanAnimation || renderedInstance?.strip?.panzerfaustCardinalAnimation
+    const experimental = renderedInstance?.strip?.mgHumanAnimation || renderedInstance?.strip?.panzerfaustCardinalAnimation || renderedInstance?.strip?.directional?.setupFrames > 0
       ? {strip:renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
     const tank = this._experimentalTankFrameStrip?.(attacker);
     // The setting can be on while the atlas is still loading (or failed to load).
@@ -73,7 +73,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       map: this._map,
       stat,
     });
-    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation || experimental?.strip?.mgHumanAnimation || experimental?.strip?.panzerfaustCardinalAnimation){
+    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation || experimental?.strip?.mgHumanAnimation || experimental?.strip?.panzerfaustCardinalAnimation || experimental?.strip?.directional?.setupFrames > 0){
       const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
       const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
       const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;
@@ -83,7 +83,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       if (experimental.strip.panzerfaustCardinalAnimation) {
         fallbackFrame = panzerfaustCardinalFrame({strip: experimental.strip}, attacker, context || {});
       }
-      if (experimental.strip.riflemanEightAnimation || experimental.strip.mgHumanAnimation) {
+      if (experimental.strip.riflemanEightAnimation || experimental.strip.mgHumanAnimation || experimental.strip.directional?.setupFrames > 0) {
         const spec = experimental.strip.directional, count = spec.directionCount;
         const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
         fallbackFrame = spec.firingStart + direction * spec.firingFrames + Math.min(1, spec.firingFrames - 1);

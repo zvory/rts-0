@@ -77,6 +77,17 @@ explicitly requested experiment, followed by comparison with the rest of its she
 
 ## Author distinct states and transitions
 
+The authoring-only `anti-tank-pair` Lab profile is an opposing NE/SW support-weapon
+prototype. Its accepted 3D geometry, eight setup and four recoil poses per heading,
+generation provenance and provisional wheel-based registration live in
+[`anti-tank-pair-candidate-v1`](../../client/assets/rigs/anti-tank-pair-candidate-v1/README.md).
+Directional support strips may declare `setupStart`, `setupFrames` and
+`deployedStart` in their directional metadata; they sample authoritative setup
+progress before shot feedback, use `setupFacing` through deployment/teardown, and
+keep a folded hold while packed. `frameDirections` supplies explicit baked-heading
+indices for model-derived shadows across these non-locomotion frame layouts.
+Model acceptance does not approve generated sprites or enable normal-match routing.
+
 | State | Rifleman pose and motion |
 | --- | --- |
 | Relaxed idle | Natural planted stance, head upright, rifle lowered. |

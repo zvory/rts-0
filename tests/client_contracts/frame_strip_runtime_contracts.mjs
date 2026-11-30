@@ -14,6 +14,32 @@ import { RIFLEMAN_PNG_FRAME_STRIP } from "../../client/src/renderer/rigs/riflema
 import { WARRIOR_PNG_FRAME_STRIP } from "../../client/src/renderer/rigs/warrior_png_strip.js";
 import { WAR_PNG_FRAME_STRIP } from "../../client/src/renderer/rigs/disciple_png_strips.js";
 import { sampleWeaponRecoilCycle } from "../../client/src/weapon_recoil_cycle.js";
+import {STRIP as AT_PAIR} from '../../client/src/renderer/rigs/anti_tank_pair_candidate_metadata.js';
+
+// The partial two-view support-weapon family must expose every authored phase,
+// use commanded setup heading, and reverse cleanly on the existing deployment clock.
+for (let direction=0;direction<2;direction++) {
+  const facing=-Math.PI/4+direction*Math.PI;
+  const gun={kind:KIND.ANTI_TANK_GUN,state:STATE.IDLE,facing,weaponFacing:facing};
+  assert(frameStripFrameIndex(AT_PAIR,{...gun,setupState:SETUP.PACKED})===direction,'packed gun uses folded legs');
+  assert(frameStripFrameIndex(AT_PAIR,{...gun,setupState:SETUP.DEPLOYED})===2+direction,'deployed gun holds open legs');
+  for (const state of [SETUP.SETTING_UP,SETUP.TEARING_DOWN]) {
+    for (let phase=0;phase<8;phase++) {
+      const frame=frameStripFrameIndex(AT_PAIR,{...gun,weaponFacing:0,setupFacing:facing,setupState:state},
+        {setupVisual:{frameProgress:(phase+.5)/8},recoilProgress:1,recoilPhase:.5,recoilWeaponKind:WEAPON_KIND.ANTI_TANK_GUN});
+      assert(frame===4+direction*8+phase,'setup clock owns all eight phases, even with lingering shot feedback');
+    }
+  }
+  for (let phase=0;phase<4;phase++) {
+    const frame=frameStripFrameIndex(AT_PAIR,{...gun,setupState:SETUP.DEPLOYED},
+      {recoilProgress:1,recoilPhase:(phase+.5)/4,recoilWeaponKind:WEAPON_KIND.ANTI_TANK_GUN});
+    assert(frame===20+direction*4+phase,'AT recoil exposes all four poses');
+    assert(Math.sign(AT_PAIR.poseGeometry.muzzleByFrame[frame].x)===(direction===0?1:-1),'muzzle follows the authored opposing heading');
+  }
+  assert(frameStripFrameIndex(AT_PAIR,{...gun,setupState:SETUP.DEPLOYED},
+    {recoilProgress:1,recoilPhase:.4,recoilWeaponKind:WEAPON_KIND.RIFLEMAN_RIFLE})===2+direction,'unrelated weapon cannot trigger AT recoil');
+  assert(frameStripVisualFacing(AT_PAIR,gun)===0,'directional support gun is never rotated as a flat bitmap');
+}
 
 // Sample the real sword clock: the Yari clip must finish in 400 ms even though
 // sword feedback remains active for 720 ms. Minimap and worker use this same context.
