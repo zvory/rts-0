@@ -1,4 +1,5 @@
 import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
+import {supportRecoilOffset} from './rigs/directional_support_recoil.js';
 import {panzerfaustCardinalFrame} from "./rigs/panzerfaust_cardinal_animation.js";
 import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
 import { STATS } from "../config.js";
@@ -34,7 +35,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
 
     const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const renderedInstance = renderedPool?.get?.(attacker.id);
-    const experimental = renderedInstance?.strip?.mgHumanAnimation || renderedInstance?.strip?.panzerfaustCardinalAnimation
+    const experimental = renderedInstance?.strip?.mgHumanAnimation || renderedInstance?.strip?.panzerfaustCardinalAnimation || renderedInstance?.strip?.directional?.setupFrames > 0
       ? {strip:renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
     const tank = this._experimentalTankFrameStrip?.(attacker);
     // The setting can be on while the atlas is still loading (or failed to load).
@@ -73,7 +74,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       map: this._map,
       stat,
     });
-    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation || experimental?.strip?.mgHumanAnimation || experimental?.strip?.panzerfaustCardinalAnimation){
+    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation || experimental?.strip?.mgHumanAnimation || experimental?.strip?.panzerfaustCardinalAnimation || experimental?.strip?.directional?.setupFrames > 0){
       const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
       const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
       const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;
@@ -83,7 +84,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       if (experimental.strip.panzerfaustCardinalAnimation) {
         fallbackFrame = panzerfaustCardinalFrame({strip: experimental.strip}, attacker, context || {});
       }
-      if (experimental.strip.riflemanEightAnimation || experimental.strip.mgHumanAnimation) {
+      if (experimental.strip.riflemanEightAnimation || experimental.strip.mgHumanAnimation || experimental.strip.directional?.setupFrames > 0) {
         const spec = experimental.strip.directional, count = spec.directionCount;
         const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
         fallbackFrame = spec.firingStart + direction * spec.firingFrames + Math.min(1, spec.firingFrames - 1);
@@ -92,6 +93,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       const sinkInTrench = context?.occupiedTrench
         && (!experimental.strip.mgHumanAnimation || experimental.strip.trenchOccupant);
       origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+      const kick=supportRecoilOffset(experimental.strip,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,context);
+      origin.x+=kick.x*rigContainerScale(context);origin.y+=kick.y*rigContainerScale(context);
     }
     if (experimental) origin = uprightWorldPoint(this, attacker, origin);
     if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,

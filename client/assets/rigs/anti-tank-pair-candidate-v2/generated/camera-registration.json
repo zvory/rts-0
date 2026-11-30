@@ -1,0 +1,22 @@
+{
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "method": "Principal axis of the isolated forward barrel half; independent check of guide projection, not visual approval or a full camera reconstruction.",
+  "toleranceDegrees": 3,
+  "measurements": [
+    {
+      "heading": "ne",
+      "expectedBarrelAxisDegrees": -39.32268990964003,
+      "sourceBarrelAxisDegrees": -40.89688436984144,
+      "errorDegrees": -1.5741944602013973
+    },
+    {
+      "heading": "sw",
+      "expectedBarrelAxisDegrees": -39.32268990964003,
+      "sourceBarrelAxisDegrees": -40.05297701727955,
+      "errorDegrees": -0.7302871076395263
+    }
+  ]
+}

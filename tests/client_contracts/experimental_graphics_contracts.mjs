@@ -279,6 +279,9 @@ await import("../../scripts/check-rifleman-sixteen.mjs");
   assert.deepEqual(angles, [35, 0], "experimental graphics uses 55 degrees above ground (35 from vertical)");
   assert.deepEqual(flags, [true, false], "graphics preference still updates the worker");
   assert.equal(match.state.experimentalGraphicsEnabled, false);
+  match.visualProfile = {mapTiltDegrees:35};
+  applyMatchExperimentalGraphics(match,false);
+  assert.equal(angles.at(-1),35,'an explicit Lab camera keeps 55-degree elevation with experimental graphics disabled');
 }
 for (const mapTilt of [35, 45]) for (const y of [100, 400, 700]) for (const x of [150, 600, 1050]) {
   const view = { viewW: 1200, viewH: 800, mapTilt }, anchor = { x, y };

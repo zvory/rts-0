@@ -77,6 +77,23 @@ explicitly requested experiment, followed by comparison with the rest of its she
 
 ## Author distinct states and transitions
 
+The authoring-only `anti-tank-pair` Lab profile is an opposing NE/SW support-weapon
+prototype. Its accepted 3D geometry remains in the historical first-pass sources;
+the current eight setup poses and code-composited recoil poses, generation
+provenance and fixed guide-anchor registration live in
+[`anti-tank-pair-candidate-v2`](../../client/assets/rigs/anti-tank-pair-candidate-v2/README.md).
+Both the candidate and direct-model camera-comparison profiles explicitly hold
+35 degrees from vertical independently of the Experimental Graphics preference.
+Firing reuses identical carriage/wheel/leg pixels and translates only the upper
+assembly. A separate renderer-owned whole-unit kick moves body, muzzle, HP clearance
+and model-derived shadows together, without moving the authoritative world anchor.
+Directional support strips may declare `setupStart`, `setupFrames` and
+`deployedStart` in their directional metadata; they sample authoritative setup
+progress before shot feedback, use `setupFacing` through deployment/teardown, and
+keep a folded hold while packed. `frameDirections` supplies explicit baked-heading
+indices for model-derived shadows across these non-locomotion frame layouts.
+Model acceptance does not approve generated sprites or enable normal-match routing.
+
 | State | Rifleman pose and motion |
 | --- | --- |
 | Relaxed idle | Natural planted stance, head upright, rifle lowered. |

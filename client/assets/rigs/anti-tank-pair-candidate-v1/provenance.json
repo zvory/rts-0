@@ -1,0 +1,35 @@
+{
+  "status": "candidate-user-visual-review-required",
+  "generator": "built-in image_gen.imagegen",
+  "modelIdentifier": "not exposed by tool",
+  "transparentBackground": true,
+  "modelApproval": {
+    "date": "2026-11-30",
+    "scope": "Revision 2 geometry only",
+    "userText": "looks good, do a first pass at the gneraetions and give me a playable lab link"
+  },
+  "requests": [
+    {
+      "action": "setup",
+      "prompt": "prompts/setup.txt",
+      "referenceOrder": [
+        "references/setup-guide.png",
+        "references/style-concept.png"
+      ],
+      "output": "sources/setup.png",
+      "sha256": "04fecec119f9562078145c1425612f924114025705683866672dc80e472e3d07"
+    },
+    {
+      "action": "fire",
+      "prompt": "prompts/fire.txt",
+      "referenceOrder": [
+        "references/fire-guide.png",
+        "sources/setup.png",
+        "references/style-concept.png"
+      ],
+      "output": "sources/fire.png",
+      "sha256": "e476666bad3b5f86433a4d42864e8fb0985e2d6916240195ef72073ebbc40659",
+      "captureNote": "Exact request restored from this chat session image_gen.imagegen invocation after the initial asynchronous capture wrote undefined."
+    }
+  ]
+}

@@ -63,6 +63,14 @@
       "map": "1v1 No Terrain",
       "playerCount": 2,
       "filename": "panzerfaust-sixteen-candidates.json"
+    },
+    {
+      "id": "anti-tank-pair-candidate",
+      "title": "Anti-tank gun first-pass pair",
+      "description": "NE/SW candidate gun sprites: eight setup frames and four recoil frames each. Invulnerable practice tanks and a Rifleman for scale. Select the anti-tank-pair visual profile; other bearings snap to the closest authored view.",
+      "map": "Classic",
+      "playerCount": 2,
+      "filename": "anti-tank-pair-candidate.json"
     }
   ]
 }

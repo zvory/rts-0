@@ -1,4 +1,5 @@
 import {selectPanzerfaustPage} from './rigs/panzerfaust_cardinal_animation.js';
+import {supportRecoilDistance} from './rigs/directional_support_recoil.js';
 import { frameStripFrameIndex } from './rigs/frame_strip_runtime.js';
 import { rigContainerScale } from './rigs/animation.js';
 import { liveRigKeyForEntity } from './rigs/live_routing.js';
@@ -19,16 +20,18 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
     context.frameStripMoving = renderer._frameStripMovementVisual(entity, state).moving;
     const instance = renderer._liveRigPools?.liveUnitRigs?.get(entity.id);
     const frame = frameStripFrameIndex(strip, entity, context, instance || {});
-    const source = strip.shadowVolumesByFrame[frame];
+    let source = strip.shadowVolumesByFrame[frame];
     if (!source) continue;
+    const kick=supportRecoilDistance(strip,context);
+    if(kick)source=source.map(part=>({...part,center:[part.center[0]-kick,part.center[1],part.center[2]]}));
     const scale = rigContainerScale(context);
     const volumes = scale === 1 ? source : source.map(part => ({
       ...part, center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),
     }));
     const spec = strip.directional;
-    const direction = frame < spec.runStart ? Math.floor(frame / spec.idleFrames)
+    const direction = strip.frameDirections?.[frame] ?? (frame < spec.runStart ? Math.floor(frame / spec.idleFrames)
       : frame < spec.firingStart ? Math.floor((frame - spec.runStart) / spec.runFrames)
-        : Math.floor((frame - spec.firingStart) / spec.firingFrames);
+        : Math.floor((frame - spec.firingStart) / spec.firingFrames));
     result.set(entity.id, { volumes, facing: spec.firstFacing + direction * Math.PI * 2 / spec.directionCount });
   }
   return result;

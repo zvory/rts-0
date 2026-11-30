@@ -1,0 +1,811 @@
+{
+  "schemaVersion": 1,
+  "name": "anti-tank-gun-model-candidate-v2",
+  "units": "metres",
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "pixelsPerUnit": 150,
+  "primitives": [
+    {
+      "shape": "box",
+      "id": "axle-frame",
+      "center": [
+        0,
+        0,
+        0.57
+      ],
+      "size": [
+        0.62,
+        1.2,
+        0.23
+      ],
+      "color": [
+        204,
+        30,
+        162
+      ],
+      "group": "carriage",
+      "yaw": 0
+    },
+    {
+      "shape": "tube",
+      "id": "axle",
+      "start": [
+        0,
+        -0.87,
+        0.52
+      ],
+      "end": [
+        0,
+        0.87,
+        0.52
+      ],
+      "radius": 0.095,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "tube",
+      "id": "tire--1",
+      "start": [
+        0,
+        -0.89,
+        0.52
+      ],
+      "end": [
+        0,
+        -0.63,
+        0.52
+      ],
+      "radius": 0.52,
+      "color": [
+        30,
+        32,
+        36
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "tube",
+      "id": "rim--1",
+      "start": [
+        0,
+        -0.905,
+        0.52
+      ],
+      "end": [
+        0,
+        -0.615,
+        0.52
+      ],
+      "radius": 0.32,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "tube",
+      "id": "hub--1",
+      "start": [
+        0,
+        -0.93,
+        0.52
+      ],
+      "end": [
+        0,
+        -0.59,
+        0.52
+      ],
+      "radius": 0.14,
+      "color": [
+        105,
+        112,
+        121
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "box",
+      "id": "cradle-upright--1",
+      "center": [
+        -0.08,
+        -0.29,
+        0.88
+      ],
+      "size": [
+        0.4,
+        0.16,
+        0.56
+      ],
+      "color": [
+        204,
+        30,
+        162
+      ],
+      "group": "carriage",
+      "yaw": 0
+    },
+    {
+      "shape": "tube",
+      "id": "trunnion--1",
+      "start": [
+        -0.02,
+        -0.26,
+        1.05
+      ],
+      "end": [
+        -0.02,
+        -0.43,
+        1.05
+      ],
+      "radius": 0.14,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "tube",
+      "id": "tire-1",
+      "start": [
+        0,
+        0.63,
+        0.52
+      ],
+      "end": [
+        0,
+        0.89,
+        0.52
+      ],
+      "radius": 0.52,
+      "color": [
+        30,
+        32,
+        36
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "tube",
+      "id": "rim-1",
+      "start": [
+        0,
+        0.615,
+        0.52
+      ],
+      "end": [
+        0,
+        0.905,
+        0.52
+      ],
+      "radius": 0.32,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "tube",
+      "id": "hub-1",
+      "start": [
+        0,
+        0.59,
+        0.52
+      ],
+      "end": [
+        0,
+        0.93,
+        0.52
+      ],
+      "radius": 0.14,
+      "color": [
+        105,
+        112,
+        121
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "box",
+      "id": "cradle-upright-1",
+      "center": [
+        -0.08,
+        0.29,
+        0.88
+      ],
+      "size": [
+        0.4,
+        0.16,
+        0.56
+      ],
+      "color": [
+        204,
+        30,
+        162
+      ],
+      "group": "carriage",
+      "yaw": 0
+    },
+    {
+      "shape": "tube",
+      "id": "trunnion-1",
+      "start": [
+        -0.02,
+        0.26,
+        1.05
+      ],
+      "end": [
+        -0.02,
+        0.43,
+        1.05
+      ],
+      "radius": 0.14,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "box",
+      "id": "breech",
+      "center": [
+        -0.41,
+        0,
+        1.1
+      ],
+      "size": [
+        0.72,
+        0.5,
+        0.46
+      ],
+      "color": [
+        204,
+        30,
+        162
+      ],
+      "group": "recoil",
+      "yaw": 0
+    },
+    {
+      "shape": "box",
+      "id": "breech-block",
+      "center": [
+        -0.81,
+        0,
+        1.1
+      ],
+      "size": [
+        0.08,
+        0.34,
+        0.31
+      ],
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "recoil",
+      "yaw": 0
+    },
+    {
+      "shape": "tube",
+      "id": "barrel",
+      "start": [
+        -0.04,
+        0,
+        1.12
+      ],
+      "end": [
+        2.5,
+        0,
+        1.12
+      ],
+      "radius": 0.085,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "recoil"
+    },
+    {
+      "shape": "tube",
+      "id": "barrel-root",
+      "start": [
+        -0.02,
+        0,
+        1.12
+      ],
+      "end": [
+        0.92,
+        0,
+        1.12
+      ],
+      "radius": 0.15,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "recoil"
+    },
+    {
+      "shape": "tube",
+      "id": "recoil-cylinder--1",
+      "start": [
+        -0.38,
+        -0.19,
+        1.16
+      ],
+      "end": [
+        0.95,
+        -0.19,
+        1.16
+      ],
+      "radius": 0.09,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "recoil"
+    },
+    {
+      "shape": "tube",
+      "id": "recoil-cylinder-1",
+      "start": [
+        -0.38,
+        0.19,
+        1.16
+      ],
+      "end": [
+        0.95,
+        0.19,
+        1.16
+      ],
+      "radius": 0.09,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "recoil"
+    },
+    {
+      "shape": "box",
+      "id": "brake-top",
+      "center": [
+        2.56,
+        0,
+        1.23
+      ],
+      "size": [
+        0.35,
+        0.25,
+        0.05
+      ],
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "recoil",
+      "yaw": 0
+    },
+    {
+      "shape": "box",
+      "id": "brake-bottom",
+      "center": [
+        2.56,
+        0,
+        1.01
+      ],
+      "size": [
+        0.35,
+        0.25,
+        0.05
+      ],
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "recoil",
+      "yaw": 0
+    },
+    {
+      "shape": "box",
+      "id": "brake-side--1",
+      "center": [
+        2.56,
+        -0.11,
+        1.12
+      ],
+      "size": [
+        0.35,
+        0.035,
+        0.2
+      ],
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "recoil",
+      "yaw": 0
+    },
+    {
+      "shape": "box",
+      "id": "brake-side-1",
+      "center": [
+        2.56,
+        0.11,
+        1.12
+      ],
+      "size": [
+        0.35,
+        0.035,
+        0.2
+      ],
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "recoil",
+      "yaw": 0
+    },
+    {
+      "shape": "box",
+      "id": "muzzle-interior",
+      "center": [
+        2.4,
+        0,
+        1.12
+      ],
+      "size": [
+        0.015,
+        0.18,
+        0.17
+      ],
+      "color": [
+        12,
+        13,
+        15
+      ],
+      "group": "recoil",
+      "yaw": 0
+    },
+    {
+      "shape": "tube",
+      "id": "elevation-handwheel",
+      "start": [
+        -0.28,
+        0.44,
+        0.91
+      ],
+      "end": [
+        -0.28,
+        0.5,
+        0.91
+      ],
+      "radius": 0.17,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "tube",
+      "id": "left-hinge",
+      "start": [
+        -0.24,
+        -0.31,
+        0.46
+      ],
+      "end": [
+        -0.24,
+        -0.31,
+        0.72
+      ],
+      "radius": 0.13,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "box",
+      "id": "left-beam",
+      "center": [
+        -1.1579869280115052,
+        -0.8399999999999999,
+        0.39999999999999997
+      ],
+      "size": [
+        2.12,
+        0.16,
+        0.2
+      ],
+      "color": [
+        204,
+        30,
+        162
+      ],
+      "group": "trail-left",
+      "yaw": 0.5235987755982988
+    },
+    {
+      "shape": "box",
+      "id": "left-spade",
+      "center": [
+        -2.093294364098699,
+        -1.38,
+        0.10999999999999999
+      ],
+      "size": [
+        0.3,
+        0.48,
+        0.11
+      ],
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-left",
+      "yaw": 0.5235987755982988
+    },
+    {
+      "shape": "box",
+      "id": "left-spade-upright",
+      "center": [
+        -2.0413328398716324,
+        -1.3499999999999999,
+        0.24999999999999994
+      ],
+      "size": [
+        0.12,
+        0.34,
+        0.31
+      ],
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-left",
+      "yaw": 0.5235987755982988
+    },
+    {
+      "shape": "tube",
+      "id": "left-handle-a",
+      "start": [
+        -1.4570765814495916,
+        -1.0819615242270662,
+        0.51
+      ],
+      "end": [
+        -1.4570765814495916,
+        -1.0819615242270662,
+        0.62
+      ],
+      "radius": 0.025,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-left"
+    },
+    {
+      "shape": "tube",
+      "id": "left-handle-b",
+      "start": [
+        -1.2145894683899487,
+        -0.9419615242270662,
+        0.51
+      ],
+      "end": [
+        -1.2145894683899487,
+        -0.9419615242270662,
+        0.62
+      ],
+      "radius": 0.025,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-left"
+    },
+    {
+      "shape": "tube",
+      "id": "left-handle",
+      "start": [
+        -1.4570765814495916,
+        -1.0819615242270662,
+        0.62
+      ],
+      "end": [
+        -1.2145894683899487,
+        -0.9419615242270662,
+        0.62
+      ],
+      "radius": 0.025,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-left"
+    },
+    {
+      "shape": "tube",
+      "id": "right-hinge",
+      "start": [
+        -0.24,
+        0.31,
+        0.46
+      ],
+      "end": [
+        -0.24,
+        0.31,
+        0.72
+      ],
+      "radius": 0.13,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "carriage"
+    },
+    {
+      "shape": "box",
+      "id": "right-beam",
+      "center": [
+        -1.1579869280115052,
+        0.8399999999999999,
+        0.39999999999999997
+      ],
+      "size": [
+        2.12,
+        0.16,
+        0.2
+      ],
+      "color": [
+        204,
+        30,
+        162
+      ],
+      "group": "trail-right",
+      "yaw": -0.5235987755982988
+    },
+    {
+      "shape": "box",
+      "id": "right-spade",
+      "center": [
+        -2.093294364098699,
+        1.38,
+        0.10999999999999999
+      ],
+      "size": [
+        0.3,
+        0.48,
+        0.11
+      ],
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-right",
+      "yaw": -0.5235987755982988
+    },
+    {
+      "shape": "box",
+      "id": "right-spade-upright",
+      "center": [
+        -2.0413328398716324,
+        1.3499999999999999,
+        0.24999999999999994
+      ],
+      "size": [
+        0.12,
+        0.34,
+        0.31
+      ],
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-right",
+      "yaw": -0.5235987755982988
+    },
+    {
+      "shape": "tube",
+      "id": "right-handle-a",
+      "start": [
+        -1.5170765814495917,
+        0.9780384757729335,
+        0.51
+      ],
+      "end": [
+        -1.5170765814495917,
+        0.9780384757729335,
+        0.62
+      ],
+      "radius": 0.025,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-right"
+    },
+    {
+      "shape": "tube",
+      "id": "right-handle-b",
+      "start": [
+        -1.2745894683899488,
+        0.8380384757729336,
+        0.51
+      ],
+      "end": [
+        -1.2745894683899488,
+        0.8380384757729336,
+        0.62
+      ],
+      "radius": 0.025,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-right"
+    },
+    {
+      "shape": "tube",
+      "id": "right-handle",
+      "start": [
+        -1.5170765814495917,
+        0.9780384757729335,
+        0.62
+      ],
+      "end": [
+        -1.2745894683899488,
+        0.8380384757729336,
+        0.62
+      ],
+      "radius": 0.025,
+      "color": [
+        65,
+        71,
+        79
+      ],
+      "group": "trail-right"
+    }
+  ]
+}

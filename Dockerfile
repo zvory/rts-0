@@ -167,6 +167,15 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/fixed.png \
     && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/paint.png \
     && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-paint.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png \
