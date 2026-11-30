@@ -1,7 +1,11 @@
-# Panzerfaust cardinal key-pose candidates
+# Panzerfaust cardinal key-pose reference
 
-Candidate art for user review, **not visually approved** and not selected by default.
-The user requested one sixteen-cell batch and a playable Lab preview on 2026-11-30.
+The user approved the existing four-cardinal key-pose sheet and its sole-calibrated
+packed appearance in the playable Lab on 2026-11-30, then requested this set be merged.
+`approval.json` records the exact scope, source and reviewed layer hashes. The
+review does not approve future drawings or a finished animation. This set is not
+selected by default. The original asset/profile names retain their candidate suffix
+for provenance; those names do not broaden the approval scope.
 The opt-in `panzerfaust-cardinal` visual profile selects the loaded-unit review strip.
 Unloaded units retain the existing rifleman presentation.
 
@@ -34,7 +38,8 @@ This is a **key-pose study, not a finished animation**. The runtime's 256 animat
 slots reuse these 16 unique drawings: one run pose is held, missing equip/recoil
 intermediates hold the nearest key, rifle firing holds idle, and other headings snap
 to their nearest cardinal. Full running, rifle firing, launcher recovery and the
-remaining directions are deferred pending user visual review. Launch effects and
+remaining directions are outside this approved key-pose scope and require their own
+user visual review. Launch effects and
 shadows retain existing renderer behavior; this sheet does not validate their final
 alignment. The opt-in `panzerfaust-cardinal-candidate` Lab setup bundles the existing
 1v1 No Terrain map for repeatable review. It changes no default match visuals.
