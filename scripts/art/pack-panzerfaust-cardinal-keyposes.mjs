@@ -9,21 +9,24 @@ const sheet=read('sources/cardinal-keyposes.png'),cardinalRows=[2,3,0,1],slotCol
 const cellCache=new Map();
 const sample=(d,pose)=>{const row=cardinalRows[Math.round(d/4)%4],column=slotColumn[pose],key=row*4+column;if(!cellCache.has(key))cellCache.set(key,extractCell(sheet,{column,row,columns:4,rows:4}));return cellCache.get(key);};
 const median=a=>a.toSorted((a,b)=>a-b).slice(1,3).reduce((a,b)=>a+b,0)/2;
-const referenceSpans=[0,4,8,12].map(d=>{const f=d*4;return (rifle.frameOrigins[f][1]-rifle.poseGeometry.frameBounds[f].y)*rifle.worldScale});
-const seedSpans=[0,4,8,12].map(d=>standingLandmarks(sample(d,0),'panzerfaust').span),sharedScale=median(referenceSpans)/median(seedSpans)/worldScale;
+const referenceSpans=[0,4,8,12].map(d=>{const f=d*4;return (rifle.poseGeometry.frameBounds[f].height-1)*rifle.worldScale});
+// Brown cuffs can outrank soles in the legacy component detector. These upright
+// key poses have boots as the lowest body pixels; use their visible sole baseline.
+function bodyLandmarks(cell){const legacy=standingLandmarks(cell,'panzerfaust');return {...legacy,pivot:{x:legacy.pivot.x,y:cell.stats.bottom},span:cell.stats.bottom-legacy.headTop};}
+const seedSpans=[0,4,8,12].map(d=>bodyLandmarks(sample(d,0)).span),sharedScale=median(referenceSpans)/median(seedSpans)/worldScale;
 const all=[];
 for(const[unit,roles]of Object.entries(ANIMATION_ROLES)){
  if(unit!=='panzerfaust')continue;
  const fixed=new PNG({width,height}),paint=new PNG({width,height}),coverage=new PNG({width,height}),registrations=[],frameBounds=[],muzzles=[],origins=[];let missing=0;
  for(let d=0;d<16;d++){
   const heading=['south','ssw','sw','wsw','west','wnw','nw','nnw','north','nne','ne','ene','east','ese','se','sse'][d],file='sources/cardinal-keyposes.png';
-  const idle=sample(d,0),idleFeet=standingLandmarks(idle,unit),scale=sharedScale;
+  const idle=sample(d,0),idleFeet=bodyLandmarks(idle),scale=sharedScale;
   for(let pose=0;pose<16;pose++){
    const frame=d*16+pose,s=sample(d,pose),role=roles[pose],prone=unit==='machine_gunner'&&pose>=9&&pose<=11;
    if(s.paint.length<20)throw Error('No team material '+unit+' '+heading+' '+role);
    const factor=scale;let pivot;
    if(role.startsWith('run-'))pivot=[s.stats.cx-(idle.stats.cx-idleFeet.pivot.x),idleFeet.pivot.y];
-   else{const feet=standingLandmarks(s,unit).pivot;pivot=[feet.x,feet.y];}
+   else{const feet=bodyLandmarks(s).pivot;pivot=[feet.x,feet.y];}
    const b=s.stats,lo=[(b.left-pivot[0])*factor,(b.top-pivot[1])*factor],hi=[(b.right+1-pivot[0])*factor,(b.bottom+1-pivot[1])*factor],margin=3;
    if(hi.some((v,a)=>v-lo[a]>size-margin*2))throw Error(`Frame too large ${unit}/${heading}/${role}: ${hi.map((v,a)=>v-lo[a])}`);
    const texturePivot=[0,1].map(a=>Math.max(margin-lo[a],Math.min(size-margin-hi[a],prone||a===0?64:112))),ox=texturePivot[0]-pivot[0]*factor,oy=texturePivot[1]-pivot[1]*factor,sums=new Float64Array(size*size*6);let clipped=0;

@@ -6,15 +6,15 @@
     46.5,
     46.5,
     41,
-    38.23053987349718
+    46
   ],
   "seedSpans": [
-    158.5,
-    158,
-    156.5,
-    163.5
+    192,
+    196,
+    186,
+    202
   ],
-  "sharedScale": 0.4607688256977357,
+  "sharedScale": 0.3973367697594502,
   "unit": "panzerfaust",
   "roles": [
     "idle",
@@ -53,13 +53,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -85,13 +85,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -117,13 +117,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -149,13 +149,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -181,13 +181,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -213,13 +213,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -245,13 +245,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -277,13 +277,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -315,7 +315,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -347,7 +347,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -379,7 +379,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -405,13 +405,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -437,13 +437,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -469,13 +469,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -507,7 +507,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -533,13 +533,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -565,13 +565,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -597,13 +597,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -629,13 +629,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -661,13 +661,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -693,13 +693,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -725,13 +725,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -757,13 +757,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -789,13 +789,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -827,7 +827,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -859,7 +859,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -891,7 +891,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -917,13 +917,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -949,13 +949,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -981,13 +981,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1019,7 +1019,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1045,13 +1045,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1077,13 +1077,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1109,13 +1109,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1141,13 +1141,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1173,13 +1173,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1205,13 +1205,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1237,13 +1237,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1269,13 +1269,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1301,13 +1301,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1333,13 +1333,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1365,13 +1365,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1397,13 +1397,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1429,13 +1429,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1461,13 +1461,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1493,13 +1493,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1525,13 +1525,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1557,13 +1557,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1589,13 +1589,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1621,13 +1621,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1653,13 +1653,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1685,13 +1685,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1717,13 +1717,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1749,13 +1749,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1781,13 +1781,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1813,13 +1813,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1845,13 +1845,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1877,13 +1877,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1909,13 +1909,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1941,13 +1941,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -1973,13 +1973,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2005,13 +2005,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2037,13 +2037,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2069,13 +2069,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2101,13 +2101,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2133,13 +2133,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2165,13 +2165,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2197,13 +2197,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2229,13 +2229,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2261,13 +2261,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2293,13 +2293,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2325,13 +2325,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2357,13 +2357,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2389,13 +2389,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2421,13 +2421,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2453,13 +2453,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2485,13 +2485,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2517,13 +2517,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2549,13 +2549,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2581,13 +2581,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2613,13 +2613,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2645,13 +2645,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2677,13 +2677,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2709,13 +2709,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2741,13 +2741,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2773,13 +2773,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2805,13 +2805,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2837,13 +2837,13 @@
       },
       "sourcePivot": [
         167.83625496807286,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        108.41232227488152
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2869,13 +2869,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2901,13 +2901,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2933,13 +2933,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2965,13 +2965,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -2997,13 +2997,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3029,13 +3029,13 @@
       },
       "sourcePivot": [
         150.60416666666669,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3061,13 +3061,13 @@
       },
       "sourcePivot": [
         161.78333333333333,
-        221.5
+        260
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3093,13 +3093,13 @@
       },
       "sourcePivot": [
         170.89655172413794,
-        222
+        260
       ],
       "texturePivot": [
         64,
-        107.03001579778831
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3125,13 +3125,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3157,13 +3157,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3189,13 +3189,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3221,13 +3221,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3253,13 +3253,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3285,13 +3285,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3317,13 +3317,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3349,13 +3349,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3381,13 +3381,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3413,13 +3413,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3445,13 +3445,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3477,13 +3477,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3509,13 +3509,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3541,13 +3541,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3573,13 +3573,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3605,13 +3605,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3637,13 +3637,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3669,13 +3669,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3701,13 +3701,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3733,13 +3733,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3765,13 +3765,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3797,13 +3797,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3829,13 +3829,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3861,13 +3861,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3893,13 +3893,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3925,13 +3925,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3957,13 +3957,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -3989,13 +3989,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4021,13 +4021,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4053,13 +4053,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4085,13 +4085,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4117,13 +4117,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4149,13 +4149,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4181,13 +4181,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4213,13 +4213,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4245,13 +4245,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4277,13 +4277,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4309,13 +4309,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4341,13 +4341,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4373,13 +4373,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4405,13 +4405,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4437,13 +4437,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4469,13 +4469,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4501,13 +4501,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4533,13 +4533,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4565,13 +4565,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4597,13 +4597,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4629,13 +4629,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4661,13 +4661,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4693,13 +4693,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4725,13 +4725,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4757,13 +4757,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4789,13 +4789,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4821,13 +4821,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4853,13 +4853,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4885,13 +4885,13 @@
       },
       "sourcePivot": [
         137.72647064207365,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        100.80963665086887
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4917,13 +4917,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4949,13 +4949,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -4981,13 +4981,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5013,13 +5013,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5045,13 +5045,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5077,13 +5077,13 @@
       },
       "sourcePivot": [
         160.16666666666669,
-        233
+        258
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5109,13 +5109,13 @@
       },
       "sourcePivot": [
         164.6875,
-        230
+        258
       ],
       "texturePivot": [
         64,
-        111.63770405476566
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5141,13 +5141,13 @@
       },
       "sourcePivot": [
         133.78571428571428,
-        228.5
+        258
       ],
       "texturePivot": [
         64,
-        110.94655081621906
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5173,13 +5173,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5205,13 +5205,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5237,13 +5237,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5269,13 +5269,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5301,13 +5301,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5333,13 +5333,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5365,13 +5365,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5397,13 +5397,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5429,13 +5429,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5461,13 +5461,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5493,13 +5493,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5525,13 +5525,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5557,13 +5557,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5589,13 +5589,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5621,13 +5621,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5653,13 +5653,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5685,13 +5685,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5717,13 +5717,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5749,13 +5749,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5781,13 +5781,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5813,13 +5813,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5845,13 +5845,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5877,13 +5877,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5909,13 +5909,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5941,13 +5941,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -5973,13 +5973,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6005,13 +6005,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6037,13 +6037,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6069,13 +6069,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6101,13 +6101,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6133,13 +6133,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6165,13 +6165,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6197,13 +6197,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6229,13 +6229,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6261,13 +6261,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6293,13 +6293,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6325,13 +6325,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6357,13 +6357,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6389,13 +6389,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6421,13 +6421,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6453,13 +6453,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6485,13 +6485,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6517,13 +6517,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6549,13 +6549,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6581,13 +6581,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6613,13 +6613,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6645,13 +6645,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6677,13 +6677,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6709,13 +6709,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6741,13 +6741,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6773,13 +6773,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6805,13 +6805,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6837,13 +6837,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6869,13 +6869,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6901,13 +6901,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6933,13 +6933,13 @@
       },
       "sourcePivot": [
         169.12558069484592,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6965,13 +6965,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -6997,13 +6997,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7029,13 +7029,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7061,13 +7061,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7093,13 +7093,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7125,13 +7125,13 @@
       },
       "sourcePivot": [
         152.55128205128204,
-        235.5
+        261
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7157,13 +7157,13 @@
       },
       "sourcePivot": [
         144.76739130434783,
-        230.5
+        261
       ],
       "texturePivot": [
         64,
-        110.48578199052133
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7189,13 +7189,13 @@
       },
       "sourcePivot": [
         167.5,
-        220.5
+        259
       ],
       "texturePivot": [
         64,
-        106.79963138493943
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7221,13 +7221,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7253,13 +7253,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7285,13 +7285,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7317,13 +7317,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7349,13 +7349,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7381,13 +7381,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7413,13 +7413,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7445,13 +7445,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7483,7 +7483,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7515,7 +7515,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7547,7 +7547,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7573,13 +7573,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7605,13 +7605,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7637,13 +7637,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7675,7 +7675,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7701,13 +7701,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7733,13 +7733,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7765,13 +7765,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7797,13 +7797,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7829,13 +7829,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7861,13 +7861,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7893,13 +7893,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7925,13 +7925,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7957,13 +7957,13 @@
       },
       "sourcePivot": [
         127.43718876891876,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        104.49578725645077
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -7995,7 +7995,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -8027,7 +8027,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -8059,7 +8059,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -8085,13 +8085,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -8117,13 +8117,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -8149,13 +8149,13 @@
       },
       "sourcePivot": [
         158.9047619047619,
-        256.5
+        262
       ],
       "texturePivot": [
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -8187,7 +8187,7 @@
         64,
         112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,
@@ -8213,13 +8213,13 @@
       },
       "sourcePivot": [
         130.38888888888889,
-        228.5
+        262
       ],
       "texturePivot": [
         64,
-        109.10347551342812
+        112
       ],
-      "scale": 0.4607688256977357,
+      "scale": 0.3973367697594502,
       "worldScale": 0.6,
       "sourceBorderPixels": 0,
       "clipped": 0,

@@ -24,7 +24,8 @@ The packer splits cloth materials at source resolution before area filtering.
 It checks nonempty material coverage, clipping and reconstructed alpha in three
 team colors (maximum one byte quantization error). One shared scale for the entire
 sheet matches the median helmet-to-foot span of the four current cardinal rifleman
-idle references. No per-direction or per-action size fitting or nonuniform stretching
+idle references. Use visible boot soles rather than the legacy detector's brown
+cuff components for the foot baseline. No per-direction or per-action size fitting or nonuniform stretching
 is applied. Feet establish translation; running retains the idle ground baseline.
 The measurements, exact source hashes, cells, origins, bounds and muzzle points are
 saved in `generated/panzerfaust-registration.json`.
