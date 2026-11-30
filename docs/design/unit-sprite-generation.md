@@ -219,12 +219,18 @@ have passed their review stage. Technical review cannot substitute for that user
 
 ### Approved opposing-pair MG baseline
 
-The experimental ground machine gunner uses `machine-gunner-joint-eight-v1`.
+The experimental ground machine gunner uses `machine-gunner-joint-sixteen-v1`
+for all sixteen headings (160 cells). The user approved the full set in the
+playable Lab on 2026-11-30; `approval.json` retains that decision and the reviewed
+layer hashes. The earlier `machine-gunner-joint-eight-v1` remains its immutable
+eight-heading source.
 Each pair seed includes the full idle/run/prone/lowering range in both opposing
 headings, followed by paired run and lowering sheets. Every subsequent request
 retains the original NE/SW seed and original successful activity contacts; a new
 pair never replaces that canonical source. Exact provenance lives beside the art.
 The 2026-11-29 user approval includes the exported E/W prone proportional
 adjustments. Rebuilds apply that export once about the original pivots, preserving
-NE/SW pixels exactly. The legacy standing trench strip remains active in trenches.
+all original eight-heading pixels, origins, muzzles and shadows exactly when
+packing the sixteen-heading atlas. The legacy standing trench strip remains active
+in trenches. Only transparent padding changes to keep the atlas under 2048 pixels.
 Additional headings remain candidates until explicitly approved by the user.
