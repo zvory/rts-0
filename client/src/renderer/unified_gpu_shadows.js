@@ -1,3 +1,4 @@
+import {DIRECTIONAL_INFANTRY_VISUAL_SCALE} from './rigs/infantry_visual_scale.js';
 import {experimentalInfantryShadowVolumes} from "./infantry_shadow_pose.js";
 import {experimentalTankShadowVolumes} from "./tank_shadow_pose.js";
 import { KIND } from "../protocol.js";
@@ -338,11 +339,14 @@ export class UnifiedGpuShadowLayer {
     for (const entity of entities || []) {
       const vehicleReady = entity.kind === KIND.SCOUT_CAR ? viewport?.experimentalScout : viewport?.experimentalTank;
       const frameStripShadow = viewport?.frameStripShadowOverrides?.get(entity.id);
-      const volumes = frameStripShadow?.volumes || (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
+      let volumes = frameStripShadow?.volumes || (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
         || (viewport?.experimentalInfantry
           ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null)
         || proxyVolumesFor(entity);
       if (!volumes || entity?.visionOnly) continue;
+      if (!frameStripShadow && viewport?.experimentalInfantry && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
+        volumes = volumes.map(part => ({...part, center:part.center.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE), size:part.size.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE)}));
+      }
       const x = finite(entity.x, 0);
       const y = finite(entity.y, 0);
       const facing = frameStripShadow ? frameStripShadow.facing : viewport?.experimentalInfantry && entity.kind===KIND.MACHINE_GUNNER && entity.setupState!=="packed" ? finite(entity.weaponFacing,finite(entity.facing,0)) : finite(entity.facing, 0);

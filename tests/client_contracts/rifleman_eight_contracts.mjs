@@ -14,7 +14,10 @@ import { createInspectionPngPixiFactory, FakeContainer } from '../helpers/rig_in
 await import('../rifleman_alpha_contracts.mjs');
 
 const renderer = { _experimentalGraphicsEnabled: true, _visualFrameStripTextureFor: () => ({}) };
-assert.equal(_experimentalRiflemanFrameStrip.call(renderer).strip, selectedStrip, 'opt-in selects the approved set');
+const routedStrip = _experimentalRiflemanFrameStrip.call(renderer).strip;
+assert.equal(routedStrip.image, selectedStrip.image, 'opt-in selects the approved artwork');
+assert.equal(routedStrip.worldScale, selectedStrip.worldScale * 0.7, 'directional infantry uses the approved 70% calibration');
+assert.equal(_experimentalRiflemanFrameStrip.call(renderer).strip, routedStrip, 'calibrated metadata is cached');
 renderer._experimentalGraphicsEnabled = false;
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer), null, 'opt-out restores the normal route');
 assert.equal(strip.groundContactShadow, false);
