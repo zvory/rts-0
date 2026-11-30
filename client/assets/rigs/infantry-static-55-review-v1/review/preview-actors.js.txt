@@ -1,0 +1,4 @@
+export function staticReviewActor(e){
+ if(e.kind!=='rifleman')return null;
+ for(let group=0;group<6;group++){const ox=900+(group%3)*800,oy=1600+Math.floor(group/3)*600,c=Math.round((e.x-ox)/100),r=Math.round((e.y-oy)/100);if(c>=0&&c<4&&r>=0&&r<4&&Math.abs(e.x-ox-c*100)<10&&Math.abs(e.y-oy-r*100)<10){const index=r*4+c;return{group,index,frame:group*16+index,facing:Math.PI/2+index*Math.PI/8,prone:group>=3};}}return null;
+}

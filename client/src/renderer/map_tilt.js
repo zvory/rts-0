@@ -14,18 +14,22 @@ export class MapTiltPresentation {
     const w = renderer.screen.width;
     const h = renderer.screen.height;
     const resolution = renderer.resolution;
-    if (!this.texture || this.texture.width !== w * 2 || this.texture.height !== h * 2
-      || this.texture.source.resolution !== resolution) {
-      this.destroy();
+    if (!this.texture) {
       this.texture = PIXI.RenderTexture.create({ width: w * 2, height: h * 2, resolution });
       this.mesh = new PIXI.PerspectiveMesh({ texture: this.texture, verticesX: 32, verticesY: 32 });
       stage.addChildAt(this.mesh, 0);
+    } else if (this.texture.width !== w * 2 || this.texture.height !== h * 2
+      || this.texture.source.resolution !== resolution) {
+      // Keep the source alive: Pixi caches bind groups for this presented texture.
+      // Destroying it on a viewport/DPR change invalidates a group still in use.
+      this.texture.resize(w * 2, h * 2, resolution);
     }
     const state = { viewW: w, viewH: h, mapTilt: degrees };
     const project = (x, y) => {
       const point = tiltScreen(state, { x: w / 2 + x, y: h / 2 + y });
       return [point.x, point.y];
     };
+    this.mesh.visible = true;
     this.mesh.setCorners(...project(-w, -h), ...project(w, -h),
       ...project(w, h), ...project(-w, h));
     world.visible = true;
@@ -51,8 +55,9 @@ export function presentBattlefield(renderer) {
     renderer._mapTiltPresentation ||= new MapTiltPresentation(renderer.app);
     renderer._mapTiltPresentation.present(renderer.world, renderer._mapTiltDegrees);
   } else {
-    renderer._mapTiltPresentation?.destroy();
-    renderer._mapTiltPresentation = null;
+    // Retain the source until renderer teardown, including preference off/on cycles.
+    if (renderer._mapTiltPresentation?.mesh) renderer._mapTiltPresentation.mesh.visible = false;
+    renderer.world.visible = true;
     renderer.app.render();
   }
 }

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
+import './machine_gunner_human_contracts.mjs';
 import { assertAntiTankTrailContracts } from "./helpers/anti_tank_trail_contracts.mjs";
 import assert from "node:assert/strict";
+import { assertMachineGunnerOverlayContracts } from "./helpers/machine_gunner_overlay_contracts.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1486,5 +1488,7 @@ function test(name, fn) {
   }
   console.log(`ok - ${name}`);
 }
+
+test("Lab MG overlays follow the rendered candidate in regular and reveal pools", assertMachineGunnerOverlayContracts);
 
 main();

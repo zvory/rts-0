@@ -1,0 +1,8219 @@
+{
+  "status": "animation-candidates-authorized-for-experimental-review",
+  "unit": "rifleman",
+  "roles": [
+    "idle",
+    "ready",
+    "run-1",
+    "run-2",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "raise-low",
+    "raise-mid",
+    "raise-high",
+    "aim",
+    "shot",
+    "recoil",
+    "bolt",
+    "lower"
+  ],
+  "frameCount": 256,
+  "worldScale": 0.6,
+  "maxAlphaError": 1,
+  "registrations": [
+    {
+      "frame": 0,
+      "heading": "south",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.87357142857144,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 142,
+        "y": 301
+      }
+    },
+    {
+      "frame": 1,
+      "heading": "south",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        154.23684210526315,
+        261.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 125,
+        "y": 273
+      }
+    },
+    {
+      "frame": 2,
+      "heading": "south",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.87357142857144,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 153,
+        "y": 285
+      }
+    },
+    {
+      "frame": 3,
+      "heading": "south",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.87357142857144,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 151,
+        "y": 285
+      }
+    },
+    {
+      "frame": 4,
+      "heading": "south",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        162.87357142857144,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 161,
+        "y": 281
+      }
+    },
+    {
+      "frame": 5,
+      "heading": "south",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        157.87357142857144,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 148,
+        "y": 246
+      }
+    },
+    {
+      "frame": 6,
+      "heading": "south",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        160.87357142857144,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 144,
+        "y": 282
+      }
+    },
+    {
+      "frame": 7,
+      "heading": "south",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        165.87357142857144,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 172,
+        "y": 263
+      }
+    },
+    {
+      "frame": 8,
+      "heading": "south",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.10714285714286,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 180,
+        "y": 276
+      }
+    },
+    {
+      "frame": 9,
+      "heading": "south",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.35416666666669,
+        274.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 190,
+        "y": 274
+      }
+    },
+    {
+      "frame": 10,
+      "heading": "south",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.3181818181818,
+        274
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 190,
+        "y": 274
+      }
+    },
+    {
+      "frame": 11,
+      "heading": "south",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.44949494949498,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 182,
+        "y": 275
+      }
+    },
+    {
+      "frame": 12,
+      "heading": "south",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.05844155844156,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 187,
+        "y": 276
+      }
+    },
+    {
+      "frame": 13,
+      "heading": "south",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        161,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 188,
+        "y": 276
+      }
+    },
+    {
+      "frame": 14,
+      "heading": "south",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        160.69565217391306,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 189,
+        "y": 276
+      }
+    },
+    {
+      "frame": 15,
+      "heading": "south",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-south.png",
+      "sourceSha256": "c959cc4551172bfd623d41f7ca26f2511b009b03310ba6aba6268a5f2fee6b48",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.25,
+        276
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30878438331854485,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 165,
+        "y": 281
+      }
+    },
+    {
+      "frame": 16,
+      "heading": "ssw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.80032206119165,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 93,
+        "y": 270
+      }
+    },
+    {
+      "frame": 17,
+      "heading": "ssw",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.39814814814815,
+        275.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 124,
+        "y": 270
+      }
+    },
+    {
+      "frame": 18,
+      "heading": "ssw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        204.80032206119165,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 130,
+        "y": 284
+      }
+    },
+    {
+      "frame": 19,
+      "heading": "ssw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        218.80032206119165,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 281
+      }
+    },
+    {
+      "frame": 20,
+      "heading": "ssw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        210.80032206119165,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 130,
+        "y": 271
+      }
+    },
+    {
+      "frame": 21,
+      "heading": "ssw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        159.80032206119165,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 165,
+        "y": 259
+      }
+    },
+    {
+      "frame": 22,
+      "heading": "ssw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        236.80032206119165,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 110,
+        "y": 265
+      }
+    },
+    {
+      "frame": 23,
+      "heading": "ssw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        153.80032206119165,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 116,
+        "y": 268
+      }
+    },
+    {
+      "frame": 24,
+      "heading": "ssw",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.65,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 125,
+        "y": 267
+      }
+    },
+    {
+      "frame": 25,
+      "heading": "ssw",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.6122807017544,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 127,
+        "y": 268
+      }
+    },
+    {
+      "frame": 26,
+      "heading": "ssw",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.8,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 129,
+        "y": 268
+      }
+    },
+    {
+      "frame": 27,
+      "heading": "ssw",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.90126050420167,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 123,
+        "y": 265
+      }
+    },
+    {
+      "frame": 28,
+      "heading": "ssw",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        164,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 123,
+        "y": 265
+      }
+    },
+    {
+      "frame": 29,
+      "heading": "ssw",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        163.37891737891738,
+        275.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 124,
+        "y": 266
+      }
+    },
+    {
+      "frame": 30,
+      "heading": "ssw",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.29655172413794,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 125,
+        "y": 266
+      }
+    },
+    {
+      "frame": 31,
+      "heading": "ssw",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-ssw.png",
+      "sourceSha256": "6aab01ca139f48be8bd03d0fd0a5b97889d144872b7a48223cd5000cd76f8a22",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.76923076923077,
+        275.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33047323968189474,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 124,
+        "y": 267
+      }
+    },
+    {
+      "frame": 32,
+      "heading": "sw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.31578947368422,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 106,
+        "y": 254
+      }
+    },
+    {
+      "frame": 33,
+      "heading": "sw",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        165.32754010695186,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 221
+      }
+    },
+    {
+      "frame": 34,
+      "heading": "sw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        150.31578947368422,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 87,
+        "y": 236
+      }
+    },
+    {
+      "frame": 35,
+      "heading": "sw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        154.31578947368422,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 85,
+        "y": 272
+      }
+    },
+    {
+      "frame": 36,
+      "heading": "sw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.31578947368422,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 127,
+        "y": 283
+      }
+    },
+    {
+      "frame": 37,
+      "heading": "sw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.31578947368422,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 89,
+        "y": 207
+      }
+    },
+    {
+      "frame": 38,
+      "heading": "sw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.31578947368422,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 86,
+        "y": 259
+      }
+    },
+    {
+      "frame": 39,
+      "heading": "sw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        227.31578947368422,
+        272.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 91,
+        "y": 275
+      }
+    },
+    {
+      "frame": 40,
+      "heading": "sw",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        165.0458823529412,
+        275
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 86,
+        "y": 224
+      }
+    },
+    {
+      "frame": 41,
+      "heading": "sw",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.84029038112521,
+        272
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 61,
+        "y": 174
+      }
+    },
+    {
+      "frame": 42,
+      "heading": "sw",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        167.69755244755243,
+        270.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 132,
+        "y": 255
+      }
+    },
+    {
+      "frame": 43,
+      "heading": "sw",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.41483516483515,
+        270.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 256
+      }
+    },
+    {
+      "frame": 44,
+      "heading": "sw",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.63411764705882,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 256
+      }
+    },
+    {
+      "frame": 45,
+      "heading": "sw",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.75,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 133,
+        "y": 258
+      }
+    },
+    {
+      "frame": 46,
+      "heading": "sw",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.16304347826087,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 135,
+        "y": 259
+      }
+    },
+    {
+      "frame": 47,
+      "heading": "sw",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-sw.png",
+      "sourceSha256": "0fd91391714827396e9acd213de3c8ee06776bc242034e41ad05305252b91e3e",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.025,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.30732946798694416,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 71,
+        "y": 206
+      }
+    },
+    {
+      "frame": 48,
+      "heading": "wsw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        146.64285714285714,
+        254.5
+      ],
+      "texturePivot": [
+        64,
+        110.2210439403618
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 68,
+        "y": 226
+      }
+    },
+    {
+      "frame": 49,
+      "heading": "wsw",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        196.45945945945945,
+        304
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 206
+      }
+    },
+    {
+      "frame": 50,
+      "heading": "wsw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        195.64285714285714,
+        254.5
+      ],
+      "texturePivot": [
+        64,
+        111.97695951180395
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 75,
+        "y": 209
+      }
+    },
+    {
+      "frame": 51,
+      "heading": "wsw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        204.64285714285714,
+        254.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 76,
+        "y": 214
+      }
+    },
+    {
+      "frame": 52,
+      "heading": "wsw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        198.64285714285714,
+        254.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 78,
+        "y": 210
+      }
+    },
+    {
+      "frame": 53,
+      "heading": "wsw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        149.64285714285714,
+        254.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 76,
+        "y": 209
+      }
+    },
+    {
+      "frame": 54,
+      "heading": "wsw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.64285714285714,
+        254.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 78,
+        "y": 257
+      }
+    },
+    {
+      "frame": 55,
+      "heading": "wsw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        149.64285714285714,
+        254.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 73,
+        "y": 206
+      }
+    },
+    {
+      "frame": 56,
+      "heading": "wsw",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        188.47058823529412,
+        301
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 61,
+        "y": 202
+      }
+    },
+    {
+      "frame": 57,
+      "heading": "wsw",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        190.88,
+        302
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 53,
+        "y": 173
+      }
+    },
+    {
+      "frame": 58,
+      "heading": "wsw",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        191.96,
+        302
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 45,
+        "y": 137
+      }
+    },
+    {
+      "frame": 59,
+      "heading": "wsw",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        191.4516129032258,
+        302
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 34,
+        "y": 109
+      }
+    },
+    {
+      "frame": 60,
+      "heading": "wsw",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        189.92727272727274,
+        301
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 37,
+        "y": 103
+      }
+    },
+    {
+      "frame": 61,
+      "heading": "wsw",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        189.58823529411765,
+        300
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 38,
+        "y": 93
+      }
+    },
+    {
+      "frame": 62,
+      "heading": "wsw",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        190.21428571428572,
+        301
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 40,
+        "y": 121
+      }
+    },
+    {
+      "frame": 63,
+      "heading": "wsw",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-wsw.png",
+      "sourceSha256": "35a8a63becd095c6c0c4d9f2c590cd62335ad380709105047ccc45451b999c12",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        189.7037037037037,
+        301
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29265259524036047,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 181
+      }
+    },
+    {
+      "frame": 64,
+      "heading": "west",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        163.84099616858236,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 195
+      }
+    },
+    {
+      "frame": 65,
+      "heading": "west",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.3,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 45,
+        "y": 151
+      }
+    },
+    {
+      "frame": 66,
+      "heading": "west",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        116.84099616858236,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 61,
+        "y": 179
+      }
+    },
+    {
+      "frame": 67,
+      "heading": "west",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        117.84099616858236,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 56,
+        "y": 187
+      }
+    },
+    {
+      "frame": 68,
+      "heading": "west",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        174.84099616858236,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 64,
+        "y": 185
+      }
+    },
+    {
+      "frame": 69,
+      "heading": "west",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        115.84099616858236,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 193
+      }
+    },
+    {
+      "frame": 70,
+      "heading": "west",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        95.84099616858236,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 49,
+        "y": 182
+      }
+    },
+    {
+      "frame": 71,
+      "heading": "west",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        98.84099616858236,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 41,
+        "y": 189
+      }
+    },
+    {
+      "frame": 72,
+      "heading": "west",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        165.1875,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 50,
+        "y": 142
+      }
+    },
+    {
+      "frame": 73,
+      "heading": "west",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.48148148148147,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 54,
+        "y": 122
+      }
+    },
+    {
+      "frame": 74,
+      "heading": "west",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.2202380952381,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 47,
+        "y": 94
+      }
+    },
+    {
+      "frame": 75,
+      "heading": "west",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.5,
+        271.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 47,
+        "y": 93
+      }
+    },
+    {
+      "frame": 76,
+      "heading": "west",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        164.9599761051374,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 46,
+        "y": 95
+      }
+    },
+    {
+      "frame": 77,
+      "heading": "west",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        164.19827586206895,
+        269.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 46,
+        "y": 95
+      }
+    },
+    {
+      "frame": 78,
+      "heading": "west",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        165.39677419354837,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 48,
+        "y": 102
+      }
+    },
+    {
+      "frame": 79,
+      "heading": "west",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-west.png",
+      "sourceSha256": "aed1719b54af4470753886156241435ec8be6d4d8ac0f325ee2a9aebb3907aff",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        165.69354838709677,
+        269.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29483171059258023,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 61,
+        "y": 161
+      }
+    },
+    {
+      "frame": 80,
+      "heading": "wnw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        178.37587412587413,
+        229
+      ],
+      "texturePivot": [
+        64,
+        107.36184773310521
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 80,
+        "y": 153
+      }
+    },
+    {
+      "frame": 81,
+      "heading": "wnw",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        179.95996732026146,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        107.17012868672592
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 86,
+        "y": 101
+      }
+    },
+    {
+      "frame": 82,
+      "heading": "wnw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        195.37587412587413,
+        229
+      ],
+      "texturePivot": [
+        64,
+        104.67778108379514
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 81,
+        "y": 151
+      }
+    },
+    {
+      "frame": 83,
+      "heading": "wnw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        188.37587412587413,
+        229
+      ],
+      "texturePivot": [
+        64,
+        106.97840964034663
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 78,
+        "y": 155
+      }
+    },
+    {
+      "frame": 84,
+      "heading": "wnw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        184.37587412587413,
+        229
+      ],
+      "texturePivot": [
+        64,
+        107.36184773310521
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 82,
+        "y": 151
+      }
+    },
+    {
+      "frame": 85,
+      "heading": "wnw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        182.37587412587413,
+        229
+      ],
+      "texturePivot": [
+        64,
+        106.59497154758805
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 84,
+        "y": 147
+      }
+    },
+    {
+      "frame": 86,
+      "heading": "wnw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        185.37587412587413,
+        229
+      ],
+      "texturePivot": [
+        64,
+        108.12872391862238
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 87,
+        "y": 152
+      }
+    },
+    {
+      "frame": 87,
+      "heading": "wnw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        183.37587412587413,
+        229
+      ],
+      "texturePivot": [
+        64,
+        105.06121917655372
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 81,
+        "y": 161
+      }
+    },
+    {
+      "frame": 88,
+      "heading": "wnw",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        178.95344129554655,
+        231.5
+      ],
+      "texturePivot": [
+        64,
+        107.9370048722431
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 75,
+        "y": 110
+      }
+    },
+    {
+      "frame": 89,
+      "heading": "wnw",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        180.27884615384616,
+        229.5
+      ],
+      "texturePivot": [
+        64,
+        107.17012868672592
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 74,
+        "y": 91
+      }
+    },
+    {
+      "frame": 90,
+      "heading": "wnw",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        179.76195652173914,
+        229.5
+      ],
+      "texturePivot": [
+        64,
+        107.17012868672592
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 70,
+        "y": 64
+      }
+    },
+    {
+      "frame": 91,
+      "heading": "wnw",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        178.76315789473682,
+        229.5
+      ],
+      "texturePivot": [
+        64,
+        107.17012868672592
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 63,
+        "y": 85
+      }
+    },
+    {
+      "frame": 92,
+      "heading": "wnw",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        180.625,
+        229
+      ],
+      "texturePivot": [
+        64,
+        107.36184773310521
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 64,
+        "y": 89
+      }
+    },
+    {
+      "frame": 93,
+      "heading": "wnw",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        181.20454545454544,
+        229.5
+      ],
+      "texturePivot": [
+        64,
+        107.5535667794845
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 63,
+        "y": 89
+      }
+    },
+    {
+      "frame": 94,
+      "heading": "wnw",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        181.79166666666669,
+        229
+      ],
+      "texturePivot": [
+        64,
+        107.36184773310521
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 93
+      }
+    },
+    {
+      "frame": 95,
+      "heading": "wnw",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-wnw.png",
+      "sourceSha256": "e487ed6e901c0947e451d95efeec9eb1137ed9d2cc071b82d78005a0cd95dadf",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        180.7076923076923,
+        229.5
+      ],
+      "texturePivot": [
+        64,
+        107.5535667794845
+      ],
+      "scale": 0.38343809275858226,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 77,
+        "y": 151
+      }
+    },
+    {
+      "frame": 96,
+      "heading": "nw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.67857142857142,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 80,
+        "y": 86
+      }
+    },
+    {
+      "frame": 97,
+      "heading": "nw",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.39285714285714,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 84,
+        "y": 49
+      }
+    },
+    {
+      "frame": 98,
+      "heading": "nw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        167.67857142857142,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 84,
+        "y": 89
+      }
+    },
+    {
+      "frame": 99,
+      "heading": "nw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        162.67857142857142,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 84,
+        "y": 96
+      }
+    },
+    {
+      "frame": 100,
+      "heading": "nw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.67857142857142,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 86,
+        "y": 95
+      }
+    },
+    {
+      "frame": 101,
+      "heading": "nw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        163.67857142857142,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 87,
+        "y": 96
+      }
+    },
+    {
+      "frame": 102,
+      "heading": "nw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.67857142857142,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 87,
+        "y": 94
+      }
+    },
+    {
+      "frame": 103,
+      "heading": "nw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        171.67857142857142,
+        271
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 92,
+        "y": 98
+      }
+    },
+    {
+      "frame": 104,
+      "heading": "nw",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        165.9090909090909,
+        223.5
+      ],
+      "texturePivot": [
+        64,
+        111.10145739910314
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 85,
+        "y": 76
+      }
+    },
+    {
+      "frame": 105,
+      "heading": "nw",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        166.54166666666666,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 83,
+        "y": 51
+      }
+    },
+    {
+      "frame": 106,
+      "heading": "nw",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        169.754329004329,
+        223
+      ],
+      "texturePivot": [
+        64,
+        110.95515695067265
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 85,
+        "y": 41
+      }
+    },
+    {
+      "frame": 107,
+      "heading": "nw",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        169.15141612200438,
+        224
+      ],
+      "texturePivot": [
+        64,
+        111.24775784753363
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 77,
+        "y": 48
+      }
+    },
+    {
+      "frame": 108,
+      "heading": "nw",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.27777777777777,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 73,
+        "y": 52
+      }
+    },
+    {
+      "frame": 109,
+      "heading": "nw",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.75,
+        224.5
+      ],
+      "texturePivot": [
+        64,
+        111.39405829596413
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 75,
+        "y": 50
+      }
+    },
+    {
+      "frame": 110,
+      "heading": "nw",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.13636363636363,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 72,
+        "y": 57
+      }
+    },
+    {
+      "frame": 111,
+      "heading": "nw",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-nw.png",
+      "sourceSha256": "c436ac4ca2d274a31f6e7a75d09fb84bdd4af5afe1084c5924804db71d5da9e3",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.5,
+        270
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.29260089686098656,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 75,
+        "y": 77
+      }
+    },
+    {
+      "frame": 112,
+      "heading": "nnw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        172.61352657004832,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 151,
+        "y": 85
+      }
+    },
+    {
+      "frame": 113,
+      "heading": "nnw",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        172.07312252964428,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 87,
+        "y": 78
+      }
+    },
+    {
+      "frame": 114,
+      "heading": "nnw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        179.61352657004832,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 86,
+        "y": 117
+      }
+    },
+    {
+      "frame": 115,
+      "heading": "nnw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        179.61352657004832,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 152,
+        "y": 86
+      }
+    },
+    {
+      "frame": 116,
+      "heading": "nnw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        183.61352657004832,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 155,
+        "y": 86
+      }
+    },
+    {
+      "frame": 117,
+      "heading": "nnw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        178.61352657004832,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 152,
+        "y": 85
+      }
+    },
+    {
+      "frame": 118,
+      "heading": "nnw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        177.61352657004832,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 153,
+        "y": 86
+      }
+    },
+    {
+      "frame": 119,
+      "heading": "nnw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.61352657004832,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 153,
+        "y": 86
+      }
+    },
+    {
+      "frame": 120,
+      "heading": "nnw",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.24358974358975,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 153,
+        "y": 86
+      }
+    },
+    {
+      "frame": 121,
+      "heading": "nnw",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.28787878787878,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 83,
+        "y": 76
+      }
+    },
+    {
+      "frame": 122,
+      "heading": "nnw",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.89464882943145,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 83,
+        "y": 53
+      }
+    },
+    {
+      "frame": 123,
+      "heading": "nnw",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.0625,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 78,
+        "y": 57
+      }
+    },
+    {
+      "frame": 124,
+      "heading": "nnw",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        173.94117647058823,
+        257
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 79,
+        "y": 57
+      }
+    },
+    {
+      "frame": 125,
+      "heading": "nnw",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        173.2948717948718,
+        257.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 78,
+        "y": 58
+      }
+    },
+    {
+      "frame": 126,
+      "heading": "nnw",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        174.32828282828282,
+        257
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 80,
+        "y": 57
+      }
+    },
+    {
+      "frame": 127,
+      "heading": "nnw",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-nnw.png",
+      "sourceSha256": "88dd99bd0af2fc4bf79a1b05595f27479bcb1ead9a9ae4d77614279858ca923e",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        172.83333333333331,
+        257
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.31489342687340804,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 153,
+        "y": 86
+      }
+    },
+    {
+      "frame": 128,
+      "heading": "north",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.70833333333331,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 86,
+        "y": 71
+      }
+    },
+    {
+      "frame": 129,
+      "heading": "north",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.46428571428572,
+        276.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 171,
+        "y": 68
+      }
+    },
+    {
+      "frame": 130,
+      "heading": "north",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.70833333333331,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 144,
+        "y": 85
+      }
+    },
+    {
+      "frame": 131,
+      "heading": "north",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.70833333333331,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 150,
+        "y": 89
+      }
+    },
+    {
+      "frame": 132,
+      "heading": "north",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        154.70833333333331,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 85
+      }
+    },
+    {
+      "frame": 133,
+      "heading": "north",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.70833333333331,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 170,
+        "y": 74
+      }
+    },
+    {
+      "frame": 134,
+      "heading": "north",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        138.70833333333331,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 143,
+        "y": 79
+      }
+    },
+    {
+      "frame": 135,
+      "heading": "north",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.70833333333331,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 175,
+        "y": 77
+      }
+    },
+    {
+      "frame": 136,
+      "heading": "north",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.28869047619048,
+        281
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 181,
+        "y": 40
+      }
+    },
+    {
+      "frame": 137,
+      "heading": "north",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.80769230769232,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 180,
+        "y": 35
+      }
+    },
+    {
+      "frame": 138,
+      "heading": "north",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.1377840909091,
+        277
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 181,
+        "y": 18
+      }
+    },
+    {
+      "frame": 139,
+      "heading": "north",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.49729729729728,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 172,
+        "y": 19
+      }
+    },
+    {
+      "frame": 140,
+      "heading": "north",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.09473684210525,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 171,
+        "y": 19
+      }
+    },
+    {
+      "frame": 141,
+      "heading": "north",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        157.86764705882354,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 175,
+        "y": 19
+      }
+    },
+    {
+      "frame": 142,
+      "heading": "north",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.10215053763443,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 20
+      }
+    },
+    {
+      "frame": 143,
+      "heading": "north",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-north.png",
+      "sourceSha256": "36bf91a4fa159f68fe597e3a7b48efa6fb8ac3ec8b6c6418faebb2319c7bf71a",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        157.1578947368421,
+        280
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26963493471922934,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 94,
+        "y": 85
+      }
+    },
+    {
+      "frame": 144,
+      "heading": "nne",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        148.10064935064935,
+        265.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 225,
+        "y": 91
+      }
+    },
+    {
+      "frame": 145,
+      "heading": "nne",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        136.3,
+        267.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 225,
+        "y": 51
+      }
+    },
+    {
+      "frame": 146,
+      "heading": "nne",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.10064935064935,
+        265.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 215,
+        "y": 86
+      }
+    },
+    {
+      "frame": 147,
+      "heading": "nne",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        136.10064935064935,
+        265.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 207,
+        "y": 80
+      }
+    },
+    {
+      "frame": 148,
+      "heading": "nne",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.10064935064935,
+        265.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 225,
+        "y": 76
+      }
+    },
+    {
+      "frame": 149,
+      "heading": "nne",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        142.10064935064935,
+        265.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 216,
+        "y": 80
+      }
+    },
+    {
+      "frame": 150,
+      "heading": "nne",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.10064935064935,
+        265.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 220,
+        "y": 87
+      }
+    },
+    {
+      "frame": 151,
+      "heading": "nne",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        142.10064935064935,
+        265.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 219,
+        "y": 86
+      }
+    },
+    {
+      "frame": 152,
+      "heading": "nne",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.66363636363636,
+        264.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 233,
+        "y": 78
+      }
+    },
+    {
+      "frame": 153,
+      "heading": "nne",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        140.09047619047618,
+        264.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 227,
+        "y": 40
+      }
+    },
+    {
+      "frame": 154,
+      "heading": "nne",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.01880877742946,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 20
+      }
+    },
+    {
+      "frame": 155,
+      "heading": "nne",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.19166666666666,
+        255.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 234,
+        "y": 35
+      }
+    },
+    {
+      "frame": 156,
+      "heading": "nne",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.3693181818182,
+        256
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 251,
+        "y": 43
+      }
+    },
+    {
+      "frame": 157,
+      "heading": "nne",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        138.85416666666666,
+        264.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 235,
+        "y": 43
+      }
+    },
+    {
+      "frame": 158,
+      "heading": "nne",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        136.60714285714286,
+        264.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 230,
+        "y": 36
+      }
+    },
+    {
+      "frame": 159,
+      "heading": "nne",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-nne.png",
+      "sourceSha256": "c24f6516c2a34f12c9c2a4b71b40c789f4e79eedf7803e0408992767e314333e",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        130.82236842105263,
+        264.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2924511336441229,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 221,
+        "y": 65
+      }
+    },
+    {
+      "frame": 160,
+      "heading": "ne",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72090112640802,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 253,
+        "y": 112
+      }
+    },
+    {
+      "frame": 161,
+      "heading": "ne",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.3125,
+        288
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 248,
+        "y": 48
+      }
+    },
+    {
+      "frame": 162,
+      "heading": "ne",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        131.72090112640802,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 238,
+        "y": 116
+      }
+    },
+    {
+      "frame": 163,
+      "heading": "ne",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72090112640802,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 226,
+        "y": 117
+      }
+    },
+    {
+      "frame": 164,
+      "heading": "ne",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        135.72090112640802,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 226,
+        "y": 120
+      }
+    },
+    {
+      "frame": 165,
+      "heading": "ne",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        140.72090112640802,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 225,
+        "y": 119
+      }
+    },
+    {
+      "frame": 166,
+      "heading": "ne",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.72090112640802,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 231,
+        "y": 109
+      }
+    },
+    {
+      "frame": 167,
+      "heading": "ne",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        148.72090112640802,
+        288.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 233,
+        "y": 111
+      }
+    },
+    {
+      "frame": 168,
+      "heading": "ne",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        138.19031781226903,
+        287.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 239,
+        "y": 103
+      }
+    },
+    {
+      "frame": 169,
+      "heading": "ne",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.3358413132695,
+        288
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 245,
+        "y": 70
+      }
+    },
+    {
+      "frame": 170,
+      "heading": "ne",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        138.08776301218163,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 236,
+        "y": 43
+      }
+    },
+    {
+      "frame": 171,
+      "heading": "ne",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.7943845717527,
+        287
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 240,
+        "y": 45
+      }
+    },
+    {
+      "frame": 172,
+      "heading": "ne",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        137.86764705882354,
+        287.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 241,
+        "y": 45
+      }
+    },
+    {
+      "frame": 173,
+      "heading": "ne",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        137.2108585858586,
+        287.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 240,
+        "y": 46
+      }
+    },
+    {
+      "frame": 174,
+      "heading": "ne",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        137.85274621212122,
+        287.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 240,
+        "y": 49
+      }
+    },
+    {
+      "frame": 175,
+      "heading": "ne",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-ne.png",
+      "sourceSha256": "379783752aac2b6d6cac2fd6333a73765d9f5bab12ef7e8d183a0ecceaa55f7d",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        137.75,
+        287.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.26796714579055436,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 237,
+        "y": 109
+      }
+    },
+    {
+      "frame": 176,
+      "heading": "ene",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        155,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 148
+      }
+    },
+    {
+      "frame": 177,
+      "heading": "ene",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.68421052631578,
+        256
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 239,
+        "y": 82
+      }
+    },
+    {
+      "frame": 178,
+      "heading": "ene",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        141,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 233,
+        "y": 147
+      }
+    },
+    {
+      "frame": 179,
+      "heading": "ene",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        147,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 239,
+        "y": 157
+      }
+    },
+    {
+      "frame": 180,
+      "heading": "ene",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        149,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 250,
+        "y": 148
+      }
+    },
+    {
+      "frame": 181,
+      "heading": "ene",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        139,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 234,
+        "y": 140
+      }
+    },
+    {
+      "frame": 182,
+      "heading": "ene",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        147,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 243,
+        "y": 148
+      }
+    },
+    {
+      "frame": 183,
+      "heading": "ene",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        148,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 147
+      }
+    },
+    {
+      "frame": 184,
+      "heading": "ene",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.8095238095238,
+        257
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 238,
+        "y": 115
+      }
+    },
+    {
+      "frame": 185,
+      "heading": "ene",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.96153846153845,
+        259
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 243,
+        "y": 82
+      }
+    },
+    {
+      "frame": 186,
+      "heading": "ene",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        145.7,
+        259
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 226,
+        "y": 74
+      }
+    },
+    {
+      "frame": 187,
+      "heading": "ene",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        145.02564102564102,
+        259
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 240,
+        "y": 73
+      }
+    },
+    {
+      "frame": 188,
+      "heading": "ene",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        147.9512195121951,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 70
+      }
+    },
+    {
+      "frame": 189,
+      "heading": "ene",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        147.5897435897436,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 59
+      }
+    },
+    {
+      "frame": 190,
+      "heading": "ene",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        147.53488372093022,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 240,
+        "y": 89
+      }
+    },
+    {
+      "frame": 191,
+      "heading": "ene",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-ene.png",
+      "sourceSha256": "70e384e6bcccde19957d419d086afafbb7740e95aceda35950dfdafce827dd7f",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        141.8125,
+        259
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.33253702818920217,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 130
+      }
+    },
+    {
+      "frame": 192,
+      "heading": "east",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        185.92391304347825,
+        243
+      ],
+      "texturePivot": [
+        64,
+        110.99824684431977
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 246,
+        "y": 201
+      }
+    },
+    {
+      "frame": 193,
+      "heading": "east",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        136.10906593406594,
+        234.5
+      ],
+      "texturePivot": [
+        64,
+        108.66462131837307
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 271,
+        "y": 155
+      }
+    },
+    {
+      "frame": 194,
+      "heading": "east",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        184.92391304347825,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 198
+      }
+    },
+    {
+      "frame": 195,
+      "heading": "east",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        162.92391304347825,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 237,
+        "y": 193
+      }
+    },
+    {
+      "frame": 196,
+      "heading": "east",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        183.92391304347825,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 248,
+        "y": 193
+      }
+    },
+    {
+      "frame": 197,
+      "heading": "east",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        183.92391304347825,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 237,
+        "y": 188
+      }
+    },
+    {
+      "frame": 198,
+      "heading": "east",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.92391304347825,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 249,
+        "y": 191
+      }
+    },
+    {
+      "frame": 199,
+      "heading": "east",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        154.92391304347825,
+        243
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 248,
+        "y": 182
+      }
+    },
+    {
+      "frame": 200,
+      "heading": "east",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.04255319148936,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 269,
+        "y": 144
+      }
+    },
+    {
+      "frame": 201,
+      "heading": "east",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.3111111111111,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 266,
+        "y": 100
+      }
+    },
+    {
+      "frame": 202,
+      "heading": "east",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        154,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 274,
+        "y": 72
+      }
+    },
+    {
+      "frame": 203,
+      "heading": "east",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.8913043478261,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 272,
+        "y": 68
+      }
+    },
+    {
+      "frame": 204,
+      "heading": "east",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.88888888888889,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 272,
+        "y": 70
+      }
+    },
+    {
+      "frame": 205,
+      "heading": "east",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.9298245614035,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 272,
+        "y": 66
+      }
+    },
+    {
+      "frame": 206,
+      "heading": "east",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        153.2,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 272,
+        "y": 67
+      }
+    },
+    {
+      "frame": 207,
+      "heading": "east",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-east.png",
+      "sourceSha256": "a477b4e5edc1636de6f19d8371e8b4b34f449345fc936dbc08b790a1b59a8cfc",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.73584905660377,
+        293
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2745441795231417,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 263,
+        "y": 148
+      }
+    },
+    {
+      "frame": 208,
+      "heading": "ese",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        182.24666666666667,
+        236.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 234,
+        "y": 221
+      }
+    },
+    {
+      "frame": 209,
+      "heading": "ese",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        189.525,
+        228
+      ],
+      "texturePivot": [
+        64,
+        109.41912709165449
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 253,
+        "y": 192
+      }
+    },
+    {
+      "frame": 210,
+      "heading": "ese",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        183.24666666666667,
+        236.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 232,
+        "y": 213
+      }
+    },
+    {
+      "frame": 211,
+      "heading": "ese",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        181.24666666666667,
+        236.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 214
+      }
+    },
+    {
+      "frame": 212,
+      "heading": "ese",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        184.24666666666667,
+        236.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 233,
+        "y": 210
+      }
+    },
+    {
+      "frame": 213,
+      "heading": "ese",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        185.24666666666667,
+        236.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 231,
+        "y": 205
+      }
+    },
+    {
+      "frame": 214,
+      "heading": "ese",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        143.24666666666667,
+        236.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 236,
+        "y": 208
+      }
+    },
+    {
+      "frame": 215,
+      "heading": "ese",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        181.24666666666667,
+        236.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 232,
+        "y": 198
+      }
+    },
+    {
+      "frame": 216,
+      "heading": "ese",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        187.22685185185185,
+        229.5
+      ],
+      "texturePivot": [
+        64,
+        109.60913773687822
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 246,
+        "y": 200
+      }
+    },
+    {
+      "frame": 217,
+      "heading": "ese",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        142.17857142857142,
+        269
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 246,
+        "y": 175
+      }
+    },
+    {
+      "frame": 218,
+      "heading": "ese",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        139.8846153846154,
+        269
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 260,
+        "y": 126
+      }
+    },
+    {
+      "frame": 219,
+      "heading": "ese",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        138.44,
+        269
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 262,
+        "y": 119
+      }
+    },
+    {
+      "frame": 220,
+      "heading": "ese",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        139.27272727272728,
+        268
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 270,
+        "y": 117
+      }
+    },
+    {
+      "frame": 221,
+      "heading": "ese",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        139.29032258064515,
+        265
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 269,
+        "y": 117
+      }
+    },
+    {
+      "frame": 222,
+      "heading": "ese",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        140.5,
+        267
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 264,
+        "y": 141
+      }
+    },
+    {
+      "frame": 223,
+      "heading": "ese",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-ese.png",
+      "sourceSha256": "04c6acdc8c4186d1e961cda8fbcdfbb7536726c550bec12ab702f0fb44555832",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        140,
+        264
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.38002129044745137,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 234,
+        "y": 193
+      }
+    },
+    {
+      "frame": 224,
+      "heading": "se",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        153.95828698553947,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 214,
+        "y": 264
+      }
+    },
+    {
+      "frame": 225,
+      "heading": "se",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.16988727858293,
+        273
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 230,
+        "y": 242
+      }
+    },
+    {
+      "frame": 226,
+      "heading": "se",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.95828698553947,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 224,
+        "y": 254
+      }
+    },
+    {
+      "frame": 227,
+      "heading": "se",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        113.95828698553947,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 233,
+        "y": 272
+      }
+    },
+    {
+      "frame": 228,
+      "heading": "se",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        116.95828698553947,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 232,
+        "y": 276
+      }
+    },
+    {
+      "frame": 229,
+      "heading": "se",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        159.95828698553947,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 236,
+        "y": 238
+      }
+    },
+    {
+      "frame": 230,
+      "heading": "se",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        173.95828698553947,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 193,
+        "y": 277
+      }
+    },
+    {
+      "frame": 231,
+      "heading": "se",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.95828698553947,
+        277.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 203,
+        "y": 278
+      }
+    },
+    {
+      "frame": 232,
+      "heading": "se",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        194.41666666666669,
+        238.5
+      ],
+      "texturePivot": [
+        64,
+        110.01160107465387
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 239,
+        "y": 238
+      }
+    },
+    {
+      "frame": 233,
+      "heading": "se",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        150.6904047976012,
+        273.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 253,
+        "y": 188
+      }
+    },
+    {
+      "frame": 234,
+      "heading": "se",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        150.81578947368422,
+        274
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 190,
+        "y": 255
+      }
+    },
+    {
+      "frame": 235,
+      "heading": "se",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        150.67222222222222,
+        274
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 190,
+        "y": 255
+      }
+    },
+    {
+      "frame": 236,
+      "heading": "se",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.09,
+        273.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 189,
+        "y": 256
+      }
+    },
+    {
+      "frame": 237,
+      "heading": "se",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.75,
+        273.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 190,
+        "y": 254
+      }
+    },
+    {
+      "frame": 238,
+      "heading": "se",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.36666666666667,
+        273.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 190,
+        "y": 254
+      }
+    },
+    {
+      "frame": 239,
+      "heading": "se",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-se.png",
+      "sourceSha256": "6b77cb5d33c8144868d68797b8a250a3fc1fcbfb9ca11b069eb6b248e8859622",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.86111111111111,
+        273.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.2967999787197255,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 230,
+        "y": 228
+      }
+    },
+    {
+      "frame": 240,
+      "heading": "sse",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        165.95833333333334,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 203,
+        "y": 253
+      }
+    },
+    {
+      "frame": 241,
+      "heading": "sse",
+      "pose": 1,
+      "role": "ready",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.64166666666665,
+        250.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 201,
+        "y": 251
+      }
+    },
+    {
+      "frame": 242,
+      "heading": "sse",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        132.95833333333334,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 165,
+        "y": 269
+      }
+    },
+    {
+      "frame": 243,
+      "heading": "sse",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        135.95833333333334,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 165,
+        "y": 275
+      }
+    },
+    {
+      "frame": 244,
+      "heading": "sse",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        165.95833333333334,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 169,
+        "y": 272
+      }
+    },
+    {
+      "frame": 245,
+      "heading": "sse",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.95833333333334,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 217,
+        "y": 218
+      }
+    },
+    {
+      "frame": 246,
+      "heading": "sse",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.95833333333334,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 197,
+        "y": 266
+      }
+    },
+    {
+      "frame": 247,
+      "heading": "sse",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        180.95833333333334,
+        252
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 170,
+        "y": 262
+      }
+    },
+    {
+      "frame": 248,
+      "heading": "sse",
+      "pose": 8,
+      "role": "raise-low",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        169.8148148148148,
+        259
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 199,
+        "y": 253
+      }
+    },
+    {
+      "frame": 249,
+      "heading": "sse",
+      "pose": 9,
+      "role": "raise-mid",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        167.69285714285712,
+        259.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 203,
+        "y": 251
+      }
+    },
+    {
+      "frame": 250,
+      "heading": "sse",
+      "pose": 10,
+      "role": "raise-high",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        169.4227272727273,
+        258.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 204,
+        "y": 251
+      }
+    },
+    {
+      "frame": 251,
+      "heading": "sse",
+      "pose": 11,
+      "role": "aim",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        168.32608695652175,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 204,
+        "y": 251
+      }
+    },
+    {
+      "frame": 252,
+      "heading": "sse",
+      "pose": 12,
+      "role": "shot",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.66578947368419,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 205,
+        "y": 250
+      }
+    },
+    {
+      "frame": 253,
+      "heading": "sse",
+      "pose": 13,
+      "role": "recoil",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.47619047619048,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 203,
+        "y": 251
+      }
+    },
+    {
+      "frame": 254,
+      "heading": "sse",
+      "pose": 14,
+      "role": "bolt",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.80917874396135,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 204,
+        "y": 251
+      }
+    },
+    {
+      "frame": 255,
+      "heading": "sse",
+      "pose": 15,
+      "role": "lower",
+      "file": "sources/rifleman-sse.png",
+      "sourceSha256": "bf364acf65165bc00d25f216ae0ee2a2049ffb30fe5ff660e51fdac259a7b811",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        168.5648148148148,
+        258
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.3518471308055994,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 201,
+        "y": 251
+      }
+    }
+  ]
+}

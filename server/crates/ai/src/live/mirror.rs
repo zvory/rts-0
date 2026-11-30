@@ -318,6 +318,7 @@ impl MirrorFrame {
                 }
             }
             SimCommand::SetRally {
+                points,
                 building,
                 x,
                 y,
@@ -326,6 +327,7 @@ impl MirrorFrame {
             } => {
                 let (x, y) = point(x, y);
                 SimCommand::SetRally {
+                    points: points.into_iter().map(|(x, y)| point(x, y)).collect(),
                     building,
                     x,
                     y,

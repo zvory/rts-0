@@ -1,0 +1,104 @@
+{
+  "reviewer": "user",
+  "staticDirectionApproval": {
+    "status": "approved-by-user",
+    "quote": "All those directions look good.",
+    "scope": [
+      "rifleman standing 16 headings",
+      "panzerfaust standing 16 headings",
+      "machine_gunner standing and prone 16 headings"
+    ],
+    "excluded": [
+      "rifleman prone",
+      "panzerfaust prone"
+    ],
+    "waivedDefects": "MG42 SSW, WNW and W gun angles may remain as shown.",
+    "sourceSheets": [
+      {
+        "heading": "south",
+        "file": "sources/south.png",
+        "sha256": "f66f60858ff7e846a0eadf73870b70b534f26597d9bea18e2d88d1bb3e5cd44d"
+      },
+      {
+        "heading": "ssw",
+        "file": "sources/ssw.png",
+        "sha256": "8a4c8200bfd7c9078667295a780bf5554ae36bc6ce726bae212f2e63f03fe230"
+      },
+      {
+        "heading": "sw",
+        "file": "sources/sw.png",
+        "sha256": "f8e3e4cb0dcbc4c45c0c228b9b9e4b253ea8d561f1ef390cb39f7a78f2a53d09"
+      },
+      {
+        "heading": "wsw",
+        "file": "sources/wsw.png",
+        "sha256": "13c723fc8df57968c34f1005f421500225de1dac83ebc2ac193428580fba4f8a"
+      },
+      {
+        "heading": "west",
+        "file": "sources/west.png",
+        "sha256": "16d0a8c1b4987a71369d85c5ce79156932c592ba48a9da8dae9d6c11a531386b"
+      },
+      {
+        "heading": "wnw",
+        "file": "sources/wnw.png",
+        "sha256": "4269d5006ed451395cf41945925fbf9ceea3ce89e0ecfbd3b80ba85c5cec813c"
+      },
+      {
+        "heading": "nw",
+        "file": "sources/nw.png",
+        "sha256": "ffa5beb2f1334b80e4e7db4fdce94f83fb47d8996313117b5b616e989d423ded"
+      },
+      {
+        "heading": "nnw",
+        "file": "sources/nnw.png",
+        "sha256": "8ecb5f2e9a924cc1162b2e5202152b35077b64ad3259faac24491590de4aff00"
+      },
+      {
+        "heading": "north",
+        "file": "sources/north.png",
+        "sha256": "03aa940ad0aa2121b7ddc346223488bda9fee34607e4c3264e7710406ea1f373"
+      },
+      {
+        "heading": "nne",
+        "file": "sources/nne.png",
+        "sha256": "9772e1c21c4f3a9af63157d898e6e5d91b4dabe495f67f184047820aaf88d0c8"
+      },
+      {
+        "heading": "ne",
+        "file": "sources/ne.png",
+        "sha256": "0e50a8f2a1dee9ca457315dfe19b2da9dcdaa65a9bbd3744d7a97ef8ce7a3697"
+      },
+      {
+        "heading": "ene",
+        "file": "sources/ene.png",
+        "sha256": "5546fc6570018e030197f74a74781069a46e0eabdac63dab0125accbce873d36"
+      },
+      {
+        "heading": "east",
+        "file": "sources/east.png",
+        "sha256": "85407aa99efe057b5a81627795837ed1b3018a5cab1310f93cfff0852d773662"
+      },
+      {
+        "heading": "ese",
+        "file": "sources/ese.png",
+        "sha256": "fb033449ccc92d1b1de2a5213980903e7d850202103ffb8a1e602ee1cee9c821"
+      },
+      {
+        "heading": "se",
+        "file": "sources/se.png",
+        "sha256": "2d794428bd1bb9119f5db95db9609288a662a434394f48a38aeef9cdd3bc5fbb"
+      },
+      {
+        "heading": "sse",
+        "file": "sources/sse.png",
+        "sha256": "2be7825f3f64b6862f239fe9fae797e7cf46c4779691f53cff3cb764d56712bc"
+      }
+    ]
+  },
+  "animationReview": {
+    "status": "new-candidates-authorized-for-experimental-review",
+    "quote": "generate ... all the frames we need: movement in all directions, firing in all directions, idling in all directions, and get him merged behind the experimental flag",
+    "scope": "Three infantry designs; no new visual approval is inferred for generated animation frames."
+  }
+}

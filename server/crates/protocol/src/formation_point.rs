@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-pub const MAX_FORMATION_POINTS: usize = 64;
+pub const MAX_FORMATION_POINTS: usize = 128;
 
 pub(super) fn is_false(value: &bool) -> bool {
     !*value

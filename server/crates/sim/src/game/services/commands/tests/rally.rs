@@ -24,6 +24,7 @@ fn set_rally_stores_point_on_producer_and_rejects_others() {
             (
                 1,
                 SimCommand::SetRally {
+                    points: Vec::new(),
                     building: barracks,
                     x: 100.0,
                     y: 200.0,
@@ -35,6 +36,7 @@ fn set_rally_stores_point_on_producer_and_rejects_others() {
             (
                 1,
                 SimCommand::SetRally {
+                    points: Vec::new(),
                     building: depot,
                     x: 50.0,
                     y: 50.0,
@@ -46,6 +48,7 @@ fn set_rally_stores_point_on_producer_and_rejects_others() {
             (
                 1,
                 SimCommand::SetRally {
+                    points: Vec::new(),
                     building: enemy_barracks,
                     x: 10.0,
                     y: 10.0,
@@ -88,6 +91,7 @@ fn unfinished_producer_remembers_rally_for_after_completion() {
         vec![(
             1,
             SimCommand::SetRally {
+                points: Vec::new(),
                 building: barracks,
                 x: 300.0,
                 y: 400.0,
@@ -117,6 +121,7 @@ fn set_rally_clamps_out_of_bounds_point() {
         vec![(
             1,
             SimCommand::SetRally {
+                points: Vec::new(),
                 building: barracks,
                 x: 1.0e9,
                 y: -50.0,
@@ -150,6 +155,7 @@ fn queued_rally_appends_until_four_stages_and_normal_rally_clears_queue() {
             (
                 1,
                 SimCommand::SetRally {
+                    points: Vec::new(),
                     building: barracks,
                     x: 100.0,
                     y: 100.0,
@@ -160,6 +166,7 @@ fn queued_rally_appends_until_four_stages_and_normal_rally_clears_queue() {
             (
                 1,
                 SimCommand::SetRally {
+                    points: Vec::new(),
                     building: barracks,
                     x: 200.0,
                     y: 200.0,
@@ -170,6 +177,7 @@ fn queued_rally_appends_until_four_stages_and_normal_rally_clears_queue() {
             (
                 1,
                 SimCommand::SetRally {
+                    points: Vec::new(),
                     building: barracks,
                     x: 300.0,
                     y: 300.0,
@@ -180,6 +188,7 @@ fn queued_rally_appends_until_four_stages_and_normal_rally_clears_queue() {
             (
                 1,
                 SimCommand::SetRally {
+                    points: Vec::new(),
                     building: barracks,
                     x: 400.0,
                     y: 400.0,
@@ -190,6 +199,7 @@ fn queued_rally_appends_until_four_stages_and_normal_rally_clears_queue() {
             (
                 1,
                 SimCommand::SetRally {
+                    points: Vec::new(),
                     building: barracks,
                     x: 500.0,
                     y: 500.0,
@@ -221,6 +231,7 @@ fn queued_rally_appends_until_four_stages_and_normal_rally_clears_queue() {
         vec![(
             1,
             SimCommand::SetRally {
+                points: Vec::new(),
                 building: barracks,
                 x: 600.0,
                 y: 600.0,
@@ -256,6 +267,7 @@ fn coordinate_only_resource_rallies_remain_plain_ground_points() {
         vec![(
             1,
             SimCommand::SetRally {
+                points: Vec::new(),
                 building: resource_depot,
                 x: 320.0,
                 y: 256.0,
@@ -267,7 +279,8 @@ fn coordinate_only_resource_rallies_remain_plain_ground_points() {
     let rally = entities
         .get(resource_depot)
         .expect("resource depot")
-        .rally_plan()[0];
+        .rally_plan()[0]
+        .clone();
     assert_eq!((rally.point.x, rally.point.y), (320.0, 256.0));
 
     apply(
@@ -276,6 +289,7 @@ fn coordinate_only_resource_rallies_remain_plain_ground_points() {
         vec![(
             1,
             SimCommand::SetRally {
+                points: Vec::new(),
                 building: resource_depot,
                 x: 384.0,
                 y: 256.0,
@@ -287,6 +301,43 @@ fn coordinate_only_resource_rallies_remain_plain_ground_points() {
     let rally = entities
         .get(resource_depot)
         .expect("resource depot")
-        .rally_plan()[0];
+        .rally_plan()[0]
+        .clone();
     assert_eq!((rally.point.x, rally.point.y), (384.0, 256.0));
+}
+
+#[test]
+fn line_rally_accepts_doubled_cap_and_rejects_overflow_without_replacing_plan() {
+    let map = flat_map(80);
+    let mut entities = EntityStore::new();
+    let (x, y) = footprint_center(&map, EntityKind::Barracks, 6, 6);
+    let building = entities
+        .spawn_building(1, EntityKind::Barracks, x, y, true)
+        .unwrap();
+    let points: Vec<_> = (0..128).map(|i| (100.0 + i as f32 * 8.0, 400.0)).collect();
+    let command = |points| SimCommand::SetRally {
+        building,
+        points,
+        x: 20.0,
+        y: 20.0,
+        kind: RallyKind::Move,
+        queued: false,
+    };
+    apply(&map, &mut entities, vec![(1, command(points.clone()))]);
+    let saved = entities.get(building).unwrap().rally_plan();
+    assert_eq!(saved[0].points.len(), 128);
+    assert_eq!(
+        saved[0].point.x, 100.0,
+        "connector follows first sanitized vertex"
+    );
+    let mut too_many = points;
+    too_many.push((1200.0, 400.0));
+    apply(&map, &mut entities, vec![(1, command(too_many))]);
+    assert_eq!(entities.get(building).unwrap().rally_plan(), saved);
+    apply(
+        &map,
+        &mut entities,
+        vec![(1, command(vec![(f32::NAN, 1.0), (20.0, 20.0)]))],
+    );
+    assert_eq!(entities.get(building).unwrap().rally_plan(), saved);
 }

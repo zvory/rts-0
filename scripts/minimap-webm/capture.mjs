@@ -15,7 +15,7 @@ let soloLobby=false, seekStarted=false, header, sampler, snapshots=0, lastTick=-
 const step=10;
 const send = m => ws.send(JSON.stringify(m));
 const write = row => out.write(JSON.stringify(row)+'\n');
-const heartbeat = setInterval(()=>{if(ws.readyState===WebSocket.OPEN)send(msg.ping(Date.now()));},10000);
+const heartbeat = setInterval(()=>{if(ws.readyState===WebSocket.OPEN){send(msg.ping(Date.now()));send(msg.activity());}},10000);
 const timeout = setTimeout(()=>fail(Error('capture exceeded 20 minutes')),20*60*1000);
 function fail(error){console.error(error);process.exitCode=1;finished=true;clearTimeout(timeout);clearInterval(heartbeat);ws.close();out.end();}
 function finish(){

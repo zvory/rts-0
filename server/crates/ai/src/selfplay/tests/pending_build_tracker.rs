@@ -105,6 +105,7 @@ fn pending_tracker_view<'a>(
     > = std::collections::BTreeMap::new();
     PlayerView {
         known_losses: &EMPTY_LOSSES,
+        own_lifetime_mined: Default::default(),
         match_seed: 0,
         player_id: 1,
         tick,

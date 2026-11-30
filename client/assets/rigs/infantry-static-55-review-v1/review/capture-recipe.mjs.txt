@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import {runCli} from './scripts/interact/cli.ts';
+process.env.RTS_CLIENT_DIR=process.cwd()+'/client';
+const out='/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578',results=[];
+const cmd=async(ns,n,input={})=>{const r=await runCli([ns,n,JSON.stringify(input)]);if(!r.ok)throw Error(JSON.stringify(r.error));return r.result;};
+const headings=['south','ssw','sw','wsw','west','wnw','nw','nnw','north','nne','ne','ene','east','ese','se','sse'];
+try{const{sessionId}=await cmd('lab','open',{map:'1v1-no-terrain',seed:1,viewport:{width:1100,height:900,deviceScaleFactor:1}});console.log(sessionId);
+await cmd('lab','catalog',{sessionId,categories:['players','units']});await cmd('lab','time',{sessionId,control:{action:'pause'}});
+const spawns=[];for(let g=0;g<6;g++)for(let i=0;i<16;i++)spawns.push({kind:'rifleman',owner:1,alias:'g'+g+'-'+headings[i],x:900+g%3*800+i%4*100,y:1600+Math.floor(g/3)*600+Math.floor(i/4)*100});
+const spawned=await cmd('lab','spawn',{sessionId,spawns});console.log(JSON.stringify(spawned));
+const inspected=await cmd('lab','inspect',{sessionId,refs:spawns.map(s=>s.alias)});
+for(let g=0;g<6;g++){await cmd('lab','camera',{sessionId,camera:{action:'set',snapshot:{version:1,focus:{x:1050+g%3*800,y:1750+Math.floor(g/3)*600},framingScale:2.2,boundsPolicy:'mapOverscroll'}}});const r=await cmd('lab','screenshot',{sessionId,name:'static-infantry-55-panel-'+g,presentation:'clean',subjects:spawns.slice(g*16,g*16+16).map(s=>s.alias),viewport:{width:1100,height:900,deviceScaleFactor:1}});results.push({group:g,result:r});fs.writeFileSync(out+'/static-infantry-55-captures.json',JSON.stringify({results,inspected},null,2));console.log(JSON.stringify({group:g,...r}));}
+}finally{await cmd('lab','shutdown');}

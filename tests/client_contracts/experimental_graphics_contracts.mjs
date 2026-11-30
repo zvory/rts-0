@@ -1,3 +1,4 @@
+import { updateUprightBuildingSprite } from "../../client/src/renderer/upright_building_sprite.js";
 import { RecordingGraphics } from "./pixi_fakes.mjs";
 import { assertApprox } from "./assertions.mjs";
 import { _drawMuzzleFlashes } from "../../client/src/renderer/muzzle_feedback.js";
@@ -111,11 +112,12 @@ let loads = 0, available = null;
 const rendererState = {
   _visualFrameStripTextureFor() { loads++; return available; },
   _experimentalRiflemanFrameStrip: Renderer.prototype._experimentalRiflemanFrameStrip,
+  _experimentalTankFrameStrip: Renderer.prototype._experimentalTankFrameStrip,
 };
 assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
 assert.equal(loads, 0);
 Renderer.prototype.setExperimentalGraphicsEnabled.call(rendererState, true);
-assert.equal(loads, 1); assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
+assert.equal(loads, 2); assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
 Renderer.prototype.setExperimentalGraphicsEnabled.call(rendererState, false);
 available = { source: {} };
 assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
@@ -138,6 +140,35 @@ const entity = { id: 1, kind: "rifleman", state: "move", x: 100, y: 200, facing:
   assert.equal(frameStripFrameIndex(strip, { ...presented, targetId: null }, { now: 1700 }, animationState) % 16, 0,
     "a unit without a target returns to lowered idle after the combat hold");
 }
+// A formation must vary both its poses and its frame-change times, while each
+// soldier keeps the original cadence and a reproducible phase after recreation.
+{
+  const poses = new Set(), changeTimes = new Set();
+  for (let id = 1; id <= 60; id++) {
+    const soldier = { ...entity, id, facing: Math.PI / 2 };
+    const state = { strip };
+    const frameAt = (now, target = soldier, animationState = state) =>
+      frameStripFrameIndex(strip, target, { now, frameStripMoving: true }, animationState);
+    const first = frameAt(0);
+    poses.add(first);
+    let firstChange = null;
+    for (let now = 0; now < 540; now++) {
+      const frame = frameAt(now);
+      assert.ok(frame >= 2 && frame <= 7, "running stays within its six poses");
+      assert.equal(frameAt(now + 540), frame, "each run loop still lasts 540 ms");
+      assert.equal(frameAt(now + 90), 2 + (frame - 2 + 1) % 6, "each pose still lasts 90 ms");
+      assert.equal(frameAt(now, soldier, { strip }), frame, "sprite recreation preserves the unit phase");
+      assert.equal(frameAt(now, { ...soldier, facing: Math.PI }), frame + 4 * 16,
+        "turning preserves the run phase");
+      if (firstChange == null && frame !== first) firstChange = now;
+    }
+    changeTimes.add(firstChange);
+    frameStripFrameIndex(strip, soldier, { now: 100, frameStripMoving: false }, state);
+    assert.equal(frameAt(200), frameAt(200, soldier, { strip }), "stopping does not reset the phase");
+  }
+  assert.equal(poses.size, 6, "a formation occupies every run pose at the same time");
+  assert.ok(changeTimes.size > 20, "frame changes are staggered within the 90 ms interval");
+}
 const renderHarness = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() },
   layers: { units: new FakeContainer() }, _rigPixiFactory: createInspectionPngPixiFactory() };
 for (let direction = 0; direction < 16; direction++) {
@@ -147,7 +178,10 @@ for (let direction = 0; direction < 16; direction++) {
     entity.weaponFacing = entity.facing + Math.PI;
     for (let phase = 0; phase < 6; phase++) {
       const frame = direction * 16 + 2 + phase;
-      const context = { now: phase * 90, frameStripMoving: true, teamColor: 0x0072b2 };
+      // Find this soldier's first pose rather than assuming a shared zero phase.
+      const cycleStart = Array.from({ length: 540 }, (_, now) => now).find(now =>
+        frameStripFrameIndex(strip, entity, { now, frameStripMoving: true }) % 16 === 2);
+      const context = { now: cycleStart + phase * 90, frameStripMoving: true, teamColor: 0x0072b2 };
       assert.equal(frameStripFrameIndex(strip, entity, context), frame);
       assert.equal(frameStripVisualFacing(strip, entity, context), 0);
       const instance = renderFrameStripUnit(renderHarness, entity, strip, available, {
@@ -242,12 +276,12 @@ await import("../../scripts/check-rifleman-sixteen.mjs");
     renderer: { setExperimentalGraphicsEnabled: enabled => flags.push(enabled) } };
   applyMatchExperimentalGraphics(match, true);
   applyMatchExperimentalGraphics(match, false);
-  assert.deepEqual(angles, [45, 0], "graphics preference owns the ground tilt");
+  assert.deepEqual(angles, [35, 0], "experimental graphics uses 55 degrees above ground (35 from vertical)");
   assert.deepEqual(flags, [true, false], "graphics preference still updates the worker");
   assert.equal(match.state.experimentalGraphicsEnabled, false);
 }
-for (const y of [100, 400, 700]) for (const x of [150, 600, 1050]) {
-  const view = { viewW: 1200, viewH: 800, mapTilt: 45 }, anchor = { x, y };
+for (const mapTilt of [35, 45]) for (const y of [100, 400, 700]) for (const x of [150, 600, 1050]) {
+  const view = { viewW: 1200, viewH: 800, mapTilt }, anchor = { x, y };
   const offsets = [{ x: -40, y: -160 }, { x: 40, y: -160 },
     { x: 40, y: 0 }, { x: -40, y: 0 }];
   const foot = tiltScreen(view, anchor);
@@ -260,8 +294,8 @@ for (const y of [100, 400, 700]) for (const x of [150, 600, 1050]) {
 }
 
 // Body interactions and effect anchors follow the same upright pixels at every depth.
-for (const y of [4700, 5000, 5300]) {
-  const camera = new Camera(1200, 800, { mapTilt: 45 });
+for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
+  const camera = new Camera(1200, 800, { mapTilt });
   camera.setBounds(10000, 10000, 1200, 800); camera.focusAt({ x: 5000, y: 5000 });
   const soldier = { id: 100, kind: "rifleman", owner: 1, x: 5150, y };
   const projection = camera.projectionSnapshot();
@@ -270,7 +304,7 @@ for (const y of [4700, 5000, 5300]) {
   const headY = Math.min(...body.screenClickPolygon.map(p => p.y));
   assertApprox(headY, foot.y - 46 * camera.zoom / foot.depth, 1e-7,
     "body click bounds retain authored upright height");
-  const renderer = { _mapTiltDegrees: 45, app: { renderer: { screen: { width: 1200, height: 800 } } },
+  const renderer = { _mapTiltDegrees: mapTilt, app: { renderer: { screen: { width: 1200, height: 800 } } },
     world: { x: -camera.x * camera.zoom + 600, y: -camera.y * camera.zoom + 400,
       scale: { x: camera.zoom } } };
   for (const offset of [{ x: 24, y: -30 }, { x: 0, y: -48 }]) {
@@ -303,5 +337,102 @@ for (const y of [4700, 5000, 5300]) {
   updateUprightUnitSprite(renderer,instance);
   assert.equal(instance.uprightMesh.visible,false);
   assert.equal(instance.sprite.visible,true);
+ }finally{if(previousPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=previousPixi;}
+}
+
+// Occupation changes presentation without replacing headings or animation, and
+// a reused rig must expose its complete sprite again as soon as it leaves.
+{
+  const harness = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() },
+    layers: { units: new FakeContainer() }, _rigPixiFactory: createInspectionPngPixiFactory() };
+  const subject = { id: 900, kind: "rifleman", x: 100, y: 200, state: "idle" };
+  const render = (context) => renderFrameStripUnit(harness, subject, strip, available,
+    { poolName: "units", layerName: "units", renderContext: { frameStripMoving: false, ...context } });
+  let mask;
+  for (let heading = 0; heading < 16; heading++) {
+    subject.facing = subject.weaponFacing = Math.PI / 2 + heading * Math.PI / 8;
+    const standing = render({});
+    const top = standing.visualTopY;
+    const occupied = render({ occupiedTrench: true });
+    assert.equal(occupied, standing, "occupation reuses the rig");
+    assert.equal(occupied._frameIndex, heading * 16 + 11, "all sixteen aimed headings remain reachable in the hole");
+    assert.equal(occupied.sprite.y, 15, "approved shallow body offset");
+    assertApprox(occupied.visualTopY, subject.y + (top - subject.y + 15) * .85, 1e-8,
+      "health-bar top follows the lowered and scaled helmet");
+    assert.ok(occupied.sprite.mask, "lower body is occluded");
+    mask ??= occupied.sprite.mask;
+    assert.equal(occupied.sprite.mask, mask, "reuse mask geometry across frames");
+    const standingMuzzle = experimentalRiflemanMuzzle(subject, .85);
+    assertApprox(experimentalRiflemanMuzzle(subject, .85, true).y - standingMuzzle.y, 15 * .85, 1e-8,
+      "muzzle follows the lowered body");
+    const exited = render({});
+    assert.equal(exited.sprite.mask, null, "leaving removes lower-body clipping");
+    assert.equal(mask.visible, false, "inactive mask cannot draw a white rectangle into the world");
+    assert.equal(exited.sprite.y, 0, "leaving restores body height");
+    assert.equal(exited.visualTopY, top);
+  }
+  const occupiedProxy = selectionProxyForEntity({ ...subject, occupiedTrenchId: 1 }, 32, null, true);
+  const standingProxy = selectionProxyForEntity(subject, 32, null, true);
+  assert.deepEqual(occupiedProxy.footprint, standingProxy.footprint, "occupation keeps ground marquee footprint");
+  assert.ok(Math.min(...occupiedProxy.directClickFootprint.points.map(p => p.y)) >
+    Math.min(...standingProxy.directClickFootprint.points.map(p => p.y)), "click bounds descend with the exposed body");
+  const instance = render({ occupiedTrench: true });
+  instance.destroy();
+  assert.equal(mask.destroyed, true, "rig teardown releases its trench mask");
+  assert.equal(instance.sprite.mask, null);
+}
+
+// Trench occupation holds aim even without a target or with stale movement state.
+for (let heading = 0; heading < 16; heading++) {
+  const subject = { id: 901, kind: "rifleman", x: 100, y: 200, state: "idle",
+    facing: 0, weaponFacing: Math.PI / 2 + heading * Math.PI / 8, targetId: null };
+  const instance = { strip };
+  for (const [now, pose] of [[0,11], [100,11], [300,11], [360,12], [500,13], [650,14], [800,11], [1700,11], [3000,11]]) {
+    const context = { now, occupiedTrench: true, frameStripMoving: true,
+      recoilProgress: now < 420 ? 1 : 0, recoilPhase: now / 420, recoilWeaponKind: "rifleman_rifle" };
+    assert.equal(frameStripFrameIndex(strip, subject, context, instance), heading * 16 + pose,
+      "entrenched rifle stays level through windup, shot, bolt cycle and long idle");
+  }
+  assert.equal(frameStripFrameIndex(strip, subject, { now: 4000, occupiedTrench: false, frameStripMoving: false }, instance),
+    heading * 16, "leaving a trench restores normal lowered idle");
+}
+
+// Building parts cancel the complete homography, including animated pivots/rotation.
+{
+ const previousPixi=globalThis.PIXI;
+ try {
+  globalThis.PIXI={PerspectiveMesh:class{setCorners(...corners){this.corners=corners;}}};
+  for (const tilt of [35,45]) for (const rotation of [0,.35,-.4]) {
+   const renderer={_mapTiltDegrees:tilt,app:{renderer:{screen:{width:1200,height:800}}},
+    world:{x:-170,y:-90,scale:{x:1.7}}};
+   const parent={children:[],addChildAt(child,index){this.children.splice(index,0,child);child.parent=this;}};
+   const sprite={x:12,y:-7,rotation,scale:{x:.4,y:.3},pivot:{x:64,y:48},anchor:{x:0,y:0},
+    texture:{orig:{width:128,height:128}},alpha:.45,tint:0x123456,visible:true,parent};
+   const next={};parent.children=[sprite,next];
+   const container={x:430,y:280,scale:{x:.85}};
+   const record={display:sprite};
+   updateUprightBuildingSprite(renderer,container,record,true);
+   assert.deepEqual(parent.children,[sprite,record.uprightMesh,next],"mesh preserves per-part paint order");
+   assert.equal(record.uprightMesh.alpha,.45);assert.equal(record.uprightMesh.tint,0x123456);
+   const origin={x:container.x*1.7-170-600,y:container.y*1.7-90-400};
+   const view={viewW:1200,viewH:800,mapTilt:tilt};
+   const foot=tiltScreen(view,origin);
+   [[0,0],[1,0],[1,1],[0,1]].forEach(([x,y],i)=>{
+    const px=(x*128-64)*.4,py=(y*128-48)*.3;
+    const dx=(12+px*Math.cos(rotation)-py*Math.sin(rotation))*.85*1.7;
+    const dy=(-7+px*Math.sin(rotation)+py*Math.cos(rotation))*.85*1.7;
+    const actual=tiltScreen(view,{x:origin.x+record.uprightMesh.corners[i*2]*.85*1.7,
+     y:origin.y+record.uprightMesh.corners[i*2+1]*.85*1.7});
+    assertApprox(actual.x,foot.x+dx/foot.depth,1e-7,"building part upright x");
+    assertApprox(actual.y,foot.y+dy/foot.depth,1e-7,"building part upright y");
+   });
+   const mesh=record.uprightMesh;sprite.visible=true;
+   updateUprightBuildingSprite(renderer,container,record,true);
+   assert.equal(record.uprightMesh,mesh,"reuses GPU mesh across frames");
+   sprite.visible=false;updateUprightBuildingSprite(renderer,container,record,true);
+   assert.equal(mesh.visible,false,"hidden animation part cannot leave a stale mesh");
+   sprite.visible=true;updateUprightBuildingSprite(renderer,container,record,false);
+   assert.equal(sprite.visible,true);assert.equal(mesh.visible,false,"toggle restores native body");
+  }
  }finally{if(previousPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=previousPixi;}
 }

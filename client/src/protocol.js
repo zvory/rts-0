@@ -1,3 +1,4 @@
+// observerAnalysis carries resource/army statistics; AI decision tags use ordinary all-chat.
 // replayResourceHistory also carries players[] with id, lifetimeSteel/lifetimeOil and absolute steel/oil, aliveSteel/aliveOil, lostSteel/lostOil, unitSteel/unitOil values for up to four players.
 // replayResourceHistory samples carry signed steel/oil trailing-five-second collection totals (client displays totals / 5 per second) and aliveSteel/aliveOil lifetime-minus-loss advantages, lostSteel/lostOil destroyed-value differences, and unitSteel/unitOil current-army-value differences.
 // Wire protocol — JavaScript mirror of `server/crates/protocol/src/lib.rs`.
@@ -385,8 +386,8 @@ export const cmd = Object.freeze({
   stop: (units) => ({ c: CMD.STOP, units }),
   holdPosition: (units, queued = false) =>
     withQueued({ c: CMD.HOLD_POSITION, units }, queued),
-  setRally: (building, x, y, queued = false, kind = ORDER_STAGE.MOVE) =>
-    withQueued({ c: CMD.SET_RALLY, building, x, y, kind }, queued),
+  setRally: (building, x, y, queued = false, kind = ORDER_STAGE.MOVE, points = []) =>
+    withQueued({ c: CMD.SET_RALLY, building, x, y, kind, ...(points.length ? { points } : {}) }, queued),
 });
 
 // MG prototype: Attack.shotOrigin (compact v57, slot 6) fixes the ray origin; toPos fixes its endpoint.

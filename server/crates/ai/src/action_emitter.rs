@@ -73,6 +73,7 @@ pub(crate) fn emit_request(request: AiActionRequest) -> SimCommand {
             kind,
             queued,
         } => SimCommand::SetRally {
+            points: Vec::new(),
             building,
             x,
             y,

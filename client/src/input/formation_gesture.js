@@ -10,9 +10,10 @@ export function _beginFormationGesture(p, ev = {}, kind = "move") {
   const units = attackMove
     ? (this._selectedOwnLandUnitIds?.() || [])
     : this._selectedOwnUnitIds();
+  const buildings = units.length === 0 ? (this._selectedProducerBuildingIds?.() || []) : [];
   const intent = this._intent?.();
   const eligible = !!world &&
-    units.length > 0 &&
+    (units.length > 0 || buildings.length > 0) &&
     !intent?.activeLabTool &&
     !intent?.placement &&
     (attackMove ? intent?.commandTarget === "attack" : !intent?.commandTarget);
@@ -21,6 +22,7 @@ export function _beginFormationGesture(p, ev = {}, kind = "move") {
     maxExtentWorld: 0,
     points: world ? [{ x: world.x, y: world.y }] : [],
     units: units.slice(),
+    buildings,
     entities: eligible
       ? (this.state?.selectedEntities?.() || []).filter((entity) => units.includes(entity.id))
       : [],
@@ -67,14 +69,21 @@ export function _finishFormationGesture(p, ev = {}) {
   }
   const preview = buildFormationLinePreview(gesture.points, gesture.entities);
   this._intent?.()?.clearFormationMovePreview?.();
-  if (preview.points.length < 2 || gesture.units.length === 0) return true;
+  if (preview.points.length < 2) return true;
   const queued = !!ev.shiftKey;
-  this.commandInteraction.issueCommand(cmd.formationMove(
-    gesture.units,
-    preview.points,
-    queued,
-    gesture.kind === "attackMove",
-  ));
+  if (gesture.buildings.length) {
+    const first = preview.points[0];
+    for (const building of gesture.buildings) {
+      this.commandInteraction.issueCommand(cmd.setRally(building, first.x, first.y, queued, gesture.kind, preview.points));
+    }
+  } else {
+    this.commandInteraction.issueCommand(cmd.formationMove(
+      gesture.units,
+      preview.points,
+      queued,
+      gesture.kind === "attackMove",
+    ));
+  }
   if (gesture.kind === "attackMove") finishCommandTargetLifetime(this, ev);
   const endpoint = preview.points[preview.points.length - 1];
   this._addCommandFeedback?.(gesture.kind === "attackMove" ? "attack" : "move", endpoint.x, endpoint.y, queued);

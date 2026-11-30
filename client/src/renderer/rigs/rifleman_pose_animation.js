@@ -8,7 +8,8 @@ export function riflemanPoseFrame(instance, entity, context) {
   const fallbackMoving = instance._riflemanLastMovementAt != null
     && now - instance._riflemanLastMovementAt <= 100;
   const firing = context.recoilProgress > 0 && context.recoilWeaponKind === "rifleman_rifle";
-  const moving = !firing && (typeof context.frameStripMoving === "boolean"
+  const occupiedTrench = context.occupiedTrench === true;
+  const moving = !occupiedTrench && !firing && (typeof context.frameStripMoving === "boolean"
     ? context.frameStripMoving : fallbackMoving);
   instance._riflemanPosition = { x: entity.x, y: entity.y };
   if (displaced) instance._riflemanMoveFacing = Math.atan2(dy, dx);
@@ -20,11 +21,19 @@ export function riflemanPoseFrame(instance, entity, context) {
   const step = Math.PI * 2 / count;
   const direction = ((Math.round((facing - Math.PI / 2) / step) % count) + count) % count;
   instance.poseDirection = direction;
-  let pose = 0;
+  let pose = occupiedTrench ? 11 : 0;
   if (moving) {
     instance._riflemanFirstShot = null;
     instance._riflemanShot = null;
-    pose = 2 + Math.floor(now / 90) % 6;
+    // Keep the phase stable across orders, turns, and rebuilt sprite instances.
+    // Hash sequential entity ids so nearby soldiers do not get nearby phases.
+    if (instance._riflemanRunOffsetMs == null) {
+      let seed = Number(entity.id) >>> 0;
+      seed = Math.imul(seed ^ (seed >>> 16), 0x21f0aaad);
+      seed = Math.imul(seed ^ (seed >>> 15), 0x735a2d97);
+      instance._riflemanRunOffsetMs = ((seed ^ (seed >>> 15)) >>> 0) / 0x100000000 * 540;
+    }
+    pose = 2 + Math.floor((now + instance._riflemanRunOffsetMs) / 90) % 6;
   } else {
     if (context.recoilProgress > 0 && context.recoilWeaponKind === "rifleman_rifle") {
       const shot = now - (Number(context.recoilPhase) || 0) * 420;
@@ -35,12 +44,12 @@ export function riflemanPoseFrame(instance, entity, context) {
     }
     if (instance._riflemanFirstShot != null) {
       const raiseAge = now - instance._riflemanFirstShot;
-      if (raiseAge < 350) pose = raiseAge < 45 ? 8 : raiseAge < 90 ? 1 : raiseAge < 160 ? 9 : raiseAge < 260 ? 10 : 11;
+      if (raiseAge < 350) pose = occupiedTrench ? 11 : raiseAge < 45 ? 8 : raiseAge < 90 ? 1 : raiseAge < 160 ? 9 : raiseAge < 260 ? 10 : 11;
       else {
         const age = now - instance._riflemanShot - 350;
         pose = age < 0 ? 11 : age < 70 ? 12 : age < 260 ? 13 : age < 380 ? 14 : 11;
         const engaging = entity.targetId != null;
-        if (!engaging && now - instance._riflemanShot > 1500) {
+        if (!occupiedTrench && !engaging && now - instance._riflemanShot > 1500) {
           pose = now - instance._riflemanShot < 1660 ? 15 : 0;
           if (pose === 0) { instance._riflemanFirstShot = null; instance._riflemanShot = null; }
         }

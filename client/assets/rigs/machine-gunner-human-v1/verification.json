@@ -1,0 +1,19 @@
+{
+  "status": "mechanical validation only; appearance awaits user",
+  "riflemanModelUnchanged": true,
+  "validMeshesAndSkinWeights": true,
+  "fixedHierarchy": true,
+  "tPoseOnly": true,
+  "weaponAttachedToRightHand": true,
+  "independentBipodJoints": true,
+  "shoulderJointSpanMetres": 0.54,
+  "heightRatio": 1.06,
+  "models": {
+    "rifleman": {
+      "sha256": "6cbbce55c7fed996acd4e52cbed497b78ab5c97b981c1495f503a1f9bdfe3e44"
+    },
+    "machine-gunner": {
+      "sha256": "35d7384f51cbe3cebef7a0d7a2636ba795eb000ae138c811d90e7fb98243d778"
+    }
+  }
+}

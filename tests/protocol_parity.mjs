@@ -722,14 +722,6 @@ for (const field of [
   "oil_value",
   "queue_depth",
   "upgrades",
-  "ai_diagnostics",
-  "profile_id",
-  "trace_tick",
-  "map_analysis",
-  "map_width",
-  "default_visible",
-  "TileRect",
-  "Marker",
 ]) {
   assert(rust.includes(field), `observerAnalysis Rust contract is missing ${field}`);
 }
@@ -749,49 +741,16 @@ const observerAnalysis = decodeServerMessage({
       last5s: { steel: 40, oil: 0 },
       lastMinute: { steel: 100, oil: 20 },
     },
-    aiDiagnostics: {
-      profileId: "ai_2_1",
-      traceTick: 9,
-      lines: ["profile=ai_2_1 tick=9"],
-    },
   }],
-  mapAnalysis: {
-    mapWidth: 126,
-    mapHeight: 126,
-    tileSize: 32,
-    layers: [{
-      id: "components",
-      label: "Components",
-      defaultVisible: true,
-      primitives: [{
-        kind: "tileRect",
-        id: "component:0",
-        tileX: 0,
-        tileY: 0,
-        tileW: 10,
-        tileH: 8,
-        fill: "#3da5d9",
-        stroke: "#3da5d9",
-        alpha: 0.12,
-        label: "C0 80t clr8",
-      }],
-    }],
-  },
+
 });
 assert(observerAnalysis.t === "observerAnalysis" && observerAnalysis.players[0].production[0].queueDepth === 1, "observerAnalysis passes through decode");
 assert(observerAnalysis.players[0].upgrades[0] === "tank_unlock", "observerAnalysis preserves completed research");
 assert(
-  observerAnalysis.players[0].aiDiagnostics?.profileId === "ai_2_1",
-  "observerAnalysis preserves AI diagnostics rows",
-);
-assert(
   observerAnalysis.players[0].resources?.last5s?.steel === 40,
   "observerAnalysis preserves mined-resource windows",
 );
-assert(
-  observerAnalysis.mapAnalysis?.layers?.[0]?.primitives?.[0]?.kind === "tileRect",
-  "observerAnalysis preserves map-analysis overlay primitives",
-);
+assert(!Object.hasOwn(observerAnalysis, "mapAnalysis") && !Object.hasOwn(observerAnalysis.players[0], "aiDiagnostics"), "observerAnalysis has no AI diagnostic surface");
 
 
 assert(JSON.stringify(cmd.pointTanks([1, 2], 300, 400)) === JSON.stringify({ c: "pointTanks", units: [1, 2], x: 300, y: 400 }), "Point command preserves one group target");

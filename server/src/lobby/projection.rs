@@ -271,7 +271,6 @@ pub(super) fn scope_observer_analysis(
         analysis
             .players
             .retain(|player| player_ids.contains(&player.id));
-        analysis.map_analysis = None;
     }
     analysis
 }

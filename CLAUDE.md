@@ -134,6 +134,25 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
 
 ## Specialized workflows
 
+- Generated directional unit art: first render a posed 3D model/mannequin with
+  `scripts/art/render-unit-pose-guide.mjs`; use it as the primary pose/camera reference
+  and existing art as the secondary character/style reference. After prototype approval,
+  generate related directions together in coherent multi-view sheets (normally eight per
+  request), preserving the successful prototype's approved references across batches.
+  This reduces design drift but does not establish consistency or visual approval. Follow
+  the reproducible [pose-guide method](docs/design/unit-pose-guides.md) and
+  [directional sheet guidance](docs/design/unit-sprite-generation.md#geometry-guided-generation).
+  Use that same model as the source of physical scale, attachment pivots and simplified
+  shadow boxes. Calibrate generated views against a named, stable body feature rather than
+  their whole outlines; review heading changes at a fixed world anchor and camera. Follow
+  [shared-model size and shadows](docs/design/unit-pose-guides.md#shared-model-size-and-shadows).
+- Generated sprites: only the user may approve appearance. Agents may reject candidates for
+  defects but must never grant visual approval. Keep fresh generations labeled candidates;
+  obtain explicit user visual approval before calling them approved, multiplying them into a
+  directional batch, or selecting them for live rendering. Automated checks, agent review and
+  passing or merged PRs do not constitute visual approval. Follow
+  [the sprite workflow](docs/design/unit-sprite-generation.md#user-only-visual-approval).
+  This appearance gate does not require additional permission for routine code or documentation PRs.
 - Generated sound effects: follow [the sound provenance policy](docs/sound/REVIEW_PROCESS.md#generated-sound-provenance-required).
   Save each candidate's exact prompt, API/model or generator, settings, invocation, and processing
   history alongside its audio before review; preserve matching provenance when integrating it.

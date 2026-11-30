@@ -153,7 +153,6 @@ const frame = assembler.assemble({
   ],
   playerId: 1,
   visualSamples: [{ id: "sample", kind: "trench", x: 28, y: 28 }],
-  observerMapAnalysis: { regions: [{ id: "safe", x: 1, y: 2 }] },
   screenOverlay: { marquee: { x: 2, y: 3, width: 20, height: 24 } },
   visualTimeMs: 1500,
   sourceTick: 22,

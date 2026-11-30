@@ -1,8 +1,13 @@
+import {machineGunnerHumanFrame} from "./machine_gunner_human_animation.js";
+import { riflemanEightFrame } from "./rifleman_eight_animation.js";
+import {infantryPoseFrame} from "./infantry_pose_animation.js";
 import { riflemanPoseFrame } from "./rifleman_pose_animation.js";
 import { updateUprightUnitSprite } from "../upright_unit_sprite.js";
+import { tankEightDirection, updateTankEightParts, destroyTankEightParts } from "./tank_eight_animation.js";
 import { teamPaintTextureFor } from "./team_paint.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
+import { EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
 import { SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
@@ -50,13 +55,21 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
     diagnostics: (label, amount = 1) => renderer._recordRenderDiagnostic?.(label, amount),
   });
   updateUprightUnitSprite(renderer, instance);
+  updateTankEightParts(renderer, instance, entity, renderContext);
+  updateTrenchMask(instance, renderContext);
   return instance;
 }
 
 export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationState = null) {
+  if (strip?.tankDirectionalParts) return tankEightDirection(entity.facing, strip.directional.directionCount);
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;
+  if (strip?.mgHumanAnimation) return machineGunnerHumanFrame(strip, entity, typeof nowOrContext === "number" ? {now} : renderContext);
+  if (strip?.riflemanEightAnimation) return riflemanEightFrame(strip, entity, typeof nowOrContext === "number" ? { now } : renderContext, animationState || {});
+  if (strip?.infantryAnimation) {
+    return infantryPoseFrame(animationState || {strip},entity,typeof nowOrContext === "number" ? {now} : renderContext);
+  }
   if (strip?.poseSequence) {
     return riflemanPoseFrame(animationState || { strip }, entity,
       typeof nowOrContext === "number" ? { now } : renderContext);
@@ -200,6 +213,7 @@ export function frameStripWorldScale(strip, entity, renderContext = null, frameI
 }
 
 export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}) {
+  if(strip?.frameOrigins){const p=strip.frameOrigins[frameIndex];return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale};}
   const defaultForwardPx = finite(strip?.originForwardPx, 0);
   const windupFrames = validFrameList(strip, strip?.windupFrames);
   const forwardPx = windupFrames.includes(frameIndex)
@@ -318,8 +332,14 @@ class FrameStripUnitInstance {
     const worldScale = frameStripWorldScale(this.strip, entity, renderContext, frameIndex);
     setPoint(this.sprite.scale, worldScale, worldScale);
     const spriteOffset = frameStripSpriteOffset(this.strip, frameIndex, renderContext);
-    if (this.strip.poseSequence) {
-      const top = this.strip.poseGeometry.topByDirection[this.poseDirection];
+    if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
+      spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx;
+    }
+    if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation) {
+      const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
+      this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
+    } else if (this.strip.poseSequence) {
+      const top = this.strip.infantryAnimation ? this.strip.poseGeometry.frameBounds[frameIndex].y : this.strip.poseGeometry.topByDirection[this.poseDirection];
       this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     }
     setPoint(this.sprite.position, spriteOffset.x, spriteOffset.y);
@@ -348,9 +368,14 @@ class FrameStripUnitInstance {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    destroyTankEightParts(this);
     destroyItemRadiance(this);
     this.shadowBlur?.destroy?.();
     this.container.parent?.removeChild?.(this.container);
+    this.sprite.mask = null;
+    if (this.uprightMesh) this.uprightMesh.mask = null;
+    this.trenchMask?.destroy?.();
+    this.trenchMask = null;
     this.sprite?.destroy?.({ texture: false, textureSource: false });
     this.trailSprite?.destroy?.({ texture: false, textureSource: false });
     for (const texture of this.trailTextures) texture?.destroy?.(false);
@@ -424,4 +449,21 @@ function setPoint(point, x, y) {
 
 function finite(value, fallback) {
   return Number.isFinite(value) ? value : fallback;
+}
+
+// The mask stays in ground coordinates; both normal and prewarped body quads
+// disappear below the near lip without clipping the ground shadow.
+function updateTrenchMask(instance, context) {
+  if (!instance.strip.trenchOccupant) return;
+  const occupied = context.occupiedTrench;
+  if (occupied && !instance.silhouetteShadow && !instance.trenchMask) {
+    const mask = instance._pixiFactory.createGraphics();
+    mask.rect(-100, -150, 200, 150 + EXPERIMENTAL_RIFLEMAN_TRENCH.clipY).fill({ color: 0xffffff });
+    instance.container.addChild(mask);
+    instance.trenchMask = mask;
+  }
+  const mask = occupied && !instance.silhouetteShadow ? instance.trenchMask : null;
+  instance.sprite.mask = mask;
+  if (instance.uprightMesh) instance.uprightMesh.mask = mask;
+  if (instance.trenchMask) instance.trenchMask.visible = Boolean(mask);
 }

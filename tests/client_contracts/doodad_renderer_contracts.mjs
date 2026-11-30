@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 
+import { tiltScreen } from "../../client/src/camera_tilt.js";
 import { DoodadLayer } from "../../client/src/renderer/doodad_layer.js";
 import {
   DOODAD_MANIFEST,
@@ -93,10 +94,46 @@ try {
     "culling keeps a tall tree until its full zoomed canopy leaves the viewport",
   );
 
+  // The prewarped tree projects to an upright rectangle at the same ground anchor.
+  PIXI.PerspectiveMesh = class extends PIXI.Container {
+    constructor({ texture }) { super(); this.texture = texture; }
+    setCorners(...corners) { this.corners = corners; }
+    destroy(options) { super.destroy(options); this.destroyed = true; }
+  };
+  const tiltedRenderer = {
+    _experimentalGraphicsEnabled: true, _mapTiltDegrees: 35,
+    app: { renderer: { screen: { width: 1000, height: 700 } } },
+    world: { x: 200, y: 100, scale: { x: 1.5 } },
+  };
+  layer.updateVisibility(nearCamera, tiltedRenderer);
+  const tree = layer.instances.get(1);
+  const mesh = tree.uprightMesh;
+  assert(mesh.visible && !tree.display.visible, "experimental trees use upright art");
+  assert(layer.occludesUnit({ x: 50, y: 49 }), "upright canopies still participate in unit occlusion");
+  assert.equal(mesh.zIndex, tree.display.zIndex, "upright art preserves world-Y sorting");
+  assert.equal(layer.instances.get(2).uprightMesh, undefined, "flowers remain on the ground plane");
+  const view = { viewW: 1000, viewH: 700, mapTilt: 35 };
+  const anchor = { x: 50 * 1.5 + 200 - 500, y: 50 * 1.5 + 100 - 350 };
+  const projected = [];
+  for (let i = 0; i < 8; i += 2) {
+    projected.push(tiltScreen(view, { x: anchor.x + mesh.corners[i] * 1.5,
+      y: anchor.y + mesh.corners[i + 1] * 1.5 }));
+  }
+  assert(Math.abs(projected[0].x - projected[3].x) < 1e-8, "left edge stays vertical");
+  assert(Math.abs(projected[0].y - projected[1].y) < 1e-8, "top edge stays horizontal");
+  const foot = tiltScreen(view, anchor);
+  const anchorY = projected[0].y + (projected[3].y - projected[0].y) * tree.manifest.anchorY;
+  assert(Math.abs(anchorY - foot.y) < 1e-8, "tree root remains attached to its projected ground point");
+  layer.updateVisibility({ containsProjected: () => false }, tiltedRenderer);
+  assert.equal(mesh.visible, false, "culling hides the upright mesh");
+  layer.updateVisibility(nearCamera, { ...tiltedRenderer, _experimentalGraphicsEnabled: false });
+  assert(tree.display.visible && !mesh.visible, "disabling experimental graphics restores original art");
+
   layer.patch({
     upserts: [{ id: 2, typeId: "wildflower.cluster", x: 1000, y: 1000, color: "#44AA66" }],
     removedIds: [1, 4],
   });
+  assert(mesh.destroyed, "removing a tree releases its upright mesh");
   assert.equal(layer.instances.size, 1, "patch removes and upserts without a full static reconciliation");
   assert.equal(
     layer.updateVisibility(nearCamera),

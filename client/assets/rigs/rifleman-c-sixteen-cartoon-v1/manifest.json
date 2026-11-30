@@ -1,0 +1,3873 @@
+{
+  "status": "User visually approved complete sixteen-direction Lab on 2026-11-29; selected behind experimental graphics",
+  "method": "Exact source pixel copies with transparent padding trimmed to fit the 2048px texture limit. Matching frame origin and bounds translations preserve world registration. No generation, recoloring, resizing or changed muzzle/shadow geometry.",
+  "headingOrder": [
+    "s",
+    "ssw",
+    "sw",
+    "wsw",
+    "w",
+    "wnw",
+    "nw",
+    "nnw",
+    "n",
+    "nne",
+    "ne",
+    "ene",
+    "e",
+    "ese",
+    "se",
+    "sse"
+  ],
+  "inputs": [
+    "rifleman-c-eight-cartoon-v1",
+    "rifleman-c-intermediate-cartoon-v1"
+  ],
+  "mapping": [
+    {
+      "heading": "s",
+      "action": "idle",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 0,
+      "frame": 0,
+      "crop": [
+        36,
+        17
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "idle",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 1,
+      "frame": 1,
+      "crop": [
+        36,
+        16
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "idle",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 2,
+      "frame": 2,
+      "crop": [
+        36,
+        17
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "idle",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 3,
+      "frame": 3,
+      "crop": [
+        36,
+        17
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 32,
+      "frame": 64,
+      "crop": [
+        35,
+        18
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 33,
+      "frame": 65,
+      "crop": [
+        34,
+        17
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 34,
+      "frame": 66,
+      "crop": [
+        34,
+        20
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 35,
+      "frame": 67,
+      "crop": [
+        33,
+        20
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 36,
+      "frame": 68,
+      "crop": [
+        34,
+        17
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 37,
+      "frame": 69,
+      "crop": [
+        33,
+        17
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 38,
+      "frame": 70,
+      "crop": [
+        34,
+        19
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "run",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 39,
+      "frame": 71,
+      "crop": [
+        34,
+        19
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 96,
+      "frame": 192,
+      "crop": [
+        39,
+        25
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 97,
+      "frame": 193,
+      "crop": [
+        38,
+        25
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 98,
+      "frame": 194,
+      "crop": [
+        38,
+        26
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 99,
+      "frame": 195,
+      "crop": [
+        37,
+        27
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 100,
+      "frame": 196,
+      "crop": [
+        37,
+        27
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 101,
+      "frame": 197,
+      "crop": [
+        38,
+        26
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 102,
+      "frame": 198,
+      "crop": [
+        39,
+        25
+      ]
+    },
+    {
+      "heading": "s",
+      "action": "shoot",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 103,
+      "frame": 199,
+      "crop": [
+        38,
+        25
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "idle",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 0,
+      "frame": 4,
+      "crop": [
+        38,
+        33
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "idle",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 1,
+      "frame": 5,
+      "crop": [
+        38,
+        33
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "idle",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 2,
+      "frame": 6,
+      "crop": [
+        38,
+        33
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "idle",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 3,
+      "frame": 7,
+      "crop": [
+        38,
+        33
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 32,
+      "frame": 72,
+      "crop": [
+        27,
+        33
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 33,
+      "frame": 73,
+      "crop": [
+        29,
+        34
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 34,
+      "frame": 74,
+      "crop": [
+        27,
+        36
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 35,
+      "frame": 75,
+      "crop": [
+        28,
+        35
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 36,
+      "frame": 76,
+      "crop": [
+        28,
+        36
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 37,
+      "frame": 77,
+      "crop": [
+        29,
+        35
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 38,
+      "frame": 78,
+      "crop": [
+        32,
+        35
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 39,
+      "frame": 79,
+      "crop": [
+        31,
+        35
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 96,
+      "frame": 200,
+      "crop": [
+        31,
+        36
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 97,
+      "frame": 201,
+      "crop": [
+        31,
+        36
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 98,
+      "frame": 202,
+      "crop": [
+        31,
+        35
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 99,
+      "frame": 203,
+      "crop": [
+        32,
+        35
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 100,
+      "frame": 204,
+      "crop": [
+        32,
+        36
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 101,
+      "frame": 205,
+      "crop": [
+        32,
+        37
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 102,
+      "frame": 206,
+      "crop": [
+        31,
+        37
+      ]
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 103,
+      "frame": 207,
+      "crop": [
+        32,
+        38
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 4,
+      "frame": 8,
+      "crop": [
+        46,
+        22
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 5,
+      "frame": 9,
+      "crop": [
+        46,
+        22
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 6,
+      "frame": 10,
+      "crop": [
+        46,
+        23
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "idle",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 7,
+      "frame": 11,
+      "crop": [
+        46,
+        22
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 40,
+      "frame": 80,
+      "crop": [
+        29,
+        21
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 41,
+      "frame": 81,
+      "crop": [
+        29,
+        22
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 42,
+      "frame": 82,
+      "crop": [
+        31,
+        24
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 43,
+      "frame": 83,
+      "crop": [
+        25,
+        24
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 44,
+      "frame": 84,
+      "crop": [
+        25,
+        24
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 45,
+      "frame": 85,
+      "crop": [
+        33,
+        25
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 46,
+      "frame": 86,
+      "crop": [
+        33,
+        26
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "run",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 47,
+      "frame": 87,
+      "crop": [
+        33,
+        26
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 104,
+      "frame": 208,
+      "crop": [
+        14,
+        30
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 105,
+      "frame": 209,
+      "crop": [
+        13,
+        29
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 106,
+      "frame": 210,
+      "crop": [
+        15,
+        27
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 107,
+      "frame": 211,
+      "crop": [
+        13,
+        29
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 108,
+      "frame": 212,
+      "crop": [
+        14,
+        29
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 109,
+      "frame": 213,
+      "crop": [
+        14,
+        30
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 110,
+      "frame": 214,
+      "crop": [
+        14,
+        30
+      ]
+    },
+    {
+      "heading": "sw",
+      "action": "shoot",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 111,
+      "frame": 215,
+      "crop": [
+        14,
+        30
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "idle",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 4,
+      "frame": 12,
+      "crop": [
+        34,
+        33
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "idle",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 5,
+      "frame": 13,
+      "crop": [
+        35,
+        33
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "idle",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 6,
+      "frame": 14,
+      "crop": [
+        34,
+        33
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "idle",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 7,
+      "frame": 15,
+      "crop": [
+        34,
+        34
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 40,
+      "frame": 88,
+      "crop": [
+        22,
+        35
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 41,
+      "frame": 89,
+      "crop": [
+        29,
+        34
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 42,
+      "frame": 90,
+      "crop": [
+        30,
+        35
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 43,
+      "frame": 91,
+      "crop": [
+        28,
+        35
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 44,
+      "frame": 92,
+      "crop": [
+        19,
+        34
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 45,
+      "frame": 93,
+      "crop": [
+        28,
+        34
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 46,
+      "frame": 94,
+      "crop": [
+        30,
+        35
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 47,
+      "frame": 95,
+      "crop": [
+        29,
+        35
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 104,
+      "frame": 216,
+      "crop": [
+        4,
+        39
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 105,
+      "frame": 217,
+      "crop": [
+        5,
+        38
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 106,
+      "frame": 218,
+      "crop": [
+        5,
+        37
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 107,
+      "frame": 219,
+      "crop": [
+        4,
+        37
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 108,
+      "frame": 220,
+      "crop": [
+        5,
+        38
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 109,
+      "frame": 221,
+      "crop": [
+        5,
+        38
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 110,
+      "frame": 222,
+      "crop": [
+        5,
+        38
+      ]
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 111,
+      "frame": 223,
+      "crop": [
+        4,
+        38
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "idle",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 8,
+      "frame": 16,
+      "crop": [
+        31,
+        16
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "idle",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 9,
+      "frame": 17,
+      "crop": [
+        30,
+        17
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "idle",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 10,
+      "frame": 18,
+      "crop": [
+        30,
+        16
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "idle",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 11,
+      "frame": 19,
+      "crop": [
+        31,
+        17
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 48,
+      "frame": 96,
+      "crop": [
+        16,
+        17
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 49,
+      "frame": 97,
+      "crop": [
+        16,
+        17
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 50,
+      "frame": 98,
+      "crop": [
+        16,
+        17
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 51,
+      "frame": 99,
+      "crop": [
+        16,
+        17
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 52,
+      "frame": 100,
+      "crop": [
+        16,
+        18
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 53,
+      "frame": 101,
+      "crop": [
+        17,
+        18
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 54,
+      "frame": 102,
+      "crop": [
+        17,
+        18
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "run",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 55,
+      "frame": 103,
+      "crop": [
+        16,
+        18
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 112,
+      "frame": 224,
+      "crop": [
+        6,
+        29
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 113,
+      "frame": 225,
+      "crop": [
+        7,
+        29
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 114,
+      "frame": 226,
+      "crop": [
+        7,
+        29
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 115,
+      "frame": 227,
+      "crop": [
+        7,
+        29
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 116,
+      "frame": 228,
+      "crop": [
+        7,
+        29
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 117,
+      "frame": 229,
+      "crop": [
+        7,
+        25
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 118,
+      "frame": 230,
+      "crop": [
+        7,
+        29
+      ]
+    },
+    {
+      "heading": "w",
+      "action": "shoot",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 119,
+      "frame": 231,
+      "crop": [
+        6,
+        29
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "idle",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 8,
+      "frame": 20,
+      "crop": [
+        21,
+        33
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "idle",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 9,
+      "frame": 21,
+      "crop": [
+        21,
+        33
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "idle",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 10,
+      "frame": 22,
+      "crop": [
+        21,
+        33
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "idle",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 11,
+      "frame": 23,
+      "crop": [
+        21,
+        33
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 48,
+      "frame": 104,
+      "crop": [
+        15,
+        33
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 49,
+      "frame": 105,
+      "crop": [
+        16,
+        34
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 50,
+      "frame": 106,
+      "crop": [
+        16,
+        34
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 51,
+      "frame": 107,
+      "crop": [
+        17,
+        33
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 52,
+      "frame": 108,
+      "crop": [
+        16,
+        32
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 53,
+      "frame": 109,
+      "crop": [
+        17,
+        33
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 54,
+      "frame": 110,
+      "crop": [
+        16,
+        33
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 55,
+      "frame": 111,
+      "crop": [
+        16,
+        33
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 112,
+      "frame": 232,
+      "crop": [
+        9,
+        35
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 113,
+      "frame": 233,
+      "crop": [
+        9,
+        35
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 114,
+      "frame": 234,
+      "crop": [
+        9,
+        35
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 115,
+      "frame": 235,
+      "crop": [
+        9,
+        35
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 116,
+      "frame": 236,
+      "crop": [
+        9,
+        35
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 117,
+      "frame": 237,
+      "crop": [
+        9,
+        35
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 118,
+      "frame": 238,
+      "crop": [
+        9,
+        35
+      ]
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 119,
+      "frame": 239,
+      "crop": [
+        9,
+        35
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "idle",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 12,
+      "frame": 24,
+      "crop": [
+        23,
+        25
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "idle",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 13,
+      "frame": 25,
+      "crop": [
+        24,
+        24
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "idle",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 14,
+      "frame": 26,
+      "crop": [
+        23,
+        23
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "idle",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 15,
+      "frame": 27,
+      "crop": [
+        23,
+        23
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 56,
+      "frame": 112,
+      "crop": [
+        22,
+        25
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 57,
+      "frame": 113,
+      "crop": [
+        23,
+        25
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 58,
+      "frame": 114,
+      "crop": [
+        22,
+        25
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 59,
+      "frame": 115,
+      "crop": [
+        23,
+        23
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 60,
+      "frame": 116,
+      "crop": [
+        22,
+        23
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 61,
+      "frame": 117,
+      "crop": [
+        22,
+        25
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 62,
+      "frame": 118,
+      "crop": [
+        22,
+        25
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "run",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 63,
+      "frame": 119,
+      "crop": [
+        22,
+        23
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 120,
+      "frame": 240,
+      "crop": [
+        24,
+        14
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 121,
+      "frame": 241,
+      "crop": [
+        24,
+        13
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 122,
+      "frame": 242,
+      "crop": [
+        24,
+        12
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 123,
+      "frame": 243,
+      "crop": [
+        25,
+        12
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 124,
+      "frame": 244,
+      "crop": [
+        24,
+        12
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 125,
+      "frame": 245,
+      "crop": [
+        24,
+        14
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 126,
+      "frame": 246,
+      "crop": [
+        24,
+        14
+      ]
+    },
+    {
+      "heading": "nw",
+      "action": "shoot",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 127,
+      "frame": 247,
+      "crop": [
+        24,
+        14
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "idle",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 12,
+      "frame": 28,
+      "crop": [
+        28,
+        34
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "idle",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 13,
+      "frame": 29,
+      "crop": [
+        28,
+        34
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "idle",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 14,
+      "frame": 30,
+      "crop": [
+        28,
+        34
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "idle",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 15,
+      "frame": 31,
+      "crop": [
+        27,
+        34
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 56,
+      "frame": 120,
+      "crop": [
+        28,
+        20
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 57,
+      "frame": 121,
+      "crop": [
+        28,
+        32
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 58,
+      "frame": 122,
+      "crop": [
+        29,
+        22
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 59,
+      "frame": 123,
+      "crop": [
+        28,
+        19
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 60,
+      "frame": 124,
+      "crop": [
+        28,
+        18
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 61,
+      "frame": 125,
+      "crop": [
+        28,
+        29
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 62,
+      "frame": 126,
+      "crop": [
+        28,
+        22
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 63,
+      "frame": 127,
+      "crop": [
+        28,
+        20
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 120,
+      "frame": 248,
+      "crop": [
+        41,
+        11
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 121,
+      "frame": 249,
+      "crop": [
+        43,
+        11
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 122,
+      "frame": 250,
+      "crop": [
+        43,
+        12
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 123,
+      "frame": 251,
+      "crop": [
+        40,
+        14
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 124,
+      "frame": 252,
+      "crop": [
+        38,
+        14
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 125,
+      "frame": 253,
+      "crop": [
+        40,
+        13
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 126,
+      "frame": 254,
+      "crop": [
+        44,
+        13
+      ]
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 127,
+      "frame": 255,
+      "crop": [
+        44,
+        13
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "idle",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 16,
+      "frame": 32,
+      "crop": [
+        38,
+        28
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "idle",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 17,
+      "frame": 33,
+      "crop": [
+        38,
+        27
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "idle",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 18,
+      "frame": 34,
+      "crop": [
+        38,
+        28
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "idle",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 19,
+      "frame": 35,
+      "crop": [
+        38,
+        28
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 64,
+      "frame": 128,
+      "crop": [
+        38,
+        18
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 65,
+      "frame": 129,
+      "crop": [
+        39,
+        28
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 66,
+      "frame": 130,
+      "crop": [
+        38,
+        18
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 67,
+      "frame": 131,
+      "crop": [
+        39,
+        19
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 68,
+      "frame": 132,
+      "crop": [
+        37,
+        18
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 69,
+      "frame": 133,
+      "crop": [
+        38,
+        26
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 70,
+      "frame": 134,
+      "crop": [
+        39,
+        18
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "run",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 71,
+      "frame": 135,
+      "crop": [
+        39,
+        17
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 128,
+      "frame": 256,
+      "crop": [
+        45,
+        4
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 129,
+      "frame": 257,
+      "crop": [
+        45,
+        4
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 130,
+      "frame": 258,
+      "crop": [
+        45,
+        5
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 131,
+      "frame": 259,
+      "crop": [
+        45,
+        5
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 132,
+      "frame": 260,
+      "crop": [
+        45,
+        6
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 133,
+      "frame": 261,
+      "crop": [
+        45,
+        5
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 134,
+      "frame": 262,
+      "crop": [
+        45,
+        4
+      ]
+    },
+    {
+      "heading": "n",
+      "action": "shoot",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 135,
+      "frame": 263,
+      "crop": [
+        46,
+        4
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "idle",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 16,
+      "frame": 36,
+      "crop": [
+        35,
+        31
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "idle",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 17,
+      "frame": 37,
+      "crop": [
+        35,
+        31
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "idle",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 18,
+      "frame": 38,
+      "crop": [
+        35,
+        31
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "idle",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 19,
+      "frame": 39,
+      "crop": [
+        35,
+        31
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 64,
+      "frame": 136,
+      "crop": [
+        45,
+        20
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 65,
+      "frame": 137,
+      "crop": [
+        46,
+        29
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 66,
+      "frame": 138,
+      "crop": [
+        40,
+        26
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 67,
+      "frame": 139,
+      "crop": [
+        37,
+        23
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 68,
+      "frame": 140,
+      "crop": [
+        30,
+        24
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 69,
+      "frame": 141,
+      "crop": [
+        34,
+        29
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 70,
+      "frame": 142,
+      "crop": [
+        45,
+        25
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 71,
+      "frame": 143,
+      "crop": [
+        44,
+        20
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 128,
+      "frame": 264,
+      "crop": [
+        47,
+        17
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 129,
+      "frame": 265,
+      "crop": [
+        47,
+        17
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 130,
+      "frame": 266,
+      "crop": [
+        49,
+        17
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 131,
+      "frame": 267,
+      "crop": [
+        51,
+        17
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 132,
+      "frame": 268,
+      "crop": [
+        51,
+        18
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 133,
+      "frame": 269,
+      "crop": [
+        51,
+        18
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 134,
+      "frame": 270,
+      "crop": [
+        50,
+        17
+      ]
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 135,
+      "frame": 271,
+      "crop": [
+        50,
+        18
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 20,
+      "frame": 40,
+      "crop": [
+        47,
+        25
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 21,
+      "frame": 41,
+      "crop": [
+        48,
+        25
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 22,
+      "frame": 42,
+      "crop": [
+        47,
+        25
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "idle",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 23,
+      "frame": 43,
+      "crop": [
+        46,
+        25
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 72,
+      "frame": 144,
+      "crop": [
+        30,
+        28
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 73,
+      "frame": 145,
+      "crop": [
+        31,
+        28
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 74,
+      "frame": 146,
+      "crop": [
+        28,
+        28
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 75,
+      "frame": 147,
+      "crop": [
+        27,
+        28
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 76,
+      "frame": 148,
+      "crop": [
+        25,
+        27
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 77,
+      "frame": 149,
+      "crop": [
+        25,
+        27
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 78,
+      "frame": 150,
+      "crop": [
+        36,
+        27
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "run",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 79,
+      "frame": 151,
+      "crop": [
+        30,
+        27
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 136,
+      "frame": 272,
+      "crop": [
+        45,
+        31
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 137,
+      "frame": 273,
+      "crop": [
+        45,
+        31
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 138,
+      "frame": 274,
+      "crop": [
+        46,
+        30
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 139,
+      "frame": 275,
+      "crop": [
+        45,
+        32
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 140,
+      "frame": 276,
+      "crop": [
+        45,
+        32
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 141,
+      "frame": 277,
+      "crop": [
+        45,
+        32
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 142,
+      "frame": 278,
+      "crop": [
+        45,
+        32
+      ]
+    },
+    {
+      "heading": "ne",
+      "action": "shoot",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 143,
+      "frame": 279,
+      "crop": [
+        45,
+        32
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "idle",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 20,
+      "frame": 44,
+      "crop": [
+        38,
+        29
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "idle",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 21,
+      "frame": 45,
+      "crop": [
+        38,
+        29
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "idle",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 22,
+      "frame": 46,
+      "crop": [
+        38,
+        28
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "idle",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 23,
+      "frame": 47,
+      "crop": [
+        38,
+        28
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 72,
+      "frame": 152,
+      "crop": [
+        28,
+        30
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 73,
+      "frame": 153,
+      "crop": [
+        31,
+        30
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 74,
+      "frame": 154,
+      "crop": [
+        34,
+        30
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 75,
+      "frame": 155,
+      "crop": [
+        28,
+        30
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 76,
+      "frame": 156,
+      "crop": [
+        24,
+        30
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 77,
+      "frame": 157,
+      "crop": [
+        26,
+        30
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 78,
+      "frame": 158,
+      "crop": [
+        34,
+        30
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 79,
+      "frame": 159,
+      "crop": [
+        29,
+        30
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 136,
+      "frame": 280,
+      "crop": [
+        42,
+        37
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 137,
+      "frame": 281,
+      "crop": [
+        44,
+        37
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 138,
+      "frame": 282,
+      "crop": [
+        45,
+        36
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 139,
+      "frame": 283,
+      "crop": [
+        46,
+        35
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 140,
+      "frame": 284,
+      "crop": [
+        46,
+        37
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 141,
+      "frame": 285,
+      "crop": [
+        45,
+        37
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 142,
+      "frame": 286,
+      "crop": [
+        45,
+        37
+      ]
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 143,
+      "frame": 287,
+      "crop": [
+        44,
+        37
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "idle",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 24,
+      "frame": 48,
+      "crop": [
+        44,
+        31
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "idle",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 25,
+      "frame": 49,
+      "crop": [
+        44,
+        31
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "idle",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 26,
+      "frame": 50,
+      "crop": [
+        45,
+        31
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "idle",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 27,
+      "frame": 51,
+      "crop": [
+        44,
+        32
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 80,
+      "frame": 160,
+      "crop": [
+        21,
+        35
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 81,
+      "frame": 161,
+      "crop": [
+        27,
+        35
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 82,
+      "frame": 162,
+      "crop": [
+        33,
+        35
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 83,
+      "frame": 163,
+      "crop": [
+        24,
+        35
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 84,
+      "frame": 164,
+      "crop": [
+        23,
+        35
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 85,
+      "frame": 165,
+      "crop": [
+        26,
+        35
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 86,
+      "frame": 166,
+      "crop": [
+        35,
+        35
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "run",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 87,
+      "frame": 167,
+      "crop": [
+        24,
+        35
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 144,
+      "frame": 288,
+      "crop": [
+        37,
+        40
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 145,
+      "frame": 289,
+      "crop": [
+        38,
+        40
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 146,
+      "frame": 290,
+      "crop": [
+        37,
+        40
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 147,
+      "frame": 291,
+      "crop": [
+        37,
+        40
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 148,
+      "frame": 292,
+      "crop": [
+        37,
+        40
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 149,
+      "frame": 293,
+      "crop": [
+        37,
+        41
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 150,
+      "frame": 294,
+      "crop": [
+        38,
+        41
+      ]
+    },
+    {
+      "heading": "e",
+      "action": "shoot",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 151,
+      "frame": 295,
+      "crop": [
+        38,
+        41
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "idle",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 24,
+      "frame": 52,
+      "crop": [
+        45,
+        27
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "idle",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 25,
+      "frame": 53,
+      "crop": [
+        45,
+        27
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "idle",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 26,
+      "frame": 54,
+      "crop": [
+        44,
+        26
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "idle",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 27,
+      "frame": 55,
+      "crop": [
+        44,
+        27
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 80,
+      "frame": 168,
+      "crop": [
+        20,
+        28
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 81,
+      "frame": 169,
+      "crop": [
+        25,
+        28
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 82,
+      "frame": 170,
+      "crop": [
+        31,
+        28
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 83,
+      "frame": 171,
+      "crop": [
+        26,
+        28
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 84,
+      "frame": 172,
+      "crop": [
+        24,
+        28
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 85,
+      "frame": 173,
+      "crop": [
+        26,
+        28
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 86,
+      "frame": 174,
+      "crop": [
+        29,
+        28
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 87,
+      "frame": 175,
+      "crop": [
+        17,
+        28
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 144,
+      "frame": 296,
+      "crop": [
+        32,
+        40
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 145,
+      "frame": 297,
+      "crop": [
+        32,
+        39
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 146,
+      "frame": 298,
+      "crop": [
+        33,
+        38
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 147,
+      "frame": 299,
+      "crop": [
+        33,
+        39
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 148,
+      "frame": 300,
+      "crop": [
+        33,
+        40
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 149,
+      "frame": 301,
+      "crop": [
+        32,
+        40
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 150,
+      "frame": 302,
+      "crop": [
+        32,
+        40
+      ]
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 151,
+      "frame": 303,
+      "crop": [
+        32,
+        40
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "idle",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 28,
+      "frame": 56,
+      "crop": [
+        38,
+        26
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "idle",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 29,
+      "frame": 57,
+      "crop": [
+        38,
+        26
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "idle",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 30,
+      "frame": 58,
+      "crop": [
+        38,
+        26
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "idle",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 31,
+      "frame": 59,
+      "crop": [
+        38,
+        26
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 88,
+      "frame": 176,
+      "crop": [
+        41,
+        26
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 89,
+      "frame": 177,
+      "crop": [
+        43,
+        27
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 90,
+      "frame": 178,
+      "crop": [
+        50,
+        27
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 91,
+      "frame": 179,
+      "crop": [
+        48,
+        27
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 92,
+      "frame": 180,
+      "crop": [
+        47,
+        28
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 93,
+      "frame": 181,
+      "crop": [
+        48,
+        28
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 94,
+      "frame": 182,
+      "crop": [
+        46,
+        29
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "run",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 95,
+      "frame": 183,
+      "crop": [
+        43,
+        29
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 0,
+      "input": 0,
+      "sourceFrame": 152,
+      "frame": 304,
+      "crop": [
+        40,
+        34
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 1,
+      "input": 0,
+      "sourceFrame": 153,
+      "frame": 305,
+      "crop": [
+        40,
+        34
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 2,
+      "input": 0,
+      "sourceFrame": 154,
+      "frame": 306,
+      "crop": [
+        40,
+        33
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 3,
+      "input": 0,
+      "sourceFrame": 155,
+      "frame": 307,
+      "crop": [
+        40,
+        38
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 4,
+      "input": 0,
+      "sourceFrame": 156,
+      "frame": 308,
+      "crop": [
+        40,
+        35
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 5,
+      "input": 0,
+      "sourceFrame": 157,
+      "frame": 309,
+      "crop": [
+        40,
+        36
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 6,
+      "input": 0,
+      "sourceFrame": 158,
+      "frame": 310,
+      "crop": [
+        40,
+        36
+      ]
+    },
+    {
+      "heading": "se",
+      "action": "shoot",
+      "pose": 7,
+      "input": 0,
+      "sourceFrame": 159,
+      "frame": 311,
+      "crop": [
+        40,
+        36
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "idle",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 28,
+      "frame": 60,
+      "crop": [
+        45,
+        29
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "idle",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 29,
+      "frame": 61,
+      "crop": [
+        45,
+        30
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "idle",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 30,
+      "frame": 62,
+      "crop": [
+        44,
+        29
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "idle",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 31,
+      "frame": 63,
+      "crop": [
+        45,
+        28
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 88,
+      "frame": 184,
+      "crop": [
+        34,
+        33
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 89,
+      "frame": 185,
+      "crop": [
+        35,
+        33
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 90,
+      "frame": 186,
+      "crop": [
+        37,
+        34
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 91,
+      "frame": 187,
+      "crop": [
+        39,
+        33
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 92,
+      "frame": 188,
+      "crop": [
+        40,
+        32
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 93,
+      "frame": 189,
+      "crop": [
+        40,
+        33
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 94,
+      "frame": 190,
+      "crop": [
+        36,
+        35
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 95,
+      "frame": 191,
+      "crop": [
+        37,
+        34
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 0,
+      "input": 1,
+      "sourceFrame": 152,
+      "frame": 312,
+      "crop": [
+        42,
+        39
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 1,
+      "input": 1,
+      "sourceFrame": 153,
+      "frame": 313,
+      "crop": [
+        42,
+        38
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 2,
+      "input": 1,
+      "sourceFrame": 154,
+      "frame": 314,
+      "crop": [
+        41,
+        37
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 3,
+      "input": 1,
+      "sourceFrame": 155,
+      "frame": 315,
+      "crop": [
+        41,
+        39
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 4,
+      "input": 1,
+      "sourceFrame": 156,
+      "frame": 316,
+      "crop": [
+        41,
+        39
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 5,
+      "input": 1,
+      "sourceFrame": 157,
+      "frame": 317,
+      "crop": [
+        42,
+        39
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 6,
+      "input": 1,
+      "sourceFrame": 158,
+      "frame": 318,
+      "crop": [
+        42,
+        39
+      ]
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "pose": 7,
+      "input": 1,
+      "sourceFrame": 159,
+      "frame": 319,
+      "crop": [
+        42,
+        40
+      ]
+    }
+  ],
+  "sha256": {
+    "fixed": "5965abe386628b1907e005f9c6e779988a58c7427df0cce34c28ca99ae5ee34d",
+    "paint": "852af7c6165ce6123a37b511a93e2c91478709314107ce536a95eca07dcb8cd6",
+    "neutral": "ad92d528dd85ec67dad62e113822a799b67a3cd4b0c160de796b0c0aa977abf4"
+  }
+}

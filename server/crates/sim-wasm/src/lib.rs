@@ -955,6 +955,7 @@ impl MoveOrder {
             },
             x: self.x,
             y: self.y,
+            points: Vec::new(),
             building_kind: None,
         }
     }

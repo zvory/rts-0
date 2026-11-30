@@ -119,6 +119,7 @@ mod tests {
                 .rush_strategy
                 .set_handoff_tick_for_test(HANDOFF_TICK);
             controller.think(AiThinkContext {
+                own_lifetime_mined: Default::default(),
                 known_losses: Default::default(),
                 match_seed: seed,
                 start: &start,
@@ -160,6 +161,7 @@ mod tests {
         let mut controller = AiController::with_profile_id(1, RUSH_AI_ID);
         let run = |controller: &mut AiController, snapshot: &Snapshot| {
             controller.think(AiThinkContext {
+                own_lifetime_mined: Default::default(),
                 known_losses: Default::default(),
                 match_seed: 0,
                 start: &start,
@@ -221,6 +223,7 @@ mod recovery_tests {
             let mut controller = AiController::with_profile_id(1, RUSH_AI_ID);
             let run = |controller: &mut AiController, snapshot: &Snapshot, own_losses| {
                 controller.think(AiThinkContext {
+                    own_lifetime_mined: Default::default(),
                     // Enemy losses cannot trigger our handoff.
                     known_losses: BTreeMap::from([
                         (1, own_losses),
@@ -271,6 +274,7 @@ mod recovery_tests {
         let mut controller = AiController::with_profile_id(1, RUSH_AI_ID);
         let run = |controller: &mut AiController, snapshot: &Snapshot| {
             controller.think(AiThinkContext {
+                own_lifetime_mined: Default::default(),
                 known_losses: Default::default(),
                 match_seed: 0,
                 start: &start,

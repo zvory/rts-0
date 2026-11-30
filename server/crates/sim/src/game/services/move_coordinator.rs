@@ -427,7 +427,9 @@ impl<'a> MoveCoordinator<'a> {
     }
 
     /// Issue a newly produced unit's first rally order using the closest unoccupied, body-standable
-    /// tile. The caller retains the original rally coordinate for its marker and future production.
+    /// tile for point rallies. Line rallies disable occupancy resolution to retain independent
+    /// samples. The caller retains the original marker and line for future production.
+    #[allow(clippy::too_many_arguments)]
     pub(in crate::game) fn order_rally_move(
         &mut self,
         entities: &mut EntityStore,
@@ -435,6 +437,7 @@ impl<'a> MoveCoordinator<'a> {
         unit_id: u32,
         rally: (f32, f32),
         attack_move: bool,
+        resolve_occupancy: bool,
         visibility: (&Fog, &SmokeCloudStore),
     ) {
         if !entities
@@ -443,18 +446,22 @@ impl<'a> MoveCoordinator<'a> {
         {
             return;
         }
-        let goal = rally::nearest_free_goal(
-            self.map,
-            self.occ,
-            entities,
-            &self.teams,
-            player,
-            unit_id,
-            rally,
-            visibility.0,
-            visibility.1,
-        )
-        .unwrap_or(rally);
+        let goal = if resolve_occupancy {
+            rally::nearest_free_goal(
+                self.map,
+                self.occ,
+                entities,
+                &self.teams,
+                player,
+                unit_id,
+                rally,
+                visibility.0,
+                visibility.1,
+            )
+            .unwrap_or(rally)
+        } else {
+            rally
+        };
         self.record_group_queued_for_path(
             if attack_move {
                 PathingRequestSource::AttackMove

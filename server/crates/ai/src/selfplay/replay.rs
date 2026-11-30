@@ -398,6 +398,7 @@ pub fn run_profile_matchup_result(
     let mut death_events = 0usize;
     let mut scorecard = ScorecardCollector::default();
     let mut ai_trace_tail = Vec::new();
+    let mut chat_log = Vec::new();
 
     while game.tick_count() < options.max_ticks {
         let tick = game.tick_count();
@@ -406,6 +407,9 @@ pub fn run_profile_matchup_result(
             &mut controllers,
             AiAlivePolicy::StartingPrimaryBase,
         );
+        for controller in &mut controllers {
+            append_matchup_chat(&mut chat_log, controller.take_chat_messages());
+        }
         for controller in report.controllers {
             let AiControllerTickInvocation::Invoked {
                 snapshot,
@@ -521,6 +525,7 @@ pub fn run_profile_matchup_result(
                 &replay_start,
                 &game,
                 winner.as_ref().map(|w| w.player_id),
+                &chat_log,
             )?
             .display()
             .to_string(),
@@ -846,12 +851,21 @@ fn is_harass_command(command: &rts_sim::game::command::SimCommand) -> bool {
     )
 }
 
+fn append_matchup_chat(
+    log: &mut Vec<rts_sim::game::replay::ChatLogEntry>,
+    entries: impl IntoIterator<Item = rts_sim::game::replay::ChatLogEntry>,
+) {
+    let remaining = rts_protocol::MAX_REPLAY_CHAT_ENTRIES.saturating_sub(log.len());
+    log.extend(entries.into_iter().take(remaining));
+}
+
 fn write_replay_artifact(
     name: &str,
     replay_dir: Option<&PathBuf>,
     replay_start: &ReplayStartComposition,
     game: &Game,
     winner_id: Option<u32>,
+    chat_log: &[rts_sim::game::replay::ChatLogEntry],
 ) -> Result<PathBuf, String> {
     let dir = replay_dir
         .cloned()
@@ -862,7 +876,8 @@ fn write_replay_artifact(
         })
         .join(name);
     fs::create_dir_all(&dir).map_err(|err| err.to_string())?;
-    let artifact = replay_start.finalize(game, winner_id, game.scores());
+    let mut artifact = replay_start.finalize(game, winner_id, game.scores());
+    append_matchup_chat(&mut artifact.chat_log, chat_log.iter().cloned());
     let json = serde_json::to_vec_pretty(&artifact).map_err(|err| err.to_string())?;
     fs::write(dir.join("replay.json"), json).map_err(|err| err.to_string())?;
     Ok(dir)
@@ -1290,6 +1305,7 @@ mod tests {
             &replay_start,
             &game,
             Some(winner.player_id),
+            &[],
         )
         .unwrap();
         let artifact: serde_json::Value =
@@ -1340,5 +1356,46 @@ mod tests {
 
     fn entity(id: u32, owner: u32, kind: &str) -> EntityView {
         EntityView::new(id, owner, kind, id as f32, 0.0, 100, 100, "idle")
+    }
+}
+
+#[cfg(test)]
+mod chat_tests {
+    use super::*;
+    use rts_sim::game::replay::ChatLogEntry;
+    #[test]
+    fn offline_artifacts_keep_named_ai_chat_and_bound_long_matches() {
+        let players = [1, 2].map(|id| PlayerInit {
+            id,
+            team_id: id,
+            faction_id: "kriegsia".into(),
+            name: format!("AI {id}"),
+            color: "#fff".into(),
+            is_ai: true,
+        });
+        let mut game = Game::new_without_ai_controllers(&players, 7);
+        let start = ReplayStartComposition::capture(&game, "chat-test").unwrap();
+        game.tick();
+        let row = ChatLogEntry {
+            tick: 0,
+            sender_id: 1,
+            sender_name: "AI One".into(),
+            channel: rts_protocol::ChatChannel::All,
+            text: "Taking a new base".into(),
+        };
+        let mut rows = Vec::new();
+        append_matchup_chat(
+            &mut rows,
+            std::iter::repeat_n(row.clone(), rts_protocol::MAX_REPLAY_CHAT_ENTRIES + 1),
+        );
+        append_matchup_chat(&mut rows, [row.clone()]);
+        assert_eq!(rows.len(), rts_protocol::MAX_REPLAY_CHAT_ENTRIES);
+        let root = std::env::temp_dir().join(format!("rts-offline-ai-chat-{}", std::process::id()));
+        let dir = write_replay_artifact("chat", Some(&root), &start, &game, None, &[row.clone()])
+            .unwrap();
+        let artifact: rts_sim::game::replay::ReplayArtifactV1 =
+            serde_json::from_slice(&std::fs::read(dir.join("replay.json")).unwrap()).unwrap();
+        assert_eq!(artifact.chat_log, vec![row]);
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

@@ -1,0 +1,5284 @@
+{
+  "schemaVersion": 1,
+  "status": "candidates-for-user-review",
+  "liveRenderingSelected": false,
+  "units": [
+    "rifleman",
+    "machine_gunner",
+    "panzerfaust"
+  ],
+  "poses": [
+    "standing",
+    "prone"
+  ],
+  "headingOrder": [
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw",
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse"
+  ],
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "azimuthDegrees": 0,
+    "rollDegrees": 0
+  },
+  "frameCount": 96,
+  "layout": {
+    "frameWidth": 200,
+    "frameHeight": 200,
+    "columns": 10,
+    "width": 2000,
+    "height": 2000
+  },
+  "worldScale": 0.45,
+  "scaleCalibration": {
+    "standingWorldPerGuidePixel": 0.24316770186335404,
+    "proneWorldPerGuidePixel": 0.1659566155411555,
+    "standingReference": "Existing experimental NE Rifleman body height",
+    "proneReference": "User-reviewed NE prone MG at its requested 70% size"
+  },
+  "sourceSheets": [
+    {
+      "heading": "south",
+      "file": "sources/south.png",
+      "sha256": "f66f60858ff7e846a0eadf73870b70b534f26597d9bea18e2d88d1bb3e5cd44d"
+    },
+    {
+      "heading": "ssw",
+      "file": "sources/ssw.png",
+      "sha256": "8a4c8200bfd7c9078667295a780bf5554ae36bc6ce726bae212f2e63f03fe230"
+    },
+    {
+      "heading": "sw",
+      "file": "sources/sw.png",
+      "sha256": "f8e3e4cb0dcbc4c45c0c228b9b9e4b253ea8d561f1ef390cb39f7a78f2a53d09"
+    },
+    {
+      "heading": "wsw",
+      "file": "sources/wsw.png",
+      "sha256": "13c723fc8df57968c34f1005f421500225de1dac83ebc2ac193428580fba4f8a"
+    },
+    {
+      "heading": "west",
+      "file": "sources/west.png",
+      "sha256": "16d0a8c1b4987a71369d85c5ce79156932c592ba48a9da8dae9d6c11a531386b"
+    },
+    {
+      "heading": "wnw",
+      "file": "sources/wnw.png",
+      "sha256": "4269d5006ed451395cf41945925fbf9ceea3ce89e0ecfbd3b80ba85c5cec813c"
+    },
+    {
+      "heading": "nw",
+      "file": "sources/nw.png",
+      "sha256": "ffa5beb2f1334b80e4e7db4fdce94f83fb47d8996313117b5b616e989d423ded"
+    },
+    {
+      "heading": "nnw",
+      "file": "sources/nnw.png",
+      "sha256": "8ecb5f2e9a924cc1162b2e5202152b35077b64ad3259faac24491590de4aff00"
+    },
+    {
+      "heading": "north",
+      "file": "sources/north.png",
+      "sha256": "03aa940ad0aa2121b7ddc346223488bda9fee34607e4c3264e7710406ea1f373"
+    },
+    {
+      "heading": "nne",
+      "file": "sources/nne.png",
+      "sha256": "9772e1c21c4f3a9af63157d898e6e5d91b4dabe495f67f184047820aaf88d0c8"
+    },
+    {
+      "heading": "ne",
+      "file": "sources/ne.png",
+      "sha256": "0e50a8f2a1dee9ca457315dfe19b2da9dcdaa65a9bbd3744d7a97ef8ce7a3697"
+    },
+    {
+      "heading": "ene",
+      "file": "sources/ene.png",
+      "sha256": "5546fc6570018e030197f74a74781069a46e0eabdac63dab0125accbce873d36"
+    },
+    {
+      "heading": "east",
+      "file": "sources/east.png",
+      "sha256": "85407aa99efe057b5a81627795837ed1b3018a5cab1310f93cfff0852d773662"
+    },
+    {
+      "heading": "ese",
+      "file": "sources/ese.png",
+      "sha256": "fb033449ccc92d1b1de2a5213980903e7d850202103ffb8a1e602ee1cee9c821"
+    },
+    {
+      "heading": "se",
+      "file": "sources/se.png",
+      "sha256": "2d794428bd1bb9119f5db95db9609288a662a434394f48a38aeef9cdd3bc5fbb"
+    },
+    {
+      "heading": "sse",
+      "file": "sources/sse.png",
+      "sha256": "2be7825f3f64b6862f239fe9fae797e7cf46c4779691f53cff3cb764d56712bc"
+    }
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "south",
+      "index": 0,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/south.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/south.json",
+      "sourceCorePixels": 31630,
+      "sourcePaintPixels": 19766,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        253.71014492753622,
+        409.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2826317683866621,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 253.71014492753622,
+            "y": 409.5
+          },
+          "headTop": 73,
+          "span": 336.5,
+          "feet": [
+            {
+              "x": 230,
+              "y": 422
+            },
+            {
+              "x": 277.42028985507244,
+              "y": 397
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 255.125,
+            "y": 252
+          },
+          "headTop": 76,
+          "span": 176,
+          "feet": [
+            {
+              "x": 276.5,
+              "y": 245
+            },
+            {
+              "x": 233.75,
+              "y": 259
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "ssw",
+      "index": 1,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ssw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ssw.json",
+      "sourceCorePixels": 41304,
+      "sourcePaintPixels": 27076,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        234.11486486486487,
+        450.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.25111859136058756,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 234.11486486486487,
+            "y": 450.5
+          },
+          "headTop": 75,
+          "span": 375.5,
+          "feet": [
+            {
+              "x": 192.5,
+              "y": 445
+            },
+            {
+              "x": 275.72972972972974,
+              "y": 456
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 247.8970588235294,
+            "y": 250.5
+          },
+          "headTop": 76,
+          "span": 174.5,
+          "feet": [
+            {
+              "x": 225.2941176470588,
+              "y": 250
+            },
+            {
+              "x": 270.5,
+              "y": 251
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 2,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "sw",
+      "index": 2,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sw.json",
+      "sourceCorePixels": 41152,
+      "sourcePaintPixels": 25961,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        247.78466386554624,
+        461
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.24000967976123255,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 247.78466386554624,
+            "y": 461
+          },
+          "headTop": 76,
+          "span": 385,
+          "feet": [
+            {
+              "x": 214.1764705882353,
+              "y": 440
+            },
+            {
+              "x": 281.39285714285717,
+              "y": 482
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 242.86630036630038,
+            "y": 247
+          },
+          "headTop": 76,
+          "span": 171,
+          "feet": [
+            {
+              "x": 221.92307692307693,
+              "y": 240
+            },
+            {
+              "x": 263.8095238095238,
+              "y": 254
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 3,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "wsw",
+      "index": 3,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wsw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wsw.json",
+      "sourceCorePixels": 32266,
+      "sourcePaintPixels": 19428,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        214.21677215189874,
+        382
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.29042830841442935,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 214.21677215189874,
+            "y": 382
+          },
+          "headTop": 75,
+          "span": 307,
+          "feet": [
+            {
+              "x": 283.6835443037975,
+              "y": 449
+            },
+            {
+              "x": 144.75,
+              "y": 315
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 241.80134680134682,
+            "y": 242
+          },
+          "headTop": 77,
+          "span": 165,
+          "feet": [
+            {
+              "x": 225.8148148148148,
+              "y": 229
+            },
+            {
+              "x": 257.7878787878788,
+              "y": 255
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 4,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "west",
+      "index": 4,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/west.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/west.json",
+      "sourceCorePixels": 30498,
+      "sourcePaintPixels": 20014,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        238.98123262279887,
+        425.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.25630010671190523,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 238.98123262279887,
+            "y": 425.5
+          },
+          "headTop": 85,
+          "span": 340.5,
+          "feet": [
+            {
+              "x": 244.3855421686747,
+              "y": 460
+            },
+            {
+              "x": 233.57692307692307,
+              "y": 391
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 247,
+            "y": 238.5
+          },
+          "headTop": 77,
+          "span": 161.5,
+          "feet": [
+            {
+              "x": 255.5,
+              "y": 256
+            },
+            {
+              "x": 238.5,
+              "y": 221
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 5,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "wnw",
+      "index": 5,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wnw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wnw.json",
+      "sourceCorePixels": 28622,
+      "sourcePaintPixels": 18644,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        261.8650793650794,
+        334.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.3191733906077669,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 261.8650793650794,
+            "y": 334.5
+          },
+          "headTop": 67,
+          "span": 267.5,
+          "feet": [
+            {
+              "x": 263.7857142857143,
+              "y": 406
+            },
+            {
+              "x": 259.94444444444446,
+              "y": 263
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 246.23106060606062,
+            "y": 235
+          },
+          "headTop": 77,
+          "span": 158,
+          "feet": [
+            {
+              "x": 253.21212121212122,
+              "y": 255
+            },
+            {
+              "x": 239.25,
+              "y": 215
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 6,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "nw",
+      "index": 6,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nw.json",
+      "sourceCorePixels": 35493,
+      "sourcePaintPixels": 23383,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        254.28014184397165,
+        369.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.29948364888123924,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 254.28014184397165,
+            "y": 369.5
+          },
+          "headTop": 79,
+          "span": 290.5,
+          "feet": [
+            {
+              "x": 251.66666666666666,
+              "y": 446
+            },
+            {
+              "x": 256.8936170212766,
+              "y": 293
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 256.1904761904762,
+            "y": 237
+          },
+          "headTop": 76,
+          "span": 161,
+          "feet": [
+            {
+              "x": 247.1904761904762,
+              "y": 254
+            },
+            {
+              "x": 265.1904761904762,
+              "y": 220
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 7,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "nnw",
+      "index": 7,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nnw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nnw.json",
+      "sourceCorePixels": 37596,
+      "sourcePaintPixels": 25334,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        266.438679245283,
+        428.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2382050957028774,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 266.438679245283,
+            "y": 428.5
+          },
+          "headTop": 61,
+          "span": 367.5,
+          "feet": [
+            {
+              "x": 238.5,
+              "y": 448
+            },
+            {
+              "x": 294.37735849056605,
+              "y": 409
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 256.8269230769231,
+            "y": 238
+          },
+          "headTop": 76,
+          "span": 162,
+          "feet": [
+            {
+              "x": 273.15384615384613,
+              "y": 225
+            },
+            {
+              "x": 240.5,
+              "y": 251
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 8,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "north",
+      "index": 8,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/north.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/north.json",
+      "sourceCorePixels": 29012,
+      "sourcePaintPixels": 20807,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        254.2051282051282,
+        393
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2677226302176745,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 254.2051282051282,
+            "y": 393
+          },
+          "headTop": 64,
+          "span": 329,
+          "feet": [
+            {
+              "x": 280,
+              "y": 393
+            },
+            {
+              "x": 228.4102564102564,
+              "y": 393
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 255.5,
+            "y": 238
+          },
+          "headTop": 75,
+          "span": 163,
+          "feet": [
+            {
+              "x": 234.5,
+              "y": 245
+            },
+            {
+              "x": 276.5,
+              "y": 231
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 9,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "nne",
+      "index": 9,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nne.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nne.json",
+      "sourceCorePixels": 33716,
+      "sourcePaintPixels": 22070,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        215.44607843137254,
+        428
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.24728918833561428,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 215.44607843137254,
+            "y": 428
+          },
+          "headTop": 74,
+          "span": 354,
+          "feet": [
+            {
+              "x": 244.3921568627451,
+              "y": 438
+            },
+            {
+              "x": 186.5,
+              "y": 418
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 254.27777777777777,
+            "y": 238
+          },
+          "headTop": 76,
+          "span": 162,
+          "feet": [
+            {
+              "x": 277,
+              "y": 238
+            },
+            {
+              "x": 231.55555555555554,
+              "y": 238
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 10,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "ne",
+      "index": 10,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ne.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ne.json",
+      "sourceCorePixels": 36893,
+      "sourcePaintPixels": 24702,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        228.50081168831167,
+        446
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.23577235772357721,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 228.50081168831167,
+            "y": 446
+          },
+          "headTop": 77,
+          "span": 369,
+          "feet": [
+            {
+              "x": 265.59090909090907,
+              "y": 464
+            },
+            {
+              "x": 191.41071428571428,
+              "y": 428
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 254.66176470588235,
+            "y": 237
+          },
+          "headTop": 76,
+          "span": 161,
+          "feet": [
+            {
+              "x": 275.5,
+              "y": 244
+            },
+            {
+              "x": 233.8235294117647,
+              "y": 230
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 11,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "ene",
+      "index": 11,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ene.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ene.json",
+      "sourceCorePixels": 28474,
+      "sourcePaintPixels": 17927,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        249.46031746031747,
+        406
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2588611596682412,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 249.46031746031747,
+            "y": 406
+          },
+          "headTop": 72,
+          "span": 334,
+          "feet": [
+            {
+              "x": 249.46031746031747,
+              "y": 406
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 257.4860703812317,
+            "y": 237
+          },
+          "headTop": 77,
+          "span": 160,
+          "feet": [
+            {
+              "x": 273.2903225806452,
+              "y": 250
+            },
+            {
+              "x": 241.6818181818182,
+              "y": 224
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 12,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "east",
+      "index": 12,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/east.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/east.json",
+      "sourceCorePixels": 35141,
+      "sourcePaintPixels": 22198,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        309.5113636363636,
+        391.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.24707552910947325,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 309.5113636363636,
+            "y": 391.5
+          },
+          "headTop": 70,
+          "span": 321.5,
+          "feet": [
+            {
+              "x": 262.39772727272725,
+              "y": 470
+            },
+            {
+              "x": 356.625,
+              "y": 313
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 294,
+            "y": 224
+          },
+          "headTop": 77,
+          "span": 147,
+          "feet": [
+            {
+              "x": 272.5,
+              "y": 256
+            },
+            {
+              "x": 315.5,
+              "y": 192
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 13,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "ese",
+      "index": 13,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ese.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ese.json",
+      "sourceCorePixels": 35208,
+      "sourcePaintPixels": 21446,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        320.1136363636364,
+        411.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2722425480019286,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 320.1136363636364,
+            "y": 411.5
+          },
+          "headTop": 83,
+          "span": 328.5,
+          "feet": [
+            {
+              "x": 251.5,
+              "y": 463
+            },
+            {
+              "x": 388.72727272727275,
+              "y": 360
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 269.25,
+            "y": 242.5
+          },
+          "headTop": 77,
+          "span": 165.5,
+          "feet": [
+            {
+              "x": 268.8333333333333,
+              "y": 261
+            },
+            {
+              "x": 269.6666666666667,
+              "y": 224
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 14,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "se",
+      "index": 14,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/se.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/se.json",
+      "sourceCorePixels": 43917,
+      "sourcePaintPixels": 27653,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        285.67857142857144,
+        430.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.25703401031453277,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 285.67857142857144,
+            "y": 430.5
+          },
+          "headTop": 71,
+          "span": 359.5,
+          "feet": [
+            {
+              "x": 234.5,
+              "y": 470
+            },
+            {
+              "x": 336.85714285714283,
+              "y": 391
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 268.43034055727554,
+            "y": 247
+          },
+          "headTop": 76,
+          "span": 171,
+          "feet": [
+            {
+              "x": 277.1764705882353,
+              "y": 230
+            },
+            {
+              "x": 259.6842105263158,
+              "y": 264
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 15,
+      "group": 0,
+      "unit": "rifleman",
+      "pose": "standing",
+      "heading": "sse",
+      "index": 15,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sse.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sse.json",
+      "sourceCorePixels": 36576,
+      "sourcePaintPixels": 23134,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        267.25,
+        412
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2717436053484168,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 267.25,
+            "y": 412
+          },
+          "headTop": 65,
+          "span": 347,
+          "feet": [
+            {
+              "x": 298,
+              "y": 398
+            },
+            {
+              "x": 236.5,
+              "y": 426
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 263.22222222222223,
+            "y": 250.5
+          },
+          "headTop": 76,
+          "span": 174.5,
+          "feet": [
+            {
+              "x": 247,
+              "y": 263
+            },
+            {
+              "x": 279.44444444444446,
+              "y": 238
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 16,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "south",
+      "index": 0,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/south.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/south.json",
+      "sourceCorePixels": 45560,
+      "sourcePaintPixels": 17723,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        269.25,
+        365
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.324223602484472,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 269.25,
+            "y": 365
+          },
+          "headTop": 55,
+          "span": 310,
+          "feet": [
+            {
+              "x": 244,
+              "y": 320
+            },
+            {
+              "x": 294.5,
+              "y": 410
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 253.6,
+            "y": 252
+          },
+          "headTop": 66,
+          "span": 186,
+          "feet": [
+            {
+              "x": 278,
+              "y": 245
+            },
+            {
+              "x": 229.2,
+              "y": 259
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 17,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "ssw",
+      "index": 1,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ssw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ssw.json",
+      "sourceCorePixels": 52803,
+      "sourcePaintPixels": 23097,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        248.4998702646601,
+        452
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2499728938523257,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 248.4998702646601,
+            "y": 452
+          },
+          "headTop": 51,
+          "span": 401,
+          "feet": [
+            {
+              "x": 202.08510638297872,
+              "y": 446
+            },
+            {
+              "x": 294.9146341463415,
+              "y": 458
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 247.3970588235294,
+            "y": 251.5
+          },
+          "headTop": 66,
+          "span": 185.5,
+          "feet": [
+            {
+              "x": 223.2941176470588,
+              "y": 251
+            },
+            {
+              "x": 271.5,
+              "y": 252
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 18,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "sw",
+      "index": 2,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sw.json",
+      "sourceCorePixels": 56507,
+      "sourcePaintPixels": 23198,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        258.8810325476992,
+        469.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2332405225958449,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 258.8810325476992,
+            "y": 469.5
+          },
+          "headTop": 49,
+          "span": 420.5,
+          "feet": [
+            {
+              "x": 215.02469135802468,
+              "y": 451
+            },
+            {
+              "x": 302.73737373737373,
+              "y": 488
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 241.8047619047619,
+            "y": 247.5
+          },
+          "headTop": 66,
+          "span": 181.5,
+          "feet": [
+            {
+              "x": 219.8095238095238,
+              "y": 240
+            },
+            {
+              "x": 263.8,
+              "y": 255
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 19,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "wsw",
+      "index": 3,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wsw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wsw.json",
+      "sourceCorePixels": 46853,
+      "sourcePaintPixels": 18355,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        319.0035922330097,
+        371
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.3036379769299024,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 319.0035922330097,
+            "y": 371
+          },
+          "headTop": 56,
+          "span": 315,
+          "feet": [
+            {
+              "x": 299.4271844660194,
+              "y": 449
+            },
+            {
+              "x": 338.58,
+              "y": 293
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 240.78754940711462,
+            "y": 243
+          },
+          "headTop": 66,
+          "span": 177,
+          "feet": [
+            {
+              "x": 224.22727272727272,
+              "y": 229
+            },
+            {
+              "x": 257.3478260869565,
+              "y": 257
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 20,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "west",
+      "index": 4,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/west.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/west.json",
+      "sourceCorePixels": 42658,
+      "sourcePaintPixels": 17365,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        258.05742296918766,
+        426
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.25130234421959524,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 258.05742296918766,
+            "y": 426
+          },
+          "headTop": 54,
+          "span": 372,
+          "feet": [
+            {
+              "x": 264.6862745098039,
+              "y": 461
+            },
+            {
+              "x": 251.42857142857142,
+              "y": 391
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 246.7236842105263,
+            "y": 239
+          },
+          "headTop": 66,
+          "span": 173,
+          "feet": [
+            {
+              "x": 255.5,
+              "y": 257
+            },
+            {
+              "x": 237.94736842105263,
+              "y": 221
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 21,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "wnw",
+      "index": 5,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wnw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wnw.json",
+      "sourceCorePixels": 40080,
+      "sourcePaintPixels": 15190,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        268.46777777777777,
+        347
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2728439059158945,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 268.46777777777777,
+            "y": 347
+          },
+          "headTop": 42,
+          "span": 305,
+          "feet": [
+            {
+              "x": 263.15555555555557,
+              "y": 415
+            },
+            {
+              "x": 273.78,
+              "y": 279
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 259.77608695652174,
+            "y": 220
+          },
+          "headTop": 66,
+          "span": 154,
+          "feet": [
+            {
+              "x": 253.65217391304347,
+              "y": 257
+            },
+            {
+              "x": 265.9,
+              "y": 183
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 22,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "nw",
+      "index": 6,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nw.json",
+      "sourceCorePixels": 49272,
+      "sourcePaintPixels": 19425,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        253.67407407407407,
+        372.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.258000637539484,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 253.67407407407407,
+            "y": 372.5
+          },
+          "headTop": 51,
+          "span": 321.5,
+          "feet": [
+            {
+              "x": 243.92592592592592,
+              "y": 452
+            },
+            {
+              "x": 263.4222222222222,
+              "y": 293
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 250.35,
+            "y": 219.5
+          },
+          "headTop": 66,
+          "span": 153.5,
+          "feet": [
+            {
+              "x": 247.2,
+              "y": 255
+            },
+            {
+              "x": 253.5,
+              "y": 184
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 23,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "nnw",
+      "index": 7,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nnw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nnw.json",
+      "sourceCorePixels": 49348,
+      "sourcePaintPixels": 21530,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        257.1554144385027,
+        431
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.18982322025800286,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 257.1554144385027,
+            "y": 431
+          },
+          "headTop": 41,
+          "span": 390,
+          "feet": [
+            {
+              "x": 220.1931818181818,
+              "y": 448
+            },
+            {
+              "x": 294.11764705882354,
+              "y": 414
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 257.75,
+            "y": 203
+          },
+          "headTop": 66,
+          "span": 137,
+          "feet": [
+            {
+              "x": 241.5,
+              "y": 182
+            },
+            {
+              "x": 274,
+              "y": 224
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 24,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "north",
+      "index": 8,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/north.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/north.json",
+      "sourceCorePixels": 40376,
+      "sourcePaintPixels": 18023,
+      "sourceBorderPixels": 15,
+      "sourcePivot": [
+        255.85478260869564,
+        397.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2184163662424532,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 255.85478260869564,
+            "y": 397.5
+          },
+          "headTop": 40,
+          "span": 357.5,
+          "feet": [
+            {
+              "x": 287.17333333333335,
+              "y": 398
+            },
+            {
+              "x": 224.53623188405797,
+              "y": 397
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 244.25,
+            "y": 210.5
+          },
+          "headTop": 66,
+          "span": 144.5,
+          "feet": [
+            {
+              "x": 255.5,
+              "y": 176
+            },
+            {
+              "x": 233,
+              "y": 245
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 25,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "nne",
+      "index": 9,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nne.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nne.json",
+      "sourceCorePixels": 44417,
+      "sourcePaintPixels": 16425,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        214.95998297147722,
+        429
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2031688370659877,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 214.95998297147722,
+            "y": 429
+          },
+          "headTop": 46,
+          "span": 383,
+          "feet": [
+            {
+              "x": 250.08045977011494,
+              "y": 444
+            },
+            {
+              "x": 179.8395061728395,
+              "y": 414
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 273.8970588235294,
+            "y": 210
+          },
+          "headTop": 66,
+          "span": 144,
+          "feet": [
+            {
+              "x": 269.5,
+              "y": 182
+            },
+            {
+              "x": 278.29411764705884,
+              "y": 238
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 26,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "ne",
+      "index": 10,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ne.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ne.json",
+      "sourceCorePixels": 48554,
+      "sourcePaintPixels": 19115,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        224.18878056840714,
+        438.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.23197475104750503,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 224.18878056840714,
+            "y": 438.5
+          },
+          "headTop": 39,
+          "span": 399.5,
+          "feet": [
+            {
+              "x": 262.53932584269666,
+              "y": 452
+            },
+            {
+              "x": 185.83823529411765,
+              "y": 425
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 254.5970695970696,
+            "y": 237.5
+          },
+          "headTop": 66,
+          "span": 171.5,
+          "feet": [
+            {
+              "x": 276.8095238095238,
+              "y": 245
+            },
+            {
+              "x": 232.3846153846154,
+              "y": 230
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 27,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "ene",
+      "index": 11,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ene.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ene.json",
+      "sourceCorePixels": 38507,
+      "sourcePaintPixels": 14455,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        241.62037037037038,
+        345
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2728972350900517,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 241.62037037037038,
+            "y": 345
+          },
+          "headTop": 46,
+          "span": 299,
+          "feet": [
+            {
+              "x": 236.5,
+              "y": 414
+            },
+            {
+              "x": 246.74074074074073,
+              "y": 276
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 259.6951612903226,
+            "y": 217
+          },
+          "headTop": 66,
+          "span": 151,
+          "feet": [
+            {
+              "x": 274.2903225806452,
+              "y": 251
+            },
+            {
+              "x": 245.1,
+              "y": 183
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 28,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "east",
+      "index": 12,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/east.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/east.json",
+      "sourceCorePixels": 47546,
+      "sourcePaintPixels": 17233,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        240.8881074168798,
+        400.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2292713514612797,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 240.8881074168798,
+            "y": 400.5
+          },
+          "headTop": 34,
+          "span": 366.5,
+          "feet": [
+            {
+              "x": 264.55882352941177,
+              "y": 475
+            },
+            {
+              "x": 217.2173913043478,
+              "y": 326
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 308.968982630273,
+            "y": 221.5
+          },
+          "headTop": 66,
+          "span": 155.5,
+          "feet": [
+            {
+              "x": 273.3225806451613,
+              "y": 257
+            },
+            {
+              "x": 344.61538461538464,
+              "y": 186
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 29,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "ese",
+      "index": 13,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ese.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ese.json",
+      "sourceCorePixels": 49289,
+      "sourcePaintPixels": 18667,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        263.6673197492163,
+        404
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2709539102202146,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 263.6673197492163,
+            "y": 404
+          },
+          "headTop": 52,
+          "span": 352,
+          "feet": [
+            {
+              "x": 229.38636363636363,
+              "y": 473
+            },
+            {
+              "x": 297.94827586206895,
+              "y": 335
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 270.2223557692308,
+            "y": 242.5
+          },
+          "headTop": 66,
+          "span": 176.5,
+          "feet": [
+            {
+              "x": 269.40625,
+              "y": 262
+            },
+            {
+              "x": 271.03846153846155,
+              "y": 223
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 30,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "se",
+      "index": 14,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/se.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/se.json",
+      "sourceCorePixels": 60637,
+      "sourcePaintPixels": 23178,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        265.8466666666667,
+        458.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2384189723320158,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 265.8466666666667,
+            "y": 458.5
+          },
+          "headTop": 46,
+          "span": 412.5,
+          "feet": [
+            {
+              "x": 236.69333333333333,
+              "y": 485
+            },
+            {
+              "x": 295,
+              "y": 432
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 269.131221719457,
+            "y": 248
+          },
+          "headTop": 66,
+          "span": 182,
+          "feet": [
+            {
+              "x": 259.6470588235294,
+              "y": 266
+            },
+            {
+              "x": 278.61538461538464,
+              "y": 230
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 31,
+      "group": 1,
+      "unit": "machine_gunner",
+      "pose": "standing",
+      "heading": "sse",
+      "index": 15,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sse.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sse.json",
+      "sourceCorePixels": 50127,
+      "sourcePaintPixels": 20203,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        267.4523544679273,
+        369
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.31354957441913966,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 267.4523544679273,
+            "y": 369
+          },
+          "headTop": 45,
+          "span": 324,
+          "feet": [
+            {
+              "x": 294.35632183908046,
+              "y": 421
+            },
+            {
+              "x": 240.5483870967742,
+              "y": 317
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 257.25,
+            "y": 254
+          },
+          "headTop": 66,
+          "span": 188,
+          "feet": [
+            {
+              "x": 246,
+              "y": 265
+            },
+            {
+              "x": 268.5,
+              "y": 243
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 32,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "south",
+      "index": 0,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/south.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/south.json",
+      "sourceCorePixels": 40743,
+      "sourcePaintPixels": 16041,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        223.140625,
+        436
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2664022130591367,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 223.140625,
+            "y": 436
+          },
+          "headTop": 79,
+          "span": 357,
+          "feet": [
+            {
+              "x": 223.140625,
+              "y": 436
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 255.5,
+            "y": 252
+          },
+          "headTop": 76,
+          "span": 176,
+          "feet": [
+            {
+              "x": 234.5,
+              "y": 259
+            },
+            {
+              "x": 276.5,
+              "y": 245
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 33,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "ssw",
+      "index": 1,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ssw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ssw.json",
+      "sourceCorePixels": 46079,
+      "sourcePaintPixels": 25911,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        245.86436597110753,
+        452
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.25011944577161965,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 245.86436597110753,
+            "y": 452
+          },
+          "headTop": 75,
+          "span": 377,
+          "feet": [
+            {
+              "x": 204.1573033707865,
+              "y": 447
+            },
+            {
+              "x": 287.57142857142856,
+              "y": 457
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 247.8970588235294,
+            "y": 250.5
+          },
+          "headTop": 76,
+          "span": 174.5,
+          "feet": [
+            {
+              "x": 225.2941176470588,
+              "y": 250
+            },
+            {
+              "x": 270.5,
+              "y": 251
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 34,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "sw",
+      "index": 2,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sw.json",
+      "sourceCorePixels": 49165,
+      "sourcePaintPixels": 25397,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        243.97181541862392,
+        466.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.23723678230571124,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 243.97181541862392,
+            "y": 466.5
+          },
+          "headTop": 77,
+          "span": 389.5,
+          "feet": [
+            {
+              "x": 211.6883116883117,
+              "y": 448
+            },
+            {
+              "x": 276.25531914893617,
+              "y": 485
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 242.86630036630038,
+            "y": 247
+          },
+          "headTop": 76,
+          "span": 171,
+          "feet": [
+            {
+              "x": 221.92307692307693,
+              "y": 240
+            },
+            {
+              "x": 263.8095238095238,
+              "y": 254
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 35,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "wsw",
+      "index": 3,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wsw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wsw.json",
+      "sourceCorePixels": 38787,
+      "sourcePaintPixels": 15028,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        275.280701754386,
+        449
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.23903884901670194,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 275.280701754386,
+            "y": 449
+          },
+          "headTop": 76,
+          "span": 373,
+          "feet": [
+            {
+              "x": 275.280701754386,
+              "y": 449
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 241.80134680134682,
+            "y": 242
+          },
+          "headTop": 77,
+          "span": 165,
+          "feet": [
+            {
+              "x": 225.8148148148148,
+              "y": 229
+            },
+            {
+              "x": 257.7878787878788,
+              "y": 255
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 36,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "west",
+      "index": 4,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/west.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/west.json",
+      "sourceCorePixels": 34492,
+      "sourcePaintPixels": 16546,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        231.16666666666669,
+        403.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2748667286154448,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 231.16666666666669,
+            "y": 403.5
+          },
+          "headTop": 86,
+          "span": 317.5,
+          "feet": [
+            {
+              "x": 260.5,
+              "y": 461
+            },
+            {
+              "x": 201.83333333333334,
+              "y": 346
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 247,
+            "y": 238.5
+          },
+          "headTop": 77,
+          "span": 161.5,
+          "feet": [
+            {
+              "x": 255.5,
+              "y": 256
+            },
+            {
+              "x": 238.5,
+              "y": 221
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 37,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "wnw",
+      "index": 5,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wnw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wnw.json",
+      "sourceCorePixels": 32695,
+      "sourcePaintPixels": 13491,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        268.1160211850381,
+        347.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.3042595677548183,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 268.1160211850381,
+            "y": 347.5
+          },
+          "headTop": 66,
+          "span": 281.5,
+          "feet": [
+            {
+              "x": 267.0566037735849,
+              "y": 416
+            },
+            {
+              "x": 269.17543859649123,
+              "y": 279
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 258.6060606060606,
+            "y": 235.5
+          },
+          "headTop": 77,
+          "span": 158.5,
+          "feet": [
+            {
+              "x": 253.21212121212122,
+              "y": 255
+            },
+            {
+              "x": 264,
+              "y": 216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 38,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "nw",
+      "index": 6,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nw.json",
+      "sourceCorePixels": 36104,
+      "sourcePaintPixels": 18543,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        197.88850771869642,
+        384.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2847790507364975,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 197.88850771869642,
+            "y": 384.5
+          },
+          "headTop": 79,
+          "span": 305.5,
+          "feet": [
+            {
+              "x": 244.8679245283019,
+              "y": 447
+            },
+            {
+              "x": 150.9090909090909,
+              "y": 322
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 256.1904761904762,
+            "y": 237
+          },
+          "headTop": 76,
+          "span": 161,
+          "feet": [
+            {
+              "x": 265.1904761904762,
+              "y": 220
+            },
+            {
+              "x": 247.1904761904762,
+              "y": 254
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 39,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "nnw",
+      "index": 7,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nnw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nnw.json",
+      "sourceCorePixels": 43163,
+      "sourcePaintPixels": 16309,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        233.16981132075472,
+        453
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.19605828953655038,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 233.16981132075472,
+            "y": 453
+          },
+          "headTop": 63,
+          "span": 390,
+          "feet": [
+            {
+              "x": 233.16981132075472,
+              "y": 453
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 254.85470085470084,
+            "y": 217.5
+          },
+          "headTop": 76,
+          "span": 141.5,
+          "feet": [
+            {
+              "x": 236.55555555555554,
+              "y": 210
+            },
+            {
+              "x": 273.15384615384613,
+              "y": 225
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 40,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "north",
+      "index": 8,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/north.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/north.json",
+      "sourceCorePixels": 34168,
+      "sourcePaintPixels": 18209,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        261.4458333333333,
+        394
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2401656314699793,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 261.4458333333333,
+            "y": 394
+          },
+          "headTop": 61,
+          "span": 333,
+          "feet": [
+            {
+              "x": 235.79166666666666,
+              "y": 394
+            },
+            {
+              "x": 287.1,
+              "y": 394
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 229.64473684210526,
+            "y": 223
+          },
+          "headTop": 75,
+          "span": 148,
+          "feet": [
+            {
+              "x": 224.78947368421052,
+              "y": 201
+            },
+            {
+              "x": 234.5,
+              "y": 245
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 41,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "nne",
+      "index": 9,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nne.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nne.json",
+      "sourceCorePixels": 40459,
+      "sourcePaintPixels": 13140,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        261.1489361702128,
+        441
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.20374707259953162,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 261.1489361702128,
+            "y": 441
+          },
+          "headTop": 75,
+          "span": 366,
+          "feet": [
+            {
+              "x": 261.1489361702128,
+              "y": 441
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 247.1470588235294,
+            "y": 214
+          },
+          "headTop": 76,
+          "span": 138,
+          "feet": [
+            {
+              "x": 217.2941176470588,
+              "y": 190
+            },
+            {
+              "x": 277,
+              "y": 238
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 42,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "ne",
+      "index": 10,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ne.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ne.json",
+      "sourceCorePixels": 45142,
+      "sourcePaintPixels": 23229,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        262.7249941070166,
+        386.5
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.28200972447325773,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 262.7249941070166,
+            "y": 386.5
+          },
+          "headTop": 78,
+          "span": 308.5,
+          "feet": [
+            {
+              "x": 281.24719101123594,
+              "y": 467
+            },
+            {
+              "x": 244.2027972027972,
+              "y": 306
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 254.66176470588235,
+            "y": 237
+          },
+          "headTop": 76,
+          "span": 161,
+          "feet": [
+            {
+              "x": 275.5,
+              "y": 244
+            },
+            {
+              "x": 233.8235294117647,
+              "y": 230
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 43,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "ene",
+      "index": 11,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ene.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ene.json",
+      "sourceCorePixels": 34288,
+      "sourcePaintPixels": 12175,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        251.08474576271186,
+        418
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2513361259569551,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 251.08474576271186,
+            "y": 418
+          },
+          "headTop": 74,
+          "span": 344,
+          "feet": [
+            {
+              "x": 251.08474576271186,
+              "y": 418
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 257.4860703812317,
+            "y": 237
+          },
+          "headTop": 77,
+          "span": 160,
+          "feet": [
+            {
+              "x": 273.2903225806452,
+              "y": 250
+            },
+            {
+              "x": 241.6818181818182,
+              "y": 224
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 44,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "east",
+      "index": 12,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/east.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/east.json",
+      "sourceCorePixels": 39830,
+      "sourcePaintPixels": 15308,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        257.26732673267327,
+        475
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2176313873700841,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 257.26732673267327,
+            "y": 475
+          },
+          "headTop": 74,
+          "span": 401,
+          "feet": [
+            {
+              "x": 257.26732673267327,
+              "y": 475
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 260.55,
+            "y": 238.5
+          },
+          "headTop": 77,
+          "span": 161.5,
+          "feet": [
+            {
+              "x": 272.5,
+              "y": 256
+            },
+            {
+              "x": 248.6,
+              "y": 221
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 45,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "ese",
+      "index": 13,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ese.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ese.json",
+      "sourceCorePixels": 42095,
+      "sourcePaintPixels": 16165,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        241.5,
+        463
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.234728811072529,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 241.5,
+            "y": 463
+          },
+          "headTop": 82,
+          "span": 381,
+          "feet": [
+            {
+              "x": 241.5,
+              "y": 463
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 269.2608695652174,
+            "y": 242.5
+          },
+          "headTop": 77,
+          "span": 165.5,
+          "feet": [
+            {
+              "x": 270,
+              "y": 224
+            },
+            {
+              "x": 268.5217391304348,
+              "y": 261
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 46,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "se",
+      "index": 14,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/se.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/se.json",
+      "sourceCorePixels": 45594,
+      "sourcePaintPixels": 21536,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        266.94736842105266,
+        482
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.22986001668675257,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 266.94736842105266,
+            "y": 482
+          },
+          "headTop": 80,
+          "span": 402,
+          "feet": [
+            {
+              "x": 266.94736842105266,
+              "y": 482
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 269.1239495798319,
+            "y": 247
+          },
+          "headTop": 76,
+          "span": 171,
+          "feet": [
+            {
+              "x": 277.1764705882353,
+              "y": 230
+            },
+            {
+              "x": 261.07142857142856,
+              "y": 264
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 47,
+      "group": 2,
+      "unit": "panzerfaust",
+      "pose": "standing",
+      "heading": "sse",
+      "index": 15,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sse.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 0,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sse.json",
+      "sourceCorePixels": 41519,
+      "sourcePaintPixels": 18210,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        245.42168674698794,
+        430
+      ],
+      "texturePivot": [
+        100,
+        165
+      ],
+      "scale": 0.2641317396523827,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Head/boot span against posed guide; two-boot contact pivot",
+        "source": {
+          "pivot": {
+            "x": 245.42168674698794,
+            "y": 430
+          },
+          "headTop": 73,
+          "span": 357,
+          "feet": [
+            {
+              "x": 245.42168674698794,
+              "y": 430
+            }
+          ]
+        },
+        "guide": {
+          "pivot": {
+            "x": 263.22222222222223,
+            "y": 250.5
+          },
+          "headTop": 76,
+          "span": 174.5,
+          "feet": [
+            {
+              "x": 279.44444444444446,
+              "y": 238
+            },
+            {
+              "x": 247,
+              "y": 263
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 48,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "south",
+      "index": 0,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/south.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/south.json",
+      "sourceCorePixels": 33536,
+      "sourcePaintPixels": 21718,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        254.97986811152472,
+        278.854571891625
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2513555309061946,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -89.22651159656814,
+        "guidePrincipalAngle": -89.91674210787895
+      }
+    },
+    {
+      "frame": 49,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "ssw",
+      "index": 1,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ssw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ssw.json",
+      "sourceCorePixels": 41352,
+      "sourcePaintPixels": 27735,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        258.6363946013056,
+        283.50505181871426
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.22155607539670505,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -58.83588095249712,
+        "guidePrincipalAngle": -61.36674706219403
+      }
+    },
+    {
+      "frame": 50,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "sw",
+      "index": 2,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sw.json",
+      "sourceCorePixels": 41290,
+      "sourcePaintPixels": 26053,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        246.84082730723654,
+        269.8531092435641
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.23610567419885836,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -41.32360717692556,
+        "guidePrincipalAngle": -37.017361237430535
+      }
+    },
+    {
+      "frame": 51,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "wsw",
+      "index": 3,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wsw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wsw.json",
+      "sourceCorePixels": 36475,
+      "sourcePaintPixels": 25360,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        243.8909582040107,
+        242.9681214161961
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2622592022177189,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -20.50387854426746,
+        "guidePrincipalAngle": -16.52613508887861
+      }
+    },
+    {
+      "frame": 52,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "west",
+      "index": 4,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/west.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/west.json",
+      "sourceCorePixels": 30918,
+      "sourcePaintPixels": 22012,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        236.49705088178115,
+        249.65498304932893
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.280884510496328,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 2.9397238373812815,
+        "guidePrincipalAngle": 2.044558574136489
+      }
+    },
+    {
+      "frame": 53,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "wnw",
+      "index": 5,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wnw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wnw.json",
+      "sourceCorePixels": 37300,
+      "sourcePaintPixels": 25015,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        235.34523043660104,
+        248.31145846650745
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.26791788833505564,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 21.41207163993669,
+        "guidePrincipalAngle": 20.5974840993812
+      }
+    },
+    {
+      "frame": 54,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "nw",
+      "index": 6,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nw.json",
+      "sourceCorePixels": 41928,
+      "sourcePaintPixels": 28012,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        251.29283584297661,
+        262.07684586671365
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.231470051670972,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 41.14397351407764,
+        "guidePrincipalAngle": 40.75700281845388
+      }
+    },
+    {
+      "frame": 55,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "nnw",
+      "index": 7,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nnw.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nnw.json",
+      "sourceCorePixels": 41308,
+      "sourcePaintPixels": 26793,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        262.87268201002564,
+        275.4931276497139
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2295326497694916,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 60.31184486602205,
+        "guidePrincipalAngle": 64.14526045743743
+      }
+    },
+    {
+      "frame": 56,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "north",
+      "index": 8,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/north.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/north.json",
+      "sourceCorePixels": 38972,
+      "sourcePaintPixels": 28699,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        248.75855931122655,
+        257.84334490729617
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2343229255970039,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -87.19066344836541,
+        "guidePrincipalAngle": -89.22748037716782
+      }
+    },
+    {
+      "frame": 57,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "nne",
+      "index": 9,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nne.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nne.json",
+      "sourceCorePixels": 38751,
+      "sourcePaintPixels": 24861,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        234.92651587161632,
+        272.1005464626806
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2348950533200576,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -58.201878853415245,
+        "guidePrincipalAngle": -62.99044201544399
+      }
+    },
+    {
+      "frame": 58,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "ne",
+      "index": 10,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ne.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ne.json",
+      "sourceCorePixels": 40356,
+      "sourcePaintPixels": 25690,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        245.60925395469616,
+        271.7324362035048
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2476023122243599,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -47.56019722287122,
+        "guidePrincipalAngle": -40.0313100451982
+      }
+    },
+    {
+      "frame": 59,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "ene",
+      "index": 11,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ene.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ene.json",
+      "sourceCorePixels": 28979,
+      "sourcePaintPixels": 18217,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        237.68056002372202,
+        252.61032578269084
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.30418070452160906,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -24.909861128724607,
+        "guidePrincipalAngle": -20.165893445835845
+      }
+    },
+    {
+      "frame": 60,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "east",
+      "index": 12,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/east.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/east.json",
+      "sourceCorePixels": 27396,
+      "sourcePaintPixels": 16477,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        255.6057665143181,
+        249.44973160800706
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.29931978105358853,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -3.2080696602616516,
+        "guidePrincipalAngle": -1.7477348462489646
+      }
+    },
+    {
+      "frame": 61,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "ese",
+      "index": 13,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ese.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ese.json",
+      "sourceCorePixels": 32475,
+      "sourcePaintPixels": 20123,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        277.54826194774415,
+        259.92354610920813
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2774204633920334,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 20.689792064787706,
+        "guidePrincipalAngle": 16.783437753885764
+      }
+    },
+    {
+      "frame": 62,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "se",
+      "index": 14,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/se.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/se.json",
+      "sourceCorePixels": 39703,
+      "sourcePaintPixels": 26473,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        270.65615205511733,
+        272.2168393443949
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.25867285245921295,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 39.99365574500368,
+        "guidePrincipalAngle": 37.28276829460124
+      }
+    },
+    {
+      "frame": 63,
+      "group": 3,
+      "unit": "rifleman",
+      "pose": "prone",
+      "heading": "sse",
+      "index": 15,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sse.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sse.json",
+      "sourceCorePixels": 34984,
+      "sourcePaintPixels": 22098,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        265.83025146212293,
+        263.6907196052452
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2496445289218275,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 59.56380203996566,
+        "guidePrincipalAngle": 61.533433808525565
+      }
+    },
+    {
+      "frame": 64,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "south",
+      "index": 0,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/south.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/south.json",
+      "sourceCorePixels": 43194,
+      "sourcePaintPixels": 19643,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        256.720661752051,
+        272.24207990162677
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.28375410521071665,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -89.04538491521936,
+        "guidePrincipalAngle": -88.71289526991433
+      }
+    },
+    {
+      "frame": 65,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "ssw",
+      "index": 1,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ssw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ssw.json",
+      "sourceCorePixels": 49752,
+      "sourcePaintPixels": 24799,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        267.0855806761716,
+        273.09047322475703
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.24496750705891274,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -56.14913390116685,
+        "guidePrincipalAngle": -60.340404373517046
+      }
+    },
+    {
+      "frame": 66,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "sw",
+      "index": 2,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sw.json",
+      "sourceCorePixels": 51381,
+      "sourcePaintPixels": 20909,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        247.30632438682005,
+        270.7714181532378
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.254371056516421,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -40.72921556135918,
+        "guidePrincipalAngle": -36.279926621920936
+      }
+    },
+    {
+      "frame": 67,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "wsw",
+      "index": 3,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wsw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wsw.json",
+      "sourceCorePixels": 47114,
+      "sourcePaintPixels": 21104,
+      "sourceBorderPixels": 4,
+      "sourcePivot": [
+        261.4191610570436,
+        247.2950102827739
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2805503668419054,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -17.501212262543284,
+        "guidePrincipalAngle": -15.995177453962711
+      }
+    },
+    {
+      "frame": 68,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "west",
+      "index": 4,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/west.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/west.json",
+      "sourceCorePixels": 36625,
+      "sourcePaintPixels": 18293,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        251.03280511906533,
+        247.9129766651042
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.3158179366152498,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 2.652122959724589,
+        "guidePrincipalAngle": 2.413126544401129
+      }
+    },
+    {
+      "frame": 69,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "wnw",
+      "index": 5,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wnw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wnw.json",
+      "sourceCorePixels": 44684,
+      "sourcePaintPixels": 19136,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        253.00488402415257,
+        250.29663597247162
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2894710274941677,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 22.597214050119025,
+        "guidePrincipalAngle": 20.888638497378295
+      }
+    },
+    {
+      "frame": 70,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "nw",
+      "index": 6,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nw.json",
+      "sourceCorePixels": 51534,
+      "sourcePaintPixels": 23692,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        261.6527118644667,
+        268.126521243611
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.24502860723684225,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 39.79414740300823,
+        "guidePrincipalAngle": 41.11364415452121
+      }
+    },
+    {
+      "frame": 71,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "nnw",
+      "index": 7,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nnw.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nnw.json",
+      "sourceCorePixels": 52744,
+      "sourcePaintPixels": 24735,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        270.9855050228688,
+        283.8313021443167
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.25072587936039803,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 59.5951678732116,
+        "guidePrincipalAngle": 64.71585930027175
+      }
+    },
+    {
+      "frame": 72,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "north",
+      "index": 8,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/north.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/north.json",
+      "sourceCorePixels": 52908,
+      "sourcePaintPixels": 25632,
+      "sourceBorderPixels": 16,
+      "sourcePivot": [
+        245.0954790232837,
+        262.75050823213274
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.26110507650806986,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -86.44483467459209,
+        "guidePrincipalAngle": -88.37215402723825
+      }
+    },
+    {
+      "frame": 73,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "nne",
+      "index": 9,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nne.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nne.json",
+      "sourceCorePixels": 51835,
+      "sourcePaintPixels": 22756,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        226.29771388154606,
+        269.08792075723466
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.23958508684696084,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -52.45028014911262,
+        "guidePrincipalAngle": -61.9910033349003
+      }
+    },
+    {
+      "frame": 74,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "ne",
+      "index": 10,
+      "status": "candidate-awaiting-user-review",
+      "source": "../mg-prone-55-candidate-v2/sources/ne-prone-55-candidate.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 1536,
+        "h": 1024
+      },
+      "referencePoseReused": true,
+      "prompt": "prompts/ne.json",
+      "sourceCorePixels": 302109,
+      "sourcePaintPixels": 131878,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        665,
+        545
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.09964705882352942,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Reused user-reviewed NE raw source, original abdomen and exact world size",
+        "sourcePrincipalAngle": -33.6868113451724,
+        "guidePrincipalAngle": -39.05881050649036
+      }
+    },
+    {
+      "frame": 75,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "ene",
+      "index": 11,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ene.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ene.json",
+      "sourceCorePixels": 40073,
+      "sourcePaintPixels": 17587,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        239.97675450421437,
+        255.3584378347819
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.30972380176085845,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -23.389436536238648,
+        "guidePrincipalAngle": -19.199043202608603
+      }
+    },
+    {
+      "frame": 76,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "east",
+      "index": 12,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/east.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/east.json",
+      "sourceCorePixels": 32983,
+      "sourcePaintPixels": 13059,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        248.46069293943322,
+        249.57760131580886
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.3278329897858816,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -1.744103289245149,
+        "guidePrincipalAngle": -0.8516253581073083
+      }
+    },
+    {
+      "frame": 77,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "ese",
+      "index": 13,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ese.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ese.json",
+      "sourceCorePixels": 40235,
+      "sourcePaintPixels": 16699,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        259.42024345053915,
+        261.0776622812327
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2977332938590095,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 19.890022423820888,
+        "guidePrincipalAngle": 17.64515196573603
+      }
+    },
+    {
+      "frame": 78,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "se",
+      "index": 14,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/se.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/se.json",
+      "sourceCorePixels": 49972,
+      "sourcePaintPixels": 21778,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        263.40590796315837,
+        274.7860649942968
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.27579837231828236,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 41.75835755490804,
+        "guidePrincipalAngle": 38.15707781357903
+      }
+    },
+    {
+      "frame": 79,
+      "group": 4,
+      "unit": "machine_gunner",
+      "pose": "prone",
+      "heading": "sse",
+      "index": 15,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sse.png",
+      "sourceCell": {
+        "left": 512,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sse.json",
+      "sourceCorePixels": 44221,
+      "sourcePaintPixels": 19082,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        260.89186750232795,
+        259.9913888496093
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.27253762533478315,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 59.43106809911524,
+        "guidePrincipalAngle": 62.6145501191664
+      }
+    },
+    {
+      "frame": 80,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "south",
+      "index": 0,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/south.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/south.json",
+      "sourceCorePixels": 36730,
+      "sourcePaintPixels": 19320,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        260.55814890215106,
+        276.9005464859331
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.24954396416382552,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -89.35565129244588,
+        "guidePrincipalAngle": -89.85537008392832
+      }
+    },
+    {
+      "frame": 81,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "ssw",
+      "index": 1,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ssw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ssw.json",
+      "sourceCorePixels": 43263,
+      "sourcePaintPixels": 23280,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        262.40562227447634,
+        285.55566111810083
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2243081203858417,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -58.30327038390978,
+        "guidePrincipalAngle": -61.45243562162219
+      }
+    },
+    {
+      "frame": 82,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "sw",
+      "index": 2,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sw.json",
+      "sourceCorePixels": 43574,
+      "sourcePaintPixels": 23298,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        250.91847562944918,
+        270.978614067428
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2305357979574857,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -41.575253227786106,
+        "guidePrincipalAngle": -36.99912163668918
+      }
+    },
+    {
+      "frame": 83,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "wsw",
+      "index": 3,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wsw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wsw.json",
+      "sourceCorePixels": 35921,
+      "sourcePaintPixels": 14649,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        252.00114412834554,
+        248.76161071276215
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2702702075490365,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -19.851748960490465,
+        "guidePrincipalAngle": -16.548851486128974
+      }
+    },
+    {
+      "frame": 84,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "west",
+      "index": 4,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/west.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/west.json",
+      "sourceCorePixels": 30343,
+      "sourcePaintPixels": 15648,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        244.1140632919803,
+        248.9863408375803
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2810742999241951,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 2.618596323722703,
+        "guidePrincipalAngle": 1.9684627388231493
+      }
+    },
+    {
+      "frame": 85,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "wnw",
+      "index": 5,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/wnw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/wnw.json",
+      "sourceCorePixels": 38351,
+      "sourcePaintPixels": 20334,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        234.83349992958964,
+        249.19399191034134
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.26678188179334433,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 22.1079847180874,
+        "guidePrincipalAngle": 20.446537017532133
+      }
+    },
+    {
+      "frame": 86,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "nw",
+      "index": 6,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nw.json",
+      "sourceCorePixels": 42957,
+      "sourcePaintPixels": 21729,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        239.0047942369675,
+        265.7405531640013
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.23061991951824326,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 40.936898429789146,
+        "guidePrincipalAngle": 40.50761372896854
+      }
+    },
+    {
+      "frame": 87,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "nnw",
+      "index": 7,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nnw.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nnw.json",
+      "sourceCorePixels": 44637,
+      "sourcePaintPixels": 13454,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        269.86326144586724,
+        277.5441760313401
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.22444854863057848,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 57.62735516797087,
+        "guidePrincipalAngle": 63.85890183088223
+      }
+    },
+    {
+      "frame": 88,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "north",
+      "index": 8,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/north.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/north.json",
+      "sourceCorePixels": 40411,
+      "sourcePaintPixels": 20998,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        256.74009014486455,
+        260.41979931008797
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.23358635610827932,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -87.05458117862227,
+        "guidePrincipalAngle": -89.4780931061679
+      }
+    },
+    {
+      "frame": 89,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "nne",
+      "index": 9,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/nne.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/nne.json",
+      "sourceCorePixels": 41997,
+      "sourcePaintPixels": 11581,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        246.9337468181486,
+        272.51521534159053
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.23857724431444377,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -60.60958314199362,
+        "guidePrincipalAngle": -63.2219331213847
+      }
+    },
+    {
+      "frame": 90,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "ne",
+      "index": 10,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ne.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ne.json",
+      "sourceCorePixels": 48395,
+      "sourcePaintPixels": 24645,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        255.84034428163582,
+        269.8310081539825
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2326256989243975,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -45.273642361786536,
+        "guidePrincipalAngle": -40.26220618701198
+      }
+    },
+    {
+      "frame": 91,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "ene",
+      "index": 11,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ene.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ene.json",
+      "sourceCorePixels": 33550,
+      "sourcePaintPixels": 10772,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        242.21485387546954,
+        256.9884846701253
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.30470774798568895,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -24.89138388653089,
+        "guidePrincipalAngle": -20.449323133342084
+      }
+    },
+    {
+      "frame": 92,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "east",
+      "index": 12,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/east.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/east.json",
+      "sourceCorePixels": 34409,
+      "sourcePaintPixels": 17596,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        252.53245314479875,
+        252.69762211215317
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2900598123372929,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": -2.4853787198518376,
+        "guidePrincipalAngle": -2.039449815497074
+      }
+    },
+    {
+      "frame": 93,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "ese",
+      "index": 13,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/ese.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/ese.json",
+      "sourceCorePixels": 38712,
+      "sourcePaintPixels": 19320,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        259.8731648314072,
+        264.2886916221959
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2645586310803609,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 19.19454970844618,
+        "guidePrincipalAngle": 16.514302990385726
+      }
+    },
+    {
+      "frame": 94,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "se",
+      "index": 14,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/se.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/se.json",
+      "sourceCorePixels": 46203,
+      "sourcePaintPixels": 25982,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        268.77873723663873,
+        273.64417362649425
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.2561609098632415,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 38.420608170510526,
+        "guidePrincipalAngle": 37.32576369863874
+      }
+    },
+    {
+      "frame": 95,
+      "group": 5,
+      "unit": "panzerfaust",
+      "pose": "prone",
+      "heading": "sse",
+      "index": 15,
+      "status": "candidate-awaiting-user-review",
+      "source": "sources/sse.png",
+      "sourceCell": {
+        "left": 1024,
+        "top": 512,
+        "w": 512,
+        "h": 512
+      },
+      "referencePoseReused": false,
+      "prompt": "prompts/sse.json",
+      "sourceCorePixels": 39756,
+      "sourcePaintPixels": 21851,
+      "sourceBorderPixels": 0,
+      "sourcePivot": [
+        254.80276694182683,
+        263.08072745070626
+      ],
+      "texturePivot": [
+        100,
+        100
+      ],
+      "scale": 0.24817976466984498,
+      "worldScale": 0.45,
+      "clipped": 0,
+      "registration": {
+        "method": "Uniform principal-extent registration; guide-corresponding abdomen pivot",
+        "sourcePrincipalAngle": 59.856548780078256,
+        "guidePrincipalAngle": 62.05997034971872
+      }
+    }
+  ],
+  "maxCoverageError": 1,
+  "notes": "Static art study only. Rifleman/Panzerfaust prone poses do not implement gameplay. Technical checks do not approve appearance."
+}

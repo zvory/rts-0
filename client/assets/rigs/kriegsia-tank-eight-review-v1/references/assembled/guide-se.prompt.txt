@@ -1,0 +1,7 @@
+Reference 1 is the AUTHORITATIVE 3D POSE AND CAMERA GUIDE for this sprite candidate.
+Use orthographic camera elevation 55 degrees ABOVE HORIZONTAL GROUND, equivalent to 35 degrees from vertical/top-down; zero camera roll and fixed azimuth.
+The character faces SE on the ground plane. Follow the guide's anatomy placement, foreshortening, body/weapon axes, limb depth ordering and equipment contacts. Rotate the character between headings, never the camera.
+Reference 2 is CHARACTER DESIGN, MATERIAL AND STYLE ONLY. It must not override the guide's camera or pose, even if it was generated at an older angle.
+Replace the coarse geometry with the specified character design; do not copy the mannequin's low-detail mesh appearance. Preserve anatomical handedness and the requested loadout.
+Generate designated team materials in shaded magenta on genuinely transparent alpha; preserve natural fixed materials and skin. Do not bake ground, shadows, guides, labels or independent effects into body art.
+This is a fresh candidate for USER VISUAL REVIEW. Projection math, technical checks and guide rendering are not visual approval. Save the actual augmented prompt, image inputs and raw output with the candidate.

@@ -351,6 +351,7 @@ fn unit_training_sets_rally_before_train_when_requested() {
         ctx.into_commands().as_slice(),
         [
             Command::SetRally {
+                points: _,
                 building: 20,
                 x: 320.0,
                 y: 480.0,
@@ -401,6 +402,7 @@ fn unit_training_can_choose_rally_kind_from_selected_unit() {
         ctx.into_commands().as_slice(),
         [
             Command::SetRally {
+                points: _,
                 building: 20,
                 x: 96.0,
                 y: 128.0,

@@ -2,14 +2,71 @@
 
 Workflow for new or regenerated raster unit art. Read the
 [raster handoff](raster-unit-art-handoff.md) for production ownership and rendering contracts.
-This workflow incorporates the west-facing Rifleman experiments; it does not mean the other
-headings, production windup timing, or all presentation states have been completed.
+The live experimental Rifleman set has sixteen user-approved headings (idle, run and firing),
+selected behind the existing experimental graphics setting. Track heading/state completeness separately
+for every new or reworked unit; a reference set does not establish completeness for another unit.
+
+## User-only visual approval
+
+Only the user may approve a generated sprite's appearance. An agent may reject a candidate for
+defects, but must never visually approve it. Automated checks, agent reviews and passing or
+merged PRs establish technical evidence only; none grants visual approval.
+
+Label fresh generations **candidates** and keep them authoring-only until the user explicitly
+approves their appearance. Obtain that approval before treating a new sprite as approved,
+multiplying it into a directional batch, or selecting it for live rendering. Record which exact
+candidate and scope the user approved alongside the art's provenance. Approval of a reference
+does not approve subsequent generations; silence or a request to generate more art is not approval.
+
+This gate concerns generated sprite appearance. Routine code and documentation PRs retain the
+normal authorized delivery workflow and do not need an additional visual-approval permission step.
+
+## Geometry-guided generation
+
+Use the [3D pose-guide workflow](unit-pose-guides.md) for new directional unit art.
+Create or reuse a 3D unit model, skeleton/mannequin or posed mesh, render it at the
+specified camera and heading, and supply that image as the generator's primary
+pose/camera reference. Existing user-approved sprite art is a secondary reference
+for character design and style. It must not override the guide's view.
+
+`node scripts/art/render-unit-pose-guide.mjs --heading ne --out target/unit-pose-guides/mg-prone`
+reproduces the reusable mannequin route. The tool also accepts editable posed-model
+JSON and existing in-game coarse shadow models, and can render all sixteen headings
+without changing camera or scale. Preserve its model, PNGs and metadata with the
+actual generation inputs. Its prompt scaffold is a starting point; record the exact
+prompt actually sent to the built-in image generator.
+
+Render one heading/state in-game and obtain user visual approval before multiplying
+that sprite into a directional batch. Technical projection checks and rendered
+geometry guides do not approve the resulting sprite's appearance.
+
+After the approved prototype, generate related directional variants together in one
+coherent multi-view sheet, normally eight views per image-generation request, rather
+than generating every new direction independently. Supply a matching guide sheet
+with an explicit cell order, one fixed camera and one physical model scale. Keep the
+same approved character/component references and approved assembled context used by
+the successful prototype; do not silently replace or drop them when adding headings.
+For a larger set, use consistent groups and retain those same references across groups.
+Shared generation context reduces design drift in proportions, equipment and details;
+it does not guarantee consistency. Inspect every generated view against the approved
+design and the heading contract, and keep each new sheet labeled as a candidate until
+the user approves it. A targeted single-view retry is for a documented defect or an
+explicitly requested experiment, followed by comparison with the rest of its sheet.
 
 ## Establish the reference and pose plan
 
 - Preserve one approved character reference: proportions, moderate detail, equipment, lighting,
-  elevated oblique camera, and orthographic projection. Keep camera and character scale consistent
-  across poses and headings. Review at actual RTS size as well as enlarged.
+  elevated oblique camera, and orthographic projection. New directional generations use
+  **55 degrees elevation above the horizontal ground plane**, equivalently **35 degrees
+  from vertical/top-down**, with zero camera roll and a fixed azimuth. Keep camera and character
+  scale consistent across poses and headings. Review at actual RTS size as well as enlarged.
+- Put both angle conventions in every new generation prompt and manifest: camera elevation
+  above ground `55`, tilt from vertical `35`. Compass headings such as NE at 45 degrees are
+  rotations around the ground plane, not camera elevation. Specify the camera explicitly;
+  "isometric", "elevated", or "same camera as reference" alone is insufficient.
+- Existing approved sources may come from an older baked view. Use them for character/style
+  reference while making the new 55-degree camera requirement authoritative. Do not rewrite
+  historical prompts or relabel old source art as generated at 55 degrees. Review reuse in-game.
 - Specify the loadout and anatomical handedness. A rifle stock meets the intended shoulder;
   support and operating hands keep their roles. Mirroring a sprite can incorrectly reverse these.
 - Declare which states are in scope, including transitions. Track omitted death, portrait,
@@ -53,11 +110,15 @@ damage line up. Additional headings must not silently bake in a gameplay timing 
 - Sixteen headings means 22.5-degree steps. The experimental Rifleman convention starts at screen
   south (`firstFacing = pi/2`, positive Y down); west is index 4, north index 8 and east index 12.
   Other rigs may have different conventions; read their metadata.
-- Keep the camera fixed while rotating the character. Preserve handedness and the depth ordering
+- Keep the 55-degree camera fixed while rotating the character. Preserve handedness and the depth ordering
   of the near/far arm, boot, weapon and equipment as the view changes.
 - South is a ground-plane heading, not an eye-level portrait. Require the same elevated view:
   visible helmet crown/shoulder tops, shortened face under the brim, and foreshortened torso and
   equipment. Reject a camera change even if the compass direction is correct.
+- Prone and trench art uses the same 55-degree camera as standing art. A north-facing prone
+  body must foreshorten along the projected ground plane; a near-profile body cannot validate
+  elevation by itself. Check N/S and diagonal views against in-game ground-direction guides,
+  while keeping anatomy/weapon handedness. Terrain tilt does not correct a baked shallow view.
 - Verify all headings, opposite views, adjacent-heading transitions and the final-to-first wrap.
   Check both body-facing locomotion and weapon-facing combat. A sixteen-heading sheet routed to
   eight reachable headings is a failed integration even if the contact sheet looks correct.
@@ -97,7 +158,10 @@ including when the bar becomes visible through selection or damage.
 1. Keep each generated image's RGB and alpha together. Remove disconnected artifacts while
    preserving its connected soft-alpha boundary; a threshold used to locate the body must not
    become a hard final cutout.
-2. Align using uniform scale and translation, stable body landmarks and ground contact. Keep a
+2. Follow the [shared-model size and shadow rules](unit-pose-guides.md#shared-model-size-and-shadows):
+   calibrate using a named physical body feature against the pose model, not the whole outline,
+   and derive simplified shadow groups from that same model and its pivots.
+   Align using uniform scale and translation, stable body landmarks and ground contact. Keep a
    shared scale across a pose family. Preserve authored head/shoulder motion rather than centering
    the helmet independently in every frame. Document anchors, world scale and registration.
 3. A bounding-box fit is not contour registration. Do not force an old alpha outline onto new RGB,
@@ -149,5 +213,18 @@ movement signal rather than classifying each zero-delta rendered frame as idle.
 Verify renderer-owned contact shadows, selection/hit bounds, HP bars, muzzle/tracer origins and
 asset readiness at the new scale and camera angle. The unit must remain grounded and selectable.
 Retain raw art, manifests, prompts, processing scripts, checks and representative in-game evidence.
-Do not scale generation to the remaining headings until the reference pose/state plan, mask
-pipeline and one-heading in-game sequence have passed their review stage.
+Do not scale generation to the remaining headings until the user has explicitly visually approved
+the candidate and the reference pose/state plan, mask pipeline and one-heading in-game sequence
+have passed their review stage. Technical review cannot substitute for that user approval.
+
+### Approved opposing-pair MG baseline
+
+The experimental ground machine gunner uses `machine-gunner-joint-eight-v1`.
+Each pair seed includes the full idle/run/prone/lowering range in both opposing
+headings, followed by paired run and lowering sheets. Every subsequent request
+retains the original NE/SW seed and original successful activity contacts; a new
+pair never replaces that canonical source. Exact provenance lives beside the art.
+The 2026-11-29 user approval includes the exported E/W prone proportional
+adjustments. Rebuilds apply that export once about the original pivots, preserving
+NE/SW pixels exactly. The legacy standing trench strip remains active in trenches.
+Additional headings remain candidates until explicitly approved by the user.

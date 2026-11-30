@@ -1,3 +1,4 @@
+import { updateUprightBuildingSprite } from "../upright_building_sprite.js";
 import { teamPaintTextureFor } from "./team_paint.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { createRigAnimationStage, rigContainerScale, sampleRigAnimationInto } from "./animation.js";
@@ -70,6 +71,12 @@ function renderPngUnitRigRoute(renderer, entity, definition, atlas, atlasTexture
     sampledAnimation: options.sampledAnimation,
     diagnosticRecorder: renderer,
   });
+  if (route.poolName === "buildingRigs") {
+    const upright = renderer._experimentalGraphicsEnabled && renderer._mapTiltDegrees;
+    for (const record of instance.parts.values()) {
+      updateUprightBuildingSprite(renderer, instance.container, record, upright);
+    }
+  }
   return instance;
 }
 

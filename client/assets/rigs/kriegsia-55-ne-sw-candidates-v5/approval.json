@@ -1,0 +1,53 @@
+{
+  "approvedBy": "user",
+  "date": "2026-11-29",
+  "message": "These are good generations.",
+  "scope": "Pass 5 NE/SW appearance candidates as shown in game; save and commit. Tank approved as reference for eight-direction experiment.",
+  "knownIssues": [
+    "Scout machine gun axis does not align to ground arrow; defer correction to next pass.",
+    "AT first row includes recoil/barrel; separate carriage requirement remains unresolved."
+  ],
+  "doesNotApprove": "Subsequent eight-direction generations; production activation; PR creation.",
+  "sources": [
+    {
+      "unit": "tank",
+      "source": "sources/tank-sheet.png",
+      "sourceSha256": "d7ffa072bbc4664fce0da252bad37e9d4a5a59360fe2a3bc34efd3d6a4ad0dd5"
+    },
+    {
+      "unit": "scout_car",
+      "source": "sources/scout_car-sheet.png",
+      "sourceSha256": "3956690c42f99423f023ff163cd00d1e7f30f5f311b9c951a015f1b40f885c0b"
+    },
+    {
+      "unit": "command_car",
+      "source": "sources/command_car-sheet.png",
+      "sourceSha256": "c13689dd2cece35c86abc5356c6054cfba5e10413990a7f11d8f0e408f2dc9a6"
+    },
+    {
+      "unit": "anti_tank_gun",
+      "source": "sources/anti_tank_gun-sheet.png",
+      "sourceSha256": "f68506c91599bba34d358fa4f0d9911c5b553563bd2ba109f622d645cdcb34c0"
+    },
+    {
+      "unit": "mortar_team",
+      "source": "sources/mortar_team-sheet.png",
+      "sourceSha256": "969eb3bb3999abb295380ff9ac23e660617e553b33b6dca0c8dc503183ca29d1"
+    },
+    {
+      "unit": "rocket_launcher",
+      "source": "sources/rocket_launcher-sheet.png",
+      "sourceSha256": "81f294307965436e13fc87901aa265cabe67e7d33faa6518d22576df6a4caffd"
+    },
+    {
+      "unit": "worker",
+      "source": "sources/worker-sheet.png",
+      "sourceSha256": "a1cbef8009699c52282c44c79e6695c32066a8b53f3c9f5694654c45ca5050da"
+    }
+  ],
+  "mergeAuthorization": {
+    "date": "2026-11-29",
+    "message": "Keep the approved Northeast Southwest pairs saved; get a sub-agent to merge that. It should not be used in game with experimental graphics.",
+    "scope": "Merge authoring archive and manual reproduction tools only; no normal or experimental renderer activation."
+  }
+}

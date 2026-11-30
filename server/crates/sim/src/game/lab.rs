@@ -1457,6 +1457,7 @@ fn clear_lab_production_state(entity: &mut Entity) {
         production.research_queue.clear();
         production.rally_point = None;
         production.rally_queue.clear();
+        production.line_rally_sequence = 0;
     }
 }
 

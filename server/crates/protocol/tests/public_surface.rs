@@ -13,18 +13,18 @@ use rts_protocol::{
     LabScenarioEntityIdRemap, LabScenarioLabMetadata, LabScenarioPayload, LabScenarioTile,
     LabSpawnEntitySpec, LabStartMetadata, LabStartRole, LabState, LabUpdateSpec, LabVisionMode,
     LivePauseState, LobbyPlayer, MapDoodad, MapInfo, MatchControlCapabilities,
-    MovementPathDiagnosticScope, NoticeSeverity, ObserverAnalysisAiDiagnostics,
-    ObserverAnalysisKindCount, ObserverAnalysisPayload, ObserverAnalysisPlayer,
-    ObserverAnalysisProduction, ObserverAnalysisResourcesLost, ObserverViewSelection,
-    OrderPlanMarker, PlayerResourceSnapshot, PlayerScore, PlayerStart, ProtocolCompactCodes,
-    ProtocolContract, ProtocolMessageTags, ProtocolVocabularies, RememberedBuildingView,
-    ReplayBranchSeat, ReplayStartMetadata, ResourceDelta, ResourceNode, RoomCapabilities,
-    RoomTimeCapabilities, RoomTimeState, ScoutPlaneStateView, ServerMessage, SlotField,
-    SmokeCloudView, Snapshot, SnapshotCodec, SnapshotCodecContract, SnapshotEncodeError,
-    SnapshotFrame, SnapshotNetStatus, StartPayload, TeamId, TrenchView, VisibilityCapabilities,
-    VisionSelectionRequest, COMPACT_SNAPSHOT_VERSION, COMPACT_UNKNOWN_CODE, DEFAULT_FACTION_ID,
-    GAME_CHECKPOINT_CURRENT_VERSION, LAB_REPLAY_ARTIFACT_KIND, LAB_REPLAY_ARTIFACT_SCHEMA,
-    LAB_REPLAY_ARTIFACT_SCHEMA_VERSION, LAB_REPLAY_MAX_ARTIFACT_BYTES, LAB_REPLAY_MAX_OPERATIONS,
+    MovementPathDiagnosticScope, NoticeSeverity, ObserverAnalysisKindCount,
+    ObserverAnalysisPayload, ObserverAnalysisPlayer, ObserverAnalysisProduction,
+    ObserverAnalysisResourcesLost, ObserverViewSelection, OrderPlanMarker, PlayerResourceSnapshot,
+    PlayerScore, PlayerStart, ProtocolCompactCodes, ProtocolContract, ProtocolMessageTags,
+    ProtocolVocabularies, RememberedBuildingView, ReplayBranchSeat, ReplayStartMetadata,
+    ResourceDelta, ResourceNode, RoomCapabilities, RoomTimeCapabilities, RoomTimeState,
+    ScoutPlaneStateView, ServerMessage, SlotField, SmokeCloudView, Snapshot, SnapshotCodec,
+    SnapshotCodecContract, SnapshotEncodeError, SnapshotFrame, SnapshotNetStatus, StartPayload,
+    TeamId, TrenchView, VisibilityCapabilities, VisionSelectionRequest, COMPACT_SNAPSHOT_VERSION,
+    COMPACT_UNKNOWN_CODE, DEFAULT_FACTION_ID, GAME_CHECKPOINT_CURRENT_VERSION,
+    LAB_REPLAY_ARTIFACT_KIND, LAB_REPLAY_ARTIFACT_SCHEMA, LAB_REPLAY_ARTIFACT_SCHEMA_VERSION,
+    LAB_REPLAY_MAX_ARTIFACT_BYTES, LAB_REPLAY_MAX_OPERATIONS,
     LAB_REPLAY_TIMELINE_KEYFRAME_INTERVAL_TICKS, MESSAGEPACK_SNAPSHOT_FRAME_MAGIC,
     PREDICTION_PROTOCOL_VERSION, SNAPSHOT_CODEC_COMPACT_JSON, SNAPSHOT_CODEC_MESSAGEPACK_COMPACT,
     SNAPSHOT_CODEC_VERSION, SNAPSHOT_FRAME_KIND_BINARY, SNAPSHOT_FRAME_KIND_TEXT,
@@ -103,7 +103,6 @@ fn stable_rust_public_surface_compiles() {
     assert_type::<NoticeSeverity>();
     assert_type::<ObserverAnalysisKindCount>();
     assert_type::<ObserverViewSelection>();
-    assert_type::<ObserverAnalysisAiDiagnostics>();
     assert_type::<ObserverAnalysisPayload>();
     assert_type::<ObserverAnalysisPlayer>();
     assert_type::<ObserverAnalysisProduction>();
@@ -202,7 +201,7 @@ fn stable_rust_public_surface_compiles() {
     assert_eq!(PREDICTION_PROTOCOL_VERSION, 1);
     assert_eq!(DEFAULT_FACTION_ID, "kriegsia");
     assert_eq!(GAME_CHECKPOINT_CURRENT_VERSION, 2);
-    assert_eq!(COMPACT_SNAPSHOT_VERSION, 78);
+    assert_eq!(COMPACT_SNAPSHOT_VERSION, 79);
     assert_eq!(abilities::REGEN, "regen");
     assert_eq!(SNAPSHOT_CODEC_VERSION, 1);
     assert_eq!(COMPACT_UNKNOWN_CODE, 255);

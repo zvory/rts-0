@@ -1,0 +1,42 @@
+{
+  "scope": "Local unchanged-art reuse study; no generation or live graphics integration",
+  "subjects": 24,
+  "roster": "16 canonical rifleman headings in standing/running/aiming/bolt poses, 4 approved NE MG setup/prone poses, 4 approved SW Panzerfaust equip/fire poses",
+  "poses": "Held fixed for controlled comparison",
+  "elevationsAboveGround": [
+    45,
+    55
+  ],
+  "engineTiltsAwayFromTopDown": [
+    45,
+    35
+  ],
+  "cameraFocus": [
+    644,
+    545
+  ],
+  "framingScale": 2.2,
+  "viewport": [
+    800,
+    550
+  ],
+  "DPR": 1,
+  "visualStartMs": 1006500,
+  "switchPattern": "45 for 3s, 55 for 3s, repeat once",
+  "durationSeconds": 12,
+  "frames": 360,
+  "verification": [
+    "All 24 subject positions/kinds/owners identical between captures",
+    "Camera focus and framingScale identical",
+    "No sprite regeneration, rescaling, or retouching between angles",
+    "Client architecture check passed",
+    "Representative images and encoded angle labels inspected"
+  ],
+  "limitation": "Tests existing ground-plane projection with unchanged upright billboard sprites; not a full replication of SC2 camera FOV or newly rendered 55-degree body art",
+  "captureArtifacts": [
+    "media_54820b62151b276e0486d842a0d56fa6",
+    "media_e8cec97796cb4d2e4cdce0d6786dcd8a"
+  ],
+  "webmArtifact": "media_f6d93ef9750f04c6a70297785d328d33",
+  "privateServers": "Both shut down"
+}

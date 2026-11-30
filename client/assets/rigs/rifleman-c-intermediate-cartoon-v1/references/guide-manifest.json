@@ -1,0 +1,211 @@
+{
+  "source": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/rifleman-idle-C-ne-se-preview-v1",
+  "states": {
+    "idle": {
+      "indices": [
+        0,
+        15,
+        30,
+        45
+      ],
+      "columns": 2,
+      "rows": 2
+    },
+    "run": {
+      "indices": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21
+      ],
+      "columns": 4,
+      "rows": 2
+    },
+    "shoot": {
+      "indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "columns": 4,
+      "rows": 2
+    }
+  },
+  "headingOrder": [
+    "ssw",
+    "wsw",
+    "wnw",
+    "nnw",
+    "nne",
+    "ene",
+    "ese",
+    "sse"
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "pixelsPerMetreInCell": 170,
+  "cellSize": 512,
+  "groundAnchor": [
+    256,
+    347.65
+  ],
+  "selectedIdle": "C",
+  "modelSha256": "21927a8a3e8344e4efdfb7d8fcebbcfa7a460f7ec33a97cd87dafc809898afc5",
+  "evidence": [
+    {
+      "heading": "ssw",
+      "action": "idle",
+      "file": "references/idle-ssw-guide.png",
+      "sha256": "707538912e354dc41f8d6bb260a763ebe3b07ef94bac5680b1041cb470365b03"
+    },
+    {
+      "heading": "ssw",
+      "action": "run",
+      "file": "references/run-ssw-guide.png",
+      "sha256": "65bac1489d84de3dc12aa3d2029344c9504214546014649138107b87c83ac794"
+    },
+    {
+      "heading": "ssw",
+      "action": "shoot",
+      "file": "references/shoot-ssw-guide.png",
+      "sha256": "fc77b59e3fda395e5173abc7d7d07a17be7e383eb51464d7db35fc258877f994"
+    },
+    {
+      "heading": "wsw",
+      "action": "idle",
+      "file": "references/idle-wsw-guide.png",
+      "sha256": "d76600f5288040043312995fcab8907868eaba9e03d52bef8a865bb54b9831b2"
+    },
+    {
+      "heading": "wsw",
+      "action": "run",
+      "file": "references/run-wsw-guide.png",
+      "sha256": "e3adb0b03fad3547c0f20d1c4afb7afd93776f77053926fb72ad0f4827c420dd"
+    },
+    {
+      "heading": "wsw",
+      "action": "shoot",
+      "file": "references/shoot-wsw-guide.png",
+      "sha256": "739e1b0a2fb47a416545b113b635b297e848d8e1e44cca8fec8612cd39c606ea"
+    },
+    {
+      "heading": "wnw",
+      "action": "idle",
+      "file": "references/idle-wnw-guide.png",
+      "sha256": "6515d156ede84e464298796dd3f23d56a116cc20418eaaf85766d8fbe41a9628"
+    },
+    {
+      "heading": "wnw",
+      "action": "run",
+      "file": "references/run-wnw-guide.png",
+      "sha256": "2f359e44ba818daffbccdf82f792b2db1203a1ca49791112af4032a8198a3877"
+    },
+    {
+      "heading": "wnw",
+      "action": "shoot",
+      "file": "references/shoot-wnw-guide.png",
+      "sha256": "f1513ca85decf0b5888947ce55a778921c121541f589428af1698fca91b07dfd"
+    },
+    {
+      "heading": "nnw",
+      "action": "idle",
+      "file": "references/idle-nnw-guide.png",
+      "sha256": "4a4ac4aaab8a6cec28f4e1c3df09898e92ca2fd7e431382de2e7ca42868a30c4"
+    },
+    {
+      "heading": "nnw",
+      "action": "run",
+      "file": "references/run-nnw-guide.png",
+      "sha256": "66bcf1dfa97528050cbc6aa8afba1383e432e17f765a68d629277691242a87e5"
+    },
+    {
+      "heading": "nnw",
+      "action": "shoot",
+      "file": "references/shoot-nnw-guide.png",
+      "sha256": "6f036ac09d120e1e86cb7588a2d6e507f154839a56055e047524d9003cfcd18c"
+    },
+    {
+      "heading": "nne",
+      "action": "idle",
+      "file": "references/idle-nne-guide.png",
+      "sha256": "5298f54139121ee8967e3f8467eb66e28182b7306d0f15532887460948eb189e"
+    },
+    {
+      "heading": "nne",
+      "action": "run",
+      "file": "references/run-nne-guide.png",
+      "sha256": "cfda503b6691f07e94393e1d630d1a6ab395ef3a1f66123d95e831c9f4ff3d2d"
+    },
+    {
+      "heading": "nne",
+      "action": "shoot",
+      "file": "references/shoot-nne-guide.png",
+      "sha256": "d5649cf1660fc94ce5a739dc3af15f96e57055a20e193cff2d69ce6dd0a31d30"
+    },
+    {
+      "heading": "ene",
+      "action": "idle",
+      "file": "references/idle-ene-guide.png",
+      "sha256": "4e6f7b0eccbc3ec1ec16a7464d5783b64ff57cdb13de0ebc08c9cbd6f47fa5ca"
+    },
+    {
+      "heading": "ene",
+      "action": "run",
+      "file": "references/run-ene-guide.png",
+      "sha256": "be4eeec1209f27f069a316ae4caff8a80f086a68a3371fc3632d2b9c28efb7f7"
+    },
+    {
+      "heading": "ene",
+      "action": "shoot",
+      "file": "references/shoot-ene-guide.png",
+      "sha256": "30ca7f6414632115e374192c464ce4fa40e66d609b77a0aecb36cc2f582d3451"
+    },
+    {
+      "heading": "ese",
+      "action": "idle",
+      "file": "references/idle-ese-guide.png",
+      "sha256": "c9b1c71e10679a3a40e1c29581012685165a5b88c468fece5e229001a1e52c68"
+    },
+    {
+      "heading": "ese",
+      "action": "run",
+      "file": "references/run-ese-guide.png",
+      "sha256": "58e098300a303c3f702b52766030915840053c5352402d546b45652115dec320"
+    },
+    {
+      "heading": "ese",
+      "action": "shoot",
+      "file": "references/shoot-ese-guide.png",
+      "sha256": "b4b00b9e4e21e073b530cd9ca3b2f9b10c6316f2e6a73358f42456dd3f7397d2"
+    },
+    {
+      "heading": "sse",
+      "action": "idle",
+      "file": "references/idle-sse-guide.png",
+      "sha256": "ae69a4e9715d33cff9baad81a9511d55a36d101f3687983f9e1bc87b5f251a92"
+    },
+    {
+      "heading": "sse",
+      "action": "run",
+      "file": "references/run-sse-guide.png",
+      "sha256": "d6c2ef0f999614a7e5e73371ff8bec022f06b164206b1df90cf34b5052d12bec"
+    },
+    {
+      "heading": "sse",
+      "action": "shoot",
+      "file": "references/shoot-sse-guide.png",
+      "sha256": "dc280244ec7f7735a5509b4cc5e32c608eda27af369b3aed6d8a5601d878ad17"
+    }
+  ]
+}

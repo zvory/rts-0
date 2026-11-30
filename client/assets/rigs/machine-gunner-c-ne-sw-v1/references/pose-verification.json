@@ -1,0 +1,171 @@
+{
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "idle": "Selected shoulder carry C",
+  "running": "Retargeted fixed-length Rifleman run with MG shoulder carry and free left-arm swing",
+  "firing": "Prone only; abdomen at world origin; fixed weapon on deployed bipod, torso recoil; no baked flash",
+  "records": [
+    {
+      "action": "idle",
+      "frame": 0,
+      "maxLengthError": 2.220446049250313e-16,
+      "bounds": {
+        "minZ": 0.0005299999999996974
+      }
+    },
+    {
+      "action": "idle",
+      "frame": 1,
+      "maxLengthError": 3.3306690738754696e-16,
+      "bounds": {
+        "minZ": 0.0005299999999996974
+      }
+    },
+    {
+      "action": "idle",
+      "frame": 2,
+      "maxLengthError": 2.220446049250313e-16,
+      "bounds": {
+        "minZ": 0.0005299999999996974
+      }
+    },
+    {
+      "action": "idle",
+      "frame": 3,
+      "maxLengthError": 2.220446049250313e-16,
+      "bounds": {
+        "minZ": 0.0005299999999996974
+      }
+    },
+    {
+      "action": "run",
+      "frame": 0,
+      "maxLengthError": 3.3306690738754696e-16,
+      "bounds": {
+        "minZ": -2.7755575615628914e-17
+      }
+    },
+    {
+      "action": "run",
+      "frame": 1,
+      "maxLengthError": 1.6653345369377348e-16,
+      "bounds": {
+        "minZ": 5.551115123125783e-17
+      }
+    },
+    {
+      "action": "run",
+      "frame": 2,
+      "maxLengthError": 3.3306690738754696e-16,
+      "bounds": {
+        "minZ": -1.3877787807814457e-17
+      }
+    },
+    {
+      "action": "run",
+      "frame": 3,
+      "maxLengthError": 2.220446049250313e-16,
+      "bounds": {
+        "minZ": -5.551115123125783e-17
+      }
+    },
+    {
+      "action": "run",
+      "frame": 4,
+      "maxLengthError": 3.885780586188048e-16,
+      "bounds": {
+        "minZ": 5.551115123125783e-17
+      }
+    },
+    {
+      "action": "run",
+      "frame": 5,
+      "maxLengthError": 2.7755575615628914e-16,
+      "bounds": {
+        "minZ": 0
+      }
+    },
+    {
+      "action": "run",
+      "frame": 6,
+      "maxLengthError": 3.3306690738754696e-16,
+      "bounds": {
+        "minZ": 4.163336342344337e-17
+      }
+    },
+    {
+      "action": "run",
+      "frame": 7,
+      "maxLengthError": 3.3306690738754696e-16,
+      "bounds": {
+        "minZ": 0
+      }
+    },
+    {
+      "action": "prone",
+      "frame": 0,
+      "maxLengthError": 5.551115123125783e-16,
+      "bounds": {
+        "minZ": 0.0000050827896083127655
+      }
+    },
+    {
+      "action": "prone",
+      "frame": 1,
+      "maxLengthError": 2.220446049250313e-16,
+      "bounds": {
+        "minZ": 0.000005082789608257254
+      }
+    },
+    {
+      "action": "prone",
+      "frame": 2,
+      "maxLengthError": 3.3306690738754696e-16,
+      "bounds": {
+        "minZ": 0.000005082789608257254
+      }
+    },
+    {
+      "action": "prone",
+      "frame": 3,
+      "maxLengthError": 5.551115123125783e-16,
+      "bounds": {
+        "minZ": 0.0000050827896083127655
+      }
+    },
+    {
+      "action": "prone",
+      "frame": 4,
+      "maxLengthError": 2.220446049250313e-16,
+      "bounds": {
+        "minZ": 0.00000508278960803521
+      }
+    },
+    {
+      "action": "prone",
+      "frame": 5,
+      "maxLengthError": 4.440892098500626e-16,
+      "bounds": {
+        "minZ": 0.0000050827896083127655
+      }
+    },
+    {
+      "action": "prone",
+      "frame": 6,
+      "maxLengthError": 5.551115123125783e-16,
+      "bounds": {
+        "minZ": 0.0000050827896083127655
+      }
+    },
+    {
+      "action": "prone",
+      "frame": 7,
+      "maxLengthError": 5.551115123125783e-16,
+      "bounds": {
+        "minZ": 0.0000050827896083127655
+      }
+    }
+  ]
+}

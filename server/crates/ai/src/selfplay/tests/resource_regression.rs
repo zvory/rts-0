@@ -117,6 +117,7 @@ fn run_resource_regression_profile(max_ticks: u32) -> ResourceRegressionEvidence
             };
             let view = PlayerView {
                 known_losses: &game.known_losses_for(pid),
+                own_lifetime_mined: PlayerView::collected_by(&game, pid),
                 match_seed: game.seed(),
                 player_id: pid,
                 tick,

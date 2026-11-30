@@ -629,6 +629,7 @@ impl RoomTask {
             outcome_sent: &mut self.outcome_sent,
             branch_live_seat_by_connection: &self.branch_live_seat_by_connection,
             ai_controllers: &mut self.ai_controllers,
+            match_chat_log: &mut self.match_chat_log,
             pending_client_command_acks: &mut self.pending_client_command_acks,
             pending_recipient_notices: &mut self.pending_recipient_notices,
             critical_events: &mut self.critical_events,

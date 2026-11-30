@@ -1,0 +1,48 @@
+{
+  "status": "candidate, user review pending",
+  "rendererErrors": [],
+  "width": 2800,
+  "height": 1900,
+  "views": [
+    {
+      "view": "front",
+      "renderer": {
+        "frame": 4,
+        "calls": 986,
+        "triangles": 65482,
+        "points": 0,
+        "lines": 82
+      }
+    },
+    {
+      "view": "rear",
+      "renderer": {
+        "frame": 6,
+        "calls": 986,
+        "triangles": 65482,
+        "points": 0,
+        "lines": 82
+      }
+    },
+    {
+      "view": "quarter",
+      "renderer": {
+        "frame": 8,
+        "calls": 986,
+        "triangles": 65482,
+        "points": 0,
+        "lines": 82
+      }
+    },
+    {
+      "view": "rts",
+      "renderer": {
+        "frame": 10,
+        "calls": 986,
+        "triangles": 65482,
+        "points": 0,
+        "lines": 82
+      }
+    }
+  ]
+}

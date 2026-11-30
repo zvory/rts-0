@@ -1,0 +1,41 @@
+{
+  "scope": "Local artwork preview",
+  "newFrame": "One NE half-prone transition, inserted between kneeling and fully prone and reused on recovery",
+  "source": "exec-540dcdb6-affe-42d5-9079-0192e6a743bc.png",
+  "registration": "Authored abdomen [840,490] at source maps to packed anchor [128,208], native scale .06833333333333333",
+  "shadow": {
+    "old": [
+      52,
+      14,
+      3
+    ],
+    "new": [
+      44,
+      12,
+      3
+    ],
+    "halfProne": [
+      32,
+      12,
+      6
+    ]
+  },
+  "preview": {
+    "cycles": 2,
+    "seconds": 20,
+    "fps": 30,
+    "frames": 600
+  },
+  "validation": [
+    "Transition frame reachability",
+    "Abdomen anchor preserved",
+    "No clipping",
+    "Architecture check passed",
+    "In-game transition and shot frames inspected",
+    "No renderer/page errors",
+    "Unchanged entity world positions"
+  ],
+  "captureArtifactId": "media_c886a074868005f16503d5dae2cb4904",
+  "webmArtifactId": "media_3ef45b6ac304308785a3d3bece60df5d",
+  "captureServer": "Shut down"
+}

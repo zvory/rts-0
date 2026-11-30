@@ -1,0 +1,193 @@
+{
+  "map": "Classic",
+  "seed": 7,
+  "captureTick": 17000,
+  "destination": [
+    1520,
+    2288
+  ],
+  "buildings": [
+    {
+      "id": 1,
+      "owner": 1,
+      "kind": "resource_depot",
+      "x": 752,
+      "y": 304
+    },
+    {
+      "id": 29,
+      "owner": 2,
+      "kind": "resource_depot",
+      "x": 4176,
+      "y": 3728
+    },
+    {
+      "id": 211,
+      "owner": 1,
+      "kind": "barracks",
+      "x": 496,
+      "y": 96
+    },
+    {
+      "id": 215,
+      "owner": 1,
+      "kind": "training_centre",
+      "x": 496,
+      "y": 256
+    },
+    {
+      "id": 216,
+      "owner": 2,
+      "kind": "barracks",
+      "x": 4048,
+      "y": 3712
+    },
+    {
+      "id": 218,
+      "owner": 2,
+      "kind": "training_centre",
+      "x": 4336,
+      "y": 3744
+    },
+    {
+      "id": 227,
+      "owner": 2,
+      "kind": "barracks",
+      "x": 4368,
+      "y": 3936
+    },
+    {
+      "id": 238,
+      "owner": 1,
+      "kind": "resource_depot",
+      "x": 1696,
+      "y": 448
+    },
+    {
+      "id": 247,
+      "owner": 1,
+      "kind": "engineering_complex",
+      "x": 496,
+      "y": 464
+    },
+    {
+      "id": 250,
+      "owner": 2,
+      "kind": "resource_depot",
+      "x": 3264,
+      "y": 3616
+    },
+    {
+      "id": 255,
+      "owner": 2,
+      "kind": "factory",
+      "x": 4368,
+      "y": 3472
+    },
+    {
+      "id": 261,
+      "owner": 1,
+      "kind": "factory",
+      "x": 944,
+      "y": 432
+    },
+    {
+      "id": 268,
+      "owner": 2,
+      "kind": "engineering_complex",
+      "x": 4176,
+      "y": 3984
+    },
+    {
+      "id": 274,
+      "owner": 1,
+      "kind": "barracks",
+      "x": 976,
+      "y": 96
+    },
+    {
+      "id": 308,
+      "owner": 1,
+      "kind": "resource_depot",
+      "x": 1696,
+      "y": 1376
+    },
+    {
+      "id": 317,
+      "owner": 2,
+      "kind": "resource_depot",
+      "x": 4320,
+      "y": 2432
+    },
+    {
+      "id": 322,
+      "owner": 2,
+      "kind": "barracks",
+      "x": 4432,
+      "y": 3648
+    },
+    {
+      "id": 326,
+      "owner": 1,
+      "kind": "factory",
+      "x": 1168,
+      "y": 144
+    },
+    {
+      "id": 330,
+      "owner": 2,
+      "kind": "barracks",
+      "x": 4464,
+      "y": 3840
+    },
+    {
+      "id": 339,
+      "owner": 2,
+      "kind": "barracks",
+      "x": 4496,
+      "y": 4000
+    },
+    {
+      "id": 348,
+      "owner": 1,
+      "kind": "barracks",
+      "x": 1136,
+      "y": 320
+    },
+    {
+      "id": 370,
+      "owner": 2,
+      "kind": "factory",
+      "x": 4528,
+      "y": 3504
+    },
+    {
+      "id": 385,
+      "owner": 1,
+      "kind": "resource_depot",
+      "x": 672,
+      "y": 1632
+    },
+    {
+      "id": 417,
+      "owner": 1,
+      "kind": "factory",
+      "x": 1424,
+      "y": 176
+    },
+    {
+      "id": 474,
+      "owner": 1,
+      "kind": "resource_depot",
+      "x": 2656,
+      "y": 896
+    },
+    {
+      "id": 511,
+      "owner": 2,
+      "kind": "resource_depot",
+      "x": 2336,
+      "y": 3232
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 # Capsule: client UI
 
-Use when changing rendering, input, HUD, lobby UI, or any module under `client/src/`.
+Use for changes under `client/src/`: rendering, input, HUD, and lobby UI.
 
 ## Read first
-- Sprites: [workflow](../design/unit-sprite-generation.md).
-- [docs/design/architecture.md](../design/architecture.md) — client paragraph
+- Sprites: [workflow](../design/unit-sprite-generation.md), [3D pose guides](../design/unit-pose-guides.md).
+- [Architecture](../design/architecture.md) — client section
 - [docs/design/client-ui.md](../design/client-ui.md) — module contracts in §4.1 and current Pixi
   behavior in §4.2, Cultivator items/Cosmic Energy, and Client version guard
 - [client-rendering.md](../design/client-rendering.md) — renderer-neutral contracts and parity ledger

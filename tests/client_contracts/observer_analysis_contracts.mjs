@@ -11,12 +11,7 @@ import {
   KIND,
   UPGRADE,
 } from "../../client/src/protocol.js";
-import {
-  AiDiagnosticsPanel,
-  createAiDiagnosticsPanelPreferences,
-  normalizeMapAnalysisSummary,
-  shouldMountAiDiagnosticsPanel,
-} from "../../client/src/ai_diagnostics_panel.js";
+import { MatchObserverDiagnostics } from "../../client/src/match_observer_diagnostics.js";
 import {
   OBSERVER_ANALYSIS_TABS,
   ObserverAnalysisOverlay,
@@ -472,80 +467,6 @@ import { textWithin } from "./dom_text.mjs";
       else globalThis.window = priorWindow;
     }
   });
-
-  const aiStorage = fakeStorage();
-  const aiPrefs = createAiDiagnosticsPanelPreferences(aiStorage);
-  aiPrefs.visible = false;
-  aiPrefs.collapsed = true;
-  aiPrefs.setMapLayerVisible("chokes", false);
-  const restoredAiPrefs = createAiDiagnosticsPanelPreferences(aiStorage);
-  assert(restoredAiPrefs.visible === false, "AI diagnostics visible state persists");
-  assert(restoredAiPrefs.collapsed === true, "AI diagnostics collapsed state persists");
-  assert(
-    restoredAiPrefs.mapLayerVisibility(["chokes"]).chokes === false,
-    "AI diagnostics map layer visibility persists",
-  );
-  const staleAiStorage = fakeStorage();
-  staleAiStorage.setItem("rts.aiDiagnosticsPanel", JSON.stringify({
-    mapLayers: { regions: false, voronoi: true, chokes: false, futureRoutes: false },
-  }));
-  const staleAiPrefs = createAiDiagnosticsPanelPreferences(staleAiStorage);
-  const staleMapLayers = staleAiPrefs.mapLayerVisibility(["chokes", "futureRoutes"]);
-  assert(
-    staleMapLayers.chokes === false
-      && staleMapLayers.futureRoutes === false
-      && !Object.hasOwn(staleMapLayers, "regions")
-      && !Object.hasOwn(staleMapLayers, "voronoi"),
-    "AI diagnostics drops retired map-analysis layers without losing current layer preferences",
-  );
-  staleAiPrefs.setMapLayerVisible("regions", true);
-  const retiredLayerIds = staleAiPrefs.mapLayerVisibility(["regions", "voronoi"]);
-  assert(
-    !Object.hasOwn(retiredLayerIds, "regions") && !Object.hasOwn(retiredLayerIds, "voronoi"),
-    "AI diagnostics rejects retired map-analysis layer ids from current payloads and direct toggles",
-  );
-  const mapSummary = normalizeMapAnalysisSummary({
-    mapWidth: 126,
-    mapHeight: 126,
-    tileSize: 32,
-    layers: [
-      { id: "chokes", label: "Chokes", primitives: [{ kind: "tileRect" }, { kind: "marker" }] },
-      { id: "bases", label: "Bases", primitives: [{ kind: "marker" }] },
-      { id: "resources", label: "Resources", primitives: [{ kind: "marker" }] },
-    ],
-  });
-  assert(
-    mapSummary.primitives === 4
-      && mapSummary.layers.some((layer) => layer.id === "labels" && layer.primitives === 4),
-    "AI diagnostics summarizes map-analysis layers and synthetic labels toggle",
-  );
-  assert(
-    shouldMountAiDiagnosticsPanel({
-      capabilities: createRoomCapabilities({
-        startPayload: { spectator: true, diagnostics: { observerAnalysis: true } },
-      }),
-      players: [{ id: 1, isAi: true }],
-    }),
-    "AI diagnostics panel mounts when observer analysis is available and the roster includes AI",
-  );
-  assert(
-    !shouldMountAiDiagnosticsPanel({
-      capabilities: createRoomCapabilities({
-        startPayload: { replay: {}, spectator: true, diagnostics: { observerAnalysis: true } },
-      }),
-      players: [{ id: 1, isAi: false }, { id: 2, isAi: false }],
-    }),
-    "AI diagnostics panel stays hidden for human-only replays",
-  );
-  assert(
-    !shouldMountAiDiagnosticsPanel({
-      capabilities: createRoomCapabilities({
-        startPayload: { spectator: true, diagnostics: { observerAnalysis: false } },
-      }),
-      players: [{ id: 1, isAi: true }],
-    }),
-    "AI diagnostics panel stays hidden without observer-analysis diagnostic capability",
-  );
 
   withFakeOverlayDocument(({ FakeElement }) => {
     const root = new FakeElement("section");
@@ -1028,236 +949,21 @@ import { textWithin } from "./dom_text.mjs";
 
   withFakeOverlayDocument(({ FakeElement }) => {
     const root = new FakeElement("section");
-    restoredAiPrefs.visible = true;
-    restoredAiPrefs.collapsed = false;
-    let latestMapLayers = null;
-    const panel = new AiDiagnosticsPanel({
+    const observer = new MatchObserverDiagnostics({
       root,
-      preferences: restoredAiPrefs,
-      getPlayers: () => players,
-      onMapLayerVisibilityChange: (layers) => {
-        latestMapLayers = layers;
-      },
+      capabilities: createRoomCapabilities({
+        startPayload: { spectator: true, diagnostics: { observerAnalysis: true } },
+      }),
+      getPlayers: () => players.map((player) => ({ ...player, isAi: true })),
     });
-    assert(root.children.length === 2, "AI diagnostics panel mounts generated DOM plus a show affordance");
-    assert(root.querySelector(".lab-panel-drag-handle"), "AI diagnostics panel uses the shared movable lab window titlebar");
-    assert(root.querySelector(".lab-panel-resize-handle"), "AI diagnostics panel uses the shared resizable lab window handle");
-    assert(latestMapLayers?.chokes === false, "AI diagnostics publishes persisted map layer visibility on mount");
-    assert(
-      textWithin(root).includes("Waiting for observer analysis"),
-      "AI diagnostics panel shows a factual waiting state before analysis arrives",
-    );
-
-    panel.applyObserverAnalysis({
-      tick: 40,
-      players: [{ id: 1, units: [], production: [] }],
-    });
-    assert(
-      textWithin(root).includes("No AI diagnostics"),
-      "AI diagnostics panel handles observer analysis without AI trace rows cleanly",
-    );
-
-    const mapAnalysisPayload = {
-      mapWidth: 126,
-      mapHeight: 126,
-      tileSize: 32,
-      layers: [
-        {
-          id: "chokes",
-          label: "Chokes",
-          defaultVisible: true,
-          primitives: [{ kind: "tileRect", id: "choke:0", tileX: 5, tileY: 6, tileW: 1, tileH: 4 }],
-        },
-        {
-          id: "bases",
-          label: "Bases",
-          defaultVisible: true,
-          primitives: [{ kind: "marker", id: "base:1", x: 64, y: 96, radius: 14 }],
-        },
-        {
-          id: "resources",
-          label: "Resources",
-          defaultVisible: true,
-          primitives: [{ kind: "marker", id: "resource:0", x: 96, y: 128, radius: 10 }],
-        },
-      ],
-    };
-    panel.applyObserverAnalysis({
-      tick: 45,
-      players: [
-        {
-          id: 1,
-          units: [],
-          production: [],
-          aiDiagnostics: {
-            profileId: "ai_2_1",
-            traceTick: 36,
-            lines: [
-              "profile=ai_2_1 tick=36",
-              "goal=Production status=Selected blockers=- intents=train:Rifleman",
-            ],
-          },
-        },
-        {
-          id: 2,
-          units: [],
-          production: [],
-          aiDiagnostics: {
-            profileId: "ai_2_pressure",
-            traceTick: 72,
-            lines: [
-              "goal=Harass status=Moving intents=attackMove",
-            ],
-          },
-        },
-      ],
-      mapAnalysis: mapAnalysisPayload,
-    });
-    const aiDiagnosticsText = textWithin(root);
-    assert(
-      aiDiagnosticsText.includes("AI Diagnostics")
-        && aiDiagnosticsText.includes("AI players")
-        && aiDiagnosticsText.includes("Trace lines")
-        && aiDiagnosticsText.includes("Map layers")
-        && aiDiagnosticsText.includes("Map analysis")
-        && aiDiagnosticsText.includes("Chokes")
-        && aiDiagnosticsText.includes("2")
-        && aiDiagnosticsText.includes("ai_2_1")
-        && aiDiagnosticsText.includes("tick 36")
-        && aiDiagnosticsText.includes("goal")
-        && aiDiagnosticsText.includes("Production")
-        && aiDiagnosticsText.includes("intents")
-        && aiDiagnosticsText.includes("train:Rifleman"),
-      "AI diagnostics panel renders status, profile, trace tick, and parsed decision fields",
-    );
-    const chokeToggle = findFakes(root, (el) =>
-      el.classList.contains("ai-diagnostics-map-toggle")
-      && el.dataset.aiMapLayer === "chokes",
-    )[0];
-    assert(chokeToggle?.getAttribute("aria-checked") === "false", "AI diagnostics renders persisted map toggle state");
-    root.children[0].listeners.click?.({ target: chokeToggle, preventDefault() {}, stopPropagation() {} });
-    assert(
-      restoredAiPrefs.mapLayerVisibility(["chokes"]).chokes === true
-        && latestMapLayers?.chokes === true,
-      "AI diagnostics map layer toggles update preferences and renderer visibility",
-    );
-    const aiTabs = root.querySelectorAll(".ai-diagnostics-tab");
-    assert(aiTabs.length === 2, "AI diagnostics panel renders one tab for each AI diagnostics row");
-    assert(
-      !textWithin(root).includes("Harass"),
-      "AI diagnostics panel shows one selected AI trace at a time",
-    );
-    const secondTab = aiTabs[1];
-    root.children[0].listeners.click?.({ target: secondTab, preventDefault() {}, stopPropagation() {} });
-    assert(restoredAiPrefs.selectedPlayerId === 2, "AI diagnostics tab clicks persist the selected AI");
-    assert(
-      textWithin(root).includes("Harass") && !textWithin(root).includes("Production"),
-      "AI diagnostics panel switches trace content when selecting another AI tab",
-    );
-    const firstTab = root.querySelectorAll(".ai-diagnostics-tab")[0];
-    root.children[0].listeners.click?.({ target: firstTab, preventDefault() {}, stopPropagation() {} });
-    const aiDiagnosticsBody = root.querySelector(".ai-diagnostics-body");
-    const stableTraceRenderCount = aiDiagnosticsBody.replaceChildrenCount;
-    panel.applyObserverAnalysis({
-      tick: 46,
-      players: [
-        {
-          id: 1,
-          units: [],
-          production: [],
-          aiDiagnostics: {
-            profileId: "ai_2_1",
-            traceTick: 36,
-            lines: [
-              "profile=ai_2_1 tick=36",
-              "goal=Production status=Selected blockers=- intents=train:Rifleman",
-            ],
-          },
-        },
-        {
-          id: 2,
-          units: [],
-          production: [],
-          aiDiagnostics: {
-            profileId: "ai_2_pressure",
-            traceTick: 72,
-            lines: [
-              "goal=Harass status=Moving intents=attackMove",
-            ],
-          },
-        },
-      ],
-      mapAnalysis: mapAnalysisPayload,
-    });
-    assert(
-      aiDiagnosticsBody.replaceChildrenCount === stableTraceRenderCount,
-      "AI diagnostics panel skips DOM replacement for observer tick-only updates",
-    );
-    aiDiagnosticsBody.scrollTop = 11;
-    aiDiagnosticsBody.scrollLeft = 3;
-    const scrolledTabs = root.querySelector(".ai-diagnostics-tabs");
-    const scrolledPlayer = root.querySelector(".ai-diagnostics-player");
-    scrolledTabs.scrollLeft = 19;
-    scrolledPlayer.scrollTop = 81;
-    scrolledPlayer.scrollLeft = 5;
-    const traceUpdateRenderCount = aiDiagnosticsBody.replaceChildrenCount;
-    panel.applyObserverAnalysis({
-      tick: 47,
-      players: [
-        {
-          id: 1,
-          units: [],
-          production: [],
-          aiDiagnostics: {
-            profileId: "ai_2_1",
-            traceTick: 37,
-            lines: [
-              "profile=ai_2_1 tick=37",
-              "goal=Production status=Selected blockers=- intents=train:Rifleman",
-              "queue=Rifleman count=2",
-            ],
-          },
-        },
-        {
-          id: 2,
-          units: [],
-          production: [],
-          aiDiagnostics: {
-            profileId: "ai_2_pressure",
-            traceTick: 72,
-            lines: [
-              "goal=Harass status=Moving intents=attackMove",
-            ],
-          },
-        },
-      ],
-      mapAnalysis: mapAnalysisPayload,
-    });
-    assert(
-      aiDiagnosticsBody.replaceChildrenCount === traceUpdateRenderCount + 1,
-      "AI diagnostics panel replaces DOM when the selected trace changes",
-    );
-    assert(
-      aiDiagnosticsBody.scrollTop === 11
-        && aiDiagnosticsBody.scrollLeft === 3
-        && root.querySelector(".ai-diagnostics-tabs").scrollLeft === 19
-        && root.querySelector(".ai-diagnostics-player").scrollTop === 81
-        && root.querySelector(".ai-diagnostics-player").scrollLeft === 5,
-      "AI diagnostics panel preserves scroll offsets across selected trace updates",
-    );
-
-    const panelRoot = root.children[0];
-    const hide = root.querySelector(".ai-diagnostics-hide");
-    panelRoot.listeners.click?.({ target: hide, preventDefault() {}, stopPropagation() {} });
-    assert(restoredAiPrefs.visible === false, "AI diagnostics hide action updates shared preferences");
-
-    const show = root.querySelector(".ai-diagnostics-show");
-    show.listeners.click?.({ target: show, preventDefault() {}, stopPropagation() {} });
-    assert(restoredAiPrefs.visible === true, "AI diagnostics show action updates shared preferences");
-    assert(restoredAiPrefs.collapsed === false, "AI diagnostics show expands the panel");
-
-    panel.destroy();
-    assert(root.children.length === 0, "AI diagnostics panel removes generated DOM on destroy");
+    assert(root.querySelector(".replay-analysis-overlay"), "AI matches retain ordinary observer resource/loss analysis");
+    assert(root.children.length === 1, "AI matches mount only the ordinary analysis overlay");
+    assert(!root.querySelector(".ai-diagnostics-panel-host"), "AI matches have no dedicated AI diagnostics panel");
+    assert(!root.querySelector(".ai-diagnostics-show"), "AI matches have no retired diagnostics toggle");
+    observer.applyObserverAnalysis({ tick: 9, players: [] });
+    observer.update();
+    observer.destroy();
+    assert(root.children.length === 0, "observer composer tears down the retained analysis overlay");
   });
 }
 

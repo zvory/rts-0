@@ -55,7 +55,6 @@ const representative = assembler.assemble({
   groundDecals: [{ id: 6, kind: "rifleman", x: 16, y: 16, seed: 8 }],
   groundDecalRevision: 9,
   visualSamples: [{ id: "lab", kind: "trench", x: 20, y: 20 }],
-  observerMapAnalysis: { regions: [{ id: "observer", x: 2, y: 3 }] },
   feedback: { mortarImpacts: [{ x: 24, y: 24 }], commandFeedback: [{ kind: "move", x: 30, y: 30 }] },
   mode: "fixedCapture",
   sourceTick: 12,

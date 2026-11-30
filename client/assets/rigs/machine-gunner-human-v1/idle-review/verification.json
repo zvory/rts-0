@@ -1,0 +1,100 @@
+{
+  "status": "Three static candidates for user review",
+  "riflemanReference": "Current approved idle C, exact source pose",
+  "weapon": "MG42, folded bipod; carries only, no standing firing",
+  "candidates": [
+    {
+      "id": "A",
+      "title": "Two-hand cradle",
+      "description": "Weight held across the body; left hand under the fore-end.",
+      "feet": [
+        {
+          "side": "L",
+          "minZ": 0.0005300000000002386
+        },
+        {
+          "side": "R",
+          "minZ": 0.0005300000000002386
+        }
+      ],
+      "rightArmReach": {
+        "target": [
+          0.21026533743003128,
+          -0.24449579593206713,
+          1.303096628224555
+        ],
+        "elbow": [
+          0.00950772673553718,
+          -0.42482053357512617,
+          1.287557621106986
+        ],
+        "distance": 0.3182292069474593,
+        "reach": 0.5671
+      },
+      "weaponGripError": 2.7755575615628914e-17,
+      "boneLengthsFixed": true
+    },
+    {
+      "id": "B",
+      "title": "Muzzle-down carry",
+      "description": "One-handed carry beside the right leg; left hand rests at the belt.",
+      "feet": [
+        {
+          "side": "L",
+          "minZ": 0.0005300000000003496
+        },
+        {
+          "side": "R",
+          "minZ": 0.0005299999999997251
+        }
+      ],
+      "rightArmReach": {
+        "target": [
+          0.1581397516091952,
+          -0.4069511778324558,
+          1.142417180063892
+        ],
+        "elbow": [
+          0.23591212310507975,
+          -0.35612159335525445,
+          1.3962476383894862
+        ],
+        "distance": 0.45565975859744784,
+        "reach": 0.5671
+      },
+      "weaponGripError": 7.850462293418876e-17,
+      "boneLengthsFixed": true
+    },
+    {
+      "id": "C",
+      "title": "Shoulder carry",
+      "description": "Receiver rests at the right shoulder; left hand rests at the hip.",
+      "feet": [
+        {
+          "side": "L",
+          "minZ": 0.0005299999999997529
+        },
+        {
+          "side": "R",
+          "minZ": 0.0005299999999996974
+        }
+      ],
+      "rightArmReach": {
+        "target": [
+          0.18119332733795646,
+          -0.2568125007517088,
+          1.571022390786391
+        ],
+        "elbow": [
+          0.1771119599276712,
+          -0.4245499234831156,
+          1.3591035632710247
+        ],
+        "distance": 0.18538725950463683,
+        "reach": 0.5671
+      },
+      "weaponGripError": 1.7772239894833365e-16,
+      "boneLengthsFixed": true
+    }
+  ]
+}

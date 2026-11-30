@@ -159,6 +159,7 @@ impl SelfPlayRunner {
                 };
                 let view = PlayerView {
                     known_losses: &self.game.known_losses_for(pid),
+                    own_lifetime_mined: PlayerView::collected_by(&self.game, pid),
                     match_seed: self.game.seed(),
                     player_id: pid,
                     tick,

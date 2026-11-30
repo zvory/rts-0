@@ -1,3 +1,8 @@
+import {STRIP as experimentalPanzerfaust} from "./rigs/infantry_panzerfaust_55_metadata.js";
+import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
+import {rigContainerScale} from "./rigs/animation.js";
+import {uprightWorldPoint} from "./upright_unit_sprite.js";
+import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
 import { gfxNoFill, gfxCircle, gfxPoly, gfxStrokeLine, gfxStrokePaths, gfxFill, gfxStroke } from "./native_graphics.js";
 import {
   clamp01,
@@ -12,9 +17,34 @@ export function _drawPanzerfaustShots(state) {
   if (!state || typeof state.livePanzerfaustShots !== "function") return;
   const now = rendererVisualNow(this);
   const shots = state.livePanzerfaustShots(now);
+  const launchOrigins = this._experimentalPanzerfaustOrigins ??= new Map();
+  const liveKeys = new Set(shots.map(shot => `${shot.from}:${shot.createdAt}:${shot.fromX}:${shot.fromY}`));
+  for (const key of launchOrigins.keys()) if (!liveKeys.has(key)) launchOrigins.delete(key);
   if (!shots.length) return;
 
-  for (const shot of shots) {
+  for (const originalShot of shots) {
+    let shot=originalShot;
+    if (this._experimentalGraphicsEnabled) {
+      const key = `${shot.from}:${shot.createdAt}:${shot.fromX}:${shot.fromY}`;
+      if (!launchOrigins.has(key)) {
+        const attacker = state.entityById?.(shot.from);
+        const context = this._unitRenderContexts?.get?.(shot.from);
+        const at = { x: shot.fromX, y: shot.fromY };
+        let muzzle = at;
+        const experimental = attacker && this._experimentalRiflemanFrameStrip?.(attacker, context);
+        if (experimental?.strip === experimentalPanzerfaust) {
+          const facing = Math.atan2(shot.toY - shot.fromY, shot.toX - shot.fromX);
+          const direction = ((Math.round((facing - Math.PI / 2) / (Math.PI / 8)) % 16) + 16) % 16;
+          muzzle = experimentalInfantryMuzzle(experimentalPanzerfaust, at, direction * 16 + 12,
+            rigContainerScale(context), context?.occupiedTrench, EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+        }
+        // Freeze launch geometry, including the fallback when no shooter is visible.
+        // Reproject for the current camera without following later shooter state.
+        launchOrigins.set(key, muzzle);
+      }
+      const origin = uprightWorldPoint(this, { x: shot.fromX, y: shot.fromY }, launchOrigins.get(key));
+      shot = { ...shot, fromX: origin.x, fromY: origin.y };
+    }
     const age = now - shot.createdAt;
     const dx = shot.toX - shot.fromX;
     const dy = shot.toY - shot.fromY;
@@ -25,6 +55,10 @@ export function _drawPanzerfaustShots(state) {
     const launchFade = 1 - clamp01(age / 180);
 
     if (launchFade > 0) {
+      if(this._experimentalGraphicsEnabled){
+        gfxStroke(g,0,0,0);gfxFill(g,0xffbc65,.55*launchFade);gfxPoly(g,[shot.fromX-ux*7,shot.fromY-uy*7,shot.fromX-ux*25-uy*5,shot.fromY-uy*25+ux*5,shot.fromX-ux*25+uy*5,shot.fromY-uy*25-ux*5]);gfxNoFill(g);
+        gfxFill(g,0x99816a,.35*launchFade);gfxCircle(g,shot.fromX-ux*29,shot.fromY-uy*29,9*(1.5-launchFade));gfxNoFill(g);
+      }
       gfxStroke(g, 0, 0x000000, 0);
       gfxFill(g, 0xfff1a8, 0.86 * launchFade);
       gfxPoly(g, [

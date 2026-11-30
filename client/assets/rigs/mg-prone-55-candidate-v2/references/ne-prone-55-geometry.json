@@ -1,0 +1,15 @@
+{
+  "purpose": "Unapproved geometric pose/camera guide, not final sprite art",
+  "projection": "orthographic",
+  "elevationAboveHorizontalGroundDegrees": 55,
+  "tiltFromVerticalDegrees": 35,
+  "groundHeading": "NE",
+  "facingWorldRadians": -0.7853981633974483,
+  "projectedForwardSlope": -0.8191520442889918,
+  "projectedForwardAngleDegrees": -39.32268990964003,
+  "pixelsPerMetre": 260,
+  "screenProject": "x=512+260*worldX; y=470+260*(worldY*sin(55)-worldZ*cos(55))",
+  "groundZ": 0,
+  "bodyPivot": "abdomen at world origin",
+  "model": "repository-owned boxes/ellipsoids and tubes, exact construction retained in generator"
+}

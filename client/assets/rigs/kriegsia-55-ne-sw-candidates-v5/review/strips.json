@@ -1,0 +1,538 @@
+{
+  "tank": {
+    "enabled": true,
+    "unit": "tank",
+    "image": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/tank-neutral.png",
+    "imageVersion": "paired-v3",
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frameColumns": 2,
+    "frameCount": 4,
+    "idleFrame": 0,
+    "directional": {
+      "firstFacing": -0.7853981633974483,
+      "directionCount": 2,
+      "runFrames": 0,
+      "firingFrames": 0
+    },
+    "uprightBillboard": true,
+    "worldScale": 0.5,
+    "anchorX": 0.5,
+    "anchorY": 0.5,
+    "groundContactShadow": true,
+    "previewReview": {
+      "texturePivots": [
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ]
+      ],
+      "parts": [
+        "hull",
+        "turret"
+      ],
+      "independentParts": [
+        "turret"
+      ],
+      "rotationPivot": [
+        0.25,
+        0,
+        1.56
+      ],
+      "worldPerMetre": 11,
+      "maxCoverageError": 1
+    },
+    "poseGeometry": {
+      "frameBounds": [
+        {
+          "x": 87,
+          "y": 93,
+          "width": 149,
+          "height": 141
+        },
+        {
+          "x": 85,
+          "y": 97,
+          "width": 147,
+          "height": 141
+        },
+        {
+          "x": 131,
+          "y": 81,
+          "width": 108,
+          "height": 98
+        },
+        {
+          "x": 77,
+          "y": 121,
+          "width": 116,
+          "height": 89
+        }
+      ]
+    },
+    "teamPaint": {
+      "baseImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/tank-fixed.png",
+      "paintImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/tank-paint.png"
+    },
+    "targetColorAdjustment": {
+      "brightness": 100,
+      "saturation": 100,
+      "hue": 100
+    }
+  },
+  "scout_car": {
+    "enabled": true,
+    "unit": "scout_car",
+    "image": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/scout_car-neutral.png",
+    "imageVersion": "paired-v3",
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frameColumns": 2,
+    "frameCount": 4,
+    "idleFrame": 0,
+    "directional": {
+      "firstFacing": -0.7853981633974483,
+      "directionCount": 2,
+      "runFrames": 0,
+      "firingFrames": 0
+    },
+    "uprightBillboard": true,
+    "worldScale": 0.5,
+    "anchorX": 0.5,
+    "anchorY": 0.5,
+    "groundContactShadow": true,
+    "previewReview": {
+      "texturePivots": [
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ]
+      ],
+      "parts": [
+        "body",
+        "machine_gun"
+      ],
+      "independentParts": [
+        "machine_gun"
+      ],
+      "rotationPivot": [
+        -0.75,
+        0,
+        0.9
+      ],
+      "worldPerMetre": 16,
+      "maxCoverageError": 1
+    },
+    "poseGeometry": {
+      "frameBounds": [
+        {
+          "x": 99,
+          "y": 84,
+          "width": 146,
+          "height": 132
+        },
+        {
+          "x": 85,
+          "y": 112,
+          "width": 145,
+          "height": 132
+        },
+        {
+          "x": 122,
+          "y": 134,
+          "width": 56,
+          "height": 45
+        },
+        {
+          "x": 147,
+          "y": 111,
+          "width": 53,
+          "height": 39
+        }
+      ]
+    },
+    "teamPaint": {
+      "baseImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/scout_car-fixed.png",
+      "paintImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/scout_car-paint.png"
+    },
+    "targetColorAdjustment": {
+      "brightness": 100,
+      "saturation": 100,
+      "hue": 100
+    }
+  },
+  "command_car": {
+    "enabled": true,
+    "unit": "command_car",
+    "image": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/command_car-neutral.png",
+    "imageVersion": "paired-v3",
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frameColumns": 2,
+    "frameCount": 2,
+    "idleFrame": 0,
+    "directional": {
+      "firstFacing": -0.7853981633974483,
+      "directionCount": 2,
+      "runFrames": 0,
+      "firingFrames": 0
+    },
+    "uprightBillboard": true,
+    "worldScale": 0.5,
+    "anchorX": 0.5,
+    "anchorY": 0.5,
+    "groundContactShadow": true,
+    "previewReview": {
+      "texturePivots": [
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ]
+      ],
+      "parts": [
+        "body"
+      ],
+      "independentParts": [],
+      "rotationPivot": [
+        0,
+        0,
+        0
+      ],
+      "worldPerMetre": 16,
+      "maxCoverageError": 1
+    },
+    "poseGeometry": {
+      "frameBounds": [
+        {
+          "x": 89,
+          "y": 98,
+          "width": 143,
+          "height": 126
+        },
+        {
+          "x": 87,
+          "y": 97,
+          "width": 144,
+          "height": 131
+        }
+      ]
+    },
+    "teamPaint": {
+      "baseImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/command_car-fixed.png",
+      "paintImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/command_car-paint.png"
+    },
+    "targetColorAdjustment": {
+      "brightness": 100,
+      "saturation": 100,
+      "hue": 100
+    }
+  },
+  "anti_tank_gun": {
+    "enabled": true,
+    "unit": "anti_tank_gun",
+    "image": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/anti_tank_gun-neutral.png",
+    "imageVersion": "paired-v3",
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frameColumns": 2,
+    "frameCount": 2,
+    "idleFrame": 0,
+    "directional": {
+      "firstFacing": -0.7853981633974483,
+      "directionCount": 2,
+      "runFrames": 0,
+      "firingFrames": 0
+    },
+    "uprightBillboard": true,
+    "worldScale": 0.5,
+    "anchorX": 0.5,
+    "anchorY": 0.5,
+    "groundContactShadow": true,
+    "previewReview": {
+      "texturePivots": [
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ]
+      ],
+      "parts": [
+        "body"
+      ],
+      "independentParts": [],
+      "rotationPivot": [
+        0,
+        0,
+        0
+      ],
+      "worldPerMetre": 17,
+      "maxCoverageError": 1
+    },
+    "poseGeometry": {
+      "frameBounds": [
+        {
+          "x": 59,
+          "y": 75,
+          "width": 182,
+          "height": 181
+        },
+        {
+          "x": 74,
+          "y": 75,
+          "width": 189,
+          "height": 143
+        }
+      ]
+    },
+    "teamPaint": {
+      "baseImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/anti_tank_gun-fixed.png",
+      "paintImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/anti_tank_gun-paint.png"
+    },
+    "targetColorAdjustment": {
+      "brightness": 100,
+      "saturation": 100,
+      "hue": 100
+    }
+  },
+  "mortar_team": {
+    "enabled": true,
+    "unit": "mortar_team",
+    "image": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/mortar_team-neutral.png",
+    "imageVersion": "paired-v3",
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frameColumns": 2,
+    "frameCount": 2,
+    "idleFrame": 0,
+    "directional": {
+      "firstFacing": -0.7853981633974483,
+      "directionCount": 2,
+      "runFrames": 0,
+      "firingFrames": 0
+    },
+    "uprightBillboard": true,
+    "worldScale": 0.5,
+    "anchorX": 0.5,
+    "anchorY": 0.5,
+    "groundContactShadow": true,
+    "previewReview": {
+      "texturePivots": [
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ]
+      ],
+      "parts": [
+        "body"
+      ],
+      "independentParts": [],
+      "rotationPivot": [
+        0,
+        0,
+        0
+      ],
+      "worldPerMetre": 14,
+      "maxCoverageError": 1
+    },
+    "poseGeometry": {
+      "frameBounds": [
+        {
+          "x": 113,
+          "y": 115,
+          "width": 73,
+          "height": 93
+        },
+        {
+          "x": 137,
+          "y": 132,
+          "width": 70,
+          "height": 61
+        }
+      ]
+    },
+    "teamPaint": {
+      "baseImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/mortar_team-fixed.png",
+      "paintImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/mortar_team-paint.png"
+    },
+    "targetColorAdjustment": {
+      "brightness": 100,
+      "saturation": 100,
+      "hue": 100
+    }
+  },
+  "rocket_launcher": {
+    "enabled": true,
+    "unit": "rocket_launcher",
+    "image": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/rocket_launcher-neutral.png",
+    "imageVersion": "paired-v3",
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frameColumns": 2,
+    "frameCount": 2,
+    "idleFrame": 0,
+    "directional": {
+      "firstFacing": -0.7853981633974483,
+      "directionCount": 2,
+      "runFrames": 0,
+      "firingFrames": 0
+    },
+    "uprightBillboard": true,
+    "worldScale": 0.5,
+    "anchorX": 0.5,
+    "anchorY": 0.5,
+    "groundContactShadow": true,
+    "previewReview": {
+      "texturePivots": [
+        [
+          160,
+          176
+        ],
+        [
+          160,
+          176
+        ]
+      ],
+      "parts": [
+        "body"
+      ],
+      "independentParts": [],
+      "rotationPivot": [
+        0,
+        0,
+        0
+      ],
+      "worldPerMetre": 13,
+      "maxCoverageError": 1
+    },
+    "poseGeometry": {
+      "frameBounds": [
+        {
+          "x": 89,
+          "y": 102,
+          "width": 141,
+          "height": 127
+        },
+        {
+          "x": 89,
+          "y": 100,
+          "width": 141,
+          "height": 130
+        }
+      ]
+    },
+    "teamPaint": {
+      "baseImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/rocket_launcher-fixed.png",
+      "paintImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/rocket_launcher-paint.png"
+    },
+    "targetColorAdjustment": {
+      "brightness": 100,
+      "saturation": 100,
+      "hue": 100
+    }
+  },
+  "worker": {
+    "enabled": true,
+    "unit": "worker",
+    "image": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/worker-neutral.png",
+    "imageVersion": "paired-v3",
+    "frameWidth": 320,
+    "frameHeight": 320,
+    "frameColumns": 2,
+    "frameCount": 2,
+    "idleFrame": 0,
+    "directional": {
+      "firstFacing": -0.7853981633974483,
+      "directionCount": 2,
+      "runFrames": 0,
+      "firingFrames": 0
+    },
+    "uprightBillboard": true,
+    "worldScale": 0.5,
+    "anchorX": 0.5,
+    "anchorY": 0.5,
+    "groundContactShadow": true,
+    "previewReview": {
+      "texturePivots": [
+        [
+          160,
+          260
+        ],
+        [
+          160,
+          260
+        ]
+      ],
+      "parts": [
+        "body"
+      ],
+      "independentParts": [],
+      "rotationPivot": [
+        0,
+        0,
+        0
+      ],
+      "worldPerMetre": 30,
+      "maxCoverageError": 1
+    },
+    "poseGeometry": {
+      "frameBounds": [
+        {
+          "x": 134,
+          "y": 171,
+          "width": 65,
+          "height": 93
+        },
+        {
+          "x": 129,
+          "y": 152,
+          "width": 62,
+          "height": 111
+        }
+      ]
+    },
+    "teamPaint": {
+      "baseImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/worker-fixed.png",
+      "paintImage": "/assets/rigs/kriegsia-55-ne-sw-candidates-v5/review/worker-paint.png"
+    },
+    "targetColorAdjustment": {
+      "brightness": 100,
+      "saturation": 100,
+      "hue": 100
+    }
+  }
+}

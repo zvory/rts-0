@@ -1,0 +1,39 @@
+{
+  "unit": "machine_gunner",
+  "heading": "ese",
+  "roles": [
+    "idle",
+    "run-1",
+    "run-2",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "lower",
+    "kneel-bipod",
+    "half-prone",
+    "prone-aim",
+    "prone-shot",
+    "trench-raise",
+    "trench-bipod",
+    "trench-aim",
+    "trench-shot"
+  ],
+  "columns": 4,
+  "rows": 4,
+  "status": "candidate-for-experimental-user-review",
+  "tool": "built-in image_gen",
+  "model": "not exposed",
+  "transparent_background": true,
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "prompt": "Use case: stylized-concept. Asset: full character-animation sprite sheet for a historical RTS. Generate exactly FOUR columns by FOUR rows, 16 occupied cells, row-major. Reference 1 is the AUTHORITATIVE posed 3D geometry/camera/layout guide. Reference 2 is the USER-REVIEWED character sheet for this exact heading: use ONLY MIDDLE column character, both standing and prone, for character appearance and proportions. Other figures in reference 2 must not appear in the output.\nEvery sprite faces ESE on the ground plane. Fixed orthographic camera 55 degrees ABOVE HORIZONTAL GROUND = 35 degrees from vertical/top-down, zero roll, same camera in every frame. Match reference 1's direction, anatomy, foreshortening, equipment contacts and common physical scale. Replace its crude geometric surfaces with finished character art in reference 2's RTS style. Do not copy an older camera; do not mirror sprites or drift headings. In profile views weapons follow anatomical forward, not camera.\nROW-MAJOR FRAME ROLES (zero-based): 0: idle; 1: run-1; 2: run-2; 3: run-3; 4: run-4; 5: run-5; 6: run-6; 7: lower; 8: kneel-bipod; 9: half-prone; 10: prone-aim; 11: prone-shot; 12: trench-raise; 13: trench-bipod; 14: trench-aim; 15: trench-shot.\nFrames 1\u20136 must be SIX DISTINCT smoothly looping running poses, not copies: alternate foot contact, passing, push-off and airborne recovery, with knees bending, restrained torso bob and opposite leg timing. Carry the gun safely lowered in movement. Keep the same anatomy size, equipment, outfit and camera throughout. Idle is planted, gun lowered. Aimed poses have stock seated at right shoulder and cheek aligned, both hands supporting correctly. Shot/recoil subtly move shoulders/weapon while planted feet remain fixed. No gun firing while running.\nCharacter: burly MG42 gunner about 10% taller than ordinary Rifleman, dark leather/brass Pickelhaube with spike and crossed brass cartridge bandoliers on chest AND back, magenta cloth uniform, natural brown boots/leather. Exact recognizable dark-steel MG42, perforated barrel shroud, wooden stock, belt feed. Folded bipod for standing carry/running. Ground deployment: lower body, kneel to place bipod, half-prone, fully prone aim; chest/elbows/abdomen grounded, legs trailing opposite facing. ONLY prone ground firing, no hip fire. Frames 12\u201315 instead stand leaning forward over an invisible trench parapet with MG42 supported on its deployed bipod at chest level; no trench scenery or occluding wall baked into the art. Prone pose rotates around abdomen; standing around foot contact.\nMATERIALS: shaded saturated magenta ONLY on designated team uniform/paint, preserve natural skin, leather, wood, dark steel, brass cartridges. No magenta skin or metal reflections. Match moderate RTS illustration detail, not photographic/heroic miniature. Genuinely transparent alpha background, NO ground, shadows, scenery, text, grid, arrows, glow, matte, flash, smoke or projectile. Runtime owns effects. Each cell must contain one COMPLETE body and weapon with transparent margins; preserve the guide's COMMON size/registration, do not fill each cell by independently scaling figures. Exactly 16 sprites. New animation candidates for user's experimental in-game review; do not imply visual approval.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/infantry-animation-55/client/assets/rigs/infantry-animation-55-v1/references/guides/machine_gunner-ese.png",
+    "/tmp/rts-worktrees/infantry-animation-55/client/assets/rigs/infantry-static-55-review-v1/sources/ese.png"
+  ],
+  "file": "sources/machine_gunner-ese.png",
+  "generatedPath": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-6a58d371-cbb7-4811-a0bf-772816687e06.png"
+}

@@ -26,7 +26,7 @@ export const DAO_MASTER_BODY_SCALE = 1.2;
 export function entityBodyRadius(entity) {
   return (STATS[entity?.kind]?.size || 0) * (entity?.daoMaster ? DAO_MASTER_BODY_SCALE : 1);
 }
-export const DAO_RANGED_RANGE_TILES = 5;
+export const DAO_RANGED_RANGE_TILES = 7;
 export const DISCIPLE_INSIGHT_REQUIRED = 60;
 export const DISCIPLE_EVOLVED_INSIGHT_CAP = 200;
 

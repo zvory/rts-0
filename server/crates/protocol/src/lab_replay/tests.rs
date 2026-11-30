@@ -493,6 +493,7 @@ fn lab_replay_artifact_rejects_nonfinite_set_rally_coordinates() {
     artifact.operations[0].op = LabReplayOperation::IssueCommandAs {
         player_id: 1,
         cmd: Command::SetRally {
+            points: Vec::new(),
             building: 1,
             x: f32::NAN,
             y: 10.0,

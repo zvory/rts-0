@@ -128,6 +128,36 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/kriegsia-team-color/generated/mortar_team-atlas.png \
     && test -s ./client/assets/rigs/kriegsia-team-color/generated/scout_car-atlas.png \
     && test -s ./client/assets/rigs/kriegsia-team-color/generated/rocket_launcher-atlas.png \
+    && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-neutral.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-fixed.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-paint.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-neutral.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-fixed.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-paint.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png \
+    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png \
     && test -s ./client/assets/effects/disciple-arrow/arrow.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/truck.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/rocket.png \

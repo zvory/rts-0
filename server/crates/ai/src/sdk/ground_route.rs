@@ -31,6 +31,17 @@ impl WorldQueries<'_> {
         if !grid.walk[start] {
             return None;
         }
+        if mover == EntityKind::Tank {
+            let transit = RouteGrid::new_tank_transit(self)?;
+            let labels = transit.transit_labels();
+            let entries = grid.tank_attachments(start, &transit, &labels);
+            if entries.is_empty() {
+                return None;
+            }
+            let components: BTreeSet<_> = entries.keys().copied().collect();
+            let reached = grid.tank_endpoint_membership(&transit, &labels, &components);
+            return Some(AiGroundReachability { grid, reached });
+        }
         let reached = grid.component(&[start]);
         Some(AiGroundReachability { grid, reached })
     }
@@ -39,7 +50,8 @@ impl WorldQueries<'_> {
     /// Own/currently visible blocking buildings obstruct it; walk-through mining structures,
     /// resource nodes, transient unit bodies and
     /// remembered or hidden entities do not. Unknown terrain is blocked. Diagonal steps cannot
-    /// cut blocked corners. Tile-center clearance uses the mover's authoritative body radius.
+    /// cut blocked corners. Tank transit additionally reserves the shared three-tile static
+    /// margin and bounded endpoint aprons; other movers use their authoritative body radius.
     /// This neither guarantees dynamic pathing nor claims the route is safe from hidden enemies.
     pub fn ground_route(
         &self,
@@ -50,7 +62,37 @@ impl WorldQueries<'_> {
         let grid = RouteGrid::new(self, mover)?;
         let start = grid.world_index(from.as_tuple())?;
         let goal = grid.world_index(to.as_tuple())?;
-        let path = grid.search(start, &BTreeSet::from([goal]))?;
+        let path = if mover == EntityKind::Tank {
+            let transit = RouteGrid::new_tank_transit(self)?;
+            let labels = transit.transit_labels();
+            let entries = grid.tank_attachments(start, &transit, &labels);
+            let exits = grid.tank_attachments(goal, &transit, &labels);
+            let (_, entry, exit) = entries
+                .iter()
+                .filter_map(|(label, entry)| {
+                    let exit = exits.get(label)?;
+                    let a = grid.point(*entry.last()?);
+                    let b = grid.point(*exit.last()?);
+                    let score = (entry.len() + exit.len()) as f32 * grid.size
+                        + (a.0 - b.0).abs()
+                        + (a.1 - b.1).abs();
+                    Some((score, entry, exit))
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))?;
+            let entry = entry.clone();
+            let exit = exit.clone();
+            let a = transit.world_index(grid.point(*entry.last()?))?;
+            let b = transit.world_index(grid.point(*exit.last()?))?;
+            let middle = transit.search(a, &BTreeSet::from([b]))?;
+            let mut path = entry;
+            for i in middle.into_iter().skip(1) {
+                path.push(grid.world_index(transit.point(i))?);
+            }
+            path.extend(exit.into_iter().rev().skip(1));
+            path
+        } else {
+            grid.search(start, &BTreeSet::from([goal]))?
+        };
         let mut result = self.route_points(&grid, path)?;
         if let Some(first) = result.first_mut() {
             *first = from;
@@ -316,20 +358,32 @@ struct RouteGrid {
     radius: f32,
     blocked_tree_edges: Vec<u8>,
     walk: Vec<bool>,
+    transit: bool,
+    production_campus: Vec<bool>,
 }
 impl RouteGrid {
     fn new(query: &WorldQueries<'_>, mover: EntityKind) -> Option<Self> {
+        Self::build(query, mover, false)
+    }
+    fn new_tank_transit(query: &WorldQueries<'_>) -> Option<Self> {
+        Self::build(query, EntityKind::Tank, true)
+    }
+    fn build(query: &WorldQueries<'_>, mover: EntityKind, transit: bool) -> Option<Self> {
         let map = query.frame.map();
         let count = usize::try_from(map.width.checked_mul(map.height)?).ok()?;
         if map.width == 0 || map.height == 0 || map.tile_size == 0 || count > map.terrain.len() {
             return None;
         }
-        let radius = rts_rules::balance::unit_placement_radius(mover);
+        let radius = if transit {
+            rts_rules::navigation::tank_transit_waypoint_radius_px(map.tile_size as f32)
+        } else {
+            rts_rules::balance::unit_placement_radius(mover)
+        };
         let vehicle =
             rts_rules::movement_body_class(mover) == rts_rules::MovementBodyClass::VehicleBody;
         // Wide bodies need tile-boundary samples too: a64px lane is passable by a61px
         // rotating Tank body, but neither32px tile-center sample lies on its centerline.
-        let wide = radius > map.tile_size as f32 * 0.5;
+        let wide = !transit && radius > map.tile_size as f32 * 0.5;
         let scale = if wide { 2 } else { 1 };
         let w = map.width as usize * scale + usize::from(wide);
         let h = map.height as usize * scale + usize::from(wide);
@@ -341,6 +395,8 @@ impl RouteGrid {
             world_width: map.width as f32 * map.tile_size as f32,
             world_height: map.height as f32 * map.tile_size as f32,
             radius,
+            transit,
+            production_campus: Vec::new(),
             blocked_tree_edges: vec![0; w.checked_mul(h)?],
             walk: vec![true; w.checked_mul(h)?],
         };
@@ -369,6 +425,7 @@ impl RouteGrid {
                 grid.walk[i] = false;
             }
         }
+        let mut campus_buildings = Vec::new();
         for entity in query
             .owned()
             .iter()
@@ -397,12 +454,21 @@ impl RouteGrid {
             };
             let x = tx as f32 * tile_size;
             let y = ty as f32 * tile_size;
-            grid.block_rect((
+            let rect = (
                 x,
                 y,
                 x + stats.foot_w as f32 * tile_size,
                 y + stats.foot_h as f32 * tile_size,
-            ));
+            );
+            campus_buildings.push((entity.kind == EntityKind::Factory, rect));
+            grid.block_rect(rect);
+        }
+        if mover == EntityKind::Tank && !transit {
+            let campus =
+                rts_rules::navigation::production_campus_rects(&campus_buildings, tile_size);
+            grid.production_campus = (0..grid.walk.len())
+                .map(|i| rts_rules::navigation::point_in_production_campus(grid.point(i), &campus))
+                .collect();
         }
         if vehicle {
             let clearance = radius + rts_rules::balance::TREE_TRUNK_RADIUS_PX;
@@ -581,7 +647,15 @@ impl RouteGrid {
         for y in top..bottom.min(self.h) {
             for x in left..right.min(self.w) {
                 let i = y * self.w + x;
-                if super::unit_circle_touches_rect(self.point(i), self.radius, rect) {
+                let p = self.point(i);
+                if if self.transit {
+                    p.0 >= rect.0 - self.radius
+                        && p.0 <= rect.2 + self.radius
+                        && p.1 >= rect.1 - self.radius
+                        && p.1 <= rect.3 + self.radius
+                } else {
+                    super::unit_circle_touches_rect(p, self.radius, rect)
+                } {
                     self.walk[i] = false;
                 }
             }
@@ -630,7 +704,7 @@ mod tests {
     use rts_sim::game::{Game, PlayerInit};
     use rts_sim::protocol::{MapTile, ResourceNode};
 
-    fn fixture() -> (rts_sim::protocol::StartPayload, rts_sim::protocol::Snapshot) {
+    pub(super) fn fixture() -> (rts_sim::protocol::StartPayload, rts_sim::protocol::Snapshot) {
         let players = [1, 2].map(|id| PlayerInit {
             id,
             team_id: id,
@@ -654,7 +728,7 @@ mod tests {
         snapshot.resource_deltas.clear();
         (start, snapshot)
     }
-    fn frame(
+    pub(super) fn frame(
         start: &rts_sim::protocol::StartPayload,
         snapshot: &rts_sim::protocol::Snapshot,
     ) -> super::super::AiFrame {
@@ -879,7 +953,7 @@ mod tests {
         );
     }
     #[test]
-    fn wide_route_and_reusable_field_fit_a_two_tile_lane() {
+    fn body_grid_fits_two_tile_lane_but_tank_transit_requires_wider_clearance() {
         let (mut start, s) = fixture();
         for x in 0..16 {
             start.map.unwalkable_tiles.push(MapTile { x, y: 4 });
@@ -889,13 +963,16 @@ mod tests {
         let q = WorldQueries::new(&f);
         let from = q.world_point(112., 192.).unwrap();
         let to = q.world_point(400., 192.).unwrap();
-        let path = q
-            .ground_route(from, to, EntityKind::Tank)
-            .expect("64px lane fits rotating Tank clearance");
-        assert!(path.iter().all(|p| p.y() == 192.));
-        let component = q.ground_reachability(from, EntityKind::Tank).unwrap();
-        assert!(component.contains(to));
-        assert!(!component.contains(q.world_point(112., 80.).unwrap()));
+        let body = RouteGrid::new(&q, EntityKind::Tank).unwrap();
+        let a = body.world_index(from.as_tuple()).unwrap();
+        let b = body.world_index(to.as_tuple()).unwrap();
+        let path = body
+            .search(a, &BTreeSet::from([b]))
+            .expect("64px lane fits Tank body");
+        assert!(path.iter().all(|&i| body.point(i).1 == 192.));
+        assert!(body.component(&[a])[b]);
+        assert!(q.ground_route(from, to, EntityKind::Tank).is_none());
+        assert!(q.ground_reachability(from, EntityKind::Tank).is_none());
         for x in 0..16 {
             start.map.unwalkable_tiles.push(MapTile { x, y: 6 });
         }
@@ -911,7 +988,7 @@ mod tests {
             "32px lane cannot fit conservative rotation body"
         );
     }
-    fn layout_fixture() -> (
+    pub(super) fn layout_fixture() -> (
         rts_sim::protocol::StartPayload,
         rts_sim::protocol::Snapshot,
         rts_sim::protocol::EntityView,
@@ -937,7 +1014,7 @@ mod tests {
             .unwrap();
         (start, s, specimen)
     }
-    fn add_building(
+    pub(super) fn add_building(
         s: &mut rts_sim::protocol::Snapshot,
         specimen: &rts_sim::protocol::EntityView,
         kind: EntityKind,
@@ -1139,7 +1216,19 @@ mod tests {
         });
         let f = frame(&start, &s);
         let q = WorldQueries::new(&f);
-        let tank = q.ground_route(a, b, EntityKind::Tank).unwrap();
+        // Preserve the physical-body test separately from wide transit. On this
+        // tiny map both non-transit-clear endpoints can attach to a common wide
+        // pocket through their bounded ordinary endpoint aprons.
+        let grid = RouteGrid::new(&q, EntityKind::Tank).unwrap();
+        let source = grid.world_index(a.as_tuple()).unwrap();
+        let goal = grid.world_index(b.as_tuple()).unwrap();
+        let path = grid.search(source, &BTreeSet::from([goal])).unwrap();
+        let tank = q.route_points(&grid, path).unwrap();
+        assert!(q.ground_route(a, b, EntityKind::Tank).is_some());
+        assert!(q
+            .ground_reachability(a, EntityKind::Tank)
+            .unwrap()
+            .contains(b));
         let radius = rts_rules::balance::unit_placement_radius(EntityKind::Tank)
             + rts_rules::balance::TREE_TRUNK_RADIUS_PX;
         assert!(tank.windows(2).all(|p| segment_distance2(
@@ -1152,15 +1241,10 @@ mod tests {
             .unwrap()
             .iter()
             .all(|p| p.y() == 176.));
-        let cell = q.world_point(256., 176.).unwrap();
-        assert!(q
-            .ground_reachability(a, EntityKind::Tank)
-            .unwrap()
-            .contains(b));
-        assert!(!q
-            .ground_reachability(a, EntityKind::Tank)
-            .unwrap()
-            .contains(cell));
+        let cell = grid.world_index((256., 176.)).unwrap();
+        let reached = grid.component(&[source]);
+        assert!(reached[goal]);
+        assert!(!reached[cell]);
     }
     #[test]
     fn tree_sweep_rejects_an_edge_even_when_both_endpoints_fit() {
@@ -1222,3 +1306,14 @@ mod tests {
         assert!(q.ground_reachability(point, EntityKind::Tank).is_none());
     }
 }
+
+#[cfg(test)]
+#[path = "ground_route/tank_clearance_tests.rs"]
+mod tank_clearance_tests;
+
+#[path = "ground_route/tank_navigation.rs"]
+mod tank_navigation;
+
+#[cfg(test)]
+#[path = "ground_route/tank_execution_tests.rs"]
+mod tank_execution_tests;

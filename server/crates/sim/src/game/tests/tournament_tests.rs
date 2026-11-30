@@ -465,6 +465,7 @@ fn tournament_portal_rally_trains_and_feeds_four_disciples_automatically() {
     game.enqueue(
         1,
         Command::SetRally {
+            points: Vec::new(),
             building: portal,
             x: 640.0,
             y: 640.0,

@@ -1,0 +1,244 @@
+{
+  "provenance": {
+    "method": "Deck edge intersections only; no hand-picked ring or turret-base pivots",
+    "sourcePixelUncertainty": 5,
+    "deckSizeMetres": [
+      5.8,
+      2.95
+    ],
+    "modelRing": [
+      0.25,
+      0,
+      1.56
+    ],
+    "worldPerMetre": 11
+  },
+  "hull": {
+    "nne": {
+      "sourceCellIndex": 0,
+      "corners": [
+        [
+          215,
+          94
+        ],
+        [
+          324,
+          136
+        ],
+        [
+          225,
+          322
+        ],
+        [
+          125,
+          284
+        ]
+      ]
+    },
+    "ene": {
+      "sourceCellIndex": 1,
+      "corners": [
+        [
+          746,
+          119
+        ],
+        [
+          798,
+          208
+        ],
+        [
+          565,
+          281
+        ],
+        [
+          524,
+          193
+        ]
+      ]
+    },
+    "ese": {
+      "sourceCellIndex": 2,
+      "corners": [
+        [
+          1250,
+          192
+        ],
+        [
+          1210,
+          289
+        ],
+        [
+          990,
+          225
+        ],
+        [
+          1027,
+          127
+        ]
+      ]
+    },
+    "sse": {
+      "sourceCellIndex": 3,
+      "corners": [
+        [
+          1650,
+          277
+        ],
+        [
+          1563,
+          313
+        ],
+        [
+          1455,
+          131
+        ],
+        [
+          1567,
+          95
+        ]
+      ]
+    },
+    "ssw": {
+      "sourceCellIndex": 4,
+      "corners": [
+        [
+          122,
+          736
+        ],
+        [
+          222,
+          774
+        ],
+        [
+          323,
+          583
+        ],
+        [
+          216,
+          549
+        ]
+      ]
+    },
+    "wsw": {
+      "sourceCellIndex": 5,
+      "corners": [
+        [
+          521,
+          649
+        ],
+        [
+          561,
+          741
+        ],
+        [
+          798,
+          667
+        ],
+        [
+          749,
+          570
+        ]
+      ]
+    },
+    "wnw": {
+      "sourceCellIndex": 6,
+      "corners": [
+        [
+          1020,
+          569
+        ],
+        [
+          977,
+          662
+        ],
+        [
+          1202,
+          734
+        ],
+        [
+          1246,
+          637
+        ]
+      ]
+    },
+    "nnw": {
+      "sourceCellIndex": 7,
+      "corners": [
+        [
+          1457,
+          579
+        ],
+        [
+          1567,
+          545
+        ],
+        [
+          1645,
+          731
+        ],
+        [
+          1553,
+          771
+        ]
+      ]
+    }
+  },
+  "turret": {
+    "nne": {
+      "sourceCellIndex": 0,
+      "tip": [
+        282,
+        71
+      ]
+    },
+    "ene": {
+      "sourceCellIndex": 1,
+      "tip": [
+        822,
+        158
+      ]
+    },
+    "ese": {
+      "sourceCellIndex": 2,
+      "tip": [
+        1286,
+        261
+      ]
+    },
+    "sse": {
+      "sourceCellIndex": 3,
+      "tip": [
+        1622,
+        363
+      ]
+    },
+    "ssw": {
+      "sourceCellIndex": 4,
+      "tip": [
+        157,
+        798
+      ]
+    },
+    "wsw": {
+      "sourceCellIndex": 5,
+      "tip": [
+        500,
+        710
+      ]
+    },
+    "wnw": {
+      "sourceCellIndex": 6,
+      "tip": [
+        963,
+        601
+      ]
+    },
+    "nnw": {
+      "sourceCellIndex": 7,
+      "tip": [
+        1491,
+        512
+      ]
+    }
+  }
+}

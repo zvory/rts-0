@@ -1,0 +1,16 @@
+{
+  "tool": "built-in image_gen",
+  "model": "not exposed",
+  "transparent_background": true,
+  "prompt": "Use case: stylized-concept. Generate ONE additional in-between game animation frame of the SAME MG42 gunner in reference image 1. The reference is the approved four-frame setup sequence. New pose must fall BETWEEN reference TOP RIGHT kneeling pose and BOTTOM LEFT fully prone pose. Exactly ONE full-body character, northeast heading toward screen upper right, same fixed elevated orthographic camera and same painted RTS style.\nHe is in the act of LYING DOWN: chest and abdomen very close to the ground, both elbows/forearms taking his weight, one leg already extended backward and the other knee still bent as it slides backward. Hips lowered but not yet completely flat, a clearly distinct low half-prone transition. MG42 already rests on the unfolded planted two-legged bipod; he is carefully lowering behind it, NOT firing. Do not give an upright kneel or simply copy the final flat pose. Preserve the sturdy broad body, Pickelhaube spike helmet, crossed brass-cartridge bandoliers across the back, magenta team tunic/trousers, natural skin, brown boots/leather, dark steel perforated MG42 and wooden stock. Match the reference's human proportions and anatomical scale. Keep both boots, folded knee, elbows, gun and bipod legs fully visible with generous transparent margins. Transparent background. No flash, smoke, projectile, shadow, text, border or scenery. This is a single clean animation key pose only.",
+  "reference": "exec-1e0d2bef-57e1-48df-8410-2eb911f96420.png",
+  "rawOutput": "/Users/az/.codex/generated_images/01a22313-e6cd-7050-88de-9f88bfca7578/exec-540dcdb6-affe-42d5-9079-0192e6a743bc.png",
+  "registration": {
+    "abdomen": [
+      840,
+      490
+    ],
+    "relativeSourceScale": 0.39
+  },
+  "scope": "One additional NE transition pose for local preview"
+}

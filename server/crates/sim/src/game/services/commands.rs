@@ -847,13 +847,14 @@ pub(in crate::game) fn apply_commands(
                 );
             }
             SimCommand::SetRally {
+                points,
                 building,
                 x,
                 y,
                 kind,
                 queued,
             } => {
-                let Some(rally) = rally_intent_for_map(map, kind, x, y) else {
+                let Some(rally) = rally_intent_for_map(map, kind, x, y, points) else {
                     continue;
                 };
                 order_set_rally(entities, &faction_id, player, building, rally, queued);

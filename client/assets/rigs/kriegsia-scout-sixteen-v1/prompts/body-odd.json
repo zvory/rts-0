@@ -1,0 +1,21 @@
+{
+  "generator": "built-in image_gen",
+  "prompt": "Paint over the eight coarse 3D VEHICLE BODY views in reference 1, preserving their exact orientation and proportions. Reference 1's cell-by-cell silhouettes and hood directions are authoritative. Do not replace them with more familiar diagonal views. Reference 2 is a material/style reference only. It must NOT override any angle.\nTransparent sheet, four columns two rows. Each corresponding cell is the same car. The forward axis must have these image angles (x right, y down): row 1 -63.2\u00b0, -18.7\u00b0, +18.7\u00b0, +63.2\u00b0; row 2 +116.8\u00b0, +161.3\u00b0, -161.3\u00b0, -116.8\u00b0. These represent NNE, ENE, ESE, SSE / SSW, WSW, WNW, NNW in the 55-degree-above-ground orthographic camera (35 from vertical). In particular ENE and WSW are near-horizontal, not 45-degree diagonal.\nKeep the 3D guide's camera, scale, windshield placement, tire positions, front hood/headlights versus rear wood cargo bed. Render modest painted strategy-game detail matching reference 2. Magenta body panels/fenders, cream headlights, dark tires and bumpers, glass windshield, brown front seats, exposed brown wood rear floor. NO weapon, pole, plate or deck lines. No people, labels, shadows, effects or ground. Generous cell margins. Same physical dimensions and pixels per metre in all cells.",
+  "referenceOrder": [
+    "references/body/intermediate-guide.png",
+    "sources/body-even.png"
+  ],
+  "transparent_background": true,
+  "headings": [
+    "nne",
+    "ene",
+    "ese",
+    "sse",
+    "ssw",
+    "wsw",
+    "wnw",
+    "nnw"
+  ],
+  "cameraElevationAboveGround": 55,
+  "tiltFromVertical": 35
+}

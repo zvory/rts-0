@@ -40,10 +40,17 @@ checked-in PNG atlas and explicit raster metadata are the production source.
 
 ## Raster art rules
 
-- Generate team-colorable paint, uniform, and armor regions as weathered matte white or off-white.
-  Keep outlines, panel seams, equipment, and neutral shading readable before tinting.
+Use the [3D pose-guide method](unit-pose-guides.md) for new directional generations:
+render posed geometry at the intended camera, then give the guide priority for pose
+and camera while using existing character art for style. Preserve both inputs.
+
+- New directional generations follow [Generated unit sprites](unit-sprite-generation.md):
+  fixed orthographic camera at **55 degrees above ground / 35 degrees from vertical**,
+  shaded magenta on designated team materials, and a genuinely transparent background.
+  Keep the camera constant through all headings and standing/running/prone/trench states.
 - Keep fixed materials such as rubber, dark weapon metal, wood, and skin in their intended colors.
-  Magenta may be used only as a removable background key.
+  In the directional workflow magenta marks materials, not the background. Existing white-painted
+  or background-keyed assets retain their original documented pipelines; do not mix their masks.
 - Keep shadows out of generated unit sprites. Use the deterministic native shadow route.
 - Keep independent moving assemblies in separate atlas sprites when recoil, setup, facing, or
   pivots differ. Full-frame strips are appropriate when component slicing does not add useful
@@ -78,3 +85,15 @@ node scripts/check-deploy-assets.mjs
 
 Review raster changes at RTS scale in the Lab. A raster unit rendering without its PNG is a defect;
 do not restore an SVG copy to conceal the texture or metadata failure.
+
+## Experimental directional infantry
+
+`infantry-animation-55-v1` preserves raw generations, exact prompts, posed 3D guides and
+user review scope. Its `generated/` fixed/paint/neutral atlases are selected only by the
+default-off experimental preference. The three generated metadata modules describe 256
+frames each (16 poses × 16 headings), explicit per-frame origins and muzzle offsets.
+`infantry_pose_animation.js` maps actual movement, deployment, trench and weapon states;
+Rifleman uses the existing visual ready/recoil clock. Native flashes, launcher backblast
+and the separate projectile remain renderer-owned; server timing and rules are unchanged.
+Only the static directions have user visual approval. The user explicitly requested the
+new animation candidates be merged under the experimental flag for hands-on Lab review.

@@ -1116,12 +1116,20 @@ impl Serialize for CompactOrderPlanMarker<'_> {
         S: Serializer,
     {
         let marker = self.0;
-        let mut seq =
-            serializer.serialize_seq(Some(if marker.building_kind.is_some() { 4 } else { 3 }))?;
+        let mut seq = serializer.serialize_seq(Some(if !marker.points.is_empty() {
+            5
+        } else if marker.building_kind.is_some() {
+            4
+        } else {
+            3
+        }))?;
         seq.serialize_element(&order_stage_code(&marker.kind))?;
         seq.serialize_element(&marker.x)?;
         seq.serialize_element(&marker.y)?;
-        if let Some(kind) = &marker.building_kind {
+        if !marker.points.is_empty() {
+            seq.serialize_element(&marker.building_kind.as_ref().map(|kind| kind_code(kind)))?;
+            seq.serialize_element(&marker.points.iter().map(|p| [p.x, p.y]).collect::<Vec<_>>())?;
+        } else if let Some(kind) = &marker.building_kind {
             seq.serialize_element(&kind_code(kind))?;
         }
         seq.end()

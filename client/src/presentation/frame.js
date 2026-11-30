@@ -91,7 +91,6 @@ export class PresentationFrameAssembler {
     playerId = null,
     spectator = false,
     visualSamples = [],
-    observerMapAnalysis = null,
     screenOverlay = null,
     visualTimeMs = 0,
     mode = "live",
@@ -181,10 +180,6 @@ export class PresentationFrameAssembler {
         debugPathOverlaysEnabled: feedback.debugPathOverlaysEnabled,
         showAllDebugPathOverlays: feedback.showAllDebugPathOverlays,
       }));
-    }
-    if (observerMapAnalysis) {
-      safePush(layers, "tacticalFeedback", "observerMapAnalysis", diagnostics, () =>
-        detachedRecord({ type: "observerMapAnalysis", model: observerMapAnalysis }));
     }
     if (screenOverlay?.marquee) {
       safePush(layers, "screenOverlay", "marquee", diagnostics, () =>
