@@ -1,0 +1,241 @@
+{
+  "status": "user-approved-sixteen-direction-family",
+  "groups": {
+    "a": [
+      "nne",
+      "ese",
+      "ssw",
+      "wnw"
+    ],
+    "b": [
+      "ene",
+      "sse",
+      "wsw",
+      "nnw"
+    ]
+  },
+  "newDrawings": 192,
+  "outputs": [
+    {
+      "file": "sources/a-run.png",
+      "sha256": "9b695df50a05360accd90f9aff645b92db540c9eb75eb918cf1374f27d67cb53",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1246860,
+      "opaquePixels": 1473
+    },
+    {
+      "file": "sources/a-shoot.png",
+      "sha256": "1ebfdd1aeffd188a2fc985b540cb233634ba28245336dee79f5b5fa0b9970994",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 941826,
+      "opaquePixels": 546
+    },
+    {
+      "file": "sources/a-idle.png",
+      "sha256": "9a8fea960682e171d2203d580f2cf020c2dbc22d1bf54423b047389097f97a1c",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1136100,
+      "opaquePixels": 858
+    },
+    {
+      "file": "sources/a-launcher.png",
+      "sha256": "abc776a8e49483627bd741c850d57f94a3c3c4967b21ce11cb79fda3dc7a17e6",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1138987,
+      "opaquePixels": 992
+    },
+    {
+      "file": "sources/a-spent-run.png",
+      "sha256": "e656b7c93da77445b5a5c0e1173dd31726ba51a0c9e2241e12d4421b9941d357",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1071268,
+      "opaquePixels": 718
+    },
+    {
+      "file": "sources/a-spent-shoot.png",
+      "sha256": "ccd9fb63be29076d73b26a10f1cb85393d4397c916e185be763e3807ecb67d00",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1200107,
+      "opaquePixels": 776
+    },
+    {
+      "file": "sources/b-run.png",
+      "sha256": "7408c3dbb63076525517bbe495c0f34ce37465ce4305a825530fc1533f001f61",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1089216,
+      "opaquePixels": 617
+    },
+    {
+      "file": "sources/b-shoot.png",
+      "sha256": "7c53ab94c6b58d3ad1e43a857b43c8d076d170daf6c962d096709bce4a88c353",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1160073,
+      "opaquePixels": 1128
+    },
+    {
+      "file": "sources/b-idle.png",
+      "sha256": "2e4e021fbf9d971b20c97440bafdc76dbc7ff2ef9d3d31c0b2510f9a98882f8b",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1065150,
+      "opaquePixels": 537
+    },
+    {
+      "file": "sources/b-launcher.png",
+      "sha256": "97309e6671db593634e73b2c45fca71a5d57a0d67fddee21824e0f43f5f8531f",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1091592,
+      "opaquePixels": 1350
+    },
+    {
+      "file": "sources/b-spent-run.png",
+      "sha256": "6fedd6205a8628003f06a9c6274e6fb6af057621f46a64051d73b6af8f1d818a",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1207643,
+      "opaquePixels": 1582
+    },
+    {
+      "file": "sources/b-spent-shoot.png",
+      "sha256": "8a751d6fd9477db0ce132da2cbbc7ac59d56fcea291077b7320dbecb31de2681",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1196517,
+      "opaquePixels": 1011
+    }
+  ],
+  "references": [
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/a/loaded/references/run-diagonal-guide.png",
+      "sha256": "1e519741dfaf7ed6234ac4109109aa156b80d527b20f84c34e9611efec3bbeda"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-rifleman-motion-v1/candidate-run.png",
+      "sha256": "809144996755c94ad837f4971184d17cf120fdb61a198a0cd2dea95b5fb055e2"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/sources/run.png",
+      "sha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-keyposes-v1/references/old-style-east.png",
+      "sha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-keyposes-v1/references/keypose-guide.png",
+      "sha256": "860684073fff4f6d1ce563a43fe6af26bb3bd4f814c84da82ede59e968abbc21"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/a/loaded/references/shoot-diagonal-guide.png",
+      "sha256": "88d470028040bdc1fa6dd9e83eccb4b29619ee1cdaf851404ec04bf508abcd09"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-rifleman-motion-v1/candidate-shoot.png",
+      "sha256": "337866ea3b97874ae0586535af5b2f58b095422450c27d1cb155942e94e0a559"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/sources/rifle.png",
+      "sha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/a/idle-guide.png",
+      "sha256": "4e321ad9a316135775be265af6434c83ea7e89fb5c296bf9038a5549103f3e39"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/sources/idle.png",
+      "sha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/references/approved-cardinal-seed.png",
+      "sha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/a/launcher-guide.png",
+      "sha256": "94532fce5bd17ad49d68a21d552bbe49f814e19e3d60fe65d362a8827bdd8fba"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/sources/launcher.png",
+      "sha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/sources/launcher.png",
+      "sha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/a/spent/references/run-diagonal-guide.png",
+      "sha256": "b30006b62bb327b6d9dad066dbcfe2071f7eca71523b29983abbbe8bb4087b2a"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/sources/spent-run.png",
+      "sha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/sources/spent-run.png",
+      "sha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/a/spent/references/shoot-diagonal-guide.png",
+      "sha256": "d7a23021f7d1b48a2181d69c884c8adadb9341edfdf8282346ff595bdd8e79d2"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/sources/spent-shoot.png",
+      "sha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/sources/spent-rifle.png",
+      "sha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/b/loaded/references/run-diagonal-guide.png",
+      "sha256": "82adcfd8641060b0ea96f491bfaa6e4b2e6d277b8ab3d58a472b2ab16a5c78b6"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/b/loaded/references/shoot-diagonal-guide.png",
+      "sha256": "53be5af4dc6df08b9b584703d37e60f4b20739c8dd306d272071f9db7ec30d74"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/b/idle-guide.png",
+      "sha256": "fe83f9bbdb66a980bc1341a156d6f39685bead7f26d53fb0dd5de5566706270a"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/b/launcher-guide.png",
+      "sha256": "a754f99996af6a5af0b79fa9ea1e43de8757c66e6b23d36b4bb548a3e1064710"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/b/spent/references/run-diagonal-guide.png",
+      "sha256": "b03d1f20345428fc6e8829e620abd40c7b84719e9cd40437fcc989d4b8e73175"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/b/spent/references/shoot-diagonal-guide.png",
+      "sha256": "f3b04b30770e16cc58cb322da39463dd3682e062b8b0f2eed830f9c481f6e1f5"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-spent-run.png",
+      "sha256": "6fedd6205a8628003f06a9c6274e6fb6af057621f46a64051d73b6af8f1d818a"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-shoot.png",
+      "sha256": "7c53ab94c6b58d3ad1e43a857b43c8d076d170daf6c962d096709bce4a88c353"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-spent-run-background-rejected.png",
+      "sha256": "055b125dfeeb05c2c286e0a6c1028132dcdf91c712efe0e45ed80e2b890a3ecf",
+      "role": "Exact input bytes for background-cleanup invocation"
+    }
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "notes": "Previous eight headings preserved. Twelve sheets cover96 unique drawings per group; spent idle repeats rifle low-ready. b-spent-shoot derived by removing launcher from b-shoot after direct request was blocked. Targeted background extraction retained with original source.",
+  "approval": "approval.json"
+}
