@@ -69,3 +69,18 @@ approval scope in the prior displayed family, never approval of the new sheets.
 
 No default graphics change, Lab replacement or approval decision is made here.
 The existing reviewed Lab remains unchanged while the approved prior set is integrated.
+
+## Cumulative local Lab
+
+The local `panzerfaust-cumulative` visual profile combines the approved cardinal
+page and existing loaded diagonal run/fire pixels with all 64 new source cells.
+New diagonal idle, windup, launcher release/recovery and spent movement/rifle
+sequences replace the previous cardinal placeholders. Four extra idle-breathing
+frames complete the 100-slot diagonal page. The sheet button exposes all four new
+raw sheets and eight prior source sheets. The previous Lab remains separately
+selectable for comparison. No default graphics routing or approval changes.
+
+Rebuild with `node scripts/art/pack-panzerfaust-diagonal-actions.mjs`; append
+`--check` to verify deterministic output. Existing loaded run/fire pixels and
+anchors were compared exactly; all 64 unique source cells are recorded in
+`generated/manifest.json`.
