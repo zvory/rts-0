@@ -275,6 +275,33 @@ fn player_lobby_launches_jeffs_ai_as_a_supported_opponent() {
 }
 
 #[test]
+fn player_lobby_launches_jeffs_cult_as_cultivators() {
+    let mut task = RoomTask::new(
+        "live-jeffs-cult-profile-selection-test".to_string(),
+        RoomMode::Normal,
+        None,
+        false,
+        DrainHandle::default(),
+    );
+    let host_id = next_player_id();
+    task.host_id = Some(host_id);
+    add_test_room_player(&mut task, host_id, true);
+
+    task.on_add_ai(host_id, Some(2), Some("jeffs_cult".to_string()));
+    assert_eq!(
+        task.ai_players.first().map(|ai| ai.profile_id),
+        Some("jeffs_cult")
+    );
+    assert_eq!(ai_slot_names(&task), vec!["Jeffs Cult"]);
+    assert_eq!(task.ai_players[0].faction_id(), "cultivators");
+
+    task.start_match();
+
+    assert_eq!(task.ai_controllers.len(), 1);
+    assert_eq!(task.ai_controllers[0].profile_id(), "jeffs_cult");
+}
+
+#[test]
 fn player_lobby_cannot_select_jeffs_ai_v1_0() {
     let mut task = RoomTask::new(
         "live-jeffs-ai-v1-0-retired-test".to_string(),

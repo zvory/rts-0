@@ -113,7 +113,7 @@ pub fn live_profile_label(profile_id: &str) -> &'static str {
 pub fn is_player_live_profile_id(profile_id: &str) -> bool {
     matches!(
         profile_id,
-        AI_2_3_ID | JEFFS_AI_V1_1_ID | RUSH_AI_ID | PRESSURE_AI_ID | ECO_AI_ID
+        AI_2_3_ID | JEFFS_AI_V1_1_ID | RUSH_AI_ID | PRESSURE_AI_ID | ECO_AI_ID | JEFFS_CULT_ID
     )
 }
 

@@ -24,32 +24,41 @@ replaces it with `jeffs_ai_v1_1` whenever a room has an active human player. The
 again at the authoritative match-start seam, so stale or crafted clients cannot put Turtle into a
 human match.
 
-The convenience inputs ai and default resolve to jeffs_ai_v1_1. The lobby exposes AI 2.3, Jeff's AI, Rush AI, Pressure AI, and Eco AI. Jeff's AI V1.0 (`jeffs_ai`, the server-authoritative port of the locally evaluated V3 champion policy and the baseline V1.1 is measured against) is internal-only like AI 2.1. AI 2.1 remains a concrete internal profile (`ai_2_1`) for offline tools and
+The convenience inputs ai and default resolve to jeffs_ai_v1_1. The lobby exposes AI 2.3, Jeff's AI, Rush AI, Pressure AI, Eco AI, and Jeffs Cult. Jeff's AI V1.0 (`jeffs_ai`, the server-authoritative port of the locally evaluated V3 champion policy and the baseline V1.1 is measured against) is internal-only like AI 2.1. AI 2.1 remains a concrete internal profile (`ai_2_1`) for offline tools and
 observer-only sessions, but is hidden and rejected as a direct selection in human player lobbies.
 Unsupported or internal IDs fall back to Jeff's AI when adding a seat and are ignored when changing a
 seat; stale internal seats are normalized to Jeff's AI when humans join and again at match start.
 
-`jeffs_cult` — Jeffs Cult, the Cultivator AI (`server/crates/ai/src/jeffs_cult/`), is an
-internal-only typed strategy locked to the Cultivators faction. Like AI 2.1 it is available to
-offline tools and observer-only sessions, not human lobbies or the random pool. It copies
+`jeffs_cult` — Jeffs Cult, the Cultivator AI (`server/crates/ai/src/jeffs_cult/`), is a
+typed strategy locked to the Cultivators faction. Players can pick it in the lobby; it is not in
+the random pool. It copies
 soupman's Cultivator games. Opening (`build.rs`): the Serf builds a Portal at once, the Portal
 trains Novices up to three, the Serf builds the Three Dao Pavilion once the Portal is up, and the
 first Dao is researched the moment the Pavilion finishes; the Technique Library follows the first Dao, and Shield is researched there after the first two Magic Adepts (or by 2:00). Only the Magic-first branch exists
 (`build.rs`, `build/production.rs`): Magic Adepts on repeat, the natural Nexus after three Adepts
 (production pauses to save for it, and stays paused while the Serf walks there, because a build
-pays on arrival), a third Nexus at 4:00 and one more every 90 s up to eight, and enough Portals to
+pays on arrival), a third Nexus 90 s after the natural and one more every 2 minutes up to eight while
+the army can hold it (no armed enemy near our buildings, two Adepts per base, and at least the
+enemy power seen), and enough Portals to
 spend the extractors' income. Dao of War comes when the first enemy Tank is seen (or by 3:45);
 then the War Adept share follows the Tanks seen in the last minute (25% to 70%), and War Adepts
 throw their swords at Tanks first (`war.rs`) once Throw Sword is researched (Throw Sword and Charge follow Dao of War when money is spare). Spare Steel after 5:00 buys a Tournament Grounds and
 a Novice Portal; every Novice walks into the Grounds, four for one random Adept. Spare Oil after
 6:00 buys a Shop, then Vitality and Armor for the strongest Adepts. A second Serf comes at 5:00.
 Saving for a Dao or the Shield research stops every Portal; saving for a Nexus stops them all only for the first
-expansion, half for later ones, gives up after 45 s and retries after 30 s, and lets Portals run
+expansion, half for later ones, gives up after 45 s (up to 90 s while the bank would cover it
+within 30 s) and retries after 30 s, and lets Portals run
 while the Serf walks to a paid site as long as the bank still covers it. Army
 (`army.rs`, `intel.rs`): it waits at home on Novices, attacks once four Adepts are out, and after
 the first Tank only with a 1.3x edge over the enemy army seen in the last minute (or 200 supply);
 it reinforces the main body, retreats from fights the enemy wins by half again or from two Tanks
-without War Adepts, and comes home for a real base attack (any 2 power at the main Nexus). Micro (`magic.rs`): a Magic Adept casts
+without War Adepts, and comes home for a real base attack (any 2 power at the main Nexus). From
+three Nexuses on, each Nexus away from the staging point keeps three guards of the army's Adept
+mix (twice that at the guarded Nexus nearest the enemy, at most 30% of the army); guards fight raids
+they outnumber by 1.2x, fall back toward the army from bigger ones, and join every attack. Buildings
+other than extractors keep three clear tiles around them, because Adepts need lanes three tiles
+wide in the path grid, and a Novice whose walk into the Grounds stalls for 10 s is stopped instead
+of re-sent. Micro (`magic.rs`): a Magic Adept casts
 Shield only where it would prevent at least half of what a fully used Shield can (the
 blockable fire on uncovered fighters, and on 3x3 or larger buildings it can centre on, for as long as
 the Shield survives the full drain: a Tank's cannon pierces Shields, its coaxial machine gun does not); fighters a healthy friendly Shield (60 HP, 1 s left) already holds do not
