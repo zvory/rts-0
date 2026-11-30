@@ -1,4 +1,5 @@
 import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
+import {panzerfaustCardinalFrame} from "./rigs/panzerfaust_cardinal_animation.js";
 import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
 import { STATS } from "../config.js";
 import { KIND, WEAPON_KIND } from "../protocol.js";
@@ -79,6 +80,9 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       const d=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;
       const defaultPose=experimental.strip.infantryAnimation==='machine_gunner'?(context?.occupiedTrench?15:11):12;
       let fallbackFrame = d * 16 + defaultPose;
+      if (experimental.strip.panzerfaustCardinalAnimation) {
+        fallbackFrame = panzerfaustCardinalFrame({strip: experimental.strip}, attacker, context || {});
+      }
       if (experimental.strip.riflemanEightAnimation || experimental.strip.mgHumanAnimation) {
         const spec = experimental.strip.directional, count = spec.directionCount;
         const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;

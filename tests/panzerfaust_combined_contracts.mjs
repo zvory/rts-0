@@ -35,3 +35,22 @@ for(let h=0;h<16;h++){
 renderer._experimentalGraphicsEnabled=false;
 assert.equal(route.call(renderer,south),null,'default graphics remain unchanged');
 console.log('Approved Panzerfaust normal routing: identical Lab pages, both-page readiness, spent loadout and opt-out passed');
+
+// A visible shot can outlive its body instance (for example after viewport culling).
+// Its fallback muzzle must use this family's heading and loaded/spent layout.
+const {_drawMuzzleFlashes}=await import('../client/src/renderer/muzzle_feedback.js');
+const {RecordingGraphics}=await import('./client_contracts/pixi_fakes.mjs');
+for(const strip of strips)for(let d=0;d<4;d++)for(const loaded of [true,false]){
+ const attacker={id:1,kind:'panzerfaust',state:'idle',x:100,y:200,
+  facing:Math.PI/2+strip.panzerfaustHeadingIndices[d]*Math.PI/8,panzerfaustLoaded:loaded};
+ const context={now:350,recoilProgress:1,recoilPhase:.1,recoilWeaponKind:'rifleman_rifle'};
+ const g=new RecordingGraphics();
+ _drawMuzzleFlashes.call({visualNow:()=>350,_feedbackGfx:g,
+  _experimentalRiflemanFrameStrip:()=>({strip}),_unitRenderContexts:new Map([[1,context]])},
+  {entityById:()=>attacker,liveMuzzleFlashes:()=>[{from:1,createdAt:350,weaponKind:'rifleman_rifle'}]});
+ const frame=(loaded?d*15:60+d*9)+7,point=strip.poseGeometry.muzzleByFrame[frame];
+ const [flash]=g.calls.filter(call=>call[0]==='drawCircle');
+ assert.equal(flash[1],attacker.x+point.x);
+ assert.equal(flash[2],attacker.y+point.y);
+}
+console.log('Combined Panzerfaust muzzle fallback: both pages and loadouts use the matching animation frame');
