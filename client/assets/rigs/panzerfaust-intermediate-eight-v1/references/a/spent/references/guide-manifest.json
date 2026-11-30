@@ -1,0 +1,503 @@
+{
+  "status": "guides-not-appearance-approval",
+  "source": "/private/tmp/rts-worktrees/panzerfaust-intermediate-eight/client/assets/rigs/rifleman-c-intermediate-cartoon-v1/references/authoring",
+  "sourceModelSha256": "21927a8a3e8344e4efdfb7d8fcebbcfa7a460f7ec33a97cd87dafc809898afc5",
+  "sourceClips": {
+    "run": {
+      "file": "run/animation.json",
+      "sha256": "c45faf2dbed6cf8afc02cb426c3f639a727c6668902ae11ef3e6b2999f2953c2",
+      "sourceClip": "Running_HoldingRifle"
+    },
+    "shoot": {
+      "file": "shoot/animation.json",
+      "sha256": "68caeb9fe45c8e7c42b23f02680b540895ef9cd6fd26c95640ef7234b6220873",
+      "sourceClip": "Ranged_2H_Shooting"
+    }
+  },
+  "skeletonUnchanged": true,
+  "attachment": "Launcher omitted; unchanged Rifleman skeleton and clips",
+  "camera": {
+    "pixelsPerMetre": 340,
+    "target": [
+      0,
+      0,
+      0.94
+    ]
+  },
+  "elevationAboveGround": 55,
+  "headings": [
+    "nne",
+    "ese",
+    "ssw",
+    "wnw"
+  ],
+  "states": {
+    "run": [
+      0,
+      6,
+      12,
+      18
+    ],
+    "shoot": [
+      0,
+      2,
+      4,
+      6
+    ]
+  },
+  "commonCrop": {
+    "left": 0,
+    "top": 0,
+    "side": 1024
+  },
+  "frames": [
+    {
+      "action": "run",
+      "row": 0,
+      "column": 0,
+      "heading": "nne",
+      "sourceFrame": 0,
+      "time": 0,
+      "bounds": {
+        "left": 419,
+        "top": 270,
+        "right": 667,
+        "bottom": 864
+      }
+    },
+    {
+      "action": "run",
+      "row": 0,
+      "column": 1,
+      "heading": "nne",
+      "sourceFrame": 6,
+      "time": 0.20000000298023224,
+      "bounds": {
+        "left": 402,
+        "top": 258,
+        "right": 664,
+        "bottom": 814
+      }
+    },
+    {
+      "action": "run",
+      "row": 0,
+      "column": 2,
+      "heading": "nne",
+      "sourceFrame": 12,
+      "time": 0.4000000059604645,
+      "bounds": {
+        "left": 371,
+        "top": 270,
+        "right": 675,
+        "bottom": 843
+      }
+    },
+    {
+      "action": "run",
+      "row": 0,
+      "column": 3,
+      "heading": "nne",
+      "sourceFrame": 18,
+      "time": 0.6000000089406967,
+      "bounds": {
+        "left": 446,
+        "top": 258,
+        "right": 673,
+        "bottom": 834
+      }
+    },
+    {
+      "action": "run",
+      "row": 1,
+      "column": 0,
+      "heading": "ese",
+      "sourceFrame": 0,
+      "time": 0,
+      "bounds": {
+        "left": 269,
+        "top": 353,
+        "right": 787,
+        "bottom": 742
+      }
+    },
+    {
+      "action": "run",
+      "row": 1,
+      "column": 1,
+      "heading": "ese",
+      "sourceFrame": 6,
+      "time": 0.20000000298023224,
+      "bounds": {
+        "left": 365,
+        "top": 345,
+        "right": 787,
+        "bottom": 712
+      }
+    },
+    {
+      "action": "run",
+      "row": 1,
+      "column": 2,
+      "heading": "ese",
+      "sourceFrame": 12,
+      "time": 0.4000000059604645,
+      "bounds": {
+        "left": 294,
+        "top": 368,
+        "right": 787,
+        "bottom": 791
+      }
+    },
+    {
+      "action": "run",
+      "row": 1,
+      "column": 3,
+      "heading": "ese",
+      "sourceFrame": 18,
+      "time": 0.6000000089406967,
+      "bounds": {
+        "left": 341,
+        "top": 370,
+        "right": 787,
+        "bottom": 705
+      }
+    },
+    {
+      "action": "run",
+      "row": 2,
+      "column": 0,
+      "heading": "ssw",
+      "sourceFrame": 0,
+      "time": 0,
+      "bounds": {
+        "left": 356,
+        "top": 382,
+        "right": 604,
+        "bottom": 850
+      }
+    },
+    {
+      "action": "run",
+      "row": 2,
+      "column": 1,
+      "heading": "ssw",
+      "sourceFrame": 6,
+      "time": 0.20000000298023224,
+      "bounds": {
+        "left": 359,
+        "top": 399,
+        "right": 621,
+        "bottom": 712
+      }
+    },
+    {
+      "action": "run",
+      "row": 2,
+      "column": 2,
+      "heading": "ssw",
+      "sourceFrame": 12,
+      "time": 0.4000000059604645,
+      "bounds": {
+        "left": 348,
+        "top": 376,
+        "right": 652,
+        "bottom": 830
+      }
+    },
+    {
+      "action": "run",
+      "row": 2,
+      "column": 3,
+      "heading": "ssw",
+      "sourceFrame": 18,
+      "time": 0.6000000089406967,
+      "bounds": {
+        "left": 350,
+        "top": 389,
+        "right": 577,
+        "bottom": 726
+      }
+    },
+    {
+      "action": "run",
+      "row": 3,
+      "column": 0,
+      "heading": "wnw",
+      "sourceFrame": 0,
+      "time": 0,
+      "bounds": {
+        "left": 236,
+        "top": 330,
+        "right": 754,
+        "bottom": 723
+      }
+    },
+    {
+      "action": "run",
+      "row": 3,
+      "column": 1,
+      "heading": "wnw",
+      "sourceFrame": 6,
+      "time": 0.20000000298023224,
+      "bounds": {
+        "left": 236,
+        "top": 318,
+        "right": 658,
+        "bottom": 784
+      }
+    },
+    {
+      "action": "run",
+      "row": 3,
+      "column": 2,
+      "heading": "wnw",
+      "sourceFrame": 12,
+      "time": 0.4000000059604645,
+      "bounds": {
+        "left": 236,
+        "top": 326,
+        "right": 729,
+        "bottom": 772
+      }
+    },
+    {
+      "action": "run",
+      "row": 3,
+      "column": 3,
+      "heading": "wnw",
+      "sourceFrame": 18,
+      "time": 0.6000000089406967,
+      "bounds": {
+        "left": 236,
+        "top": 299,
+        "right": 682,
+        "bottom": 736
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 0,
+      "column": 0,
+      "heading": "nne",
+      "sourceFrame": 0,
+      "time": 0,
+      "bounds": {
+        "left": 421,
+        "top": 137,
+        "right": 722,
+        "bottom": 829
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 0,
+      "column": 1,
+      "heading": "nne",
+      "sourceFrame": 2,
+      "time": 0.06666667014360428,
+      "bounds": {
+        "left": 421,
+        "top": 165,
+        "right": 707,
+        "bottom": 829
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 0,
+      "column": 2,
+      "heading": "nne",
+      "sourceFrame": 4,
+      "time": 0.13333334028720856,
+      "bounds": {
+        "left": 421,
+        "top": 160,
+        "right": 710,
+        "bottom": 829
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 0,
+      "column": 3,
+      "heading": "nne",
+      "sourceFrame": 6,
+      "time": 0.20000001043081284,
+      "bounds": {
+        "left": 421,
+        "top": 145,
+        "right": 718,
+        "bottom": 829
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 1,
+      "column": 0,
+      "heading": "ese",
+      "sourceFrame": 0,
+      "time": 0,
+      "bounds": {
+        "left": 348,
+        "top": 342,
+        "right": 854,
+        "bottom": 720
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 1,
+      "column": 1,
+      "heading": "ese",
+      "sourceFrame": 2,
+      "time": 0.06666667014360428,
+      "bounds": {
+        "left": 348,
+        "top": 333,
+        "right": 819,
+        "bottom": 720
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 1,
+      "column": 2,
+      "heading": "ese",
+      "sourceFrame": 4,
+      "time": 0.13333334028720856,
+      "bounds": {
+        "left": 348,
+        "top": 332,
+        "right": 825,
+        "bottom": 720
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 1,
+      "column": 3,
+      "heading": "ese",
+      "sourceFrame": 6,
+      "time": 0.20000001043081284,
+      "bounds": {
+        "left": 348,
+        "top": 338,
+        "right": 845,
+        "bottom": 720
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 2,
+      "column": 0,
+      "heading": "ssw",
+      "sourceFrame": 0,
+      "time": 0,
+      "bounds": {
+        "left": 301,
+        "top": 344,
+        "right": 602,
+        "bottom": 794
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 2,
+      "column": 1,
+      "heading": "ssw",
+      "sourceFrame": 2,
+      "time": 0.06666667014360428,
+      "bounds": {
+        "left": 316,
+        "top": 323,
+        "right": 602,
+        "bottom": 794
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 2,
+      "column": 2,
+      "heading": "ssw",
+      "sourceFrame": 4,
+      "time": 0.13333334028720856,
+      "bounds": {
+        "left": 313,
+        "top": 322,
+        "right": 602,
+        "bottom": 794
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 2,
+      "column": 3,
+      "heading": "ssw",
+      "sourceFrame": 6,
+      "time": 0.20000001043081284,
+      "bounds": {
+        "left": 305,
+        "top": 336,
+        "right": 602,
+        "bottom": 794
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 3,
+      "column": 0,
+      "heading": "wnw",
+      "sourceFrame": 0,
+      "time": 0,
+      "bounds": {
+        "left": 169,
+        "top": 246,
+        "right": 675,
+        "bottom": 769
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 3,
+      "column": 1,
+      "heading": "wnw",
+      "sourceFrame": 2,
+      "time": 0.06666667014360428,
+      "bounds": {
+        "left": 204,
+        "top": 257,
+        "right": 675,
+        "bottom": 769
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 3,
+      "column": 2,
+      "heading": "wnw",
+      "sourceFrame": 4,
+      "time": 0.13333334028720856,
+      "bounds": {
+        "left": 198,
+        "top": 256,
+        "right": 675,
+        "bottom": 769
+      }
+    },
+    {
+      "action": "shoot",
+      "row": 3,
+      "column": 3,
+      "heading": "wnw",
+      "sourceFrame": 6,
+      "time": 0.20000001043081284,
+      "bounds": {
+        "left": 178,
+        "top": 249,
+        "right": 675,
+        "bottom": 769
+      }
+    }
+  ]
+}

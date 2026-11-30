@@ -10,7 +10,8 @@ for(let h=0;h<16;h++){
  const context={frameStripMoving:true,now:0},page=selectPanzerfaustPage(family,e,context);
  assert.ok(page,'Intermediate heading must stay in combined family');
  const d=panzerfaustLocalDirection(page.strip,e,context);
- if(h%2===0){assert.equal(page.strip.panzerfaustHeadingIndices[d],h);assert.equal(page.strip,strips[h%4===0?0:1]);}
+ assert.equal(page.strip.panzerfaustHeadingIndices[d],h,'all sixteen headings have exact authored views');
+ if(h%2===0)assert.equal(page.strip,strips[h%4===0?0:1]);
  assert.equal(panzerfaustCardinalFrame({strip:page.strip},e,context),d*15+1);
  assert.equal(page.strip.worldScale,.5);
  const aiming={...e,weaponFacing:e.facing+Math.PI/4,panzerfaustWindupProgress:.5};
@@ -18,10 +19,10 @@ for(let h=0;h<16;h++){
  assert.equal(selectPanzerfaustPage(family,aiming,context),expected);
 }
 assert.equal(new Set(strips.map(s=>s.panzerfaustFamilyId)).size,1);
-console.log('Combined Panzerfaust: cardinal/diagonal source selection, intermediate fallback, windup and shared sampling passed');
+console.log('Combined Panzerfaust: all sixteen exact source selections, windup and shared sampling passed');
 
 // Normal experimental presentation must use the exact reviewed family, including
-// after ammunition consumption, and wait for both atlas pages to be ready.
+// after ammunition consumption, and wait for all atlas pages to be ready.
 const {_experimentalRiflemanFrameStrip:route}=await import('../client/src/renderer/experimental_graphics.js');
 let ready=false;
 const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor(key,strip){return strip.image===strips[1].image&&!ready?null:{page:strip.imageVersion};}};
@@ -38,7 +39,7 @@ for(let h=0;h<16;h++){
 }
 renderer._experimentalGraphicsEnabled=false;
 assert.equal(route.call(renderer,south),null,'default graphics remain unchanged');
-console.log('Approved Panzerfaust normal routing: identical Lab pages, both-page readiness, spent loadout and opt-out passed');
+console.log('Approved Panzerfaust normal routing: identical Lab pages, all-page readiness, spent loadout and opt-out passed');
 
 // A visible shot can outlive its body instance (for example after viewport culling).
 // Its fallback muzzle must use this family's heading and loaded/spent layout.
@@ -57,7 +58,7 @@ for(const strip of strips)for(let d=0;d<4;d++)for(const loaded of [true,false]){
  assert.equal(flash[1],attacker.x+point.x);
  assert.equal(flash[2],attacker.y+point.y);
 }
-console.log('Combined Panzerfaust muzzle fallback: both pages and loadouts use the matching animation frame');
+console.log('Combined Panzerfaust muzzle fallback: all pages and loadouts use the matching animation frame');
 
 // Cumulative approval replaces every diagonal placeholder while preserving the
 // previous loaded run/rifle pixels and their world anchors exactly.
@@ -101,3 +102,35 @@ for(const asset of approval.assets){
  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),asset.sha256,asset.file);
 }
 console.log('Cumulative Panzerfaust: all 64 new source cells reachable, prior run/fire pixels preserved, and reviewed hashes intact');
+
+// The remaining eight views must keep every approved source cell represented,
+// with no generated clipping and exact source/layer bytes from the reviewed Lab.
+assert.equal(strips.length,4);
+assert.deepEqual([...new Set(strips.flatMap(s=>s.panzerfaustHeadingIndices))].sort((a,b)=>a-b),Array.from({length:16},(_,i)=>i));
+const intermediateRoot=new URL('../client/assets/rigs/panzerfaust-intermediate-eight-v1/',import.meta.url);
+let intermediateCells=0;
+for(const [index,group] of ['a','b'].entries()){
+ const strip=strips[index+2],m=JSON.parse(fs.readFileSync(new URL('generated/'+group+'/manifest.json',intermediateRoot)));
+ const cells=new Set(m.registrations.map(r=>`${r.source}/${r.heading}/${r.column}`));
+ assert.equal(cells.size,96);intermediateCells+=cells.size;assert.ok(m.maxAlphaError<=1);
+ assert.ok(m.registrations.every(r=>r.clipped===0));
+ assert.equal(strip.frameCount,100);
+ for(let f=0;f<100;f++){
+  assert.equal(strip.frameOrigins[f].length,2);
+  assert.ok(strip.poseGeometry.frameBounds[f].height>0);
+  assert.ok(Number.isFinite(strip.poseGeometry.muzzleByFrame[f].x));
+ }
+}
+assert.equal(intermediateCells,192);
+const intermediateApproval=JSON.parse(fs.readFileSync(new URL('approval.json',intermediateRoot)));
+assert.equal(intermediateApproval.status,'user-approved-sixteen-direction-family');
+for(const asset of intermediateApproval.assets){
+ const bytes=fs.readFileSync(new URL('../'+asset.file,import.meta.url));
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),asset.sha256,asset.file);
+}
+// Every page must be ready before the sixteen-view family becomes live.
+for(const missing of strips){
+ const incomplete={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor(key,strip){return strip.image===missing.image?null:{};}};
+ assert.equal(route.call(incomplete,south),null);
+}
+console.log('Sixteen-direction Panzerfaust: 192 source cells, unclipped layers, four-page readiness and reviewed hashes passed');

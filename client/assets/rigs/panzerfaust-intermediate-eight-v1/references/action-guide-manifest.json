@@ -1,0 +1,945 @@
+{
+  "status": "geometry-not-art-approval",
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "pixelsPerUnit": 120,
+  "cellSize": 512,
+  "groups": {
+    "a": [
+      "nne",
+      "ese",
+      "ssw",
+      "wnw"
+    ],
+    "b": [
+      "ene",
+      "sse",
+      "wsw",
+      "nnw"
+    ]
+  },
+  "sheets": {
+    "a-idle": {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/a/idle-guide.png",
+      "sha256": "4e321ad9a316135775be265af6434c83ea7e89fb5c296bf9038a5549103f3e39",
+      "cells": [
+        {
+          "heading": "nne",
+          "row": 0,
+          "column": 0,
+          "role": "idle",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle.json",
+          "modelSha256": "0bdd0cc078c28fd9af923bd8754ae1f2aada9510ba6b18919d7a213fc34875c9",
+          "bounds": {
+            "left": 210.2565460324818,
+            "top": 95.06483167713202,
+            "right": 303.71408401392443,
+            "bottom": 238.4152359080716
+          }
+        },
+        {
+          "heading": "nne",
+          "row": 0,
+          "column": 1,
+          "role": "idle-breathe",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle-breathe.json",
+          "modelSha256": "5a0c6a100e1ddf8541cc8027053501c1f83b951dc617548f97c55514113a3292",
+          "bounds": {
+            "left": 210.2565460324818,
+            "top": 94.51419829823502,
+            "right": 303.71408401392443,
+            "bottom": 238.4152359080716
+          }
+        },
+        {
+          "heading": "nne",
+          "row": 0,
+          "column": 2,
+          "role": "unsling",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-unsling.json",
+          "modelSha256": "a2547e6d349a26197ca77c2cfe33250cd9a5a509350af3c5cf1b8b013e2700b5",
+          "bounds": {
+            "left": 217.90046611695647,
+            "top": 48.007094393864094,
+            "right": 329.23138955978385,
+            "bottom": 238.4152359080716
+          }
+        },
+        {
+          "heading": "nne",
+          "row": 0,
+          "column": 3,
+          "role": "launcher-aim",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-launcher-aim.json",
+          "modelSha256": "b64a7fa9bda46bb8ad31780a4a408472fa87f31dc40b84de26893a148d6d9ccd",
+          "bounds": {
+            "left": 218.05624020619655,
+            "top": 34.241259921439024,
+            "right": 329.23138955978385,
+            "bottom": 238.4152359080716
+          }
+        },
+        {
+          "heading": "ese",
+          "row": 1,
+          "column": 0,
+          "role": "idle",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle.json",
+          "modelSha256": "0bdd0cc078c28fd9af923bd8754ae1f2aada9510ba6b18919d7a213fc34875c9",
+          "bounds": {
+            "left": 233.05997254206028,
+            "top": 60.24322130242933,
+            "right": 301.2622848413188,
+            "bottom": 260.21809826436265
+          }
+        },
+        {
+          "heading": "ese",
+          "row": 1,
+          "column": 1,
+          "role": "idle-breathe",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle-breathe.json",
+          "modelSha256": "5a0c6a100e1ddf8541cc8027053501c1f83b951dc617548f97c55514113a3292",
+          "bounds": {
+            "left": 233.05997254206028,
+            "top": 59.6925879235323,
+            "right": 301.2622848413188,
+            "bottom": 259.6674648854656
+          }
+        },
+        {
+          "heading": "ese",
+          "row": 1,
+          "column": 2,
+          "role": "unsling",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-unsling.json",
+          "modelSha256": "a2547e6d349a26197ca77c2cfe33250cd9a5a509350af3c5cf1b8b013e2700b5",
+          "bounds": {
+            "left": 235.8933797406238,
+            "top": 99.16125393776753,
+            "right": 379.758592732412,
+            "bottom": 257.9277612998407
+          }
+        },
+        {
+          "heading": "ese",
+          "row": 1,
+          "column": 3,
+          "role": "launcher-aim",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-launcher-aim.json",
+          "modelSha256": "b64a7fa9bda46bb8ad31780a4a408472fa87f31dc40b84de26893a148d6d9ccd",
+          "bounds": {
+            "left": 235.8933797406238,
+            "top": 99.16125393776753,
+            "right": 379.758592732412,
+            "bottom": 257.9277612998407
+          }
+        },
+        {
+          "heading": "ssw",
+          "row": 2,
+          "column": 0,
+          "role": "idle",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle.json",
+          "modelSha256": "0bdd0cc078c28fd9af923bd8754ae1f2aada9510ba6b18919d7a213fc34875c9",
+          "bounds": {
+            "left": 208.28591598607557,
+            "top": 78.92269474454434,
+            "right": 301.74345396751824,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "ssw",
+          "row": 2,
+          "column": 1,
+          "role": "idle-breathe",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle-breathe.json",
+          "modelSha256": "5a0c6a100e1ddf8541cc8027053501c1f83b951dc617548f97c55514113a3292",
+          "bounds": {
+            "left": 208.28591598607557,
+            "top": 78.37206136564731,
+            "right": 301.74345396751824,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "ssw",
+          "row": 2,
+          "column": 2,
+          "role": "unsling",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-unsling.json",
+          "modelSha256": "a2547e6d349a26197ca77c2cfe33250cd9a5a509350af3c5cf1b8b013e2700b5",
+          "bounds": {
+            "left": 182.7686104402162,
+            "top": 98.56445235601095,
+            "right": 294.09953388304353,
+            "bottom": 254.04972504254965
+          }
+        },
+        {
+          "heading": "ssw",
+          "row": 2,
+          "column": 3,
+          "role": "launcher-aim",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-launcher-aim.json",
+          "modelSha256": "b64a7fa9bda46bb8ad31780a4a408472fa87f31dc40b84de26893a148d6d9ccd",
+          "bounds": {
+            "left": 182.7686104402162,
+            "top": 98.56445235601095,
+            "right": 293.94375979380345,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "wnw",
+          "row": 3,
+          "column": 0,
+          "role": "idle",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle.json",
+          "modelSha256": "0bdd0cc078c28fd9af923bd8754ae1f2aada9510ba6b18919d7a213fc34875c9",
+          "bounds": {
+            "left": 210.73771515868123,
+            "top": 99.16125393776753,
+            "right": 278.9400274579397,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wnw",
+          "row": 3,
+          "column": 1,
+          "role": "idle-breathe",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle-breathe.json",
+          "modelSha256": "5a0c6a100e1ddf8541cc8027053501c1f83b951dc617548f97c55514113a3292",
+          "bounds": {
+            "left": 210.73771515868123,
+            "top": 98.61062055887052,
+            "right": 278.9400274579397,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wnw",
+          "row": 3,
+          "column": 2,
+          "role": "unsling",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-unsling.json",
+          "modelSha256": "a2547e6d349a26197ca77c2cfe33250cd9a5a509350af3c5cf1b8b013e2700b5",
+          "bounds": {
+            "left": 132.24140726758793,
+            "top": 88.84260300890773,
+            "right": 276.1066202593762,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wnw",
+          "row": 3,
+          "column": 3,
+          "role": "launcher-aim",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-launcher-aim.json",
+          "modelSha256": "b64a7fa9bda46bb8ad31780a4a408472fa87f31dc40b84de26893a148d6d9ccd",
+          "bounds": {
+            "left": 132.24140726758793,
+            "top": 75.07676853648263,
+            "right": 276.1066202593762,
+            "bottom": 253.41370811034227
+          }
+        }
+      ]
+    },
+    "a-launcher": {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/a/launcher-guide.png",
+      "sha256": "94532fce5bd17ad49d68a21d552bbe49f814e19e3d60fe65d362a8827bdd8fba",
+      "cells": [
+        {
+          "heading": "nne",
+          "row": 0,
+          "column": 0,
+          "role": "reach",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-reach.json",
+          "modelSha256": "d16dfbe03cc54eeb8df8d531bf64774c1b579eaf87446f51dfcd330481af2b1e",
+          "bounds": {
+            "left": 217.860961794218,
+            "top": 59.708053695425434,
+            "right": 329.23138955978385,
+            "bottom": 238.4152359080716
+          }
+        },
+        {
+          "heading": "nne",
+          "row": 0,
+          "column": 1,
+          "role": "shoulder",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-shoulder.json",
+          "modelSha256": "e1020761301df2714a0fa1829abc9013ddbacb310d71b212606a4ecdc72d3ee8",
+          "bounds": {
+            "left": 218.05624020619655,
+            "top": 34.241259921439024,
+            "right": 329.23138955978385,
+            "bottom": 238.4152359080716
+          }
+        },
+        {
+          "heading": "nne",
+          "row": 0,
+          "column": 2,
+          "role": "empty-release",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-release.json",
+          "modelSha256": "65b790efb5ed7c0b955a6f4413ee2763aa134ee45392e2a96dc65660828c0efd",
+          "bounds": {
+            "left": 218.05624020619655,
+            "top": 58.02366666556409,
+            "right": 315.58323058107146,
+            "bottom": 238.4152359080716
+          }
+        },
+        {
+          "heading": "nne",
+          "row": 0,
+          "column": 3,
+          "role": "empty-lower",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-lower.json",
+          "modelSha256": "31f6fb66a96a88e6aab0e5ffc6b45fe0e47db8917bb97201b13c015a38306cf6",
+          "bounds": {
+            "left": 213.79908085016996,
+            "top": 98.56445235601095,
+            "right": 311.9852535312436,
+            "bottom": 238.4152359080716
+          }
+        },
+        {
+          "heading": "ese",
+          "row": 1,
+          "column": 0,
+          "role": "reach",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-reach.json",
+          "modelSha256": "d16dfbe03cc54eeb8df8d531bf64774c1b579eaf87446f51dfcd330481af2b1e",
+          "bounds": {
+            "left": 235.8933797406238,
+            "top": 99.16125393776753,
+            "right": 379.758592732412,
+            "bottom": 257.9277612998407
+          }
+        },
+        {
+          "heading": "ese",
+          "row": 1,
+          "column": 1,
+          "role": "shoulder",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-shoulder.json",
+          "modelSha256": "e1020761301df2714a0fa1829abc9013ddbacb310d71b212606a4ecdc72d3ee8",
+          "bounds": {
+            "left": 235.8933797406238,
+            "top": 99.16125393776753,
+            "right": 379.758592732412,
+            "bottom": 257.9277612998407
+          }
+        },
+        {
+          "heading": "ese",
+          "row": 1,
+          "column": 2,
+          "role": "empty-release",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-release.json",
+          "modelSha256": "65b790efb5ed7c0b955a6f4413ee2763aa134ee45392e2a96dc65660828c0efd",
+          "bounds": {
+            "left": 232.99679949365026,
+            "top": 99.16125393776753,
+            "right": 350.0224201412374,
+            "bottom": 257.9277612998407
+          }
+        },
+        {
+          "heading": "ese",
+          "row": 1,
+          "column": 3,
+          "role": "empty-lower",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-lower.json",
+          "modelSha256": "31f6fb66a96a88e6aab0e5ffc6b45fe0e47db8917bb97201b13c015a38306cf6",
+          "bounds": {
+            "left": 233.24015650757613,
+            "top": 99.16125393776753,
+            "right": 342.66349048272394,
+            "bottom": 257.9277612998407
+          }
+        },
+        {
+          "heading": "ssw",
+          "row": 2,
+          "column": 0,
+          "role": "reach",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-reach.json",
+          "modelSha256": "d16dfbe03cc54eeb8df8d531bf64774c1b579eaf87446f51dfcd330481af2b1e",
+          "bounds": {
+            "left": 182.7686104402162,
+            "top": 98.56445235601095,
+            "right": 294.13903820578196,
+            "bottom": 265.750684344111
+          }
+        },
+        {
+          "heading": "ssw",
+          "row": 2,
+          "column": 1,
+          "role": "shoulder",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-shoulder.json",
+          "modelSha256": "e1020761301df2714a0fa1829abc9013ddbacb310d71b212606a4ecdc72d3ee8",
+          "bounds": {
+            "left": 182.7686104402162,
+            "top": 98.56445235601095,
+            "right": 293.94375979380345,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "ssw",
+          "row": 2,
+          "column": 2,
+          "role": "empty-release",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-release.json",
+          "modelSha256": "65b790efb5ed7c0b955a6f4413ee2763aa134ee45392e2a96dc65660828c0efd",
+          "bounds": {
+            "left": 196.41676941892857,
+            "top": 98.56445235601095,
+            "right": 293.94375979380345,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "ssw",
+          "row": 2,
+          "column": 3,
+          "role": "empty-lower",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-lower.json",
+          "modelSha256": "31f6fb66a96a88e6aab0e5ffc6b45fe0e47db8917bb97201b13c015a38306cf6",
+          "bounds": {
+            "left": 200.01474646875647,
+            "top": 98.56445235601095,
+            "right": 298.20091914983004,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "wnw",
+          "row": 3,
+          "column": 0,
+          "role": "reach",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-reach.json",
+          "modelSha256": "d16dfbe03cc54eeb8df8d531bf64774c1b579eaf87446f51dfcd330481af2b1e",
+          "bounds": {
+            "left": 132.24140726758793,
+            "top": 99.16125393776753,
+            "right": 276.1066202593762,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wnw",
+          "row": 3,
+          "column": 1,
+          "role": "shoulder",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-shoulder.json",
+          "modelSha256": "e1020761301df2714a0fa1829abc9013ddbacb310d71b212606a4ecdc72d3ee8",
+          "bounds": {
+            "left": 132.24140726758793,
+            "top": 75.07676853648263,
+            "right": 276.1066202593762,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wnw",
+          "row": 3,
+          "column": 2,
+          "role": "empty-release",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-release.json",
+          "modelSha256": "65b790efb5ed7c0b955a6f4413ee2763aa134ee45392e2a96dc65660828c0efd",
+          "bounds": {
+            "left": 161.97757985876257,
+            "top": 87.24098575424208,
+            "right": 279.00320050634974,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wnw",
+          "row": 3,
+          "column": 3,
+          "role": "empty-lower",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-lower.json",
+          "modelSha256": "31f6fb66a96a88e6aab0e5ffc6b45fe0e47db8917bb97201b13c015a38306cf6",
+          "bounds": {
+            "left": 169.33650951727606,
+            "top": 99.16125393776753,
+            "right": 278.75984349242384,
+            "bottom": 253.41370811034227
+          }
+        }
+      ]
+    },
+    "b-idle": {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/b/idle-guide.png",
+      "sha256": "fe83f9bbdb66a980bc1341a156d6f39685bead7f26d53fb0dd5de5566706270a",
+      "cells": [
+        {
+          "heading": "ene",
+          "row": 0,
+          "column": 0,
+          "role": "idle",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle.json",
+          "modelSha256": "0bdd0cc078c28fd9af923bd8754ae1f2aada9510ba6b18919d7a213fc34875c9",
+          "bounds": {
+            "left": 212.85428731318353,
+            "top": 73.78538087092466,
+            "right": 304.298203835814,
+            "bottom": 248.89965492084383
+          }
+        },
+        {
+          "heading": "ene",
+          "row": 0,
+          "column": 1,
+          "role": "idle-breathe",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle-breathe.json",
+          "modelSha256": "5a0c6a100e1ddf8541cc8027053501c1f83b951dc617548f97c55514113a3292",
+          "bounds": {
+            "left": 212.85428731318353,
+            "top": 73.23474749202765,
+            "right": 304.298203835814,
+            "bottom": 248.89965492084383
+          }
+        },
+        {
+          "heading": "ene",
+          "row": 0,
+          "column": 2,
+          "role": "unsling",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-unsling.json",
+          "modelSha256": "a2547e6d349a26197ca77c2cfe33250cd9a5a509350af3c5cf1b8b013e2700b5",
+          "bounds": {
+            "left": 232.03824764492182,
+            "top": 99.16125393776753,
+            "right": 390.7798755845266,
+            "bottom": 248.89965492084383
+          }
+        },
+        {
+          "heading": "ene",
+          "row": 0,
+          "column": 3,
+          "role": "launcher-aim",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-launcher-aim.json",
+          "modelSha256": "b64a7fa9bda46bb8ad31780a4a408472fa87f31dc40b84de26893a148d6d9ccd",
+          "bounds": {
+            "left": 232.03824764492182,
+            "top": 96.87254539920386,
+            "right": 390.7798755845266,
+            "bottom": 248.89965492084383
+          }
+        },
+        {
+          "heading": "sse",
+          "row": 1,
+          "column": 0,
+          "role": "idle",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle.json",
+          "modelSha256": "0bdd0cc078c28fd9af923bd8754ae1f2aada9510ba6b18919d7a213fc34875c9",
+          "bounds": {
+            "left": 216.77333585356186,
+            "top": 62.37116638305005,
+            "right": 307.1177751397819,
+            "bottom": 260.49610472762606
+          }
+        },
+        {
+          "heading": "sse",
+          "row": 1,
+          "column": 1,
+          "role": "idle-breathe",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle-breathe.json",
+          "modelSha256": "5a0c6a100e1ddf8541cc8027053501c1f83b951dc617548f97c55514113a3292",
+          "bounds": {
+            "left": 216.77333585356186,
+            "top": 61.82053300415305,
+            "right": 307.1177751397819,
+            "bottom": 260.2110127707929
+          }
+        },
+        {
+          "heading": "sse",
+          "row": 1,
+          "column": 2,
+          "role": "unsling",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-unsling.json",
+          "modelSha256": "a2547e6d349a26197ca77c2cfe33250cd9a5a509350af3c5cf1b8b013e2700b5",
+          "bounds": {
+            "left": 217.90046611695647,
+            "top": 98.56445235601095,
+            "right": 303.0221613429935,
+            "bottom": 263.0778314215465
+          }
+        },
+        {
+          "heading": "sse",
+          "row": 1,
+          "column": 3,
+          "role": "launcher-aim",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-launcher-aim.json",
+          "modelSha256": "b64a7fa9bda46bb8ad31780a4a408472fa87f31dc40b84de26893a148d6d9ccd",
+          "bounds": {
+            "left": 218.05624020619655,
+            "top": 98.56445235601095,
+            "right": 302.62365902345886,
+            "bottom": 260.2110127707929
+          }
+        },
+        {
+          "heading": "wsw",
+          "row": 2,
+          "column": 0,
+          "role": "idle",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle.json",
+          "modelSha256": "0bdd0cc078c28fd9af923bd8754ae1f2aada9510ba6b18919d7a213fc34875c9",
+          "bounds": {
+            "left": 207.70179616418605,
+            "top": 99.16125393776753,
+            "right": 299.14571268681647,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wsw",
+          "row": 2,
+          "column": 1,
+          "role": "idle-breathe",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle-breathe.json",
+          "modelSha256": "5a0c6a100e1ddf8541cc8027053501c1f83b951dc617548f97c55514113a3292",
+          "bounds": {
+            "left": 207.70179616418605,
+            "top": 98.61062055887052,
+            "right": 299.14571268681647,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wsw",
+          "row": 2,
+          "column": 2,
+          "role": "unsling",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-unsling.json",
+          "modelSha256": "a2547e6d349a26197ca77c2cfe33250cd9a5a509350af3c5cf1b8b013e2700b5",
+          "bounds": {
+            "left": 121.22012441547338,
+            "top": 99.16125393776753,
+            "right": 279.96175235507815,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wsw",
+          "row": 2,
+          "column": 3,
+          "role": "launcher-aim",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-launcher-aim.json",
+          "modelSha256": "b64a7fa9bda46bb8ad31780a4a408472fa87f31dc40b84de26893a148d6d9ccd",
+          "bounds": {
+            "left": 121.22012441547338,
+            "top": 99.16125393776753,
+            "right": 279.96175235507815,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "nnw",
+          "row": 3,
+          "column": 0,
+          "role": "idle",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle.json",
+          "modelSha256": "0bdd0cc078c28fd9af923bd8754ae1f2aada9510ba6b18919d7a213fc34875c9",
+          "bounds": {
+            "left": 204.88222486021814,
+            "top": 98.56445235601095,
+            "right": 295.2266641464381,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "nnw",
+          "row": 3,
+          "column": 1,
+          "role": "idle-breathe",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-idle-breathe.json",
+          "modelSha256": "5a0c6a100e1ddf8541cc8027053501c1f83b951dc617548f97c55514113a3292",
+          "bounds": {
+            "left": 204.88222486021814,
+            "top": 98.01381897711391,
+            "right": 295.2266641464381,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "nnw",
+          "row": 3,
+          "column": 2,
+          "role": "unsling",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-unsling.json",
+          "modelSha256": "a2547e6d349a26197ca77c2cfe33250cd9a5a509350af3c5cf1b8b013e2700b5",
+          "bounds": {
+            "left": 208.97783865700652,
+            "top": 38.97898801486721,
+            "right": 294.09953388304353,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "nnw",
+          "row": 3,
+          "column": 3,
+          "role": "launcher-aim",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-launcher-aim.json",
+          "modelSha256": "b64a7fa9bda46bb8ad31780a4a408472fa87f31dc40b84de26893a148d6d9ccd",
+          "bounds": {
+            "left": 209.37634097654117,
+            "top": 25.213153542442114,
+            "right": 293.94375979380345,
+            "bottom": 249.31312433943225
+          }
+        }
+      ]
+    },
+    "b-launcher": {
+      "file": "client/assets/rigs/panzerfaust-intermediate-eight-v1/references/b/launcher-guide.png",
+      "sha256": "a754f99996af6a5af0b79fa9ea1e43de8757c66e6b23d36b4bb548a3e1064710",
+      "cells": [
+        {
+          "heading": "ene",
+          "row": 0,
+          "column": 0,
+          "role": "reach",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-reach.json",
+          "modelSha256": "d16dfbe03cc54eeb8df8d531bf64774c1b579eaf87446f51dfcd330481af2b1e",
+          "bounds": {
+            "left": 232.03824764492182,
+            "top": 99.16125393776753,
+            "right": 390.7798755845266,
+            "bottom": 248.89965492084383
+          }
+        },
+        {
+          "heading": "ene",
+          "row": 0,
+          "column": 1,
+          "role": "shoulder",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-shoulder.json",
+          "modelSha256": "e1020761301df2714a0fa1829abc9013ddbacb310d71b212606a4ecdc72d3ee8",
+          "bounds": {
+            "left": 232.03824764492182,
+            "top": 96.87254539920386,
+            "right": 390.7798755845266,
+            "bottom": 248.89965492084383
+          }
+        },
+        {
+          "heading": "ene",
+          "row": 0,
+          "column": 2,
+          "role": "empty-release",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-release.json",
+          "modelSha256": "65b790efb5ed7c0b955a6f4413ee2763aa134ee45392e2a96dc65660828c0efd",
+          "bounds": {
+            "left": 232.03824764492182,
+            "top": 99.16125393776753,
+            "right": 361.043702993352,
+            "bottom": 248.89965492084383
+          }
+        },
+        {
+          "heading": "ene",
+          "row": 0,
+          "column": 3,
+          "role": "empty-lower",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-lower.json",
+          "modelSha256": "31f6fb66a96a88e6aab0e5ffc6b45fe0e47db8917bb97201b13c015a38306cf6",
+          "bounds": {
+            "left": 232.03824764492182,
+            "top": 99.16125393776753,
+            "right": 353.6847733348385,
+            "bottom": 248.89965492084383
+          }
+        },
+        {
+          "heading": "sse",
+          "row": 1,
+          "column": 0,
+          "role": "reach",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-reach.json",
+          "modelSha256": "d16dfbe03cc54eeb8df8d531bf64774c1b579eaf87446f51dfcd330481af2b1e",
+          "bounds": {
+            "left": 217.86096179421804,
+            "top": 98.56445235601095,
+            "right": 303.19180656420986,
+            "bottom": 274.7787907231078
+          }
+        },
+        {
+          "heading": "sse",
+          "row": 1,
+          "column": 1,
+          "role": "shoulder",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-shoulder.json",
+          "modelSha256": "e1020761301df2714a0fa1829abc9013ddbacb310d71b212606a4ecdc72d3ee8",
+          "bounds": {
+            "left": 218.05624020619655,
+            "top": 98.56445235601095,
+            "right": 302.62365902345886,
+            "bottom": 260.2110127707929
+          }
+        },
+        {
+          "heading": "sse",
+          "row": 1,
+          "column": 2,
+          "role": "empty-release",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-release.json",
+          "modelSha256": "65b790efb5ed7c0b955a6f4413ee2763aa134ee45392e2a96dc65660828c0efd",
+          "bounds": {
+            "left": 218.05624020619655,
+            "top": 98.56445235601095,
+            "right": 302.2070404839628,
+            "bottom": 260.2110127707929
+          }
+        },
+        {
+          "heading": "sse",
+          "row": 1,
+          "column": 3,
+          "role": "empty-lower",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-lower.json",
+          "modelSha256": "31f6fb66a96a88e6aab0e5ffc6b45fe0e47db8917bb97201b13c015a38306cf6",
+          "bounds": {
+            "left": 213.79908085016996,
+            "top": 98.56445235601095,
+            "right": 298.116432553316,
+            "bottom": 260.2110127707929
+          }
+        },
+        {
+          "heading": "wsw",
+          "row": 2,
+          "column": 0,
+          "role": "reach",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-reach.json",
+          "modelSha256": "d16dfbe03cc54eeb8df8d531bf64774c1b579eaf87446f51dfcd330481af2b1e",
+          "bounds": {
+            "left": 121.22012441547338,
+            "top": 99.16125393776753,
+            "right": 279.96175235507815,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wsw",
+          "row": 2,
+          "column": 1,
+          "role": "shoulder",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-shoulder.json",
+          "modelSha256": "e1020761301df2714a0fa1829abc9013ddbacb310d71b212606a4ecdc72d3ee8",
+          "bounds": {
+            "left": 121.22012441547338,
+            "top": 99.16125393776753,
+            "right": 279.96175235507815,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wsw",
+          "row": 2,
+          "column": 2,
+          "role": "empty-release",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-release.json",
+          "modelSha256": "65b790efb5ed7c0b955a6f4413ee2763aa134ee45392e2a96dc65660828c0efd",
+          "bounds": {
+            "left": 150.95629700664801,
+            "top": 99.16125393776753,
+            "right": 279.96175235507815,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "wsw",
+          "row": 2,
+          "column": 3,
+          "role": "empty-lower",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-lower.json",
+          "modelSha256": "31f6fb66a96a88e6aab0e5ffc6b45fe0e47db8917bb97201b13c015a38306cf6",
+          "bounds": {
+            "left": 158.31522666516148,
+            "top": 99.16125393776753,
+            "right": 279.96175235507815,
+            "bottom": 253.41370811034227
+          }
+        },
+        {
+          "heading": "nnw",
+          "row": 3,
+          "column": 0,
+          "role": "reach",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-reach.json",
+          "modelSha256": "d16dfbe03cc54eeb8df8d531bf64774c1b579eaf87446f51dfcd330481af2b1e",
+          "bounds": {
+            "left": 208.80819343579014,
+            "top": 50.67994731642858,
+            "right": 294.13903820578196,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "nnw",
+          "row": 3,
+          "column": 1,
+          "role": "shoulder",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-shoulder.json",
+          "modelSha256": "e1020761301df2714a0fa1829abc9013ddbacb310d71b212606a4ecdc72d3ee8",
+          "bounds": {
+            "left": 209.37634097654117,
+            "top": 25.213153542442114,
+            "right": 293.94375979380345,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "nnw",
+          "row": 3,
+          "column": 2,
+          "role": "empty-release",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-release.json",
+          "modelSha256": "65b790efb5ed7c0b955a6f4413ee2763aa134ee45392e2a96dc65660828c0efd",
+          "bounds": {
+            "left": 209.7929595160372,
+            "top": 48.99556028656724,
+            "right": 293.94375979380345,
+            "bottom": 249.31312433943225
+          }
+        },
+        {
+          "heading": "nnw",
+          "row": 3,
+          "column": 3,
+          "role": "empty-lower",
+          "model": "client/assets/rigs/panzerfaust-diagonal-actions-v1/references/models/action-empty-lower.json",
+          "modelSha256": "31f6fb66a96a88e6aab0e5ffc6b45fe0e47db8917bb97201b13c015a38306cf6",
+          "bounds": {
+            "left": 213.88356744668403,
+            "top": 91.9654226426351,
+            "right": 298.20091914983004,
+            "bottom": 249.31312433943225
+          }
+        }
+      ]
+    }
+  }
+}

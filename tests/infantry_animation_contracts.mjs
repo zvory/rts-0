@@ -37,6 +37,7 @@ for(const kind of ["rifleman","machine_gunner","panzerfaust"]){const e={id:9,kin
 assert.equal(selectionProxyForEntity({id:10,kind:"machine_gunner",x:200,y:300,facing:0,setupState:SETUP.DEPLOYED},32,null,true).uprightClick,false);
 
 import {_experimentalRiflemanFrameStrip} from '../client/src/renderer/experimental_graphics.js';
+import {PANZERFAUST_COMBINED_PAGES} from '../client/src/renderer/rigs/panzerfaust_combined_review.js';
 import {interactLaunchUrl} from '../scripts/interact/game_launch_url.ts';
 const loads=[],renderer={_experimentalGraphicsEnabled:false,_visualFrameStripTextureFor(key,strip){loads.push(key+':'+strip.imageVersion);return{source:{}};}};
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'machine_gunner'}),null);assert.equal(loads.length,0,'default-off preference must not load experimental art');
@@ -45,7 +46,7 @@ const rifle=_experimentalRiflemanFrameStrip.call(renderer,{kind:'rifleman'}).str
 assert.equal(rifle.riflemanEightAnimation,true);assert.equal(gunner.mgHumanAnimation,true);assert.equal(loaded.panzerfaustCardinalAnimation,true);
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'panzerfaust',panzerfaustLoaded:false},{recoilWeaponKind:WEAPON_KIND.PANZERFAUST_LOADED_SHOT,recoilProgress:1}).strip,loaded,'launch recovery survives the authoritative loaded flag being consumed');
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'panzerfaust',panzerfaustLoaded:false},{}).strip,loaded,'spent launcher keeps its approved Panzerfaust uniform');
-assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'tank'}),null);assert.equal(new Set(loads).size,4,'each unit owns a distinct experimental texture cache key');
+assert.equal(_experimentalRiflemanFrameStrip.call(renderer,{kind:'tank'}),null);assert.equal(new Set(loads).size,2+PANZERFAUST_COMBINED_PAGES.length,'each unit and Panzerfaust page owns a distinct experimental texture cache key');
 for(const strip of [rifle,gunner,loaded]){
  const count=strip===rifle?320:strip===gunner?160:96,headings=strip===loaded?4:16;
  assert.equal(strip.frameCount,count);assert(strip.frameWidth*strip.frameColumns<=2048);assert(strip.frameHeight*Math.ceil(strip.frameCount/strip.frameColumns)<=2048);assert.equal(strip.directional.directionCount,headings);
