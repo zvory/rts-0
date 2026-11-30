@@ -4,6 +4,8 @@ import crypto from 'node:crypto';
 import {PNG} from 'pngjs';
 import {PANZERFAUST_COMBINED_PAGES as strips} from '../client/src/renderer/rigs/panzerfaust_combined_review.js';
 import {selectPanzerfaustPage,panzerfaustLocalDirection,panzerfaustCardinalFrame} from '../client/src/renderer/rigs/panzerfaust_cardinal_animation.js';
+const {getVisualProfile}=await import('../client/src/visual_profiles.js');
+assert.equal(getVisualProfile('panzerfaust-sixteen-candidates').frameStripOverrides,undefined,'Lab uses the normal 70% route instead of overriding it with unscaled source strips');
 const family={directionalPages:strips.map(strip=>({strip,texture:{}}))};
 for(let h=0;h<16;h++){
  const e={state:'move',panzerfaustLoaded:true,facing:Math.PI/2+h*Math.PI/8};
