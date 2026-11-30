@@ -21,7 +21,7 @@
     },
     {
       "action": "fire",
-      "prompt": null,
+      "prompt": "prompts/fire.txt",
       "referenceOrder": [
         "references/fire-guide.png",
         "sources/setup.png",
@@ -29,8 +29,7 @@
       ],
       "output": "sources/fire.png",
       "sha256": "e476666bad3b5f86433a4d42864e8fb0985e2d6916240195ef72073ebbc40659",
-      "promptCapture": "prompts/fire.txt",
-      "promptStatus": "Unavailable: the captured file contains only the literal undefined. The exact firing request cannot be reconstructed from repository evidence."
+      "captureNote": "Exact request restored from this chat session image_gen.imagegen invocation after the initial asynchronous capture wrote undefined."
     }
   ]
 }

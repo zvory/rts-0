@@ -7,6 +7,13 @@ import {composeTeamPaintRgba} from '../../client/src/renderer/rigs/team_paint.js
 import {pose} from './build-at-gun-pair-guides.mjs';
 import {projectPoint} from './unit-pose-guide/geometry.mjs';
 const root='client/assets/rigs/anti-tank-pair-candidate-v1',check=process.argv.includes('--check');
+const provenance=JSON.parse(fs.readFileSync(root+'/provenance.json'));
+for(const request of provenance.requests){
+ if(typeof request.prompt!=='string'||!fs.readFileSync(root+'/'+request.prompt,'utf8').startsWith('Use case:'))throw Error('Missing exact generation prompt: '+request.action);
+ const actual=crypto.createHash('sha256').update(fs.readFileSync(root+'/'+request.output)).digest('hex');
+ if(actual!==request.sha256)throw Error('Source provenance hash mismatch: '+request.action);
+ for(const reference of request.referenceOrder)if(!fs.statSync(root+'/'+reference).isFile())throw Error('Missing generation reference: '+reference);
+}
 const guide=JSON.parse(fs.readFileSync(root+'/references/guide-manifest.json'));
 const size=192,columns=7,width=size*columns,height=size*4,worldScale=.5;
 const target=Object.fromEntries(['fixed','paint','coverage'].map(k=>[k,new PNG({width,height})]));
