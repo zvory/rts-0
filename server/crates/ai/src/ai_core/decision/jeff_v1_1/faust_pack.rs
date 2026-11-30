@@ -287,6 +287,23 @@ fn safe() -> bool {
     !super::off("pfsafe")
 }
 
+/// `pfcommit`: contact the full rule will not charge is charged anyway once it has lasted
+/// `COMMIT_TICKS`, with the rockets that kill the nearest Tank and `COMMIT_SPARE` more
+/// (`COMMIT_ESCORT_EXTRA` more again for an escorted Tank). With the rule asking five rockets for
+/// every enemy Tank covering the target, 189 of 564 contacts in 16 games against Pressure AI
+/// (2026-11-30, 1 s snapshots) ended with the loaded Panzerfausts walking away unfired after a median
+/// of four turns 7-14 tiles from the Tank, a median of seven loaded within 10 tiles and two Tanks
+/// covering it.
+fn commit() -> bool {
+    !super::off("pfcommit")
+}
+
+const COMMIT_TICKS: u32 = config::TICK_HZ * 4;
+const COMMIT_SPARE: usize = 1;
+const COMMIT_ESCORT_EXTRA: usize = 2;
+/// `pfcommit`: contact lost for longer than this starts the clock again.
+const COMMIT_GRACE_TICKS: u32 = config::TICK_HZ * 3;
+
 /// `pfwave`: Riflemen sent in per enemy Tank of the charge, at least `WAVE_MIN`, at most
 /// `WAVE_MAX`, taken from those within `WAVE_RECRUIT_TILES` of its Tanks, nearest first.
 const WAVE_PER_TANK: usize = 2;
@@ -389,6 +406,11 @@ pub(in crate::ai_core::decision) struct FaustPackMemory {
     /// been at grips with them (the Panzerfausts go from then on).
     wave: BTreeSet<u32>,
     wave_open: bool,
+    /// `pfcommit`: since when the pack has been in contact with an enemy Tank without charging, when
+    /// it last was, and the charges it committed to.
+    contact_since: Option<u32>,
+    contact_last: u32,
+    commits: usize,
 }
 
 /// Whether the pack (or the `pfdef` base guard) runs for this profile.
@@ -854,6 +876,13 @@ pub(in crate::ai_core::decision) fn finish(
             .filter(|_| !waiting_home)
             .min_by(|a, b| nearest(a).total_cmp(&nearest(b)).then(a.id.cmp(&b.id)));
         if let Some(primary) = primary {
+            // `pfcommit`: the contact clock.
+            if pack.contact_since.is_none()
+                || tick.saturating_sub(pack.contact_last) > COMMIT_GRACE_TICKS
+            {
+                pack.contact_since = Some(tick);
+            }
+            pack.contact_last = tick;
             let chargers: Vec<&AiEntitySummary> = loaded
                 .iter()
                 .copied()
@@ -868,7 +897,7 @@ pub(in crate::ai_core::decision) fn finish(
             });
             let cover = covering(primary);
             let escort = escort_near(observation, memory, (primary.x, primary.y));
-            let need = if close { NEED_CLOSE } else { NEED_FAR }
+            let mut need = if close { NEED_CLOSE } else { NEED_FAR }
                 .max(ROCKETS_PER_TANK * cover)
                 .saturating_sub(if supported && !ready_mode() {
                     SUPPORT_DISCOUNT
@@ -880,8 +909,26 @@ pub(in crate::ai_core::decision) fn finish(
                 } else {
                     0
                 };
+            // `pfcommit`: held long enough, the rockets that kill the nearest Tank are enough.
+            let held = pack
+                .contact_since
+                .map_or(0, |since| tick.saturating_sub(since));
+            let mut committing = false;
+            if commit() && chargers.len() < need && held >= COMMIT_TICKS {
+                let kill = primary.hp.div_ceil(ROCKET_DAMAGE) as usize
+                    + COMMIT_SPARE
+                    + if escort >= MAX_ESCORT {
+                        COMMIT_ESCORT_EXTRA
+                    } else {
+                        0
+                    };
+                if chargers.len() >= kill {
+                    need = kill;
+                    committing = true;
+                }
+            }
             note = format!(
-                " contact=t{}:{}/{}{}:c{}",
+                " contact=t{}:{}/{}{}{}:c{}",
                 primary.id,
                 chargers.len(),
                 need,
@@ -890,11 +937,14 @@ pub(in crate::ai_core::decision) fn finish(
                 } else {
                     ""
                 },
+                if committing { ":commit" } else { "" },
                 cover
             );
             // `pfhold`: the pack never charges; it only fires at Tanks that come into reach.
             if chargers.len() >= need && off("pfhold") {
                 recruits = chargers;
+                pack.contact_since = None;
+                pack.commits += usize::from(committing);
                 pack.charge_start = tick;
                 pack.need = need;
                 pack.launched = false;

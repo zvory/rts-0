@@ -1,4 +1,4 @@
-//! `pfhold` (testing): Jeff's AI V1.1's Tanks outside a launched push do not meet a Panzerfaust
+//! `tankhold` (testing): Jeff's AI V1.1's Tanks outside a launched push do not meet a Panzerfaust
 //! wave on their own. Against Pressure AI, a Tank lost before 5:30 went 3-12-0 in 236 games (80-13-10
 //! otherwise): a lone Tank fresh off the Factory walking to its rally, or a later-base guard
 //! chasing, met Pressure's wave of 2-6 Panzerfausts with Riflemen on Jeff's own side and took five
@@ -41,7 +41,7 @@ const RETREAT_TILES: f32 = 8.0;
 const RELEASE_TICKS: u32 = config::TICK_HZ * 3;
 const ARRIVED_TILES: f32 = 2.5;
 
-/// `pfhold`: each held Tank, and counts for the trace.
+/// `tankhold`: each held Tank, and counts for the trace.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(in crate::ai_core::decision) struct PfHoldMemory {
     held: BTreeMap<u32, Hold>,
@@ -61,7 +61,7 @@ struct Hold {
 }
 
 pub(in crate::ai_core::decision) fn active(profile_id: &str) -> bool {
-    is_jeff_v1_1(profile_id) && !super::off("pfhold")
+    is_jeff_v1_1(profile_id) && !super::off("tankhold")
 }
 
 fn unit_vector(from: (f32, f32), to: (f32, f32)) -> Option<(f32, f32)> {
