@@ -183,3 +183,4 @@ await import("./infantry_animation_contracts.mjs");
 await import("./panzerfaust_cardinal_animation_contracts.mjs");
 await import("./panzerfaust_combined_contracts.mjs");
 await import("./infantry_packing_contracts.mjs");
+await import("./client_contracts/infantry_ground_alignment_contracts.mjs");

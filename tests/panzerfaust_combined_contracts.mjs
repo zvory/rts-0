@@ -1,3 +1,4 @@
+import {infantryFrameAlignmentY,infantryGroundAnchor} from '../client/src/renderer/rigs/infantry_ground_alignment.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -56,7 +57,7 @@ for(const strip of strips)for(let d=0;d<4;d++)for(const loaded of [true,false]){
  const frame=(loaded?d*15:60+d*9)+7,point=strip.poseGeometry.muzzleByFrame[frame];
  const [flash]=g.calls.filter(call=>call[0]==='drawCircle');
  assert.equal(flash[1],attacker.x+point.x);
- assert.equal(flash[2],attacker.y+point.y);
+ assert(Math.abs(flash[2]-(infantryGroundAnchor(attacker).y+point.y+infantryFrameAlignmentY(strip,frame)))<1e-8);
 }
 console.log('Combined Panzerfaust muzzle fallback: all pages and loadouts use the matching animation frame');
 
@@ -85,7 +86,7 @@ const reached=new Set();
 for(let d=0;d<4;d++){
  const strip=strips[1],entity={state:'idle',panzerfaustLoaded:true,facing:Math.PI/2+strip.panzerfaustHeadingIndices[d]*Math.PI/8};
  for(const now of [0,650])reached.add(panzerfaustCardinalFrame({strip},entity,{now}));
- assert.equal(panzerfaustCardinalFrame({strip},entity,{now:650}),96+d);
+ assert.equal(panzerfaustCardinalFrame({strip},entity,{now:650}),d*15);
  for(const progress of [0,.25,.5,.75])reached.add(panzerfaustCardinalFrame({strip},{...entity,panzerfaustWindupProgress:progress},{now:0}));
  for(const phase of [.1,.8])reached.add(panzerfaustCardinalFrame({strip},{...entity,panzerfaustLoaded:false},{now:0,recoilProgress:1,recoilPhase:phase,recoilWeaponKind:'panzerfaust_loaded_shot'}));
  for(const now of [0,180,360,540])reached.add(panzerfaustCardinalFrame({strip},{...entity,state:'move',panzerfaustLoaded:false},{now,frameStripMoving:true}));
@@ -94,14 +95,14 @@ for(let d=0;d<4;d++){
  reached.add(panzerfaustCardinalFrame(state,target,{now:150}));
  for(const phase of [.1,.5,.9])reached.add(panzerfaustCardinalFrame({strip},target,{now:0,recoilProgress:1,recoilPhase:phase,recoilWeaponKind:'rifleman_rifle'}));
 }
-for(const registration of manifest.registrations.filter(r=>r.role!=='spent-idle'))assert.ok(reached.has(registration.frame),`New frame ${registration.frame} must be reachable`);
+for(const registration of manifest.registrations.filter(r=>!['spent-idle','idle-breathe'].includes(r.role)))assert.ok(reached.has(registration.frame),`New frame ${registration.frame} must be reachable`);
 const approval=JSON.parse(fs.readFileSync(new URL('approval.json',artRoot)));
 assert.equal(approval.status,'user-approved-cumulative-eight-view-family');
 for(const asset of approval.assets){
  const bytes=fs.readFileSync(new URL('../'+asset.file,import.meta.url));
  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),asset.sha256,asset.file);
 }
-console.log('Cumulative Panzerfaust: all 64 new source cells reachable, prior run/fire pixels preserved, and reviewed hashes intact');
+console.log('Cumulative Panzerfaust: active action cells reachable; idle-breathe assets retained without playback, prior run/fire pixels preserved, and reviewed hashes intact');
 
 // The remaining eight views must keep every approved source cell represented,
 // with no generated clipping and exact source/layer bytes from the reviewed Lab.

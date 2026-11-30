@@ -7,5 +7,5 @@ export function machineGunnerHumanFrame(strip,entity,context){
  if(setup===SETUP.DEPLOYED)return spec.firingStart+d*fire+(context.recoilProgress>0&&context.recoilWeaponKind===WEAPON_KIND.MACHINE_GUNNER_MG?Math.floor(now*16/1000)%fire:0);
  if(setup===SETUP.SETTING_UP||setup===SETUP.TEARING_DOWN){const p=Number(context.setupVisual?.frameProgress??context.setupVisual?.prongFactor)||0;const t=Math.max(0,Math.min(1,p)),step=Math.min(spec.setupFrames+1,Math.floor(t*(spec.setupFrames+2)));return step===0?idleStart+d*idle:step>spec.setupFrames?spec.firingStart+d*fire:spec.setupStart+d*spec.setupFrames+step-1;}
  if(moving)return spec.runStart+d*run+Math.floor(now*strip.fps/1000)%run;
- return idleStart+d*idle+Math.floor(now*spec.idleFps/1000)%idle;
+ return idleStart+d*idle;
 }

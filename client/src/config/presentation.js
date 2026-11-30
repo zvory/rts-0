@@ -2,6 +2,15 @@
 // camera defaults, and command-card layout.
 
 import { KIND, TERRAIN } from "../protocol.js";
+import { entityBodyRadius } from "./rules_mirror.js";
+
+export const INFANTRY_SELECTION_OVAL_FLATTENING = 0.68;
+// Presentation anchor only: collision, command positions and the oval stay put.
+export function directionalInfantryGroundOffset(entity, occupiedTrench = false) {
+  if (occupiedTrench || Number(entity?.occupiedTrenchId) > 0
+      || ![KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER].includes(entity?.kind)) return 0;
+  return ((entityBodyRadius(entity) || 9) + 6) * INFANTRY_SELECTION_OVAL_FLATTENING;
+}
 
 export const MORTAR_IMPACT_DURATION_MS = 500;
 export const ESCAPE_TRAIL_DURATION_MS = 1000;

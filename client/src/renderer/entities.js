@@ -1,6 +1,8 @@
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { drawCarriedItemRosette } from "./carried_items.js";
 import { rigContainerScale } from "./rigs/animation.js";
+import { frameStripFrameIndex, frameStripSpriteOffset } from './rigs/frame_strip_runtime.js';
+import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 import { createDaoCorona } from "./dao_corona.js";
 import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graphics.js";
 import {
@@ -9,6 +11,7 @@ import {
   EXPERIMENTAL_RIFLEMAN_TRENCH,
   STATS,
   entityBodyRadius,
+  INFANTRY_SELECTION_OVAL_FLATTENING,
   DISCIPLE_INSIGHT_REQUIRED,
   DISCIPLE_EVOLVED_INSIGHT_CAP,
   PLAYER_PALETTE,
@@ -253,11 +256,11 @@ function usesVehicleSelectionBody(kind) {
   return kind === KIND.SCOUT_PLANE || isVehicleBodyKind(kind);
 }
 
-function renderedMachineGunnerCandidate(renderer, entity) {
+function renderedDirectionalInfantry(renderer, entity) {
   const pool = entity.shotReveal || entity.aboveFogReveal
     ? renderer._liveRigPools?.liveShotRevealRigs : renderer._liveRigPools?.liveUnitRigs;
   const instance = pool?.get?.(entity.id);
-  return instance?.strip?.mgHumanAnimation || instance?.strip?.panzerfaustCardinalAnimation ? instance : null;
+  return isDirectionalInfantryStrip(instance?.strip) ? instance : null;
 }
 
 export function _ringRadius(e) {
@@ -273,9 +276,9 @@ export function _ringRadius(e) {
     return { rx: body.halfLen + 7, ry: body.halfWidth + 7, cy: 2 };
   }
   const r = (entityBodyRadius(e) || 9) + 6;
-  const strip = renderedMachineGunnerCandidate(this, e)?.strip
+  const strip = renderedDirectionalInfantry(this, e)?.strip
     || this._experimentalRiflemanFrameStrip?.(e)?.strip;
-  return { rx: r, ry: r * 0.68, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation ? 0 : r * 0.36 };
+  return { rx: r, ry: r * INFANTRY_SELECTION_OVAL_FLATTENING, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation ? 0 : r * 0.36 };
 }
 
 export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ownerFactionId = null) {
@@ -302,14 +305,23 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
   }
   const barW = halfW * 2;
-  const experimental = renderedMachineGunnerCandidate(this, e)
+  const experimental = renderedDirectionalInfantry(this, e)
     || this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e);
+  let bodyAnchor = e;
   if (experimental) {
-    const scale = rigContainerScale(this._unitRenderContexts?.get?.(e.id));
+    const context = this._unitRenderContexts?.get?.(e.id) || {};
+    const scale = rigContainerScale(context);
     const pool = e.shotReveal || e.aboveFogReveal
       ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const instance = pool?.get?.(e.id);
+    if (isDirectionalInfantryStrip(experimental.strip)) bodyAnchor = instance?.groundAnchor || infantryGroundAnchor(e, context);
     if (Number.isFinite(instance?.visualTopY)) topY = instance.visualTopY - 8;
+    else if (isDirectionalInfantryStrip(experimental.strip) && experimental.strip.poseGeometry?.frameBounds) {
+      const strip = experimental.strip, frame = frameStripFrameIndex(strip, e, context);
+      const bounds = strip.poseGeometry.frameBounds[frame], offset = frameStripSpriteOffset(strip, frame, context);
+      topY = bodyAnchor.y + ((bounds.y - strip.anchorY * strip.frameHeight) * strip.worldScale + offset.y
+        + (context.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) : 0)) * scale - 8;
+    }
     else if (experimental.strip.poseGeometry) {
       const strip = experimental.strip;
       const facing = Number.isFinite(e.weaponFacing) ? e.weaponFacing : e.facing || 0;
@@ -342,7 +354,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     if (dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
   const barOrigin = experimental
-    ? uprightWorldPoint(this, e, { x: e.x, y: topY }) : { x: e.x, y: topY };
+    ? uprightWorldPoint(this, bodyAnchor, { x: e.x, y: topY }) : { x: e.x, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
   let color = Number.isFinite(ownerColor)

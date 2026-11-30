@@ -1,3 +1,4 @@
+import {directionalInfantryGroundOffset} from '../config.js';
 import {selectPanzerfaustPage} from './rigs/panzerfaust_cardinal_animation.js';
 import { frameStripFrameIndex } from './rigs/frame_strip_runtime.js';
 import { rigContainerScale } from './rigs/animation.js';
@@ -29,7 +30,7 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
     const direction = frame < spec.runStart ? Math.floor(frame / spec.idleFrames)
       : frame < spec.firingStart ? Math.floor((frame - spec.runStart) / spec.runFrames)
         : Math.floor((frame - spec.firingStart) / spec.firingFrames);
-    result.set(entity.id, { volumes, facing: spec.firstFacing + direction * Math.PI * 2 / spec.directionCount });
+    result.set(entity.id, { volumes, groundOffsetY: directionalInfantryGroundOffset(entity,context.occupiedTrench), facing: spec.firstFacing + direction * Math.PI * 2 / spec.directionCount });
   }
   return result;
 }
