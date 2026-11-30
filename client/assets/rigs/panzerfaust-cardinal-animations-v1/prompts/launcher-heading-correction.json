@@ -1,0 +1,13 @@
+{
+  "tool": "built-in image_gen",
+  "status": "candidate-awaiting-user-review",
+  "prompt": "Use case: precise-object-edit. Correct this entire FOUR ROW by FOUR COLUMN sixteen-sprite Panzerfaust animation sheet without changing character sizes, magenta uniform design, boot anchors or action columns. Fix NORTH and SOUTH weapon aim foreshortening. TOP ROW is NORTH, soldier's back faces straight UP. In shoulder/release columns2/3 the launcher aims exactly STRAIGHT UP groundnorth, never horizontal screenright or diagonally up-right. Show the rear of the tube near right shoulder, warhead pointing farther away above head, heavily foreshortened. THIRD ROW is SOUTH, faces exactly straight DOWN toward viewer. Columns2/3 aim exactly straight DOWN with circular front of warhead/tube prominent, foreshortened\u2014retain source's good front view. EAST row2 aim right, WEST row4 aimleft unchanged. Col1 unsling/reach; col2 loaded shoulder aim; col3 release with warhead GONE and empty tube; col4 lower/discard emptytube. Preserve rifle slung, remove duplicate backlauncher while handheld. Image2 is authoritative camera/forward guide and image3 approved canonical body/style/aim context. Same physical anatomy/height for all16; stable planted feet. Keep saturated PURE MAGENTA cloth/helmet darkmagenta camo; natural skin, brown leather/boots, tan/olive launcher, wood/steel rifle fixed. Regular SQUARE 4x4 sheet, equal square cells, complete sprites with transparent gutters, no labels/effects/ground/shadows. Genuine transparent alpha.",
+  "references": [
+    "sources/launcher-heading-rejected.png",
+    "references/launcher-guide.png",
+    "references/approved-cardinal-seed.png"
+  ],
+  "transparentBackground": true,
+  "output": "sources/launcher.png",
+  "outputSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf"
+}

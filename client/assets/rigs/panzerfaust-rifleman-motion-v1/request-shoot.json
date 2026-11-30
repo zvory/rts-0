@@ -1,0 +1,18 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparent_background": true,
+  "prompt": "Generate exactly 16 full-body Panzerfaust infantry sprites on a transparent 4-column by 4-row sheet.\nImage 1 is the authoritative posed human model rendered from the existing Rifleman rifle firing animation. Preserve its camera, body orientation, limb articulation, handedness and pose in every corresponding cell. Image 2 supplies ONLY the Panzerfaust character appearance: camouflage uniform, helmet, equipment and painterly game-sprite shading. Replace the guide's greatcoat with this camouflage tunic/trousers; preserve the underlying human pose. Do not copy image 2's cardinal headings.\nRows top to bottom are NE (up-right, back visible), SE (down-right, front visible), SW (down-left, front visible), NW (up-left, back visible). Match Image 1 exactly, including chest-versus-back visibility. SW must show the front, NW must show the back. Each column follows the corresponding animation phase in Image 1. The rifle stays shouldered and aimed along the heading, with the four sampled firing/recoil/recovery phases from the model; no muzzle flash.\nPreserve one common physical body scale, fixed orthographic camera 55 degrees above ground, and ample clear gutters. Launcher remains slung on the back. All cloth and helmet use saturated magenta camouflage for team-color masking; natural skin, brown leather/boots, wood/steel rifle, olive/tan launcher stay fixed. No text, labels, grid, ground, shadows, smoke or effects. This is a fresh candidate for user review.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/panzerfaust-rifleman-motion/client/assets/rigs/panzerfaust-rifleman-motion-v1/references/shoot-diagonal-guide.png",
+    "/tmp/rts-worktrees/panzerfaust-rifleman-motion/client/assets/rigs/panzerfaust-rifleman-motion-v1/references/cardinal-rifle.png"
+  ],
+  "referenceSha256": [
+    "cf2d5c1047ccbce8c4e271858267b1885997b6b915207969fd625cd209cf2429",
+    "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99"
+  ],
+  "output": {
+    "file": "candidate-shoot.png",
+    "sha256": "337866ea3b97874ae0586535af5b2f58b095422450c27d1cb155942e94e0a559",
+    "status": "candidate-awaiting-user-review"
+  }
+}

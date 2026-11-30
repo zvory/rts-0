@@ -234,3 +234,15 @@ all original eight-heading pixels, origins, muzzles and shadows exactly when
 packing the sixteen-heading atlas. The legacy standing trench strip remains active
 in trenches. Only transparent padding changes to keep the atlas under 2048 pixels.
 Additional headings remain candidates until explicitly approved by the user.
+
+### Approved combined Panzerfaust family
+
+On 2026-11-30 the user approved `panzerfaust-rifleman-motion` in the playable Lab.
+Experimental graphics now uses exactly that combined eight-view family: the four
+cardinal activity views and four diagonal loaded run/rifle views derived from the
+existing skinned Rifleman animation. Exact reviewed runtime/source hashes and scope
+are recorded in `client/assets/rigs/panzerfaust-rifleman-motion-v1/approval.json`.
+The source guides, prompts and deterministic packers remain alongside the assets.
+Diagonal idle/run holds, nearest-cardinal launcher/spent placeholders, and snapping
+between supported headings remain as displayed. This approval does not cover the
+rejected twelve-direction sheets or later candidate generations.
