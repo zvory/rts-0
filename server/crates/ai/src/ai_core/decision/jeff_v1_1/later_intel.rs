@@ -51,8 +51,24 @@ struct Scout {
     ordered: u32,
 }
 
+/// `basepeek`: a Rifleman sent to look at an enemy-side base field.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Peek {
+    unit: u32,
+    center: (i32, i32),
+    sent: u32,
+    ordered: u32,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(in crate::ai_core::decision) struct LaterIntelMemory {
+    /// `basepeek`: the peek out, when the last one ended, when each enemy-side field was last in
+    /// sight of a Jeff unit, and peeks sent and lost.
+    peek: Option<Peek>,
+    peek_done: u32,
+    field_seen: BTreeMap<u32, u32>,
+    peeks: u32,
+    peeks_lost: u32,
     /// Jeff's fighters last decision: where, and their value.
     prev: BTreeMap<u32, ((i32, i32), u32)>,
     /// Jeff's fighters lost: when, where, value.
@@ -75,13 +91,16 @@ pub(in crate::ai_core::decision) struct LaterIntelMemory {
 
 impl LaterIntelMemory {
     pub(in crate::ai_core::decision) fn units(&self) -> impl Iterator<Item = u32> + '_ {
-        self.scout.map(|scout| scout.unit).into_iter()
+        self.scout
+            .map(|scout| scout.unit)
+            .into_iter()
+            .chain(self.peek.map(|peek| peek.unit))
     }
 
     /// Trace token: `li=sent/dead/held/clear/timeout/skipped:scouting site`.
     pub(in crate::ai_core::decision) fn trace(&self) -> String {
         format!(
-            "li={}/{}/{}/{}/{}/{}:{}",
+            "li={}/{}/{}/{}/{}/{}:{}:p{}/{}",
             self.sent,
             self.dead,
             self.reported,
@@ -89,7 +108,9 @@ impl LaterIntelMemory {
             self.timeouts,
             self.skipped,
             self.scout
-                .map_or("-".to_string(), |s| format!("{},{}", s.site.0, s.site.1))
+                .map_or("-".to_string(), |s| format!("{},{}", s.site.0, s.site.1)),
+            self.peeks,
+            self.peeks_lost
         )
     }
 }
@@ -108,6 +129,40 @@ fn near(a: (f32, f32), b: (f32, f32), tiles: f32, ts: f32) -> bool {
 
 fn tiles_near(a: (u32, u32), b: (u32, u32), tiles: f32) -> bool {
     (a.0 as f32 - b.0 as f32).det_hypot(a.1 as f32 - b.1 as f32) <= tiles
+}
+
+/// `basepeek` (testing): whether a Rifleman keeps looking at the enemy-side base fields.
+pub(in crate::ai_core::decision) fn peek_on(memory: &AiDecisionMemory) -> bool {
+    memory.profile_id().is_some_and(is_jeff_v1_1) && !super::off("basepeek")
+}
+
+/// The enemy-side base fields: resource fields nearest the enemy start, its main left out.
+fn enemy_fields(
+    observation: &AiObservation,
+    analysis: &AiMapAnalysis,
+    enemy_main: (f32, f32),
+) -> Vec<(u32, (f32, f32))> {
+    let enemy_id = observation
+        .players
+        .iter()
+        .find(|player| player.is_alive && observation.is_enemy_player(player.id))
+        .map(|player| player.id);
+    let ts = observation.map.tile_size as f32;
+    analysis
+        .resource_clusters()
+        .iter()
+        .filter(|cluster| cluster.nearest_start_player_id == enemy_id)
+        .map(|cluster| {
+            (
+                cluster.id,
+                tile_center(
+                    (cluster.center_tile.x, cluster.center_tile.y),
+                    observation.map.tile_size,
+                ),
+            )
+        })
+        .filter(|(_, at)| !near(*at, enemy_main, MAIN_TILES, ts))
+        .collect()
 }
 
 /// `basedark` (testing): whether base sites the enemy keeps Jeff from seeing count as enemy bases.
@@ -134,23 +189,10 @@ fn count_dark(
     let Some(view) = view_of(observation, memory, enemy_main) else {
         return 0;
     };
-    let enemy_id = observation
-        .players
-        .iter()
-        .find(|player| player.is_alive && observation.is_enemy_player(player.id))
-        .map(|player| player.id);
     let ts = observation.map.tile_size as f32;
-    analysis
-        .resource_clusters()
-        .iter()
-        .filter(|cluster| cluster.nearest_start_player_id == enemy_id)
-        .map(|cluster| {
-            tile_center(
-                (cluster.center_tile.x, cluster.center_tile.y),
-                observation.map.tile_size,
-            )
-        })
-        .filter(|at| !near(*at, enemy_main, MAIN_TILES, ts))
+    enemy_fields(observation, analysis, enemy_main)
+        .into_iter()
+        .map(|(_, at)| at)
         .filter(|at| !view.depots.iter().any(|depot| near(*depot, *at, DEPOT_TILES, ts)))
         .filter(|at| {
             !observation
@@ -168,7 +210,7 @@ pub(in crate::ai_core::decision) fn note(
     memory: &mut AiDecisionMemory,
     analysis: Option<&AiMapAnalysis>,
 ) {
-    if !on(memory) && !dark_on(memory) {
+    if !on(memory) && !dark_on(memory) && !peek_on(memory) {
         return;
     }
     let tick = observation.tick;
@@ -197,6 +239,11 @@ pub(in crate::ai_core::decision) fn note(
         .losses
         .retain(|(at, _, _)| tick.saturating_sub(*at) <= LOSS_TICKS);
     state.held.retain(|(_, until)| tick < *until);
+    if peek_on(memory) {
+        if let Some(analysis) = analysis {
+            peek(observation, memory, analysis);
+        }
+    }
     if dark_on(memory) {
         let dark = analysis.map_or(0, |analysis| count_dark(observation, memory, analysis));
         memory.jeff_v1_1.later_intel.dark = dark;
@@ -241,6 +288,119 @@ pub(in crate::ai_core::decision) fn note(
         state.timeouts += 1;
         state.scout = None;
     }
+}
+
+/// A peek ends once its Rifleman is this close to the field.
+const PEEK_ARRIVE_TILES: f32 = 7.0;
+/// A Jeff unit this close to a field has it in sight.
+const PEEK_SEEN_TILES: f32 = 9.0;
+/// A field in sight this recently needs no peek.
+const PEEK_STALE_TICKS: u32 = config::TICK_HZ * 120;
+/// Between peeks.
+const PEEK_GAP_TICKS: u32 = config::TICK_HZ * 30;
+const PEEK_TIMEOUT_TICKS: u32 = config::TICK_HZ * 90;
+
+/// `basepeek`: once Jeff has three Depots, one Rifleman at a time goes to look at the enemy-side
+/// base field longest out of sight (never seen first, nearest first). What it sees goes into the
+/// push memory of enemy bases like any sighting. One that dies on the way marks its field held for
+/// `HELD_TICKS`, so `basedark` counts it.
+fn peek(observation: &AiObservation, memory: &mut AiDecisionMemory, analysis: &AiMapAnalysis) {
+    let tick = observation.tick;
+    let ts = observation.map.tile_size as f32;
+    let Some(enemy_main) = push::enemy_main(observation) else {
+        return;
+    };
+    let fields = enemy_fields(observation, analysis, enemy_main);
+    let state = &mut memory.jeff_v1_1.later_intel;
+    for (id, at) in &fields {
+        if observation
+            .owned
+            .iter()
+            .any(|unit| unit.hp > 0 && near((unit.x, unit.y), *at, PEEK_SEEN_TILES, ts))
+        {
+            state.field_seen.insert(*id, tick);
+        }
+    }
+    if let Some(peek) = state.peek {
+        let center = (peek.center.0 as f32, peek.center.1 as f32);
+        match observation
+            .owned
+            .iter()
+            .find(|unit| unit.id == peek.unit && unit.hp > 0)
+        {
+            None => {
+                state.held.push((peek.center, tick + HELD_TICKS));
+                state.peeks_lost += 1;
+                state.peek = None;
+                state.peek_done = tick;
+            }
+            Some(unit) => {
+                if near((unit.x, unit.y), center, PEEK_ARRIVE_TILES, ts)
+                    || tick.saturating_sub(peek.sent) >= PEEK_TIMEOUT_TICKS
+                {
+                    state.peek = None;
+                    state.peek_done = tick;
+                }
+            }
+        }
+        return;
+    }
+    let depots = observation
+        .owned
+        .iter()
+        .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.is_complete && unit.hp > 0)
+        .count();
+    if depots < 3 || tick.saturating_sub(state.peek_done) < PEEK_GAP_TICKS {
+        return;
+    }
+    let home = tile_center(observation.own_start_tile, observation.map.tile_size);
+    let seen = |id: &u32| state.field_seen.get(id).copied();
+    let Some((_, at)) = fields
+        .iter()
+        .filter(|(id, _)| seen(id).is_none_or(|at| tick.saturating_sub(at) >= PEEK_STALE_TICKS))
+        .min_by(|a, b| {
+            seen(&a.0).unwrap_or(0).cmp(&seen(&b.0).unwrap_or(0)).then(
+                dist2(a.1 .0, a.1 .1, home.0, home.1)
+                    .total_cmp(&dist2(b.1 .0, b.1 .1, home.0, home.1)),
+            )
+        })
+        .copied()
+    else {
+        return;
+    };
+    let reserved = memory.squad_reserved();
+    let unit = observation
+        .owned
+        .iter()
+        .filter(|unit| {
+            unit.kind == EntityKind::Rifleman
+                && unit.is_complete
+                && unit.hp > 0
+                && !reserved.contains(&unit.id)
+                && !memory.rush_reserved(unit.id)
+                && !memory.stays_out_of_home_defense(unit.id)
+                && !memory.jeff_v1_1.natural.holds(unit.id)
+                && !memory.jeff_v1_1.natclear.holds(unit.id)
+                && !memory.jeff_v1_1.home_guard.holds(unit.id)
+                && !memory.later_bases.guards.contains(&unit.id)
+        })
+        .min_by(|a, b| {
+            dist2(a.x, a.y, at.0, at.1)
+                .total_cmp(&dist2(b.x, b.y, at.0, at.1))
+                .then(a.id.cmp(&b.id))
+        })
+        .map(|unit| unit.id);
+    let Some(unit) = unit else {
+        return;
+    };
+    let state = &mut memory.jeff_v1_1.later_intel;
+    state.peek = Some(Peek {
+        unit,
+        center: (at.0 as i32, at.1 as i32),
+        sent: tick,
+        ordered: 0,
+    });
+    state.peeks += 1;
 }
 
 /// What the site search passes over, read from memory once per search.
@@ -443,10 +603,34 @@ pub(in crate::ai_core::decision) fn finish(
     observation: &AiObservation,
     memory: &mut AiDecisionMemory,
 ) {
-    if !on(memory) {
+    if !on(memory) && !peek_on(memory) {
         return;
     }
     let tick = observation.tick;
+    if let Some(peek) = memory.jeff_v1_1.later_intel.peek.as_mut() {
+        if let Some(unit) = observation
+            .owned
+            .iter()
+            .find(|unit| unit.id == peek.unit && unit.hp > 0)
+        {
+            let held: BTreeSet<u32> = [peek.unit].into_iter().collect();
+            decision
+                .commands
+                .retain_mut(|command| super::matchup::strip(command, &held));
+            if peek.ordered == 0
+                || tick.saturating_sub(peek.ordered) >= REORDER_TICKS
+                || unit.state == AiEntityState::Idle
+            {
+                decision.commands.push(Command::Move {
+                    units: vec![peek.unit],
+                    x: peek.center.0 as f32,
+                    y: peek.center.1 as f32,
+                    queued: false,
+                });
+                peek.ordered = tick.max(1);
+            }
+        }
+    }
     let Some(scout) = memory.jeff_v1_1.later_intel.scout.as_mut() else {
         return;
     };
