@@ -1,0 +1,8234 @@
+{
+  "status": "candidate-keypose-preview-not-approved",
+  "uniqueDrawings": 16,
+  "temporaryHolds": "One run key pose held during movement; missing equip and launch intermediates reuse nearest key; intermediate headings snap to cardinal art",
+  "referenceSpans": [
+    46.5,
+    46.5,
+    41,
+    38.23053987349718
+  ],
+  "seedSpans": [
+    158.5,
+    158,
+    156.5,
+    163.5
+  ],
+  "sharedScale": 0.4607688256977357,
+  "unit": "panzerfaust",
+  "roles": [
+    "idle",
+    "rifle-aim",
+    "run-1",
+    "run-2",
+    "run-3",
+    "run-4",
+    "run-5",
+    "run-6",
+    "equip-reach",
+    "equip-unsling",
+    "equip-shoulder",
+    "launcher-aim",
+    "launcher-release",
+    "launcher-recover",
+    "launcher-stow",
+    "rifle-shot"
+  ],
+  "frameCount": 256,
+  "worldScale": 0.6,
+  "maxAlphaError": 1,
+  "registrations": [
+    {
+      "frame": 0,
+      "heading": "south",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 143,
+        "y": 262
+      }
+    },
+    {
+      "frame": 1,
+      "heading": "south",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 143,
+        "y": 262
+      }
+    },
+    {
+      "frame": 2,
+      "heading": "south",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 146,
+        "y": 272
+      }
+    },
+    {
+      "frame": 3,
+      "heading": "south",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 146,
+        "y": 272
+      }
+    },
+    {
+      "frame": 4,
+      "heading": "south",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 146,
+        "y": 272
+      }
+    },
+    {
+      "frame": 5,
+      "heading": "south",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 146,
+        "y": 272
+      }
+    },
+    {
+      "frame": 6,
+      "heading": "south",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 146,
+        "y": 272
+      }
+    },
+    {
+      "frame": 7,
+      "heading": "south",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 146,
+        "y": 272
+      }
+    },
+    {
+      "frame": 8,
+      "heading": "south",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 9,
+      "heading": "south",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 10,
+      "heading": "south",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 11,
+      "heading": "south",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 233
+      }
+    },
+    {
+      "frame": 12,
+      "heading": "south",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 233
+      }
+    },
+    {
+      "frame": 13,
+      "heading": "south",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 233
+      }
+    },
+    {
+      "frame": 14,
+      "heading": "south",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 15,
+      "heading": "south",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 143,
+        "y": 262
+      }
+    },
+    {
+      "frame": 16,
+      "heading": "ssw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 260
+      }
+    },
+    {
+      "frame": 17,
+      "heading": "ssw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 260
+      }
+    },
+    {
+      "frame": 18,
+      "heading": "ssw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 271
+      }
+    },
+    {
+      "frame": 19,
+      "heading": "ssw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 271
+      }
+    },
+    {
+      "frame": 20,
+      "heading": "ssw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 271
+      }
+    },
+    {
+      "frame": 21,
+      "heading": "ssw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 271
+      }
+    },
+    {
+      "frame": 22,
+      "heading": "ssw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 271
+      }
+    },
+    {
+      "frame": 23,
+      "heading": "ssw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 271
+      }
+    },
+    {
+      "frame": 24,
+      "heading": "ssw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 25,
+      "heading": "ssw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 26,
+      "heading": "ssw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 27,
+      "heading": "ssw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 233
+      }
+    },
+    {
+      "frame": 28,
+      "heading": "ssw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 233
+      }
+    },
+    {
+      "frame": 29,
+      "heading": "ssw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 233
+      }
+    },
+    {
+      "frame": 30,
+      "heading": "ssw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 31,
+      "heading": "ssw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 260
+      }
+    },
+    {
+      "frame": 32,
+      "heading": "sw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 140,
+        "y": 256
+      }
+    },
+    {
+      "frame": 33,
+      "heading": "sw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 140,
+        "y": 256
+      }
+    },
+    {
+      "frame": 34,
+      "heading": "sw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 91,
+        "y": 246
+      }
+    },
+    {
+      "frame": 35,
+      "heading": "sw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 91,
+        "y": 246
+      }
+    },
+    {
+      "frame": 36,
+      "heading": "sw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 91,
+        "y": 246
+      }
+    },
+    {
+      "frame": 37,
+      "heading": "sw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 91,
+        "y": 246
+      }
+    },
+    {
+      "frame": 38,
+      "heading": "sw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 91,
+        "y": 246
+      }
+    },
+    {
+      "frame": 39,
+      "heading": "sw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 91,
+        "y": 246
+      }
+    },
+    {
+      "frame": 40,
+      "heading": "sw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 70,
+        "y": 123
+      }
+    },
+    {
+      "frame": 41,
+      "heading": "sw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 70,
+        "y": 123
+      }
+    },
+    {
+      "frame": 42,
+      "heading": "sw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 70,
+        "y": 123
+      }
+    },
+    {
+      "frame": 43,
+      "heading": "sw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 112
+      }
+    },
+    {
+      "frame": 44,
+      "heading": "sw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 112
+      }
+    },
+    {
+      "frame": 45,
+      "heading": "sw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 59,
+        "y": 112
+      }
+    },
+    {
+      "frame": 46,
+      "heading": "sw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 70,
+        "y": 123
+      }
+    },
+    {
+      "frame": 47,
+      "heading": "sw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 140,
+        "y": 256
+      }
+    },
+    {
+      "frame": 48,
+      "heading": "wsw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 108,
+        "y": 210
+      }
+    },
+    {
+      "frame": 49,
+      "heading": "wsw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 108,
+        "y": 210
+      }
+    },
+    {
+      "frame": 50,
+      "heading": "wsw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 51,
+      "heading": "wsw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 52,
+      "heading": "wsw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 53,
+      "heading": "wsw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 54,
+      "heading": "wsw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 55,
+      "heading": "wsw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 56,
+      "heading": "wsw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 115
+      }
+    },
+    {
+      "frame": 57,
+      "heading": "wsw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 115
+      }
+    },
+    {
+      "frame": 58,
+      "heading": "wsw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 115
+      }
+    },
+    {
+      "frame": 59,
+      "heading": "wsw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 55,
+        "y": 107
+      }
+    },
+    {
+      "frame": 60,
+      "heading": "wsw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 55,
+        "y": 107
+      }
+    },
+    {
+      "frame": 61,
+      "heading": "wsw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 55,
+        "y": 107
+      }
+    },
+    {
+      "frame": 62,
+      "heading": "wsw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 115
+      }
+    },
+    {
+      "frame": 63,
+      "heading": "wsw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 108,
+        "y": 210
+      }
+    },
+    {
+      "frame": 64,
+      "heading": "west",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 108,
+        "y": 210
+      }
+    },
+    {
+      "frame": 65,
+      "heading": "west",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 108,
+        "y": 210
+      }
+    },
+    {
+      "frame": 66,
+      "heading": "west",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 67,
+      "heading": "west",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 68,
+      "heading": "west",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 69,
+      "heading": "west",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 70,
+      "heading": "west",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 71,
+      "heading": "west",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 88,
+        "y": 241
+      }
+    },
+    {
+      "frame": 72,
+      "heading": "west",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 115
+      }
+    },
+    {
+      "frame": 73,
+      "heading": "west",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 115
+      }
+    },
+    {
+      "frame": 74,
+      "heading": "west",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 115
+      }
+    },
+    {
+      "frame": 75,
+      "heading": "west",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 55,
+        "y": 107
+      }
+    },
+    {
+      "frame": 76,
+      "heading": "west",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 55,
+        "y": 107
+      }
+    },
+    {
+      "frame": 77,
+      "heading": "west",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 55,
+        "y": 107
+      }
+    },
+    {
+      "frame": 78,
+      "heading": "west",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 65,
+        "y": 115
+      }
+    },
+    {
+      "frame": 79,
+      "heading": "west",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 108,
+        "y": 210
+      }
+    },
+    {
+      "frame": 80,
+      "heading": "wnw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 111
+      }
+    },
+    {
+      "frame": 81,
+      "heading": "wnw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 111
+      }
+    },
+    {
+      "frame": 82,
+      "heading": "wnw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 94,
+        "y": 205
+      }
+    },
+    {
+      "frame": 83,
+      "heading": "wnw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 94,
+        "y": 205
+      }
+    },
+    {
+      "frame": 84,
+      "heading": "wnw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 94,
+        "y": 205
+      }
+    },
+    {
+      "frame": 85,
+      "heading": "wnw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 94,
+        "y": 205
+      }
+    },
+    {
+      "frame": 86,
+      "heading": "wnw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 94,
+        "y": 205
+      }
+    },
+    {
+      "frame": 87,
+      "heading": "wnw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.83625496807286,
+        222
+      ],
+      "texturePivot": [
+        64,
+        108.41232227488152
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 94,
+        "y": 205
+      }
+    },
+    {
+      "frame": 88,
+      "heading": "wnw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 67,
+        "y": 108
+      }
+    },
+    {
+      "frame": 89,
+      "heading": "wnw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 67,
+        "y": 108
+      }
+    },
+    {
+      "frame": 90,
+      "heading": "wnw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 67,
+        "y": 108
+      }
+    },
+    {
+      "frame": 91,
+      "heading": "wnw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 56,
+        "y": 98
+      }
+    },
+    {
+      "frame": 92,
+      "heading": "wnw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 56,
+        "y": 98
+      }
+    },
+    {
+      "frame": 93,
+      "heading": "wnw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 56,
+        "y": 98
+      }
+    },
+    {
+      "frame": 94,
+      "heading": "wnw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        221.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 67,
+        "y": 108
+      }
+    },
+    {
+      "frame": 95,
+      "heading": "wnw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        222
+      ],
+      "texturePivot": [
+        64,
+        107.03001579778831
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 139,
+        "y": 111
+      }
+    },
+    {
+      "frame": 96,
+      "heading": "nw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 118,
+        "y": 88
+      }
+    },
+    {
+      "frame": 97,
+      "heading": "nw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 118,
+        "y": 88
+      }
+    },
+    {
+      "frame": 98,
+      "heading": "nw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 121,
+        "y": 88
+      }
+    },
+    {
+      "frame": 99,
+      "heading": "nw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 121,
+        "y": 88
+      }
+    },
+    {
+      "frame": 100,
+      "heading": "nw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 121,
+        "y": 88
+      }
+    },
+    {
+      "frame": 101,
+      "heading": "nw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 121,
+        "y": 88
+      }
+    },
+    {
+      "frame": 102,
+      "heading": "nw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 121,
+        "y": 88
+      }
+    },
+    {
+      "frame": 103,
+      "heading": "nw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 121,
+        "y": 88
+      }
+    },
+    {
+      "frame": 104,
+      "heading": "nw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 43
+      }
+    },
+    {
+      "frame": 105,
+      "heading": "nw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 43
+      }
+    },
+    {
+      "frame": 106,
+      "heading": "nw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 43
+      }
+    },
+    {
+      "frame": 107,
+      "heading": "nw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 157,
+        "y": 48
+      }
+    },
+    {
+      "frame": 108,
+      "heading": "nw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 157,
+        "y": 48
+      }
+    },
+    {
+      "frame": 109,
+      "heading": "nw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 157,
+        "y": 48
+      }
+    },
+    {
+      "frame": 110,
+      "heading": "nw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 43
+      }
+    },
+    {
+      "frame": 111,
+      "heading": "nw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 118,
+        "y": 88
+      }
+    },
+    {
+      "frame": 112,
+      "heading": "nnw",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 120,
+        "y": 86
+      }
+    },
+    {
+      "frame": 113,
+      "heading": "nnw",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 120,
+        "y": 86
+      }
+    },
+    {
+      "frame": 114,
+      "heading": "nnw",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 115,
+      "heading": "nnw",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 116,
+      "heading": "nnw",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 117,
+      "heading": "nnw",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 118,
+      "heading": "nnw",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 119,
+      "heading": "nnw",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 120,
+      "heading": "nnw",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 43
+      }
+    },
+    {
+      "frame": 121,
+      "heading": "nnw",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 43
+      }
+    },
+    {
+      "frame": 122,
+      "heading": "nnw",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 43
+      }
+    },
+    {
+      "frame": 123,
+      "heading": "nnw",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 161,
+        "y": 44
+      }
+    },
+    {
+      "frame": 124,
+      "heading": "nnw",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 161,
+        "y": 44
+      }
+    },
+    {
+      "frame": 125,
+      "heading": "nnw",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 161,
+        "y": 44
+      }
+    },
+    {
+      "frame": 126,
+      "heading": "nnw",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 43
+      }
+    },
+    {
+      "frame": 127,
+      "heading": "nnw",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 120,
+        "y": 86
+      }
+    },
+    {
+      "frame": 128,
+      "heading": "north",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 120,
+        "y": 86
+      }
+    },
+    {
+      "frame": 129,
+      "heading": "north",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 120,
+        "y": 86
+      }
+    },
+    {
+      "frame": 130,
+      "heading": "north",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 131,
+      "heading": "north",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 132,
+      "heading": "north",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 133,
+      "heading": "north",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 134,
+      "heading": "north",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 135,
+      "heading": "north",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 82
+      }
+    },
+    {
+      "frame": 136,
+      "heading": "north",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 179,
+        "y": 41
+      }
+    },
+    {
+      "frame": 137,
+      "heading": "north",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 179,
+        "y": 41
+      }
+    },
+    {
+      "frame": 138,
+      "heading": "north",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 179,
+        "y": 41
+      }
+    },
+    {
+      "frame": 139,
+      "heading": "north",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 161,
+        "y": 44
+      }
+    },
+    {
+      "frame": 140,
+      "heading": "north",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 161,
+        "y": 44
+      }
+    },
+    {
+      "frame": 141,
+      "heading": "north",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 161,
+        "y": 44
+      }
+    },
+    {
+      "frame": 142,
+      "heading": "north",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 179,
+        "y": 41
+      }
+    },
+    {
+      "frame": 143,
+      "heading": "north",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 120,
+        "y": 86
+      }
+    },
+    {
+      "frame": 144,
+      "heading": "nne",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 141,
+        "y": 90
+      }
+    },
+    {
+      "frame": 145,
+      "heading": "nne",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 141,
+        "y": 90
+      }
+    },
+    {
+      "frame": 146,
+      "heading": "nne",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 132,
+        "y": 82
+      }
+    },
+    {
+      "frame": 147,
+      "heading": "nne",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 132,
+        "y": 82
+      }
+    },
+    {
+      "frame": 148,
+      "heading": "nne",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 132,
+        "y": 82
+      }
+    },
+    {
+      "frame": 149,
+      "heading": "nne",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 132,
+        "y": 82
+      }
+    },
+    {
+      "frame": 150,
+      "heading": "nne",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 132,
+        "y": 82
+      }
+    },
+    {
+      "frame": 151,
+      "heading": "nne",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        137.72647064207365,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        100.80963665086887
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 132,
+        "y": 82
+      }
+    },
+    {
+      "frame": 152,
+      "heading": "nne",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 183,
+        "y": 42
+      }
+    },
+    {
+      "frame": 153,
+      "heading": "nne",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 183,
+        "y": 42
+      }
+    },
+    {
+      "frame": 154,
+      "heading": "nne",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 183,
+        "y": 42
+      }
+    },
+    {
+      "frame": 155,
+      "heading": "nne",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 46
+      }
+    },
+    {
+      "frame": 156,
+      "heading": "nne",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 46
+      }
+    },
+    {
+      "frame": 157,
+      "heading": "nne",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        233
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 173,
+        "y": 46
+      }
+    },
+    {
+      "frame": 158,
+      "heading": "nne",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        230
+      ],
+      "texturePivot": [
+        64,
+        111.63770405476566
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 183,
+        "y": 42
+      }
+    },
+    {
+      "frame": 159,
+      "heading": "nne",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        110.94655081621906
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 141,
+        "y": 90
+      }
+    },
+    {
+      "frame": 160,
+      "heading": "ne",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 144,
+        "y": 55
+      }
+    },
+    {
+      "frame": 161,
+      "heading": "ne",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 144,
+        "y": 55
+      }
+    },
+    {
+      "frame": 162,
+      "heading": "ne",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 150,
+        "y": 56
+      }
+    },
+    {
+      "frame": 163,
+      "heading": "ne",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 150,
+        "y": 56
+      }
+    },
+    {
+      "frame": 164,
+      "heading": "ne",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 150,
+        "y": 56
+      }
+    },
+    {
+      "frame": 165,
+      "heading": "ne",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 150,
+        "y": 56
+      }
+    },
+    {
+      "frame": 166,
+      "heading": "ne",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 150,
+        "y": 56
+      }
+    },
+    {
+      "frame": 167,
+      "heading": "ne",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 150,
+        "y": 56
+      }
+    },
+    {
+      "frame": 168,
+      "heading": "ne",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 221,
+        "y": 91
+      }
+    },
+    {
+      "frame": 169,
+      "heading": "ne",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 221,
+        "y": 91
+      }
+    },
+    {
+      "frame": 170,
+      "heading": "ne",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 221,
+        "y": 91
+      }
+    },
+    {
+      "frame": 171,
+      "heading": "ne",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 106
+      }
+    },
+    {
+      "frame": 172,
+      "heading": "ne",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 106
+      }
+    },
+    {
+      "frame": 173,
+      "heading": "ne",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 106
+      }
+    },
+    {
+      "frame": 174,
+      "heading": "ne",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 221,
+        "y": 91
+      }
+    },
+    {
+      "frame": 175,
+      "heading": "ne",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 144,
+        "y": 55
+      }
+    },
+    {
+      "frame": 176,
+      "heading": "ene",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 185,
+        "y": 142
+      }
+    },
+    {
+      "frame": 177,
+      "heading": "ene",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 185,
+        "y": 142
+      }
+    },
+    {
+      "frame": 178,
+      "heading": "ene",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 227,
+        "y": 219
+      }
+    },
+    {
+      "frame": 179,
+      "heading": "ene",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 227,
+        "y": 219
+      }
+    },
+    {
+      "frame": 180,
+      "heading": "ene",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 227,
+        "y": 219
+      }
+    },
+    {
+      "frame": 181,
+      "heading": "ene",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 227,
+        "y": 219
+      }
+    },
+    {
+      "frame": 182,
+      "heading": "ene",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 227,
+        "y": 219
+      }
+    },
+    {
+      "frame": 183,
+      "heading": "ene",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 227,
+        "y": 219
+      }
+    },
+    {
+      "frame": 184,
+      "heading": "ene",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 94
+      }
+    },
+    {
+      "frame": 185,
+      "heading": "ene",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 94
+      }
+    },
+    {
+      "frame": 186,
+      "heading": "ene",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 94
+      }
+    },
+    {
+      "frame": 187,
+      "heading": "ene",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 106
+      }
+    },
+    {
+      "frame": 188,
+      "heading": "ene",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 106
+      }
+    },
+    {
+      "frame": 189,
+      "heading": "ene",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 106
+      }
+    },
+    {
+      "frame": 190,
+      "heading": "ene",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 94
+      }
+    },
+    {
+      "frame": 191,
+      "heading": "ene",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 185,
+        "y": 142
+      }
+    },
+    {
+      "frame": 192,
+      "heading": "east",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 198,
+        "y": 246
+      }
+    },
+    {
+      "frame": 193,
+      "heading": "east",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 198,
+        "y": 246
+      }
+    },
+    {
+      "frame": 194,
+      "heading": "east",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 222
+      }
+    },
+    {
+      "frame": 195,
+      "heading": "east",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 222
+      }
+    },
+    {
+      "frame": 196,
+      "heading": "east",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 222
+      }
+    },
+    {
+      "frame": 197,
+      "heading": "east",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 222
+      }
+    },
+    {
+      "frame": 198,
+      "heading": "east",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 222
+      }
+    },
+    {
+      "frame": 199,
+      "heading": "east",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 222
+      }
+    },
+    {
+      "frame": 200,
+      "heading": "east",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 94
+      }
+    },
+    {
+      "frame": 201,
+      "heading": "east",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 94
+      }
+    },
+    {
+      "frame": 202,
+      "heading": "east",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 94
+      }
+    },
+    {
+      "frame": 203,
+      "heading": "east",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 106
+      }
+    },
+    {
+      "frame": 204,
+      "heading": "east",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 106
+      }
+    },
+    {
+      "frame": 205,
+      "heading": "east",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 106
+      }
+    },
+    {
+      "frame": 206,
+      "heading": "east",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 223,
+        "y": 94
+      }
+    },
+    {
+      "frame": 207,
+      "heading": "east",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 198,
+        "y": 246
+      }
+    },
+    {
+      "frame": 208,
+      "heading": "ese",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 198,
+        "y": 247
+      }
+    },
+    {
+      "frame": 209,
+      "heading": "ese",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 198,
+        "y": 247
+      }
+    },
+    {
+      "frame": 210,
+      "heading": "ese",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 225
+      }
+    },
+    {
+      "frame": 211,
+      "heading": "ese",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 225
+      }
+    },
+    {
+      "frame": 212,
+      "heading": "ese",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 225
+      }
+    },
+    {
+      "frame": 213,
+      "heading": "ese",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 225
+      }
+    },
+    {
+      "frame": 214,
+      "heading": "ese",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 225
+      }
+    },
+    {
+      "frame": 215,
+      "heading": "ese",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        169.12558069484592,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 228,
+        "y": 225
+      }
+    },
+    {
+      "frame": 216,
+      "heading": "ese",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 220,
+        "y": 108
+      }
+    },
+    {
+      "frame": 217,
+      "heading": "ese",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 220,
+        "y": 108
+      }
+    },
+    {
+      "frame": 218,
+      "heading": "ese",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 220,
+        "y": 108
+      }
+    },
+    {
+      "frame": 219,
+      "heading": "ese",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 111
+      }
+    },
+    {
+      "frame": 220,
+      "heading": "ese",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 111
+      }
+    },
+    {
+      "frame": 221,
+      "heading": "ese",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        235.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 247,
+        "y": 111
+      }
+    },
+    {
+      "frame": 222,
+      "heading": "ese",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        230.5
+      ],
+      "texturePivot": [
+        64,
+        110.48578199052133
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 220,
+        "y": 108
+      }
+    },
+    {
+      "frame": 223,
+      "heading": "ese",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        220.5
+      ],
+      "texturePivot": [
+        64,
+        106.79963138493943
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 198,
+        "y": 247
+      }
+    },
+    {
+      "frame": 224,
+      "heading": "se",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 185,
+        "y": 248
+      }
+    },
+    {
+      "frame": 225,
+      "heading": "se",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 185,
+        "y": 248
+      }
+    },
+    {
+      "frame": 226,
+      "heading": "se",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 152,
+        "y": 269
+      }
+    },
+    {
+      "frame": 227,
+      "heading": "se",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 152,
+        "y": 269
+      }
+    },
+    {
+      "frame": 228,
+      "heading": "se",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 152,
+        "y": 269
+      }
+    },
+    {
+      "frame": 229,
+      "heading": "se",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 152,
+        "y": 269
+      }
+    },
+    {
+      "frame": 230,
+      "heading": "se",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 152,
+        "y": 269
+      }
+    },
+    {
+      "frame": 231,
+      "heading": "se",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 152,
+        "y": 269
+      }
+    },
+    {
+      "frame": 232,
+      "heading": "se",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 233,
+      "heading": "se",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 234,
+      "heading": "se",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 235,
+      "heading": "se",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 192,
+        "y": 173
+      }
+    },
+    {
+      "frame": 236,
+      "heading": "se",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 192,
+        "y": 173
+      }
+    },
+    {
+      "frame": 237,
+      "heading": "se",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 192,
+        "y": 173
+      }
+    },
+    {
+      "frame": 238,
+      "heading": "se",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 239,
+      "heading": "se",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 185,
+        "y": 248
+      }
+    },
+    {
+      "frame": 240,
+      "heading": "sse",
+      "pose": 0,
+      "role": "idle",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 185,
+        "y": 248
+      }
+    },
+    {
+      "frame": 241,
+      "heading": "sse",
+      "pose": 1,
+      "role": "rifle-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 185,
+        "y": 248
+      }
+    },
+    {
+      "frame": 242,
+      "heading": "sse",
+      "pose": 2,
+      "role": "run-1",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 151,
+        "y": 270
+      }
+    },
+    {
+      "frame": 243,
+      "heading": "sse",
+      "pose": 3,
+      "role": "run-2",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 151,
+        "y": 270
+      }
+    },
+    {
+      "frame": 244,
+      "heading": "sse",
+      "pose": 4,
+      "role": "run-3",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 151,
+        "y": 270
+      }
+    },
+    {
+      "frame": 245,
+      "heading": "sse",
+      "pose": 5,
+      "role": "run-4",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 151,
+        "y": 270
+      }
+    },
+    {
+      "frame": 246,
+      "heading": "sse",
+      "pose": 6,
+      "role": "run-5",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 151,
+        "y": 270
+      }
+    },
+    {
+      "frame": 247,
+      "heading": "sse",
+      "pose": 7,
+      "role": "run-6",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        127.43718876891876,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        104.49578725645077
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 151,
+        "y": 270
+      }
+    },
+    {
+      "frame": 248,
+      "heading": "sse",
+      "pose": 8,
+      "role": "equip-reach",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 249,
+      "heading": "sse",
+      "pose": 9,
+      "role": "equip-unsling",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 250,
+      "heading": "sse",
+      "pose": 10,
+      "role": "equip-shoulder",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 251,
+      "heading": "sse",
+      "pose": 11,
+      "role": "launcher-aim",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 233
+      }
+    },
+    {
+      "frame": 252,
+      "heading": "sse",
+      "pose": 12,
+      "role": "launcher-release",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 233
+      }
+    },
+    {
+      "frame": 253,
+      "heading": "sse",
+      "pose": 13,
+      "role": "launcher-recover",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        256.5
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 131,
+        "y": 233
+      }
+    },
+    {
+      "frame": 254,
+      "heading": "sse",
+      "pose": 14,
+      "role": "launcher-stow",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        64,
+        112
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "launcher-olive",
+      "muzzleSourcePixel": {
+        "x": 174,
+        "y": 247
+      }
+    },
+    {
+      "frame": 255,
+      "heading": "sse",
+      "pose": 15,
+      "role": "rifle-shot",
+      "file": "sources/cardinal-keyposes.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        228.5
+      ],
+      "texturePivot": [
+        64,
+        109.10347551342812
+      ],
+      "scale": 0.4607688256977357,
+      "worldScale": 0.6,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "prone": false,
+      "muzzleMaterial": "weapon-steel",
+      "muzzleSourcePixel": {
+        "x": 185,
+        "y": 248
+      }
+    }
+  ]
+}

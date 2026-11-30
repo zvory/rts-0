@@ -1,0 +1,219 @@
+{
+  "status": "candidate-guides",
+  "headings": [
+    "north",
+    "east",
+    "south",
+    "west"
+  ],
+  "roles": [
+    "idle",
+    "run-2",
+    "equip-unsling",
+    "launcher-aim"
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "pixelsPerMetre": 120,
+  "cellSize": 512,
+  "anchor": [
+    256,
+    235
+  ],
+  "cells": [
+    {
+      "row": 0,
+      "column": 0,
+      "heading": "north",
+      "role": "idle",
+      "bounds": {
+        "left": 211.785985430978,
+        "top": 98.23286768897313,
+        "right": 300.17670421400203,
+        "bottom": 244.32785802038572
+      }
+    },
+    {
+      "row": 0,
+      "column": 1,
+      "heading": "north",
+      "role": "run-2",
+      "bounds": {
+        "left": 211.80646267943246,
+        "top": 95.65279375748594,
+        "right": 300.19168630184475,
+        "bottom": 264.3283129317533
+      }
+    },
+    {
+      "row": 0,
+      "column": 2,
+      "heading": "north",
+      "role": "equip-unsling",
+      "bounds": {
+        "left": 210.6151139561652,
+        "top": 35.455650186466784,
+        "right": 301.3848860438348,
+        "bottom": 244.32785802038572
+      }
+    },
+    {
+      "row": 0,
+      "column": 3,
+      "heading": "north",
+      "role": "launcher-aim",
+      "bounds": {
+        "left": 211.104140267454,
+        "top": 21.689815714041686,
+        "right": 300.895859732546,
+        "bottom": 244.32785802038572
+      }
+    },
+    {
+      "row": 1,
+      "column": 0,
+      "heading": "east",
+      "role": "idle",
+      "bounds": {
+        "left": 221.2,
+        "top": 65.30273828448549,
+        "right": 293.70762993649095,
+        "bottom": 253.63690225952456
+      }
+    },
+    {
+      "row": 1,
+      "column": 1,
+      "heading": "east",
+      "role": "run-2",
+      "bounds": {
+        "left": 203.73066715912148,
+        "top": 66.16310293901202,
+        "right": 317.62933284087853,
+        "bottom": 252.08819794270457
+      }
+    },
+    {
+      "row": 1,
+      "column": 2,
+      "heading": "east",
+      "role": "equip-unsling",
+      "bounds": {
+        "left": 235.6,
+        "top": 99.20761464283575,
+        "right": 395.2,
+        "bottom": 253.63690225952456
+      }
+    },
+    {
+      "row": 1,
+      "column": 3,
+      "heading": "east",
+      "role": "launcher-aim",
+      "bounds": {
+        "left": 235.6,
+        "top": 99.20761464283575,
+        "right": 395.2,
+        "bottom": 253.63690225952456
+      }
+    },
+    {
+      "row": 2,
+      "column": 0,
+      "heading": "south",
+      "role": "idle",
+      "bounds": {
+        "left": 211.82329578599797,
+        "top": 69.23466809707264,
+        "right": 300.21401456902197,
+        "bottom": 256.1236474581472
+      }
+    },
+    {
+      "row": 2,
+      "column": 1,
+      "heading": "south",
+      "role": "run-2",
+      "bounds": {
+        "left": 211.80831369815527,
+        "top": 73.53547133761293,
+        "right": 300.19353732056754,
+        "bottom": 267.1775340009495
+      }
+    },
+    {
+      "row": 2,
+      "column": 2,
+      "heading": "south",
+      "role": "equip-unsling",
+      "bounds": {
+        "left": 210.6151139561652,
+        "top": 98.35632686693626,
+        "right": 301.3848860438348,
+        "bottom": 266.6011692499469
+      }
+    },
+    {
+      "row": 2,
+      "column": 3,
+      "heading": "south",
+      "role": "launcher-aim",
+      "bounds": {
+        "left": 211.104140267454,
+        "top": 98.35632686693626,
+        "right": 300.895859732546,
+        "bottom": 256.1236474581472
+      }
+    },
+    {
+      "row": 3,
+      "column": 0,
+      "heading": "west",
+      "role": "idle",
+      "bounds": {
+        "left": 218.29237006350908,
+        "top": 99.20761464283575,
+        "right": 290.8,
+        "bottom": 253.63690225952456
+      }
+    },
+    {
+      "row": 3,
+      "column": 1,
+      "heading": "west",
+      "role": "run-2",
+      "bounds": {
+        "left": 194.37066715912147,
+        "top": 100.06797929736231,
+        "right": 308.2693328408785,
+        "bottom": 240.74752105251787
+      }
+    },
+    {
+      "row": 3,
+      "column": 2,
+      "heading": "west",
+      "role": "equip-unsling",
+      "bounds": {
+        "left": 116.80000000000001,
+        "top": 99.20761464283575,
+        "right": 276.4,
+        "bottom": 253.63690225952456
+      }
+    },
+    {
+      "row": 3,
+      "column": 3,
+      "heading": "west",
+      "role": "launcher-aim",
+      "bounds": {
+        "left": 116.80000000000001,
+        "top": 99.20761464283575,
+        "right": 276.4,
+        "bottom": 253.63690225952456
+      }
+    }
+  ]
+}
