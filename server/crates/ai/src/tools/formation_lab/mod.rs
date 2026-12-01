@@ -73,12 +73,11 @@ const ENEMY_LINE: (f32, f32) = (96.0, 92.0);
 const ENEMY_FACES: (f32, f32) = (58.0, 75.0);
 
 // The course on Classic (155x126 tiles; candidate main at (23,9), top left):
-// 1. "lake gap": from the main south to (40,38), facing east. The north-west lake blocks
-//    x 0-36 at y 20-30; an own building wall at y 24 from x 42 east leaves a ~5-tile choke
-//    between the lake and the wall (or a long detour around the wall's east end).
-// 2. "wall gap": from (40,38) south to (58,80), facing the enemy group to the south-east. An
-//    own building wall at y 62 from the west shore to x 60 leaves one ~5-tile gap against the
-//    central lake's west shore; an own Depot at base site (48,73) sits beside the exit.
+// Obstacles are only the map's own terrain (lakes, rocks, resources) and the bases' Depots.
+// 1. "north lake": from the main south past the north-west lake (x 0-36, y 20-30) to (40,38),
+//    facing east.
+// 2. "central lake": from (40,38) south past the central lake's west shore to (58,80), facing
+//    the enemy group to the south-east; an own Depot at base site (48,73) sits near the goal.
 // 3. "fight": six enemy Tanks park abreast at (96,92) facing the approach and hold. The goal is
 //    seven tiles behind them, so the line must form, point, then attack-move through.
 fn course() -> Vec<Leg> {
@@ -87,14 +86,14 @@ fn course() -> Vec<Leg> {
     let len = (dx * dx + dy * dy).det_sqrt();
     vec![
         Leg {
-            name: "lake gap",
+            name: "north lake",
             goal: (40.0, 38.0),
             enemy: (75.0, 38.0),
             timeout: 3000,
             fight: false,
         },
         Leg {
-            name: "wall gap",
+            name: "central lake",
             goal: (58.0, 80.0),
             enemy,
             timeout: 3000,
@@ -263,13 +262,6 @@ fn setup(game: &mut Game, tanks: usize) -> Result<(), String> {
     }
     for site in [(133.0, 74.0), (105.0, 52.0)] {
         spawn_near(game, ENEMY, EntityKind::ResourceDepot, site);
-    }
-    // Leg 1 wall at y 24 from x 42 east; leg 2 wall at y 62 from the west shore to x 60.
-    for x in (42..=60).step_by(3) {
-        spawn_near(game, CANDIDATE, EntityKind::Barracks, (x as f32, 24.0));
-    }
-    for x in (18..=60).step_by(3) {
-        spawn_near(game, CANDIDATE, EntityKind::Barracks, (x as f32, 62.0));
     }
     // Candidate Tanks in rows of four east of the main's resource field.
     for i in 0..tanks {

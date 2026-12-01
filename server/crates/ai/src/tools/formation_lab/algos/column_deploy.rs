@@ -3,9 +3,10 @@
 //! All Tanks follow one shared ground route as a column to a staging point: the goal, or on a
 //! fight 15 tiles short of the enemy. Once half of them are within 8 tiles of it, the group deploys
 //! into a line perpendicular to the enemy direction (ranks of at most 6, 2 tiles apart), with the
-//! front-most Tanks taking the front rank and keeping their left-to-right order. When 90% stand in
-//! their slots, each Tank points at the enemy. When 90% face within 20 degrees of it, every Tank
-//! attack-moves to its slot shifted forward by the staging-to-goal offset.
+//! front-most Tanks taking the front rank and keeping their left-to-right order. When 75% stand in
+//! their slots, or after 15 seconds, each Tank points at the enemy. When 75% face within 20 degrees
+//! of it, or after 3 seconds, every Tank attack-moves to its slot shifted forward by the
+//! staging-to-goal offset; stragglers are never waited for.
 
 use super::super::formation::Formation;
 use crate::sdk::{AiActions, AiFrame, EntityKind, UnitGroup, WorldQueries};
@@ -164,7 +165,8 @@ impl Formation for ColumnDeploy {
                 let in_slot = |t: &(u32, P, Option<f32>)| {
                     self.slots.get(&t.0).is_some_and(|s| at(t.1, *s, 1.5))
                 };
-                if live.iter().filter(|t| in_slot(t)).count() as f32 >= 0.9 * n {
+                // Decisions run every nine ticks: 50 is about 15 seconds.
+                if live.iter().filter(|t| in_slot(t)).count() as f32 >= 0.75 * n || self.decisions >= 50 {
                     self.phase = Phase::Pointing;
                     self.decisions = 0;
                     for t in &live {
@@ -188,7 +190,8 @@ impl Formation for ColumnDeploy {
                         diff.min(std::f32::consts::TAU - diff) <= 20f32.to_radians()
                     })
                 };
-                if live.iter().filter(|t| aligned(t)).count() as f32 >= 0.9 * n {
+                // 10 decisions is about 3 seconds.
+                if live.iter().filter(|t| aligned(t)).count() as f32 >= 0.75 * n || self.decisions >= 10 {
                     self.phase = Phase::Advancing;
                     let shift = sub(goal, self.staging);
                     for t in &live {

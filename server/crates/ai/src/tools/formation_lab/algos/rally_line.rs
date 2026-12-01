@@ -1,9 +1,10 @@
 //! Rally line. The Tanks first Move to slots on a line perpendicular to the enemy direction,
 //! centred on the goal or, when the goal is within 15 tiles of the enemy, 15 tiles short of it;
 //! ranks hold at most 6 Tanks, 2 tiles apart, and Tanks nearer the enemy take the front rank,
-//! left Tanks the left slots, so paths do not cross. When 90% stand in their slots, every Tank
-//! points at the enemy. When 90% face within 20 degrees of it, every Tank attack-moves along its
-//! own lane to its slot shifted forward to the goal. The leg ends when 90% reach those points.
+//! left Tanks the left slots, so paths do not cross. When 75% stand in their slots, or 15 seconds
+//! after half of them do, every Tank points at the enemy. When 75% face within 20 degrees of it, or after 3
+//! seconds, every Tank attack-moves along its own lane to its slot shifted forward to the goal;
+//! stragglers are never waited for. The leg ends when 75% reach those points.
 
 use super::super::formation::Formation;
 use crate::sdk::{AiActions, AiEntityState, AiFrame, EntityKind, UnitGroup, WorldQueries};
@@ -15,6 +16,10 @@ const GAP_TILES: f32 = 2.0;
 const STANDOFF_TILES: f32 = 15.0;
 const ALIGNED_DEG: f32 = 20.0;
 const REISSUE_TICKS: u32 = 90;
+/// Go with whoever is ready once this share is ready, or once the phase has lasted this long.
+const READY_SHARE: usize = 75;
+const FORM_TICKS: u32 = 15 * rts_rules::balance::TICK_HZ;
+const POINT_TICKS: u32 = 3 * rts_rules::balance::TICK_HZ;
 
 #[derive(Default)]
 pub struct RallyLine {
@@ -22,6 +27,7 @@ pub struct RallyLine {
     shift: P,
     phase: u8, // 0 moving to line, 1 pointing, 2 advancing
     issued: BTreeMap<u32, u32>,
+    phase_since: Option<u32>,
 }
 
 fn sub(a: P, b: P) -> P {
@@ -118,7 +124,14 @@ impl Formation for RallyLine {
             if phase == 2 { (s.0 + self.shift.0, s.1 + self.shift.1) } else { s }
         };
         let near = |e: &&crate::sdk::AiEntity, p: P, r: f32| len(sub(e.position, p)) <= r * tile;
-        let share = |hits: usize| hits * 10 >= live.len() * 9;
+        let share = |hits: usize| hits * 100 >= live.len() * READY_SHARE;
+        let now = frame.tick();
+        let in_slots = live.iter().filter(|e| near(e, target(e.id, 0), 1.5)).count();
+        // The form-up clock starts once half the line stands; pointing's clock starts at once.
+        if self.phase != 0 || in_slots * 2 >= live.len() {
+            self.phase_since.get_or_insert(now);
+        }
+        let elapsed = self.phase_since.map_or(0, |since| now.saturating_sub(since));
         let aligned = |e: &&crate::sdk::AiEntity| {
             let want = sub(enemy, e.position);
             e.facing.is_some_and(|h| {
@@ -127,19 +140,21 @@ impl Formation for RallyLine {
             })
         };
         // Phase transitions.
-        if self.phase == 0 && share(live.iter().filter(|e| near(e, target(e.id, 0), 1.5)).count()) {
+        if self.phase == 0
+            && (elapsed >= FORM_TICKS || share(in_slots))
+        {
             self.phase = 1;
             self.issued.clear();
-        }
-        if self.phase == 1 && share(live.iter().filter(|e| aligned(e)).count()) {
+            self.phase_since = Some(now);
+        } else if self.phase == 1 && (elapsed >= POINT_TICKS || share(live.iter().filter(|e| aligned(e)).count())) {
             self.phase = 2;
             self.issued.clear();
+            self.phase_since = Some(now);
         }
         if self.phase == 2 && share(live.iter().filter(|e| near(e, target(e.id, 2), 2.5)).count()) {
             return true;
         }
         // Orders: once per phase, then again for idle Tanks that have not finished it.
-        let now = frame.tick();
         for e in &live {
             let fresh = !self.issued.contains_key(&e.id);
             let stale = self.issued.get(&e.id).is_some_and(|t| now.saturating_sub(*t) >= REISSUE_TICKS)

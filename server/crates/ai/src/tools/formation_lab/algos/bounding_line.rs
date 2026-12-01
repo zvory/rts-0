@@ -1,11 +1,11 @@
 //! Bounding line. The Tanks always travel as a line perpendicular to the enemy direction, in
 //! ranks of at most six, two tiles apart, with slots snapped to reachable ground. Each hop moves
 //! the line's center up to eight tiles along the ground route toward the final point, sorting
-//! Tanks into slots by their position along the line so paths do not cross. When 90% of the
-//! Tanks reach their slots the next hop starts at once, without pointing; a stalled Tank short of
-//! its slot is sent there again. At the final point
-//! (the goal, or 15 tiles short of the enemy when the goal lies past it) every Tank points at
-//! the enemy, and when 90% face within 20 degrees they all attack-move straight to the goal.
+//! Tanks into slots by their position along the line so paths do not cross. When 75% of the
+//! Tanks reach their slots, or after 10 seconds, the next hop starts at once, without pointing; a
+//! stalled Tank short of its slot is sent there again. At the final point (the goal, or 15 tiles
+//! short of the enemy when the goal lies past it) every Tank points at the enemy, and when 75%
+//! face within 20 degrees, or after 3 seconds, they all attack-move straight to the goal.
 
 use super::super::formation::Formation;
 use crate::sdk::{AiActions, AiFrame, EntityKind, UnitGroup, WorldQueries};
@@ -25,6 +25,8 @@ pub struct BoundingLine {
     slots: BTreeMap<u32, P>,
     final_hop: bool,
     last: BTreeMap<u32, P>,
+    /// Tick the current hop or pointing began; a phase that runs long goes without stragglers.
+    since: u32,
 }
 
 fn dist(a: P, b: P) -> f32 {
@@ -157,7 +159,8 @@ impl Formation for BoundingLine {
         let prev = std::mem::replace(&mut self.last, pos.iter().copied().collect());
         match self.phase {
             "" | "hopping" => {
-                if self.phase.is_empty() || (!self.final_hop && near(0.9, &self.slots)) {
+                let hop_over = near(0.75, &self.slots) || frame.tick().saturating_sub(self.since) >= 10 * 30;
+                if self.phase.is_empty() || (!self.final_hop && hop_over) {
                     let route: Vec<P> = q
                         .world_point(center.0, center.1)
                         .zip(q.world_point(target.0, target.1))
@@ -170,7 +173,8 @@ impl Formation for BoundingLine {
                     let f = unit(hop, enemy);
                     self.assign(actions, &pos, slots, (-f.1, f.0));
                     self.phase = "hopping";
-                } else if !near(0.9, &self.slots) {
+                    self.since = frame.tick();
+                } else if !hop_over {
                     for (id, p) in &pos {
                         let stalled = prev.get(id).is_some_and(|l| dist(*l, *p) < 0.1 * tile);
                         let Some(slot) = self.slots.get(id) else {
@@ -189,6 +193,7 @@ impl Formation for BoundingLine {
                         }
                     }
                     self.phase = "pointing";
+                    self.since = frame.tick();
                 }
                 false
             }
@@ -205,7 +210,7 @@ impl Formation for BoundingLine {
                         })
                     })
                     .count() as f32;
-                if aligned >= (0.9 * n).floor() {
+                if aligned >= (0.75 * n).floor() || frame.tick().saturating_sub(self.since) >= 3 * 30 {
                     self.phase = "advancing";
                     if !fight {
                         return true;
@@ -220,7 +225,7 @@ impl Formation for BoundingLine {
                 }
                 false
             }
-            _ => near(0.9, &self.slots),
+            _ => near(0.75, &self.slots),
         }
     }
 
