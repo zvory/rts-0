@@ -1,0 +1,445 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "modelIdentifier": "not exposed by tool",
+  "transparent_background": true,
+  "records": [
+    {
+      "pair": "ns",
+      "action": "layers",
+      "prompt": "prompts/ns-cartoon-layers.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-d4be9dae-5668-4895-8d33-1879974f7d98.png",
+      "promptSha256": "00e6d039eb3663894df1a8c575e383c75bd0e1c86eb54fda294762b69734b46a",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/ns-layers-guide.png",
+          "sha256": "6576e907ce221d1dd9445ef3dce8ce7133cc60c35eafa86667448fad1b3b9cff"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "output": "sources/ns-cartoon-layers.png",
+      "sha256": "32f0f1ab93bb23ecc9f27c8c03f58e5d493e656409249eeb955ed95dfeff3256"
+    },
+    {
+      "pair": "ns",
+      "action": "setup",
+      "prompt": "prompts/ns-cartoon-setup.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-3d33199f-7c09-4b3e-9e30-4cccc8c0eb15.png",
+      "promptSha256": "5058d99d1983657ec9aa2613129182d9d3a9d2bed2959b4c2a7a13e0f3033a51",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/ns-setup-guide.png",
+          "sha256": "04646a265de49a2c681bf5f95f42edaf1ee30d1e342672688622cc3b8b0a8f97"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ns-cartoon-layers.png",
+          "sha256": "32f0f1ab93bb23ecc9f27c8c03f58e5d493e656409249eeb955ed95dfeff3256"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "output": "sources/ns-cartoon-setup.png",
+      "sha256": "e48578aef285a6f185a479165d42d332e31ce75580f32f98505c63d2a8ae57ab"
+    },
+    {
+      "pair": "ew",
+      "action": "layers",
+      "prompt": "prompts/ew-cartoon-layers.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-708bb9ac-cf3e-4b2f-9088-0ee6c3b70924.png",
+      "promptSha256": "29e2761af8e170777fe36e8b9d77c8bb0a88ac76e4b1e9714b45d212aa4287ca",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/ew-layers-guide.png",
+          "sha256": "3e885a14cc762cb3808521206d076f280ab3af0e6ffac561718c2552f601efac"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "output": "sources/ew-cartoon-layers.png",
+      "sha256": "f22c0445e5576394f58d4665a427fdb38da15748b60faef3510cee3822858804"
+    },
+    {
+      "pair": "ew",
+      "action": "setup",
+      "prompt": "prompts/ew-cartoon-setup.txt",
+      "status": "generator-rejected",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 19c61b4d-7ea8-4de1-ba6f-5d1138a3150d. safety_violations=[violence].\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"input\\\",\\n      \\\"categories\\\": [\\n        \\\"violence\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "promptSha256": "6705d8310ef49eb67236843b946cd303820b1899c819cab244a5b542c93c3f55",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/ew-setup-guide.png",
+          "sha256": "46dc789be1e5b9ea69339dfb3c8593da46f580047aeddc7666a3d8ad98b7eea3"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-layers.png",
+          "sha256": "f22c0445e5576394f58d4665a427fdb38da15748b60faef3510cee3822858804"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ]
+    },
+    {
+      "pair": "ew",
+      "action": "setup",
+      "prompt": "prompts/ew-cartoon-setup.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-4549f272-a831-48c9-b366-1209ea0ca583.png",
+      "promptSha256": "6705d8310ef49eb67236843b946cd303820b1899c819cab244a5b542c93c3f55",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/ew-setup-guide.png",
+          "sha256": "46dc789be1e5b9ea69339dfb3c8593da46f580047aeddc7666a3d8ad98b7eea3"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-layers.png",
+          "sha256": "f22c0445e5576394f58d4665a427fdb38da15748b60faef3510cee3822858804"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "output": "sources/ew-cartoon-setup.png",
+      "sha256": "ca3a94ef9984b3c9a3470280b44975bff7ed77a44d8cd331973f176707cb57d4"
+    },
+    {
+      "pair": "nesw",
+      "action": "layers",
+      "prompt": "prompts/nesw-cartoon-layers.txt",
+      "status": "generator-rejected",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 68bb79fa-b709-4ee7-8fac-05a71205f318. safety_violations=[illicit].\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"illicit\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "promptSha256": "497069167c818d3a7a2476861c7d48593ec92060ac436d71c308164db336d42a",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nesw-layers-guide.png",
+          "sha256": "cd21889bc260d8a5dfec1f439c7c407af76533704b3c7ee5be8ff91062f0f7f2"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ]
+    },
+    {
+      "pair": "nesw",
+      "action": "layers",
+      "prompt": "prompts/nesw-cartoon-layers.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-166a83b7-4a21-4231-934b-fe7be6d54769.png",
+      "promptSha256": "497069167c818d3a7a2476861c7d48593ec92060ac436d71c308164db336d42a",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nesw-layers-guide.png",
+          "sha256": "cd21889bc260d8a5dfec1f439c7c407af76533704b3c7ee5be8ff91062f0f7f2"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "output": "sources/nesw-cartoon-layers.png",
+      "sha256": "47ce944dbff5c691b1d5c482654034d57d50500b1df830642f26730bd4a48f82"
+    },
+    {
+      "pair": "nesw",
+      "action": "setup",
+      "prompt": "prompts/nesw-cartoon-setup.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-39f7063d-f4c8-430a-a5a0-c82185b7180b.png",
+      "promptSha256": "3da86affbc3651210bef7a49ce553ac9a777217b57547ab3059445c08e73f140",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nesw-setup-guide.png",
+          "sha256": "7ea4961bb07c4fa5fd76f1e8ab8a1ac9543df7f6fad7702f5508b1a887b4c807"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nesw-cartoon-layers.png",
+          "sha256": "47ce944dbff5c691b1d5c482654034d57d50500b1df830642f26730bd4a48f82"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "output": "sources/nesw-cartoon-setup.png",
+      "sha256": "a299c0cdf68abbb84320e72e1c765b92d66d93759139097b43ff097a8e376988"
+    },
+    {
+      "pair": "nwse",
+      "action": "layers",
+      "prompt": "prompts/nwse-cartoon-layers.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-f90548cd-7861-469d-a6c8-b970e15d28c6.png",
+      "promptSha256": "bacd93043e35eb665cb47cb6b40392b0fe754577fe935d99a3fa11cf9b575d22",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nwse-layers-guide.png",
+          "sha256": "d10d54f45459ab6ecdf74d74628cdd599299d9035f1a89f15417b84dbe42f9f5"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "output": "sources/nwse-cartoon-layers.png",
+      "sha256": "b57c2bb6038d4ad5ddde63b375486b7bf9bfc2f7aa39237a60daf502608e8f96"
+    },
+    {
+      "pair": "nwse",
+      "action": "setup",
+      "prompt": "prompts/nwse-cartoon-setup.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-e6f42252-19ab-4782-81e5-8eb2454828ad.png",
+      "promptSha256": "eed9c5f7d1cfbc30c9809cec033fcdb9d9ce4c299bee7b8a903379a913fe7804",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nwse-setup-guide.png",
+          "sha256": "bb83280b6bc14403409920caa921d5625054f972deaed4f777edbf4418edd64a"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nwse-cartoon-layers.png",
+          "sha256": "b57c2bb6038d4ad5ddde63b375486b7bf9bfc2f7aa39237a60daf502608e8f96"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "output": "sources/nwse-cartoon-setup.png",
+      "sha256": "634fc387e4175f05ef327abb0f657cde88e773d47a6c60df979dfbd93db3fb07"
+    },
+    {
+      "pair": "nnwsse",
+      "action": "layers",
+      "prompt": "prompts/nnwsse-cartoon-layers.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-2e2d82b0-6d1a-48d3-82e9-ac99e460da0f.png",
+      "promptSha256": "d26aba97fecabab71f69dcac34b72f91ccd40acb038c9538237eeee70d56e0d0",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nnwsse-layers-guide.png",
+          "sha256": "bae6d84e922fd989280cce73908b04466ea3352dd0baa553bb191a2b101bb7c7"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "output": "sources/nnwsse-cartoon-layers.png",
+      "sha256": "2b9b3db4c08c5e53b2bbed67d4f631fbc5d516ea951ae1c5f6c9b9aa59501206"
+    },
+    {
+      "pair": "nnwsse",
+      "action": "setup",
+      "prompt": "prompts/nnwsse-cartoon-setup.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-48b3dc35-9553-4649-80bc-e347a37fdce5.png",
+      "promptSha256": "4af7acfc38afb42e2ccff53f4e054109980654793936bda19be4c69cb0c9a839",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nnwsse-setup-guide.png",
+          "sha256": "99003f2d761ffac660e36e572340b98ffb2fdfb34c94e767cdc6d34f0af35562"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnwsse-cartoon-layers.png",
+          "sha256": "2b9b3db4c08c5e53b2bbed67d4f631fbc5d516ea951ae1c5f6c9b9aa59501206"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "output": "sources/nnwsse-cartoon-setup.png",
+      "sha256": "7e417e0d32deec60c2aa9d17cfa3a936f40416e90a9afd1135d24a5a0e1d2b9b"
+    },
+    {
+      "pair": "nnessw",
+      "action": "layers",
+      "prompt": "prompts/nnessw-cartoon-layers.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-bfdb3679-6d65-4bd0-9687-d39645c4ba2c.png",
+      "promptSha256": "afff545ba3f115e25f0b35abc9ca168d83eae8adb67fae2927d458e10032664b",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nnessw-layers-guide.png",
+          "sha256": "5d51c6089736df257898021f46115758aa25356fabed9d1fa8a2b0491362edea"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "output": "sources/nnessw-cartoon-layers.png",
+      "sha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a"
+    },
+    {
+      "pair": "nnessw",
+      "action": "setup",
+      "prompt": "prompts/nnessw-cartoon-setup.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-aefb1824-36f2-4250-bced-11e4187736b1.png",
+      "promptSha256": "caf11e0bd4f245bc7bf64b29cbeb7c08c0a3a1c301e09d547bb0b6c8c73e62b4",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nnessw-setup-guide.png",
+          "sha256": "e1191dac5c198fad98048910624506d5a9cd85b81473f439b4d56b41fb68669e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-layers.png",
+          "sha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "output": "sources/nnessw-cartoon-setup.png",
+      "sha256": "20f799260d030cabfb015a0b93ab90af30abe10c8157a4ef1b52f4a8064e3452"
+    },
+    {
+      "pair": "enewsw",
+      "action": "layers",
+      "prompt": "prompts/enewsw-cartoon-layers.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-575a2c33-3809-4a1a-b2e0-598f1cf22a1f.png",
+      "promptSha256": "8fa5ee4d7234e099066d299e233ea34d2b8579de8931126614a2cb5ccfd49d76",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/enewsw-layers-guide.png",
+          "sha256": "eadbb2087f3d10e05fc43212aa693ab9bd5244e103d7a276965ac76dd549077f"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "output": "sources/enewsw-cartoon-layers.png",
+      "sha256": "708b43faad2d482c24d3659e18a48bc3bb2cfcd86f87b39384e343cb7ca1ffc4"
+    },
+    {
+      "pair": "enewsw",
+      "action": "setup",
+      "prompt": "prompts/enewsw-cartoon-setup.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-8904ec70-b680-4cd3-8a97-db5acaafcf17.png",
+      "promptSha256": "626ec808686d06ab95d3a9a43ceddb6522ea485f76b9339462416dd139be3f4c",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/enewsw-setup-guide.png",
+          "sha256": "6d0e56b26fd058686727af869e089031d9c2f33286a6083a4be4b70f503346f2"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/enewsw-cartoon-layers.png",
+          "sha256": "708b43faad2d482c24d3659e18a48bc3bb2cfcd86f87b39384e343cb7ca1ffc4"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "output": "sources/enewsw-cartoon-setup.png",
+      "sha256": "3acf79eabbe1dff97f0a21ded0128082640c273bcac06b07aec2137ffe3cb11d"
+    },
+    {
+      "pair": "esewnw",
+      "action": "layers",
+      "prompt": "prompts/esewnw-cartoon-layers.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-f39ec772-279f-4fc5-a0fe-ac9cf60a528d.png",
+      "promptSha256": "8849f1800779b9a8168e68ae0fca91689b9c2a57cbfe6c567e8289de7a844537",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/esewnw-layers-guide.png",
+          "sha256": "8cd3226cbc0c853a573fbf13d205e0829dc1cde67f46b4c429fb94100f4b0313"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "output": "sources/esewnw-cartoon-layers.png",
+      "sha256": "0e3c707e12350e19bb3f8a184b11ad22d1f22196b0f3ac1ad00e09c4fff20946"
+    },
+    {
+      "pair": "esewnw",
+      "action": "setup",
+      "prompt": "prompts/esewnw-cartoon-setup.txt",
+      "status": "generated-candidate",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-b321e013-cc8a-433a-8fcc-f1e57e2f3066.png",
+      "promptSha256": "011c7b056654d46dd3bab488dbf96b61248717cac025a210f32f17412ff13c46",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/esewnw-setup-guide.png",
+          "sha256": "3777275c831f0a41aaf817df36e87e864a8e4944eeaab90c8778a27d946bf05a"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/esewnw-cartoon-layers.png",
+          "sha256": "0e3c707e12350e19bb3f8a184b11ad22d1f22196b0f3ac1ad00e09c4fff20946"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "output": "sources/esewnw-cartoon-setup.png",
+      "sha256": "236480f67118b9a09816bb79b8f4dff91d47109881f6c26f75de4485b02c7f63"
+    }
+  ],
+  "status": "sixteen-fresh-painted-directions-candidate-user-review-required",
+  "runtimeSelection": {
+    "preservedApproved": [
+      "ne",
+      "sw"
+    ],
+    "freshCandidates": 14,
+    "unusedFreshPair": "nesw",
+    "reason": "User clarified that the approved NE/SW pair must be preserved."
+  }
+}

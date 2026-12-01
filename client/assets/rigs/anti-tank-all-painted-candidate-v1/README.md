@@ -1,0 +1,9 @@
+# Fresh painted AT-gun candidates
+
+All sixteen bearings now have fresh painted component sheets and eight-pose setup sheets, generated with explicit cartoon RTS video-game wording on 2026-12-01. `cartoon-provenance.json` preserves every exact prompt, ordered reference hash, native output path/hash, and the two rejections retried unchanged. Earlier unsuccessful technical-wording requests remain separately recorded in `provenance.json`.
+
+The `anti-tank-all-painted` Lab profile preserves the approved NE/SW pair exactly and shows fresh candidates only for the other fourteen directions. Fresh NE/SW attempts remain unused provenance after the user clarified that the approved pair must stay. The profile is opt-in, not user visual approval of new art or a change to normal match routing. Four texture pages contain 224 slots: packed/deployed poses, eight setup slots, and four recoil slots per bearing. The final setup slot matches the deployed composite to avoid a transition discontinuity. Recoil composites preserve identical stationary base pixels and move only the upper painted piece. No model renders substitute for a bearing; only the explicitly approved NE/SW originals are retained.
+
+All views use 55 degrees elevation above ground. Physical scale uses the painted tire major axis against the same model wheel diameter (1.04m). Setup uses a shared median tire scale and axle anchor for its eight-frame family; the existing global 0.75 multiplier applies once. Model-derived sloped trail and grounded-spade shadows are retained. `generated/manifest.json` records calibration, camera-axis measurements, and alpha/recoil checks. Angle checks establish barrel projection, not full camera reconstruction or appearance approval.
+
+Rebuild: `node scripts/art/build-at-gun-all-painted-guides.mjs` and `node scripts/art/pack-at-gun-all-painted.mjs`; verify packing with `--check`.
