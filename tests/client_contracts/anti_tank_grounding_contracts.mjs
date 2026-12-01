@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {STRIP} from '../../client/src/renderer/rigs/anti_tank_layered_candidate_metadata.js';
+import {AT_GROUNDING_CANDIDATES} from '../../client/src/renderer/rigs/anti_tank_grounding_candidates.js';
+import {frameStripFrameIndex} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
+import {SETUP} from '../../client/src/protocol.js';
+
+assert.equal(AT_GROUNDING_CANDIDATES.length,5);
+for(const candidate of AT_GROUNDING_CANDIDATES){
+ const strip=candidate.strip;
+ for(const key of ['image','imageVersion','frameOrigins','poseGeometry','worldScale','directional'])assert.equal(strip[key],STRIP[key],'shadow comparison cannot change artwork, registration, scale or animation');
+ assert.equal(strip.shadowVolumesByFrame.length,STRIP.frameCount);
+ for(const facing of [-Math.PI/4,3*Math.PI/4])for(const setupState of [SETUP.PACKED,SETUP.SETTING_UP,SETUP.DEPLOYED]){
+  const entity={facing,weaponFacing:facing,setupState},context={setupVisual:{frameProgress:.5}};
+  assert.equal(frameStripFrameIndex(strip,entity,context),frameStripFrameIndex(STRIP,entity,context));
+ }
+}
+const [low,flat,slope,feet,contact]=AT_GROUNDING_CANDIDATES.map(c=>c.strip);
+for(let frame=0;frame<STRIP.frameCount;frame++){
+ STRIP.shadowVolumesByFrame[frame].forEach((part,index)=>assert.equal(low.shadowVolumesByFrame[frame][index].center[2],part.center[2]*.35));
+ for(const part of flat.shadowVolumesByFrame[frame].filter(p=>p.id.endsWith('-beam')))assert.equal(part.center[2]-part.size[2]/2,0);
+ for(const part of slope.shadowVolumesByFrame[frame].filter(p=>p.id.endsWith('-beam'))){
+  assert(part.pitch>0,'trail rises toward its front hinge');
+  const rearBottom=part.center[2]-part.size[0]/2*Math.sin(part.pitch)-part.size[2]/2*Math.cos(part.pitch);
+  assert(rearBottom<=.05,'sloped trail reaches the ground at its outer foot');
+ }
+ for(const part of slope.shadowVolumesByFrame[frame].filter(p=>p.id.endsWith('-grounded-spade')))assert(Math.abs(part.center[2]-part.size[2]/2)<1e-9);
+ assert(!feet.shadowVolumesByFrame[frame].some(p=>p.id.endsWith('-beam')));
+ assert.equal(contact.shadowVolumesByFrame[frame].length,0);
+ for(const strip of [slope,feet,contact])assert.equal(strip.groundContactPointsByFrame[frame].length,4,'both wheels and both feet have contact pads');
+ for(const point of contact.groundContactPointsByFrame[frame].filter(p=>p.sourcePoint)){
+  const angle=-Math.PI/4+STRIP.frameDirections[frame]*Math.PI;
+  const x=(point.x*Math.cos(angle)-point.y*Math.sin(angle))/.5+96;
+  const y=(point.x*Math.sin(angle)+point.y*Math.cos(angle))*Math.sin(55*Math.PI/180)/.5+96;
+  assert(Math.abs(x-point.sourcePoint[0])<1e-8&&Math.abs(y-point.sourcePoint[1])<1e-8,'raster contact registers to the visible spade interior');
+ }
+}
+console.log('Anti-tank grounding comparisons: five shadow-only variants, grounded spades and shared body/animation contracts passed');

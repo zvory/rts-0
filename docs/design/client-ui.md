@@ -2876,6 +2876,12 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   recoil, translate the separate upper assembly in the packer, and add a small
   renderer-owned whole-unit kick. The body, contact/model shadows, muzzle and HP
   clearance share that presentation offset; authoritative entity positions do not move.
+- Shadow-only Lab comparisons may supply `groundContactPointsByFrame` alongside
+  `shadowVolumesByFrame`. The frame-strip instance redraws these retained contact
+  shapes only when the selected pose changes and applies its existing snapped
+  facing and recoil offset. Anti-tank grounding profiles compare lower/flattened
+  casters, model-derived sloped trails, and source-art-registered contact pads;
+  none changes the sprite pixels, camera, registration, orders or normal routing.
 - Explicit unit-kind frame-strip overrides precede live rig-key overrides, so reviewed
   Panzerfaust presentation survives authoritative ammunition consumption. Bounded
   checked-in `directionalStrips` pages share snapshot-aware facing and animation clocks;
