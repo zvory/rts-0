@@ -89,6 +89,17 @@
   "processing": [
     "Native alpha preserved; connected-cell extraction and pure-red artifact rejection using shared infantry-static-review-pixels.mjs.",
     "Fixed guide-anchor registration at 14 world pixels/metre; no per-frame fitting.",
-    "Four recoil poses composed in software from fixed carriage and translated upper assembly."
+    "Four recoil poses composed in software from fixed carriage and translated upper assembly.",
+    "East isolated upper component registered once using named breech center and muzzle-tip landmarks against assembled source context, uniform scale264/279 and translation; premultiplied bilinear sampling. Same transform in all four recoil phases; source PNG preserved."
+  ],
+  "unusedRequests": [
+    {
+      "prompt": "prompts/ew-layers-registration-fix.txt",
+      "generator": "Built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "outcome": "input moderation rejection (violence), request de024d3a-1f04-46f2-a1e6-2fe5fa4e6097; no image returned or used"
+    }
   ]
 }

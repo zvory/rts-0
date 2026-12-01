@@ -15,7 +15,7 @@ for(const request of provenance.requests){
  for(const ref of request.references)if(sha(root+'/'+ref.path)!==ref.sha256)throw Error('Reference hash mismatch');
 }
 buildRecoilComposite({check});
-const size=192,columns=8,width=size*columns,height=size*7,worldScale=.5,ppm=14;
+const size=256,columns=8,width=size*columns,height=size*7,worldScale=.5,ppm=14;
 const target=Object.fromEntries(['fixed','paint','coverage'].map(k=>[k,new PNG({width,height})]));
 const bounds=[],origins=[],muzzles=[],directions=[],shadows=[],contacts=[],registrations=[];
 const rig=JSON.parse(fs.readFileSync(root+'/references/rig.json'));
@@ -44,9 +44,9 @@ for(let d=0;d<4;d++)for(const action of ['setup','fire']){
   const index=row*count+phase,frame=(action==='setup'?8:40)+d*count+phase;
   const cell=extractCell(source,{columns:4,rows:action==='setup'?4:2,column:index%4,row:Math.floor(index/4)});
   if(cell.border||cell.paint.length<20)throw Error('Clipped or missing paint '+d+'/'+action+'/'+phase);
-  const packed=rasterizeInfantryFrame({cell,sourceWorldUnitsPerPixel:units,sourcePivot:pivot,texturePivot:[96,96],target,frame,columns,frameWidth:size});
+  const packed=rasterizeInfantryFrame({cell,sourceWorldUnitsPerPixel:units,sourcePivot:pivot,texturePivot:[128,128],target,frame,columns,frameWidth:size});
   if(packed.clipped)throw Error('Packed frame clips');
-  bounds[frame]=packed.bounds;origins[frame]=[96,96];directions[frame]=d;
+  bounds[frame]=packed.bounds;origins[frame]=[128,128];directions[frame]=d;
   const forward=[Math.cos(angle),Math.sin(angle)*Math.sin(55*Math.PI/180)];
   const metal=cell.core.filter(p=>{const[r,g,b]=cell.rgba.subarray(p*4,p*4+3);return Math.max(r,g,b)<180&&Math.max(r,g,b)-Math.min(r,g,b)<35;});
   metal.sort((a,b)=>(b%cell.w-a%cell.w)*forward[0]+(Math.floor(b/cell.w)-Math.floor(a/cell.w))*forward[1]);
@@ -63,7 +63,7 @@ const neutral=new PNG({width,height});neutral.data.set(composeTeamPaintRgba(targ
 let maxAlphaError=0;for(const team of [0xffffff,0x0072b2,0xd55e00]){const pixels=composeTeamPaintRgba(target.fixed.data,target.paint.data,team);for(let i=3;i<pixels.length;i+=4)maxAlphaError=Math.max(maxAlphaError,Math.abs(pixels[i]-target.coverage.data[i]));}
 if(maxAlphaError>1)throw Error('Alpha reconstruction error');
 const base='/assets/rigs/anti-tank-cardinal-candidate-v1/generated/';
-const strip={enabled:true,unit:'anti_tank_gun',image:base+'neutral.png',imageVersion:'cardinal-candidate-1',frameWidth:size,frameHeight:size,frameColumns:columns,frameCount:56,worldScale,anchorX:.5,anchorY:.5,uprightBillboard:true,groundContactShadow:true,groundContactPoints:contacts[4],groundContactPointsByFrame:contacts,suppressNativeShadow:true,fps:8,wholeUnitRecoilPx:.8,firingWeaponKinds:['anti_tank_gun'],directional:{directionCount:4,firstFacing:-Math.PI/2,idleFrames:1,runFrames:0,runStart:4,deployedStart:4,setupStart:8,setupFrames:8,firingStart:40,firingFrames:4},frameDirections:directions,frameOrigins:origins,poseGeometry:{frameBounds:bounds,muzzleByFrame:muzzles},shadowVolumesByFrame:shadows,teamPaint:{baseImage:base+'fixed.png',paintImage:base+'paint.png'},targetColorAdjustment:{brightness:100,saturation:100,hue:100}};
+const strip={enabled:true,unit:'anti_tank_gun',image:base+'neutral.png',imageVersion:'cardinal-candidate-1-registered',frameWidth:size,frameHeight:size,frameColumns:columns,frameCount:56,worldScale,anchorX:.5,anchorY:.5,uprightBillboard:true,groundContactShadow:true,groundContactPoints:contacts[4],groundContactPointsByFrame:contacts,suppressNativeShadow:true,fps:8,wholeUnitRecoilPx:.8,firingWeaponKinds:['anti_tank_gun'],directional:{directionCount:4,firstFacing:-Math.PI/2,idleFrames:1,runFrames:0,runStart:4,deployedStart:4,setupStart:8,setupFrames:8,firingStart:40,firingFrames:4},frameDirections:directions,frameOrigins:origins,poseGeometry:{frameBounds:bounds,muzzleByFrame:muzzles},shadowVolumesByFrame:shadows,teamPaint:{baseImage:base+'fixed.png',paintImage:base+'paint.png'},targetColorAdjustment:{brightness:100,saturation:100,hue:100}};
 const outputs=new Map([['generated/fixed.png',PNG.sync.write(target.fixed)],['generated/paint.png',PNG.sync.write(target.paint)],['generated/neutral.png',PNG.sync.write(neutral)],['generated/strip.json',Buffer.from(JSON.stringify(strip,null,2)+'\n')],['generated/manifest.json',Buffer.from(JSON.stringify({status:'candidate-user-review-required',headings,camera:{elevationAboveGround:55,tiltFromVertical:35},worldPixelsPerMetre:14,guidePixelsPerMetre:70,calibration:'Fixed guide axle anchor and model wheel diameter 1.04m; no outline fitting or frame-wise rescaling.',maxAlphaError,registrations},null,2)+'\n')],['../../../../client/src/renderer/rigs/anti_tank_cardinal_candidate_metadata.js',Buffer.from('export const STRIP = '+JSON.stringify(strip)+';\n')]]);
 for(const [file,bytes]of outputs){if(check){if(!fs.readFileSync(root+'/'+file).equals(bytes))throw Error('Stale '+file);}else fs.writeFileSync(root+'/'+file,bytes);}
 console.log(JSON.stringify({frames:56,maxAlphaError,atlas:[width,height],deterministic:check}));

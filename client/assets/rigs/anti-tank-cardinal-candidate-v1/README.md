@@ -14,6 +14,9 @@ Guide scale is 70 pixels/metre for all four directions (reduced uniformly from t
 older pair's 75 to leave north-facing muzzle padding). Runtime physical scale stays
 14 world pixels/metre. Registration uses the fixed guide axle anchor [256,235] per
 512-square cell and the model's 1.04m wheel diameter; no per-frame silhouette fitting.
+The east isolated upper component required one uniform registration against the
+assembled context using its breech center and muzzle tip; this same calibration is
+shared by all four recoil phases. Native source PNGs remain intact.
 Generated views can still drift from the guide: these checks do not approve appearance.
 
 Trail shadow proxies slope from the modeled hinges down to grounded spades, using the

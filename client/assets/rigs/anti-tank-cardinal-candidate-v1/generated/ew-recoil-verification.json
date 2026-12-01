@@ -9,7 +9,19 @@
       "assemblyOffsetSourcePixels": [
         0,
         0
-      ]
+      ],
+      "componentRegistration": {
+        "sourceBreech": [
+          158,
+          219
+        ],
+        "assembledBreech": [
+          236,
+          217
+        ],
+        "sourceMuzzleX": 437,
+        "assembledMuzzleX": 500
+      }
     },
     {
       "heading": "east",
@@ -18,7 +30,19 @@
       "assemblyOffsetSourcePixels": [
         -15,
         0
-      ]
+      ],
+      "componentRegistration": {
+        "sourceBreech": [
+          158,
+          219
+        ],
+        "assembledBreech": [
+          236,
+          217
+        ],
+        "sourceMuzzleX": 437,
+        "assembledMuzzleX": 500
+      }
     },
     {
       "heading": "east",
@@ -27,7 +51,19 @@
       "assemblyOffsetSourcePixels": [
         -8,
         0
-      ]
+      ],
+      "componentRegistration": {
+        "sourceBreech": [
+          158,
+          219
+        ],
+        "assembledBreech": [
+          236,
+          217
+        ],
+        "sourceMuzzleX": 437,
+        "assembledMuzzleX": 500
+      }
     },
     {
       "heading": "east",
@@ -36,7 +72,19 @@
       "assemblyOffsetSourcePixels": [
         0,
         0
-      ]
+      ],
+      "componentRegistration": {
+        "sourceBreech": [
+          158,
+          219
+        ],
+        "assembledBreech": [
+          236,
+          217
+        ],
+        "sourceMuzzleX": 437,
+        "assembledMuzzleX": 500
+      }
     },
     {
       "heading": "west",
