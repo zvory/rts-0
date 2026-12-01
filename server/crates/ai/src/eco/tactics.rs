@@ -1,4 +1,5 @@
 use super::construction::dist2;
+use super::{Claims, Role};
 use crate::sdk::UnitGroup;
 use crate::sdk::{
     AiActions, AiBaseSiteId, AiEntityState, AiFrame, DefensePlanner, EntityKind, PullbackMemory,
@@ -6,11 +7,6 @@ use crate::sdk::{
 };
 use rts_rules::math::GameplayMath as _;
 use std::collections::{BTreeMap, BTreeSet};
-#[derive(Default)]
-pub(super) struct TacticalOwnership {
-    pub(super) active: BTreeSet<u32>,
-    pub(super) released: BTreeSet<u32>,
-}
 #[derive(Debug)]
 pub(super) struct DefenseAssignments {
     destinations: BTreeMap<u32, (f32, f32)>,
@@ -284,36 +280,38 @@ impl DefenseAssignments {
         }
         (!self.claim_ready).then_some(center)
     }
-    pub(super) fn prepare_recon(
-        &mut self,
-        frame: &AiFrame,
-        outbound: &BTreeSet<u32>,
-    ) -> Option<(f32, f32)> {
-        self.guard_posts.retain(|id, _| !outbound.contains(id));
+    pub(super) fn prepare_recon(&mut self, frame: &AiFrame, claims: &Claims) -> Option<(f32, f32)> {
+        self.guard_posts
+            .retain(|id, _| !claims.holds(*id, Role::Offense));
         let areas = self.defended_areas(frame);
         self.response.prepare_defended(frame, &areas)
     }
     pub(super) fn attacking_ids(&self) -> BTreeSet<u32> {
         self.response.attacking_ids()
     }
+    /// Run pullback, guards, home response, armor and infantry posts, recording the units each
+    /// takes in `claims`. Units the offensive already claimed keep that claim; a response may
+    /// still borrow them for a home invasion.
+    #[cfg(test)]
     pub(super) fn step(
         &mut self,
         frame: &AiFrame,
         actions: &mut AiActions,
         planner: &mut DefensePlanner,
         sites: &[AiBaseSiteId],
-    ) -> TacticalOwnership {
-        self.step_with_outbound(frame, actions, planner, sites, &BTreeSet::new())
+    ) {
+        self.step_claimed(frame, actions, planner, sites, &mut Claims::default());
     }
-    pub(super) fn step_with_outbound(
+    pub(super) fn step_claimed(
         &mut self,
         frame: &AiFrame,
         actions: &mut AiActions,
         planner: &mut DefensePlanner,
         sites: &[AiBaseSiteId],
-        outbound: &BTreeSet<u32>,
-    ) -> TacticalOwnership {
+        claims: &mut Claims,
+    ) {
         let sentries = self.prepare_sentries(frame, sites);
+        claims.replace(Role::Sentry, sentries.iter().copied());
         let members: Vec<_> = frame
             .owned()
             .iter()
@@ -330,14 +328,18 @@ impl DefenseAssignments {
             self.advance_orders.remove(id);
             self.screen_units.remove(id);
         }
-        self.sentries.step(frame, actions, &pullback.active);
+        claims.claim(Role::Pullback, pullback.active.iter().copied());
+        claims.release(pullback.released.iter().copied());
+        self.sentries
+            .step(frame, actions, &claims.ids_outranking(Role::Sentry));
         let eligible = members
             .into_iter()
-            .filter(|id| !pullback.active.contains(id) && !sentries.contains(id))
+            .filter(|id| !claims.outranks(*id, Role::Response))
             .collect();
         // Outbound troops no longer staff their old posts. Buildings remain home anchors,
         // and the shared response may still borrow these troops for a real home invasion.
-        self.guard_posts.retain(|id, _| !outbound.contains(id));
+        self.guard_posts
+            .retain(|id, _| !claims.holds(*id, Role::Offense));
         let areas = self.defended_areas(frame);
         let response = self
             .response
@@ -359,8 +361,9 @@ impl DefenseAssignments {
         for id in &response.released {
             self.advance_orders.remove(id);
         }
+        claims.claim(Role::Response, response.active.iter().copied());
+        claims.release(response.released.iter().copied());
         self.responding = response.active;
-        let unavailable: BTreeSet<_> = self.responding.union(&pullback.active).copied().collect();
         self.advance_orders.retain(|id, _| eligible.contains(id));
         // Borrowing a defender for combat does not remove its home post or shrink the
         // planner's capacity. Otherwise a fight can replace a broad cut with rear garrisons.
@@ -416,7 +419,8 @@ impl DefenseAssignments {
                     sector_id: slot.sector_id + offset,
                 }),
         );
-        let armor_unavailable = unavailable.union(outbound).copied().collect();
+        // Armor keeps only reserve and expansion-escort Tanks; Sentries are infantry only.
+        let armor_unavailable = claims.ids_owned_at_or_above(Role::Offense);
         let claim = self.claim_goal(frame);
         if self.frontier.is_some() {
             self.armor.step_goal(
@@ -504,7 +508,7 @@ impl DefenseAssignments {
             .iter()
             .filter(|e| self::infantry(e.kind) && e.health.current > 0)
         {
-            if unavailable.contains(&e.id) || outbound.contains(&e.id) || sentries.contains(&e.id) {
+            if claims.owned_at_or_above(e.id, Role::Offense) {
                 continue;
             }
             let resume = response.released.contains(&e.id) || pullback.released.contains(&e.id);
@@ -572,24 +576,16 @@ impl DefenseAssignments {
         self.guard_posts.extend(
             assigned
                 .iter()
-                .filter(|(id, _)| !outbound.contains(id))
+                .filter(|(id, _)| !claims.holds(**id, Role::Offense))
                 .map(|(id, p)| (*id, *p)),
         );
         self.guard_posts.extend(
             self.armor
                 .guard_posts()
-                .filter(|(id, _)| !outbound.contains(id)),
+                .filter(|(id, _)| !claims.holds(*id, Role::Offense)),
         );
         self.held.retain(|id| assigned.contains_key(id));
         self.destinations = assigned;
-        TacticalOwnership {
-            active: unavailable.union(&sentries).copied().collect(),
-            released: response
-                .released
-                .union(&pullback.released)
-                .copied()
-                .collect(),
-        }
     }
 }
 

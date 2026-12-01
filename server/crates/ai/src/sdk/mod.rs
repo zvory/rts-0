@@ -7,6 +7,7 @@ pub(crate) mod actions;
 pub(crate) mod base_placement;
 mod bases;
 mod chat;
+mod claims;
 mod defense;
 mod frame;
 mod ground_route;
@@ -22,6 +23,7 @@ pub use actions::{
 };
 pub use bases::{AiBaseDepot, AiBaseEvidence, AiBaseSite, AiBaseSiteId, AiRankedBase};
 pub use chat::AiChatTag;
+pub use claims::UnitClaims;
 pub use defense::{
     DefenseMode, DefensePlan, DefensePlanner, DefenseReservation, DefenseSector, DefenseSlot,
     DEFENSE_PLANNER_SOURCE,

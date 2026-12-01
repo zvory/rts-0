@@ -1,5 +1,5 @@
 //! Loss-triggered Pressure-style cohorts, following a scout-ranked attack queue.
-use super::tactics::TacticalOwnership;
+use super::{Claims, Role};
 use crate::pressure::{ground_reachable, StagingLine};
 use crate::sdk::{
     AiActions, AiBaseSiteId, AiChatTag, AiEntity, AiEntityState, AiFrame, AiRulebook, EntityKind,
@@ -105,16 +105,19 @@ impl EcoOffense {
             .collect();
         self.index = 0;
     }
-    pub(super) fn controlled(&self, frame: &AiFrame, screen: &BTreeSet<u32>) -> BTreeSet<u32> {
+    /// Claim every living combat unit no other role holds yet for the active offensive.
+    pub(super) fn claim(&self, frame: &AiFrame, claims: &mut Claims) {
         if !self.activated || self.index >= self.targets.len() {
-            return BTreeSet::new();
+            return;
         }
-        frame
-            .owned()
-            .iter()
-            .filter(|e| combat(e.kind) && e.health.current > 0 && !screen.contains(&e.id))
-            .map(|e| e.id)
-            .collect()
+        claims.claim_unclaimed(
+            Role::Offense,
+            frame
+                .owned()
+                .iter()
+                .filter(|e| combat(e.kind) && e.health.current > 0)
+                .map(|e| e.id),
+        );
     }
     pub(super) fn attacking_ids(&self) -> &BTreeSet<u32> {
         &self.launched
@@ -182,13 +185,7 @@ impl EcoOffense {
                 .iter()
                 .any(|e| self.launched.contains(&e.id) && distance(e.position, target) <= 6. * size)
     }
-    pub(super) fn step(
-        &mut self,
-        frame: &AiFrame,
-        actions: &mut AiActions,
-        controlled: &BTreeSet<u32>,
-        tactical: &TacticalOwnership,
-    ) {
+    pub(super) fn step(&mut self, frame: &AiFrame, actions: &mut AiActions, claims: &Claims) {
         if !self.activated {
             return;
         }
@@ -222,7 +219,7 @@ impl EcoOffense {
         let units = frame
             .owned()
             .iter()
-            .filter(|e| controlled.contains(&e.id) && e.health.current > 0)
+            .filter(|e| claims.holds(e.id, Role::Offense) && e.health.current > 0)
             .collect::<Vec<_>>();
         let alive = units.iter().map(|e| e.id).collect::<BTreeSet<_>>();
         self.launched.retain(|id| alive.contains(id));
@@ -232,7 +229,7 @@ impl EcoOffense {
         self.issued.retain(|id, _| alive.contains(id));
         self.held.retain(|id| alive.contains(id));
         self.failed.retain(|id, _| alive.contains(id));
-        for id in &tactical.released {
+        for id in claims.released() {
             self.issued.remove(id);
             self.held.remove(id);
         }
@@ -271,7 +268,7 @@ impl EcoOffense {
             .max(1);
         let columns = waiting.len().div_ceil(3) + armor_columns * 2 + 4;
         for (rank_index, e) in waiting.iter().enumerate() {
-            if tactical.active.contains(&e.id) {
+            if claims.outranks(e.id, Role::Offense) {
                 continue;
             }
             if !self.slots.contains_key(&e.id)
@@ -321,7 +318,7 @@ impl EcoOffense {
         };
         let ready = waiting
             .iter()
-            .filter(|e| !tactical.active.contains(&e.id))
+            .filter(|e| !claims.outranks(e.id, Role::Offense))
             .filter(|e| {
                 let arrival_tiles = if e.kind == EntityKind::Tank { 2.0 } else { 0.9 };
                 self.slots
@@ -334,7 +331,7 @@ impl EcoOffense {
             .iter()
             .filter(|e| {
                 self.cohort.contains(&e.id)
-                    && !tactical.active.contains(&e.id)
+                    && !claims.outranks(e.id, Role::Offense)
                     && self.slots.contains_key(&e.id)
             })
             .map(|e| value(book, e))
@@ -343,7 +340,7 @@ impl EcoOffense {
             .iter()
             .filter(|e| {
                 self.cohort.contains(&e.id)
-                    && !tactical.active.contains(&e.id)
+                    && !claims.outranks(e.id, Role::Offense)
                     && self.slots.contains_key(&e.id)
             })
             .map(|e| value(book, e))
@@ -388,7 +385,7 @@ impl EcoOffense {
             }
         }
         for e in units {
-            if tactical.active.contains(&e.id) {
+            if claims.outranks(e.id, Role::Offense) {
                 continue;
             }
             let Ok(group) = UnitGroup::new([e.id]) else {

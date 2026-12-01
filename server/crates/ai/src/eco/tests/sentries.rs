@@ -68,16 +68,20 @@ fn responses_and_outbound_pushes_leave_each_bases_local_eighth() {
     let f = frame(&start, &s, &sites);
     let protected_now = defense.prepare_sentries(&f, &owned);
     assert_eq!(protected_now, protected);
-    let outbound = f
-        .owned()
-        .iter()
-        .filter(|e| tactics::infantry(e.kind) && !protected.contains(&e.id))
-        .map(|e| e.id)
-        .collect();
+    let mut claims = crate::eco::Claims::default();
+    claims.claim(
+        crate::eco::Role::Offense,
+        f.owned()
+            .iter()
+            .filter(|e| tactics::infantry(e.kind) && !protected.contains(&e.id))
+            .map(|e| e.id),
+    );
     let mut actions = AiActions::for_frame(&f);
     let mut planner = DefensePlanner::default();
-    let ownership = defense.step_with_outbound(&f, &mut actions, &mut planner, &owned, &outbound);
-    assert!(ownership.active.is_superset(&protected));
+    defense.step_claimed(&f, &mut actions, &mut planner, &owned, &mut claims);
+    assert!(claims
+        .ids_outranking(crate::eco::Role::Offense)
+        .is_superset(&protected));
     assert_eq!(defense.assigned_sentry_posts(), &initial);
     let requests = actions.into_requests();
     let first_guards = requests

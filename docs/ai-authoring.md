@@ -165,6 +165,17 @@ Dao bought, so `research_cost` and `research` price it by the player's current t
 task status, and completion inference remain caller-owned; defensive recommendations do not add a
 task or command-acceptance system.
 
+## Optional unit ownership ledger
+
+When several of your modules command the same units, build a `UnitClaims<Role>` each decision.
+Declare `Role` as an `Ord` enum in command-priority order; the smallest role a unit holds owns it.
+Modules `claim` ids under their role (or `claim_unclaimed` to take only ids nobody holds yet), and
+later modules ask `owner`, `holds`, `outranks`, `ids_outranking` or `ids_owned_at_or_above`
+before issuing orders. A unit may hold several claims, so a lower-priority role can see that it
+still owns a unit that a higher role is borrowing. `release` records units a higher role gave
+back this decision so their remaining owner reissues its order. The ledger is plain bookkeeping:
+it emits no commands, reads no frame, and carries nothing across decisions.
+
 ## Optional wounded-unit pull-back
 
 Keep one `PullbackMemory` per caller-owned squad. Call `memory.step(frame, &rifle_ids,
