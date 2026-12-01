@@ -304,6 +304,34 @@ const COMMIT_ESCORT_EXTRA: usize = 2;
 /// `pfcommit`: contact lost for longer than this starts the clock again.
 const COMMIT_GRACE_TICKS: u32 = config::TICK_HZ * 3;
 
+/// `pfbusy`: a charge needs the rockets that kill its Tank, `BUSY_SPARE` more, and one more for
+/// every Tank covering it whose cannon is free: one not on a unit of Jeff's other than a
+/// Panzerfaust. Each free cannon kills about one Panzerfaust coming in (one 60 shot against 45 HP,
+/// then 4.8 s to reload while the charge covers the last 3 tiles in 2.5 s); a cannon on a Tank or
+/// Rifleman of Jeff's keeps it (Tanks are its first pick in reach, and it keeps an equal-rank
+/// target). The old rule asked five rockets for every covering Tank, ten for a pair, against a
+/// 55/10 Panzerfaust for a 350/145 Tank.
+fn busy() -> bool {
+    !super::off("pfbusy")
+}
+
+const BUSY_SPARE: usize = 1;
+const BUSY_ESCORT_EXTRA: usize = 2;
+
+/// `pfassist`: an enemy Tank fighting one of Jeff's (its cannon on it, or one within
+/// `DUEL_TILES`) is charged from `ASSIST_TILES` of the loaded Panzerfausts and `ASSIST_REST_TILES`
+/// of their rest place, before any other Tank, even while the pack waits at home, and the charge
+/// goes straight in. In 16 games against Pressure AI (2026-11-30) Jeff's Tanks were within 5.5
+/// tiles of an enemy Tank for 33 s a game, with no loaded Panzerfaust within 14 tiles three
+/// quarters of that time.
+fn assist() -> bool {
+    !super::off("pfassist")
+}
+
+const DUEL_TILES: f32 = 5.5;
+const ASSIST_TILES: f32 = 30.0;
+const ASSIST_REST_TILES: f32 = 40.0;
+
 /// `pfwave`: Riflemen sent in per enemy Tank of the charge, at least `WAVE_MIN`, at most
 /// `WAVE_MAX`, taken from those within `WAVE_RECRUIT_TILES` of its Tanks, nearest first.
 const WAVE_PER_TANK: usize = 2;
@@ -411,6 +439,9 @@ pub(in crate::ai_core::decision) struct FaustPackMemory {
     contact_since: Option<u32>,
     contact_last: u32,
     commits: usize,
+    /// `pfassist`: the charge under way went for a Tank fighting one of Jeff's; the assists so far.
+    assisting: bool,
+    assists: usize,
 }
 
 /// Whether the pack (or the `pfdef` base guard) runs for this profile.
@@ -834,7 +865,13 @@ pub(in crate::ai_core::decision) fn finish(
     let within = |unit: &AiEntitySummary, tank: &AiEntitySummary, tiles: f32| {
         dist2(unit.x, unit.y, tank.x, tank.y) <= squared(tiles * ts)
     };
-    // A charging Panzerfaust keeps its Tank while it is in sight within `LEASH_TILES` of it.
+    // A charging Panzerfaust keeps its Tank while it is in sight within `LEASH_TILES` of it
+    // (`ASSIST_TILES` for a `pfassist` charge).
+    let leash = if pack.assisting {
+        ASSIST_TILES
+    } else {
+        LEASH_TILES
+    };
     pack.charging.retain(|id, target| {
         fausts
             .iter()
@@ -842,9 +879,31 @@ pub(in crate::ai_core::decision) fn finish(
             .is_some_and(|unit| {
                 visible_tanks
                     .iter()
-                    .any(|tank| tank.id == *target && within(unit, tank, LEASH_TILES))
+                    .any(|tank| tank.id == *target && within(unit, tank, leash))
             })
     });
+    if pack.charging.is_empty() {
+        pack.assisting = false;
+    }
+    // `pfbusy`: an enemy Tank whose cannon is on a unit of Jeff's other than a Panzerfaust.
+    let cannon_busy = |tank: &AiEntitySummary| {
+        tank.target_id.is_some_and(|target| {
+            observation
+                .owned
+                .iter()
+                .any(|unit| unit.id == target && unit.kind != EntityKind::Panzerfaust)
+        })
+    };
+    // `pfassist`: an enemy Tank fighting one of Jeff's Tanks.
+    let duel = |tank: &AiEntitySummary| {
+        assist()
+            && observation.owned.iter().any(|unit| {
+                unit.kind == EntityKind::Tank
+                    && unit.is_complete
+                    && unit.hp > 0
+                    && (tank.target_id == Some(unit.id) || within(unit, tank, DUEL_TILES))
+            })
+    };
     // The Tanks covering `tank` with their machine guns, itself included.
     let covering = |tank: &AiEntitySummary| {
         visible_tanks
@@ -864,18 +923,39 @@ pub(in crate::ai_core::decision) fn finish(
                 .map(|unit| dist2(unit.x, unit.y, tank.x, tank.y))
                 .fold(f32::INFINITY, f32::min)
         };
+        // `pfassist`: a Tank fighting one of Jeff's is charged from farther, first, and even while
+        // the pack waits at home.
         let primary = visible_tanks
             .iter()
             .copied()
-            .filter(|tank| {
+            .map(|tank| (tank, duel(tank)))
+            .filter(|(tank, dueling)| {
+                let leash = if *dueling {
+                    ASSIST_REST_TILES
+                } else {
+                    LEASH_TILES
+                };
                 rest.is_none_or(|(center, _)| {
-                    dist2(tank.x, tank.y, center.0, center.1) <= squared(LEASH_TILES * ts)
+                    dist2(tank.x, tank.y, center.0, center.1) <= squared(leash * ts)
                 })
             })
-            .filter(|tank| nearest(tank) <= squared(CONTACT_TILES * ts))
-            .filter(|_| !waiting_home)
-            .min_by(|a, b| nearest(a).total_cmp(&nearest(b)).then(a.id.cmp(&b.id)));
-        if let Some(primary) = primary {
+            .filter(|(tank, dueling)| {
+                let reach = if *dueling {
+                    ASSIST_TILES
+                } else {
+                    CONTACT_TILES
+                };
+                nearest(tank) <= squared(reach * ts)
+            })
+            .filter(|(_, dueling)| !waiting_home || *dueling)
+            .min_by(|(a, a_duel), (b, b_duel)| {
+                b_duel
+                    .cmp(a_duel)
+                    .then(nearest(a).total_cmp(&nearest(b)))
+                    .then(a.id.cmp(&b.id))
+            });
+        if let Some((primary, dueling)) = primary {
+            let reach = if dueling { ASSIST_TILES } else { REACH_TILES };
             // `pfcommit`: the contact clock.
             if pack.contact_since.is_none()
                 || tick.saturating_sub(pack.contact_last) > COMMIT_GRACE_TICKS
@@ -886,7 +966,7 @@ pub(in crate::ai_core::decision) fn finish(
             let chargers: Vec<&AiEntitySummary> = loaded
                 .iter()
                 .copied()
-                .filter(|unit| within(unit, primary, REACH_TILES))
+                .filter(|unit| within(unit, primary, reach))
                 .collect();
             let close = nearest(primary) <= squared(CLOSE_TILES * ts);
             let supported = observation.owned.iter().any(|unit| {
@@ -909,6 +989,22 @@ pub(in crate::ai_core::decision) fn finish(
                 } else {
                     0
                 };
+            // `pfbusy` (and every `pfassist` charge): the rockets that kill the Tank, a spare, and
+            // one Panzerfaust for each free cannon covering it.
+            let free = visible_tanks
+                .iter()
+                .filter(|tank| within(tank, primary, COVER_TILES) && !cannon_busy(tank))
+                .count();
+            if busy() || dueling {
+                need = primary.hp.div_ceil(ROCKET_DAMAGE) as usize
+                    + BUSY_SPARE
+                    + free
+                    + if escort >= MAX_ESCORT {
+                        BUSY_ESCORT_EXTRA
+                    } else {
+                        0
+                    };
+            }
             // `pfcommit`: held long enough, the rockets that kill the nearest Tank are enough.
             let held = pack
                 .contact_since
@@ -928,7 +1024,7 @@ pub(in crate::ai_core::decision) fn finish(
                 }
             }
             note = format!(
-                " contact=t{}:{}/{}{}{}:c{}",
+                " contact=t{}:{}/{}{}{}:c{}{}{}",
                 primary.id,
                 chargers.len(),
                 need,
@@ -938,16 +1034,25 @@ pub(in crate::ai_core::decision) fn finish(
                     ""
                 },
                 if committing { ":commit" } else { "" },
-                cover
+                cover,
+                if busy() || dueling {
+                    format!(":f{free}")
+                } else {
+                    String::new()
+                },
+                if dueling { ":assist" } else { "" }
             );
             // `pfhold`: the pack never charges; it only fires at Tanks that come into reach.
             if chargers.len() >= need && off("pfhold") {
                 recruits = chargers;
                 pack.contact_since = None;
                 pack.commits += usize::from(committing);
+                pack.assisting = dueling;
+                pack.assists += usize::from(dueling);
                 pack.charge_start = tick;
                 pack.need = need;
-                pack.launched = false;
+                // `pfassist`: no gathering; Jeff's Tank is under fire now.
+                pack.launched = dueling;
                 zone = visible_tanks
                     .iter()
                     .copied()
@@ -972,9 +1077,10 @@ pub(in crate::ai_core::decision) fn finish(
             .iter()
             .copied()
             .filter(|unit| !pack.charging.contains_key(&unit.id))
-            .filter(|unit| zone.iter().any(|tank| within(unit, tank, REACH_TILES)))
+            .filter(|unit| zone.iter().any(|tank| within(unit, tank, if pack.assisting { ASSIST_TILES } else { REACH_TILES })))
             .collect();
     }
+    let charge_reach = if pack.assisting { ASSIST_TILES } else { REACH_TILES };
     // Each recruit goes for the nearest Tank still short of the rockets that kill it, else the
     // nearest one.
     let mut booked: BTreeMap<u32, usize> = BTreeMap::new();
@@ -985,7 +1091,7 @@ pub(in crate::ai_core::decision) fn finish(
         let mut reach: Vec<&AiEntitySummary> = zone
             .iter()
             .copied()
-            .filter(|tank| within(unit, tank, REACH_TILES))
+            .filter(|tank| within(unit, tank, charge_reach))
             .collect();
         reach.sort_by(|a, b| {
             dist2(unit.x, unit.y, a.x, a.y)
@@ -1323,7 +1429,7 @@ pub(in crate::ai_core::decision) fn finish(
         }
     }
     decision.trace.notes.push(format!(
-        "pfpack loaded={} spent={} rest={} charging={}{} trained={} fired={} afford={} screen={}{}{}{}",
+        "pfpack loaded={} spent={} rest={} charging={}{} trained={} fired={} afford={} screen={}{}{}{}{}",
         loaded.len(),
         spent.len(),
         rest.map_or_else(
@@ -1338,7 +1444,8 @@ pub(in crate::ai_core::decision) fn finish(
         pack.screen.len(),
         if waiting > 0 { format!(":wait{waiting}") } else if pack.screen_go.is_some() { ":go".to_string() } else { String::new() },
         if !ready_mode() { "" } else if waiting_home { " home" } else { " ready" },
-        if !wave() && !push_mode() { String::new() } else { format!(" wave={}{}{}", pack.wave.len(), if pack.wave_open { ":open" } else { "" }, if pushing.is_some() { " push" } else { "" }) }
+        if !wave() && !push_mode() { String::new() } else { format!(" wave={}{}{}", pack.wave.len(), if pack.wave_open { ":open" } else { "" }, if pushing.is_some() { " push" } else { "" }) },
+        if commit() || busy() || assist() { format!(" cm={} as={}", pack.commits, pack.assists) } else { String::new() }
     ));
     decision.commands.extend(commands);
     memory.jeff_v1_1.faust_pack = pack;
