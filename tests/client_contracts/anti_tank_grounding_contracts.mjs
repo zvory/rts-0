@@ -3,6 +3,10 @@ import {STRIP} from '../../client/src/renderer/rigs/anti_tank_layered_candidate_
 import {AT_GROUNDING_CANDIDATES} from '../../client/src/renderer/rigs/anti_tank_grounding_candidates.js';
 import {frameStripFrameIndex} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {SETUP} from '../../client/src/protocol.js';
+import {STRIP as APPROVED_STRIP} from '../../client/src/renderer/rigs/anti_tank_approved_pair.js';
+import {getVisualProfile} from '../../client/src/visual_profiles.js';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 
 assert.equal(AT_GROUNDING_CANDIDATES.length,5);
 for(const candidate of AT_GROUNDING_CANDIDATES){
@@ -35,3 +39,8 @@ for(let frame=0;frame<STRIP.frameCount;frame++){
  }
 }
 console.log('Anti-tank grounding comparisons: five shadow-only variants, grounded spades and shared body/animation contracts passed');
+
+assert.equal(APPROVED_STRIP,slope,'approved profile must reuse exact reviewed variant');
+assert.equal(getVisualProfile('anti-tank-pair').frameStripOverrides[0].strip,slope);
+const approval=JSON.parse(readFileSync(new URL('../../client/assets/rigs/anti-tank-pair-candidate-v2/approval.json',import.meta.url)));
+for(const [path,hash] of Object.entries(approval.sha256))assert.equal(createHash('sha256').update(readFileSync(new URL('../../'+path,import.meta.url))).digest('hex'),hash,`reviewed source changed: ${path}`);

@@ -1,9 +1,12 @@
 # Five grounding comparisons
 
 The user confirmed the perspective on 2026-11-30 and requested five screenshot
-alternatives for the floating appearance at the trail feet. No grounding choice
-has been selected. These Lab-only profiles preserve the exact v2 artwork, world
-anchor, camera, scale, setup and recoil animation; normal routing is unchanged.
+alternatives for the floating appearance at the trail feet. After comparing the screenshots and checking candidate 3 in the playable Lab,
+the user explicitly approved **sloped trails and grounded spades** on 2026-11-30.
+The `anti-tank-pair` profile now selects that exact strip. The five comparison
+profiles preserve their original artwork, world anchor, camera, scale, setup and
+recoil animation; normal-match routing is unchanged. See [approval.json](approval.json)
+for the reviewed source hashes and approval scope.
 
 | Profile | Comparison |
 | --- | --- |
@@ -45,5 +48,6 @@ directory searching or lossy video extraction. The helper writes a local manifes
 and shuts the Interact daemon/server down in `finally`; it creates no playable link.
 Pass `--baseline` after the output directory to reproduce the unmodified comparison.
 
-These are visual-review alternatives, not five approved fixes. The authoring
-profiles remain separate so choosing a final grounding approach is explicit.
+Only candidate 3 is approved. The other four alternatives remain unapproved and
+separate for reproducible comparison. Approval covers this NE/SW prototype; it does
+not approve future directional generations or enable normal-match routing.
