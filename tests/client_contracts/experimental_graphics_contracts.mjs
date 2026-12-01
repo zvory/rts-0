@@ -1,3 +1,4 @@
+import {infantryGroundAnchor} from '../../client/src/renderer/rigs/infantry_ground_alignment.js';
 import { updateUprightBuildingSprite } from "../../client/src/renderer/upright_building_sprite.js";
 import { RecordingGraphics } from "./pixi_fakes.mjs";
 import { assertApprox } from "./assertions.mjs";
@@ -214,7 +215,7 @@ assert.deepEqual(experimentalRiflemanMuzzle(entity, 0.5), { x: entity.x + eastMu
 const newProxy = selectionProxyForEntity(entity, 32, null, true);
 assert.deepEqual(newProxy.footprint, oldProxy.footprint, "marquee and collision presentation stay grounded");
 assert.equal(newProxy.directClickFootprint.kind, "polygon");
-assert.ok(newProxy.directClickFootprint.points.some(point => point.y < entity.y - 35), "upright torso is clickable");
+assert.ok(newProxy.directClickFootprint.points.some(point => point.y < newProxy.uprightAnchor.y - 35), "upright torso is clickable");
 assert.equal(selectionProxyForEntity({ ...entity, visionOnly: true }, 32, null, true), null);
 
 const read = name => PNG.sync.read(fs.readFileSync(new URL(`../../client/assets/rigs/rifleman-experimental-v3/${name}-atlas.png`, import.meta.url)));
@@ -303,7 +304,8 @@ for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
   const soldier = { id: 100, kind: "rifleman", owner: 1, x: 5150, y };
   const projection = camera.projectionSnapshot();
   const body = projectSelectionProxy(selectionProxyForEntity(soldier, 32, null, true), projection);
-  const foot = projection.project({ ...soldier, heightPx: 0 });
+  const ground = infantryGroundAnchor(soldier);
+  const foot = projection.project({ ...ground, heightPx: 0 });
   const headY = Math.min(...body.screenClickPolygon.map(p => p.y));
   assertApprox(headY, foot.y - 46 * camera.zoom / foot.depth, 1e-7,
     "body click bounds retain authored upright height");
@@ -311,7 +313,7 @@ for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
     world: { x: -camera.x * camera.zoom + 600, y: -camera.y * camera.zoom + 400,
       scale: { x: camera.zoom } } };
   for (const offset of [{ x: 24, y: -30 }, { x: 0, y: -48 }]) {
-    const plane = uprightWorldPoint(renderer, soldier, { x: soldier.x + offset.x, y: soldier.y + offset.y });
+    const plane = uprightWorldPoint(renderer, ground, { x: ground.x + offset.x, y: ground.y + offset.y });
     const projected = projection.project({ ...plane, heightPx: 0 });
     assertApprox(projected.x, foot.x + offset.x * camera.zoom / foot.depth, 1e-7,
       "muzzle/HP x anchors align with upright body");

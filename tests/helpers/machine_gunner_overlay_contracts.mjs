@@ -1,3 +1,4 @@
+import {infantryGroundAnchor} from '../../client/src/renderer/rigs/infantry_ground_alignment.js';
 import assert from "node:assert/strict";
 import { KIND } from "../../client/src/protocol.js";
 import { _ringRadius, _hpBar } from "../../client/src/renderer/entities.js";
@@ -24,7 +25,7 @@ export function assertMachineGunnerOverlayContracts() {
     const g = { rtsBackground: graphic(), rtsFill: graphic(), rtsTicks: graphic(),
       position: { set(x, y) { this.x = x; this.y = y; } } };
     _hpBar.call(renderer, g, entity);
-    const expected = uprightWorldPoint(renderer, entity, { x: entity.x, y: instance.visualTopY - 8 });
+    const expected = uprightWorldPoint(renderer, infantryGroundAnchor(entity), { x: entity.x, y: instance.visualTopY - 8 });
     assert.equal(g.position.x, expected.x);
     assert.equal(g.position.y, expected.y);
   }
@@ -49,8 +50,8 @@ export function assertMachineGunnerOverlayContracts() {
       liveMuzzleFlashes: () => [{ from: entity.id, createdAt: 350, weaponKind: 'machine_gunner_mg' }],
     });
     const scale = rigContainerScale(context);
-    assert.deepEqual(circles[0], uprightWorldPoint(renderer, entity,
-      { x: entity.x + 12 * scale, y: entity.y - 20 * scale }),
+    assert.deepEqual(circles[0], uprightWorldPoint(renderer, infantryGroundAnchor(entity,context),
+      { x: entity.x + 12 * scale, y: infantryGroundAnchor(entity,context).y - 20 * scale }),
     "MG candidate flash follows the unsunk sprite even in a trench");
   }
 }

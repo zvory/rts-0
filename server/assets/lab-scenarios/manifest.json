@@ -65,6 +65,14 @@
       "filename": "panzerfaust-sixteen-candidates.json"
     },
     {
+      "id": "infantry-idle-alignment-review",
+      "title": "Infantry idle and alignment review",
+      "description": "Candidate static idle and lower selection oval alignment. Rifleman, Panzerfaust and machine-gunner rows at unchanged 70 percent scale.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "infantry-idle-alignment-review.json"
+    },
+    {
       "id": "anti-tank-pair-candidate",
       "title": "Anti-tank gun first-pass pair",
       "description": "NE/SW candidate gun sprites: eight setup frames and four recoil frames each. Invulnerable practice tanks and a Rifleman for scale. Select the anti-tank-pair visual profile; other bearings snap to the closest authored view.",

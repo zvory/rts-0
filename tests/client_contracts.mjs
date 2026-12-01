@@ -181,6 +181,7 @@ await import("./client_contracts/shop_full_cursor_contracts.mjs");
 await import("./client_contracts/carried_items_contracts.mjs");
 
 await import("./infantry_animation_contracts.mjs");
+await import("./client_contracts/infantry_ground_alignment_contracts.mjs");
 
 await import("./panzerfaust_cardinal_animation_contracts.mjs");
 await import("./panzerfaust_combined_contracts.mjs");

@@ -13,6 +13,7 @@ import { experimentalRiflemanMuzzle } from "./rigs/rifleman_experimental_png_str
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { tankEightMuzzle } from "./rigs/tank_eight_animation.js";
+import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 
 export function _drawMuzzleFlashes(state, colorByOwner) {
   const g = this._feedbackGfx;
@@ -35,7 +36,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
 
     const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const renderedInstance = renderedPool?.get?.(attacker.id);
-    const experimental = renderedInstance?.strip?.mgHumanAnimation || renderedInstance?.strip?.panzerfaustCardinalAnimation || renderedInstance?.strip?.directional?.setupFrames > 0
+    const experimental = isDirectionalInfantryStrip(renderedInstance?.strip) || renderedInstance?.strip?.directional?.setupFrames > 0
       ? {strip:renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
     const tank = this._experimentalTankFrameStrip?.(attacker);
     // The setting can be on while the atlas is still loading (or failed to load).
@@ -63,6 +64,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     if (baseR <= 0) continue;
 
     const stat = STATS[feedbackKind] || STATS[attacker.kind] || {};
+    let bodyAnchor = attacker;
     let origin = experimental
       ? experimentalRiflemanMuzzle(attacker, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)), this._unitRenderContexts?.get?.(attacker.id)?.occupiedTrench) : attackFeedbackOriginForWeapon({
       definitionsByKind: this._liveRigDefinitionsByKind,
@@ -92,11 +94,12 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       // The MG candidate has no trench pose/sink; keep its flash on the rendered barrel.
       const sinkInTrench = context?.occupiedTrench
         && (!experimental.strip.mgHumanAnimation || experimental.strip.trenchOccupant);
-      origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+      origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx,context);
       const kick=supportRecoilOffset(experimental.strip,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,context);
       origin.x+=kick.x*rigContainerScale(context);origin.y+=kick.y*rigContainerScale(context);
+      bodyAnchor = infantryGroundAnchor(attacker, context);
     }
-    if (experimental) origin = uprightWorldPoint(this, attacker, origin);
+    if (experimental) origin = uprightWorldPoint(this, bodyAnchor, origin);
     if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
       attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
       this._unitRenderContexts?.get?.(attacker.id)));

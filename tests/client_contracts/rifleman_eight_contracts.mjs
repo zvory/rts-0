@@ -8,6 +8,7 @@ import { _experimentalRiflemanFrameStrip } from '../../client/src/renderer/exper
 import { frameStripShadowOverrides } from '../../client/src/renderer/frame_strip_shadow_overrides.js';
 import { _drawMuzzleFlashes } from '../../client/src/renderer/muzzle_feedback.js';
 import { RecordingGraphics, installFakePixi } from './pixi_fakes.mjs';
+import {infantryFrameAlignmentY,infantryGroundAnchor} from '../../client/src/renderer/rigs/infantry_ground_alignment.js';
 import { Renderer } from '../../client/src/renderer/index.js';
 import { composeTeamPaintRgba } from '../../client/src/renderer/rigs/team_paint.js';
 import { createInspectionPngPixiFactory, FakeContainer } from '../helpers/rig_inspection_pixi.mjs';
@@ -53,7 +54,7 @@ for (let d = 0; d < 8; d++) {
       assert.equal(Math.floor(standing / 4), weaponDirection, 'idle uses stationary weapon bearing');
       idle.add(standing); all.add(standing);
     }
-    assert.equal(run.size, 8); assert.equal(idle.size, 4);
+    assert.equal(run.size, 8); assert.equal(idle.size, 1);
     const shot = {};
     for (let t = 0; t < 1100; t += 1000 / hz) {
       const frame = frameStripFrameIndex(strip, { ...subject, targetId: 2 }, {
@@ -69,7 +70,7 @@ for (let d = 0; d < 8; d++) {
       96 + weaponDirection * 8, 'trench aim overrides lingering movement');
   }
 }
-assert.equal(all.size, 160, 'every authored cell is reachable');
+assert.equal(all.size, 136, 'idle holds one pose per heading; movement and firing retain all phases');
 
 const harness = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() },
   layers: { units: new FakeContainer() }, _rigPixiFactory: createInspectionPngPixiFactory() };
@@ -89,8 +90,8 @@ for (const occupiedTrench of [false, true]) for (let d = 0; d < 8; d++) {
     poolName: 'units', layerName: 'units', renderContext: { now: 300, occupiedTrench, frameStripMoving: false },
   });
   const frame = instance._frameIndex;
-  const expected = subject.y + ((strip.poseGeometry.frameBounds[frame].y - strip.frameOrigins[frame][1]) * strip.worldScale
-    + (occupiedTrench ? 15 : 0)) * (occupiedTrench ? .85 : 1);
+  const expected = infantryGroundAnchor(subject,{occupiedTrench}).y + ((strip.poseGeometry.frameBounds[frame].y - strip.frameOrigins[frame][1]) * strip.worldScale
+    + infantryFrameAlignmentY(strip,frame,{occupiedTrench}) + (occupiedTrench ? 15 : 0)) * (occupiedTrench ? .85 : 1);
   assert(Math.abs(instance.visualTopY - expected) < 1e-8, 'HP envelope follows the rendered sprite');
   assert.equal(Boolean(instance.sprite.mask), occupiedTrench);
   const shadows = frameStripShadowOverrides({
@@ -124,7 +125,7 @@ for (const frame of [97, 113, 137, 153]) {
   }, { entityById: () => attacker, liveMuzzleFlashes: () => [{ from: attacker.id, createdAt: 350, weaponKind: 'rifleman_rifle' }] });
   const [flash] = g.calls.filter(call => call[0] === 'drawCircle');
   assert.equal(flash[1], attacker.x + strip.poseGeometry.muzzleByFrame[frame].x);
-  assert.equal(flash[2], attacker.y + strip.poseGeometry.muzzleByFrame[frame].y);
+  assert(Math.abs(flash[2] - (infantryGroundAnchor(attacker).y + strip.poseGeometry.muzzleByFrame[frame].y + infantryFrameAlignmentY(strip,frame))) < 1e-8);
 }
 
 // Opt-in removes a pre-existing legacy ellipse, including without detailed shadows.

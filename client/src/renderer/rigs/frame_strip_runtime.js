@@ -14,6 +14,7 @@ import { SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
 import { applyWorldYDepth } from "../world_y_depth.js";
+import { infantryFrameAlignmentY, infantryGroundAnchor, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
 
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
   if (!strip || !texture || !options.poolName || !options.layerName) return null;
@@ -234,7 +235,7 @@ export function frameStripWorldScale(strip, entity, renderContext = null, frameI
 }
 
 export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}) {
-  if(strip?.frameOrigins){const p=strip.frameOrigins[frameIndex],kick=supportRecoilOffset(strip,frameIndex,renderContext);return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale+kick.x,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale+kick.y};}
+  if(strip?.frameOrigins){const p=strip.frameOrigins[frameIndex],kick=supportRecoilOffset(strip,frameIndex,renderContext);return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale+kick.x,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale+kick.y+infantryFrameAlignmentY(strip,frameIndex,renderContext)};}
   const defaultForwardPx = finite(strip?.originForwardPx, 0);
   const windupFrames = validFrameList(strip, strip?.windupFrames);
   const forwardPx = windupFrames.includes(frameIndex)
@@ -340,9 +341,11 @@ class FrameStripUnitInstance {
     this.container.visible = true;
     this.container.alpha = (renderContext.shotRevealAlpha ?? options.alpha ?? 1)
       * (this.silhouetteShadow ? 0.25 : 1);
+    const ground = isDirectionalInfantryStrip(this.strip) ? infantryGroundAnchor(entity, renderContext) : entity;
+    this.groundAnchor = ground;
     setPoint(this.container.position,
-      finite(entity.x, 0) + finite(options.shadowOffset?.x, 0),
-      finite(entity.y, 0) + finite(options.shadowOffset?.y, 0));
+      finite(ground.x, 0) + finite(options.shadowOffset?.x, 0),
+      finite(ground.y, 0) + finite(options.shadowOffset?.y, 0));
     applyWorldYDepth(this.container, entity);
     const scale = rigContainerScale(renderContext);
     setPoint(this.container.scale, scale, scale);
@@ -373,10 +376,10 @@ class FrameStripUnitInstance {
     }
     if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation || this.strip.panzerfaustCardinalAnimation || this.strip.directional?.setupFrames > 0) {
       const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
-      this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
+      this.visualTopY = ground.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     } else if (this.strip.poseSequence) {
       const top = this.strip.infantryAnimation ? this.strip.poseGeometry.frameBounds[frameIndex].y : this.strip.poseGeometry.topByDirection[this.poseDirection];
-      this.visualTopY = entity.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
+      this.visualTopY = ground.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     }
     setPoint(this.sprite.position, spriteOffset.x, spriteOffset.y);
     this.sprite.alpha = 1;

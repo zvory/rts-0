@@ -1,5 +1,6 @@
 import {SETUP,WEAPON_KIND} from '../../protocol.js';
 import {riflemanPoseFrame} from './rifleman_pose_animation.js';
+import {infantryFrameAlignmentY,infantryGroundAnchor} from './infantry_ground_alignment.js';
 const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
 export function infantryPoseFrame(instance,entity,context){
  const strip=instance.strip;
@@ -26,7 +27,8 @@ export function infantryPoseFrame(instance,entity,context){
  }
  return direction*16+pose;
 }
-export function experimentalInfantryMuzzle(strip,entity,frame,scale=1,occupiedTrench=false,sinkPx=0){
+export function experimentalInfantryMuzzle(strip,entity,frame,scale=1,occupiedTrench=false,sinkPx=0,context={occupiedTrench}){
  const point=strip.poseGeometry.muzzleByFrame[frame]??{x:0,y:0};
- return{x:entity.x+point.x*scale,y:entity.y+(point.y+(occupiedTrench?sinkPx*(strip.infantryVisualScale??1):0))*scale};
+ const ground=infantryGroundAnchor(entity,context);
+ return{x:ground.x+point.x*scale,y:ground.y+(point.y+infantryFrameAlignmentY(strip,frame,context)+(occupiedTrench?sinkPx*(strip.infantryVisualScale??1):0))*scale};
 }
