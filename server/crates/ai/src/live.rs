@@ -33,6 +33,7 @@ use rts_sim::protocol::{Snapshot, StartPayload};
 
 mod chat;
 mod factions;
+mod dedupe;
 mod mirror;
 mod opening;
 mod rush_handoff;
@@ -186,6 +187,28 @@ impl CanonicalAiTickDriver {
         Self::run_inner(game, controllers, alive_policy, false);
     }
 
+    /// Bench hook (local only, drop before ship): `run`, handing `log` every emitted command.
+    pub fn run_logged(
+        game: &mut Game,
+        controllers: &mut [AiController],
+        alive_policy: AiAlivePolicy,
+        log: &mut dyn FnMut(u32, &SimCommand),
+    ) {
+        let Some(report) = Self::run_inner(game, controllers, alive_policy, true) else {
+            return;
+        };
+        for controller in &report.controllers {
+            if let AiControllerTickInvocation::Invoked {
+                emitted_commands, ..
+            } = &controller.invocation
+            {
+                for command in emitted_commands {
+                    log(controller.player_id, command);
+                }
+            }
+        }
+    }
+
     /// Runs the canonical tick path and retains its pre-tick inputs and controller outputs.
     ///
     /// Normal hosts should use [`Self::run`]. Reports retain full per-player snapshots and clone
@@ -312,6 +335,8 @@ pub struct AiController {
     active_attack_units: BTreeMap<u32, u32>,
     /// Jeff's AI V1.1: since when each attack-held unit has had no enemy near (`release_quiet_fights`).
     quiet_since: BTreeMap<u32, u32>,
+    /// Jeff's AI V1.1 (`dedupe`): the unit orders last sent, to drop repeats.
+    order_dedupe: dedupe::OrderDedupe,
     last_decision_trace: Option<AiDecisionTraceSnapshot>,
     last_debug_map_layers: Vec<ObserverMapAnalysisLayer>,
     custom_strategy: Option<Box<dyn AiStrategy>>,
@@ -368,6 +393,7 @@ impl AiController {
             held_stage_units: BTreeSet::new(),
             active_attack_units: BTreeMap::new(),
             quiet_since: BTreeMap::new(),
+            order_dedupe: dedupe::OrderDedupe::default(),
             last_decision_trace: None,
             last_debug_map_layers: Vec::new(),
             custom_strategy: None,
@@ -444,6 +470,25 @@ impl AiController {
     }
 
     pub fn think(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
+        let snapshot = context.snapshot;
+        let tile_size = context.start.map.tile_size.max(1) as f32;
+        let commands = self.think_undeduped(context);
+        if crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id)
+            && !crate::ai_core::profiles::jeff_v1_1_feature_off("dedupe")
+            && !commands.is_empty()
+        {
+            return self.order_dedupe.filter(
+                self.player,
+                snapshot.tick,
+                tile_size,
+                snapshot,
+                commands,
+            );
+        }
+        commands
+    }
+
+    fn think_undeduped(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
         self.select_for_match(context.match_seed);
         if self.mirror.is_none() {
             let on = crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id)
