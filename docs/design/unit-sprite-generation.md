@@ -98,6 +98,15 @@ keep a folded hold while packed. `frameDirections` supplies explicit baked-headi
 indices for model-derived shadows across these non-locomotion frame layouts.
 Model acceptance does not approve generated sprites or enable normal-match routing.
 
+Support-weapon review families can span atlas pages with explicit
+`supportWeaponHeadingIndices` (north=0, clockwise in 22.5-degree steps). Body and
+model shadows use the same snapshot-aware page selector, honoring `setupFacing`
+during setup/teardown and `weaponFacing` during firing. Each page retains its own
+uniform directional layout and unique image-version cache key. The current
+`anti-tank-sixteen-review` profile displays six accepted painted bearings and ten
+clearly labeled flat model references because the remaining painted generation was
+blocked; it does not represent a completed painted sixteen-direction set.
+
 | State | Rifleman pose and motion |
 | --- | --- |
 | Relaxed idle | Natural planted stance, head upright, rifle lowered. |

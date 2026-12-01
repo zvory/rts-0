@@ -1,0 +1,37 @@
+{
+  "status": "painted-generation-blocked-model-references-only",
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "attemptedGeneration": {
+    "generator": "Built-in image_gen.imagegen",
+    "prompt": "prompts/nwse-layers.txt",
+    "settings": {
+      "transparent_background": true
+    },
+    "referenceOrder": [
+      {
+        "path": "references/nwse-layers-guide.png",
+        "sha256": "d10d54f45459ab6ecdf74d74628cdd599299d9035f1a89f15417b84dbe42f9f5"
+      },
+      {
+        "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+        "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+      },
+      {
+        "path": "../anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+        "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+      }
+    ],
+    "outcome": "HTTP400 moderation_blocked at input; category violence; no output image returned",
+    "requestId": "e1013e73-b597-4968-bd78-0020585bc3b2"
+  },
+  "remainingPromptFiles": "Prepared only; not invoked after the first request was blocked.",
+  "runtimeSources": "Deterministic renderGuide PNGs of the accepted editable model; not AI-painted generations.",
+  "processing": [
+    "55 degree orthographic model rendering,70guidepixels/metre, fixed axle anchor[256,235].",
+    "Four firing poses reuse identical fixed carriage with only the upper assembly translated.",
+    "Premultiplied team-material packing, raw14worldpixels/metre; combined profile applies uniform0.75 physical scaling."
+  ]
+}

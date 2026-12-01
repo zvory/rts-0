@@ -1,0 +1,2718 @@
+{
+  "status": "six-accepted-painted-views-ten-model-references",
+  "paintedGenerationBlocked": true,
+  "blockedRequestId": "e1013e73-b597-4968-bd78-0020585bc3b2",
+  "headings": [
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse",
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw"
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "runtimeScaleFactor": 0.75,
+  "records": [
+    {
+      "frame": 0,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 0,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 4,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 4,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 8,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 8,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 9,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 9,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 10,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 10,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 11,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 11,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 12,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 12,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 13,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 13,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 14,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 14,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 15,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 15,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 40,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 40,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 41,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 41,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 42,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 42,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 43,
+      "heading": "north",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 43,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 1,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 1,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 5,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 5,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 16,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 16,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 17,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 17,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 18,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 18,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 19,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 19,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 20,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 20,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 21,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 21,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 22,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 22,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 23,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 23,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 44,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 44,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 45,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 45,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 46,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 46,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 47,
+      "heading": "east",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 47,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 2,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 2,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 6,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 6,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 24,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 24,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 25,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 25,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 26,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 26,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 27,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 27,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 28,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 28,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 29,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 29,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 30,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 30,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 31,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 31,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 48,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 48,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 49,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 49,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 50,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 50,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 51,
+      "heading": "south",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 51,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 3,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 3,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 7,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 7,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 32,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 32,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 33,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 33,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 34,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 34,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 35,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 35,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 36,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 36,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 37,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 37,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 38,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 38,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 39,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 39,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 52,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 52,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 53,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 53,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 54,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 54,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 55,
+      "heading": "west",
+      "sourceImage": "/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png",
+      "sourceFrame": 55,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 0
+    },
+    {
+      "frame": 0,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 0,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 4,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 2,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 8,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 4,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 9,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 5,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 10,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 6,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 11,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 7,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 12,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 8,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 13,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 9,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 14,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 10,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 15,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 11,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 40,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 20,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 41,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 21,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 42,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 22,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 43,
+      "heading": "nne",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 23,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 1,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 0,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 5,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 2,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 16,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 4,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 17,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 5,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 18,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 6,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 19,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 7,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 20,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 8,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 21,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 9,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 22,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 10,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 23,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 11,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 44,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 20,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 45,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 21,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 46,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 22,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 47,
+      "heading": "ese",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 23,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 2,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 1,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 6,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 3,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 24,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 12,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 25,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 13,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 26,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 14,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 27,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 15,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 28,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 16,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 29,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 17,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 30,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 18,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 31,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 19,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 48,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 24,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 49,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 25,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 50,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 26,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 51,
+      "heading": "ssw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnessw/neutral.png",
+      "sourceFrame": 27,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 3,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 1,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 7,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 3,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 32,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 12,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 33,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 13,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 34,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 14,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 35,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 15,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 36,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 16,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 37,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 17,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 38,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 18,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 39,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 19,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 52,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 24,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 53,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 25,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 54,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 26,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 55,
+      "heading": "wnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/esewnw/neutral.png",
+      "sourceFrame": 27,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 1
+    },
+    {
+      "frame": 0,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 0,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 4,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 2,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 8,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 4,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 9,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 5,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 10,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 6,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 11,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 7,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 12,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 8,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 13,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 9,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 14,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 10,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 15,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 11,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 40,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 20,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 41,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 21,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 42,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 22,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 43,
+      "heading": "ne",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 23,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 1,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 1,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 5,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 3,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 16,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 12,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 17,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 13,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 18,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 14,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 19,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 15,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 20,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 16,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 21,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 17,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 22,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 18,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 23,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 19,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 44,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 24,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 45,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 25,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 46,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 26,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 47,
+      "heading": "se",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 27,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 2,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 1,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 6,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 3,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 24,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 12,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 25,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 13,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 26,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 14,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 27,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 15,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 28,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 16,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 29,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 17,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 30,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 18,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 31,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 19,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 48,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 24,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 49,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 25,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 50,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 26,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 51,
+      "heading": "sw",
+      "sourceImage": "/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png",
+      "sourceFrame": 27,
+      "pixelTranslation": [
+        32,
+        32
+      ],
+      "appearance": "user-accepted-painted-view",
+      "page": 2
+    },
+    {
+      "frame": 3,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 0,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 7,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 2,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 32,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 4,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 33,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 5,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 34,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 6,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 35,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 7,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 36,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 8,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 37,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 9,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 38,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 10,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 39,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 11,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 52,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 20,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 53,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 21,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 54,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 22,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 55,
+      "heading": "nw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nwse/neutral.png",
+      "sourceFrame": 23,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 2
+    },
+    {
+      "frame": 0,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 0,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 4,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 2,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 8,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 4,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 9,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 5,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 10,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 6,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 11,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 7,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 12,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 8,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 13,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 9,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 14,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 10,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 15,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 11,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 40,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 20,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 41,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 21,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 42,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 22,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 43,
+      "heading": "ene",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 23,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 1,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 1,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 5,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 3,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 16,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 12,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 17,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 13,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 18,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 14,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 19,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 15,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 20,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 16,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 21,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 17,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 22,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 18,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 23,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 19,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 44,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 24,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 45,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 25,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 46,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 26,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 47,
+      "heading": "sse",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 27,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 2,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 1,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 6,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 3,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 24,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 12,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 25,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 13,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 26,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 14,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 27,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 15,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 28,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 16,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 29,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 17,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 30,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 18,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 31,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 19,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 48,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 24,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 49,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 25,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 50,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 26,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 51,
+      "heading": "wsw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/enewsw/neutral.png",
+      "sourceFrame": 27,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 3,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 0,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 7,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 2,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 32,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 4,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 33,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 5,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 34,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 6,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 35,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 7,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 36,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 8,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 37,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 9,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 38,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 10,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 39,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 11,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 52,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 20,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 53,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 21,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 54,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 22,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    },
+    {
+      "frame": 55,
+      "heading": "nnw",
+      "sourceImage": "/assets/rigs/anti-tank-remaining-model-review-v1/generated/nnwsse/neutral.png",
+      "sourceFrame": 23,
+      "pixelTranslation": [
+        0,
+        0
+      ],
+      "appearance": "3d-model-reference-generation-blocked",
+      "page": 3
+    }
+  ]
+}

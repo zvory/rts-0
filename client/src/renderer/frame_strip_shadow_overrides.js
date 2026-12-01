@@ -1,4 +1,4 @@
-import {selectPanzerfaustPage} from './rigs/panzerfaust_cardinal_animation.js';
+import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
 import {supportRecoilDistance} from './rigs/directional_support_recoil.js';
 import { frameStripFrameIndex } from './rigs/frame_strip_runtime.js';
 import { rigContainerScale } from './rigs/animation.js';
@@ -15,7 +15,7 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
     // cached context. Select the same strip as the body using this frame's recoil.
     if(override?.directionalPages?.every(page=>!page.strip.shadowVolumesByFrame))continue;
     if(override?.directionalPages || entity.kind==='panzerfaust')context.frameStripMoving=renderer._frameStripMovementVisual(entity,state).moving;
-    const strip = (selectPanzerfaustPage(override,entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
+    const strip = (selectFrameStripPage(override,entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
     if (!strip?.shadowVolumesByFrame) continue;
     context.frameStripMoving = renderer._frameStripMovementVisual(entity, state).moving;
     const instance = renderer._liveRigPools?.liveUnitRigs?.get(entity.id);

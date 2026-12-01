@@ -1,0 +1,306 @@
+{
+  "status": "model-reference-only-generation-blocked",
+  "headings": [
+    "nw",
+    "se"
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "worldPixelsPerMetre": 14,
+  "guidePixelsPerMetre": 70,
+  "calibration": "Fixed guide axle anchor and model wheel diameter 1.04m; no outline fitting or frame-wise rescaling.",
+  "maxAlphaError": 1,
+  "guideSha256": "bb83280b6bc14403409920caa921d5625054f972deaed4f777edbf4418edd64a",
+  "registrations": [
+    {
+      "frame": 4,
+      "heading": "nw",
+      "action": "setup",
+      "phase": 0,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 5,
+      "heading": "nw",
+      "action": "setup",
+      "phase": 1,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 6,
+      "heading": "nw",
+      "action": "setup",
+      "phase": 2,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 7,
+      "heading": "nw",
+      "action": "setup",
+      "phase": 3,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 8,
+      "heading": "nw",
+      "action": "setup",
+      "phase": 4,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 9,
+      "heading": "nw",
+      "action": "setup",
+      "phase": 5,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 10,
+      "heading": "nw",
+      "action": "setup",
+      "phase": 6,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 11,
+      "heading": "nw",
+      "action": "setup",
+      "phase": 7,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 20,
+      "heading": "nw",
+      "action": "fire",
+      "phase": 0,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 21,
+      "heading": "nw",
+      "action": "fire",
+      "phase": 1,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 22,
+      "heading": "nw",
+      "action": "fire",
+      "phase": 2,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 23,
+      "heading": "nw",
+      "action": "fire",
+      "phase": 3,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 12,
+      "heading": "se",
+      "action": "setup",
+      "phase": 0,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 13,
+      "heading": "se",
+      "action": "setup",
+      "phase": 1,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 14,
+      "heading": "se",
+      "action": "setup",
+      "phase": 2,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 15,
+      "heading": "se",
+      "action": "setup",
+      "phase": 3,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 16,
+      "heading": "se",
+      "action": "setup",
+      "phase": 4,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 17,
+      "heading": "se",
+      "action": "setup",
+      "phase": 5,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 18,
+      "heading": "se",
+      "action": "setup",
+      "phase": 6,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 19,
+      "heading": "se",
+      "action": "setup",
+      "phase": 7,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 24,
+      "heading": "se",
+      "action": "fire",
+      "phase": 0,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 25,
+      "heading": "se",
+      "action": "fire",
+      "phase": 1,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 26,
+      "heading": "se",
+      "action": "fire",
+      "phase": 2,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 27,
+      "heading": "se",
+      "action": "fire",
+      "phase": 3,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    }
+  ]
+}

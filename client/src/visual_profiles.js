@@ -1,3 +1,5 @@
+import {STRIPS as AT_GUN_SIXTEEN_RAW} from './renderer/rigs/anti_tank_sixteen_review_metadata.js';
+import {scaleAntiTankStrip} from './renderer/rigs/anti_tank_visual_scale.js';
 import {PANZERFAUST_COMBINED_PAGES,PANZERFAUST_PREVIOUS_PAGES,PANZERFAUST_EIGHT_PAGES} from './renderer/rigs/panzerfaust_combined_review.js';
 import {STRIP as PANZERFAUST_CARDINAL} from "./renderer/rigs/panzerfaust_cardinal_candidate_metadata.js";
 import {STRIP as MG_HUMAN} from "./renderer/rigs/machine_gunner_sixteen_metadata.js";
@@ -173,6 +175,7 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
  Object.freeze({id:'anti-tank-cardinals',label:'Anti-tank cardinal candidates',description:'North, east, south and west candidates: eight setup poses, fixed-leg recoil, and sloped trails with grounded spades. Appearance awaits user review.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1920,2),frameStripOverrides:[{id:'anti-tank-cardinals',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_CARDINAL}]}),
+ Object.freeze({id:'anti-tank-sixteen-review',label:'AT16: 6 painted + 10 model previews',description:'All sixteen bearings at 75 percent scale. Six accepted painted views plus ten flat 3D model references: painted generation is blocked by the image tool. Eight setup and four rigid-upper recoil poses per direction.',mapTiltDegrees:35,initialCamera:cameraSnapshot(1725,1925,1.5),frameStripOverrides:[{id:'anti-tank-sixteen-review',kind:KIND.ANTI_TANK_GUN,strip:scaleAntiTankStrip(AT_GUN_SIXTEEN_RAW[0]),directionalStrips:AT_GUN_SIXTEEN_RAW.map(strip=>scaleAntiTankStrip(strip))}]}),
  ...AT_GROUNDING_CANDIDATES.map(candidate=>Object.freeze({id:candidate.id,label:candidate.label,description:candidate.description,mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1920,4),frameStripOverrides:[{id:candidate.id,kind:KIND.ANTI_TANK_GUN,strip:candidate.strip}]})),
  Object.freeze({id:'anti-tank-model-camera',label:'Anti-tank exact 3D camera reference',description:'The accepted 3D geometry rendered directly at 55 degrees above ground, at the same world anchor and scale as the candidate.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,2),frameStripOverrides:[{id:'anti-tank-model-camera',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_MODEL}]}),
  Object.freeze({id:'anti-tank-pair',label:'Anti-tank gun NE/SW approved prototype',description:'User-approved NE/SW prototype at 55 degrees above ground, with grounded sloped trails, eight setup poses and a separately sliding recoil assembly. Other bearings snap to NE/SW.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,2),frameStripOverrides:[{id:'anti-tank-pair',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_PAIR}]}),
