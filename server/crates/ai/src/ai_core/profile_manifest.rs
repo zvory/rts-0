@@ -68,7 +68,10 @@ pub(crate) fn profile_identity(profile: &AiProfile) -> AiProfileIdentity {
                     include_str!("decision/pressure_economy.rs"),
                     include_str!("../shared_tactics.rs"),
                     include_str!("../shared_tactics/staging.rs"),
-                    include_str!("../sdk/base_placement.rs"),
+                    (
+                        include_str!("../sdk/base_placement.rs"),
+                        include_str!("../order_memory.rs"),
+                    ),
                 ),
                 "Pressure AI",
                 None,
@@ -157,7 +160,13 @@ pub(crate) fn profile_identity_by_id(id: &str) -> Option<AiProfileIdentity> {
                 include_str!("../eco/sentries.rs"),
                 include_str!("../shared_tactics/staging.rs"),
             ),
-            include_str!("../sdk/pullback.rs"),
+            (
+                include_str!("../sdk/pullback.rs"),
+                include_str!("../sdk/claims.rs"),
+                include_str!("../order_memory.rs"),
+                include_str!("../eco/expansion_claim.rs"),
+                include_str!("../eco/infantry_posts.rs"),
+            ),
             crate::sdk::DEFENSE_PLANNER_SOURCE,
             include_str!("../sdk/actions.rs"),
             include_str!("../sdk/frame.rs"),
@@ -235,6 +244,7 @@ pub(crate) fn profile_identity_by_id(id: &str) -> Option<AiProfileIdentity> {
             include_str!("../rush/staging.rs"),
             include_str!("../rush/flow.rs"),
             include_str!("../live/rush_handoff.rs"),
+            include_str!("../order_memory.rs"),
             profile_identity_by_id(super::profiles::PRESSURE_AI_ID).map(|p| p.fingerprint),
         );
         return Some(AiProfileIdentity {
