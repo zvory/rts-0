@@ -2867,6 +2867,33 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   `panzerfaustLoaded` flips false at launch—then normal live frame-strip routing resumes for the same
   entity id. These swaps remain local to that lab session; server state, selection, fog, HP bars,
   and the native shadow route remain unchanged.
+- A checked-in Lab visual profile may set `mapTiltDegrees` to hold its review camera
+  independently of the Experimental Graphics preference. `Match` applies it at
+  initialization and retains it when that preference changes; profiles without a
+  camera override preserve the usual camera behavior. The anti-tank candidate and
+  exact-model comparison profiles use 35 degrees from vertical (55 above ground).
+  Their directional support strips keep generated carriage/leg pixels fixed during
+  recoil, translate the separate upper assembly in the packer, and add a small
+  renderer-owned whole-unit kick. The body, contact/model shadows, muzzle and HP
+  clearance share that presentation offset; authoritative entity positions do not move.
+- Shadow-only Lab comparisons may supply `groundContactPointsByFrame` alongside
+  `shadowVolumesByFrame`. The frame-strip instance redraws these retained contact
+  shapes only when the selected pose changes and applies its existing snapped
+  facing and recoil offset. Anti-tank grounding profiles compare lower/flattened
+  casters, model-derived sloped trails, and source-art-registered contact pads;
+  none changes the sprite pixels, camera, registration, orders or normal routing.
+- Explicit unit-kind frame-strip overrides precede live rig-key overrides, so reviewed
+  Panzerfaust presentation survives authoritative ammunition consumption. Bounded
+  checked-in `directionalStrips` pages share snapshot-aware facing and animation clocks;
+  body, fog outline, muzzle effects and HP placement use the same rendered page. Page
+  changes within a `panzerfaustFamilyId` preserve rifle target/raise state. Experimental
+  graphics selects the user-approved combined cardinal/diagonal Panzerfaust family;
+  the matching cumulative Lab profile remains available alongside the prior-family
+  comparison. All eight authored headings have loaded/spent running, rifle fire and
+  launcher handling; the diagonal page additionally alternates two approved idle
+  breathing frames on the render clock. Spent idle reuses rifle low-ready. The eight
+  intermediate bearings still snap to their nearest authored heading. Simulation
+  and fog authority are unchanged.
 - Fog: unexplored = 80% dark overlay so terrain remains faintly readable; explored-but-not-visible =
   48% dark overlay; visible = clear. Use a single overlay sprite/graphics updated from `fog`
   grids; soften edges if cheap.

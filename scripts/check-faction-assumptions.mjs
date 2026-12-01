@@ -364,6 +364,17 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/eco/targeting.rs",
   // SDK loss totals value current Steel/Oil resource kinds; automatic Pump Jacks are free.
   "server/crates/ai/src/sdk/losses.rs",
+  // Jeffs Cult is locked to Cultivators (live/factions.rs). Its Nexus, Serf and Novice are the
+  // global Resource Depot, Worker and Warrior identities, named once as constants; it rates the
+  // Kriegsia units it fights. Costs and prerequisites stay catalog-derived.
+  "server/crates/ai/src/jeffs_cult/mod.rs",
+  "server/crates/ai/src/jeffs_cult/build.rs",
+  "server/crates/ai/src/jeffs_cult/build/production.rs",
+  "server/crates/ai/src/jeffs_cult/intel.rs",
+  "server/crates/ai/src/jeffs_cult/war.rs",
+  "server/crates/ai/src/jeffs_cult/army.rs",
+  "server/crates/ai/src/jeffs_cult/magic.rs",
+  "server/crates/ai/src/jeffs_cult/tests.rs",
   // SDK defense scoring explicitly values the current infantry economy.
   "server/crates/ai/src/sdk/defense/scoring.rs",
   // Pressure independently owns a Kriegsia-only copied macro policy, staging formation, and

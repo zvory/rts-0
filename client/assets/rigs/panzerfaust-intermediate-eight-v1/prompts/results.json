@@ -1,0 +1,93 @@
+{
+  "generations": [
+    {
+      "id": "a-run",
+      "output": "sources/a-run.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-3975b9d5-45e5-4600-8c0e-d19d759aa58c.png"
+    },
+    {
+      "id": "a-shoot",
+      "output": "sources/a-shoot.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-e0ee881e-b51d-40d4-8d1a-ada204853099.png"
+    },
+    {
+      "id": "a-idle",
+      "output": "sources/a-idle.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-9a5e878a-3497-4365-bf63-8de77451d0bb.png"
+    },
+    {
+      "id": "a-launcher",
+      "output": "sources/a-launcher.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-3456ef18-7468-454a-a343-7b5327b4fc04.png"
+    },
+    {
+      "id": "a-spent-run",
+      "output": "sources/a-spent-run.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-baaa8444-fa10-491e-82dc-b6a96fd853c5.png"
+    },
+    {
+      "id": "a-spent-shoot",
+      "output": "sources/a-spent-shoot.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-11867439-dc2c-474f-a323-d441938dda23.png"
+    },
+    {
+      "id": "b-run",
+      "output": "sources/b-run.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-b1df41bb-24fc-4e29-89dc-0f7b394cd06a.png"
+    },
+    {
+      "id": "b-shoot",
+      "output": "sources/b-shoot.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-6f7a4b43-db31-403d-8e03-20893f49896a.png"
+    },
+    {
+      "id": "b-idle",
+      "output": "sources/b-idle.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-69d931cf-0a90-4299-ae4f-c423dec1c0db.png"
+    },
+    {
+      "id": "b-launcher",
+      "output": "sources/b-launcher.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-6b7ee487-dae9-4faf-8494-2fcdcda3963e.png"
+    },
+    {
+      "id": "b-spent-run",
+      "output": "sources/b-spent-run.png",
+      "status": "generated-candidate",
+      "originalOutputPath": "/Users/az/.codex/generated_images/01a22d8a-ee4d-7962-98aa-bb4291fb018e/exec-495ea843-4144-4352-8319-72e222add0cb.png"
+    },
+    {
+      "id": "b-spent-shoot",
+      "output": "sources/b-spent-shoot.png",
+      "status": "blocked-no-output-derived-edit-used"
+    }
+  ],
+  "blockedRequest": {
+    "id": "b-spent-shoot",
+    "requestId": "bda3a6ac-4f1e-4bd9-b6f3-f4cca7144888",
+    "reason": "image_gen automatic input moderation: violence",
+    "output": null
+  },
+  "edits": [
+    {
+      "id": "b-spent-run-cleanup",
+      "output": "sources/b-spent-run.png",
+      "status": "unapproved-candidate"
+    },
+    {
+      "id": "b-spent-shoot-derived",
+      "output": "sources/b-spent-shoot.png",
+      "status": "unapproved-candidate"
+    }
+  ]
+}

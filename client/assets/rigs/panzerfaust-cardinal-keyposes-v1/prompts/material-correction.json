@@ -1,0 +1,11 @@
+{
+  "tool": "built-in image_gen",
+  "status": "candidate-awaiting-user-visual-review",
+  "prompt": "Use case: precise-object-edit. Correct ONLY the team-color CLOTH MATERIALS on this exact 4x4 Panzerfaust sprite candidate sheet. Every tunic, sleeve, trousers and helmet camouflage cover must be SATURATED PURE MAGENTA: hue 300 degrees, red and blue strong and equal, green zero or near zero. Keep the camouflage pattern and shaded volume using different dark/bright MAGENTA tones. Absolutely no brown, tan, pink-gray, green or neutral patches anywhere on those CLOTH surfaces. This is a technical team-mask source, not the final camouflage color. Keep visible skin natural warm skin; belts, straps, pouches, boots and leather fixed brown; rifle wood brown and steel charcoal; launcher fixed olive/tan. Recolor only designated cloth and helmet covers. Preserve all 16 sprites EXACTLY: same grid, positions, body proportions, silhouette, heading, pose, equipment geometry and current character art style. Do not redraw poses or rescale any figure. Keep existing soft alpha and genuinely transparent background. No labels, shadows, effects, extra objects or text.",
+  "references": [
+    "sources/cardinal-keyposes-muted-rejected.png"
+  ],
+  "transparentBackground": true,
+  "output": "sources/cardinal-keyposes.png",
+  "outputSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044"
+}

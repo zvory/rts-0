@@ -77,6 +77,36 @@ explicitly requested experiment, followed by comparison with the rest of its she
 
 ## Author distinct states and transitions
 
+The authoring-only `anti-tank-pair` Lab profile is an opposing NE/SW support-weapon
+prototype. Its accepted 3D geometry remains in the historical first-pass sources;
+the current eight setup poses and code-composited recoil poses, generation
+provenance and fixed guide-anchor registration live in
+[`anti-tank-pair-candidate-v2`](../../client/assets/rigs/anti-tank-pair-candidate-v2/README.md).
+The user approved the NE/SW prototype with candidate 3 sloped-trail/spade grounding
+on 2026-11-30; [the scoped approval](../../client/assets/rigs/anti-tank-pair-candidate-v2/approval.json)
+records the exact reviewed sources. The `anti-tank-pair` profile selects that strip;
+the other comparison variants remain separate. Both this prototype and the
+direct-model camera-comparison profiles explicitly hold
+35 degrees from vertical independently of the Experimental Graphics preference.
+Firing reuses identical carriage/wheel/leg pixels and translates only the upper
+assembly. A separate renderer-owned whole-unit kick moves body, muzzle, HP clearance
+and model-derived shadows together, without moving the authoritative world anchor.
+Directional support strips may declare `setupStart`, `setupFrames` and
+`deployedStart` in their directional metadata; they sample authoritative setup
+progress before shot feedback, use `setupFacing` through deployment/teardown, and
+keep a folded hold while packed. `frameDirections` supplies explicit baked-heading
+indices for model-derived shadows across these non-locomotion frame layouts.
+Model acceptance does not approve generated sprites or enable normal-match routing.
+
+Support-weapon review families can span atlas pages with explicit
+`supportWeaponHeadingIndices` (north=0, clockwise in 22.5-degree steps). Body and
+model shadows use the same snapshot-aware page selector, honoring `setupFacing`
+during setup/teardown and `weaponFacing` during firing. Each page retains its own
+uniform directional layout and unique image-version cache key. The current
+`anti-tank-sixteen-review` profile displays six accepted painted bearings and ten
+clearly labeled flat model references because the remaining painted generation was
+blocked; it does not represent a completed painted sixteen-direction set.
+
 | State | Rifleman pose and motion |
 | --- | --- |
 | Relaxed idle | Natural planted stance, head upright, rifle lowered. |
@@ -219,12 +249,41 @@ have passed their review stage. Technical review cannot substitute for that user
 
 ### Approved opposing-pair MG baseline
 
-The experimental ground machine gunner uses `machine-gunner-joint-eight-v1`.
+The experimental ground machine gunner uses `machine-gunner-joint-sixteen-v1`
+for all sixteen headings (160 cells). The user approved the full set in the
+playable Lab on 2026-11-30; `approval.json` retains that decision and the reviewed
+layer hashes. The earlier `machine-gunner-joint-eight-v1` remains its immutable
+eight-heading source.
 Each pair seed includes the full idle/run/prone/lowering range in both opposing
 headings, followed by paired run and lowering sheets. Every subsequent request
 retains the original NE/SW seed and original successful activity contacts; a new
 pair never replaces that canonical source. Exact provenance lives beside the art.
 The 2026-11-29 user approval includes the exported E/W prone proportional
 adjustments. Rebuilds apply that export once about the original pivots, preserving
-NE/SW pixels exactly. The legacy standing trench strip remains active in trenches.
+all original eight-heading pixels, origins, muzzles and shadows exactly when
+packing the sixteen-heading atlas. The legacy standing trench strip remains active
+in trenches. Only transparent padding changes to keep the atlas under 2048 pixels.
 Additional headings remain candidates until explicitly approved by the user.
+
+### Approved combined Panzerfaust family
+
+On 2026-11-30 the user approved `panzerfaust-rifleman-motion` in the playable Lab.
+Experimental graphics now uses exactly that combined eight-view family: the four
+cardinal activity views and four diagonal loaded run/rifle views derived from the
+existing skinned Rifleman animation. Exact reviewed runtime/source hashes and scope
+are recorded in `client/assets/rigs/panzerfaust-rifleman-motion-v1/approval.json`.
+The source guides, prompts and deterministic packers remain alongside the assets.
+Diagonal idle/run holds, nearest-cardinal launcher/spent placeholders, and snapping
+between supported headings remain as displayed. This approval does not cover the
+rejected twelve-direction sheets or later candidate generations.
+
+On the same date, the user approved `panzerfaust-cumulative`, adding all 64 diagonal
+idle, launcher-handling/fire, spent-run and spent-rifle source cells. Their exact
+reviewed source/layer hashes are in
+`client/assets/rigs/panzerfaust-diagonal-actions-v1/approval.json`. The normal
+experimental family now uses this 100-slot diagonal page with the unchanged
+cardinal page. Loaded diagonal run/rifle pixels and anchors are retained exactly.
+Four extra idle-breathing frames complete the page; spent idle holds rifle low-ready.
+All eight headings now have the core loaded/spent actions. The other eight bearings
+still snap to the closest authored view; no sixteen-heading completeness is implied.
+The older `panzerfaust-rifleman-motion` Lab profile retains the prior family.

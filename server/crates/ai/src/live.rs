@@ -18,6 +18,7 @@ use crate::ai_core::profiles::{
 use crate::ai_shared;
 use crate::compositions::{composition_by_id, AI_2_3_ID};
 use crate::eco::{EcoStrategy, ECO_AI_ID};
+use crate::jeffs_cult::{JeffsCultStrategy, JEFFS_CULT_ID};
 use crate::rush::{RushStrategy, RUSH_AI_ID};
 use crate::sdk::{AiActions, AiFrame, AiStrategy, KnownBuildSite, WorldQueries};
 use crate::selfplay::pending_build::PendingBuildTracker;
@@ -31,9 +32,12 @@ use rts_sim::game::Game;
 use rts_sim::protocol::{Snapshot, StartPayload};
 
 mod chat;
+mod factions;
 mod mirror;
 mod opening;
 mod rush_handoff;
+
+pub use factions::live_profile_faction_id;
 
 const DECISION_INTERVAL: u32 = 9;
 const LIVE_DECISION_TRACE_MAX_LINES: usize = 24;
@@ -49,7 +53,7 @@ pub const DEFAULT_LIVE_PROFILE_ID: &str = JEFFS_AI_V1_1_ID;
 
 /// Canonical profile ids understood by the live adapter. Experimental profiles are available to
 /// internal observer-only sessions; the room actor prevents them from entering human matches.
-pub const LIVE_PROFILE_IDS: [&str; 8] = [
+pub const LIVE_PROFILE_IDS: [&str; 9] = [
     AI_2_3_ID,
     AI_2_1_ID,
     JEFFS_AI_ID,
@@ -58,6 +62,7 @@ pub const LIVE_PROFILE_IDS: [&str; 8] = [
     RUSH_AI_ID,
     PRESSURE_AI_ID,
     ECO_AI_ID,
+    JEFFS_CULT_ID,
 ];
 
 /// The established random pool. Jeff's AI V1.1 holds V1.0's old place; Eco is selectable explicitly
@@ -80,6 +85,7 @@ pub fn canonical_live_profile_id(input: &str) -> Option<&'static str> {
         JEFFS_AI_V1_1_ID => Some(JEFFS_AI_V1_1_ID),
         RUSH_AI_ID => Some(RUSH_AI_ID),
         ECO_AI_ID => Some(ECO_AI_ID),
+        JEFFS_CULT_ID => Some(JEFFS_CULT_ID),
         PRESSURE_AI_ID => Some(PRESSURE_AI_ID),
         AI_TURTLE_ID => Some(AI_TURTLE_ID),
         _ => None,
@@ -97,6 +103,7 @@ pub fn live_profile_label(profile_id: &str) -> &'static str {
         Some(JEFFS_AI_V1_1_ID) => "Jeff's AI",
         Some(RUSH_AI_ID) => "Rush AI",
         Some(ECO_AI_ID) => "Eco AI",
+        Some(JEFFS_CULT_ID) => "Jeffs Cult",
         Some(PRESSURE_AI_ID) => "Pressure AI",
         Some(AI_TURTLE_ID) => "AI Turtle",
         _ => "AI",
@@ -106,7 +113,7 @@ pub fn live_profile_label(profile_id: &str) -> &'static str {
 pub fn is_player_live_profile_id(profile_id: &str) -> bool {
     matches!(
         profile_id,
-        AI_2_3_ID | JEFFS_AI_V1_1_ID | RUSH_AI_ID | PRESSURE_AI_ID | ECO_AI_ID
+        AI_2_3_ID | JEFFS_AI_V1_1_ID | RUSH_AI_ID | PRESSURE_AI_ID | ECO_AI_ID | JEFFS_CULT_ID
     )
 }
 
@@ -314,6 +321,7 @@ pub struct AiController {
     retired_barracks: BTreeSet<u32>,
     rush_strategy: RushStrategy,
     eco_strategy: EcoStrategy,
+    jeffs_cult_strategy: JeffsCultStrategy,
     opening: opening::OpeningProgress,
     /// Jeff's AI V1.1 (`mirror`): the frame he decides in off the canonical start, worked out on
     /// the match's first think.
@@ -346,7 +354,7 @@ impl AiController {
         let profile = profile_by_id(profile_id).unwrap_or_else(legacy_fallback_profile);
         Self {
             player,
-            behavior_profile_id: if matches!(profile_id, RUSH_AI_ID | ECO_AI_ID) {
+            behavior_profile_id: if matches!(profile_id, RUSH_AI_ID | ECO_AI_ID | JEFFS_CULT_ID) {
                 profile_id
             } else {
                 profile.id
@@ -369,6 +377,7 @@ impl AiController {
             retired_barracks: BTreeSet::new(),
             rush_strategy: Default::default(),
             eco_strategy: Default::default(),
+            jeffs_cult_strategy: Default::default(),
             opening: Default::default(),
             mirror: None,
         }
@@ -574,8 +583,12 @@ impl AiController {
         });
         let frame = frame.with_base_sites(static_map_context.base_sites());
 
+        // The legacy projection is a Kriegsia-only compatibility layer, so only Kriegsia frames
+        // are checked against the direct oracle. Cultivator units list several abilities in
+        // catalog order (a Novice's Charge after its Dao choices), which only the oracle sorts,
+        // and no Cultivator strategy reads the legacy projection.
         #[cfg(test)]
-        {
+        if frame.faction_id() == rts_rules::faction::DEFAULT_FACTION_ID {
             let direct = AiObservation::from_snapshot_with_alive(
                 context.start,
                 context.snapshot,
@@ -590,6 +603,8 @@ impl AiController {
             Some(&mut self.rush_strategy)
         } else if self.behavior_profile_id == ECO_AI_ID {
             Some(&mut self.eco_strategy)
+        } else if self.behavior_profile_id == JEFFS_CULT_ID {
+            Some(&mut self.jeffs_cult_strategy)
         } else {
             self.custom_strategy
                 .as_mut()

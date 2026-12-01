@@ -1,4 +1,12 @@
-import {STRIP as MG_HUMAN} from "./renderer/rigs/machine_gunner_human_metadata.js";
+import {STRIPS as AT_GUN_SIXTEEN_RAW} from './renderer/rigs/anti_tank_sixteen_review_metadata.js';
+import {scaleAntiTankStrip} from './renderer/rigs/anti_tank_visual_scale.js';
+import {PANZERFAUST_COMBINED_PAGES,PANZERFAUST_PREVIOUS_PAGES,PANZERFAUST_EIGHT_PAGES} from './renderer/rigs/panzerfaust_combined_review.js';
+import {STRIP as PANZERFAUST_CARDINAL} from "./renderer/rigs/panzerfaust_cardinal_candidate_metadata.js";
+import {STRIP as MG_HUMAN} from "./renderer/rigs/machine_gunner_sixteen_metadata.js";
+import {MODEL_STRIP as AT_GUN_MODEL} from './renderer/rigs/anti_tank_layered_candidate_metadata.js';
+import {STRIP as AT_GUN_PAIR} from './renderer/rigs/anti_tank_approved_pair.js';
+import {STRIP as AT_GUN_CARDINAL} from './renderer/rigs/anti_tank_approved_cardinals.js';
+import {AT_GROUNDING_CANDIDATES} from './renderer/rigs/anti_tank_grounding_candidates.js';
 import { KIND } from "./protocol.js";
 import { LOADED_RIFLEMAN_RIG_KEY } from "./renderer/rigs/live_routing.js";
 import { RIFLEMAN_PANZERFAUST_PNG_FRAME_STRIP } from "./renderer/rigs/rifleman_panzerfaust_png_strip.js";
@@ -166,7 +174,19 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
- Object.freeze({id:"mg-human-ne-sw",label:"MG shoulder carry",description:"Eight-direction idle, running, deployment and prone firing.",initialCamera:cameraSnapshot(2000,1900,3),frameStripOverrides:[{id:"mg-human-ne-sw",kind:KIND.MACHINE_GUNNER,strip:MG_HUMAN}]}),
+Object.freeze({id:'anti-tank-cardinals',label:'Anti-tank approved cardinals',description:'User-approved north, east, south and west views at 75 percent of the reviewed size: eight setup poses, fixed-leg recoil, and grounded sloped trails.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1920,2),frameStripOverrides:[{id:'anti-tank-cardinals',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_CARDINAL}]}),
+ Object.freeze({id:'anti-tank-sixteen-review',label:'AT16: 6 painted + 10 model previews',description:'All sixteen bearings at 75 percent scale. Six accepted painted views plus ten flat 3D model references: painted generation is blocked by the image tool. Eight setup and four rigid-upper recoil poses per direction.',mapTiltDegrees:35,initialCamera:cameraSnapshot(1725,1925,1.5),frameStripOverrides:[{id:'anti-tank-sixteen-review',kind:KIND.ANTI_TANK_GUN,strip:scaleAntiTankStrip(AT_GUN_SIXTEEN_RAW[0]),directionalStrips:AT_GUN_SIXTEEN_RAW.map(strip=>scaleAntiTankStrip(strip))}]}),
+ ...AT_GROUNDING_CANDIDATES.map(candidate=>Object.freeze({id:candidate.id,label:candidate.label,description:candidate.description,mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1920,4),frameStripOverrides:[{id:candidate.id,kind:KIND.ANTI_TANK_GUN,strip:candidate.strip}]})),
+ Object.freeze({id:'anti-tank-model-camera',label:'Anti-tank exact 3D camera reference',description:'The accepted 3D geometry rendered directly at 55 degrees above ground, at the same world anchor and scale as the candidate.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,2),frameStripOverrides:[{id:'anti-tank-model-camera',kind:KIND.ANTI_TANK_GUN,strip:scaleAntiTankStrip(AT_GUN_MODEL)}]}),
+ Object.freeze({id:'anti-tank-pair',label:'Anti-tank gun NE/SW approved prototype',description:'User-approved NE/SW prototype at 55 degrees above ground, with grounded sloped trails, eight setup poses and a separately sliding recoil assembly. Other bearings snap to NE/SW.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,2),frameStripOverrides:[{id:'anti-tank-pair',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_PAIR}]}),
+ Object.freeze({id:"infantry-idle-alignment-review",label:"Infantry idle and alignment candidates",description:"Static idle and visible-bottom selection alignment, preserving current main scale.",initialCamera:cameraSnapshot(1555,1485,2.8)}),
+ Object.freeze({id:"infantry-half-scale",label:"Infantry and vehicle scale",description:"Directional infantry and vehicles at their calibrated visual sizes.",initialCamera:cameraSnapshot(1650,1630,1.6)}),
+ Object.freeze({id:"panzerfaust-sixteen-candidates",label:"Panzerfaust sixteen-direction candidates",description:"Sixteen-direction review using the normal infantry route and current 70 percent scale; source idle frames retained.",initialCamera:cameraSnapshot(2055,1640,1.55)}),
+ Object.freeze({id:"panzerfaust-cumulative",label:"Panzerfaust approved eight-view comparison",description:"Prior approved cardinal and diagonal family, retained for comparison.",initialCamera:cameraSnapshot(2080,1810,1.5),frameStripOverrides:[{id:"panzerfaust-cumulative",kind:KIND.PANZERFAUST,strip:PANZERFAUST_EIGHT_PAGES[0],directionalStrips:PANZERFAUST_EIGHT_PAGES}]}),
+ Object.freeze({id:"panzerfaust-rifleman-motion",label:"Panzerfaust combined review",description:"Approved cardinal animations and Rifleman-motion diagonals; diagonal launcher and spent poses retain nearest-cardinal placeholders.",initialCamera:cameraSnapshot(2100,1810,1.3),frameStripOverrides:[{id:"panzerfaust-rifleman-motion",kind:KIND.PANZERFAUST,strip:PANZERFAUST_PREVIOUS_PAGES[0],directionalStrips:PANZERFAUST_PREVIOUS_PAGES}]}),
+ Object.freeze({id:"panzerfaust-cardinal",label:"Panzerfaust cardinal candidate",description:"Sixteen candidate key poses across four cardinal directions; temporary animation holds.",initialCamera:cameraSnapshot(2000,1900,2.5),frameStripOverrides:[{id:"panzerfaust-cardinal",kind:KIND.PANZERFAUST,rigKey:LOADED_RIFLEMAN_RIG_KEY,strip:PANZERFAUST_CARDINAL}]}),
+ Object.freeze({id:"mg-sixteen",label:"MG16 shoulder carry",description:"Sixteen-direction MG42 review with native trench routing.",initialCamera:cameraSnapshot(2000,1900,1.5)}),
+ Object.freeze({id:"mg-human-ne-sw",label:"MG shoulder carry",description:"Sixteen-direction idle, running, deployment and prone firing.",initialCamera:cameraSnapshot(2000,1900,3),frameStripOverrides:[{id:"mg-human-ne-sw",kind:KIND.MACHINE_GUNNER,strip:MG_HUMAN}]}),
   Object.freeze({
     id: "infantry-animation-55",
     label: "Directional infantry",

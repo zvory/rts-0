@@ -1,0 +1,58 @@
+{
+  "status": "user-approved-cumulative-eight-view-family",
+  "approvedOn": "2026-11-30",
+  "reviewUrl": "http://olympus.tail6943f.ts.net:8101/lab?room=panzer-cumulative-review&scenario=panzerfaust-rifleman-motion&visualProfile=panzerfaust-cumulative",
+  "reviewCheckoutHead": "118e59961",
+  "userDecision": "It looks great. Have a sub-agent merge that.",
+  "scope": "The displayed cumulative eight-view Panzerfaust family: existing cardinal activity page and retained loaded diagonal run/rifle artwork plus all 64 new diagonal idle, launcher handling, spent running and spent rifle cells. The new diagonal page includes four breathing idle frames and spent low-ready reuse. Intermediate headings snap to these eight authored views. Experimental graphics only. This approval does not cover earlier rejected sixteen-direction artwork, death art or ungenerated in-betweens.",
+  "assets": [
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/neutral.png",
+      "sha256": "282a2da4710e5aa9483482222f83c98c8483ceade1c702743a02f01069382212"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/paint.png",
+      "sha256": "7eedb503bda2c0eec4ec9402db611ec050a48a1e7e8e42b17f79093d876372ce"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/fixed.png",
+      "sha256": "43fbe555f86606396b6dd240ac0db2b14f043651e848d52e1bba968d5272cd43"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/strip.json",
+      "sha256": "425d75752eb2fb445b0b28111435568c8a9d44a6839feb451baa1629d2682ce0"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/sources/spent-run.png",
+      "sha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/sources/launcher.png",
+      "sha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/sources/spent-shoot.png",
+      "sha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-diagonal-actions-v1/sources/idle.png",
+      "sha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/fixed.png",
+      "sha256": "5ad088dfdb4b6d270fa7725a2c67732ca5175d676ed437062a076102dacd1e08"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/paint.png",
+      "sha256": "31585ffccb9027b0ae674c094d89ccb9836981030b041c21186c04b9a36f351c"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/neutral.png",
+      "sha256": "c8c1e7f03e9e9a5b4d69bb61f5102531b0a34204be9474fb93013f20a3b1727e"
+    },
+    {
+      "file": "client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/strip.json",
+      "sha256": "57a620ba62c5e689726fbee1a158d96daf26b9b389201303572eecc68458f2d3"
+    }
+  ]
+}

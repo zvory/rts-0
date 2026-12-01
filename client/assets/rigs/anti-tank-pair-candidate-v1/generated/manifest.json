@@ -1,0 +1,557 @@
+{
+  "status": "candidate-user-review-required",
+  "headings": [
+    "ne",
+    "sw"
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "worldPixelsPerMetre": 14,
+  "calibration": {
+    "feature": "near wheel major diameter",
+    "sourcePixels": {
+      "setup": 56,
+      "fire": 79
+    },
+    "uncertaintyPixels": 3,
+    "projectedWheelDiameterMetres": 1.039578843098142,
+    "registration": "Central magenta breech landmark; one uniform scale per source sheet. Generator shape drift remains a review concern."
+  },
+  "maxAlphaError": 1,
+  "sources": {
+    "setup": "04fecec119f9562078145c1425612f924114025705683866672dc80e472e3d07",
+    "fire": "e476666bad3b5f86433a4d42864e8fb0985e2d6916240195ef72073ebbc40659"
+  },
+  "registrations": [
+    {
+      "frame": 4,
+      "action": "setup",
+      "heading": "ne",
+      "phase": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        174.02883098597252,
+        152.3120322094146
+      ],
+      "breechLandmark": [
+        158.41176470588235,
+        131.11764705882354
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 5,
+      "action": "setup",
+      "heading": "ne",
+      "phase": 1,
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.03811891166913,
+        153.08912199269633
+      ],
+      "breechLandmark": [
+        157.42105263157896,
+        131.89473684210526
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 6,
+      "action": "setup",
+      "heading": "ne",
+      "phase": 2,
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.24206628009017,
+        152.44438515059107
+      ],
+      "breechLandmark": [
+        157.625,
+        131.25
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 7,
+      "action": "setup",
+      "heading": "ne",
+      "phase": 3,
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        173.1960136485112,
+        153.2996483084858
+      ],
+      "breechLandmark": [
+        157.57894736842104,
+        132.10526315789474
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 8,
+      "action": "setup",
+      "heading": "ne",
+      "phase": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        173.463220126244,
+        150.65592361212953
+      ],
+      "breechLandmark": [
+        157.84615384615384,
+        129.46153846153845
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 9,
+      "action": "setup",
+      "heading": "ne",
+      "phase": 5,
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        172.61706628009017,
+        151.19438515059107
+      ],
+      "breechLandmark": [
+        157,
+        130
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 10,
+      "action": "setup",
+      "heading": "ne",
+      "phase": 6,
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        173.36706628009017,
+        150.77771848392445
+      ],
+      "breechLandmark": [
+        157.75,
+        129.58333333333334
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 11,
+      "action": "setup",
+      "heading": "ne",
+      "phase": 7,
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        173.52615718918108,
+        151.55802151422745
+      ],
+      "breechLandmark": [
+        157.9090909090909,
+        130.36363636363637
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 12,
+      "action": "setup",
+      "heading": "sw",
+      "phase": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.71179278031255,
+        154.99465378952732
+      ],
+      "breechLandmark": [
+        168.3288590604027,
+        108.21476510067114
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 13,
+      "action": "setup",
+      "heading": "sw",
+      "phase": 1,
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.35496169193783,
+        154.08058798955548
+      ],
+      "breechLandmark": [
+        166.97202797202797,
+        107.3006993006993
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 14,
+      "action": "setup",
+      "heading": "sw",
+      "phase": 2,
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.45985679683292,
+        153.57988868885616
+      ],
+      "breechLandmark": [
+        168.07692307692307,
+        106.8
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 15,
+      "action": "setup",
+      "heading": "sw",
+      "phase": 3,
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.47742190888624,
+        153.6854004998798
+      ],
+      "breechLandmark": [
+        167.09448818897638,
+        106.90551181102362
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 16,
+      "action": "setup",
+      "heading": "sw",
+      "phase": 4,
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.59998798347576,
+        153.68686543304221
+      ],
+      "breechLandmark": [
+        167.2170542635659,
+        106.90697674418605
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 17,
+      "action": "setup",
+      "heading": "sw",
+      "phase": 5,
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.20571853003645,
+        154.72925577746378
+      ],
+      "breechLandmark": [
+        166.8227848101266,
+        107.9493670886076
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 18,
+      "action": "setup",
+      "heading": "sw",
+      "phase": 6,
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.63293371990986,
+        153.3101917191592
+      ],
+      "breechLandmark": [
+        167.25,
+        106.53030303030303
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 19,
+      "action": "setup",
+      "heading": "sw",
+      "phase": 7,
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.33293371990985,
+        153.56560297457048
+      ],
+      "breechLandmark": [
+        166.95,
+        106.78571428571429
+      ],
+      "sourceWorldUnitsPerPixel": 0.2598947107745355,
+      "clipped": 0
+    },
+    {
+      "frame": 20,
+      "action": "fire",
+      "heading": "ne",
+      "phase": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        260.1081415791931,
+        220.28383729348496
+      ],
+      "breechLandmark": [
+        238.07692307692307,
+        190.3846153846154
+      ],
+      "sourceWorldUnitsPerPixel": 0.18422916206802517,
+      "clipped": 0
+    },
+    {
+      "frame": 21,
+      "action": "fire",
+      "heading": "ne",
+      "phase": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        253.05284794251247,
+        224.715509986068
+      ],
+      "breechLandmark": [
+        219.2,
+        204.5
+      ],
+      "sourceWorldUnitsPerPixel": 0.18422916206802517,
+      "clipped": 0
+    },
+    {
+      "frame": 22,
+      "action": "fire",
+      "heading": "ne",
+      "phase": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourcePivot": [
+        265.5627133484629,
+        215.78386389037175
+      ],
+      "breechLandmark": [
+        237.08333333333334,
+        191.16666666666666
+      ],
+      "sourceWorldUnitsPerPixel": 0.18422916206802517,
+      "clipped": 0
+    },
+    {
+      "frame": 23,
+      "action": "fire",
+      "heading": "ne",
+      "phase": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourcePivot": [
+        259.0978851689367,
+        219.96588857553624
+      ],
+      "breechLandmark": [
+        237.06666666666666,
+        190.06666666666666
+      ],
+      "sourceWorldUnitsPerPixel": 0.18422916206802517,
+      "clipped": 0
+    },
+    {
+      "frame": 24,
+      "action": "fire",
+      "heading": "sw",
+      "phase": 0,
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        218.70315649773,
+        232.08680725749355
+      ],
+      "breechLandmark": [
+        240.734375,
+        166.09375
+      ],
+      "sourceWorldUnitsPerPixel": 0.18422916206802517,
+      "clipped": 0
+    },
+    {
+      "frame": 25,
+      "action": "fire",
+      "heading": "sw",
+      "phase": 1,
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        198.5425008946968,
+        249.53723429657416
+      ],
+      "breechLandmark": [
+        232.3953488372093,
+        173.86046511627907
+      ],
+      "sourceWorldUnitsPerPixel": 0.18422916206802517,
+      "clipped": 0
+    },
+    {
+      "frame": 26,
+      "action": "fire",
+      "heading": "sw",
+      "phase": 2,
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourcePivot": [
+        211.20530466955515,
+        240.5813882489643
+      ],
+      "breechLandmark": [
+        239.6846846846847,
+        169.3063063063063
+      ],
+      "sourceWorldUnitsPerPixel": 0.18422916206802517,
+      "clipped": 0
+    },
+    {
+      "frame": 27,
+      "action": "fire",
+      "heading": "sw",
+      "phase": 3,
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourcePivot": [
+        218.2403864360016,
+        231.35725478835775
+      ],
+      "breechLandmark": [
+        240.2716049382716,
+        165.3641975308642
+      ],
+      "sourceWorldUnitsPerPixel": 0.18422916206802517,
+      "clipped": 0
+    }
+  ]
+}

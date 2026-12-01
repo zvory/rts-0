@@ -39,6 +39,62 @@
       "map": "Lighting Test",
       "playerCount": 2,
       "filename": "lighting-test.json"
+    },
+    {
+      "id": "panzerfaust-cardinal-candidate",
+      "title": "Panzerfaust cardinal candidates",
+      "description": "Four cardinal directions and four key poses; candidate review with temporary animation holds. Riflemen for scale; invulnerable practice targets.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "panzerfaust-cardinal-candidate.json"
+    },
+    {
+      "id": "panzerfaust-rifleman-motion",
+      "title": "Panzerfaust combined review",
+      "description": "Four cardinal directions plus four Rifleman-motion diagonals together, with Rifleman scale references and infantry targets. Intermediate angles snap to the nearest of these eight views; diagonal idle and launcher/spent poses remain placeholders.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "panzerfaust-rifleman-motion.json"
+    },
+    {
+      "id": "panzerfaust-sixteen-candidates",
+      "title": "Panzerfaust sixteen-direction review",
+      "description": "Approved cardinal and diagonal rows plus the eight approved intermediate headings. All sixteen directions and loaded/spent actions.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "panzerfaust-sixteen-candidates.json"
+    },
+    {
+      "id": "infantry-idle-alignment-review",
+      "title": "Infantry idle and alignment review",
+      "description": "Candidate static idle and lower selection oval alignment. Rifleman, Panzerfaust and machine-gunner rows at unchanged 70 percent scale.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "infantry-idle-alignment-review.json"
+    },
+    {
+      "id": "anti-tank-pair-candidate",
+      "title": "Anti-tank gun first-pass pair",
+      "description": "NE/SW candidate gun sprites: eight setup frames and four recoil frames each. Invulnerable practice tanks and a Rifleman for scale. Select the anti-tank-pair visual profile; other bearings snap to the closest authored view.",
+      "map": "Classic",
+      "playerCount": 2,
+      "filename": "anti-tank-pair-candidate.json"
+    },
+    {
+      "id": "anti-tank-cardinal-candidate",
+      "title": "Anti-tank cardinal candidates",
+      "description": "North/east above south/west. Eight setup poses per direction; fixed legs during recoil; sloped trail shadows with grounded spades. Invulnerable practice tanks. Use anti-tank-cardinals visual profile.",
+      "map": "Classic",
+      "playerCount": 2,
+      "filename": "anti-tank-cardinal-candidate.json"
+    },
+    {
+      "id": "anti-tank-sixteen-model-review",
+      "title": "AT16: six painted views + ten model previews",
+      "description": "All sixteen bearings clockwise from north in row-major 4x4 order, scaled down25 percent. Six accepted painted views; ten flat model references because image generation was blocked. Eight setup and four fixed-leg recoil poses per bearing. Use anti-tank-sixteen-review profile.",
+      "map": "Classic",
+      "playerCount": 2,
+      "filename": "anti-tank-sixteen-model-review.json"
     }
   ]
 }

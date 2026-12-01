@@ -1,0 +1,688 @@
+{
+  "status": "painted-only-scale-review-not-runtime-integration",
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "layout": [
+    "north",
+    "east",
+    "south",
+    "west",
+    "ne",
+    "se",
+    "sw",
+    "nw"
+  ],
+  "wheelPhysicalDiameterMetres": 1.04,
+  "globalRuntimeSizeFactor": 0.75,
+  "previewMagnification": "Fixed75-pixel wheel major axis; equal model wheel diameter, no outline fitting or nonuniform stretching.",
+  "newSetupAnimationAvailable": false,
+  "remainingPaintedBearingsAvailable": false,
+  "records": [
+    {
+      "heading": "north",
+      "source": "anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+      "sourceSha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553",
+      "sourceCell": {
+        "column": 0,
+        "row": 0
+      },
+      "wheelFeatures": [
+        {
+          "area": 1530,
+          "center": [
+            200,
+            216
+          ],
+          "bounds": [
+            185,
+            177,
+            215,
+            255
+          ],
+          "majorAxisDirection": [
+            5.015859645267624e-17,
+            -1
+          ],
+          "diameter": 78,
+          "majorAxisEndpoints": [
+            [
+              197,
+              255
+            ],
+            [
+              209,
+              177
+            ]
+          ]
+        },
+        {
+          "area": 1477,
+          "center": [
+            311,
+            216
+          ],
+          "bounds": [
+            296,
+            177,
+            326,
+            255
+          ],
+          "majorAxisDirection": [
+            5.015859645267624e-17,
+            -1
+          ],
+          "diameter": 78,
+          "majorAxisEndpoints": [
+            [
+              305,
+              255
+            ],
+            [
+              316,
+              177
+            ]
+          ]
+        }
+      ],
+      "measuredWheelMajorAxisPixels": 78,
+      "sourceAxleCenter": [
+        255.5,
+        216
+      ],
+      "axleMethod": "Midpoint of the two tire bounding centers",
+      "sourceGroundAnchor": [
+        255.5,
+        238.3694810176908
+      ],
+      "sourceWorldUnitsPerPixel": 0.18666666666666668,
+      "worldWheelDiameterAfterRequestedScale": 10.92,
+      "previewWheelDiameterPixels": 75,
+      "previewScale": 0.9615384615384616,
+      "clipped": 0,
+      "status": "existing-painted-reference-recalibration-preview"
+    },
+    {
+      "heading": "east",
+      "source": "anti-tank-cardinal-candidate-v1/sources/ew-layers.png",
+      "sourceSha256": "32f61222b8878231e22e9825892c43a975adbff6e133043ddbcd1630b98bd41e",
+      "sourceCell": {
+        "column": 0,
+        "row": 0
+      },
+      "wheelFeatures": [
+        {
+          "area": 5704,
+          "center": [
+            286,
+            291
+          ],
+          "bounds": [
+            236,
+            236,
+            336,
+            346
+          ],
+          "majorAxisDirection": [
+            1,
+            0
+          ],
+          "diameter": 100,
+          "majorAxisEndpoints": [
+            [
+              236,
+              307
+            ],
+            [
+              336,
+              314
+            ]
+          ]
+        },
+        {
+          "area": 3405,
+          "center": [
+            284,
+            178
+          ],
+          "bounds": [
+            234,
+            145,
+            334,
+            211
+          ],
+          "majorAxisDirection": [
+            1,
+            0
+          ],
+          "diameter": 100,
+          "majorAxisEndpoints": [
+            [
+              234,
+              176
+            ],
+            [
+              334,
+              191
+            ]
+          ]
+        }
+      ],
+      "measuredWheelMajorAxisPixels": 100,
+      "sourceAxleCenter": [
+        285,
+        249
+      ],
+      "axleMethod": "Manually marked visible chassis axle pin (wheel partly joins the dark axle stem)",
+      "sourceGroundAnchor": [
+        285,
+        277.6788218175523
+      ],
+      "sourceWorldUnitsPerPixel": 0.1456,
+      "worldWheelDiameterAfterRequestedScale": 10.92,
+      "previewWheelDiameterPixels": 75,
+      "previewScale": 0.75,
+      "clipped": 0,
+      "status": "existing-painted-reference-recalibration-preview"
+    },
+    {
+      "heading": "south",
+      "source": "anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+      "sourceSha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553",
+      "sourceCell": {
+        "column": 0,
+        "row": 1
+      },
+      "wheelFeatures": [
+        {
+          "area": 1559,
+          "center": [
+            199.5,
+            216
+          ],
+          "bounds": [
+            184,
+            177,
+            215,
+            255
+          ],
+          "majorAxisDirection": [
+            5.015859645267624e-17,
+            1
+          ],
+          "diameter": 78,
+          "majorAxisEndpoints": [
+            [
+              195,
+              177
+            ],
+            [
+              209,
+              255
+            ]
+          ]
+        },
+        {
+          "area": 1469,
+          "center": [
+            312,
+            216
+          ],
+          "bounds": [
+            297,
+            177,
+            327,
+            255
+          ],
+          "majorAxisDirection": [
+            5.015859645267624e-17,
+            1
+          ],
+          "diameter": 78,
+          "majorAxisEndpoints": [
+            [
+              309,
+              177
+            ],
+            [
+              319,
+              255
+            ]
+          ]
+        }
+      ],
+      "measuredWheelMajorAxisPixels": 78,
+      "sourceAxleCenter": [
+        255.75,
+        216
+      ],
+      "axleMethod": "Midpoint of the two tire bounding centers",
+      "sourceGroundAnchor": [
+        255.75,
+        238.3694810176908
+      ],
+      "sourceWorldUnitsPerPixel": 0.18666666666666668,
+      "worldWheelDiameterAfterRequestedScale": 10.92,
+      "previewWheelDiameterPixels": 75,
+      "previewScale": 0.9615384615384616,
+      "clipped": 0,
+      "status": "existing-painted-reference-recalibration-preview"
+    },
+    {
+      "heading": "west",
+      "source": "anti-tank-cardinal-candidate-v1/sources/ew-layers.png",
+      "sourceSha256": "32f61222b8878231e22e9825892c43a975adbff6e133043ddbcd1630b98bd41e",
+      "sourceCell": {
+        "column": 0,
+        "row": 1
+      },
+      "wheelFeatures": [
+        {
+          "area": 5811,
+          "center": [
+            236.5,
+            291
+          ],
+          "bounds": [
+            186,
+            236,
+            287,
+            346
+          ],
+          "majorAxisDirection": [
+            -1,
+            1.4950176926071436e-16
+          ],
+          "diameter": 101,
+          "majorAxisEndpoints": [
+            [
+              287,
+              305
+            ],
+            [
+              186,
+              316
+            ]
+          ]
+        },
+        {
+          "area": 3425,
+          "center": [
+            238.5,
+            185.5
+          ],
+          "bounds": [
+            189,
+            144,
+            288,
+            227
+          ],
+          "majorAxisDirection": [
+            -1,
+            1.4950176926071436e-16
+          ],
+          "diameter": 99.00000000000003,
+          "majorAxisEndpoints": [
+            [
+              288,
+              173
+            ],
+            [
+              189,
+              193
+            ]
+          ]
+        }
+      ],
+      "measuredWheelMajorAxisPixels": 101,
+      "sourceAxleCenter": [
+        239,
+        246
+      ],
+      "axleMethod": "Manually marked visible chassis axle pin (wheel partly joins the dark axle stem)",
+      "sourceGroundAnchor": [
+        239,
+        274.9656100357278
+      ],
+      "sourceWorldUnitsPerPixel": 0.14415841584158418,
+      "worldWheelDiameterAfterRequestedScale": 10.92,
+      "previewWheelDiameterPixels": 75,
+      "previewScale": 0.7425742574257426,
+      "clipped": 0,
+      "status": "existing-painted-reference-recalibration-preview"
+    },
+    {
+      "heading": "ne",
+      "source": "anti-tank-pair-candidate-v2/sources/layers.png",
+      "sourceSha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e",
+      "sourceCell": {
+        "column": 0,
+        "row": 0
+      },
+      "wheelFeatures": [
+        {
+          "area": 3340,
+          "center": [
+            297.5,
+            248
+          ],
+          "bounds": [
+            262,
+            208,
+            333,
+            288
+          ],
+          "majorAxisDirection": [
+            0.6336872742246421,
+            -0.7735893215949554
+          ],
+          "diameter": 84.50241871180276,
+          "majorAxisEndpoints": [
+            [
+              271,
+              281
+            ],
+            [
+              325,
+              216
+            ]
+          ]
+        },
+        {
+          "area": 2202,
+          "center": [
+            217.5,
+            176.5
+          ],
+          "bounds": [
+            182,
+            142,
+            253,
+            211
+          ],
+          "majorAxisDirection": [
+            0.6336872742246421,
+            -0.7735893215949554
+          ],
+          "diameter": 83.0951421159832,
+          "majorAxisEndpoints": [
+            [
+              188,
+              211
+            ],
+            [
+              241,
+              147
+            ]
+          ]
+        }
+      ],
+      "measuredWheelMajorAxisPixels": 84.50241871180276,
+      "sourceAxleCenter": [
+        257.5,
+        212.25
+      ],
+      "axleMethod": "Midpoint of the two tire bounding centers",
+      "sourceGroundAnchor": [
+        257.5,
+        236.4842980938799
+      ],
+      "sourceWorldUnitsPerPixel": 0.1723027603465077,
+      "worldWheelDiameterAfterRequestedScale": 10.92,
+      "previewWheelDiameterPixels": 75,
+      "previewScale": 0.8875485594772032,
+      "clipped": 0,
+      "status": "existing-painted-reference-recalibration-preview"
+    },
+    {
+      "heading": "se",
+      "source": "anti-tank-painted-redo-v1/sources/nwse-layers.png",
+      "sourceSha256": "819914a045e76807eb892a40bff9162ba7f5ddf5b95417a8b717c2813f959668",
+      "sourceCell": {
+        "column": 0,
+        "row": 1
+      },
+      "wheelFeatures": [
+        {
+          "area": 3914,
+          "center": [
+            213,
+            244
+          ],
+          "bounds": [
+            176,
+            198,
+            250,
+            290
+          ],
+          "majorAxisDirection": [
+            0.6336872742246421,
+            0.7735893215949554
+          ],
+          "diameter": 85.35008711814112,
+          "majorAxisEndpoints": [
+            [
+              185,
+              217
+            ],
+            [
+              244,
+              279
+            ]
+          ]
+        },
+        {
+          "area": 2547,
+          "center": [
+            298,
+            182
+          ],
+          "bounds": [
+            262,
+            141,
+            334,
+            223
+          ],
+          "majorAxisDirection": [
+            0.6336872742246421,
+            0.7735893215949554
+          ],
+          "diameter": 86.61746166659037,
+          "majorAxisEndpoints": [
+            [
+              268,
+              150
+            ],
+            [
+              329,
+              212
+            ]
+          ]
+        }
+      ],
+      "measuredWheelMajorAxisPixels": 86.61746166659037,
+      "sourceAxleCenter": [
+        255.5,
+        213
+      ],
+      "axleMethod": "Midpoint of the two tire bounding centers",
+      "sourceGroundAnchor": [
+        255.5,
+        237.84086749424813
+      ],
+      "sourceWorldUnitsPerPixel": 0.16809543618404146,
+      "worldWheelDiameterAfterRequestedScale": 10.92,
+      "previewWheelDiameterPixels": 75,
+      "previewScale": 0.8658762166073565,
+      "clipped": 0,
+      "status": "new-painted-candidate-deployed-only"
+    },
+    {
+      "heading": "sw",
+      "source": "anti-tank-pair-candidate-v2/sources/layers.png",
+      "sourceSha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e",
+      "sourceCell": {
+        "column": 0,
+        "row": 1
+      },
+      "wheelFeatures": [
+        {
+          "area": 3383,
+          "center": [
+            298,
+            248
+          ],
+          "bounds": [
+            262,
+            208,
+            334,
+            288
+          ],
+          "majorAxisDirection": [
+            -0.633687274224642,
+            0.7735893215949555
+          ],
+          "diameter": 85.21018507077079,
+          "majorAxisEndpoints": [
+            [
+              327,
+              217
+            ],
+            [
+              267,
+              278
+            ]
+          ]
+        },
+        {
+          "area": 2306,
+          "center": [
+            216.5,
+            180
+          ],
+          "bounds": [
+            182,
+            140,
+            251,
+            220
+          ],
+          "majorAxisDirection": [
+            -0.633687274224642,
+            0.7735893215949555
+          ],
+          "diameter": 84.78222280654339,
+          "majorAxisEndpoints": [
+            [
+              243,
+              146
+            ],
+            [
+              191,
+              213
+            ]
+          ]
+        }
+      ],
+      "measuredWheelMajorAxisPixels": 85.21018507077079,
+      "sourceAxleCenter": [
+        257.25,
+        214
+      ],
+      "axleMethod": "Midpoint of the two tire bounding centers",
+      "sourceGroundAnchor": [
+        257.25,
+        238.43727714685292
+      ],
+      "sourceWorldUnitsPerPixel": 0.17087159226220766,
+      "worldWheelDiameterAfterRequestedScale": 10.92,
+      "previewWheelDiameterPixels": 75,
+      "previewScale": 0.8801764711308773,
+      "clipped": 0,
+      "status": "existing-painted-reference-recalibration-preview"
+    },
+    {
+      "heading": "nw",
+      "source": "anti-tank-painted-redo-v1/sources/nwse-layers.png",
+      "sourceSha256": "819914a045e76807eb892a40bff9162ba7f5ddf5b95417a8b717c2813f959668",
+      "sourceCell": {
+        "column": 0,
+        "row": 0
+      },
+      "wheelFeatures": [
+        {
+          "area": 3446,
+          "center": [
+            211.5,
+            249
+          ],
+          "bounds": [
+            175,
+            208,
+            248,
+            290
+          ],
+          "majorAxisDirection": [
+            -0.633687274224642,
+            -0.7735893215949555
+          ],
+          "diameter": 86.12367643973607,
+          "majorAxisEndpoints": [
+            [
+              242,
+              280
+            ],
+            [
+              183,
+              217
+            ]
+          ]
+        },
+        {
+          "area": 2255,
+          "center": [
+            294.5,
+            177
+          ],
+          "bounds": [
+            257,
+            141,
+            332,
+            213
+          ],
+          "majorAxisDirection": [
+            -0.633687274224642,
+            -0.7735893215949555
+          ],
+          "diameter": 87.11124689344473,
+          "majorAxisEndpoints": [
+            [
+              326,
+              213
+            ],
+            [
+              263,
+              152
+            ]
+          ]
+        }
+      ],
+      "measuredWheelMajorAxisPixels": 87.11124689344473,
+      "sourceAxleCenter": [
+        253,
+        213
+      ],
+      "axleMethod": "Midpoint of the two tire bounding centers",
+      "sourceGroundAnchor": [
+        253,
+        237.98247927961907
+      ],
+      "sourceWorldUnitsPerPixel": 0.1671425966133848,
+      "worldWheelDiameterAfterRequestedScale": 10.92,
+      "previewWheelDiameterPixels": 75,
+      "previewScale": 0.8609680457420232,
+      "clipped": 0,
+      "status": "new-painted-candidate-deployed-only"
+    }
+  ]
+}

@@ -22,3 +22,10 @@ slow-timeout = { period = "60s", terminate-after = 4 }
 [[profile.default.overrides]]
 filter = 'binary(=eco_ai) & (test(=eco_classic_opening_reaches_three_bases_with_staged_vehicle_works) | test(=eco_extended_economy_claims_seven_bases))'
 slow-timeout = { period = "60s", terminate-after = 6 }
+
+# The Cultivator opening verifies all 3,150 simulation ticks and the replay. It
+# exceeds the default two-minute limit on shared CI runners; keep that coverage
+# and use the same four-minute allowance as the Rush opening simulations.
+[[profile.default.overrides]]
+filter = 'package(=rts-ai) & test(=selfplay::replay::tests::jeffs_cult_opens_like_soupman_and_replays_exactly)'
+slow-timeout = { period = "60s", terminate-after = 4 }

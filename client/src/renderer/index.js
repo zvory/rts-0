@@ -751,7 +751,7 @@ export class Renderer {
             }
             this._drawUnit(e, colorByOwner, state, {
               visualOverride: visualUnitOverrideMap.get(e.id) || null,
-              visualFrameStrip: visualFrameStripOverrideMap.get(liveRigKeyForEntity(e)) || null,
+              visualFrameStrip: visualFrameStripOverrideMap.get(e.kind) || visualFrameStripOverrideMap.get(liveRigKeyForEntity(e)) || null,
               projectedShadow: this._projectedUnitShadows?.hasShadowFor(e.id),
               rememberRenderContext: true,
             });
@@ -797,7 +797,7 @@ export class Renderer {
         this._drawEntitySafely("shotReveal", e, "shotReveals", () => {
           this._drawShotRevealUnit(e, colorByOwner, state, {
             visualOverride: visualUnitOverrideMap.get(e.id) || null,
-            visualFrameStrip: visualFrameStripOverrideMap.get(liveRigKeyForEntity(e)) || null,
+            visualFrameStrip: visualFrameStripOverrideMap.get(e.kind) || visualFrameStripOverrideMap.get(liveRigKeyForEntity(e)) || null,
           });
           this._drawAboveFogHp(e, feedbackView, this._tintFor(e.owner, colorByOwner));
         });
@@ -1042,10 +1042,10 @@ export class Renderer {
     for (const entry of list) {
       const kind = typeof entry?.kind === "string" ? entry.kind : "";
       const rigKey = typeof entry?.rigKey === "string" && entry.rigKey ? entry.rigKey : kind;
-      const strip = entry?.strip || null;
-      if (!kind || !strip?.enabled || !strip?.image) continue;
-      const texture = this._visualFrameStripTextureFor(kind, strip);
-      if (texture) resolved.set(rigKey, { strip, texture });
+      const strips=Array.isArray(entry?.directionalStrips)?entry.directionalStrips:[entry?.strip];
+      if(!kind||!strips.length||strips.some(strip=>!strip?.enabled||!strip?.image))continue;
+      const pages=strips.map(strip=>({strip,texture:this._visualFrameStripTextureFor(kind,strip)}));
+      if(pages.every(page=>page.texture))resolved.set(rigKey,pages.length===1?pages[0]:{...pages[0],directionalPages:pages});
     }
     this._recordRenderDiagnostic("renderer.visualFrameStripOverrides.active", resolved.size);
     return resolved;

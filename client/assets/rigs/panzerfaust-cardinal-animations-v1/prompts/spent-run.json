@@ -1,0 +1,11 @@
+{
+  "tool": "built-in image_gen",
+  "status": "candidate-awaiting-user-review",
+  "prompt": "Use case: precise-object-edit. Image1 is the exact sixteen-cell FOUR ROWS / FOUR COLUMNS running animation sheet to edit. Make the SPENT PANZERFAUST variant: REMOVE ONLY THE OLIVE/TAN LAUNCHER carried on every soldier's back in all16 sprites, and remove its unused launcher retaining strap if it would float. Reconstruct only the newly visible matching magenta camouflaged uniform beneath it. Keep the rifle and rifle sling. Absolutely preserve ALL existing sprite positions, grid, canvas aspect ratio, character body size, head/boots geometry, colors, four successive gait poses, directional facings, and soft alpha. Do not redraw or change any visible limb, head, boot or weapon. Uniform and helmet saturated pure MAGENTA and darkmagenta camo; leather/boots brown, skin natural, riflewood/steel fixed. This is the SAME soldier after firing/discarding his single-use launcher, running with his rifle. No replacement pack or new equipment. No effects, text, shadows or background. True transparency.",
+  "references": [
+    "sources/run.png"
+  ],
+  "transparentBackground": true,
+  "output": "sources/spent-run.png",
+  "outputSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c"
+}

@@ -1,0 +1,22 @@
+{
+  "status": "user-approved",
+  "date": "2026-11-30",
+  "scope": "Existing four-cardinal-direction key-pose sheet and its sole-calibrated packed appearance as shown in the playable Lab: north, east, south and west; idle, one running stride, launcher unsling and launcher aim. This approval does not cover additional animation drawings, additional headings, final animation timing, or final muzzle/shadow alignment.",
+  "userInstruction": "Okay, I think that looks good. Um, can you have a sub-agent merge that?",
+  "sizingApproval": "Well, the sizing adjustment was good. I see the, the, the after is good.",
+  "reviewedImageVersion": "panzerfaust-cardinal-keyposes-candidate-1",
+  "reviewedScene": "panzerfaust-cardinal-candidate",
+  "reviewedVisualProfile": "panzerfaust-cardinal",
+  "reviewedSource": {
+    "path": "sources/cardinal-keyposes.png",
+    "sha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044"
+  },
+  "reviewedLayerSha256": {
+    "neutral": "38e36fe620bb0927a82bbaa67a0a5b07746ede32a0e2ba4734dbc3828ea7766b",
+    "fixed": "68da9fec908acb59581da309a99872c4332cc65718e40f238bfcd1976cd633cd",
+    "paint": "6dfa3e4d6335d2675cc987caa22ddc3bfeee728f0f0452bb14b7e74e1c0fdcd9"
+  },
+  "reviewedStripSha256": "27b2c5cd722834fa38c39c8fe04a48b89664b614f24911852a700840603d6d97",
+  "reviewedSharedScale": 0.3973367697594502,
+  "runtimeScope": "Opt-in Lab profile only; no change to default match routing. Missing animation phases remain documented temporary holds."
+}

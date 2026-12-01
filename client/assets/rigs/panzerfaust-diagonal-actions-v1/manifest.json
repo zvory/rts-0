@@ -1,0 +1,461 @@
+{
+  "status": "unapproved-authoring-only",
+  "headings": [
+    "ne",
+    "se",
+    "sw",
+    "nw"
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "sourceApproval": "2026-11-30 user approved existing combined Lab family; that approval covers references, not these four new outputs.",
+  "outputs": [
+    {
+      "id": "idle",
+      "file": "sources/idle.png",
+      "sha256": "69c190b890f3a7cab0ffec07afda31d7cefbe34446cb50a9633254afb741f79f",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1185396,
+      "opaquePixels": 670,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "visiblePixels": 14533
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "visiblePixels": 14504
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "visiblePixels": 14128
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "visiblePixels": 15266
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "visiblePixels": 14657
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "visiblePixels": 15342
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "visiblePixels": 17400
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "visiblePixels": 16111
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "visiblePixels": 16606
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "visiblePixels": 16905
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "visiblePixels": 16876
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "visiblePixels": 17420
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "visiblePixels": 17404
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "visiblePixels": 16921
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "visiblePixels": 18052
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "visiblePixels": 18085
+        }
+      ],
+      "references": [
+        {
+          "file": "references/diagonal-idle-guide.png",
+          "sha256": "926ff06dd8e82a244008c21ce029567f428659a81f13f7c092f71d28bea7cd7f"
+        },
+        {
+          "file": "references/approved-diagonal-run.png",
+          "sha256": "809144996755c94ad837f4971184d17cf120fdb61a198a0cd2dea95b5fb055e2"
+        },
+        {
+          "file": "references/approved-cardinal-seed.png",
+          "sha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044"
+        },
+        {
+          "file": "references/original-style-east.png",
+          "sha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7"
+        },
+        {
+          "file": "references/approved-cardinal-guide.png",
+          "sha256": "860684073fff4f6d1ce563a43fe6af26bb3bd4f814c84da82ede59e968abbc21"
+        }
+      ]
+    },
+    {
+      "id": "launcher",
+      "file": "sources/launcher.png",
+      "sha256": "c8ba9dfb868ccb12b08ce47fa6de2a8f0467309406207a164f16fb456e247287",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1071377,
+      "opaquePixels": 863,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "visiblePixels": 17361
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "visiblePixels": 17326
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "visiblePixels": 16366
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "visiblePixels": 15928
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "visiblePixels": 18333
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "visiblePixels": 18225
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "visiblePixels": 17731
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "visiblePixels": 18046
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "visiblePixels": 17767
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "visiblePixels": 17582
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "visiblePixels": 16977
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "visiblePixels": 17322
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "visiblePixels": 17597
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "visiblePixels": 17349
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "visiblePixels": 17073
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "visiblePixels": 16164
+        }
+      ],
+      "references": [
+        {
+          "file": "references/diagonal-launcher-guide.png",
+          "sha256": "350071e08ab4b73bb5246c7f124625841193d2cede361128a3f302c4f2d92374"
+        },
+        {
+          "file": "references/approved-diagonal-run.png",
+          "sha256": "809144996755c94ad837f4971184d17cf120fdb61a198a0cd2dea95b5fb055e2"
+        },
+        {
+          "file": "references/approved-cardinal-launcher.png",
+          "sha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf"
+        },
+        {
+          "file": "references/original-style-east.png",
+          "sha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7"
+        },
+        {
+          "file": "references/approved-cardinal-guide.png",
+          "sha256": "860684073fff4f6d1ce563a43fe6af26bb3bd4f814c84da82ede59e968abbc21"
+        }
+      ]
+    },
+    {
+      "id": "spent-run",
+      "file": "sources/spent-run.png",
+      "sha256": "52153951ea348cf411ad815acce1c512527b82c7649ec7ae027bc76a695f5396",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1056400,
+      "opaquePixels": 355,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "visiblePixels": 13286
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "visiblePixels": 15510
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "visiblePixels": 13929
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "visiblePixels": 12773
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "visiblePixels": 13993
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "visiblePixels": 12205
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "visiblePixels": 14090
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "visiblePixels": 12573
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "visiblePixels": 14136
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "visiblePixels": 12703
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "visiblePixels": 14751
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "visiblePixels": 11620
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "visiblePixels": 15797
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "visiblePixels": 14788
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "visiblePixels": 15233
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "visiblePixels": 17318
+        }
+      ],
+      "references": [
+        {
+          "file": "references/spent-motion/references/run-diagonal-guide.png",
+          "sha256": "030fee2799757e26049676743739f61940005e159fdc3afa11f38fe101a423fb"
+        },
+        {
+          "file": "references/approved-diagonal-run.png",
+          "sha256": "809144996755c94ad837f4971184d17cf120fdb61a198a0cd2dea95b5fb055e2"
+        },
+        {
+          "file": "references/approved-cardinal-seed.png",
+          "sha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044"
+        },
+        {
+          "file": "references/original-style-east.png",
+          "sha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7"
+        }
+      ]
+    },
+    {
+      "id": "spent-shoot",
+      "file": "sources/spent-shoot.png",
+      "sha256": "235ea9b9dd9d06bbc10936a732570ece10e39ef301cb91e534ec2a321940cc59",
+      "width": 1254,
+      "height": 1254,
+      "transparentPixels": 1246639,
+      "opaquePixels": 866,
+      "cells": [
+        {
+          "row": 0,
+          "column": 0,
+          "visiblePixels": 13639
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "visiblePixels": 13411
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "visiblePixels": 13371
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "visiblePixels": 13346
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "visiblePixels": 13539
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "visiblePixels": 13644
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "visiblePixels": 13444
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "visiblePixels": 13608
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "visiblePixels": 14059
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "visiblePixels": 13892
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "visiblePixels": 13727
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "visiblePixels": 14408
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "visiblePixels": 17901
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "visiblePixels": 17199
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "visiblePixels": 17435
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "visiblePixels": 17785
+        }
+      ],
+      "references": [
+        {
+          "file": "references/spent-motion/references/shoot-diagonal-guide.png",
+          "sha256": "24b9fcf3fe788015084cd6ae9855c42426ef0056765770b7f730fbe083bf64fc"
+        },
+        {
+          "file": "references/approved-diagonal-rifle.png",
+          "sha256": "337866ea3b97874ae0586535af5b2f58b095422450c27d1cb155942e94e0a559"
+        },
+        {
+          "file": "references/approved-cardinal-seed.png",
+          "sha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044"
+        },
+        {
+          "file": "references/original-style-east.png",
+          "sha256": "e785ae363d87619293f759768268edb6a9bdd499549750ccd8a4cb3985ee59a7"
+        }
+      ]
+    }
+  ],
+  "checks": "PNG decode; 16 nonempty proportional cells per sheet; genuine zero-alpha and opaque pixels; exact reference and output hashes. These do not establish correct appearance, clean edges, registration or animation continuity."
+}

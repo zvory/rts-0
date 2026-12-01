@@ -1,0 +1,2813 @@
+{
+  "status": "animation-candidates-awaiting-user-review",
+  "headingOrder": [
+    "south",
+    "west",
+    "north",
+    "east"
+  ],
+  "frameCount": 96,
+  "approvedReferenceSampling": {
+    "atlasScale": 0.3973367697594502,
+    "worldUnitsPerTexel": 0.6
+  },
+  "sourceWorldUnitsPerPixel": 0.23840206185567012,
+  "guideToWorld": 0.3003246753246753,
+  "worldScale": 0.5,
+  "maxAlphaError": 1,
+  "loadedLayout": {
+    "base": 0,
+    "stride": 15
+  },
+  "spentLayout": {
+    "base": 60,
+    "stride": 9
+  },
+  "notes": "Four-phase gait plus ready/aim/recoil/bolt and launcher handling/release/recovery. Each activity generated four directions together. New artwork is not covered by seed approval.",
+  "registrations": [
+    {
+      "frame": 0,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 0,
+      "role": "idle",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        130.38888888888889,
+        262
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 1,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 1,
+      "role": "run-right-contact",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.1369412062327,
+        231.72155932849023
+      ],
+      "texturePivot": [
+        80,
+        132.55022803033683
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 2,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 2,
+      "role": "run-right-pass",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.80344738893655,
+        227.14411172568833
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 3,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 3,
+      "role": "run-left-contact",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.9432770034482,
+        229.80736856206357
+      ],
+      "texturePivot": [
+        80,
+        129.25351336077773
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 4,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 4,
+      "role": "run-left-pass",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        154.80093222194583,
+        239.0919644460195
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 5,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 5,
+      "role": "rifle-raise",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 0,
+        "top": 543,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        177.66666666666669,
+        236
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 6,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 6,
+      "role": "rifle-aim",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 362,
+        "top": 543,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        183.30555555555554,
+        236
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 7,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 7,
+      "role": "rifle-recoil",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 724,
+        "top": 543,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        184.11038961038963,
+        236
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 8,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 8,
+      "role": "rifle-bolt",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 1086,
+        "top": 543,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        194.17857142857144,
+        236
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 9,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 9,
+      "role": "launcher-reach",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.86642156862746,
+        271
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 10,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 10,
+      "role": "launcher-unsling",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        140,
+        262
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 11,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 11,
+      "role": "launcher-shoulder",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        126.1,
+        271
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 12,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 12,
+      "role": "launcher-aim",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.9047619047619,
+        262
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 13,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 13,
+      "role": "launcher-release",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.34,
+        271
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 14,
+      "heading": "south",
+      "loadout": "loaded",
+      "pose": 14,
+      "role": "launcher-recover",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        162.3030303030303,
+        271
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 15,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 0,
+      "role": "idle",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        170.89655172413794,
+        260
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 16,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 1,
+      "role": "run-right-contact",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.5028797491358,
+        241.64120713308955
+      ],
+      "texturePivot": [
+        80,
+        139.1871735041793
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 17,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 2,
+      "role": "run-right-pass",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        153.98116182191688,
+        230.6139300647294
+      ],
+      "texturePivot": [
+        80,
+        137.26695119065707
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 18,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 3,
+      "role": "run-left-contact",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.96815704022058,
+        237.25704207120808
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 19,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 4,
+      "role": "run-left-pass",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        149.92910776228337,
+        228.1475835439794
+      ],
+      "texturePivot": [
+        80,
+        136.09098699906235
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 20,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 5,
+      "role": "rifle-raise",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 0,
+        "top": 815,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        184.96428571428572,
+        236
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 21,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 6,
+      "role": "rifle-aim",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 362,
+        "top": 815,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        192.13533834586465,
+        236
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 22,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 7,
+      "role": "rifle-recoil",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 724,
+        "top": 815,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        181.12259615384616,
+        236
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 23,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 8,
+      "role": "rifle-bolt",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 1086,
+        "top": 815,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        182.7590909090909,
+        236
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 24,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 9,
+      "role": "launcher-reach",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        181.71428571428572,
+        275
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 25,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 10,
+      "role": "launcher-unsling",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        161.78333333333333,
+        260
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 26,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 11,
+      "role": "launcher-shoulder",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        179.51973684210526,
+        275
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 27,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 12,
+      "role": "launcher-aim",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.60416666666669,
+        260
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 28,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 13,
+      "role": "launcher-release",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        172.14086687306502,
+        275
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 29,
+      "heading": "west",
+      "loadout": "loaded",
+      "pose": 14,
+      "role": "launcher-recover",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        181.48333333333335,
+        275
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 30,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 0,
+      "role": "idle",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        133.78571428571428,
+        258
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 31,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 1,
+      "role": "run-right-contact",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        159.44890899198992,
+        251.85313909315715
+      ],
+      "texturePivot": [
+        80,
+        136.4273987944177
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 32,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 2,
+      "role": "run-right-pass",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.08168824341675,
+        240.0741468299629
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 33,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 3,
+      "role": "run-left-contact",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.15389360506964,
+        245.17731515207612
+      ],
+      "texturePivot": [
+        80,
+        137.53557552354144
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 34,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 4,
+      "role": "run-left-pass",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.032682760324,
+        241.4015277303111
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 35,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 5,
+      "role": "rifle-raise",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        165.85909090909092,
+        250
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 36,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 6,
+      "role": "rifle-aim",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 362,
+        "top": 0,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        169.36666666666667,
+        250
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 37,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 7,
+      "role": "rifle-recoil",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 724,
+        "top": 0,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        161.69761904761907,
+        250
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 38,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 8,
+      "role": "rifle-bolt",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 1086,
+        "top": 0,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        171.84259259259258,
+        250
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 39,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 9,
+      "role": "launcher-reach",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        151.6638888888889,
+        281
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 40,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 10,
+      "role": "launcher-unsling",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        164.6875,
+        258
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 41,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 11,
+      "role": "launcher-shoulder",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        154.37857142857143,
+        281
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 42,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 12,
+      "role": "launcher-aim",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        160.16666666666669,
+        258
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 43,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 13,
+      "role": "launcher-release",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        152.8974358974359,
+        281
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 44,
+      "heading": "north",
+      "loadout": "loaded",
+      "pose": 14,
+      "role": "launcher-recover",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        196.375,
+        281
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 45,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 0,
+      "role": "idle",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        167.5,
+        259
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 46,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 1,
+      "role": "run-right-contact",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        158.3169785887634,
+        245.76596699162607
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 47,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 2,
+      "role": "run-right-pass",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        156.08177280454657,
+        239.74135538522324
+      ],
+      "texturePivot": [
+        80,
+        138.7581204800678
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 48,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 3,
+      "role": "run-left-contact",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        156.83640116171367,
+        245.61082216957215
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 49,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 4,
+      "role": "run-left-pass",
+      "file": "sources/run.png",
+      "sourceSha256": "f71d08d7533d7d270274d14097fbd6ac082a50a0c40ed22b086fb79c0483b367",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.98222315177142,
+        240.74485979859546
+      ],
+      "texturePivot": [
+        80,
+        139.71339964623752
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 50,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 5,
+      "role": "rifle-raise",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 0,
+        "top": 272,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        160.75,
+        243
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 51,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 6,
+      "role": "rifle-aim",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 362,
+        "top": 272,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        162.6470588235294,
+        243
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 52,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 7,
+      "role": "rifle-recoil",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 724,
+        "top": 272,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        163.66666666666666,
+        243
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 53,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 8,
+      "role": "rifle-bolt",
+      "file": "sources/rifle.png",
+      "sourceSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99",
+      "sourceCell": {
+        "left": 1086,
+        "top": 272,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        162.5974025974026,
+        243
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 54,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 9,
+      "role": "launcher-reach",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        146.796992481203,
+        275
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 55,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 10,
+      "role": "launcher-unsling",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.76739130434783,
+        261
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 56,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 11,
+      "role": "launcher-shoulder",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.28181818181818,
+        275
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 57,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 12,
+      "role": "launcher-aim",
+      "file": "references/approved-cardinal-seed.png",
+      "sourceSha256": "1514511a7fb965e74b6316e04d1c2e0ace71f0064418678724469c03ddd3e044",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        152.55128205128204,
+        261
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 58,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 13,
+      "role": "launcher-release",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        145.77916666666667,
+        275
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 59,
+      "heading": "east",
+      "loadout": "loaded",
+      "pose": 14,
+      "role": "launcher-recover",
+      "file": "sources/launcher.png",
+      "sourceSha256": "44dab23e1118ca46f1af8ef1039cfe1b2c65be92849a717875f8cb4cece826bf",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        144.08333333333334,
+        275
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 60,
+      "heading": "south",
+      "loadout": "spent",
+      "pose": 0,
+      "role": "idle-low-ready",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 0,
+        "top": 543,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        178.19791666666669,
+        237
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 61,
+      "heading": "south",
+      "loadout": "spent",
+      "pose": 1,
+      "role": "run-right-contact",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        158.42008413474426,
+        234.19496571004743
+      ],
+      "texturePivot": [
+        80,
+        132.77595014525457
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 62,
+      "heading": "south",
+      "loadout": "spent",
+      "pose": 2,
+      "role": "run-right-pass",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        161.30079925422046,
+        229.02611107087571
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 63,
+      "heading": "south",
+      "loadout": "spent",
+      "pose": 3,
+      "role": "run-left-contact",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        156.5123398113395,
+        231.1884363304179
+      ],
+      "texturePivot": [
+        80,
+        128.9584039204312
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 64,
+      "heading": "south",
+      "loadout": "spent",
+      "pose": 4,
+      "role": "run-left-pass",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        154.67466149554537,
+        239.48946745982133
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 65,
+      "heading": "south",
+      "loadout": "spent",
+      "pose": 5,
+      "role": "rifle-raise",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 0,
+        "top": 543,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        178.19791666666669,
+        237
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 66,
+      "heading": "south",
+      "loadout": "spent",
+      "pose": 6,
+      "role": "rifle-aim",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 362,
+        "top": 543,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        179.45454545454544,
+        237
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 67,
+      "heading": "south",
+      "loadout": "spent",
+      "pose": 7,
+      "role": "rifle-recoil",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 724,
+        "top": 543,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        181.3308270676692,
+        237
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 68,
+      "heading": "south",
+      "loadout": "spent",
+      "pose": 8,
+      "role": "rifle-bolt",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 1086,
+        "top": 543,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        181.2159090909091,
+        236
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 69,
+      "heading": "west",
+      "loadout": "spent",
+      "pose": 0,
+      "role": "idle-low-ready",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 0,
+        "top": 815,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        187.16666666666669,
+        237
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 70,
+      "heading": "west",
+      "loadout": "spent",
+      "pose": 1,
+      "role": "run-right-contact",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        166.82204126438123,
+        241.7824314717118
+      ],
+      "texturePivot": [
+        80,
+        138.77770572749145
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 71,
+      "heading": "west",
+      "loadout": "spent",
+      "pose": 2,
+      "role": "run-right-pass",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        154.0444400641357,
+        231.49099830368561
+      ],
+      "texturePivot": [
+        80,
+        136.73153269634494
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 72,
+      "heading": "west",
+      "loadout": "spent",
+      "pose": 3,
+      "role": "run-left-contact",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        153.06678166688053,
+        237.26905802456466
+      ],
+      "texturePivot": [
+        80,
+        139.9633395220218
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 73,
+      "heading": "west",
+      "loadout": "spent",
+      "pose": 4,
+      "role": "run-left-pass",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        150.12230879062122,
+        229.26296155293693
+      ],
+      "texturePivot": [
+        80,
+        135.19239146209623
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 74,
+      "heading": "west",
+      "loadout": "spent",
+      "pose": 5,
+      "role": "rifle-raise",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 0,
+        "top": 815,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        187.16666666666669,
+        237
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 75,
+      "heading": "west",
+      "loadout": "spent",
+      "pose": 6,
+      "role": "rifle-aim",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 362,
+        "top": 815,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        191.46428571428572,
+        238
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 76,
+      "heading": "west",
+      "loadout": "spent",
+      "pose": 7,
+      "role": "rifle-recoil",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 724,
+        "top": 815,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        189.72058823529412,
+        238
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 77,
+      "heading": "west",
+      "loadout": "spent",
+      "pose": 8,
+      "role": "rifle-bolt",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 1086,
+        "top": 815,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        192.36111111111111,
+        238
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 78,
+      "heading": "north",
+      "loadout": "spent",
+      "pose": 0,
+      "role": "idle-low-ready",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        166.75,
+        252
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 79,
+      "heading": "north",
+      "loadout": "spent",
+      "pose": 1,
+      "role": "run-right-contact",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        155.87303297508396,
+        247.8873545809763
+      ],
+      "texturePivot": [
+        80,
+        134.05969226154798
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 80,
+      "heading": "north",
+      "loadout": "spent",
+      "pose": 2,
+      "role": "run-right-pass",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        157.0219022822309,
+        237.44177547434217
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 81,
+      "heading": "north",
+      "loadout": "spent",
+      "pose": 3,
+      "role": "run-left-contact",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "sourcePivot": [
+        155.18380338846728,
+        242.3332779215181
+      ],
+      "texturePivot": [
+        80,
+        135.70272272031147
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 82,
+      "heading": "north",
+      "loadout": "spent",
+      "pose": 4,
+      "role": "run-left-pass",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "sourcePivot": [
+        147.24929569058796,
+        238.2810329913188
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 83,
+      "heading": "north",
+      "loadout": "spent",
+      "pose": 5,
+      "role": "rifle-raise",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        166.75,
+        252
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 84,
+      "heading": "north",
+      "loadout": "spent",
+      "pose": 6,
+      "role": "rifle-aim",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 362,
+        "top": 0,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        170.2318181818182,
+        252
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 85,
+      "heading": "north",
+      "loadout": "spent",
+      "pose": 7,
+      "role": "rifle-recoil",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 724,
+        "top": 0,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        167.25,
+        252
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 86,
+      "heading": "north",
+      "loadout": "spent",
+      "pose": 8,
+      "role": "rifle-bolt",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 1086,
+        "top": 0,
+        "w": 362,
+        "h": 272
+      },
+      "sourcePivot": [
+        166.8,
+        252
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 87,
+      "heading": "east",
+      "loadout": "spent",
+      "pose": 0,
+      "role": "idle-low-ready",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 0,
+        "top": 272,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        177.58333333333334,
+        245
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 88,
+      "heading": "east",
+      "loadout": "spent",
+      "pose": 1,
+      "role": "run-right-contact",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        157.54656486669023,
+        245.939906029185
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 89,
+      "heading": "east",
+      "loadout": "spent",
+      "pose": 2,
+      "role": "run-right-pass",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        155.21298993173326,
+        239.97437256569935
+      ],
+      "texturePivot": [
+        80,
+        138.39241990890304
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 90,
+      "heading": "east",
+      "loadout": "spent",
+      "pose": 3,
+      "role": "run-left-contact",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "sourcePivot": [
+        156.02012642092942,
+        246.5998434286959
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 91,
+      "heading": "east",
+      "loadout": "spent",
+      "pose": 4,
+      "role": "run-left-pass",
+      "file": "sources/spent-run.png",
+      "sourceSha256": "54f13f02b0461cb6746842888a076720a9f5218d491a1ce30210494d9b13ba3c",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "sourcePivot": [
+        151.70259844341638,
+        241.07472117263228
+      ],
+      "texturePivot": [
+        80,
+        138.9170706622087
+      ],
+      "scale": 0.47680412371134023,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Paint centroid translation against same-scale posed model, preserving gait ground origin"
+    },
+    {
+      "frame": 92,
+      "heading": "east",
+      "loadout": "spent",
+      "pose": 5,
+      "role": "rifle-raise",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 0,
+        "top": 272,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        177.58333333333334,
+        245
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 93,
+      "heading": "east",
+      "loadout": "spent",
+      "pose": 6,
+      "role": "rifle-aim",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 362,
+        "top": 272,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        175,
+        245
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 94,
+      "heading": "east",
+      "loadout": "spent",
+      "pose": 7,
+      "role": "rifle-recoil",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 724,
+        "top": 272,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        162.77241379310345,
+        245
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    },
+    {
+      "frame": 95,
+      "heading": "east",
+      "loadout": "spent",
+      "pose": 8,
+      "role": "rifle-bolt",
+      "file": "sources/spent-rifle.png",
+      "sourceSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1",
+      "sourceCell": {
+        "left": 1086,
+        "top": 272,
+        "w": 362,
+        "h": 271
+      },
+      "sourcePivot": [
+        182.81944444444446,
+        245
+      ],
+      "texturePivot": [
+        80,
+        140
+      ],
+      "scale": 0.550563877655636,
+      "worldScale": 0.5,
+      "sourceBorderPixels": 0,
+      "clipped": 0,
+      "scaleMethod": "Approved physical source size retained; shared infantry texel density; actual atlas scale recomputed; whole-canvas height resolution compensation only. No per-frame or per-direction size fitting.",
+      "anchorMethod": "Visible boot sole baseline; brown component detector supplies horizontal translation only"
+    }
+  ]
+}

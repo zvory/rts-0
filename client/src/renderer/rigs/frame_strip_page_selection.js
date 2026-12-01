@@ -1,0 +1,22 @@
+import {SETUP} from '../../protocol.js';
+import {selectPanzerfaustPage} from './panzerfaust_cardinal_animation.js';
+
+// Support-weapon atlas pages share the body's authoritative setup/firing facing.
+// Their explicit heading indices start at north and advance clockwise by 22.5°.
+export function selectFrameStripPage(entry,entity,context={}){
+ const pages=entry?.directionalPages;
+ if(!pages?.some(page=>page.strip.supportWeaponHeadingIndices))return selectPanzerfaustPage(entry,entity,context);
+ const deploying=entity.setupState===SETUP.SETTING_UP||entity.setupState===SETUP.TEARING_DOWN;
+ const moving=typeof context.frameStripMoving==='boolean'?context.frameStripMoving:entity.state==='move';
+ const spec=pages[0].strip;
+ const firing=Number(context.recoilProgress)>0&&(!spec.firingWeaponKinds?.length||spec.firingWeaponKinds.includes(context.recoilWeaponKind));
+ const facing=deploying&&Number.isFinite(entity.setupFacing)?entity.setupFacing:
+  (!moving||firing)&&Number.isFinite(entity.weaponFacing)?entity.weaponFacing:Number.isFinite(entity.facing)?entity.facing:0;
+ const heading=((Math.round((facing+Math.PI/2)/(Math.PI/8))%16)+16)%16;
+ let best=null,distance=Infinity;
+ for(const page of pages)for(const h of page.strip.supportWeaponHeadingIndices||[]){
+  const delta=Math.min((h-heading+16)%16,(heading-h+16)%16);
+  if(delta<distance){best=page;distance=delta;}
+ }
+ return best;
+}

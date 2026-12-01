@@ -37,7 +37,7 @@ for(let b=0;b<16;b++)for(let w=0;w<16;w++){
  assert.equal(instance.container.children.length,3);
  const record=packing.records[16+w],offset=tankEightTurretOffset(strip,entity);
  const actual=record.attachmentPoint.map((v,i)=>(v-record.sourcePivot[i])*record.scale*strip.worldScale+(strip.frameOrigins[16+w][i]-strip.frameWidth*.5)*strip.worldScale+[offset.x,offset.y][i]);
- const expected=[-1.2*Math.cos(ba)*16,(-1.2*Math.sin(ba)*Math.sin(55*Math.PI/180)-1.01*Math.cos(55*Math.PI/180))*16];
+ const expected=[-1.2*Math.cos(ba)*strip.worldPerMetre,(-1.2*Math.sin(ba)*Math.sin(55*Math.PI/180)-1.01*Math.cos(55*Math.PI/180))*strip.worldPerMetre];
  assert.ok(Math.hypot(...actual.map((v,i)=>v-expected[i]))<1e-10,`mount drift body=${b} weapon=${w}`);
  const muzzle=tankEightMuzzle(strip,entity,'scout_car_mg');assert.ok(Number.isFinite(muzzle.x)&&Number.isFinite(muzzle.y));
  const volumes=experimentalTankShadowVolumes(entity);
@@ -50,7 +50,7 @@ for(let d=0;d<16;d++){
  const record=packing.records[d],view=registration.views[d],a=-Math.PI/2+d*Math.PI/8;
  const center=view.bodyCorners.reduce((sum,p)=>sum.map((v,i)=>v+p[i]/4),[0,0]);
  const actual=center.map((v,i)=>(v-[record.sourceCell.left,record.sourceCell.top][i]-record.sourcePivot[i])*record.scale*strip.worldScale);
- const expected=[-1.2*Math.cos(a)*16,(-1.2*Math.sin(a)*Math.sin(55*Math.PI/180)-.95*Math.cos(55*Math.PI/180))*16];
+ const expected=[-1.2*Math.cos(a)*strip.worldPerMetre,(-1.2*Math.sin(a)*Math.sin(55*Math.PI/180)-.95*Math.cos(55*Math.PI/180))*strip.worldPerMetre];
  assert.ok(Math.hypot(...actual.map((v,i)=>v-expected[i]))<1e-10,`deck drift heading ${d}`);
  assert.ok(Math.abs(record.registration.sourceArea*record.scale**2-record.registration.targetArea)<1e-8);
  assert.equal(record.clipped,0);

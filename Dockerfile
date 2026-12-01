@@ -134,6 +134,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/paint.png \
     && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png \
@@ -146,6 +149,48 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-paint.png \
+    && test -s ./client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-neutral.png \
+    && test -s ./client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-fixed.png \
+    && test -s ./client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-paint.png \
+    && test -s ./client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/panzerfaust-rifleman-motion-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/panzerfaust-diagonal-actions-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/a/fixed.png \
+    && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/a/paint.png \
+    && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/a/neutral.png \
+    && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/fixed.png \
+    && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/paint.png \
+    && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-paint.png \
+    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png \

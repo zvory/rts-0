@@ -1,7 +1,7 @@
 //! Tournament admission and winner specialization. Durable state stays on entity state groups.
 use crate::config;
 use crate::game::ability::AbilityKind;
-use crate::game::entity::{EntityKind, EntityStore, ProdItem};
+use crate::game::entity::{Entity, EntityKind, EntityStore, MovePhase, ProdItem};
 use crate::game::services::move_coordinator::MoveCoordinator;
 use crate::game::upgrade::UpgradeKind;
 use crate::game::PlayerState;
@@ -9,6 +9,18 @@ use rand::Rng;
 
 pub(crate) const CAPACITY: u8 = 4;
 pub(crate) const DURATION: u32 = 150;
+
+/// Ticks an entrant whose approach found no route waits before searching again. Waiting paths
+/// share one per-tick allowance in entity-id order, and a failed search can spend all of it, so
+/// retrying every tick let a few unreachable entrants hold every later unit's path indefinitely.
+const FAILED_ENTRY_RETRY_TICKS: u32 = config::TICK_HZ;
+
+/// Staged and deferred entrants re-check every tick; a failed route is retried on a slower cadence.
+fn entry_retry_due(unit: &Entity, tick: u32) -> bool {
+    unit.path_is_empty()
+        && (unit.move_phase() != Some(MovePhase::PathFailed)
+            || tick.saturating_sub(unit.last_repath_tick()) >= FAILED_ENTRY_RETRY_TICKS)
+}
 
 /// A contextual move onto the exact center of an owned, complete arena means enter.
 /// Ordinary move commands and replay command recording retain their existing wire vocabulary.
@@ -118,7 +130,10 @@ pub(in crate::game) fn advance(
             // Spawn search may stage outside the admission radius when the perimeter is
             // crowded. Reconsider an exhausted approach after those blockers move away;
             // retain entry intent even when no legal staging point currently exists.
-            if entities.get(id).is_some_and(|e| e.path_is_empty()) {
+            if entities
+                .get(id)
+                .is_some_and(|e| entry_retry_due(e, coordinator.tick()))
+            {
                 order_entry(entities, coordinator, owner, &[id], target);
             }
             continue;

@@ -114,6 +114,19 @@ pub(super) fn default_faction_id_for(context: FactionRequestContext) -> String {
     }
 }
 
+/// The faction an AI seat plays: its profile's locked faction, validated as an AI-seat request,
+/// or the AI-seat default (Kriegsia) for unlocked profiles and locks the policy refuses.
+pub(super) fn ai_seat_faction_id(profile_id: &str) -> String {
+    let locked = rts_ai::live_profile_faction_id(profile_id);
+    match validate_faction_request(FactionRequestContext::AiSeat, Some(locked)) {
+        FactionValidation::AcceptedPlayable { faction_id }
+        | FactionValidation::Defaulted { faction_id } => faction_id,
+        FactionValidation::AcceptedFixture { .. } | FactionValidation::Rejected { .. } => {
+            default_faction_id_for(FactionRequestContext::AiSeat)
+        }
+    }
+}
+
 pub(super) fn validate_faction_request(
     context: FactionRequestContext,
     requested: Option<&str>,
@@ -325,5 +338,19 @@ mod tests {
                 reason: FactionRejectReason::FixtureNotAllowed,
             }
         );
+    }
+
+    #[test]
+    fn ai_seats_play_their_profile_faction_and_every_lock_is_seatable() {
+        for profile_id in rts_ai::LIVE_PROFILE_IDS {
+            assert_eq!(
+                ai_seat_faction_id(profile_id),
+                rts_ai::live_profile_faction_id(profile_id),
+                "{profile_id}'s faction lock must be a playable AI-seat faction"
+            );
+        }
+        for profile_id in ["ai", "default", "not_a_profile", ""] {
+            assert_eq!(ai_seat_faction_id(profile_id), DEFAULT_FACTION_ID);
+        }
     }
 }

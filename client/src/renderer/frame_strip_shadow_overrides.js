@@ -1,3 +1,6 @@
+import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
+import {directionalInfantryGroundOffset} from '../config.js';
+import {supportRecoilDistance} from './rigs/directional_support_recoil.js';
 import { frameStripFrameIndex } from './rigs/frame_strip_runtime.js';
 import { rigContainerScale } from './rigs/animation.js';
 import { liveRigKeyForEntity } from './rigs/live_routing.js';
@@ -6,27 +9,31 @@ import { liveRigKeyForEntity } from './rigs/live_routing.js';
 export function frameStripShadowOverrides(renderer, entities, overrides, state, colorByOwner) {
   const result = new Map();
   for (const entity of entities) {
-    const override = overrides.get(liveRigKeyForEntity(entity));
+    const override = overrides.get(entity.kind) || overrides.get(liveRigKeyForEntity(entity));
     if (!override && !renderer._experimentalRiflemanFrameStrip?.(entity)) continue;
     const context = renderer._rigRenderContextFor(entity, colorByOwner, state);
     // Routing can change during launcher recovery before the body updates its
     // cached context. Select the same strip as the body using this frame's recoil.
-    const strip = (override || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
+    if(override?.directionalPages?.every(page=>!page.strip.shadowVolumesByFrame))continue;
+    if(override?.directionalPages || entity.kind==='panzerfaust')context.frameStripMoving=renderer._frameStripMovementVisual(entity,state).moving;
+    const strip = (selectFrameStripPage(override,entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
     if (!strip?.shadowVolumesByFrame) continue;
     context.frameStripMoving = renderer._frameStripMovementVisual(entity, state).moving;
     const instance = renderer._liveRigPools?.liveUnitRigs?.get(entity.id);
     const frame = frameStripFrameIndex(strip, entity, context, instance || {});
-    const source = strip.shadowVolumesByFrame[frame];
+    let source = strip.shadowVolumesByFrame[frame];
     if (!source) continue;
+    const kick=supportRecoilDistance(strip,context);
+    if(kick)source=source.map(part=>({...part,center:[part.center[0]-kick,part.center[1],part.center[2]]}));
     const scale = rigContainerScale(context);
     const volumes = scale === 1 ? source : source.map(part => ({
       ...part, center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),
     }));
     const spec = strip.directional;
-    const direction = frame < spec.runStart ? Math.floor(frame / spec.idleFrames)
+    const direction = strip.frameDirections?.[frame] ?? (frame < spec.runStart ? Math.floor(frame / spec.idleFrames)
       : frame < spec.firingStart ? Math.floor((frame - spec.runStart) / spec.runFrames)
-        : Math.floor((frame - spec.firingStart) / spec.firingFrames);
-    result.set(entity.id, { volumes, facing: spec.firstFacing + direction * Math.PI * 2 / spec.directionCount });
+        : Math.floor((frame - spec.firingStart) / spec.firingFrames));
+    result.set(entity.id, { volumes, groundOffsetY: directionalInfantryGroundOffset(entity,context.occupiedTrench,context), facing: spec.firstFacing + direction * Math.PI * 2 / spec.directionCount });
   }
   return result;
 }

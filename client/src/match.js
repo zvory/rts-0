@@ -74,6 +74,7 @@ import {
 } from "./match_cursor_capture.js";
 import {
   configureMatchDisplayPreferences,
+  matchMapTilt,
   toggleDebugPaths,
   toggleUnitRanges,
 } from "./match_settings_toggles.js";
@@ -287,7 +288,7 @@ export class Match {
     this.renderer.setProjectedUnitShadowsEnabled?.(
       this.state.showProjectedUnitShadowsEnabled,
     );
-    this.camera.setMapTilt?.(this.state.experimentalGraphicsEnabled ? CAMERA.experimentalMapTilt : this.camera.mapTilt);
+    this.camera.setMapTilt?.(matchMapTilt(this, this.state.experimentalGraphicsEnabled, this.camera.mapTilt));
     this.renderer.setExperimentalGraphicsEnabled?.(this.state.experimentalGraphicsEnabled);
     this.fog = this._timeInit(
       "match.fog",

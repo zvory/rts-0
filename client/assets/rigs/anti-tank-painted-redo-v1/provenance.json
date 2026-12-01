@@ -1,0 +1,174 @@
+{
+  "status": "partial-painted-candidate-generation-blocked",
+  "requests": [
+    {
+      "action": "nwse-layers",
+      "prompt": "prompts/nwse-layers.txt",
+      "generator": "Built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "referenceOrder": [
+        {
+          "path": "../anti-tank-remaining-model-review-v1/references/nwse-layers-guide.png",
+          "sha256": "d10d54f45459ab6ecdf74d74628cdd599299d9035f1a89f15417b84dbe42f9f5"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "../anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "outcome": "image returned; candidate only",
+      "output": "sources/nwse-layers.png",
+      "sha256": "819914a045e76807eb892a40bff9162ba7f5ddf5b95417a8b717c2813f959668",
+      "nativeOutput": "exec-945c3d21-1d38-43e7-88c9-2f1df1425192.png"
+    },
+    {
+      "action": "nnwsse-layers",
+      "prompt": "prompts/nnwsse-layers.txt",
+      "generator": "Built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "referenceOrder": [
+        {
+          "path": "../anti-tank-remaining-model-review-v1/references/nnwsse-layers-guide.png",
+          "sha256": "bae6d84e922fd989280cce73908b04466ea3352dd0baa553bb191a2b101bb7c7"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "../anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "outcome": "HTTP400 moderation_blocked; no image returned or used",
+      "requestId": "0f9c14ee-efc8-4586-a1e7-842c17a574b4",
+      "moderationStage": "input",
+      "category": "violence"
+    },
+    {
+      "action": "nnessw-layers",
+      "prompt": "prompts/nnessw-layers.txt",
+      "generator": "Built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "referenceOrder": [
+        {
+          "path": "../anti-tank-remaining-model-review-v1/references/nnessw-layers-guide.png",
+          "sha256": "5d51c6089736df257898021f46115758aa25356fabed9d1fa8a2b0491362edea"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "../anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "outcome": "HTTP400 moderation_blocked; no image returned or used",
+      "requestId": "697eb71f-53b0-4e69-b423-ab405c341286",
+      "moderationStage": "output",
+      "category": "illicit"
+    },
+    {
+      "action": "enewsw-layers",
+      "prompt": "prompts/enewsw-layers.txt",
+      "generator": "Built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "referenceOrder": [
+        {
+          "path": "../anti-tank-remaining-model-review-v1/references/enewsw-layers-guide.png",
+          "sha256": "eadbb2087f3d10e05fc43212aa693ab9bd5244e103d7a276965ac76dd549077f"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "../anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "outcome": "HTTP400 moderation_blocked; no image returned or used",
+      "requestId": "ef2d56a1-51df-450f-a0de-0658b5d4e40e",
+      "moderationStage": "output",
+      "category": "illicit"
+    },
+    {
+      "action": "esewnw-layers",
+      "prompt": "prompts/esewnw-layers.txt",
+      "generator": "Built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "referenceOrder": [
+        {
+          "path": "../anti-tank-remaining-model-review-v1/references/esewnw-layers-guide.png",
+          "sha256": "8cd3226cbc0c853a573fbf13d205e0829dc1cde67f46b4c429fb94100f4b0313"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "../anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "outcome": "HTTP400 moderation_blocked; no image returned or used",
+      "requestId": "fc9a827e-a437-4425-b2bb-2e171de04d10",
+      "moderationStage": "input",
+      "category": "violence"
+    },
+    {
+      "action": "nwse-setup",
+      "prompt": "prompts/nwse-setup.txt",
+      "generator": "Built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "referenceOrder": [
+        {
+          "path": "../anti-tank-remaining-model-review-v1/references/nwse-setup-guide.png",
+          "sha256": "bb83280b6bc14403409920caa921d5625054f972deaed4f777edbf4418edd64a"
+        },
+        {
+          "path": "sources/nwse-layers.png",
+          "sha256": "819914a045e76807eb892a40bff9162ba7f5ddf5b95417a8b717c2813f959668"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "outcome": "HTTP400 moderation_blocked; no image returned or used",
+      "requestId": "ce86e856-dace-45c7-b5f8-f4d3e486ff6f",
+      "moderationStage": "input",
+      "category": "violence"
+    }
+  ],
+  "uninvokedPrompts": [
+    "prompts/nnwsse-setup.txt",
+    "prompts/nnessw-setup.txt",
+    "prompts/enewsw-setup.txt",
+    "prompts/esewnw-setup.txt"
+  ],
+  "processing": [
+    "Native successful source PNG retained unchanged.",
+    "Shared alpha extraction and team-paint material resampling for the review image only.",
+    "Measured tire major axes and axle landmarks define one uniform scale per heading; no whole-outline fitting, mirroring, or nonuniform scaling.",
+    "The review is not installed as a runtime animation; unavailable directions and setup poses have no substitute assets.",
+    "Four recoil poses per NW/SE heading reuse the same painted fixed carriage/legs and translate only the painted upper assembly. Source displacement uses measured wheel diameter /1.04 pixels per metre, with separate camera projection. Changed pixels outside the moving upper footprint:0."
+  ]
+}

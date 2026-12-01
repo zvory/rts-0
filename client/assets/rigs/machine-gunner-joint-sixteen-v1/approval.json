@@ -1,0 +1,15 @@
+{
+  "status": "user-approved",
+  "date": "2026-11-30",
+  "scope": "All sixteen MG headings; idle, running, lowering and prone firing as shown in the playable Lab",
+  "userInstruction": "Okay, looks good. Let's get it merged.",
+  "reviewedImageVersion": "mg-opposed-pairs-sixteen-candidate-lab-1",
+  "reviewedScene": "mg-full-sixteen",
+  "retainedOriginalSeed": "../machine-gunner-joint-seed-ne-sw-v1/sources/seed.png",
+  "retainedUserAdjustments": "../machine-gunner-joint-eight-v1/references/user-adjustments.json",
+  "reviewedLayerSha256": {
+    "neutral": "9bf16e1c6ee9e09dc8491600ee04f32eeacae9e4cfbe3df2ab22c2f8f8a41d6d",
+    "fixed": "90e9ec0b146046658789c06da147b58a012ba91bcb4761ca25f5f151553c3ce0",
+    "paint": "a9e14632b2d2e8b6d94e5b59415a0d0111188b2ef6e63b2cacf134830c61d470"
+  }
+}

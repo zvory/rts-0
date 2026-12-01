@@ -1,0 +1,11 @@
+{
+  "tool": "built-in image_gen",
+  "status": "candidate-awaiting-user-review",
+  "prompt": "Use case: precise-object-edit. Make a SPENT-LAUNCHER variant of this exact sixteen-cell 4x4 rifle animation sheet. REMOVE ONLY the olive/tan Panzerfaust launcher slung on the back of each character in ALL16 cells; reconstruct the magenta camouflage cloth beneath it. Keep rifle, rifle sling, belt/webbing/pouches. Preserve EVERY existing body/helmet/limb/boot/hand/rifle pose, directional weapon aim, silhouette except removed equipment, positions, row/column/cell layout, canvas shape and scale. No character resizing. Rows NORTH/EAST/SOUTH/WEST; columns low-ready/raise, aim, recoil, bolt cycle. All16 remain same character. North rifle pointsstraightup, southrifle pointsstraightdown foreshortened\u2014do not rotate weapons during this equipment removal. Saturated PURE MAGENTA cloth/helmet darkmagenta camo; natural skin, brown leather/boots, wood/steel rifle unchanged. No replacement backpack, no new gear, no shadows, text, effects or background. Genuine transparent alpha. This variant is after the single-use launcher is fired/discarded.",
+  "references": [
+    "sources/rifle.png"
+  ],
+  "transparentBackground": true,
+  "output": "sources/spent-rifle.png",
+  "outputSha256": "12f4eb72dcbb85ee5784efecd9bbb9ed32e80911d9861e03b9c9d2cf81311ba1"
+}

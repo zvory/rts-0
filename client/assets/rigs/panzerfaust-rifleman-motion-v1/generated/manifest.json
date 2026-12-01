@@ -1,0 +1,733 @@
+{
+  "status": "candidates-awaiting-user-review",
+  "headingIndices": [
+    10,
+    14,
+    2,
+    6
+  ],
+  "worldScale": 0.5,
+  "registrations": [
+    {
+      "frame": 0,
+      "heading": "ne",
+      "role": "idle-running-hold",
+      "column": 1,
+      "source": "run",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.74372478032396,
+        246.82752458249132
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 1,
+      "heading": "ne",
+      "role": "run-0",
+      "column": 0,
+      "source": "run",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.01185700613124,
+        246.18895055701785
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 2,
+      "heading": "ne",
+      "role": "run-1",
+      "column": 1,
+      "source": "run",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.74372478032396,
+        246.82752458249132
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 3,
+      "heading": "ne",
+      "role": "run-2",
+      "column": 2,
+      "source": "run",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        160.428803403647,
+        246.85696371097367
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 4,
+      "heading": "ne",
+      "role": "run-3",
+      "column": 3,
+      "source": "run",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.44455991798947,
+        254.20515504407246
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 5,
+      "heading": "ne",
+      "role": "rifle-entry",
+      "column": 0,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        126.17642642642642,
+        300
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 6,
+      "heading": "ne",
+      "role": "rifle-aim-hold",
+      "column": 3,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 941,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        126.26111111111112,
+        299
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 7,
+      "heading": "ne",
+      "role": "rifle-recoil",
+      "column": 1,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 314,
+        "top": 0,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        122.19078947368422,
+        299
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 8,
+      "heading": "ne",
+      "role": "rifle-recovery",
+      "column": 2,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        126.43333333333334,
+        299
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 15,
+      "heading": "se",
+      "role": "idle-running-hold",
+      "column": 1,
+      "source": "run",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        155.8525937473812,
+        244.12456118349743
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 16,
+      "heading": "se",
+      "role": "run-0",
+      "column": 0,
+      "source": "run",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.44591469777438,
+        245.06151586663802
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 17,
+      "heading": "se",
+      "role": "run-1",
+      "column": 1,
+      "source": "run",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        155.8525937473812,
+        244.12456118349743
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 18,
+      "heading": "se",
+      "role": "run-2",
+      "column": 2,
+      "source": "run",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.70469387872473,
+        245.15027317000244
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 19,
+      "heading": "se",
+      "role": "run-3",
+      "column": 3,
+      "source": "run",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.5928165854269,
+        247.1999958822534
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 20,
+      "heading": "se",
+      "role": "rifle-entry",
+      "column": 0,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 0,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        174.6474358974359,
+        256
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 21,
+      "heading": "se",
+      "role": "rifle-aim-hold",
+      "column": 3,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 941,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        180.1,
+        256
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 22,
+      "heading": "se",
+      "role": "rifle-recoil",
+      "column": 1,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 314,
+        "top": 314,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        215.35714285714286,
+        256
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 23,
+      "heading": "se",
+      "role": "rifle-recovery",
+      "column": 2,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 627,
+        "top": 314,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        216.5,
+        256
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 30,
+      "heading": "sw",
+      "role": "idle-running-hold",
+      "column": 1,
+      "source": "run",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.14187854817817,
+        246.19586790562408
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 31,
+      "heading": "sw",
+      "role": "run-0",
+      "column": 0,
+      "source": "run",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.14231743213972,
+        244.48744262728883
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 32,
+      "heading": "sw",
+      "role": "run-1",
+      "column": 1,
+      "source": "run",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.14187854817817,
+        246.19586790562408
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 33,
+      "heading": "sw",
+      "role": "run-2",
+      "column": 2,
+      "source": "run",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        155.53763334152998,
+        246.9999215352531
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 34,
+      "heading": "sw",
+      "role": "run-3",
+      "column": 3,
+      "source": "run",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.1261882026613,
+        244.01726700170062
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 35,
+      "heading": "sw",
+      "role": "rifle-entry",
+      "column": 0,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.95454545454544,
+        290
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 36,
+      "heading": "sw",
+      "role": "rifle-aim-hold",
+      "column": 3,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 941,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        155.02597402597402,
+        290
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 37,
+      "heading": "sw",
+      "role": "rifle-recoil",
+      "column": 1,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 314,
+        "top": 627,
+        "w": 313,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        150.2,
+        290
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 38,
+      "heading": "sw",
+      "role": "rifle-recovery",
+      "column": 2,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 314,
+        "h": 314
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        164.59508547008545,
+        290
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 45,
+      "heading": "nw",
+      "role": "idle-running-hold",
+      "column": 1,
+      "source": "run",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.44954678153013,
+        247.27953977919105
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 46,
+      "heading": "nw",
+      "role": "run-0",
+      "column": 0,
+      "source": "run",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        159.22792215536998,
+        243.62666714146943
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 47,
+      "heading": "nw",
+      "role": "run-1",
+      "column": 1,
+      "source": "run",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        156.44954678153013,
+        247.27953977919105
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 48,
+      "heading": "nw",
+      "role": "run-2",
+      "column": 2,
+      "source": "run",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.9986518531146,
+        246.89016669145653
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 49,
+      "heading": "nw",
+      "role": "run-3",
+      "column": 3,
+      "source": "run",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        157.71417378937062,
+        246.06669223213513
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 50,
+      "heading": "nw",
+      "role": "rifle-entry",
+      "column": 0,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 0,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        143.63970588235293,
+        274
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 51,
+      "heading": "nw",
+      "role": "rifle-aim-hold",
+      "column": 3,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 941,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        171.10714285714286,
+        274
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 52,
+      "heading": "nw",
+      "role": "rifle-recoil",
+      "column": 1,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 314,
+        "top": 941,
+        "w": 313,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        195.82416267942585,
+        274
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 53,
+      "heading": "nw",
+      "role": "rifle-recovery",
+      "column": 2,
+      "source": "shoot",
+      "sourceCell": {
+        "left": 627,
+        "top": 941,
+        "w": 314,
+        "h": 313
+      },
+      "worldScale": 0.5,
+      "sourceWorldUnitsPerPixel": 0.23840206185567012,
+      "sourcePivot": [
+        158.42715484363083,
+        274
+      ],
+      "clipped": 0
+    }
+  ],
+  "placeholders": "Idle holds a new running passing pose. Launcher handling and spent-loadout frames retain nearest cardinal candidates; only loaded running and rifle-fire art are replaced."
+}

@@ -1,0 +1,13 @@
+{
+  "tool": "built-in image_gen",
+  "status": "candidate-awaiting-user-review",
+  "prompt": "Use case: precise-object-edit. Edit this entire FOUR ROW by FOUR COLUMN sixteen-sprite rifle animation sheet. Preserve all character anatomy, magenta uniforms, size, boot ground positions, row/column identities and the four action phases. Correct ONLY weapon/arms AIM DIRECTION in NORTH and SOUTH rows. NORTH is TOP ROW: all four backs face exactly straight UP; rifles point STRAIGHT UP along the screen's vertical axis, visibly foreshortened in depth, stock in right shoulder, barrel projects above/in front of helmet, NEVER diagonally up-right. SOUTH is THIRD ROW: bodies face straight DOWN; rifles point straight DOWN toward viewer/screenbottom, barrel heavily foreshortened with visible muzzle end, NOT horizontal toward right edge. Follow image2 guide ground-forward axes and image3 approved seed north/south launcher aim foreshortening. EAST secondrow gun points right, WEST bottomrow gun points left; retain these. Columns: low-ready raise, aimed hold, subtle planted recoil, right-hand bolt cycle. Reconstruct hands correctly with stock seated at right shoulder and left support hand forward. All clothing/helmet covers remain SATURATED PURE MAGENTA with dark magenta camouflage; fixed skin/leather/weapons unchanged. Same character and physical body height across all16. Regular square fourcolumns/fourrows with square equal cells, full uncropped bodies and transparent gutters. No shadows/effects/text. True transparent background.",
+  "references": [
+    "sources/rifle-heading-rejected.png",
+    "references/rifle-guide.png",
+    "references/approved-cardinal-seed.png"
+  ],
+  "transparentBackground": true,
+  "output": "sources/rifle.png",
+  "outputSha256": "934e3789fed4e55c2ce420f80c3acb1e63378628dc2b9fd0a974c0170775df99"
+}

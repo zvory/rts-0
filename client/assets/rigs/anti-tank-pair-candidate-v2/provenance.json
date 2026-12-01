@@ -1,0 +1,38 @@
+{
+  "status": "candidate-user-visual-review-required",
+  "generator": "built-in image_gen.imagegen",
+  "modelIdentifier": "not exposed by tool",
+  "transparentBackground": true,
+  "modelApproval": {
+    "date": "2026-11-30",
+    "scope": "Original revision 2 3D geometry; generated appearance remains unapproved"
+  },
+  "requests": [
+    {
+      "action": "layers",
+      "prompt": "prompts/layers.txt",
+      "referenceOrder": [
+        "references/layer-guide.png"
+      ],
+      "output": "sources/layers.png",
+      "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+    },
+    {
+      "action": "setup",
+      "prompt": "prompts/setup.txt",
+      "referenceOrder": [
+        "references/setup-guide.png",
+        "sources/layers.png"
+      ],
+      "output": "sources/setup.png",
+      "sha256": "006661b234ccde5b0b10605130f249483cc09e35fae482fffe1f2f7212f7c240"
+    }
+  ],
+  "rejectedAttempts": [
+    {
+      "prompt": "prompts/layers-alpha.txt",
+      "status": "tool output-stage moderation rejection; no output used",
+      "reasonForAttempt": "Preview display showed hidden RGB glow; native alpha inspection subsequently confirmed empty background alpha was zero."
+    }
+  ]
+}

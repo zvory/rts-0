@@ -8,6 +8,7 @@ export const AI_PROFILES = Object.freeze([
   { id: "rush_ai", label: "Rush AI" },
   { id: "pressure_ai", label: "Pressure AI" },
   { id: "eco_ai", label: "Eco AI" },
+  { id: "jeffs_cult", label: "Jeffs Cult" },
 ]);
 
 export const DEFAULT_AI_PROFILE_ID = "jeffs_ai_v1_1";

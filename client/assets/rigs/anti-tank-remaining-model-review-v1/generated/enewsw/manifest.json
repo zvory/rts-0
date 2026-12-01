@@ -1,0 +1,306 @@
+{
+  "status": "model-reference-only-generation-blocked",
+  "headings": [
+    "ene",
+    "wsw"
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "worldPixelsPerMetre": 14,
+  "guidePixelsPerMetre": 70,
+  "calibration": "Fixed guide axle anchor and model wheel diameter 1.04m; no outline fitting or frame-wise rescaling.",
+  "maxAlphaError": 1,
+  "guideSha256": "6d0e56b26fd058686727af869e089031d9c2f33286a6083a4be4b70f503346f2",
+  "registrations": [
+    {
+      "frame": 4,
+      "heading": "ene",
+      "action": "setup",
+      "phase": 0,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 5,
+      "heading": "ene",
+      "action": "setup",
+      "phase": 1,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 6,
+      "heading": "ene",
+      "action": "setup",
+      "phase": 2,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 7,
+      "heading": "ene",
+      "action": "setup",
+      "phase": 3,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 8,
+      "heading": "ene",
+      "action": "setup",
+      "phase": 4,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 9,
+      "heading": "ene",
+      "action": "setup",
+      "phase": 5,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 10,
+      "heading": "ene",
+      "action": "setup",
+      "phase": 6,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 11,
+      "heading": "ene",
+      "action": "setup",
+      "phase": 7,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 20,
+      "heading": "ene",
+      "action": "fire",
+      "phase": 0,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 21,
+      "heading": "ene",
+      "action": "fire",
+      "phase": 1,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 22,
+      "heading": "ene",
+      "action": "fire",
+      "phase": 2,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 23,
+      "heading": "ene",
+      "action": "fire",
+      "phase": 3,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 12,
+      "heading": "wsw",
+      "action": "setup",
+      "phase": 0,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 13,
+      "heading": "wsw",
+      "action": "setup",
+      "phase": 1,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 14,
+      "heading": "wsw",
+      "action": "setup",
+      "phase": 2,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 15,
+      "heading": "wsw",
+      "action": "setup",
+      "phase": 3,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 16,
+      "heading": "wsw",
+      "action": "setup",
+      "phase": 4,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 17,
+      "heading": "wsw",
+      "action": "setup",
+      "phase": 5,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 18,
+      "heading": "wsw",
+      "action": "setup",
+      "phase": 6,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 19,
+      "heading": "wsw",
+      "action": "setup",
+      "phase": 7,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 24,
+      "heading": "wsw",
+      "action": "fire",
+      "phase": 0,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 25,
+      "heading": "wsw",
+      "action": "fire",
+      "phase": 1,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 26,
+      "heading": "wsw",
+      "action": "fire",
+      "phase": 2,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    },
+    {
+      "frame": 27,
+      "heading": "wsw",
+      "action": "fire",
+      "phase": 3,
+      "sourcePivot": [
+        256,
+        235
+      ],
+      "sourceWorldUnitsPerPixel": 0.2,
+      "clipped": 0
+    }
+  ]
+}

@@ -36,6 +36,8 @@ await import("./client_contracts/tree_unit_depth_contracts.mjs");
 await import("./client_contracts/presentation_coordinator_contracts.mjs");
 await import("./client_contracts/pixi_presentation_adapter_contracts.mjs");
 await import("./client_contracts/frame_strip_runtime_contracts.mjs");
+await import('./client_contracts/anti_tank_grounding_contracts.mjs');
+await import('./client_contracts/anti_tank_sixteen_review_contracts.mjs');
 await import("./client_contracts/cultivator_golden_attack_contracts.mjs");
 await import("./client_contracts/team_paint_contracts.mjs");
 await import("./client_contracts/kriegsia_team_paint_contracts.mjs");
@@ -179,3 +181,10 @@ await import("./client_contracts/shop_full_cursor_contracts.mjs");
 await import("./client_contracts/carried_items_contracts.mjs");
 
 await import("./infantry_animation_contracts.mjs");
+await import("./client_contracts/infantry_ground_alignment_contracts.mjs");
+
+await import("./panzerfaust_cardinal_animation_contracts.mjs");
+await import("./panzerfaust_combined_contracts.mjs");
+await import("./infantry_packing_contracts.mjs");
+
+await import("./client_contracts/anti_tank_visual_scale_contracts.mjs");

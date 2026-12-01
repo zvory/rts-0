@@ -1,3 +1,4 @@
+import {panzerfaustLocalDirection} from './rigs/panzerfaust_cardinal_animation.js';
 import {STRIP as experimentalPanzerfaust} from "./rigs/infantry_panzerfaust_55_metadata.js";
 import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
 import {rigContainerScale} from "./rigs/animation.js";
@@ -32,7 +33,13 @@ export function _drawPanzerfaustShots(state) {
         const at = { x: shot.fromX, y: shot.fromY };
         let muzzle = at;
         const experimental = attacker && this._experimentalRiflemanFrameStrip?.(attacker, context);
-        if (experimental?.strip === experimentalPanzerfaust) {
+        const pool = attacker?.shotReveal || attacker?.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
+        const candidate = pool?.get?.(attacker?.id)?.strip;
+        if(candidate?.panzerfaustCardinalAnimation){
+          const facing=Math.atan2(shot.toY-shot.fromY,shot.toX-shot.fromX),d=panzerfaustLocalDirection(candidate,{state:"idle",facing,weaponFacing:facing});
+          muzzle=experimentalInfantryMuzzle(candidate,at,d*15+13,rigContainerScale(context),context?.occupiedTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
+        }
+        if (!candidate?.panzerfaustCardinalAnimation && experimental?.strip === experimentalPanzerfaust) {
           const facing = Math.atan2(shot.toY - shot.fromY, shot.toX - shot.fromX);
           const direction = ((Math.round((facing - Math.PI / 2) / (Math.PI / 8)) % 16) + 16) % 16;
           muzzle = experimentalInfantryMuzzle(experimentalPanzerfaust, at, direction * 16 + 12,

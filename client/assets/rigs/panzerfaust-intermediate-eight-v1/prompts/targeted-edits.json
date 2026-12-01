@@ -1,0 +1,27 @@
+[
+  {
+    "id": "b-spent-run-cleanup",
+    "output": "sources/b-spent-run.png",
+    "args": {
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "/tmp/rts-worktrees/panzerfaust-intermediate-eight/client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-spent-run.png"
+      ],
+      "prompt": "Use case: background-extraction. Edit the supplied 4x4 game-character animation sheet. Remove the gray/pink backdrop, ground shadows and surrounding haze completely. Retain only the sixteen character silhouettes and their attached clothing, boots, leather straps, pouches and carried equipment. Preserve every character drawing, pose, color, shading, scale and exact 4x4 cell placement. Clean fully transparent alpha outside the silhouettes. No new backdrop, ground, effects, labels or grid. This is a transparent game-sprite cutout cleanup."
+    },
+    "repository_reference_files": [
+      "sources/b-spent-run-background-rejected.png"
+    ]
+  },
+  {
+    "id": "b-spent-shoot-derived",
+    "output": "sources/b-spent-shoot.png",
+    "args": {
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "/tmp/rts-worktrees/panzerfaust-intermediate-eight/client/assets/rigs/panzerfaust-intermediate-eight-v1/sources/b-shoot.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Edit the supplied 4x4 game-character sprite sheet. Remove only the large olive/tan cylindrical launcher and its bulb-shaped top attached vertically to each character\u2019s back. Reconstruct the small areas of underlying magenta camouflage uniform and brown leather webbing naturally. Preserve all sixteen character poses, their handheld wooden/steel equipment, hands, boots, pouches, headgear, camera, shading, exact scale and exact grid positions unchanged. No backpack, replacement tube or other added equipment. Keep a genuinely transparent alpha background and clean silhouette edges. No flash, smoke, projectile, labels or ground. These are character loadout variants for animation review."
+    }
+  }
+]

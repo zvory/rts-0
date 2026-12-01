@@ -1,3 +1,4 @@
+import {infantryGroundAnchor,infantryFrameAlignmentY} from '../client/src/renderer/rigs/infantry_ground_alignment.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -35,7 +36,7 @@ for (let d = 0; d < 16; d++) for (const hz of [60, 144, 240]) {
   assert.equal(frameStripFrameIndex(strip, entity, { now: 2000, occupiedTrench: true, frameStripMoving: true }, {}),
     192 + weaponDirection * 8);
 }
-assert.equal(reached.size, 320);
+assert.equal(reached.size, 272);
 const root = 'client/assets/rigs/';
 const combined = root + 'rifleman-c-sixteen-cartoon-v1';
 const manifest = JSON.parse(fs.readFileSync(combined + '/manifest.json'));
@@ -74,7 +75,7 @@ for (const color of [0xffffff, 0x0072b2, 0xd55e00]) {
   const rgba = composeTeamPaintRgba(layers.fixed.data, layers.paint.data, color);
   for (let i = 3; i < rgba.length; i += 4) assert.equal(rgba[i], layers.neutral.data[i]);
 }
-console.log(`Sixteen bearings and all 320 frames reachable at 60/144/240Hz; ${exactCells} lossless layer cells, world anchors, muzzle origins, model shadows and palette alpha verified.`);
+console.log(`Sixteen bearings and 272 active frames; all 320 authored frames retained at 60/144/240Hz; ${exactCells} lossless layer cells, world anchors, muzzle origins, model shadows and palette alpha verified.`);
 
 const harness = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() },
   layers: { units: new FakeContainer() }, _rigPixiFactory: createInspectionPngPixiFactory() };
@@ -85,8 +86,8 @@ for (let d = 0; d < 16; d++) for (const occupiedTrench of [false, true]) {
     poolName: 'units', layerName: 'units', renderContext: { now: 300, occupiedTrench, frameStripMoving: false },
   });
   const frame = instance._frameIndex;
-  const expected = entity.y + ((strip.poseGeometry.frameBounds[frame].y - strip.frameOrigins[frame][1]) * strip.worldScale
-    + (occupiedTrench ? 15 : 0)) * (occupiedTrench ? .85 : 1);
+  const expected = infantryGroundAnchor(entity,{occupiedTrench}).y + ((strip.poseGeometry.frameBounds[frame].y - strip.frameOrigins[frame][1]) * strip.worldScale
+    + infantryFrameAlignmentY(strip,frame,{occupiedTrench}) + (occupiedTrench ? 15 : 0)) * (occupiedTrench ? .85 : 1);
   assert(Math.abs(instance.visualTopY - expected) < 1e-8);
   assert.equal(Boolean(instance.sprite.mask), occupiedTrench);
   if (!occupiedTrench) {
@@ -98,7 +99,7 @@ for (let d = 0; d < 16; d++) for (const occupiedTrench of [false, true]) {
     }, { entityById: () => entity, liveMuzzleFlashes: () => [{ from: entity.id, createdAt: 350, weaponKind: 'rifleman_rifle' }] });
     const flash = g.calls.find(call => call[0] === 'drawCircle');
     assert.equal(flash[1], entity.x + strip.poseGeometry.muzzleByFrame[firingFrame].x);
-    assert.equal(flash[2], entity.y + strip.poseGeometry.muzzleByFrame[firingFrame].y);
+    assert(Math.abs(flash[2] - (infantryGroundAnchor(entity).y + strip.poseGeometry.muzzleByFrame[firingFrame].y + infantryFrameAlignmentY(strip,firingFrame))) < 1e-8);
   }
 }
 for (const instance of harness._liveRigPools.units.values()) instance.destroy();
