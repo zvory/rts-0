@@ -7,3 +7,5 @@ The `anti-tank-all-painted` Lab profile uses the approved NE/SW source artwork w
 All views use 55 degrees elevation above ground. Physical scale uses the painted tire major axis against the same model wheel diameter (1.04m). Setup uses a shared median tire scale and axle anchor for its eight-frame family; the existing global 0.75 multiplier applies once. Model-derived sloped trail and grounded-spade shadows are retained. `generated/manifest.json` records calibration, camera-axis measurements, and alpha/recoil checks. Angle checks establish barrel projection, not full camera reconstruction or appearance approval.
 
 Rebuild: `node scripts/art/build-at-gun-all-painted-guides.mjs` and `node scripts/art/pack-at-gun-all-painted.mjs`; verify packing with `--check`.
+
+The user approved the calibrated sixteen-direction Lab on 2026-12-01 ("Okay, looks good. Let's get this merged."). `approval.json` freezes the selected native source hashes and the reviewed runtime PNG hashes, including the shared-scale NE/SW correction.
