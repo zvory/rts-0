@@ -3,7 +3,11 @@
 The NW/SE component sheet was generated successfully with built-in imagegen from
 the same accepted model and painted references as the previous six views. It is a
 new painted candidate, not an approved asset. Native output is preserved unchanged
-in `sources/nwse-layers.png`.
+in `sources/nwse-layers.png`. Four recoil poses per heading are composed from
+those painted components in `review/fire-composite.png`. They reuse identical
+carriage/wheel/leg pixels and translate only the upper assembly at the measured
+physical scale. `review/recoil-verification.json` records zero changed pixels
+outside the moving upper footprint.
 
 The other four opposing-pair requests and the NW/SE setup request were rejected by
 the image tool. Their exact prompts, reference order/hashes, settings, moderation
@@ -47,6 +51,7 @@ Reproduce from repository root:
 node scripts/art/build-at-painted-scale-review.mjs
 node scripts/art/build-at-painted-scale-review.mjs --check
 node scripts/art/check-at-painted-layer-camera.mjs --check
+node scripts/art/build-at-painted-recoil-review.mjs --check
 ```
 
 Before another playable painted review: obtain the missing native painted sheets,

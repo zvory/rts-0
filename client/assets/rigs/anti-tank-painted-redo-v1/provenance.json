@@ -168,6 +168,7 @@
     "Native successful source PNG retained unchanged.",
     "Shared alpha extraction and team-paint material resampling for the review image only.",
     "Measured tire major axes and axle landmarks define one uniform scale per heading; no whole-outline fitting, mirroring, or nonuniform scaling.",
-    "The review is not installed as a runtime animation; unavailable directions and setup poses have no substitute assets."
+    "The review is not installed as a runtime animation; unavailable directions and setup poses have no substitute assets.",
+    "Four recoil poses per NW/SE heading reuse the same painted fixed carriage/legs and translate only the painted upper assembly. Source displacement uses measured wheel diameter /1.04 pixels per metre, with separate camera projection. Changed pixels outside the moving upper footprint:0."
   ]
 }

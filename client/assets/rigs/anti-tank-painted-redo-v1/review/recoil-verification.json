@@ -1,0 +1,86 @@
+{
+  "method": "Identical fixed carriage/legs plus translated upper assembly, source-over composition",
+  "changedPixelsOutsideAssemblyFootprint": 0,
+  "records": [
+    {
+      "heading": "nw",
+      "pixelsPerMetre": 83.76081432061993,
+      "phase": 0,
+      "assemblyBackMetres": 0,
+      "assemblyOffsetSourcePixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "heading": "nw",
+      "pixelsPerMetre": 83.76081432061993,
+      "phase": 1,
+      "assemblyBackMetres": 0.22,
+      "assemblyOffsetSourcePixels": [
+        13,
+        11
+      ]
+    },
+    {
+      "heading": "nw",
+      "pixelsPerMetre": 83.76081432061993,
+      "phase": 2,
+      "assemblyBackMetres": 0.12,
+      "assemblyOffsetSourcePixels": [
+        7,
+        6
+      ]
+    },
+    {
+      "heading": "nw",
+      "pixelsPerMetre": 83.76081432061993,
+      "phase": 3,
+      "assemblyBackMetres": 0,
+      "assemblyOffsetSourcePixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "heading": "se",
+      "pixelsPerMetre": 83.28602083325997,
+      "phase": 0,
+      "assemblyBackMetres": 0,
+      "assemblyOffsetSourcePixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "heading": "se",
+      "pixelsPerMetre": 83.28602083325997,
+      "phase": 1,
+      "assemblyBackMetres": 0.22,
+      "assemblyOffsetSourcePixels": [
+        -13,
+        -11
+      ]
+    },
+    {
+      "heading": "se",
+      "pixelsPerMetre": 83.28602083325997,
+      "phase": 2,
+      "assemblyBackMetres": 0.12,
+      "assemblyOffsetSourcePixels": [
+        -7,
+        -6
+      ]
+    },
+    {
+      "heading": "se",
+      "pixelsPerMetre": 83.28602083325997,
+      "phase": 3,
+      "assemblyBackMetres": 0,
+      "assemblyOffsetSourcePixels": [
+        0,
+        0
+      ]
+    }
+  ]
+}
