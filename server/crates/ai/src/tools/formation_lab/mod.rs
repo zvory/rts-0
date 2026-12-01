@@ -13,6 +13,7 @@
 mod formation;
 
 mod algos {
+    pub mod bounding_line;
     pub mod naive;
 }
 
@@ -45,6 +46,7 @@ const ENEMY: u32 = 2;
 fn make_algo(name: &str) -> Option<Box<dyn Formation>> {
     match name {
         "naive" => Some(Box::new(algos::naive::Naive::default())),
+        "bounding_line" => Some(Box::new(algos::bounding_line::BoundingLine::default())),
         _ => None,
     }
 }
