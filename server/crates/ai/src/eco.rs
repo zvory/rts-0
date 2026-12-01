@@ -6,6 +6,8 @@ use crate::sdk::{
 use std::collections::BTreeMap;
 mod armor;
 mod construction;
+mod expansion_claim;
+mod infantry_posts;
 mod offense;
 mod production;
 mod recon;
