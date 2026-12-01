@@ -1,5 +1,11 @@
 # Sixteen-bearing anti-tank review
 
+**Historical diagnostic, rejected as the painted sprite review on 2026-12-01.**
+The user requested a consistent painted pipeline. Do not reuse the ten model
+references as finished sprites or silently substitute them into a new review.
+See [the painted redo](../anti-tank-painted-redo-v1/README.md) for actual candidates
+and the current generator blocker.
+
 This opt-in Lab combines **six user-accepted painted views** (N/E/S/W/NE/SW) with
 **ten flat 3D model references**, all displayed at 75% of the preceding physical size.
 It is not a finished sixteen-direction painted sprite set. The image generator
