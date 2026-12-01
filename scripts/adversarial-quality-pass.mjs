@@ -436,6 +436,14 @@ export function buildCodexArgs({ repoRoot, gitCommonDir = "", schemaFile, report
   return args;
 }
 
+// Claude Code silently stops enforcing a schema that declares a "$schema" dialect, returning free
+// JSON instead of structured_output. Pass the compact schema without that key.
+export function claudeSchemaArg(schemaText) {
+  const schema = JSON.parse(schemaText);
+  delete schema.$schema;
+  return JSON.stringify(schema);
+}
+
 export function buildClaudeArgs({ gitCommonDir = "", schema, claudeModel, permissionMode }) {
   const args = [
     "-p",
@@ -482,8 +490,7 @@ export function claudeReportFromOutput(stdout) {
   if (parsed.structured_output && typeof parsed.structured_output === "object") {
     return JSON.stringify(parsed.structured_output);
   }
-  if (typeof parsed.result === "string") return parsed.result;
-  throw new Error("Claude reviewer result has no structured report");
+  throw new Error("Claude reviewer result has no schema-validated structured_output");
 }
 
 export function buildFetchArgs({ remote, baseRef }) {
@@ -853,7 +860,7 @@ class Runner {
         reviewerArgs: options.reviewer === "claude"
           ? buildClaudeArgs({
             gitCommonDir,
-            schema: fs.readFileSync(options.schemaFile, "utf8"),
+            schema: claudeSchemaArg(fs.readFileSync(options.schemaFile, "utf8")),
             claudeModel: options.claudeModel,
             permissionMode: options.claudePermissionMode,
           })

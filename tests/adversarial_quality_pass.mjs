@@ -12,6 +12,7 @@ import {
   buildCodexArgs,
   claudeChildEnv,
   claudeReportFromOutput,
+  claudeSchemaArg,
   buildFetchArgs,
   hasLatestSuccessfulStatus,
   markdownReport,
@@ -225,6 +226,14 @@ assert.throws(
   /Claude reviewer failed: Failed to authenticate/,
 );
 assert.throws(() => claudeReportFromOutput("not json"), /did not print a JSON result/);
+assert.throws(
+  () => claudeReportFromOutput('{"is_error":false,"result":"{\\"verdict\\":\\"improved\\"}"}'),
+  /no schema-validated structured_output/,
+);
+assert.equal(
+  claudeSchemaArg('{\n  "$schema": "https://json-schema.org/draft/2020-12/schema",\n  "type": "object"\n}'),
+  '{"type":"object"}',
+);
 
 assert.deepEqual(
   buildCodexArgs({
