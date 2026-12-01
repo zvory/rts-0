@@ -304,6 +304,7 @@ import { textWithin } from "./dom_text.mjs";
       { id: "rush_ai", label: "Rush AI" },
       { id: "pressure_ai", label: "Pressure AI" },
       { id: "eco_ai", label: "Eco AI" },
+      { id: "jeffs_cult", label: "Jeffs Cult" },
     ],
     "lobby AI profile selector exposes all supported player opponents",
   );

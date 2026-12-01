@@ -543,9 +543,19 @@ fn live_adapter_knows_public_and_internal_profiles() {
             AI_TURTLE_ID,
             RUSH_AI_ID,
             PRESSURE_AI_ID,
-            ECO_AI_ID
+            ECO_AI_ID,
+            crate::jeffs_cult::JEFFS_CULT_ID
         ]
     );
+}
+
+#[test]
+fn jeffs_cult_is_playable_but_never_random() {
+    let id = crate::jeffs_cult::JEFFS_CULT_ID;
+    assert_eq!(canonical_live_profile_id(id), Some(id));
+    assert_eq!(live_profile_label(id), "Jeffs Cult");
+    assert!(is_player_live_profile_id(id));
+    assert!(!RANDOM_LIVE_PROFILE_IDS.contains(&id));
 }
 
 #[test]

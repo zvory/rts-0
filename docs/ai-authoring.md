@@ -130,7 +130,9 @@ set or available infantry changes, while keeping its economy separate from the s
 Call typed helpers on the `AiActions` supplied to `step`. The builder supports `paid_build`,
 `resume_build`, `train`, `set_production_repeat`, `research`, `gather`, `move_group`,
 `attack_move`, `attack`,
-`hold_position`, and `setup_anti_tank_guns`. Tactical helpers take a `UnitGroup`, which sorts and
+`hold_position`, and `setup_anti_tank_guns`. Cultivator strategies also get `cast_self` (a Novice's
+Dao choice), `cast_at` (Throw Sword, Shield, Blink), `vector_field`, `buy_item` (Shop goods) and
+`enter_tournament`; casts do not reserve their casters. Tactical helpers take a `UnitGroup`, which sorts and
 deduplicates IDs and rejects an empty group. Worker, resource-node, and producer candidate slices
 stay in caller order so priority remains explicit.
 
@@ -158,7 +160,8 @@ cargo nextest run --config-file .config/nextest.toml \
 ```
 
 Upgrade costs remain owned by the simulation; `research` consults that existing definition for
-local affordability without publishing a duplicate rule table. Cross-tick goals, command receipts,
+local affordability without publishing a duplicate rule table. Dao research gets dearer with each
+Dao bought, so `research_cost` and `research` price it by the player's current tier. Cross-tick goals, command receipts,
 task status, and completion inference remain caller-owned; defensive recommendations do not add a
 task or command-acceptance system.
 

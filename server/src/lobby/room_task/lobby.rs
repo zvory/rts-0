@@ -5,7 +5,8 @@ use rts_sim::game::map::Map;
 
 use super::super::connection::{send_or_log, ConnectionSink};
 use super::super::faction_validation::{
-    default_faction_id_for, validate_faction_request, FactionRequestContext, FactionValidation,
+    ai_seat_faction_id, default_faction_id_for, validate_faction_request, FactionRequestContext,
+    FactionValidation,
 };
 use super::super::participants::{CommandIssuer, Participants};
 use super::super::{
@@ -456,7 +457,6 @@ impl RoomTask {
         self.ai_players.push(AiSlot {
             id,
             team_id,
-            faction_id: default_faction_id_for(FactionRequestContext::AiSeat),
             profile_id,
         });
         crate::log_debug!(room = %self.room, ai_id = id, "AI opponent added");
@@ -896,7 +896,7 @@ impl RoomTask {
             players.push(LobbyPlayer {
                 id: ai.id,
                 team_id: ai.team_id,
-                faction_id: ai.faction_id.clone(),
+                faction_id: ai_seat_faction_id(ai.profile_id),
                 name,
                 ready: true,
                 color: self.ai_color(seat),
