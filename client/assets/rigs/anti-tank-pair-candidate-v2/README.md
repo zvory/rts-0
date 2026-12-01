@@ -67,3 +67,8 @@ unused cleanup attempt are recorded in `provenance.json`. The tool does not expo
 a model identifier. The native layer image already has zero-alpha empty background;
 hidden RGB glow in those transparent pixels is not rendered or packed as geometry.
 The packer validates source provenance and checks recoil composition independently.
+
+The user subsequently requested 25 percent smaller generated AT sprites. Runtime
+profiles use `scaleAntiTankStrip` (factor 0.75) for body scale, muzzle offsets,
+contact pads, shadow boxes and whole-unit recoil. Raw atlases/model metadata remain
+unchanged, preserving the source and grounding comparison.

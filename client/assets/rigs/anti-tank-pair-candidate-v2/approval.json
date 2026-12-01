@@ -23,6 +23,13 @@
     "client/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png": "e264440343614ab2e9700440062586a446e201a41fca7907f53985d855af8ef7",
     "client/src/renderer/rigs/anti_tank_layered_candidate_metadata.js": "2e57dfefffc33acf8da5cec92eae79ccb17477e1c1c6104c3fe1fe57178efdec",
     "client/src/renderer/rigs/anti_tank_grounding_geometry.js": "68117dfee5ac6a28151f651174488a5eb3631f75e5a07623af7356e944041a43",
-    "client/src/renderer/rigs/anti_tank_grounding_candidates.js": "d04e6a904d22bb9c7c5261ab98d73a0c1cdad04c1b42564bb385c384c010ecc9"
+    "client/src/renderer/rigs/anti_tank_grounding_candidates.js": "95aed0ab9c65b4e10dcc2015b11d7a61a208e63021fea2241aa362f635824850",
+    "client/src/renderer/rigs/anti_tank_visual_scale.js": "1f7d711317a8b6eb539242be663d34c3bd4a01bbb0ccbd568ae28a8cfb757a02"
+  },
+  "previousGroundingImplementationSha256": "d04e6a904d22bb9c7c5261ab98d73a0c1cdad04c1b42564bb385c384c010ecc9",
+  "runtimeScaleRequest": {
+    "factor": 0.75,
+    "userQuote": "maybe just like scale down all the sprites by like the 25%",
+    "scope": "Scale existing approved views and every body attachment uniformly; original source PNGs, texture metadata and cast geometry remain unchanged. Choose 25 percent reduction from the user's 25/30 percent range."
   }
 }
