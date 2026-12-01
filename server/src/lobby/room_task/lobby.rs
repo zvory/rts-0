@@ -5,7 +5,8 @@ use rts_sim::game::map::Map;
 
 use super::super::connection::{send_or_log, ConnectionSink};
 use super::super::faction_validation::{
-    default_faction_id_for, validate_faction_request, FactionRequestContext, FactionValidation,
+    ai_seat_faction_id, default_faction_id_for, validate_faction_request, FactionRequestContext,
+    FactionValidation,
 };
 use super::super::participants::{CommandIssuer, Participants};
 use super::super::{
@@ -895,7 +896,7 @@ impl RoomTask {
             players.push(LobbyPlayer {
                 id: ai.id,
                 team_id: ai.team_id,
-                faction_id: ai.faction_id(),
+                faction_id: ai_seat_faction_id(ai.profile_id),
                 name,
                 ready: true,
                 color: self.ai_color(seat),

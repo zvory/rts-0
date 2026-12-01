@@ -293,7 +293,10 @@ fn player_lobby_launches_jeffs_cult_as_cultivators() {
         Some("jeffs_cult")
     );
     assert_eq!(ai_slot_names(&task), vec!["Jeffs Cult"]);
-    assert_eq!(task.ai_players[0].faction_id(), "cultivators");
+    assert_eq!(
+        crate::lobby::faction_validation::ai_seat_faction_id(task.ai_players[0].profile_id),
+        "cultivators"
+    );
 
     task.start_match();
 

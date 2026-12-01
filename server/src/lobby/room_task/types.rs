@@ -6,7 +6,6 @@ use rts_sim::game::Game;
 
 use super::super::connection::ConnectionSink;
 use super::super::dev_scenario_id::DevScenarioId;
-use super::super::faction_validation::ai_seat_faction_id;
 use super::super::projection::ProjectionPolicy;
 use super::super::replay_branch::BranchStagingState;
 use super::super::replay_session::ReplaySession;
@@ -42,14 +41,6 @@ pub(super) struct AiSlot {
     pub(super) id: u32,
     pub(super) team_id: TeamId,
     pub(super) profile_id: &'static str,
-}
-
-impl AiSlot {
-    /// The seat's faction follows its profile (Kriegsia unless the profile is locked), so it can
-    /// never drift from the strategy that will play it.
-    pub(super) fn faction_id(&self) -> String {
-        ai_seat_faction_id(self.profile_id)
-    }
 }
 
 pub(super) const MAX_LOBBY_TEAMS: TeamId = 4;

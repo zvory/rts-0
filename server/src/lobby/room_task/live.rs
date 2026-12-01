@@ -5,6 +5,7 @@ use tokio::time::Instant as TokioInstant;
 
 use super::super::connection::{send_or_log, CommandLifecycleSample, ConnectionSink};
 use super::super::dev_replay::match_seed;
+use super::super::faction_validation::ai_seat_faction_id;
 use super::super::launch::{LaunchPrediction, LaunchRecipient, StartPayloadBuilder};
 use super::super::live_tick::{LiveTickDriver, LiveTickResult};
 use super::super::participants::late_spectator_notice_name;
@@ -429,7 +430,7 @@ impl RoomTask {
             inits.push(PlayerInit {
                 id: ai.id,
                 team_id: ai.team_id,
-                faction_id: ai.faction_id(),
+                faction_id: ai_seat_faction_id(ai.profile_id),
                 name,
                 color: self.ai_color(seat),
                 is_ai: true,
