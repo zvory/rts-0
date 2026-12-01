@@ -12,6 +12,10 @@ const DEFAULT_BASE_REF = "origin/main";
 const DEFAULT_CONTEXT = "adversarial-quality-pass";
 const DEFAULT_REMOTE = "origin";
 const DEFAULT_CODEX_COMMAND = "codex";
+const DEFAULT_CLAUDE_COMMAND = "claude";
+const DEFAULT_CLAUDE_PERMISSION_MODE = "auto";
+const DEFAULT_REVIEWER = "claude";
+const REVIEWERS = new Set(["claude", "codex"]);
 const DEFAULT_GH_BIN = "gh";
 const VERDICTS = new Set(["passed_unchanged", "improved", "improved_with_concerns"]);
 const REVIEW_MODES = new Set(["full", "incremental", "already-reviewed"]);
@@ -37,7 +41,7 @@ Options:
   --head-branch BRANCH        Branch name to push/status. Default: current branch.
   --context NAME              Commit status context. Default: ${DEFAULT_CONTEXT}
   --repo DIR                  Repository root. Default: current RTS checkout.
-  --schema FILE               JSON schema passed to Codex.
+  --schema FILE               JSON schema for the reviewer's structured report.
   --report-file FILE          JSON report output path. Default: temp file.
   --markdown-report-file FILE Optional Markdown report output path for PR audit trails.
   --existing-pr-body-file FILE Existing open PR body used to recover a reviewed-head anchor.
@@ -47,14 +51,18 @@ Options:
   --prior-focused-verification TEXT
                              Implementer-supplied focused verification evidence (at most ${MAX_PRIOR_FOCUSED_VERIFICATION_CHARS} characters).
   --review-metadata-file FILE Wrapper-owned selected review mode/base output path.
-  --codex-command COMMAND     Codex CLI command. Default: codex.
+  --reviewer NAME             Reviewer CLI: claude or codex. Default: ${DEFAULT_REVIEWER}.
+  --claude-command COMMAND    Claude Code CLI command. Default: ${DEFAULT_CLAUDE_COMMAND}.
+  --claude-model MODEL        Optional model passed to Claude Code.
+  --claude-permission-mode M  Claude Code permission mode. Default: ${DEFAULT_CLAUDE_PERMISSION_MODE}.
+  --codex-command COMMAND     Codex CLI command (with --reviewer codex). Default: codex.
   --codex-model MODEL         Optional model passed to Codex CLI.
   --gh-bin COMMAND            GitHub CLI command. Default: gh.
   --remote NAME               Git remote used for fetch/push. Default: origin.
   --post-status               Post a success commit status on the final head.
   --push                      Push the final head to the branch remote.
   --no-fetch                  Skip fetch of the base branch.
-  --dry-run                   Print the prompt and commands without invoking Codex.
+  --dry-run                   Print the prompt and commands without invoking the reviewer.
   -h, --help                  Show this help.
 `;
 }
@@ -62,6 +70,10 @@ Options:
 export function parseArgs(argv) {
   const options = {
     baseRef: DEFAULT_BASE_REF,
+    reviewer: DEFAULT_REVIEWER,
+    claudeCommand: DEFAULT_CLAUDE_COMMAND,
+    claudeModel: "",
+    claudePermissionMode: DEFAULT_CLAUDE_PERMISSION_MODE,
     codexCommand: DEFAULT_CODEX_COMMAND,
     codexModel: "",
     context: DEFAULT_CONTEXT,
@@ -125,6 +137,14 @@ export function parseArgs(argv) {
       options.priorFocusedVerification = value("--prior-focused-verification");
     } else if (arg === "--review-metadata-file" || arg.startsWith("--review-metadata-file=")) {
       options.reviewMetadataFile = path.resolve(value("--review-metadata-file"));
+    } else if (arg === "--reviewer" || arg.startsWith("--reviewer=")) {
+      options.reviewer = value("--reviewer");
+    } else if (arg === "--claude-command" || arg.startsWith("--claude-command=")) {
+      options.claudeCommand = value("--claude-command");
+    } else if (arg === "--claude-model" || arg.startsWith("--claude-model=")) {
+      options.claudeModel = value("--claude-model");
+    } else if (arg === "--claude-permission-mode" || arg.startsWith("--claude-permission-mode=")) {
+      options.claudePermissionMode = value("--claude-permission-mode");
     } else if (arg === "--codex-command" || arg.startsWith("--codex-command=")) {
       options.codexCommand = value("--codex-command");
     } else if (arg === "--codex-model" || arg.startsWith("--codex-model=")) {
@@ -146,6 +166,9 @@ export function parseArgs(argv) {
     }
   }
 
+  if (!REVIEWERS.has(options.reviewer)) {
+    throw usageError(`--reviewer must be claude or codex, got ${JSON.stringify(options.reviewer)}`);
+  }
   options.priorFocusedVerification = normalizePriorFocusedVerification(options.priorFocusedVerification);
   return options;
 }
@@ -413,6 +436,56 @@ export function buildCodexArgs({ repoRoot, gitCommonDir = "", schemaFile, report
   return args;
 }
 
+export function buildClaudeArgs({ gitCommonDir = "", schema, claudeModel, permissionMode }) {
+  const args = [
+    "-p",
+    "--permission-mode",
+    permissionMode || DEFAULT_CLAUDE_PERMISSION_MODE,
+    "--output-format",
+    "json",
+    "--json-schema",
+    schema,
+  ];
+  if (gitCommonDir) {
+    args.push("--add-dir", gitCommonDir);
+  }
+  if (claudeModel) {
+    args.push("--model", claudeModel);
+  }
+  // The prompt travels on stdin, as with Codex, to avoid command-line length limits.
+  return args;
+}
+
+// A quality pass launched from inside another Claude Code session must not inherit that
+// session's identity, host channels, or proxy; the child authenticates as a standalone CLI.
+export function claudeChildEnv(env) {
+  const clean = {};
+  for (const [key, value] of Object.entries(env)) {
+    if (/^CLAUDE_CODE_|^CLAUDE_AGENT_SDK_|^CLAUDE_PID$|^CLAUDE_EFFORT$|^CLAUDECODE$/.test(key)) continue;
+    if (key === "ANTHROPIC_BASE_URL" && env.CLAUDE_CODE_ENTRYPOINT) continue;
+    clean[key] = value;
+  }
+  return clean;
+}
+
+// Claude Code prints one JSON result object; the schema-conforming report is structured_output.
+export function claudeReportFromOutput(stdout) {
+  let parsed;
+  try {
+    parsed = JSON.parse(String(stdout || "").trim());
+  } catch {
+    throw new Error("Claude reviewer did not print a JSON result");
+  }
+  if (parsed.is_error) {
+    throw new Error(`Claude reviewer failed: ${cleanString(String(parsed.result || parsed.subtype || "unknown error"))}`);
+  }
+  if (parsed.structured_output && typeof parsed.structured_output === "object") {
+    return JSON.stringify(parsed.structured_output);
+  }
+  if (typeof parsed.result === "string") return parsed.result;
+  throw new Error("Claude reviewer result has no structured report");
+}
+
 export function buildFetchArgs({ remote, baseRef }) {
   const remotePrefix = `${remote}/`;
   const branch = baseRef.startsWith(remotePrefix)
@@ -587,6 +660,29 @@ class Runner {
     }
   }
 
+  // Runs the reviewer with a fully specified environment, streaming stderr and capturing stdout.
+  runReviewerCapture(command, args, { cwd, env, input }) {
+    const result = spawnSync(command, args, {
+      cwd,
+      env,
+      input,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["pipe", "pipe", "inherit"],
+    });
+    if (result.error) throw result.error;
+    if (result.status !== 0) {
+      let detail = "";
+      try {
+        claudeReportFromOutput(result.stdout);
+      } catch (error) {
+        detail = `: ${error.message}`;
+      }
+      throw new Error(`${command} exited ${result.status}${detail}`);
+    }
+    return result.stdout;
+  }
+
   git(args, repoRoot) {
     return this.runCapture("git", args, { cwd: repoRoot });
   }
@@ -753,20 +849,28 @@ class Runner {
           reviewInputs,
           priorFocusedVerification: options.priorFocusedVerification,
         }),
-        codexArgs: buildCodexArgs({
-          repoRoot,
-          gitCommonDir,
-          schemaFile: options.schemaFile,
-          reportFile,
-          codexModel: options.codexModel,
-        }),
+        reviewerCommand: options.reviewer === "claude" ? options.claudeCommand : options.codexCommand,
+        reviewerArgs: options.reviewer === "claude"
+          ? buildClaudeArgs({
+            gitCommonDir,
+            schema: fs.readFileSync(options.schemaFile, "utf8"),
+            claudeModel: options.claudeModel,
+            permissionMode: options.claudePermissionMode,
+          })
+          : buildCodexArgs({
+            repoRoot,
+            gitCommonDir,
+            schemaFile: options.schemaFile,
+            reportFile,
+            codexModel: options.codexModel,
+          }),
       };
     };
 
     if (options.dryRun) {
       const selection = fullReview({ baseRef: options.baseRef, reason: "dry run assumes a new PR" });
-      const { prompt, codexArgs } = buildReviewInvocation(selection);
-      this.log(`quality-pass: would run ${options.codexCommand} ${codexArgs.map(shellQuote).join(" ")}`);
+      const { prompt, reviewerCommand, reviewerArgs } = buildReviewInvocation(selection);
+      this.log(`quality-pass: would run ${reviewerCommand} ${reviewerArgs.map(shellQuote).join(" ")}`);
       this.runPreflight(repoRoot, options.baseRef, { dryRun: true });
       if (options.push) {
         this.log(`quality-pass: would push HEAD to ${options.remote}/${headBranch}`);
@@ -794,7 +898,7 @@ class Runner {
     if (selection.mode === "full") {
       this.log(`quality-pass: using Full review (${selection.reason})`);
     } else if (selection.mode === "already-reviewed") {
-      this.log("quality-pass: HEAD is already verified as reviewed; skipping Codex, push, and status");
+      this.log("quality-pass: HEAD is already verified as reviewed; skipping review, push, and status");
       this.writeReviewMetadata(options, {
         mode: selection.label,
         reviewBase: selection.reviewBase,
@@ -805,17 +909,27 @@ class Runner {
     } else {
       this.log(`quality-pass: using Incremental review from ${selection.reviewBase}`);
     }
-    // Collect after fetching so metadata, exclusions, and the base ref inspected by Codex all
+    // Collect after fetching so metadata, exclusions, and the base ref inspected by the reviewer all
     // describe the same repository state.
-    const { prompt, codexArgs } = buildReviewInvocation(selection);
+    const { prompt, reviewerCommand, reviewerArgs } = buildReviewInvocation(selection);
 
-    this.log(`quality-pass: running Codex final quality pass for ${headBranch}`);
+    this.log(`quality-pass: running ${options.reviewer} final quality pass for ${headBranch}`);
     try {
-      this.runInherit(options.codexCommand, codexArgs, {
-        cwd: repoRoot,
-        env: { [QUALITY_PASS_ENV]: "1" },
-        input: prompt,
-      });
+      if (options.reviewer === "claude") {
+        fs.rmSync(reportFile, { force: true });
+        const stdout = this.runReviewerCapture(reviewerCommand, reviewerArgs, {
+          cwd: repoRoot,
+          env: { ...claudeChildEnv({ ...process.env, ...this.env }), [QUALITY_PASS_ENV]: "1" },
+          input: prompt,
+        });
+        fs.writeFileSync(reportFile, claudeReportFromOutput(stdout));
+      } else {
+        this.runInherit(reviewerCommand, reviewerArgs, {
+          cwd: repoRoot,
+          env: { [QUALITY_PASS_ENV]: "1" },
+          input: prompt,
+        });
+      }
     } finally {
       this.ensureProtectedMapAssetsUnchanged(repoRoot, protectedMapAssets);
     }
@@ -833,7 +947,7 @@ class Runner {
     if (autoCommitted) {
       this.log(`quality-pass: committed final dirty state at ${reviewedHead}`);
     } else if (reviewedHead !== beforeHead) {
-      this.log(`quality-pass: Codex committed final state at ${reviewedHead}`);
+      this.log(`quality-pass: ${options.reviewer} committed final state at ${reviewedHead}`);
     } else {
       this.log("quality-pass: final state unchanged");
     }
