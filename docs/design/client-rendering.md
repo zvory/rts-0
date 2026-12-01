@@ -618,3 +618,5 @@ combined cannon/body and independent MG transforms.
 restoring the portrait source proportions, with visual scale 1.1 and no fallback footprint shadow.
 The white cork, rope and awning receive player tint; the ochre shell, 愛, timber and lower rocks
 stay fixed. It has no production or rally overlay.
+
+Machine-gunner prone frames and the final two authored deployment frames retain their original ground registration. Standing, running and the first two deployment frames use oval-bottom alignment; teardown follows the same poses in reverse.

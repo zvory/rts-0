@@ -29,6 +29,11 @@ for(const [kind,source] of families){
  // across every authored action frame, camera tilt, depth and transient scale.
  for(let frame=0;frame<strip.frameCount;frame++){
   const b=strip.poseGeometry.frameBounds[frame],offset=frameStripSpriteOffset(strip,frame);
+  if (strip.mgHumanAnimation && (frame >= strip.directional.firingStart && frame < strip.directional.setupStart
+      || frame >= strip.directional.setupStart && (frame-strip.directional.setupStart)%strip.directional.setupFrames >= 2)) {
+    assert.equal(offset.y,(strip.anchorY*strip.frameHeight-strip.frameOrigins[frame][1])*strip.worldScale,'prone and last two deploy drawings retain their original placement');
+    continue;
+  }
   const bottom=(b.y+b.height-strip.anchorY*strip.frameHeight)*strip.worldScale+offset.y;
   assert(Math.abs(bottom)<1e-9,'visible lower edge has no residual padding/pose offset');
   for(const mapTilt of [0,35,45])for(const y of [100,500,900])for(const scale of [.8,1,1.25]){
@@ -49,3 +54,11 @@ for(const [kind,source] of families){
  assert.equal(source.frameCount,strip.frameCount,'authored idle frames remain in the assets');
 }
 console.log('Infantry: static idle playback, preserved motion/assets/70% scale, all-frame oval-bottom projection and muzzle alignment passed.');
+
+for (const setupState of ['deployed','setting_up','tearing_down']) {
+ const e={id:1,kind:'machine_gunner',x:400,y:300,setupState};
+ for (const progress of [.2,.4,.6,.75,.95]) {
+  const context={setupVisual:{frameProgress:progress}};
+  assert.equal(infantryGroundAnchor(e,context).y===e.y,setupState==='deployed'||progress>=.5,'prone and late deployment use original ground anchor in both directions');
+ }
+}
