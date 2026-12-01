@@ -3,6 +3,7 @@ import {STRIP as PANZERFAUST_CARDINAL} from "./renderer/rigs/panzerfaust_cardina
 import {STRIP as MG_HUMAN} from "./renderer/rigs/machine_gunner_sixteen_metadata.js";
 import {MODEL_STRIP as AT_GUN_MODEL} from './renderer/rigs/anti_tank_layered_candidate_metadata.js';
 import {STRIP as AT_GUN_PAIR} from './renderer/rigs/anti_tank_approved_pair.js';
+import {STRIP as AT_GUN_CARDINAL} from './renderer/rigs/anti_tank_cardinal_candidate_metadata.js';
 import {AT_GROUNDING_CANDIDATES} from './renderer/rigs/anti_tank_grounding_candidates.js';
 import { KIND } from "./protocol.js";
 import { LOADED_RIFLEMAN_RIG_KEY } from "./renderer/rigs/live_routing.js";
@@ -171,6 +172,7 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
+ Object.freeze({id:'anti-tank-cardinals',label:'Anti-tank cardinal candidates',description:'North, east, south and west candidates: eight setup poses, fixed-leg recoil, and sloped trails with grounded spades. Appearance awaits user review.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1920,2),frameStripOverrides:[{id:'anti-tank-cardinals',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_CARDINAL}]}),
  ...AT_GROUNDING_CANDIDATES.map(candidate=>Object.freeze({id:candidate.id,label:candidate.label,description:candidate.description,mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1920,4),frameStripOverrides:[{id:candidate.id,kind:KIND.ANTI_TANK_GUN,strip:candidate.strip}]})),
  Object.freeze({id:'anti-tank-model-camera',label:'Anti-tank exact 3D camera reference',description:'The accepted 3D geometry rendered directly at 55 degrees above ground, at the same world anchor and scale as the candidate.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,2),frameStripOverrides:[{id:'anti-tank-model-camera',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_MODEL}]}),
  Object.freeze({id:'anti-tank-pair',label:'Anti-tank gun NE/SW approved prototype',description:'User-approved NE/SW prototype at 55 degrees above ground, with grounded sloped trails, eight setup poses and a separately sliding recoil assembly. Other bearings snap to NE/SW.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,2),frameStripOverrides:[{id:'anti-tank-pair',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_PAIR}]}),

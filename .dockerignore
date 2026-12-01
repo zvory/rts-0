@@ -226,3 +226,8 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-fixed.png
 !client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-paint.png
 !client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-neutral.png
+
+# Opt-in AT cardinal review layers
+!client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/fixed.png
+!client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/paint.png
+!client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png

@@ -71,6 +71,14 @@
       "map": "Classic",
       "playerCount": 2,
       "filename": "anti-tank-pair-candidate.json"
+    },
+    {
+      "id": "anti-tank-cardinal-candidate",
+      "title": "Anti-tank cardinal candidates",
+      "description": "North/east above south/west. Eight setup poses per direction; fixed legs during recoil; sloped trail shadows with grounded spades. Invulnerable practice tanks. Use anti-tank-cardinals visual profile.",
+      "map": "Classic",
+      "playerCount": 2,
+      "filename": "anti-tank-cardinal-candidate.json"
     }
   ]
 }
