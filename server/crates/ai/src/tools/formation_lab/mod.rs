@@ -13,6 +13,7 @@
 mod formation;
 
 mod algos {
+    pub mod column_deploy;
     pub mod naive;
 }
 
@@ -45,6 +46,7 @@ const ENEMY: u32 = 2;
 fn make_algo(name: &str) -> Option<Box<dyn Formation>> {
     match name {
         "naive" => Some(Box::new(algos::naive::Naive::default())),
+        "column_deploy" => Some(Box::new(algos::column_deploy::ColumnDeploy::default())),
         _ => None,
     }
 }
