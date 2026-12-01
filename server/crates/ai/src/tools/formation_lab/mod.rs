@@ -13,6 +13,7 @@
 mod formation;
 
 mod algos {
+    pub mod column_deploy;
     pub mod naive;
     pub mod rally_line;
 }
@@ -47,6 +48,7 @@ fn make_algo(name: &str) -> Option<Box<dyn Formation>> {
     match name {
         "naive" => Some(Box::new(algos::naive::Naive::default())),
         "rally_line" => Some(Box::new(algos::rally_line::RallyLine::default())),
+        "column_deploy" => Some(Box::new(algos::column_deploy::ColumnDeploy::default())),
         _ => None,
     }
 }
