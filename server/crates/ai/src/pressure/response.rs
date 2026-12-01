@@ -21,7 +21,7 @@ pub(crate) struct PressureResponse {
     defended: defended::DefendedResponse,
     contacts: BTreeMap<u32, Contact>,
     responders: BTreeSet<u32>,
-    issued: BTreeMap<u32, (u32, Point)>,
+    orders: crate::order_memory::OrderMemory<Point>,
 }
 #[derive(Debug)]
 struct Contact {
@@ -195,7 +195,7 @@ impl PressureResponse {
                     .iter()
                     .any(|id| !self.contacts.contains_key(id)))
         {
-            self.issued.clear();
+            self.orders.clear();
         }
     }
     fn step_inner(
@@ -212,12 +212,12 @@ impl PressureResponse {
         self.responders.retain(|id| owned.contains(id));
         // Construction clearance may replace the unit's order while we cannot command it.
         // Its next eligible decision must issue a fresh response, even if it is still moving.
-        self.issued.retain(|id, _| eligible.contains(id));
+        self.orders.retain_issued(|id, _| eligible.contains(&id));
         if self.prepared_defended_tick.take() != Some(frame.tick()) {
             self.observe_contacts(frame, areas, book);
         }
         if self.contacts.is_empty() {
-            self.issued.clear();
+            self.orders.clear();
             self.fighting.clear();
             return ResponsePlan {
                 active: BTreeSet::new(),
@@ -291,22 +291,23 @@ impl PressureResponse {
                 .map(|contact| contact.position)
                 .unwrap_or(position)
         };
-        self.issued.retain(|id, _| self.responders.contains(id));
+        let responders = &self.responders;
+        self.orders.retain_issued(|id, _| responders.contains(&id));
         for unit in frame
             .owned()
             .iter()
             .filter(|unit| self.responders.contains(&unit.id) && eligible.contains(&unit.id))
         {
             let point = nearest(unit.position);
-            let reissue = self.issued.get(&unit.id).is_none_or(|(tick, previous)| {
-                frame.tick().saturating_sub(*tick) >= 90
-                    && (distance(*previous, point) >= frame.map().tile_size as f32 * 2.0
+            let reissue = self.orders.issued(unit.id).is_none_or(|i| {
+                frame.tick().saturating_sub(i.tick) >= 90
+                    && (distance(i.target, point) >= frame.map().tile_size as f32 * 2.0
                         || unit.state == AiEntityState::Idle)
             });
             if reissue {
                 if let Ok(group) = UnitGroup::new([unit.id]) {
                     if actions.attack_move(&group, point.0, point.1, false).is_ok() {
-                        self.issued.insert(unit.id, (frame.tick(), point));
+                        self.orders.note_issued(unit.id, frame.tick(), point);
                     }
                 }
             }

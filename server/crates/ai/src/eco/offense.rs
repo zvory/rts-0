@@ -20,8 +20,7 @@ pub(super) struct EcoOffense {
     slots: BTreeMap<u32, Point>,
     cohort: BTreeSet<u32>,
     launched: BTreeSet<u32>,
-    issued: BTreeMap<u32, u32>,
-    held: BTreeSet<u32>,
+    orders: crate::order_memory::OrderMemory,
     failed: BTreeMap<u32, u32>,
 }
 pub(super) fn combat(kind: EntityKind) -> bool {
@@ -136,8 +135,7 @@ impl EcoOffense {
         self.slots.clear();
         self.cohort.clear();
         self.launched.clear();
-        self.issued.clear();
-        self.held.clear();
+        self.orders.clear();
         self.failed.clear();
     }
     fn clear(&self, frame: &AiFrame, target: Point) -> bool {
@@ -226,12 +224,10 @@ impl EcoOffense {
         self.cohort.retain(|id| alive.contains(id));
         self.slots
             .retain(|id, _| alive.contains(id) && !self.launched.contains(id));
-        self.issued.retain(|id, _| alive.contains(id));
-        self.held.retain(|id| alive.contains(id));
+        self.orders.retain(|id| alive.contains(&id));
         self.failed.retain(|id, _| alive.contains(id));
         for id in claims.released() {
-            self.issued.remove(id);
-            self.held.remove(id);
+            self.orders.forget(*id);
         }
         if self.line.is_none() {
             let Some(home) = frame.players().iter().find(|p| p.id == frame.player_id()) else {
@@ -374,8 +370,7 @@ impl EcoOffense {
                     for id in chunk {
                         self.launched.insert(*id);
                         self.slots.remove(id);
-                        self.issued.insert(*id, frame.tick());
-                        self.held.remove(id);
+                        self.orders.record_move(*id, frame.tick(), ());
                     }
                 }
             }
@@ -392,18 +387,18 @@ impl EcoOffense {
                 continue;
             };
             if self.launched.contains(&e.id) {
-                let resume = !self.issued.contains_key(&e.id)
+                let resume = !self.orders.was_issued(e.id)
                     || (e.state == AiEntityState::Idle
                         && self
-                            .issued
-                            .get(&e.id)
-                            .is_none_or(|t| frame.tick().saturating_sub(*t) >= 90));
+                            .orders
+                            .issued(e.id)
+                            .is_none_or(|i| frame.tick().saturating_sub(i.tick) >= 90));
                 if resume
                     && actions
                         .attack_move(&group, target.0, target.1, false)
                         .is_ok()
                 {
-                    self.issued.insert(e.id, frame.tick());
+                    self.orders.note_issued(e.id, frame.tick(), ());
                 }
                 continue;
             }
@@ -411,16 +406,16 @@ impl EcoOffense {
                 continue;
             };
             if distance(e.position, p) <= size * 0.9 {
-                if !self.held.contains(&e.id) && actions.hold_position(&group, false).is_ok() {
-                    self.held.insert(e.id);
+                if !self.orders.is_held(e.id) && actions.hold_position(&group, false).is_ok() {
+                    self.orders.record_hold(e.id);
                 }
                 continue;
             }
             if self
-                .issued
-                .get(&e.id)
-                .is_some_and(|t| frame.tick().saturating_sub(*t) < 90)
-                || (self.issued.contains_key(&e.id) && e.state != AiEntityState::Idle)
+                .orders
+                .issued(e.id)
+                .is_some_and(|i| frame.tick().saturating_sub(i.tick) < 90)
+                || (self.orders.was_issued(e.id) && e.state != AiEntityState::Idle)
             {
                 continue;
             }
@@ -430,7 +425,7 @@ impl EcoOffense {
                 .and_then(|(a, b)| q.ground_route(a, b, e.kind));
             let Some(route) = route else {
                 self.slots.remove(&e.id);
-                self.issued.remove(&e.id);
+                self.orders.forget_issued(e.id);
                 continue;
             };
             let points = crate::sdk::ground_route_corners(
@@ -439,8 +434,7 @@ impl EcoOffense {
             let points = points.into_iter().skip(1).take(24).collect::<Vec<_>>();
             if let Some((first, rest)) = points.split_first() {
                 if actions.move_route(&group, *first, rest).is_ok() {
-                    self.issued.insert(e.id, frame.tick());
-                    self.held.remove(&e.id);
+                    self.orders.record_move(e.id, frame.tick(), ());
                 }
             }
         }
