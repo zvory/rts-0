@@ -307,8 +307,9 @@ class FrameStripUnitInstance {
 
     if (strip.groundContactShadow && !silhouetteShadow) {
       this.groundShadow = pixiFactory.createGraphics();
-      if(strip.groundContactPoints){
-        for(const p of strip.groundContactPoints)this.groundShadow.ellipse(p.x,p.y,p.rx,p.ry);
+      const contacts=strip.groundContactPointsByFrame?.[0]??strip.groundContactPoints;
+      if(contacts){
+        for(const p of contacts)this.groundShadow.ellipse(p.x,p.y,p.rx,p.ry);
         this.groundShadow.fill({color:0x000000,alpha:.28});
       }else this.groundShadow.ellipse(0, 0, 7, 2.5).fill({ color: 0x000000, alpha: 0.28 });
       this.container.addChild(this.groundShadow);
@@ -346,7 +347,13 @@ class FrameStripUnitInstance {
     const scale = rigContainerScale(renderContext);
     setPoint(this.container.scale, scale, scale);
     const frameIndex = frameStripFrameIndex(this.strip, entity, renderContext, this);
-    if(this.groundShadow&&this.strip.groundContactPoints){
+    if(this.groundShadow&&(this.strip.groundContactPoints||this.strip.groundContactPointsByFrame)){
+      if(this.strip.groundContactPointsByFrame&&this._contactFrame!==frameIndex){
+        this.groundShadow.clear();
+        for(const p of this.strip.groundContactPointsByFrame[frameIndex])this.groundShadow.ellipse(p.x,p.y,p.rx,p.ry);
+        this.groundShadow.fill({color:0x000000,alpha:.28});
+        this._contactFrame=frameIndex;
+      }
       const kick=supportRecoilGroundOffset(this.strip,frameIndex,renderContext);
       setPoint(this.groundShadow.position,kick.x,kick.y);
       this.groundShadow.rotation=this.strip.directional.firstFacing+this.strip.frameDirections[frameIndex]*Math.PI*2/this.strip.directional.directionCount;
