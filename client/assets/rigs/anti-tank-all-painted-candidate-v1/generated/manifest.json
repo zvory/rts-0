@@ -1,0 +1,2060 @@
+{
+  "status": "candidate-user-visual-review-required",
+  "headings": [
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse",
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw"
+  ],
+  "freshPaintedDirections": 14,
+  "preservedApprovedDirections": [
+    "ne",
+    "sw"
+  ],
+  "approvedArtRecalibrated": true,
+  "approvedScaleCorrections": [
+    {
+      "heading": "ne",
+      "previousWorldWheelDiameter": 11.830338619652386,
+      "targetWorldWheelDiameter": 10.92,
+      "scaleFactor": 0.9230505018562913
+    },
+    {
+      "heading": "sw",
+      "previousWorldWheelDiameter": 11.929425909907911,
+      "targetWorldWheelDiameter": 10.92,
+      "scaleFactor": 0.9153835299761124
+    }
+  ],
+  "modelSubstitutions": 0,
+  "frames": 224,
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35,
+    "guidePixelsPerMetre": 70,
+    "worldPixelsPerMetre": 14,
+    "cellSize": 512,
+    "anchor": [
+      256,
+      235
+    ],
+    "pairs": {
+      "ns": [
+        "north",
+        "south"
+      ],
+      "ew": [
+        "east",
+        "west"
+      ],
+      "nesw": [
+        "ne",
+        "sw"
+      ],
+      "nwse": [
+        "nw",
+        "se"
+      ],
+      "nnwsse": [
+        "nnw",
+        "sse"
+      ],
+      "nnessw": [
+        "nne",
+        "ssw"
+      ],
+      "enewsw": [
+        "ene",
+        "wsw"
+      ],
+      "esewnw": [
+        "ese",
+        "wnw"
+      ]
+    },
+    "model": "rig.json"
+  },
+  "globalRuntimeSizeFactor": 0.75,
+  "changedPixelsOutsideUpper": 0,
+  "maxAlphaError": 1,
+  "calibration": "Physical 1.04m tire major axis; shared setup scale per direction, axle ground registration. No whole-outline fitting.",
+  "records": [
+    {
+      "heading": "north",
+      "pair": "ns",
+      "row": 0,
+      "layersSha256": "32f0f1ab93bb23ecc9f27c8c03f58e5d493e656409249eeb955ed95dfeff3256",
+      "setupSha256": "e48578aef285a6f185a479165d42d332e31ce75580f32f98505c63d2a8ae57ab",
+      "wheelFeatures": [
+        {
+          "area": 1676,
+          "center": [
+            198.5,
+            225.5
+          ],
+          "bounds": [
+            180,
+            184,
+            217,
+            267
+          ],
+          "majorAxisDirection": [
+            5.015859645267624e-17,
+            -1
+          ],
+          "diameter": 83,
+          "majorAxisEndpoints": [
+            [
+              194,
+              267
+            ],
+            [
+              209,
+              184
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 1676,
+          "center": [
+            314.5,
+            225.5
+          ],
+          "bounds": [
+            296,
+            184,
+            333,
+            267
+          ],
+          "majorAxisDirection": [
+            5.015859645267624e-17,
+            -1
+          ],
+          "diameter": 83.00000000000003,
+          "majorAxisEndpoints": [
+            [
+              308,
+              267
+            ],
+            [
+              318,
+              184
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 83.00000000000003,
+      "sourceGroundPivot": [
+        256.5,
+        249.3034221085684
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ns-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ns-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 54.50000000000001,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          156.5,
+          156.504957890566
+        ],
+        [
+          156.5,
+          156.504957890566
+        ],
+        [
+          156.5,
+          156.504957890566
+        ],
+        [
+          156.5,
+          156.504957890566
+        ],
+        [
+          156.5,
+          156.504957890566
+        ],
+        [
+          156.5,
+          156.504957890566
+        ],
+        [
+          156.5,
+          156.504957890566
+        ],
+        [
+          156.5,
+          156.504957890566
+        ]
+      ],
+      "barrelAxisErrorDegrees": -0.09292398877437336,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "south",
+      "pair": "ns",
+      "row": 1,
+      "layersSha256": "32f0f1ab93bb23ecc9f27c8c03f58e5d493e656409249eeb955ed95dfeff3256",
+      "setupSha256": "e48578aef285a6f185a479165d42d332e31ce75580f32f98505c63d2a8ae57ab",
+      "wheelFeatures": [
+        {
+          "area": 1676,
+          "center": [
+            197,
+            222
+          ],
+          "bounds": [
+            179,
+            181,
+            215,
+            263
+          ],
+          "majorAxisDirection": [
+            5.015859645267624e-17,
+            1
+          ],
+          "diameter": 82,
+          "majorAxisEndpoints": [
+            [
+              192,
+              181
+            ],
+            [
+              207,
+              263
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 1628,
+          "center": [
+            315.5,
+            222
+          ],
+          "bounds": [
+            298,
+            181,
+            333,
+            263
+          ],
+          "majorAxisDirection": [
+            5.015859645267624e-17,
+            1
+          ],
+          "diameter": 81.99999999999997,
+          "majorAxisEndpoints": [
+            [
+              308,
+              181
+            ],
+            [
+              320,
+              263
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 82,
+      "sourceGroundPivot": [
+        256.25,
+        245.51663389039288
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ns-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ns-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 54.49999999999999,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          156.5,
+          148.504957890566
+        ],
+        [
+          156.5,
+          148.504957890566
+        ],
+        [
+          156.5,
+          148.504957890566
+        ],
+        [
+          156.5,
+          148.504957890566
+        ],
+        [
+          156.5,
+          148.504957890566
+        ],
+        [
+          156.5,
+          148.504957890566
+        ],
+        [
+          156.5,
+          148.504957890566
+        ],
+        [
+          156.5,
+          148.504957890566
+        ]
+      ],
+      "barrelAxisErrorDegrees": 0.13744255187316412,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "east",
+      "pair": "ew",
+      "row": 0,
+      "layersSha256": "f22c0445e5576394f58d4665a427fdb38da15748b60faef3510cee3822858804",
+      "setupSha256": "ca3a94ef9984b3c9a3470280b44975bff7ed77a44d8cd331973f176707cb57d4",
+      "wheelFeatures": [
+        {
+          "area": 3616,
+          "center": [
+            263.5,
+            265
+          ],
+          "bounds": [
+            220,
+            222,
+            307,
+            308
+          ],
+          "majorAxisDirection": [
+            1,
+            0
+          ],
+          "diameter": 87,
+          "majorAxisEndpoints": [
+            [
+              220,
+              264
+            ],
+            [
+              307,
+              281
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 2186,
+          "center": [
+            264,
+            167
+          ],
+          "bounds": [
+            221,
+            135,
+            307,
+            199
+          ],
+          "majorAxisDirection": [
+            1,
+            0
+          ],
+          "diameter": 86,
+          "majorAxisEndpoints": [
+            [
+              221,
+              162
+            ],
+            [
+              307,
+              181
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 87,
+      "sourceGroundPivot": [
+        263.75,
+        240.9505749812705
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 60.5,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          110.625,
+          170.85068719961913
+        ],
+        [
+          110.625,
+          170.85068719961913
+        ],
+        [
+          110.625,
+          170.85068719961913
+        ],
+        [
+          110.625,
+          170.85068719961913
+        ],
+        [
+          110.625,
+          170.85068719961913
+        ],
+        [
+          110.625,
+          170.85068719961913
+        ],
+        [
+          110.625,
+          170.85068719961913
+        ],
+        [
+          110.625,
+          170.85068719961913
+        ]
+      ],
+      "barrelAxisErrorDegrees": -0.18094246036713457,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "west",
+      "pair": "ew",
+      "row": 1,
+      "layersSha256": "f22c0445e5576394f58d4665a427fdb38da15748b60faef3510cee3822858804",
+      "setupSha256": "ca3a94ef9984b3c9a3470280b44975bff7ed77a44d8cd331973f176707cb57d4",
+      "wheelFeatures": [
+        {
+          "area": 3557,
+          "center": [
+            256,
+            268.5
+          ],
+          "bounds": [
+            214,
+            234,
+            298,
+            303
+          ],
+          "majorAxisDirection": [
+            -1,
+            1.4950176926071436e-16
+          ],
+          "diameter": 83.99999999999997,
+          "majorAxisEndpoints": [
+            [
+              298,
+              266
+            ],
+            [
+              214,
+              278
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 2061,
+          "center": [
+            256,
+            170
+          ],
+          "bounds": [
+            214,
+            139,
+            298,
+            201
+          ],
+          "majorAxisDirection": [
+            -1,
+            1.4950176926071436e-16
+          ],
+          "diameter": 84.00000000000003,
+          "majorAxisEndpoints": [
+            [
+              298,
+              165
+            ],
+            [
+              214,
+              185
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 84.00000000000003,
+      "sourceGroundPivot": [
+        256,
+        243.34021032674394
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 64.99999999999999,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          208.25,
+          173.641234181409
+        ],
+        [
+          208.25,
+          173.641234181409
+        ],
+        [
+          208.25,
+          173.641234181409
+        ],
+        [
+          208.25,
+          173.641234181409
+        ],
+        [
+          208.25,
+          173.641234181409
+        ],
+        [
+          208.25,
+          173.641234181409
+        ],
+        [
+          208.25,
+          173.641234181409
+        ],
+        [
+          208.25,
+          173.641234181409
+        ]
+      ],
+      "barrelAxisErrorDegrees": 0.12869583113266003,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "ne",
+      "pair": "nesw",
+      "row": 0,
+      "layersSha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e",
+      "setupSha256": "006661b234ccde5b0b10605130f249483cc09e35fae482fffe1f2f7212f7c240",
+      "wheelFeatures": [
+        {
+          "area": 3340,
+          "center": [
+            297.5,
+            248
+          ],
+          "bounds": [
+            262,
+            208,
+            333,
+            288
+          ],
+          "majorAxisDirection": [
+            0.6336872742246421,
+            -0.7735893215949554
+          ],
+          "diameter": 84.50241871180276,
+          "majorAxisEndpoints": [
+            [
+              271,
+              281
+            ],
+            [
+              325,
+              216
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 2202,
+          "center": [
+            217.5,
+            176.5
+          ],
+          "bounds": [
+            182,
+            142,
+            253,
+            211
+          ],
+          "majorAxisDirection": [
+            0.6336872742246421,
+            -0.7735893215949554
+          ],
+          "diameter": 83.0951421159832,
+          "majorAxisEndpoints": [
+            [
+              188,
+              211
+            ],
+            [
+              241,
+              147
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 84.50241871180276,
+      "sourceGroundPivot": [
+        257.5,
+        236.4842980938799
+      ],
+      "sourceStatus": "approved-original-art-recalibrated",
+      "layersPath": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/setup.png",
+      "setupWheelDiameterSourcePixels": 57.414408272804636,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          151.5,
+          152.34077584615966
+        ],
+        [
+          151.5,
+          152.34077584615966
+        ],
+        [
+          151.5,
+          152.34077584615966
+        ],
+        [
+          151.5,
+          152.34077584615966
+        ],
+        [
+          151.5,
+          152.34077584615966
+        ],
+        [
+          151.5,
+          152.34077584615966
+        ],
+        [
+          151.5,
+          152.34077584615966
+        ],
+        [
+          151.5,
+          152.34077584615966
+        ]
+      ],
+      "barrelAxisErrorDegrees": -1.5741944602013973,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "sw",
+      "pair": "nesw",
+      "row": 1,
+      "layersSha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e",
+      "setupSha256": "006661b234ccde5b0b10605130f249483cc09e35fae482fffe1f2f7212f7c240",
+      "wheelFeatures": [
+        {
+          "area": 3383,
+          "center": [
+            298,
+            248
+          ],
+          "bounds": [
+            262,
+            208,
+            334,
+            288
+          ],
+          "majorAxisDirection": [
+            -0.633687274224642,
+            0.7735893215949555
+          ],
+          "diameter": 85.21018507077079,
+          "majorAxisEndpoints": [
+            [
+              327,
+              217
+            ],
+            [
+              267,
+              278
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 2306,
+          "center": [
+            216.5,
+            180
+          ],
+          "bounds": [
+            182,
+            140,
+            251,
+            220
+          ],
+          "majorAxisDirection": [
+            -0.633687274224642,
+            0.7735893215949555
+          ],
+          "diameter": 84.78222280654339,
+          "majorAxisEndpoints": [
+            [
+              243,
+              146
+            ],
+            [
+              191,
+              213
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 85.21018507077079,
+      "sourceGroundPivot": [
+        257.25,
+        238.43727714685292
+      ],
+      "sourceStatus": "approved-original-art-recalibrated",
+      "layersPath": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/setup.png",
+      "setupWheelDiameterSourcePixels": 56.43096588015422,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          148.875,
+          147.68373615469318
+        ],
+        [
+          148.875,
+          147.68373615469318
+        ],
+        [
+          148.875,
+          147.68373615469318
+        ],
+        [
+          148.875,
+          147.68373615469318
+        ],
+        [
+          148.875,
+          147.68373615469318
+        ],
+        [
+          148.875,
+          147.68373615469318
+        ],
+        [
+          148.875,
+          147.68373615469318
+        ],
+        [
+          148.875,
+          147.68373615469318
+        ]
+      ],
+      "barrelAxisErrorDegrees": -0.7302871076395263,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "nw",
+      "pair": "nwse",
+      "row": 0,
+      "layersSha256": "b57c2bb6038d4ad5ddde63b375486b7bf9bfc2f7aa39237a60daf502608e8f96",
+      "setupSha256": "634fc387e4175f05ef327abb0f657cde88e773d47a6c60df979dfbd93db3fb07",
+      "wheelFeatures": [
+        {
+          "area": 4390,
+          "center": [
+            167.5,
+            272.5
+          ],
+          "bounds": [
+            125,
+            224,
+            210,
+            321
+          ],
+          "majorAxisDirection": [
+            -0.6336872742246422,
+            -0.7735893215949554
+          ],
+          "diameter": 101.95760217323567,
+          "majorAxisEndpoints": [
+            [
+              204,
+              308
+            ],
+            [
+              131,
+              236
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 3196,
+          "center": [
+            278,
+            187.5
+          ],
+          "bounds": [
+            235,
+            144,
+            321,
+            231
+          ],
+          "majorAxisDirection": [
+            -0.6336872742246422,
+            -0.7735893215949554
+          ],
+          "diameter": 101.18401285164066,
+          "majorAxisEndpoints": [
+            [
+              315,
+              227
+            ],
+            [
+              242,
+              156
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 101.95760217323567,
+      "sourceGroundPivot": [
+        222.75,
+        259.2402390567111
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nwse-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nwse-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 56.710769974894845,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          156.25,
+          160.26398067246205
+        ],
+        [
+          156.25,
+          160.26398067246205
+        ],
+        [
+          156.25,
+          160.26398067246205
+        ],
+        [
+          156.25,
+          160.26398067246205
+        ],
+        [
+          156.25,
+          160.26398067246205
+        ],
+        [
+          156.25,
+          160.26398067246205
+        ],
+        [
+          156.25,
+          160.26398067246205
+        ],
+        [
+          156.25,
+          160.26398067246205
+        ]
+      ],
+      "barrelAxisErrorDegrees": 1.9500489641962986,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "se",
+      "pair": "nwse",
+      "row": 1,
+      "layersSha256": "b57c2bb6038d4ad5ddde63b375486b7bf9bfc2f7aa39237a60daf502608e8f96",
+      "setupSha256": "634fc387e4175f05ef327abb0f657cde88e773d47a6c60df979dfbd93db3fb07",
+      "wheelFeatures": [
+        {
+          "area": 4741,
+          "center": [
+            219,
+            286.5
+          ],
+          "bounds": [
+            176,
+            231,
+            262,
+            342
+          ],
+          "majorAxisDirection": [
+            0.6336872742246421,
+            0.7735893215949554
+          ],
+          "diameter": 102.42661903374062,
+          "majorAxisEndpoints": [
+            [
+              213,
+              231
+            ],
+            [
+              255,
+              329
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 3305,
+          "center": [
+            323,
+            218.5
+          ],
+          "bounds": [
+            281,
+            170,
+            365,
+            267
+          ],
+          "majorAxisDirection": [
+            0.6336872742246421,
+            0.7735893215949554
+          ],
+          "diameter": 101.45556082426486,
+          "majorAxisEndpoints": [
+            [
+              288,
+              179
+            ],
+            [
+              348,
+              261
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 102.42661903374062,
+      "sourceGroundPivot": [
+        271,
+        281.87474756642956
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nwse-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nwse-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 59.731048176531274,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          157.5,
+          168.88016087630373
+        ],
+        [
+          157.5,
+          168.88016087630373
+        ],
+        [
+          157.5,
+          168.88016087630373
+        ],
+        [
+          157.5,
+          168.88016087630373
+        ],
+        [
+          157.5,
+          168.88016087630373
+        ],
+        [
+          157.5,
+          168.88016087630373
+        ],
+        [
+          157.5,
+          168.88016087630373
+        ],
+        [
+          157.5,
+          168.88016087630373
+        ]
+      ],
+      "barrelAxisErrorDegrees": 0.8191297055294626,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "nnw",
+      "pair": "nnwsse",
+      "row": 0,
+      "layersSha256": "2b9b3db4c08c5e53b2bbed67d4f631fbc5d516ea951ae1c5f6c9b9aa59501206",
+      "setupSha256": "7e417e0d32deec60c2aa9d17cfa3a936f40416e90a9afd1135d24a5a0e1d2b9b",
+      "wheelFeatures": [
+        {
+          "area": 1989,
+          "center": [
+            205,
+            231.5
+          ],
+          "bounds": [
+            179,
+            192,
+            231,
+            271
+          ],
+          "majorAxisDirection": [
+            -0.32131177675118167,
+            -0.9469734643172422
+          ],
+          "diameter": 79.74931339388397,
+          "majorAxisEndpoints": [
+            [
+              222,
+              268
+            ],
+            [
+              186,
+              196
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 1596,
+          "center": [
+            306,
+            196.5
+          ],
+          "bounds": [
+            280,
+            158,
+            332,
+            235
+          ],
+          "majorAxisDirection": [
+            -0.32131177675118167,
+            -0.9469734643172422
+          ],
+          "diameter": 81.32194854576727,
+          "majorAxisEndpoints": [
+            [
+              323,
+              235
+            ],
+            [
+              288,
+              161
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 81.32194854576727,
+      "sourceGroundPivot": [
+        255.5,
+        237.32217672200215
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnwsse-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnwsse-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 59.80350411244484,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          153.25,
+          162.7759403850606
+        ],
+        [
+          153.25,
+          162.7759403850606
+        ],
+        [
+          153.25,
+          162.7759403850606
+        ],
+        [
+          153.25,
+          162.7759403850606
+        ],
+        [
+          153.25,
+          162.7759403850606
+        ],
+        [
+          153.25,
+          162.7759403850606
+        ],
+        [
+          153.25,
+          162.7759403850606
+        ],
+        [
+          153.25,
+          162.7759403850606
+        ]
+      ],
+      "barrelAxisErrorDegrees": 0.21259679938748377,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "sse",
+      "pair": "nnwsse",
+      "row": 1,
+      "layersSha256": "2b9b3db4c08c5e53b2bbed67d4f631fbc5d516ea951ae1c5f6c9b9aa59501206",
+      "setupSha256": "7e417e0d32deec60c2aa9d17cfa3a936f40416e90a9afd1135d24a5a0e1d2b9b",
+      "wheelFeatures": [
+        {
+          "area": 1980,
+          "center": [
+            204.5,
+            231.5
+          ],
+          "bounds": [
+            179,
+            192,
+            230,
+            271
+          ],
+          "majorAxisDirection": [
+            0.32131177675118117,
+            0.946973464317242
+          ],
+          "diameter": 80.03670143876252,
+          "majorAxisEndpoints": [
+            [
+              190,
+              194
+            ],
+            [
+              221,
+              268
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 1770,
+          "center": [
+            300,
+            200
+          ],
+          "bounds": [
+            267,
+            160,
+            333,
+            240
+          ],
+          "majorAxisDirection": [
+            0.32131177675118117,
+            0.946973464317242
+          ],
+          "diameter": 80.6962868582012,
+          "majorAxisEndpoints": [
+            [
+              288,
+              163
+            ],
+            [
+              324,
+              236
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 80.6962868582012,
+      "sourceGroundPivot": [
+        252.25,
+        238.8927443214444
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnwsse-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnwsse-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 63.27856712593075,
+      "setupRubberShadeThreshold": 100,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          156.625,
+          159.8975475147459
+        ],
+        [
+          156.625,
+          159.8975475147459
+        ],
+        [
+          156.625,
+          159.8975475147459
+        ],
+        [
+          156.625,
+          159.8975475147459
+        ],
+        [
+          156.625,
+          159.8975475147459
+        ],
+        [
+          156.625,
+          159.8975475147459
+        ],
+        [
+          156.625,
+          159.8975475147459
+        ],
+        [
+          156.625,
+          159.8975475147459
+        ]
+      ],
+      "barrelAxisErrorDegrees": 0.6256774924810884,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "nne",
+      "pair": "nnessw",
+      "row": 0,
+      "layersSha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a",
+      "setupSha256": "20f799260d030cabfb015a0b93ab90af30abe10c8157a4ef1b52f4a8064e3452",
+      "wheelFeatures": [
+        {
+          "area": 2905,
+          "center": [
+            339,
+            264
+          ],
+          "bounds": [
+            308,
+            216,
+            370,
+            312
+          ],
+          "majorAxisDirection": [
+            0.32131177675118117,
+            -0.946973464317242
+          ],
+          "diameter": 96.16917406402825,
+          "majorAxisEndpoints": [
+            [
+              323,
+              310
+            ],
+            [
+              360,
+              221
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 2345,
+          "center": [
+            215,
+            221
+          ],
+          "bounds": [
+            184,
+            175,
+            246,
+            267
+          ],
+          "majorAxisDirection": [
+            0.32131177675118117,
+            -0.946973464317242
+          ],
+          "diameter": 95.56047424239848,
+          "majorAxisEndpoints": [
+            [
+              195,
+              266
+            ],
+            [
+              236,
+              179
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 96.16917406402825,
+      "sourceGroundPivot": [
+        277,
+        270.08018607323436
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 64.54685236699916,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          173.375,
+          181.63627677917023
+        ],
+        [
+          173.375,
+          181.63627677917023
+        ],
+        [
+          173.375,
+          181.63627677917023
+        ],
+        [
+          173.375,
+          181.63627677917023
+        ],
+        [
+          173.375,
+          181.63627677917023
+        ],
+        [
+          173.375,
+          181.63627677917023
+        ],
+        [
+          173.375,
+          181.63627677917023
+        ],
+        [
+          173.375,
+          181.63627677917023
+        ]
+      ],
+      "barrelAxisErrorDegrees": 0.2560648184289107,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "ssw",
+      "pair": "nnessw",
+      "row": 1,
+      "layersSha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a",
+      "setupSha256": "20f799260d030cabfb015a0b93ab90af30abe10c8157a4ef1b52f4a8064e3452",
+      "wheelFeatures": [
+        {
+          "area": 2969,
+          "center": [
+            283.5,
+            257.5
+          ],
+          "bounds": [
+            252,
+            210,
+            315,
+            305
+          ],
+          "majorAxisDirection": [
+            -0.3213117767511811,
+            0.9469734643172423
+          ],
+          "diameter": 95.9157097510223,
+          "majorAxisEndpoints": [
+            [
+              307,
+              215
+            ],
+            [
+              259,
+              300
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 2632,
+          "center": [
+            165,
+            213
+          ],
+          "bounds": [
+            127,
+            164,
+            203,
+            262
+          ],
+          "majorAxisDirection": [
+            -0.3213117767511811,
+            0.9469734643172423
+          ],
+          "diameter": 98.04615912672642,
+          "majorAxisEndpoints": [
+            [
+              179,
+              168
+            ],
+            [
+              145,
+              260
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 98.04615912672642,
+      "sourceGroundPivot": [
+        224.25,
+        263.36848327490765
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 66.80403389920633,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          153.5,
+          177.40860984889062
+        ],
+        [
+          153.5,
+          177.40860984889062
+        ],
+        [
+          153.5,
+          177.40860984889062
+        ],
+        [
+          153.5,
+          177.40860984889062
+        ],
+        [
+          153.5,
+          177.40860984889062
+        ],
+        [
+          153.5,
+          177.40860984889062
+        ],
+        [
+          153.5,
+          177.40860984889062
+        ],
+        [
+          153.5,
+          177.40860984889062
+        ]
+      ],
+      "barrelAxisErrorDegrees": 1.2816936709518814,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "ene",
+      "pair": "enewsw",
+      "row": 0,
+      "layersSha256": "708b43faad2d482c24d3659e18a48bc3bb2cfcd86f87b39384e343cb7ca1ffc4",
+      "setupSha256": "3acf79eabbe1dff97f0a21ded0128082640c273bcac06b07aec2137ffe3cb11d",
+      "wheelFeatures": [
+        {
+          "area": 3223,
+          "center": [
+            280.5,
+            255.5
+          ],
+          "bounds": [
+            238,
+            217,
+            323,
+            294
+          ],
+          "majorAxisDirection": [
+            0.8923971750865833,
+            -0.4512507971156238
+          ],
+          "diameter": 92.59045705221634,
+          "majorAxisEndpoints": [
+            [
+              238,
+              276
+            ],
+            [
+              319,
+              231
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 1874,
+          "center": [
+            234.5,
+            166
+          ],
+          "bounds": [
+            193,
+            137,
+            276,
+            195
+          ],
+          "majorAxisDirection": [
+            0.8923971750865833,
+            -0.4512507971156238
+          ],
+          "diameter": 84.53867363814774,
+          "majorAxisEndpoints": [
+            [
+              196,
+              191
+            ],
+            [
+              270,
+              150
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 92.59045705221634,
+      "sourceGroundPivot": [
+        257.5,
+        237.3038521980624
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/enewsw-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/enewsw-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 64.60452724410013,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          157.25,
+          164.65281725440752
+        ],
+        [
+          157.25,
+          164.65281725440752
+        ],
+        [
+          157.25,
+          164.65281725440752
+        ],
+        [
+          157.25,
+          164.65281725440752
+        ],
+        [
+          157.25,
+          164.65281725440752
+        ],
+        [
+          157.25,
+          164.65281725440752
+        ],
+        [
+          157.25,
+          164.65281725440752
+        ],
+        [
+          157.25,
+          164.65281725440752
+        ]
+      ],
+      "barrelAxisErrorDegrees": -1.9953327032182528,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "wsw",
+      "pair": "enewsw",
+      "row": 1,
+      "layersSha256": "708b43faad2d482c24d3659e18a48bc3bb2cfcd86f87b39384e343cb7ca1ffc4",
+      "setupSha256": "3acf79eabbe1dff97f0a21ded0128082640c273bcac06b07aec2137ffe3cb11d",
+      "wheelFeatures": [
+        {
+          "area": 2990,
+          "center": [
+            278.5,
+            257
+          ],
+          "bounds": [
+            236,
+            219,
+            321,
+            295
+          ],
+          "majorAxisDirection": [
+            -0.8923971750865829,
+            0.45125079711562427
+          ],
+          "diameter": 88.0678446619154,
+          "majorAxisEndpoints": [
+            [
+              319,
+              242
+            ],
+            [
+              237,
+              275
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        },
+        {
+          "area": 1910,
+          "center": [
+            230.5,
+            172.5
+          ],
+          "bounds": [
+            190,
+            138,
+            271,
+            207
+          ],
+          "majorAxisDirection": [
+            -0.8923971750865829,
+            0.45125079711562427
+          ],
+          "diameter": 80.05647892442548,
+          "majorAxisEndpoints": [
+            [
+              264,
+              154
+            ],
+            [
+              193,
+              191
+            ]
+          ],
+          "thinConnectionsRemoved": false
+        }
+      ],
+      "wheelDiameterSourcePixels": 88.0678446619154,
+      "sourceGroundPivot": [
+        254.5,
+        240.00682024914946
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/enewsw-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/enewsw-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 62.94936631061043,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          184.5,
+          156.55313659949826
+        ],
+        [
+          184.5,
+          156.55313659949826
+        ],
+        [
+          184.5,
+          156.55313659949826
+        ],
+        [
+          184.5,
+          156.55313659949826
+        ],
+        [
+          184.5,
+          156.55313659949826
+        ],
+        [
+          184.5,
+          156.55313659949826
+        ],
+        [
+          184.5,
+          156.55313659949826
+        ],
+        [
+          184.5,
+          156.55313659949826
+        ]
+      ],
+      "barrelAxisErrorDegrees": -0.7258107925142667,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "ese",
+      "pair": "esewnw",
+      "row": 0,
+      "layersSha256": "0e3c707e12350e19bb3f8a184b11ad22d1f22196b0f3ac1ad00e09c4fff20946",
+      "setupSha256": "236480f67118b9a09816bb79b8f4dff91d47109881f6c26f75de4485b02c7f63",
+      "wheelFeatures": [
+        {
+          "area": 2937,
+          "center": [
+            236.5,
+            252.5
+          ],
+          "bounds": [
+            198,
+            212,
+            275,
+            293
+          ],
+          "majorAxisDirection": [
+            0.8923971750865833,
+            0.4512507971156238
+          ],
+          "diameter": 81.09033796753732,
+          "majorAxisEndpoints": [
+            [
+              214,
+              213
+            ],
+            [
+              272,
+              278
+            ]
+          ],
+          "thinConnectionsRemoved": true
+        },
+        {
+          "area": 1513,
+          "center": [
+            273,
+            182
+          ],
+          "bounds": [
+            233,
+            154,
+            313,
+            210
+          ],
+          "majorAxisDirection": [
+            0.8923971750865833,
+            0.4512507971156238
+          ],
+          "diameter": 83.18492124680091,
+          "majorAxisEndpoints": [
+            [
+              234,
+              159
+            ],
+            [
+              308,
+              197
+            ]
+          ],
+          "thinConnectionsRemoved": true
+        }
+      ],
+      "wheelDiameterSourcePixels": 83.18492124680091,
+      "sourceGroundPivot": [
+        254.75,
+        241.10645534344124
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/esewnw-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/esewnw-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 67.49723974877303,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          189.375,
+          188.9824131193167
+        ],
+        [
+          189.375,
+          188.9824131193167
+        ],
+        [
+          189.375,
+          188.9824131193167
+        ],
+        [
+          189.375,
+          188.9824131193167
+        ],
+        [
+          189.375,
+          188.9824131193167
+        ],
+        [
+          189.375,
+          188.9824131193167
+        ],
+        [
+          189.375,
+          188.9824131193167
+        ],
+        [
+          189.375,
+          188.9824131193167
+        ]
+      ],
+      "barrelAxisErrorDegrees": 0.8359662077864982,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    },
+    {
+      "heading": "wnw",
+      "pair": "esewnw",
+      "row": 1,
+      "layersSha256": "0e3c707e12350e19bb3f8a184b11ad22d1f22196b0f3ac1ad00e09c4fff20946",
+      "setupSha256": "236480f67118b9a09816bb79b8f4dff91d47109881f6c26f75de4485b02c7f63",
+      "wheelFeatures": [
+        {
+          "area": 2600,
+          "center": [
+            233.5,
+            257.5
+          ],
+          "bounds": [
+            195,
+            225,
+            272,
+            290
+          ],
+          "majorAxisDirection": [
+            -0.8923971750865832,
+            -0.45125079711562416
+          ],
+          "diameter": 78.72293537136795,
+          "majorAxisEndpoints": [
+            [
+              272,
+              270
+            ],
+            [
+              203,
+              232
+            ]
+          ],
+          "thinConnectionsRemoved": true
+        },
+        {
+          "area": 1766,
+          "center": [
+            275,
+            166.5
+          ],
+          "bounds": [
+            236,
+            137,
+            314,
+            196
+          ],
+          "majorAxisDirection": [
+            -0.8923971750865832,
+            -0.45125079711562416
+          ],
+          "diameter": 78.73303979051263,
+          "majorAxisEndpoints": [
+            [
+              311,
+              187
+            ],
+            [
+              243,
+              147
+            ]
+          ],
+          "thinConnectionsRemoved": true
+        }
+      ],
+      "wheelDiameterSourcePixels": 78.73303979051263,
+      "sourceGroundPivot": [
+        254.25,
+        234.57970819306368
+      ],
+      "sourceStatus": "fresh-painted-candidate",
+      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/esewnw-cartoon-layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/esewnw-cartoon-setup.png",
+      "setupWheelDiameterSourcePixels": 63.45619141302171,
+      "setupRubberShadeThreshold": 65,
+      "setupLandmarkFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setupPivots": [
+        [
+          176.375,
+          163.6984880675454
+        ],
+        [
+          176.375,
+          163.6984880675454
+        ],
+        [
+          176.375,
+          163.6984880675454
+        ],
+        [
+          176.375,
+          163.6984880675454
+        ],
+        [
+          176.375,
+          163.6984880675454
+        ],
+        [
+          176.375,
+          163.6984880675454
+        ],
+        [
+          176.375,
+          163.6984880675454
+        ],
+        [
+          176.375,
+          163.6984880675454
+        ]
+      ],
+      "barrelAxisErrorDegrees": 0.8249977448000436,
+      "worldWheelDiameterAfterRequestedScale": 10.92
+    }
+  ]
+}
