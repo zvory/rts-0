@@ -546,7 +546,7 @@ active retreaters are excluded from response recruitment, infantry posts, armor 
 Engineer screen. When the helper releases a unit, response or defensive movement is reissued,
 rather than leaving its retreat order in place. It can retreat again if it remains targeted;
 it does not wait for healing. Pressure/Rush's own integrations are unchanged.
-Eco reuses Pressure's incident memory and recruitment machinery with opt-in cohesive orders and a defended-area
+Eco reuses Pressure's incident memory and recruitment machinery (`shared_tactics/response.rs`) with opt-in cohesive orders and a defended-area
 policy, replacing the original midfield boundary for Eco only. Persistent assigned infantry and
 armor posts identify guard roles even while mobilization or wounded micro owns their commands;
 current `Attack`/`AttackMove` state never defines a protected role. Every living owned or currently visible allied building provides an additional 20-tile reaction
@@ -659,7 +659,8 @@ staging line, including units borrowed from launched waves. Units already commit
 response until that timeout; the controller shares a value budget across simultaneous contacts.
 
 `server/crates/ai/src/pressure.rs` intentionally copies Rush's terrain route, stable-slot, arrival,
-and cohort policy instead of calling Rush code. Its constants and persistent state are independent.
+and cohort policy instead of calling Rush code; its staging-line geometry lives in
+`server/crates/ai/src/shared_tactics/staging.rs` so Eco can reuse it without depending on Pressure. Its constants and persistent state are independent.
 Before 4:00 the line sits 45 tiles outside the enemy start, perpendicular to the routed approach.
 This keeps the opening assembly ten tiles farther from the enemy main, toward Pressure’s own main.
 At 4:00 it moves to 25 tiles from the opponent's geographically ranked second base, toward

@@ -49,7 +49,7 @@ fn fixture(infantry: usize, tanks: usize, enemy_tanks: usize) -> (StartPayload, 
     (start, s)
 }
 fn run(
-    response: &mut PressureResponse,
+    response: &mut IncidentResponse,
     start: &StartPayload,
     s: &Snapshot,
 ) -> Vec<AiActionRequest> {
@@ -75,7 +75,7 @@ fn distant_reinforcements_do_not_authorize_feeding_and_arrival_releases_attack()
         .find(|e| e.owner == 1 && e.id == 0)
         .unwrap()
         .hp = 89;
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     let orders = run(&mut response, &start, &s);
     assert!(!orders.iter().any(|a|matches!(a,AiActionRequest::AttackMove{units,..} if units.contains(&0))),"the89%-strength isolated guard still retreats even when a distant equal-strength unit may advance");
     let local = orders
@@ -111,7 +111,7 @@ fn tank_response_recruits_two_per_enemy_but_commits_each_ready_compact_group() {
     {
         e.x = 30. * 32.;
     }
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     let orders = run(&mut response, &start, &s);
     assert_eq!(
         response
@@ -152,7 +152,7 @@ fn tank_response_recruits_two_per_enemy_but_commits_each_ready_compact_group() {
 #[test]
 fn infantry_raids_leave_tanks_in_reserve() {
     let (start, s) = fixture(10, 8, 0);
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     run(&mut response, &start, &s);
     assert!(response
         .responders
@@ -165,7 +165,7 @@ fn low_health_local_value_does_not_count_as_full_strength() {
     for e in s.entities.iter_mut().filter(|e| e.owner == 1) {
         e.hp = 10;
     }
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     assert!(!run(&mut response, &start, &s)
         .iter()
         .any(|a| matches!(a, AiActionRequest::AttackMove { .. })));
@@ -174,7 +174,7 @@ fn low_health_local_value_does_not_count_as_full_strength() {
 #[test]
 fn infantry_and_armor_combine_value_without_a_separate_tank_count_veto() {
     let (start, s) = fixture(18, 1, 2);
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     let orders = run(&mut response, &start, &s);
     assert!(
         orders
@@ -189,7 +189,7 @@ fn assembled_force_can_advance_from_beyond_the_contact_radius() {
     for e in s.entities.iter_mut().filter(|e| e.owner == 1) {
         e.x = 40. * 32.;
     }
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     assert!(
         run(&mut response, &start, &s)
             .iter()
@@ -201,7 +201,7 @@ fn assembled_force_can_advance_from_beyond_the_contact_radius() {
 #[test]
 fn outnumbered_defenders_stage_outside_stationary_tank_reach() {
     let (start, s) = fixture(1, 1, 2);
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     let orders = run(&mut response, &start, &s);
     let positions: Vec<_> = orders
         .iter()
@@ -235,7 +235,7 @@ fn assert_separate_tank_retreat_destinations(block_first_post: bool) {
             .unwalkable_tiles
             .push(rts_sim::protocol::MapTile { x: 53, y: 61 });
     }
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     let points: BTreeMap<_, _> = run(&mut response, &start, &s)
         .into_iter()
         .filter_map(|a| match a {
@@ -264,7 +264,7 @@ fn infantry_commits_at_ninety_percent_and_retreats_below_it() {
     for (hp, should_fight) in [(89, false), (90, true), (100, true)] {
         let (start, mut s) = fixture(1, 0, 0);
         s.entities.iter_mut().find(|e| e.owner == 1).unwrap().hp = hp;
-        let mut response = PressureResponse::with_cohesive_reserve();
+        let mut response = IncidentResponse::with_cohesive_reserve();
         let orders = run(&mut response, &start, &s);
         assert_eq!(
             orders
@@ -279,7 +279,7 @@ fn infantry_commits_at_ninety_percent_and_retreats_below_it() {
 fn tank_commitment_uses_ninety_percent_parity_instead_of_the_recruitment_target() {
     for (ours, theirs, should_fight) in [(1, 1, true), (9, 10, true), (8, 10, false)] {
         let (start, s) = fixture(0, ours, theirs);
-        let mut response = PressureResponse::with_cohesive_reserve();
+        let mut response = IncidentResponse::with_cohesive_reserve();
         let orders = run(&mut response, &start, &s);
         assert_eq!(
             orders
@@ -294,7 +294,7 @@ fn tank_commitment_uses_ninety_percent_parity_instead_of_the_recruitment_target(
 #[test]
 fn infantry_still_recruits_a_fifty_percent_overmatch() {
     let (start, s) = fixture(5, 0, 0);
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     run(&mut response, &start, &s);
     assert_eq!(
         response.responders.len(),
@@ -307,14 +307,14 @@ fn infantry_still_recruits_a_fifty_percent_overmatch() {
 fn a_scout_car_alone_does_not_mobilize_tanks() {
     let (start, mut s) = fixture(8, 10, 0);
     s.entities.iter_mut().find(|e| e.owner == 2).unwrap().kind = "scout_car".into();
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     let orders = run(&mut response, &start, &s);
     assert!(!orders.iter().any(|r|matches!(r,AiActionRequest::AttackMove{units,..}|AiActionRequest::Move{units,..} if units.iter().any(|id| (100..110).contains(id)))));
 }
 #[test]
 fn cleared_incident_releases_tanks_without_waiting_for_regrouping() {
     let (start, mut s) = fixture(0, 4, 4);
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     run(&mut response, &start, &s);
     assert!(!response.responders.is_empty());
     s.entities.retain(|e| e.owner == 1);
@@ -394,7 +394,7 @@ fn simulator_executes_the_checked_withdrawal_around_a_wall_and_known_firing_area
     }
     assert_eq!(own.len(), 2);
     let start = game.start_payload();
-    let mut response = PressureResponse::with_cohesive_reserve();
+    let mut response = IncidentResponse::with_cohesive_reserve();
     let mut destinations = BTreeMap::new();
     let mut queued = false;
     let initial_hp = game
@@ -495,8 +495,8 @@ fn simulator_executes_the_checked_withdrawal_around_a_wall_and_known_firing_area
 fn public_tags_report_strength_gate_and_accepted_response_transitions() {
     let (start, mut s) = fixture(1, 0, 0);
     s.entities.iter_mut().find(|e| e.owner == 1).unwrap().hp = 89;
-    let mut response = PressureResponse::with_cohesive_reserve();
-    let tags = |response: &mut PressureResponse, s: &Snapshot| {
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    let tags = |response: &mut IncidentResponse, s: &Snapshot| {
         let f = AiFrame::from_host(&start, s, 1, [], Some(&[1, 2])).unwrap();
         let mut actions = AiActions::for_frame(&f);
         let eligible = f.owned().iter().map(|e| e.id).collect();
