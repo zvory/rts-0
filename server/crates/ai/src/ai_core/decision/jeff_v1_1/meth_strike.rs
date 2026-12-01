@@ -307,7 +307,9 @@ pub(in crate::ai_core::decision) fn strike(
     if memory.jeff_v1_1.meth_strike.phase == Phase::Idle
         && memory.opening_rush.out_squad().is_some()
     {
-        let starters = memory.opening_rush.hand_over();
+        let mut starters = memory.opening_rush.hand_over();
+        // `natguns`: one starter goes to watch the enemy's way out instead.
+        super::nat_guns::take_starter(memory, profile_id, &mut starters);
         let state = &mut memory.jeff_v1_1.meth_strike;
         for id in starters {
             state.squad.insert(id);

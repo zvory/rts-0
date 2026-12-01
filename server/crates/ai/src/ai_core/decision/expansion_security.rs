@@ -170,7 +170,9 @@ fn early_natural_due(observation: &AiObservation, facts: &AiFacts, profile: &AiP
     if jeff_v1_1::rifle_opening(profile.id) {
         return jeff_v1_1::opening_research_in(observation)
             && jeff_v1_1::entrenchment_started(observation)
-            && jeff_v1_1::home_riflemen(observation) >= jeff_v1_1::natural_rifles();
+            && jeff_v1_1::home_riflemen(observation)
+                + jeff_v1_1::nat_guns::rifle_credit(observation, profile.id)
+                >= jeff_v1_1::natural_rifles();
     }
     // Jeff's AI V1.1 (`fastnat`) takes its natural once Methamphetamines is under way and its four
     // opening guns are ordered, without waiting for the Engineering Complex: soupman took his at
@@ -328,7 +330,11 @@ pub(super) fn natural_attempt_ready_funded(
         && !depot_order_pending(observation, site)
         && observation.tick >= security.next_attempt_tick
         && funded
-        && natural_route_quiet(observation, analysis, site, watch_site)
+        && (natural_route_quiet(observation, analysis, site, watch_site)
+            // `natguns`: the gun line on its posts covers the natural's way in.
+            || memory
+                .profile_id()
+                .is_some_and(|profile| jeff_v1_1::nat_guns::covering(memory, observation, profile)))
         && !natural_watched(observation, memory, site)
 }
 
@@ -1072,6 +1078,8 @@ pub(super) fn update_and_stage(
 ) -> bool {
     let live_jeff = runs_live_jeff(profile_id);
     let forward = jeff_v1_1::natural::forward(memory);
+    // `natguns`: the gun line standing on its posts guards the site in the guards' place.
+    let guns_cover = jeff_v1_1::nat_guns::covering(memory, observation, profile_id);
     // On Doppelganger raid defense pulled the first guards back from a six-Rifleman wave, and the
     // next decision this sent them to their posts again, into it. Both died without a kill.
     // Jeff's AI V1.1's clearing group (`natclear`) keeps the guards it took: sent to their posts
@@ -1100,7 +1108,8 @@ pub(super) fn update_and_stage(
         enemy.hp > 0
             && (enemy.kind.is_unit() || enemy.kind.is_building())
             && dist2(enemy.x, enemy.y, center.0, center.1) < squared(CONTEST_TILES * ts)
-    }) && (!runs_live_jeff(profile_id) || site_held(observation, center));
+    }) && (!runs_live_jeff(profile_id)
+        || site_held(observation, center, jeff_v1_1::nat_guns::active(profile_id)));
     if contested {
         let intruders: Vec<(f32, f32)> = observation
             .visible_enemies
@@ -1180,7 +1189,7 @@ pub(super) fn update_and_stage(
             party_positions[1].0,
             party_positions[1].1,
         ) >= squared(MIN_PARTY_SEPARATION_TILES * ts);
-    arrived = arrived && separated;
+    arrived = (arrived && separated) || guns_cover;
     near = near && separated;
     // On contact, leave the guards unclaimed so local incident handling can use them. Once the
     // area clears, their normal staging orders bring them back to their assigned posts. The live
@@ -1228,8 +1237,9 @@ pub(super) fn update_and_stage(
 /// possible counted dug in). Enemies that Jeff's guards and Tanks there can beat do not hold it:
 /// on Doppelganger AI 2.1's units crossed the natural every 30-60 s, and counting each pass as an
 /// occupation kept the site from ever being secured.
-fn site_held(observation: &AiObservation, center: (f32, f32)) -> bool {
+fn site_held(observation: &AiObservation, center: (f32, f32), guns_dig_in: bool) -> bool {
     let ts = observation.map.tile_size as f32;
+    let own_entrenchment = observation.upgrades.contains(&UpgradeKind::Entrenchment);
     let near = |x: f32, y: f32, tiles: f32| dist2(x, y, center.0, center.1) < squared(tiles * ts);
     if observation.visible_enemies.iter().any(|enemy| {
         enemy.hp > 0 && enemy.kind.is_building() && near(enemy.x, enemy.y, CONTEST_TILES)
@@ -1269,7 +1279,14 @@ fn site_held(observation: &AiObservation, center: (f32, f32)) -> bool {
                     )
             })
             .filter(|unit| near(unit.x, unit.y, SITE_DEFENSE_TILES))
-            .filter_map(|unit| opening_rush::fighter(unit, meth, false))
+            .filter_map(|unit| {
+                // `natguns`: Jeff's own guns standing on their posts count dug in, as the enemy's do.
+                let dug_in = guns_dig_in
+                    && own_entrenchment
+                    && unit.kind == EntityKind::MachineGunner
+                    && unit.state != AiEntityState::Move;
+                opening_rush::fighter(unit, meth, dug_in)
+            })
             .collect();
         (ours, theirs)
     };

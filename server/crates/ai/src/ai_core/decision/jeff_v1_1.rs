@@ -17,6 +17,7 @@ pub(super) mod home_guard;
 pub(super) mod hunt;
 pub(crate) mod matchup;
 pub(super) mod meth_strike;
+pub(super) mod nat_guns;
 pub(super) mod natclear;
 pub(super) mod natsiege;
 pub(super) mod natural;
@@ -76,6 +77,7 @@ pub(super) struct V1_1Memory {
     pub(super) paid_pump: paid_pump::PaidPumpMemory,
     pub(super) faust_pack: faust_pack::FaustPackMemory,
     pub(super) home_duel: home_duel::HomeDuelMemory,
+    pub(super) nat_guns: nat_guns::NatGunsMemory,
     /// Enemy fighters seen dying and Jeff's fighters lost so far (`AiDecisionMemory::note_losses`).
     pub(super) kills: u32,
     pub(super) deaths: u32,

@@ -104,7 +104,12 @@ fn stored((x, y): (f32, f32)) -> (i32, i32) {
 }
 
 /// Walking distance (8-way steps) from `from` over passable tiles.
-fn walk_field(analysis: &AiMapAnalysis, width: u32, height: u32, from: (u32, u32)) -> Vec<u32> {
+pub(super) fn walk_field(
+    analysis: &AiMapAnalysis,
+    width: u32,
+    height: u32,
+    from: (u32, u32),
+) -> Vec<u32> {
     let mut dist = vec![u32::MAX; (width * height) as usize];
     let mut queue = std::collections::VecDeque::new();
     if from.0 < width && from.1 < height {

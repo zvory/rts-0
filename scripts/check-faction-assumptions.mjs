@@ -286,6 +286,9 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/ai_core/decision/jeff_v1_1/faust_pack/guard.rs",
   "server/crates/ai/src/ai_core/decision/jeff_v1_1/faust_pack/rest.rs",
   "server/crates/ai/src/ai_core/decision/jeff_v1_1/home_duel.rs",
+  // Jeff's AI V1.1's natural gun defense trains and posts current-roster Machine Gunners against
+  // early enemy gun pushes; profile/catalog layers still own faction admission.
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/nat_guns.rs",
   // Unit priority and cap adjustments moved verbatim out of the approved decision orchestrator.
   "server/crates/ai/src/ai_core/decision/unit_mix.rs",
   // Jeff's Kriegsia-only expansion screen and upgrade policy are focused modules beneath the

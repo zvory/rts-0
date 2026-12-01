@@ -568,6 +568,7 @@ impl AiDecisionMemory {
             .chain(self.jeff_v1_1.deny.units())
             .chain(self.jeff_v1_1.meth_strike.units())
             .chain(self.jeff_v1_1.rifle_raid.units())
+            .chain(self.jeff_v1_1.nat_guns.units())
             .collect()
     }
 

@@ -479,7 +479,8 @@ pub(super) fn live_spend_plan(
                 rifle_opening: jeff_v1_1::rifle_opening(profile.id).then(|| {
                     (
                         jeff_v1_1::natural_rifles(),
-                        jeff_v1_1::home_riflemen(observation),
+                        jeff_v1_1::home_riflemen(observation)
+                            + jeff_v1_1::nat_guns::rifle_credit(observation, profile.id),
                     )
                 }),
             },
