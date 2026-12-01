@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "approvedBy": "user",
+  "date": "2026-11-30",
+  "profile": "anti-tank-cardinals",
+  "evidence": {
+    "userQuote": "Uh, okay, that looks fine. Um, maybe just like scale down all the sprites by like the 25%.",
+    "context": "Following the cardinal Lab preview of N/E above S/W, including registered east upper assembly."
+  },
+  "scope": "Existing N/E/S/W layered sprites, eight setup poses and four code-composited recoil poses per direction, 55-degree camera and sloped-trail grounding. User requested a uniform25 percent reduction. Opt-in review routing remains; this does not approve future generations.",
+  "runtimeScale": 0.75,
+  "sha256": {
+    "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553",
+    "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-setup.png": "8d6954686abcfee522dad01d1b591264977c0356228be867d9507260303f2cb6",
+    "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ew-layers.png": "32f61222b8878231e22e9825892c43a975adbff6e133043ddbcd1630b98bd41e",
+    "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ew-setup.png": "e37fadd3014782658fd43ca07da8f3b5a42cb82f25cc6715793f2e6e4ca0a058",
+    "client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/fixed.png": "9711e34b5ad538c6d30f0f64e6d7c6f7583a8c8c9b8d1b57f08535fef2df8d7c",
+    "client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/paint.png": "2709a5b49d46c8369e69f7a16da7a6b358d32bb40c454df418597eca569da7f0",
+    "client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png": "80a7f6b9d3d49a0a9e4451f5ccef0ead7022a9525e2743b9a273fff783075a01",
+    "client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/strip.json": "5d138d174ea2fd1f4a782a93c016228808dc3a16348944bcba58e058ba93558e",
+    "client/src/renderer/rigs/anti_tank_visual_scale.js": "1f7d711317a8b6eb539242be663d34c3bd4a01bbb0ccbd568ae28a8cfb757a02",
+    "client/src/renderer/rigs/anti_tank_approved_cardinals.js": "85dc08e57d89c27094040cdd00b8f473973c82b1c1274280db989e665e1ec55c"
+  }
+}
