@@ -23,8 +23,7 @@ pub(crate) const HANDOFF_DELAY_TICKS: u32 = rts_rules::balance::TICK_HZ * 30;
 pub(super) struct RushWaves {
     plan: Option<(u32, StagingLine)>,
     slots: BTreeMap<u32, Point>,
-    issued: BTreeMap<u32, u32>,
-    held: BTreeSet<u32>,
+    orders: crate::order_memory::OrderMemory,
     launched: BTreeSet<u32>,
     first_wave_launched: bool,
     waves_launched: u32,
@@ -70,8 +69,7 @@ impl RushWaves {
             );
             self.plan = Some((enemy_id, StagingLine::on_route(frame.map(), home, target)?));
             self.slots.clear();
-            self.issued.clear();
-            self.held.clear();
+            self.orders.clear();
             self.staged.clear();
             self.staging_attackers.clear();
             self.defending.clear();
@@ -101,8 +99,7 @@ impl RushWaves {
             .retain(|id, _| alive.contains(id) && !self.launched.contains(id));
         self.launched.retain(|id| alive.contains(id));
         self.staged.retain(|id| alive.contains(id));
-        self.issued.retain(|id, _| alive.contains(id));
-        self.held.retain(|id| alive.contains(id));
+        self.orders.retain(|id| alive.contains(&id));
         let size = frame.map().tile_size as f32;
         for entity in units
             .iter()
@@ -140,8 +137,7 @@ impl RushWaves {
             .step(frame, &approaching, PullbackParams::default(), actions);
         // Resume toward the slot immediately after a retreat, without the normal idle retry delay.
         for id in pullback.active.iter().chain(&pullback.released) {
-            self.issued.remove(id);
-            self.held.remove(id);
+            self.orders.forget(*id);
         }
         let defending_stage = self.defend_stage(frame, actions);
         let ready = units
@@ -185,7 +181,7 @@ impl RushWaves {
                     for id in &ready {
                         self.launched.insert(*id);
                         self.slots.remove(id);
-                        self.held.remove(id);
+                        self.orders.clear_hold(*id);
                     }
                 }
             }
@@ -202,19 +198,18 @@ impl RushWaves {
                 continue;
             };
             if distance(entity.position, *slot) <= ARRIVAL_TILES * size {
-                if !self.held.contains(&entity.id) && actions.hold_position(&group, false).is_ok() {
-                    self.held.insert(entity.id);
+                if !self.orders.is_held(entity.id) && actions.hold_position(&group, false).is_ok() {
+                    self.orders.record_hold(entity.id);
                 }
-            } else if (!self.issued.contains_key(&entity.id)
+            } else if (!self.orders.was_issued(entity.id)
                 || (entity.state == AiEntityState::Idle
                     && frame
                         .tick()
-                        .saturating_sub(*self.issued.get(&entity.id).unwrap_or(&0))
+                        .saturating_sub(self.orders.issued(entity.id).map_or(0, |i| i.tick))
                         >= RETRY_TICKS))
                 && actions.attack_move(&group, slot.0, slot.1, false).is_ok()
             {
-                self.issued.insert(entity.id, frame.tick());
-                self.held.remove(&entity.id);
+                self.orders.record_move(entity.id, frame.tick(), ());
             }
         }
     }
@@ -262,8 +257,7 @@ impl RushWaves {
         self.staging_attackers.clear();
         for id in std::mem::take(&mut self.defending) {
             // Force a return order even if the previous defense attack-move is still active.
-            self.issued.remove(&id);
-            self.held.remove(&id);
+            self.orders.forget(id);
         }
         false
     }

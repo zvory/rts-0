@@ -3,11 +3,11 @@ use crate::sdk::{
     AbilityKind, AiActions, AiEntity, AiEntityState, AiFrame, EntityKind, UnitGroup, WorldQueries,
 };
 use rts_rules::math::GameplayMath as _;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 type Point = (f32, f32);
 #[derive(Default)]
 pub(super) struct CommandSupport {
-    issued: BTreeMap<u32, (Point, u32)>,
+    orders: crate::order_memory::OrderMemory<Point>,
     active_until: u32,
     last_car: Option<u32>,
 }
@@ -30,11 +30,11 @@ impl CommandSupport {
         mobilized: &BTreeSet<u32>,
         expansion_push: bool,
     ) {
-        self.issued.retain(|id, _| {
+        self.orders.retain_issued(|id, _| {
             frame
                 .owned()
                 .iter()
-                .any(|e| e.id == *id && e.health.current > 0)
+                .any(|e| e.id == id && e.health.current > 0)
         });
         let tanks = frame
             .owned()
@@ -150,9 +150,10 @@ impl CommandSupport {
             if dist2(car.position, goal) <= (2. * size) * (2. * size) {
                 continue;
             }
-            if self.issued.get(&car.id).is_some_and(|(old, t)| {
-                dist2(*old, goal) <= (2. * size) * (2. * size)
-                    && (car.state == AiEntityState::Move || frame.tick().saturating_sub(*t) < 45)
+            if self.orders.issued(car.id).is_some_and(|i| {
+                dist2(i.target, goal) <= (2. * size) * (2. * size)
+                    && (car.state == AiEntityState::Move
+                        || frame.tick().saturating_sub(i.tick) < 45)
             }) {
                 continue;
             }
@@ -178,7 +179,7 @@ impl CommandSupport {
             let points = points.into_iter().skip(1).take(24).collect::<Vec<_>>();
             if let Some((first, rest)) = points.split_first() {
                 if actions.move_route(&group, *first, rest).is_ok() {
-                    self.issued.insert(car.id, (goal, frame.tick()));
+                    self.orders.note_issued(car.id, frame.tick(), goal);
                 }
             }
         }

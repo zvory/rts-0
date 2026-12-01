@@ -169,7 +169,8 @@ impl PressureResponse {
         } else {
             defenders.first().map_or((0., 0.), |e| e.position)
         };
-        self.issued.retain(|id, _| self.responders.contains(id));
+        let responders = &self.responders;
+        self.orders.retain_issued(|id, _| responders.contains(&id));
         self.fighting.retain(|id, _| self.responders.contains(id));
         let armor: Vec<_> = defenders
             .iter()
@@ -185,7 +186,7 @@ impl PressureResponse {
             if self.fighting.get(&unit.id) != Some(&false) {
                 continue;
             }
-            if let Some((_, point)) = self.issued.get(&unit.id) {
+            if let Some(point) = self.orders.issued(unit.id).map(|i| &i.target) {
                 if retreat_posts
                     .values()
                     .all(|p| distance(*p, *point) >= 2. * size - 0.01)
@@ -239,8 +240,9 @@ impl PressureResponse {
                 .sum();
             let ready = friendly_value >= enemy_value * 0.9;
             let cached = self
-                .issued
-                .get(&unit.id)
+                .orders
+                .issued(unit.id)
+                .map(|i| (i.tick, i.target))
                 .filter(|(tick, p)| {
                     self.fighting.get(&unit.id) == Some(&false)
                         && (unit.kind == EntityKind::Tank
@@ -254,7 +256,7 @@ impl PressureResponse {
                             .all(|e| distance(*p, e.position) >= weapon_reach(frame, e) + 2. * size)
                         && (unit.kind != EntityKind::Tank || retreat_posts.get(&unit.id) == Some(p))
                 })
-                .map(|(_, p)| *p);
+                .map(|(_, p)| p);
             let destination = if ready {
                 Some(target)
             } else {
@@ -286,7 +288,7 @@ impl PressureResponse {
             }
             let Some(point) = destination else {
                 retreat_posts.remove(&unit.id);
-                if changed_mode || self.issued.remove(&unit.id).is_some() {
+                if changed_mode || self.orders.take_issued(unit.id).is_some() {
                     if let Ok(group) = UnitGroup::new([unit.id]) {
                         let _ = actions.hold_position(&group, false);
                     }
@@ -302,16 +304,16 @@ impl PressureResponse {
                 }
             }
             let unsafe_goal = !ready
-                && self.issued.get(&unit.id).is_some_and(|(_, p)| {
-                    visible
-                        .iter()
-                        .any(|e| distance(*p, e.position) < weapon_reach(frame, e) + 2. * size)
+                && self.orders.issued(unit.id).is_some_and(|i| {
+                    visible.iter().any(|e| {
+                        distance(i.target, e.position) < weapon_reach(frame, e) + 2. * size
+                    })
                 });
             let reissue = changed_mode
                 || unsafe_goal
-                || self.issued.get(&unit.id).is_none_or(|(tick, old)| {
-                    distance(*old, point) >= size
-                        || frame.tick().saturating_sub(*tick) >= 30
+                || self.orders.issued(unit.id).is_none_or(|i| {
+                    distance(i.target, point) >= size
+                        || frame.tick().saturating_sub(i.tick) >= 30
                             && unit.state == AiEntityState::Idle
                 });
             if reissue {
@@ -347,7 +349,7 @@ impl PressureResponse {
                                 actions.announce(crate::sdk::AiChatTag::RetreatOverwhelmed);
                             }
                         }
-                        self.issued.insert(unit.id, (frame.tick(), point));
+                        self.orders.note_issued(unit.id, frame.tick(), point);
                         self.fighting.insert(unit.id, ready);
                     }
                 }

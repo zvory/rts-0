@@ -8,7 +8,11 @@ import { fileURLToPath } from "node:url";
 
 import {
   autoCommitBody,
+  buildClaudeArgs,
   buildCodexArgs,
+  claudeChildEnv,
+  claudeReportFromOutput,
+  claudeSchemaArg,
   buildFetchArgs,
   hasLatestSuccessfulStatus,
   markdownReport,
@@ -194,6 +198,42 @@ const incrementalPrompt = renderPrompt({
 });
 assert.match(incrementalPrompt, /Review mode: Incremental\./);
 assert.match(incrementalPrompt, /Do not reopen unchanged earlier branch work/);
+
+assert.deepEqual(
+  buildClaudeArgs({ gitCommonDir: "/tmp/git-common", schema: "{}", claudeModel: "opus" }),
+  ["-p", "--permission-mode", "auto", "--output-format", "json", "--json-schema", "{}",
+    "--add-dir", "/tmp/git-common", "--model", "opus"],
+);
+assert.deepEqual(
+  claudeChildEnv({
+    PATH: "/bin",
+    ANTHROPIC_API_KEY: "k",
+    ANTHROPIC_BASE_URL: "http://proxy",
+    CLAUDE_CODE_ENTRYPOINT: "desktop",
+    CLAUDE_CODE_SESSION_ID: "s",
+    CLAUDE_AGENT_SDK_VERSION: "1",
+    CLAUDE_PID: "1",
+  }),
+  { PATH: "/bin", ANTHROPIC_API_KEY: "k" },
+);
+assert.deepEqual(claudeChildEnv({ ANTHROPIC_BASE_URL: "http://proxy" }), { ANTHROPIC_BASE_URL: "http://proxy" });
+assert.equal(
+  claudeReportFromOutput('{"is_error":false,"structured_output":{"verdict":"improved"}}'),
+  '{"verdict":"improved"}',
+);
+assert.throws(
+  () => claudeReportFromOutput('{"is_error":true,"result":"Failed to authenticate"}'),
+  /Claude reviewer failed: Failed to authenticate/,
+);
+assert.throws(() => claudeReportFromOutput("not json"), /did not print a JSON result/);
+assert.throws(
+  () => claudeReportFromOutput('{"is_error":false,"result":"{\\"verdict\\":\\"improved\\"}"}'),
+  /no schema-validated structured_output/,
+);
+assert.equal(
+  claudeSchemaArg('{\n  "$schema": "https://json-schema.org/draft/2020-12/schema",\n  "type": "object"\n}'),
+  '{"type":"object"}',
+);
 
 assert.deepEqual(
   buildCodexArgs({
@@ -480,6 +520,26 @@ cat >"$report_file" <<'JSON'
 JSON
 `,
   );
+  // The default reviewer is Claude Code: wrap the Codex fixture so both CLIs share one behavior,
+  // and print Claude's single JSON result object with the report as structured_output.
+  writeExecutable(
+    path.join(binPath, "claude"),
+    `#!/usr/bin/env bash
+set -euo pipefail
+case " $* " in
+  *" -p "*"--output-format json"*"--json-schema"*) ;;
+  *) echo "unexpected claude arguments: $*" >&2; exit 1 ;;
+esac
+if [ -n "\${CLAUDE_CODE_SESSION_ID:-}" ]; then
+  echo "parent Claude session leaked into reviewer" >&2
+  exit 1
+fi
+report="$(mktemp)"
+"$(dirname "$0")/codex" exec --output-last-message "$report"
+printf '{"type":"result","subtype":"success","is_error":false,"structured_output":%s}\\n' "$(tr -d '\\n' <"$report")"
+rm -f "$report"
+`,
+  );
   writeExecutable(
     path.join(binPath, "gh"),
     `#!/usr/bin/env bash
@@ -641,7 +701,7 @@ done
 
   const preflightMarker = "agent-pr preflight: running git diff --check origin/main...HEAD";
   const firstPreflight = qualityPassRun.stdout.indexOf(preflightMarker);
-  const reviewStart = qualityPassRun.stdout.indexOf("quality-pass: running Codex final quality pass");
+  const reviewStart = qualityPassRun.stdout.indexOf("quality-pass: running claude final quality pass");
   const finalPreflight = qualityPassRun.stdout.indexOf(preflightMarker, firstPreflight + 1);
   assert(firstPreflight >= 0 && reviewStart > firstPreflight && finalPreflight > reviewStart);
   assert.equal(qualityPassRun.stdout.split(preflightMarker).length - 1, 2);
@@ -708,7 +768,7 @@ done
     },
   });
   const noChangeReportBody = fs.readFileSync(noChangeBody, "utf8");
-  assert.match(noChangeRun.stdout, /skipping Codex, push, and status/);
+  assert.match(noChangeRun.stdout, /skipping review, push, and status/);
   assert.equal(fs.existsSync(noChangeCodexCalledMarker), false, "verified current head must not relaunch Codex");
   assert.equal(fs.existsSync(noChangeStatusCapture), false, "verified current head must not repost status");
   assert.match(noChangeReportBody, new RegExp(`Review-Mode: Already Reviewed\\nReview-Base: ${incrementalHead}\\n${reviewedHeadMarker(incrementalHead)}`));
@@ -725,7 +785,7 @@ done
   });
   const dryPreflightMarker = "agent-pr preflight: would run git diff --check origin/main...HEAD";
   const dryInitialPreflight = workflowDryRun.stdout.indexOf(dryPreflightMarker);
-  const dryReview = workflowDryRun.stdout.indexOf("quality-pass: would run codex");
+  const dryReview = workflowDryRun.stdout.indexOf("quality-pass: would run claude");
   const dryFinalPreflight = workflowDryRun.stdout.indexOf(dryPreflightMarker, dryInitialPreflight + 1);
   const dryPush = workflowDryRun.stdout.indexOf("quality-pass: would push HEAD");
   const dryStatus = workflowDryRun.stdout.indexOf("quality-pass: would post adversarial-quality-pass status");

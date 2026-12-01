@@ -38,12 +38,12 @@ fn step(
     start: &StartPayload,
     s: &Snapshot,
     sites: &[crate::sdk::AiBaseSite],
-    tactical: TacticalOwnership,
+    mut claims: Claims,
 ) -> Vec<AiActionRequest> {
     let f = frame(start, s, sites);
-    let pool = off.controlled(&f, &BTreeSet::new());
+    off.claim(&f, &mut claims);
     let mut a = AiActions::for_frame(&f);
-    off.step(&f, &mut a, &pool, &tactical);
+    off.step(&f, &mut a, &claims);
     a.into_requests()
 }
 fn arm(off: &mut EcoOffense, f: &AiFrame) {
@@ -139,7 +139,7 @@ fn staging_waits_for_a_cohort_and_new_production_does_not_postpone_it() {
     let (start, mut s, sites) = scene();
     let mut off = EcoOffense::default();
     arm(&mut off, &frame(&start, &s, &sites));
-    let orders = step(&mut off, &start, &s, &sites, TacticalOwnership::default());
+    let orders = step(&mut off, &start, &s, &sites, Claims::default());
     assert!(!orders.is_empty());
     assert!(off.launched.is_empty());
     assert_eq!(off.cohort.len(), 15);
@@ -170,7 +170,7 @@ fn staging_waits_for_a_cohort_and_new_production_does_not_postpone_it() {
         }
     }
     s.tick += 9;
-    let orders = step(&mut off, &start, &s, &sites, TacticalOwnership::default());
+    let orders = step(&mut off, &start, &s, &sites, Claims::default());
     let wave = orders
         .iter()
         .find_map(|r| match r {
@@ -184,16 +184,11 @@ fn staging_waits_for_a_cohort_and_new_production_does_not_postpone_it() {
     // Home defense borrows a launched unit, then releases it while it is still moving.
     s.tick += 9;
     s.entities.iter_mut().find(|e| e.id == 1000).unwrap().state = "move".into();
-    let orders = step(
-        &mut off,
-        &start,
-        &s,
-        &sites,
-        TacticalOwnership {
-            active: BTreeSet::new(),
-            released: BTreeSet::from([1000]),
-        },
-    );
+    let orders = step(&mut off, &start, &s, &sites, {
+        let mut claims = Claims::default();
+        claims.release([1000]);
+        claims
+    });
     assert!(orders
         .iter()
         .any(|r| matches!(r,AiActionRequest::AttackMove{units,..}if units==&[1000])));
@@ -225,7 +220,7 @@ fn base_clear_requires_observation_and_removes_enemy_buildings_before_restaging(
     assert!(!off.clear(&frame(&start, &s, &sites), target));
     s.entities.retain(|e| e.id != 9999);
     assert!(off.clear(&frame(&start, &s, &sites), target));
-    step(&mut off, &start, &s, &sites, TacticalOwnership::default());
+    step(&mut off, &start, &s, &sites, Claims::default());
     assert_eq!(off.index, 1);
     assert!(off.launched.is_empty());
 }
@@ -238,18 +233,20 @@ fn outbound_troops_yield_to_micro_without_receiving_reserve_or_post_orders() {
     let mut defense = crate::eco::tactics::DefenseAssignments::default();
     let owned = crate::eco::owned_sites(&f);
     let guards = defense.prepare_sentries(&f, &owned);
-    let pool = off.controlled(&f, &guards);
+    let mut claims = Claims::default();
+    claims.claim(Role::Sentry, guards.iter().copied());
+    off.claim(&f, &mut claims);
     let mut planner = crate::sdk::DefensePlanner::new();
     let mut a = AiActions::for_frame(&f);
-    let feedback = defense.step_with_outbound(&f, &mut a, &mut planner, &owned, &pool);
-    assert_eq!(feedback.active, guards);
+    defense.step_claimed(&f, &mut a, &mut planner, &owned, &mut claims);
+    assert_eq!(claims.ids_outranking(Role::Offense), guards);
     assert!(a.into_requests().iter().all(|r| match r {
         AiActionRequest::Move { units, .. } | AiActionRequest::HoldPosition { units, .. } =>
             units.iter().all(|id| guards.contains(id)),
         _ => false,
     }));
     let mut a = AiActions::for_frame(&f);
-    off.step(&f, &mut a, &pool, &feedback);
+    off.step(&f, &mut a, &claims);
     assert!(!a.is_empty());
 }
 
@@ -258,7 +255,7 @@ fn new_tanks_get_staging_orders_after_infantry_fills_the_center() {
     let (start, mut s, sites) = scene();
     let mut off = EcoOffense::default();
     arm(&mut off, &frame(&start, &s, &sites));
-    step(&mut off, &start, &s, &sites, TacticalOwnership::default());
+    step(&mut off, &start, &s, &sites, Claims::default());
     let template = s.entities.iter().find(|e| e.id == 1010).unwrap().clone();
     for id in 2000..2006 {
         let mut e = template.clone();
@@ -266,7 +263,7 @@ fn new_tanks_get_staging_orders_after_infantry_fills_the_center() {
         s.entities.push(e);
     }
     s.tick += 90;
-    let orders = step(&mut off, &start, &s, &sites, TacticalOwnership::default());
+    let orders = step(&mut off, &start, &s, &sites, Claims::default());
     for id in 2000..2006 {
         assert!(
             off.slots.contains_key(&id),
@@ -292,7 +289,7 @@ fn armored_wave_launches_with_ninety_percent_of_cohort_tanks_without_waiting_for
     }
     let mut off = EcoOffense::default();
     arm(&mut off, &frame(&start, &s, &sites));
-    step(&mut off, &start, &s, &sites, TacticalOwnership::default());
+    step(&mut off, &start, &s, &sites, Claims::default());
     let tanks = s
         .entities
         .iter()
@@ -307,7 +304,7 @@ fn armored_wave_launches_with_ninety_percent_of_cohort_tanks_without_waiting_for
         e.y = p.1;
     }
     s.tick += 9;
-    step(&mut off, &start, &s, &sites, TacticalOwnership::default());
+    step(&mut off, &start, &s, &sites, Claims::default());
     assert!(off.launched.is_empty(), "80% of Tanks must keep assembling");
     let p = off.slots[&tanks[8]];
     let e = s.entities.iter_mut().find(|e| e.id == tanks[8]).unwrap();
@@ -319,7 +316,7 @@ fn armored_wave_launches_with_ninety_percent_of_cohort_tanks_without_waiting_for
     late.id = 3000;
     s.entities.push(late);
     s.tick += 9;
-    let orders = step(&mut off, &start, &s, &sites, TacticalOwnership::default());
+    let orders = step(&mut off, &start, &s, &sites, Claims::default());
     assert_eq!(off.launched.len(), 9);
     assert!(!off.launched.contains(&3000));
     assert!(orders
@@ -335,8 +332,9 @@ fn attacking_tag_requires_an_accepted_launch_not_just_activation_or_staging() {
     arm(&mut off, &f);
     assert!(off.activated());
     let mut actions = AiActions::for_frame(&f);
-    let pool = off.controlled(&f, &BTreeSet::new());
-    off.step(&f, &mut actions, &pool, &TacticalOwnership::default());
+    let mut claims = Claims::default();
+    off.claim(&f, &mut claims);
+    off.step(&f, &mut actions, &claims);
     assert!(!actions.take_chat_tags().contains(&AiChatTag::Attacking));
     for e in &mut s.entities {
         if let Some(p) = off.slots.get(&e.id) {
@@ -347,7 +345,7 @@ fn attacking_tag_requires_an_accepted_launch_not_just_activation_or_staging() {
     s.tick += 9;
     let f = frame(&start, &s, &sites);
     let mut actions = AiActions::for_frame(&f);
-    off.step(&f, &mut actions, &pool, &TacticalOwnership::default());
+    off.step(&f, &mut actions, &claims);
     assert!(actions.take_chat_tags().contains(&AiChatTag::Attacking));
     assert!(actions
         .into_requests()

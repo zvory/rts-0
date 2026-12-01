@@ -351,6 +351,7 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/eco.rs",
   "server/crates/ai/src/eco/construction.rs",
   "server/crates/ai/src/eco/tactics.rs",
+  "server/crates/ai/src/eco/expansion_claim.rs",
   // Eco owns its Kriegsia Tank tech/standing production policy; costs remain catalog-derived.
   "server/crates/ai/src/eco/production.rs",
   // Eco groups its catalog-gated Kriegsia Tanks at body-aware economic reserve posts.

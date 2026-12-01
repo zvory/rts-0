@@ -47,7 +47,7 @@ Use for tests, CI/hooks, or focused verification.
 - Live Node suites need a server. Use `tests/run-all.sh`, or start `cd server && cargo run` first.
 - Installed hooks run staged whitespace checks, excluding `playtest_notes.md`, plus docs health.
   They do not run `tests/run-all.sh`; GitHub Actions owns the full-suite gate.
-- `agent-pr.sh` skips Codex for pure `.md` diffs and otherwise formats touched Rust.
+- `agent-pr.sh` skips review for pure `.md` diffs and otherwise formats touched Rust.
   Patch notes use a local outbox and require user approval.
 - Root npm tools require Node 22.18+ and run `scripts/ensure-node-deps.sh` for shared dependencies.
 - Local `tests/run-all.sh` uses per-worktree Cargo target dirs under `/tmp/rts-cargo-target/`.

@@ -11,8 +11,7 @@ pub(super) struct Sentries {
     planner: DefensePlanner,
     plan: DefensePlan,
     posts: BTreeMap<u32, (f32, f32)>,
-    issued: BTreeMap<u32, (f32, f32)>,
-    held: BTreeSet<u32>,
+    orders: crate::order_memory::OrderMemory<(f32, f32)>,
 }
 impl Default for Sentries {
     fn default() -> Self {
@@ -20,8 +19,7 @@ impl Default for Sentries {
             planner: DefensePlanner::with_garrison_posts_per_base(4),
             plan: DefensePlan::default(),
             posts: BTreeMap::new(),
-            issued: BTreeMap::new(),
-            held: BTreeSet::new(),
+            orders: Default::default(),
         }
     }
 }
@@ -175,12 +173,16 @@ impl Sentries {
             candidates.remove(&id);
             assigned.insert(id, slot.position);
         }
-        self.issued
-            .retain(|id, p| assigned.get(id).is_some_and(|next| dist2(*p, *next) < 1.));
-        self.held.retain(|id| {
-            self.posts
-                .get(id)
-                .zip(assigned.get(id))
+        self.orders.retain_issued(|id, i| {
+            assigned
+                .get(&id)
+                .is_some_and(|next| dist2(i.target, *next) < 1.)
+        });
+        let posts = &self.posts;
+        self.orders.retain_held(|id| {
+            posts
+                .get(&id)
+                .zip(assigned.get(&id))
                 .is_some_and(|(old, next)| dist2(*old, *next) < 1.)
         });
         let staffed = |point| assigned.values().any(|p| *p == point);
@@ -214,20 +216,19 @@ impl Sentries {
             };
             if dist2(unit.position, point) > tolerance {
                 if (self
-                    .issued
-                    .get(&unit.id)
-                    .is_none_or(|p| dist2(*p, point) > 1.)
+                    .orders
+                    .issued(unit.id)
+                    .is_none_or(|i| dist2(i.target, point) > 1.)
                     || unit.state != AiEntityState::Move)
                     && actions.move_group(&group, point.0, point.1, false).is_ok()
                 {
-                    self.issued.insert(unit.id, point);
-                    self.held.remove(&unit.id);
+                    self.orders.record_move(unit.id, frame.tick(), point);
                 }
-            } else if (!self.held.contains(&unit.id)
+            } else if (!self.orders.is_held(unit.id)
                 || !matches!(unit.state, AiEntityState::Idle | AiEntityState::Attack))
                 && actions.hold_position(&group, false).is_ok()
             {
-                self.held.insert(unit.id);
+                self.orders.record_hold(unit.id);
             }
         }
     }

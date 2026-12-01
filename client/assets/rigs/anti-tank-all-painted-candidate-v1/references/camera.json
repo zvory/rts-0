@@ -1,0 +1,46 @@
+{
+  "elevationAboveGround": 55,
+  "tiltFromVertical": 35,
+  "guidePixelsPerMetre": 70,
+  "worldPixelsPerMetre": 14,
+  "cellSize": 512,
+  "anchor": [
+    256,
+    235
+  ],
+  "pairs": {
+    "ns": [
+      "north",
+      "south"
+    ],
+    "ew": [
+      "east",
+      "west"
+    ],
+    "nesw": [
+      "ne",
+      "sw"
+    ],
+    "nwse": [
+      "nw",
+      "se"
+    ],
+    "nnwsse": [
+      "nnw",
+      "sse"
+    ],
+    "nnessw": [
+      "nne",
+      "ssw"
+    ],
+    "enewsw": [
+      "ene",
+      "wsw"
+    ],
+    "esewnw": [
+      "ese",
+      "wnw"
+    ]
+  },
+  "model": "rig.json"
+}

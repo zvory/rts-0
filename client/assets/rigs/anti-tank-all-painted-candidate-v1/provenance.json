@@ -1,0 +1,183 @@
+{
+  "status": "blocked-incomplete-no-runtime-integration",
+  "generator": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "referenceOrder": [
+    "references/{pair}-layers-guide.png",
+    "../anti-tank-pair-candidate-v2/sources/layers.png",
+    "../anti-tank-cardinal-candidate-v1/sources/ns-layers.png"
+  ],
+  "records": [
+    {
+      "pair": "ns",
+      "status": "generator-rejected",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 04416f64-505e-436d-91c4-346bd3d6fb65. safety_violations=[illicit].\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"illicit\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "promptFile": "prompts/ns-layers.txt",
+      "promptSha256": "f3f1b55c2ec3438fe5915f1141ef4c0ae85f29aee8b4836f7a13b6f4e6b5fb8b",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/ns-layers-guide.png",
+          "sha256": "6576e907ce221d1dd9445ef3dce8ce7133cc60c35eafa86667448fad1b3b9cff"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ]
+    },
+    {
+      "pair": "ew",
+      "status": "generated-candidate",
+      "outputHint": "Generated images are saved to /Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5 as /Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-6098c224-855d-4016-9fa1-5555269dbdcd.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "promptFile": "prompts/ew-layers.txt",
+      "promptSha256": "153443a742ec8025a5f88a1da06bad2f7268e5a0dfa8840b709ecdeece2d6a22",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/ew-layers-guide.png",
+          "sha256": "3e885a14cc762cb3808521206d076f280ab3af0e6ffac561718c2552f601efac"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "sourceSha256": "5daa3e07ced63408a8ee35038ed000ef6eb06e4cc5205fa29ad324ff4a193003"
+    },
+    {
+      "pair": "nesw",
+      "status": "generator-rejected",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 4f44d14f-35c5-9f02-a579-76ebb5949f09. safety_violations=[illicit].\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"illicit\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "promptFile": "prompts/nesw-layers.txt",
+      "promptSha256": "3c6593b28cb0dcf6be14b58a269a1143f6e8dcf033eecd34c0da5a9c2f30300f",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nesw-layers-guide.png",
+          "sha256": "cd21889bc260d8a5dfec1f439c7c407af76533704b3c7ee5be8ff91062f0f7f2"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ]
+    },
+    {
+      "pair": "nwse",
+      "status": "generated-candidate",
+      "outputHint": "Generated images are saved to /Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5 as /Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-ac5b0236-20d5-461b-bdb3-4d148a668e3e.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "promptFile": "prompts/nwse-layers.txt",
+      "promptSha256": "8563bdc0364aedc69734263be7eea9b505f6f1daeb8fdd4f2c8764fc39dc5c75",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nwse-layers-guide.png",
+          "sha256": "d10d54f45459ab6ecdf74d74628cdd599299d9035f1a89f15417b84dbe42f9f5"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "sourceSha256": "8bd5d15c5677f4e06cc2b6ef2692709e8d48aae00aee1cab51bae1157a14c53a"
+    },
+    {
+      "pair": "nnwsse",
+      "status": "generator-rejected",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID c4804e19-78f7-4a08-99fc-9e0db8c732b3. safety_violations=[violence].\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"input\\\",\\n      \\\"categories\\\": [\\n        \\\"violence\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "promptFile": "prompts/nnwsse-layers.txt",
+      "promptSha256": "477cbdbf127f281166ad52ed50835c11922374d8d48d095580ac74eb68c403ff",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nnwsse-layers-guide.png",
+          "sha256": "bae6d84e922fd989280cce73908b04466ea3352dd0baa553bb191a2b101bb7c7"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ]
+    },
+    {
+      "pair": "nnessw",
+      "status": "generated-candidate",
+      "outputHint": "Generated images are saved to /Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5 as /Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-f857aeb8-91df-4229-b757-9f3b91876d64.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "promptFile": "prompts/nnessw-layers.txt",
+      "promptSha256": "5f85f3cda29585b10e020c719973969543377a83a053b12f77f136191fed16af",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nnessw-layers-guide.png",
+          "sha256": "5d51c6089736df257898021f46115758aa25356fabed9d1fa8a2b0491362edea"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "sourceSha256": "4a6905b97852c8bb8395dcfe684dfc70c84be62239d16a7db13d032d3db1ecaa"
+    },
+    {
+      "pair": "enewsw",
+      "status": "generator-rejected",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 2be2cb4c-a008-48b5-b249-22c1868172e3. safety_violations=[violence].\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"input\\\",\\n      \\\"categories\\\": [\\n        \\\"violence\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "promptFile": "prompts/enewsw-layers.txt",
+      "promptSha256": "d7a1bf7ba91ed740343021891640b6a565fbd2c9e44d03e38853574b0cc87332",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/enewsw-layers-guide.png",
+          "sha256": "eadbb2087f3d10e05fc43212aa693ab9bd5244e103d7a276965ac76dd549077f"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ]
+    },
+    {
+      "pair": "esewnw",
+      "status": "generator-rejected",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID 21c95845-3313-40f7-8172-048da5b0b923. safety_violations=[violence].\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"input\\\",\\n      \\\"categories\\\": [\\n        \\\"violence\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "promptFile": "prompts/esewnw-layers.txt",
+      "promptSha256": "59ccfab6f1a3104dc20ba4edbd3200bd7c3c458a5b696c2a54e6fd68c4bb0f7e",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/esewnw-layers-guide.png",
+          "sha256": "8cd3226cbc0c853a573fbf13d205e0829dc1cde67f46b4c429fb94100f4b0313"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-cardinal-candidate-v1/sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ]
+    }
+  ]
+}

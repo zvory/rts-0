@@ -8,18 +8,18 @@ The normal agent lifecycle is:
 4. Open or update the owned PR with `scripts/agent-pr.sh --verification "..."`.
    Before the quality pass, the helper archives any plan newly completed by the branch and commits
    that move, so the archive lands in the final phase PR rather than as a post-merge local change.
-   It then runs the same deterministic preflight before docs-only classification or Codex, and the
+   It then runs the same deterministic preflight before docs-only classification or review, and the
    quality pass repeats it on its formatted, committed final local head before either push or
    success status. The list is intentionally limited to `git diff --check origin/main...HEAD`,
    docs health, source-file sizes, selector verification, faction assumptions, and deploy assets;
    it is not a replacement for the GitHub full gate. A named failed command stops the lifecycle:
-   before review it means no Codex, push, PR mutation, auto-merge, or success status; after review
+   before review it means no review, push, PR mutation, auto-merge, or success status; after review
    it leaves the local corrected head available for another fix but still unpushed and unmarked.
    The adversarial pass receives compact metadata instead of raw generated, binary, or oversized
    artifact bodies. It reviews the corresponding generator, authored inputs, and tests. This keeps large
    checkpoint and snapshot-stream refreshes from overflowing the helper or dominating review.
    The helper first classifies the branch diff against `origin/main`. If every changed file ends in
-   `.md`, it skips Codex adversarial review, pushes the branch, posts a successful
+   `.md`, it skips the adversarial review, pushes the branch, posts a successful
    `adversarial-quality-pass` status with a docs-only skip description, and writes the skip report
    into the PR body. Otherwise it runs `scripts/adversarial-quality-pass.mjs` in the branch worktree.
    The first non-Markdown pass is Full and records a wrapper-owned reviewed-head marker after its
@@ -30,7 +30,7 @@ The normal agent lifecycle is:
    Incremental prompts and changed-path metadata cover only that correction range, while still
    allowing interaction checks against the complete checkout. Missing or ambiguous metadata,
    statuses, ancestry, merge/rebase-shaped history, or base selection falls back to Full. When the
-   verified marker already equals `HEAD`, the helper launches no Codex child and does not repost the
+   verified marker already equals `HEAD`, the helper launches no reviewer child and does not repost the
    status; it preserves the existing quality report and only refreshes ordinary PR metadata and
    auto-merge. The implementing agent's `--verification` text is limited to 2,000 characters,
    remains in PR metadata, and appears once in the child prompt as claimed prior evidence. The child
@@ -67,8 +67,10 @@ not a substitute for the full test gate. The owned PR body keeps the pass or ski
 found, changes made, verification, and remaining concerns for post-merge audit.
 
 CI requires the `adversarial-quality-pass` status on the final PR head. The normal source is
-`scripts/adversarial-quality-pass.mjs`, run by `scripts/agent-pr.sh`, which requires Codex for
-non-Markdown branches. Manual verification is only a fallback when that helper cannot own the
+`scripts/adversarial-quality-pass.mjs`, run by `scripts/agent-pr.sh`, which runs a headless
+Claude Code reviewer (`claude -p`, permission mode `auto`, structured JSON report) for non-Markdown
+branches. `--reviewer codex` (passed to the helper) restores the previous Codex CLI reviewer.
+Manual verification is only a fallback when that helper cannot own the
 branch/status flow. In that case, inspect `origin/main..HEAD`, run focused checks, check for local
 state that could mask CI behavior, fix blockers, post the status, and record the evidence in the PR
 body. PR #1283 used this fallback after manual review found a Schone Tage map/test mismatch hidden by
@@ -82,7 +84,7 @@ compiling or running specific tests. Do not add a separate diagnostic workflow f
 ## Recovery states
 
 - Preflight failed: fix the exact named local check and rerun `scripts/agent-pr.sh --verification
-  "..."`. A pre-review failure has not launched Codex or changed GitHub; a final-head failure has
+  "..."`. A pre-review failure has not launched the reviewer or changed GitHub; a final-head failure has
   kept the reviewed local commit but has not pushed it or posted success.
 - CI failed: inspect the failing check from the PR or `gh pr checks <pr>`.
   Fix the branch in its worktree, run the smallest relevant local verification,
@@ -160,7 +162,7 @@ the `post-merge` hook.
 
 Before relying on a changed workflow broadly, run three canaries:
 
-- A pure Markdown branch that opens with `scripts/agent-pr.sh`, skips Codex adversarial review,
+- A pure Markdown branch that opens with `scripts/agent-pr.sh`, skips the adversarial review,
   posts the `adversarial-quality-pass` status, has auto-merge armed, passes the aggregate
   `./tests/run-all.sh` check, and merges.
 - A representative implementation branch with focused local verification in the

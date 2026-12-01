@@ -197,7 +197,7 @@ Verdict: skipped_docs_only
 
 ### Summary
 
-Skipped Codex adversarial review because this branch changes only Markdown documentation files.
+Skipped the adversarial review because this branch changes only Markdown documentation files.
 
 ### Issues found
 
