@@ -738,32 +738,11 @@ impl AiController {
             decision.commands,
         ));
         if self.behavior_profile_id == PRESSURE_AI_ID {
-            if let Some(enemy) = frame
-                .players()
-                .iter()
-                .find(|p| p.team_id != frame.team_id() && p.is_alive)
-            {
-                let size = frame.map().tile_size as f32;
-                let target = (
-                    (enemy.start_tile.0 as f32 + 0.5) * size,
-                    (enemy.start_tile.1 as f32 + 0.5) * size,
-                );
-                self.pressure_waves.rally(&frame, enemy.id, target);
-                let mut actions = AiActions::for_frame(&frame);
-                self.pressure_waves.step(
-                    &frame,
-                    target,
-                    &decision.pressure_wave_units,
-                    self.opening.trained_riflemen(),
-                    &mut actions,
-                );
-                commands.extend(
-                    actions
-                        .into_requests()
-                        .into_iter()
-                        .map(crate::action_emitter::emit_request),
-                );
-            }
+            commands.extend(self.pressure_waves.host_step(
+                &frame,
+                &decision.pressure_wave_units,
+                self.opening.trained_riflemen(),
+            ));
         }
         self.pending_builds.record_commands_with_factory_clearance(
             tick,

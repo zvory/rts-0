@@ -182,7 +182,7 @@ faction assumption checker lists these two policy modules explicitly; they do no
 generic SDK or public faction admission boundary.
 
 Pressure's copied policy (`server/crates/ai/src/ai_core/profiles/pressure.rs`), independently owned
-staging (`server/crates/ai/src/pressure.rs`), and timed infantry production (`pressure/production.rs`)
+staging (`server/crates/ai/src/pressure.rs`, with geometry in `shared_tactics/staging.rs`), and timed infantry production (`pressure/production.rs`)
 likewise select the current Kriegsia roster directly. The checker lists those three policy files
 explicitly. Pressure uses the same fog-filtered SDK and catalog-derived production costs; adding
 it as an AI 2.3 member or standalone opponent does not admit another AI faction.

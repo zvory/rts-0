@@ -1,10 +1,10 @@
 //! Loss-triggered Pressure-style cohorts, following a scout-ranked attack queue.
 use super::{Claims, Role};
-use crate::pressure::{ground_reachable, StagingLine};
 use crate::sdk::{
     AiActions, AiBaseSiteId, AiChatTag, AiEntity, AiEntityState, AiFrame, AiRulebook, EntityKind,
     UnitGroup, WorldQueries,
 };
+use crate::shared_tactics::{ground_reachable, StagingLine};
 use rts_rules::math::GameplayMath as _;
 use std::collections::{BTreeMap, BTreeSet};
 type Point = (f32, f32);

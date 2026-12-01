@@ -20,6 +20,7 @@ mod live;
 mod order_memory;
 mod pressure;
 mod rush;
+mod shared_tactics;
 
 pub use live::{
     canonical_live_profile_id, is_player_live_profile_id, live_profile_faction_id,
