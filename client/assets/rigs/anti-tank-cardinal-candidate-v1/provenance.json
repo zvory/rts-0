@@ -1,0 +1,94 @@
+{
+  "status": "candidate-user-review-required",
+  "generator": "Built-in image_gen.imagegen",
+  "settings": {
+    "transparent_background": true
+  },
+  "requests": [
+    {
+      "action": "ns-layers",
+      "prompt": "prompts/ns-layers.txt",
+      "output": "sources/ns-layers.png",
+      "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553",
+      "references": [
+        {
+          "path": "references/ns-layers-guide.png",
+          "sha256": "6576e907ce221d1dd9445ef3dce8ce7133cc60c35eafa86667448fad1b3b9cff"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "nativeOutput": "exec-fae254eb-8775-4807-b3b1-2cdda8affcf5.png"
+    },
+    {
+      "action": "ns-setup",
+      "prompt": "prompts/ns-setup.txt",
+      "output": "sources/ns-setup.png",
+      "sha256": "8d6954686abcfee522dad01d1b591264977c0356228be867d9507260303f2cb6",
+      "references": [
+        {
+          "path": "references/ns-setup-guide.png",
+          "sha256": "04646a265de49a2c681bf5f95f42edaf1ee30d1e342672688622cc3b8b0a8f97"
+        },
+        {
+          "path": "sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "nativeOutput": "exec-447d24e8-1673-41d9-9b91-93ce2faef4f8.png"
+    },
+    {
+      "action": "ew-layers",
+      "prompt": "prompts/ew-layers.txt",
+      "output": "sources/ew-layers.png",
+      "sha256": "32f61222b8878231e22e9825892c43a975adbff6e133043ddbcd1630b98bd41e",
+      "references": [
+        {
+          "path": "references/ew-layers-guide.png",
+          "sha256": "3e885a14cc762cb3808521206d076f280ab3af0e6ffac561718c2552f601efac"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "sources/ns-layers.png",
+          "sha256": "3d93c80224122902dd895349d23830f05104ef267538029d14a7f18d65adf553"
+        }
+      ],
+      "nativeOutput": "exec-993b12e3-b230-442f-94b3-2d68e287754a.png"
+    },
+    {
+      "action": "ew-setup",
+      "prompt": "prompts/ew-setup.txt",
+      "output": "sources/ew-setup.png",
+      "sha256": "e37fadd3014782658fd43ca07da8f3b5a42cb82f25cc6715793f2e6e4ca0a058",
+      "references": [
+        {
+          "path": "references/ew-setup-guide.png",
+          "sha256": "46dc789be1e5b9ea69339dfb3c8593da46f580047aeddc7666a3d8ad98b7eea3"
+        },
+        {
+          "path": "sources/ew-layers.png",
+          "sha256": "32f61222b8878231e22e9825892c43a975adbff6e133043ddbcd1630b98bd41e"
+        },
+        {
+          "path": "../anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "nativeOutput": "exec-bab5a4ce-e9b9-4f9f-b793-e78bdf500a34.png"
+    }
+  ],
+  "processing": [
+    "Native alpha preserved; connected-cell extraction and pure-red artifact rejection using shared infantry-static-review-pixels.mjs.",
+    "Fixed guide-anchor registration at 14 world pixels/metre; no per-frame fitting.",
+    "Four recoil poses composed in software from fixed carriage and translated upper assembly."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "method": "Identical fixed carriage/legs plus translated upper assembly, source-over composition",
+  "changedPixelsOutsideAssemblyFootprint": 0,
+  "records": [
+    {
+      "heading": "east",
+      "phase": 0,
+      "assemblyBackMetres": 0,
+      "assemblyOffsetSourcePixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "heading": "east",
+      "phase": 1,
+      "assemblyBackMetres": 0.22,
+      "assemblyOffsetSourcePixels": [
+        -15,
+        0
+      ]
+    },
+    {
+      "heading": "east",
+      "phase": 2,
+      "assemblyBackMetres": 0.12,
+      "assemblyOffsetSourcePixels": [
+        -8,
+        0
+      ]
+    },
+    {
+      "heading": "east",
+      "phase": 3,
+      "assemblyBackMetres": 0,
+      "assemblyOffsetSourcePixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "heading": "west",
+      "phase": 0,
+      "assemblyBackMetres": 0,
+      "assemblyOffsetSourcePixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "heading": "west",
+      "phase": 1,
+      "assemblyBackMetres": 0.22,
+      "assemblyOffsetSourcePixels": [
+        15,
+        0
+      ]
+    },
+    {
+      "heading": "west",
+      "phase": 2,
+      "assemblyBackMetres": 0.12,
+      "assemblyOffsetSourcePixels": [
+        8,
+        0
+      ]
+    },
+    {
+      "heading": "west",
+      "phase": 3,
+      "assemblyBackMetres": 0,
+      "assemblyOffsetSourcePixels": [
+        0,
+        0
+      ]
+    }
+  ]
+}
