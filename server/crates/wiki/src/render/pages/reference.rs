@@ -96,6 +96,8 @@ pub(super) fn weapons_page(w: &Wiki) {
         .list("units")
         .iter()
         .chain(w.list("buildings").iter())
+        // weapons can't aim at Barbed Wire or the Scout Plane
+        .filter(|v| v.get("targetable").and_then(Value::as_bool) != Some(false))
         .map(|v| s(v, "id"))
         .filter(|t| playable(w, t))
         .collect();
@@ -237,7 +239,7 @@ pub(super) fn building_table(w: &Wiki) {
 
 pub(super) fn constants_page(w: &Wiki) {
     let mut h = format!(
-        "<p>All {} balance constants at <code>{}</code>: every public value in the rules code, plus a few combat values from the simulation (marked <i>sim</i>). <code>_TICKS</code> values also show seconds. Descriptions are the code's own comments.</p><div class=\"filters\"><input type=\"search\" placeholder=\"Filter constants…\" data-filter-consts autofocus></div>",
+        "<p>All {} balance constants at <code>{}</code>: every public value in the rules code, plus a few values the simulation keeps privately or writes inline, and numbers read from rules functions (each says where). <code>_TICKS</code> values also show seconds. Descriptions are the code's own comments.</p><div class=\"filters\"><input type=\"search\" placeholder=\"Filter constants…\" data-filter-consts autofocus></div>",
         w.list("constants").len(),
         esc(&s(w.game(), "short"))
     );
@@ -952,11 +954,15 @@ pub(super) fn maintenance_page(w: &Wiki) {
             }
         }
     }
-    let _ = write!(
-        h,
-        "<p>{} pages have no hand-written notes yet: {}</p>",
-        stubs.len(),
-        stubs.join(", ")
-    );
+    if stubs.is_empty() {
+        h.push_str("<p>Every page has hand-written notes.</p>");
+    } else {
+        let _ = write!(
+            h,
+            "<p>{} pages have no hand-written notes yet: {}</p>",
+            stubs.len(),
+            stubs.join(", ")
+        );
+    }
     write(w, "maintenance.html", "Maintenance", &[], &h);
 }
