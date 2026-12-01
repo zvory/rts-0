@@ -1,10 +1,11 @@
-//! Rally line. Tanks Move to slots on a line perpendicular to the enemy direction, 15 tiles short
-//! of the enemy, in ranks of at most 6 Tanks 2 tiles apart; Tanks nearer the enemy take the front
-//! rank and left Tanks the left slots, so paths do not cross. When 75% stand in their slots, or 15
+//! Rally line. The rally point is where the Tanks' ground route to the enemy first comes within 15
+//! tiles of it; Tanks Move to slots on a line through it perpendicular to the enemy, in ranks of at
+//! most 6 Tanks 2 tiles apart, and a slot must see the rally point over open ground, so no slot
+//! lies across water; Tanks nearer the enemy take the front rank and left Tanks the left slots. When 75% stand in their slots, or 15
 //! seconds after half of them do, every Tank points at the enemy. When 75% face within 20 degrees
 //! of it, or after 3 seconds, every Tank attack-moves along its own lane to its slot shifted
-//! forward to the goal; stragglers are never waited for. Before launch the line is replanned for
-//! new Tanks, and once if the enemy moves more than 8 tiles.
+//! forward to the goal; stragglers are never waited for. New Tanks get slots on the same line; the
+//! line itself moves only once, if the enemy moves more than 8 tiles before launch.
 use super::{distance, Point};
 use crate::sdk::{AiActions, AiEntity, AiEntityState, AiFrame, EntityKind, UnitGroup, WorldQueries};
 use rts_rules::math::GameplayMath as _;
@@ -34,6 +35,8 @@ pub(crate) struct RallyLine {
     slots: BTreeMap<u32, Point>,
     shift: Point,
     enemy: Point,
+    /// Fixed line geometry: rally point and unit direction toward the enemy.
+    anchor: Option<(Point, Point)>,
     replanned: bool,
     phase: RallyPhase,
     phase_since: Option<u32>,
@@ -49,6 +52,42 @@ fn dot(a: Point, b: Point) -> f32 {
 fn unit_vec(a: Point) -> Point {
     let l = a.0.det_hypot(a.1).max(1.);
     (a.0 / l, a.1 / l)
+}
+
+/// The first point on the Tanks' ground route to the enemy that is within `standoff` of it; the
+/// straight-line point when there is no route.
+fn route_rally(q: &WorldQueries, from: Point, enemy: Point, standoff: f32) -> Point {
+    let straight = {
+        let f = unit_vec(sub(enemy, from));
+        (enemy.0 - f.0 * standoff, enemy.1 - f.1 * standoff)
+    };
+    let Some(route) = q
+        .world_point(from.0, from.1)
+        .zip(q.world_point(enemy.0, enemy.1))
+        .and_then(|(a, b)| q.ground_route(a, b, EntityKind::Tank))
+    else {
+        return straight;
+    };
+    let points: Vec<Point> = route.iter().map(|p| p.as_tuple()).collect();
+    if points.first().is_some_and(|p| distance(*p, enemy) <= standoff) {
+        return from;
+    }
+    for pair in points.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        if distance(b, enemy) <= standoff {
+            // Walk this segment in small steps to the first point inside the standoff circle.
+            let steps = (distance(a, b) / 4.0).ceil().max(1.0) as i32;
+            for i in 1..=steps {
+                let f = i as f32 / steps as f32;
+                let p = (a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f);
+                if distance(p, enemy) <= standoff {
+                    return p;
+                }
+            }
+            return b;
+        }
+    }
+    straight
 }
 
 /// Ideal slots, before snapping: front rank = Tanks nearest the enemy, each rank left to right.
@@ -90,19 +129,34 @@ impl RallyLine {
         let tile = frame.map().tile_size as f32;
         let n = tanks.len() as f32;
         let centroid = tanks.iter().fold((0., 0.), |a, t| (a.0 + t.position.0 / n, a.1 + t.position.1 / n));
-        let forward = unit_vec(sub(enemy, centroid));
-        let rally = (enemy.0 - forward.0 * STANDOFF_TILES * tile, enemy.1 - forward.1 * STANDOFF_TILES * tile);
-        self.shift = sub(goal, rally);
-        self.enemy = enemy;
+        let q = WorldQueries::new(frame);
+        let (rally, forward) = match self.anchor {
+            Some(anchor) => anchor,
+            None => {
+                let rally = route_rally(&q, centroid, enemy, STANDOFF_TILES * tile);
+                let anchor = (rally, unit_vec(sub(enemy, rally)));
+                self.anchor = Some(anchor);
+                self.shift = sub(goal, rally);
+                self.enemy = enemy;
+                self.phase = RallyPhase::Forming;
+                self.phase_since = None;
+                anchor
+            }
+        };
         self.slots.clear();
         self.issued.clear();
-        self.phase = RallyPhase::Forming;
-        self.phase_since = None;
-        let q = WorldQueries::new(frame);
         let reach = q
             .world_point(centroid.0, centroid.1)
             .and_then(|p| q.ground_reachability(p, EntityKind::Tank));
         let ok = |p: Point| q.world_point(p.0, p.1).is_some_and(|w| reach.as_ref().is_none_or(|r| r.contains(w)));
+        // Open ground all the way to the rally point: a slot never sits across water from it.
+        let sees_rally = |p: Point| {
+            let steps = (distance(p, rally) / (tile * 0.5)).ceil().max(1.0) as i32;
+            (0..=steps).all(|i| {
+                let f = i as f32 / steps as f32;
+                ok((p.0 + (rally.0 - p.0) * f, p.1 + (rally.1 - p.1) * f))
+            })
+        };
         let gap = GAP_TILES * tile;
         let poses: Vec<_> = tanks.iter().map(|t| (t.id, t.position)).collect();
         let mut used: Vec<Point> = Vec::new();
@@ -116,7 +170,7 @@ impl RallyLine {
                             continue;
                         }
                         let p = (want.0 + dx as f32 * tile, want.1 + dy as f32 * tile);
-                        if ok(p) && used.iter().all(|u| distance(*u, p) >= gap * 0.9) {
+                        if ok(p) && sees_rally(p) && used.iter().all(|u| distance(*u, p) >= gap * 0.9) {
                             best = Some(p);
                             break 'rings;
                         }
@@ -148,6 +202,7 @@ impl RallyLine {
             let moved = !self.replanned && !self.slots.is_empty() && distance(self.enemy, enemy) > REPLAN_TILES * tile;
             if moved {
                 self.replanned = true;
+                self.anchor = None;
             }
             if self.slots.is_empty() || newcomer || moved {
                 self.plan(frame, &live, enemy, goal);

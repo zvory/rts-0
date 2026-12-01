@@ -571,8 +571,9 @@ purchase value within 15 tiles of itself against visible enemy combat value
 within 15 tiles of the contact. At 90% of nearby enemy fighting value it stops local pullbacks and attack-moves. Tank support counts within ten tiles and infantry support within fifteen tiles; the two-to-one
 Tank target applies only to recruitment, with no separate local Tank-count veto. A ready Tank still more
 than 12 tiles from the armored incident does not charge: it joins a rally line
-(`shared_tactics/rally_line.rs`) 15 tiles short of the enemy Tank cluster, perpendicular to it, in ranks
-of at most six. When 75% stand in their slots (or 15 seconds after half do) the line points at the
+(`shared_tactics/rally_line.rs`) where its ground route to the enemy Tank cluster first comes within 15
+tiles of it, perpendicular to the cluster, in ranks of at most six; every slot must see that rally point over
+open ground, so the line never splits across water. Later recruits take slots on the same line. When 75% stand in their slots (or 15 seconds after half do) the line points at the
 enemy, and when 75% face within 20 degrees (or after 3 seconds) every Tank attack-moves in its own lane
 to seven tiles past the cluster, never waiting for stragglers; it keeps advancing until the incident
 releases. Tanks already within 12 tiles keep the direct response below. Otherwise units use Move to
