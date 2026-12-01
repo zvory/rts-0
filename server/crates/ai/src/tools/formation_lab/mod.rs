@@ -14,6 +14,7 @@ mod formation;
 
 mod algos {
     pub mod column_deploy;
+    pub mod bounding_line;
     pub mod naive;
     pub mod rally_line;
 }
@@ -49,6 +50,7 @@ fn make_algo(name: &str) -> Option<Box<dyn Formation>> {
         "naive" => Some(Box::new(algos::naive::Naive::default())),
         "rally_line" => Some(Box::new(algos::rally_line::RallyLine::default())),
         "column_deploy" => Some(Box::new(algos::column_deploy::ColumnDeploy::default())),
+        "bounding_line" => Some(Box::new(algos::bounding_line::BoundingLine::default())),
         _ => None,
     }
 }
