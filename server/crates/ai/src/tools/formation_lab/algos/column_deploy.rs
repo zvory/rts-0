@@ -117,7 +117,7 @@ impl Formation for ColumnDeploy {
             return true;
         }
         self.decisions += 1;
-        let retry = self.decisions % 5 == 0;
+        let retry = self.decisions.is_multiple_of(5);
         let n = live.len() as f32;
         let at = |p: P, q: P, r: f32| len(sub(p, q)) <= r * tile;
         match self.phase {
