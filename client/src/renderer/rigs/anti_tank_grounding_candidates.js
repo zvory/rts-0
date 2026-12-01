@@ -1,5 +1,6 @@
 import {STRIP} from './anti_tank_layered_candidate_metadata.js';
 import {GROUNDING_GEOMETRY} from './anti_tank_grounding_geometry.js';
+import {scaleAntiTankStrip} from './anti_tank_visual_scale.js';
 
 const isTrail=part=>part.id==='left-beam'||part.id==='right-beam';
 const clone=part=>({...part,center:[...part.center],size:[...part.size]});
@@ -14,8 +15,8 @@ const variants=[
 
 export const AT_GROUNDING_CANDIDATES=Object.freeze(variants.map(([id,label,description,volumes,feet])=>({
  id:'at-grounding-'+id,label,description,
- strip:{...STRIP,groundingCandidate:id,
+ strip:scaleAntiTankStrip({...STRIP,groundingCandidate:id,
   shadowVolumesByFrame:STRIP.shadowVolumesByFrame.map((parts,frame)=>volumes(parts,GROUNDING_GEOMETRY[frame])),
   ...(feet?{groundContactPointsByFrame:GROUNDING_GEOMETRY.map(g=>[...STRIP.groundContactPoints,...(feet==='raster'?g.rasterFeet:g.feet)])}:{}),
- },
+ }),
 })));

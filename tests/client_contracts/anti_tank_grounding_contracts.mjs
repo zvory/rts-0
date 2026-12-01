@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {STRIP} from '../../client/src/renderer/rigs/anti_tank_layered_candidate_metadata.js';
+import {STRIP as SOURCE_STRIP} from '../../client/src/renderer/rigs/anti_tank_layered_candidate_metadata.js';
+import {scaleAntiTankStrip} from '../../client/src/renderer/rigs/anti_tank_visual_scale.js';
+const STRIP=scaleAntiTankStrip(SOURCE_STRIP);
 import {AT_GROUNDING_CANDIDATES} from '../../client/src/renderer/rigs/anti_tank_grounding_candidates.js';
 import {frameStripFrameIndex} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {SETUP} from '../../client/src/protocol.js';
@@ -11,7 +13,9 @@ import {createHash} from 'node:crypto';
 assert.equal(AT_GROUNDING_CANDIDATES.length,5);
 for(const candidate of AT_GROUNDING_CANDIDATES){
  const strip=candidate.strip;
- for(const key of ['image','imageVersion','frameOrigins','poseGeometry','worldScale','directional'])assert.equal(strip[key],STRIP[key],'shadow comparison cannot change artwork, registration, scale or animation');
+ for(const key of ['image','imageVersion','frameOrigins','worldScale','directional'])assert.equal(strip[key],STRIP[key],'shadow comparison cannot change artwork, registration, scale or animation');
+ assert.equal(strip.poseGeometry.frameBounds,STRIP.poseGeometry.frameBounds);
+ assert.deepEqual(strip.poseGeometry.muzzleByFrame,STRIP.poseGeometry.muzzleByFrame);
  assert.equal(strip.shadowVolumesByFrame.length,STRIP.frameCount);
  for(const facing of [-Math.PI/4,3*Math.PI/4])for(const setupState of [SETUP.PACKED,SETUP.SETTING_UP,SETUP.DEPLOYED]){
   const entity={facing,weaponFacing:facing,setupState},context={setupVisual:{frameProgress:.5}};
@@ -20,7 +24,7 @@ for(const candidate of AT_GROUNDING_CANDIDATES){
 }
 const [low,flat,slope,feet,contact]=AT_GROUNDING_CANDIDATES.map(c=>c.strip);
 for(let frame=0;frame<STRIP.frameCount;frame++){
- STRIP.shadowVolumesByFrame[frame].forEach((part,index)=>assert.equal(low.shadowVolumesByFrame[frame][index].center[2],part.center[2]*.35));
+ STRIP.shadowVolumesByFrame[frame].forEach((part,index)=>assert(Math.abs(low.shadowVolumesByFrame[frame][index].center[2]-part.center[2]*.35)<1e-10));
  for(const part of flat.shadowVolumesByFrame[frame].filter(p=>p.id.endsWith('-beam')))assert.equal(part.center[2]-part.size[2]/2,0);
  for(const part of slope.shadowVolumesByFrame[frame].filter(p=>p.id.endsWith('-beam'))){
   assert(part.pitch>0,'trail rises toward its front hinge');
@@ -33,8 +37,8 @@ for(let frame=0;frame<STRIP.frameCount;frame++){
  for(const strip of [slope,feet,contact])assert.equal(strip.groundContactPointsByFrame[frame].length,4,'both wheels and both feet have contact pads');
  for(const point of contact.groundContactPointsByFrame[frame].filter(p=>p.sourcePoint)){
   const angle=-Math.PI/4+STRIP.frameDirections[frame]*Math.PI;
-  const x=(point.x*Math.cos(angle)-point.y*Math.sin(angle))/.5+96;
-  const y=(point.x*Math.sin(angle)+point.y*Math.cos(angle))*Math.sin(55*Math.PI/180)/.5+96;
+  const x=(point.x*Math.cos(angle)-point.y*Math.sin(angle))/STRIP.worldScale+96;
+  const y=(point.x*Math.sin(angle)+point.y*Math.cos(angle))*Math.sin(55*Math.PI/180)/STRIP.worldScale+96;
   assert(Math.abs(x-point.sourcePoint[0])<1e-8&&Math.abs(y-point.sourcePoint[1])<1e-8,'raster contact registers to the visible spade interior');
  }
 }
