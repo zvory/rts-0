@@ -167,6 +167,18 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/fixed.png \
     && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/paint.png \
     && test -s ./client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/fixed.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/paint.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/neutral.png \
+    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/neutral.png \
     && test -s ./client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/paint.png \
     && test -s ./client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png \

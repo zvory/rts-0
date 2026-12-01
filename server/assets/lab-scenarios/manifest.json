@@ -79,6 +79,14 @@
       "map": "Classic",
       "playerCount": 2,
       "filename": "anti-tank-cardinal-candidate.json"
+    },
+    {
+      "id": "anti-tank-sixteen-model-review",
+      "title": "AT16: six painted views + ten model previews",
+      "description": "All sixteen bearings clockwise from north in row-major 4x4 order, scaled down25 percent. Six accepted painted views; ten flat model references because image generation was blocked. Eight setup and four fixed-leg recoil poses per bearing. Use anti-tank-sixteen-review profile.",
+      "map": "Classic",
+      "playerCount": 2,
+      "filename": "anti-tank-sixteen-model-review.json"
     }
   ]
 }

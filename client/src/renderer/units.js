@@ -1,4 +1,4 @@
-import {selectPanzerfaustPage} from './rigs/panzerfaust_cardinal_animation.js';
+import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
 import { frameStripMovementVisual } from "./frame_strip_movement.js";
 import { supportWeaponSetupVisual } from "./support_weapon_setup_visual.js";
 import { STATS } from "../config.js";
@@ -121,7 +121,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     familyMovement=pools.renderContext?null:this._frameStripMovementVisual?.(e,state);
     if(familyMovement){experimentalContext.frameStripMoving=familyMovement.moving;experimentalContext.frameStripMovementActivity=familyMovement.activity;}
   }
-  const visualFrameStrip = !visualOverride ? selectPanzerfaustPage(pools.visualFrameStrip,e,experimentalContext||{})
+  const visualFrameStrip = !visualOverride ? selectFrameStripPage(pools.visualFrameStrip,e,experimentalContext||{})
     || this._experimentalTankFrameStrip?.(e)
     || this._experimentalRiflemanFrameStrip?.(e,experimentalContext) || null : null;
   const frameStrip = visualFrameStrip?.strip || (visualOverride ? null : liveFrameStripFor(this._liveFrameStripsByKind, frameStripKey));
