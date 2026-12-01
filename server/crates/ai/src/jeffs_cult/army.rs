@@ -736,9 +736,10 @@ fn base_threat(frame: &AiFrame, enemies: &[&AiEntity], tile: f32) -> Option<((f3
     Some((first.position, total))
 }
 
-/// The next place to attack: the nearest known enemy building not yet cleared, else the enemy
-/// start, else the nearest unexplored base site.
-fn pick_target(
+/// Prefer visible or uncleared remembered enemy buildings, with bases first. Current sight
+/// overrides a cleared location so rebuilt bases can be attacked. Fall back to the enemy start
+/// or the nearest unexplored base site.
+pub(super) fn pick_target(
     frame: &AiFrame,
     census: &Census,
     from: (f32, f32),
@@ -761,10 +762,11 @@ fn pick_target(
             frame
                 .remembered_contacts()
                 .iter()
-                .filter(|c| enemy_ids.contains(&c.owner) && c.kind.is_building())
+                .filter(|c| {
+                    enemy_ids.contains(&c.owner) && c.kind.is_building() && fresh(&c.position)
+                })
                 .map(|c| (c.position, c.kind == NEXUS)),
         )
-        .filter(|(p, _)| fresh(p))
         .collect();
     // Bases first, nearest first.
     known.sort_by(|a, b| {

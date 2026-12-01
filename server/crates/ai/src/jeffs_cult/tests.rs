@@ -293,3 +293,25 @@ fn tank_cannon_fire_alone_is_not_worth_a_shield() {
     tick(&mut game, 2);
     assert!(own_shields(&game).is_empty());
 }
+
+#[test]
+fn visible_rebuilt_base_overrides_a_cleared_location() {
+    let (mut game, _) = skirmish(1, 5.0);
+    let size = tile(&game);
+    let (home, dir) = field(&game);
+    let location = (home.0 + dir.0 * 13.0 * size, home.1 + dir.1 * 13.0 * size);
+    let rebuilt = spawn(&mut game, FOE, EntityKind::ResourceDepot, location);
+    let f = frame(&game);
+    let target = f
+        .visible_enemies()
+        .iter()
+        .find(|e| e.id == rebuilt)
+        .expect("the rebuilt base must be currently visible")
+        .position;
+    let census = Census::new(&f, None, Default::default());
+    assert_eq!(
+        super::army::pick_target(&f, &census, home, &[target]),
+        Some(target),
+        "current visual evidence must override a prior cleared-location memory"
+    );
+}
