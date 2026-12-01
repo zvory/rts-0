@@ -82,7 +82,11 @@ prototype. Its accepted 3D geometry remains in the historical first-pass sources
 the current eight setup poses and code-composited recoil poses, generation
 provenance and fixed guide-anchor registration live in
 [`anti-tank-pair-candidate-v2`](../../client/assets/rigs/anti-tank-pair-candidate-v2/README.md).
-Both the candidate and direct-model camera-comparison profiles explicitly hold
+The user approved the NE/SW prototype with candidate 3 sloped-trail/spade grounding
+on 2026-11-30; [the scoped approval](../../client/assets/rigs/anti-tank-pair-candidate-v2/approval.json)
+records the exact reviewed sources. The `anti-tank-pair` profile selects that strip;
+the other comparison variants remain separate. Both this prototype and the
+direct-model camera-comparison profiles explicitly hold
 35 degrees from vertical independently of the Experimental Graphics preference.
 Firing reuses identical carriage/wheel/leg pixels and translates only the upper
 assembly. A separate renderer-owned whole-unit kick moves body, muzzle, HP clearance
