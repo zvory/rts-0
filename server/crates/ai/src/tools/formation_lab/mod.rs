@@ -14,6 +14,7 @@ mod formation;
 
 mod algos {
     pub mod naive;
+    pub mod rally_line;
 }
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -45,6 +46,7 @@ const ENEMY: u32 = 2;
 fn make_algo(name: &str) -> Option<Box<dyn Formation>> {
     match name {
         "naive" => Some(Box::new(algos::naive::Naive::default())),
+        "rally_line" => Some(Box::new(algos::rally_line::RallyLine::default())),
         _ => None,
     }
 }
