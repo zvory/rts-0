@@ -16,9 +16,8 @@ struct Post {
 #[derive(Default, Debug)]
 pub(super) struct ArmorAssignments {
     posts: BTreeMap<u32, Post>,
-    issued: BTreeMap<u32, ((f32, f32), u32)>,
+    orders: crate::order_memory::OrderMemory<(f32, f32)>,
     progress: BTreeMap<u32, ((f32, f32), u32)>,
-    held: BTreeSet<u32>,
     assault: bool,
 }
 impl ArmorAssignments {
@@ -43,8 +42,7 @@ impl ArmorAssignments {
     ) {
         let (future, attack) = goal;
         if self.assault != attack.is_some() {
-            self.issued.clear();
-            self.held.clear();
+            self.orders.clear();
             self.assault = attack.is_some();
         }
         let tanks: Vec<_> = frame
@@ -56,9 +54,8 @@ impl ArmorAssignments {
             .collect();
         let alive: BTreeSet<_> = tanks.iter().map(|e| e.id).collect();
         self.posts.retain(|id, _| alive.contains(id));
-        self.issued.retain(|id, _| alive.contains(id));
+        self.orders.retain(|id| alive.contains(&id));
         self.progress.retain(|id, _| alive.contains(id));
-        self.held.retain(|id| alive.contains(id));
         if tanks.is_empty() {
             return;
         }
@@ -213,19 +210,19 @@ impl ArmorAssignments {
                 continue;
             };
             if dist2(tank.position, post.position) <= (size * 0.5).det_powi(2) {
-                if !self.held.contains(&tank.id) && actions.hold_position(&group, false).is_ok() {
-                    self.held.insert(tank.id);
+                if !self.orders.is_held(tank.id) && actions.hold_position(&group, false).is_ok() {
+                    self.orders.record_hold(tank.id);
                 }
                 continue;
             }
             let changed = self
-                .issued
-                .get(&tank.id)
-                .is_none_or(|(old, _)| dist2(*old, post.position) > 1.);
+                .orders
+                .issued(tank.id)
+                .is_none_or(|i| dist2(i.target, post.position) > 1.);
             let retry = self
-                .issued
-                .get(&tank.id)
-                .is_none_or(|(_, tick)| frame.tick().saturating_sub(*tick) >= 90)
+                .orders
+                .issued(tank.id)
+                .is_none_or(|i| frame.tick().saturating_sub(i.tick) >= 90)
                 && (tank.state == AiEntityState::Idle
                     || frame.tick().saturating_sub(progress.1) >= 90);
             if !changed && !retry {
@@ -250,9 +247,9 @@ impl ArmorAssignments {
                 })
                 .is_ok()
                 {
-                    self.issued.insert(tank.id, (post.position, frame.tick()));
+                    self.orders
+                        .record_move(tank.id, frame.tick(), post.position);
                     self.progress.insert(tank.id, (tank.position, frame.tick()));
-                    self.held.remove(&tank.id);
                 }
             }
         }
