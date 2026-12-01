@@ -205,6 +205,15 @@ controller ordering, all-controller observation before enqueue, worker-retreat-f
 normal simulation validation, and replay logging are unchanged. The builder is deliberately not a
 planner, task system, command receipt, or cross-tick scheduler.
 
+`UnitClaims<R>` is an optional per-decision ownership ledger. A strategy declares its roles as an
+`Ord` enum in command-priority order; each unit may hold several claims and the smallest owns it.
+It answers owner, holder, outranking and released-this-decision queries, emits nothing, reads no
+frame, and keeps no cross-decision state. Eco is its first consumer: its roles, highest first, are
+Pullback, Sentry, Response, Offense, Screen and Escort. Screen and Escort are claimed before the
+offensive, which takes only unclaimed combat units, and yield to every other role for commands.
+Home posts and the armor reserve command only units owned below Offense. Command Car support still
+follows engagement (responders, launched attackers and escort Tanks), not ownership.
+
 `PullbackMemory` is an optional tactical helper shared by Jeff, Pressure, approaching Rush
 Riflemen, and Eco combat units. Its pure `plan` accepts explicit live squad facts and currently visible enemy-unit facts;
 its `step` adapter reads those facts from `AiFrame` and emits SDK Moves. The default policy pulls a

@@ -1,7 +1,7 @@
 //! Economic infantry and Tank defense, authored exclusively against the public, fog-filtered SDK.
 use crate::sdk::{
     AiActions, AiBaseSiteId, AiChatTag, AiCompletion, AiEntity, AiFrame, AiRulebook, AiStrategy,
-    DefensePlanner, EntityKind, KnownBuildSiteExclusions, UpgradeKind, WorldQueries,
+    DefensePlanner, EntityKind, KnownBuildSiteExclusions, UnitClaims, UpgradeKind, WorldQueries,
 };
 use std::collections::BTreeMap;
 mod armor;
@@ -21,6 +21,27 @@ fn base_target(frame: &AiFrame) -> usize {
 }
 const SCREEN_LEAD_TICKS: u32 = rts_rules::balance::TICK_HZ * 5;
 pub(crate) const ECO_AI_ID: &str = "eco_ai";
+
+/// Who commands an Eco combat unit this decision. Earlier variants own a unit over later ones;
+/// a unit may hold several claims (a wave member borrowed by a home response keeps its wave
+/// claim). Screen and Escort are the defense's own expansion roles: they are claimed first so the
+/// offensive never takes them, but they yield to every other role for commands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Role {
+    /// Shared wounded-unit pull-back.
+    Pullback,
+    /// Fixed per-base observation guards.
+    Sentry,
+    /// Home-defense incident response.
+    Response,
+    /// Offensive wave membership (staging and launched attackers).
+    Offense,
+    /// Infantry screening a prospective expansion.
+    Screen,
+    /// Tanks escorting an expansion claim.
+    Escort,
+}
+pub(super) type Claims = UnitClaims<Role>;
 
 pub(crate) struct EcoStrategy {
     exclusions: KnownBuildSiteExclusions,
@@ -229,13 +250,15 @@ impl AiStrategy for EcoStrategy {
         } else {
             self.defense.expansion_push_ids(frame)
         };
-        let mut reserved = self.defense.screen_ids().clone();
-        reserved.extend(&push);
-        reserved.extend(self.defense.prepare_sentries(frame, &sites));
-        let outbound = self.offense.controlled(frame, &reserved);
-        let incoming = self.defense.prepare_recon(frame, &outbound);
+        let mut claims = Claims::default();
+        claims.claim(Role::Screen, self.defense.screen_ids().iter().copied());
+        claims.claim(Role::Escort, push.iter().copied());
+        claims.claim(Role::Sentry, self.defense.prepare_sentries(frame, &sites));
+        self.offense.claim(frame, &mut claims);
+        let incoming = self.defense.prepare_recon(frame, &claims);
         self.recon.step(frame, actions, incoming);
         // Give the support vehicle a turn before large infantry batches consume action capacity.
+        // Engagement (who is fighting), not command ownership, picks the car's escort group.
         let mut mobilized: std::collections::BTreeSet<u32> = self
             .defense
             .attacking_ids()
@@ -249,13 +272,9 @@ impl AiStrategy for EcoStrategy {
             self.support
                 .step_mobilized(frame, actions, &mobilized, true);
         }
-        let tactical = if outbound.is_empty() {
-            self.defense.step(frame, actions, &mut self.planner, &sites)
-        } else {
-            self.defense
-                .step_with_outbound(frame, actions, &mut self.planner, &sites, &outbound)
-        };
-        self.offense.step(frame, actions, &outbound, &tactical);
+        self.defense
+            .step_claimed(frame, actions, &mut self.planner, &sites, &mut claims);
+        self.offense.step(frame, actions, &claims);
         // Configure standing orders before travel/construction can return from this decision.
         self.production.step(frame, actions);
         if !frame.owned().iter().any(|e| e.kind == EntityKind::Worker)
