@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "approvedBy": "user",
+  "date": "2026-11-30",
+  "profile": "at-grounding-sloped-trails",
+  "selectedByProfile": "anti-tank-pair",
+  "evidence": [
+    {
+      "userQuote": "Slope the trails down to grounded spades looks the best. Open that in a lab so I can double check it."
+    },
+    {
+      "userQuote": "okay looks good, get a subagent to get this merged, and uhh, lets proceed to the next step? i guess the cardinal directions, and give me a lab link?",
+      "context": "Following playable NE/SW sloped-trail Lab review."
+    }
+  ],
+  "scope": "NE/SW layered prototype, existing eight setup poses and code-composited recoil, 55-degree camera, candidate 3 sloped-trail/spade cast geometry and modeled wheel/foot contacts. Remains an opt-in Lab prototype. Future directions require their own review.",
+  "sha256": {
+    "client/assets/rigs/anti-tank-pair-candidate-v1/references/rig.json": "e60497cf00a29b9e65f8501881174b217a81d91b37c0408bb041f5c864e81ca8",
+    "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e",
+    "client/assets/rigs/anti-tank-pair-candidate-v2/sources/setup.png": "006661b234ccde5b0b10605130f249483cc09e35fae482fffe1f2f7212f7c240",
+    "client/assets/rigs/anti-tank-pair-candidate-v2/generated/fixed.png": "ca2efad85f1d7995cb5cab094102543182da9cb78fb860ca117a91035d6cfb6f",
+    "client/assets/rigs/anti-tank-pair-candidate-v2/generated/paint.png": "b2b705225206a4ea809cbe327c407c04a0154072b96d3c70a68915b9ffd50ad7",
+    "client/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png": "e264440343614ab2e9700440062586a446e201a41fca7907f53985d855af8ef7",
+    "client/src/renderer/rigs/anti_tank_layered_candidate_metadata.js": "2e57dfefffc33acf8da5cec92eae79ccb17477e1c1c6104c3fe1fe57178efdec",
+    "client/src/renderer/rigs/anti_tank_grounding_geometry.js": "68117dfee5ac6a28151f651174488a5eb3631f75e5a07623af7356e944041a43",
+    "client/src/renderer/rigs/anti_tank_grounding_candidates.js": "d04e6a904d22bb9c7c5261ab98d73a0c1cdad04c1b42564bb385c384c010ecc9"
+  }
+}

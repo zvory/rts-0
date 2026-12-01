@@ -1,7 +1,9 @@
 # Anti-tank gun: fixed camera and layered recoil candidates
 
 This revision supersedes the first pass after user feedback about camera alignment
-and legs closing during firing. Appearance remains a **candidate for user review**.
+and legs closing during firing. The user approved the NE/SW prototype with
+sloped trails and grounded spades on 2026-11-30; see
+[grounding review](GROUNDING_REVIEW.md) and [scoped approval](approval.json).
 The accepted editable 3D model remains unchanged in
 [`../anti-tank-pair-candidate-v1/references/rig.json`](../anti-tank-pair-candidate-v1/references/rig.json).
 
