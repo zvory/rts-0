@@ -383,10 +383,13 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/ai_core/profiles/pressure.rs",
   "server/crates/ai/src/pressure.rs",
   "server/crates/ai/src/pressure/production.rs",
-  // Pressure is a Kriegsia-only profile: this owner selects its mobile roster; costs use AiRulebook.
-  "server/crates/ai/src/pressure/response.rs",
+  // The incident response shared by Kriegsia-only Pressure and Eco selects their mobile roster;
+  // costs use AiRulebook.
+  "server/crates/ai/src/shared_tactics/response.rs",
   // Eco opts into Kriegsia infantry/armor recruitment and cohesion; value uses AiRulebook.
-  "server/crates/ai/src/pressure/response/cohesion.rs",
+  "server/crates/ai/src/shared_tactics/response/cohesion.rs",
+  // Pressure's staging formation, shared with Eco, places the Kriegsia Tank rank behind infantry.
+  "server/crates/ai/src/shared_tactics/staging.rs",
   // The SDK frame adapter converts the protocol's dedicated remembered-anti-tank-gun records back
   // into the typed kind that the wire record omits. Keep this exception at one occurrence.
   "server/crates/ai/src/sdk/frame.rs",

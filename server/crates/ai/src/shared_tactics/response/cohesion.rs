@@ -25,7 +25,7 @@ pub(super) fn weapon_reach(frame: &AiFrame, unit: &AiEntity) -> f32 {
     };
     (range.max(0.) + trench) * frame.map().tile_size as f32
 }
-impl PressureResponse {
+impl IncidentResponse {
     fn armor_target(&self, size: f32) -> Option<Point> {
         // Concentrate on one armored incident. Independently choosing every Tank's nearest
         // enemy would split the reserve between attacks and recreate piecemeal arrivals.

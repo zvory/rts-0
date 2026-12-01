@@ -17,7 +17,7 @@ pub(super) struct DefenseAssignments {
     armor: super::armor::ArmorAssignments,
     sentries: super::sentries::Sentries,
     pullback: PullbackMemory,
-    response: crate::pressure::response::PressureResponse,
+    response: crate::shared_tactics::response::IncidentResponse,
     responding: BTreeSet<u32>,
 }
 impl Default for DefenseAssignments {
@@ -29,7 +29,7 @@ impl Default for DefenseAssignments {
             armor: Default::default(),
             sentries: Default::default(),
             pullback: Default::default(),
-            response: crate::pressure::response::PressureResponse::with_cohesive_reserve(),
+            response: crate::shared_tactics::response::IncidentResponse::with_cohesive_reserve(),
             responding: Default::default(),
         }
     }
@@ -92,8 +92,11 @@ impl DefenseAssignments {
         self.expansion
             .waiting_for_builder(frame, site, !self.responding.is_empty())
     }
-    fn defended_areas(&mut self, frame: &AiFrame) -> Vec<crate::pressure::response::DefendedArea> {
-        use crate::pressure::response::DefendedArea;
+    fn defended_areas(
+        &mut self,
+        frame: &AiFrame,
+    ) -> Vec<crate::shared_tactics::response::DefendedArea> {
+        use crate::shared_tactics::response::DefendedArea;
         self.guard_posts.retain(|id, _| {
             frame
                 .owned()

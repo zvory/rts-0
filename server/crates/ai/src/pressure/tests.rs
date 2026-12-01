@@ -1,5 +1,6 @@
 use super::*;
 use crate::sdk::actions::AiActionRequest;
+use crate::sdk::{AiMap, AiTerrain};
 use rts_sim::game::{Game, PlayerInit};
 use rts_sim::protocol::{EntityView, Snapshot, StartPayload};
 
@@ -93,8 +94,8 @@ fn waves_wait_for_ninety_percent_then_require_five_arrivals_without_retasking_ol
     assert!(waves.launched.is_empty());
     let line = waves.plan.unwrap().1;
     for slot in waves.slots.values() {
-        let along =
-            (slot.0 - line.center.0) * line.forward.0 + (slot.1 - line.center.1) * line.forward.1;
+        let along = (slot.0 - line.center().0) * line.forward().0
+            + (slot.1 - line.center().1) * line.forward().1;
         assert!(
             along.abs() < 0.01,
             "opening slots must form a perpendicular line"
@@ -181,39 +182,6 @@ fn waves_wait_for_ninety_percent_then_require_five_arrivals_without_retasking_ol
 }
 
 #[test]
-fn route_and_staging_follow_the_passable_approach_around_a_wall() {
-    let map = AiMap {
-        width: 96,
-        height: 96,
-        tile_size: 32,
-        terrain: vec![AiTerrain::Grass; 96 * 96],
-        no_entrenchment_tiles: Default::default(),
-        slow_movement_tiles: Default::default(),
-        concealment_tiles: Default::default(),
-        no_building_tiles: BTreeSet::new(),
-        unwalkable_tiles: BTreeSet::new(),
-        no_vehicle_tiles: BTreeSet::new(),
-        tree_trunks: BTreeSet::new(),
-    };
-    let mut blocked = map.clone();
-    for y in 0..60 {
-        blocked.terrain[y * 96 + 48] = AiTerrain::Water;
-    }
-    let home = (10.5 * 32.0, 10.5 * 32.0);
-    let enemy = (75.5 * 32.0, 10.5 * 32.0);
-    let path = shortest_route(&blocked, home, enemy).unwrap();
-    assert!(path.iter().any(|point| point.1 >= 60.0 * 32.0));
-    assert!(path.iter().all(|point| passable_world(&blocked, *point)));
-    let line = StagingLine::on_route(&blocked, home, enemy).unwrap();
-    assert!((distance(line.center, enemy) / 32.0 - 45.0).abs() < 0.001);
-    assert!(
-        line.center.1 > enemy.1 + 0.25 * 32.0,
-        "staging must use the route around water, not the blocked base diagonal"
-    );
-    assert!(passable_world(&blocked, line.center));
-}
-
-#[test]
 fn panzerfausts_join_front_infantry_while_tanks_stage_three_tiles_behind() {
     let (start, mut snapshot) = fixture();
     let initial = frame(&start, &snapshot);
@@ -255,8 +223,8 @@ fn panzerfausts_join_front_infantry_while_tanks_stage_three_tiles_behind() {
         .filter(|entity| waves.slots.contains_key(&entity.id))
     {
         let point = waves.slots[&entity.id];
-        let depth = -((point.0 - line.center.0) * line.forward.0
-            + (point.1 - line.center.1) * line.forward.1)
+        let depth = -((point.0 - line.center().0) * line.forward().0
+            + (point.1 - line.center().1) * line.forward().1)
             / size;
         let expected = if entity.kind == "tank" { 3.0 } else { 0.0 };
         assert!(
@@ -509,17 +477,17 @@ fn pressure_retargets_at_exact_four_and_eight_minute_boundaries_on_the_main_base
         assert_eq!(objective.target(), target);
         assert_eq!(objective.minimum_wave_size(), 5 << phase);
         let radius = if phase == 0 { 45.0 } else { 25.0 };
-        assert!((distance(line.center, target) / size - radius).abs() < 0.001);
+        assert!((distance(line.center(), target) / size - radius).abs() < 0.001);
         if phase > 0 {
             let axis = (
                 (target.0 - home.0) / distance(home, target),
                 (target.1 - home.1) / distance(home, target),
             );
             assert!(
-                (line.forward.0 - axis.0).abs() < 0.0001
-                    && (line.forward.1 - axis.1).abs() < 0.0001
+                (line.forward().0 - axis.0).abs() < 0.0001
+                    && (line.forward().1 - axis.1).abs() < 0.0001
             );
-            let offset = (line.center.0 - home.0, line.center.1 - home.1);
+            let offset = (line.center().0 - home.0, line.center().1 - home.1);
             assert!((offset.0 * axis.1 - offset.1 * axis.0).abs() < 0.01);
         }
     }
@@ -657,21 +625,21 @@ fn later_axis_slots_skip_disconnected_ground_without_moving_the_line() {
         sites[3].position,
     )
     .unwrap();
-    let wall_x = (expected.center.0 / size) as usize + 2;
+    let wall_x = (expected.center().0 / size) as usize + 2;
     for y in 0..start.map.height as usize {
         start.map.terrain[y * start.map.width as usize + wall_x] =
             rts_rules::terrain::MAP_TERRAIN_WATER;
     }
     let mut waves = PressureWaves::default();
     timed_step(&mut waves, &start, &snapshot, &sites, main);
-    assert_eq!(waves.plan.unwrap().1.center, expected.center);
+    assert_eq!(waves.plan.unwrap().1.center(), expected.center());
     assert!(
         !waves.slots.is_empty(),
         "home={:?} wall={} center={:?} forward={:?} reachable={}",
         sites[0].position,
         wall_x,
-        expected.center,
-        expected.forward,
+        expected.center(),
+        expected.forward(),
         waves.reachable.iter().filter(|v| **v).count()
     );
     for point in waves.slots.values() {
@@ -726,8 +694,8 @@ fn response_recruits_value_escalates_tracks_fog_and_releases_at_thirty_seconds()
     enemy.x += 64.0;
     enemy.target_id = Some(1000);
     snapshot.entities.push(enemy.clone());
-    let mut response = response::PressureResponse::default();
-    let run = |response: &mut response::PressureResponse, snapshot: &Snapshot| {
+    let mut response = response::IncidentResponse::default();
+    let run = |response: &mut response::IncidentResponse, snapshot: &Snapshot| {
         let f = frame(&start, snapshot);
         let eligible = f.owned().iter().map(|e| e.id).collect();
         let mut actions = AiActions::for_frame(&f);
@@ -847,7 +815,7 @@ fn response_budgets_mixed_purchase_values_and_replaces_dead_responders() {
     enemy.kind = "tank".into();
     enemy.target_id = Some(1000);
     snapshot.entities.push(enemy);
-    let mut response = response::PressureResponse::default();
+    let mut response = response::IncidentResponse::default();
     let f = frame(&start, &snapshot);
     let book = crate::sdk::AiRulebook::for_frame(&f).unwrap();
     let tank = book.cost(EntityKind::Tank).unwrap();
@@ -907,8 +875,8 @@ fn response_ignores_forward_fights_and_never_refreshes_a_contact_across_the_midp
     enemy.target_id = Some(rifle.id);
     enemy.state = "attack".into();
     snapshot.entities.push(enemy);
-    let mut response = response::PressureResponse::default();
-    let run = |response: &mut response::PressureResponse, snapshot: &Snapshot| {
+    let mut response = response::IncidentResponse::default();
+    let run = |response: &mut response::IncidentResponse, snapshot: &Snapshot| {
         let f = frame(&start, snapshot);
         let eligible = f.owned().iter().map(|e| e.id).collect();
         let mut actions = AiActions::for_frame(&f);
@@ -1090,7 +1058,7 @@ fn response_reissues_immediately_after_construction_clearance_releases_a_moving_
     enemy.id = 999;
     enemy.owner = 2;
     snapshot.entities.push(enemy);
-    let mut response = response::PressureResponse::default();
+    let mut response = response::IncidentResponse::default();
     let f = frame(&start, &snapshot);
     let eligible: BTreeSet<_> = f.owned().iter().map(|e| e.id).collect();
     let mut actions = AiActions::for_frame(&f);

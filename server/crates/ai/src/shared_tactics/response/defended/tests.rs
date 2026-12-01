@@ -73,7 +73,7 @@ fn enemy_at(snapshot: &mut Snapshot, anchor: Point, axis: Point, tiles: f32, siz
     enemy.y = anchor.1 + axis.1 * tiles * size;
 }
 fn run(
-    response: &mut PressureResponse,
+    response: &mut IncidentResponse,
     start: &StartPayload,
     snapshot: &Snapshot,
     areas: &[DefendedArea],
@@ -96,7 +96,7 @@ fn weapon_reach_admits_cross_midline_shooters_and_keeps_relevant_crossings() {
     let size = start.map.tile_size as f32;
     let areas = [area(midpoint, [1000])];
     enemy_at(&mut snapshot, midpoint, axis, -2., size);
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     let (first, _) = run(&mut response, &start, &snapshot, &areas, &BTreeSet::new());
     assert!(!first.active.is_empty());
     snapshot.tick += 9;
@@ -113,7 +113,7 @@ fn weapon_reach_admits_cross_midline_shooters_and_keeps_relevant_crossings() {
         .unwrap()
         .kind = "artillery".into();
     enemy_at(&mut snapshot, midpoint, axis, 12., size);
-    let mut sniper_response = PressureResponse::with_machine_gunners();
+    let mut sniper_response = IncidentResponse::with_machine_gunners();
     let (sniper, orders) = run(
         &mut sniper_response,
         &start,
@@ -127,7 +127,7 @@ fn weapon_reach_admits_cross_midline_shooters_and_keeps_relevant_crossings() {
     );
     assert!(!orders.is_empty());
     let frame = AiFrame::from_host(&start, &snapshot, 1, [], Some(&[1, 2])).unwrap();
-    let mut pressure = PressureResponse::default();
+    let mut pressure = IncidentResponse::default();
     let mut actions = AiActions::for_frame(&frame);
     let eligible = frame.owned().iter().map(|e| e.id).collect();
     assert!(
@@ -150,7 +150,7 @@ fn target_membership_distinguishes_defenders_buildings_and_outbound_attackers() 
         .find(|e| e.id == 999)
         .unwrap()
         .target_id = Some(1009);
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     assert!(
         run(&mut response, &start, &snapshot, &areas, &BTreeSet::new())
             .0
@@ -184,7 +184,7 @@ fn target_membership_distinguishes_defenders_buildings_and_outbound_attackers() 
         .find(|e| e.id == 999)
         .unwrap()
         .target_id = Some(building);
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     assert!(!run(
         &mut response,
         &start,
@@ -215,7 +215,7 @@ fn original_post_leash_releases_retreat_and_prevents_next_tick_readmission() {
         .find(|e| e.id == 999)
         .unwrap()
         .target_id = Some(1000);
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     let first = run(&mut response, &start, &snapshot, &areas, &BTreeSet::new()).0;
     assert!(!first.active.is_empty());
     for tiles in [10., 12., 14.] {
@@ -326,7 +326,7 @@ fn original_post_leash_releases_retreat_and_prevents_next_tick_readmission() {
 fn fog_memory_is_bounded_and_wounded_eligibility_keeps_command_ownership() {
     let (start, mut snapshot, midpoint, _) = fixture();
     let areas = [area(midpoint, [1000])];
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     let first = run(&mut response, &start, &snapshot, &areas, &BTreeSet::new()).0;
     let wounded = *first.active.first().unwrap();
     snapshot.tick += 9;
@@ -378,7 +378,7 @@ fn losing_one_incident_immediately_retargets_remaining_defense_during_retry_cool
         .find(|e| e.id == 999)
         .unwrap()
         .target_id = Some(1000);
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     assert!(
         !run(&mut response, &start, &snapshot, &areas, &BTreeSet::new())
             .0
@@ -402,7 +402,7 @@ fn observable_empty_ground_releases_without_waiting_for_memory_timeout() {
     let (mut start, mut snapshot, midpoint, axis) = fixture();
     start.map.concealment_tiles.clear();
     let areas = [area(midpoint, [1000])];
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     let first = run(&mut response, &start, &snapshot, &areas, &BTreeSet::new()).0;
     assert!(!first.active.is_empty());
     let mut enemy = snapshot
@@ -454,7 +454,7 @@ fn retreat_can_start_new_incident_at_a_different_stationary_protected_base() {
         .find(|e| e.id == 999)
         .unwrap()
         .target_id = Some(1000);
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     assert!(
         !run(&mut response, &start, &snapshot, &areas, &BTreeSet::new())
             .0
@@ -504,7 +504,7 @@ fn building_presence_bubble_includes_twenty_tiles_and_releases_beyond_it() {
         .id;
     let mut protected = area(midpoint, [building]);
     protected.radius_tiles = Some(20.);
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     for (tiles, expected) in [(19., true), (20., true), (20.1, false)] {
         enemy_at(&mut snapshot, midpoint, axis, tiles, size);
         snapshot.tick += 9;
@@ -542,7 +542,7 @@ fn building_bubble_accepts_noncombatants_and_enemy_construction() {
         );
         let mut protected = area(midpoint, [1]);
         protected.radius_tiles = Some(20.);
-        let mut response = PressureResponse::with_machine_gunners();
+        let mut response = IncidentResponse::with_machine_gunners();
         assert!(
             !run(
                 &mut response,
@@ -571,7 +571,7 @@ fn a_short_guard_incident_hands_off_to_the_building_bubble_at_the_same_anchor() 
     let guard = area(midpoint, [1000]);
     let mut protected = area(midpoint, [building]);
     protected.radius_tiles = Some(20.);
-    let mut response = PressureResponse::with_machine_gunners();
+    let mut response = IncidentResponse::with_machine_gunners();
     enemy_at(&mut snapshot, midpoint, axis, 4., size);
     assert!(!run(
         &mut response,
@@ -618,11 +618,11 @@ fn a_short_guard_incident_hands_off_to_the_building_bubble_at_the_same_anchor() 
 fn wounded_enemy_recruits_less_and_memory_keeps_last_observed_health_value() {
     let (start, mut snapshot, midpoint, _) = fixture();
     let areas = [area(midpoint, [1000])];
-    let mut full = PressureResponse::with_machine_gunners();
+    let mut full = IncidentResponse::with_machine_gunners();
     let (full_plan, _) = run(&mut full, &start, &snapshot, &areas, &BTreeSet::new());
     let enemy = snapshot.entities.iter_mut().find(|e| e.id == 999).unwrap();
     enemy.hp = enemy.max_hp / 4;
-    let mut wounded = PressureResponse::with_machine_gunners();
+    let mut wounded = IncidentResponse::with_machine_gunners();
     let (wounded_plan, _) = run(&mut wounded, &start, &snapshot, &areas, &BTreeSet::new());
     assert!(wounded_plan.active.len() < full_plan.active.len());
     let frame = AiFrame::from_host(&start, &snapshot, 1, [], Some(&[1, 2])).unwrap();

@@ -12,7 +12,7 @@ pub(crate) use defended::DefendedArea;
 const MEMORY_TICKS: u32 = 30 * 30;
 
 #[derive(Default, Debug)]
-pub(crate) struct PressureResponse {
+pub(crate) struct IncidentResponse {
     include_machine_gunners: bool,
     cohesive: bool,
     prepared_defended_tick: Option<u32>,
@@ -51,7 +51,7 @@ fn on_home_half(position: Point, home: Point, enemy: Point) -> bool {
     (position.0 - mid.0) * (enemy.0 - home.0) + (position.1 - mid.1) * (enemy.1 - home.1) <= 0.0
 }
 
-impl PressureResponse {
+impl IncidentResponse {
     pub(crate) fn recon_target(&self, frame: &AiFrame) -> Option<Point> {
         self.contacts
             .iter()
