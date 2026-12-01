@@ -338,6 +338,11 @@ impl AiActions {
         std::mem::take(&mut self.chat_tags)
     }
 
+    /// Requests emitted so far this step, in helper-call order (offline lab tracing only).
+    pub(crate) fn requests(&self) -> &[AiActionRequest] {
+        &self.requests
+    }
+
     pub fn len(&self) -> usize {
         self.requests.len()
     }

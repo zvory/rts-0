@@ -334,6 +334,8 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/ai_core/squad_micro/mod.rs",
   // The ai-tank-lab harness spawns Kriegsia Tanks, Scout Cars, and Tank tech for Tank micro fights.
   "server/crates/ai/src/tools/tank_lab.rs",
+  // The ai-formation-lab course spawns Kriegsia Tanks and buildings for Tank formation prototypes.
+  "server/crates/ai/src/tools/formation_lab/mod.rs",
   // The ai-engage-lab and ai-pf-lab harnesses spawn Kriegsia Tanks, infantry and Panzerfausts for
   // Jeff's AI V1.1 fight benches.
   "server/crates/ai/src/tools/engage_lab.rs",
