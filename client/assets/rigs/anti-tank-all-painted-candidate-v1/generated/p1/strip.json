@@ -2,7 +2,7 @@
   "enabled": true,
   "unit": "anti_tank_gun",
   "image": "/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/neutral.png",
-  "imageVersion": "all-painted-cartoon-candidate-1-p1",
+  "imageVersion": "all-painted-calibrated-2-p1",
   "frameWidth": 256,
   "frameHeight": 256,
   "frameColumns": 8,

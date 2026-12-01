@@ -440,6 +440,7 @@
     ],
     "freshCandidates": 14,
     "unusedFreshPair": "nesw",
-    "reason": "User clarified that the approved NE/SW pair must be preserved."
+    "reason": "User clarified that approved NE/SW source art must be retained, then requested that their displayed size be homogenized with the other fourteen views.",
+    "approvedPairScale": "Repacked approved original component/setup source images through shared physical tire calibration; no regeneration or source modification."
   }
 }

@@ -99,7 +99,7 @@
     {
       "id": "anti-tank-painted-sixteen-review",
       "title": "AT16: approved pair and painted candidates",
-      "description": "Clockwise from north in a 4x4 grid. Approved NE/SW unchanged; fourteen fresh painted candidates, at 75 percent scale. Use anti-tank-all-painted profile.",
+      "description": "Clockwise from north in a 4x4 grid. Approved NE/SW art and fourteen fresh painted candidates, all at the same calibrated physical scale. Use anti-tank-all-painted profile.",
       "map": "Classic",
       "playerCount": 2,
       "filename": "anti-tank-painted-sixteen-review.json"

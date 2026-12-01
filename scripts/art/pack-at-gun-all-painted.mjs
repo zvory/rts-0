@@ -18,9 +18,15 @@ for(const request of provenance.records){
  for(const ref of request.references)if(sha(fs.readFileSync(ref.path))!==ref.sha256)throw Error('Reference provenance mismatch '+ref.path);
  if(request.status==='generated-candidate'&&sha(fs.readFileSync(root+'/'+request.output))!==request.sha256)throw Error('Native output provenance mismatch');
 }
+const approvedRoot='client/assets/rigs/anti-tank-pair-candidate-v2';
+const approvedProvenance=JSON.parse(fs.readFileSync(approvedRoot+'/provenance.json'));
+for(const request of approvedProvenance.requests)if(sha(fs.readFileSync(approvedRoot+'/'+request.output))!==request.sha256)throw Error('Approved original source changed');
 for(const [pair,names]of Object.entries(camera.pairs)){
- const bytes=fs.readFileSync(root+'/sources/'+pair+'-cartoon-layers.png'),layers=PNG.sync.read(bytes);
- const setupBytes=fs.readFileSync(root+'/sources/'+pair+'-cartoon-setup.png'),setup=PNG.sync.read(setupBytes);
+ const sourceRoot=pair==='nesw'?'client/assets/rigs/anti-tank-pair-candidate-v2':root;
+ const layersPath=sourceRoot+'/sources/'+(pair==='nesw'?'layers.png':pair+'-cartoon-layers.png');
+ const setupPath=sourceRoot+'/sources/'+(pair==='nesw'?'setup.png':pair+'-cartoon-setup.png');
+ const bytes=fs.readFileSync(layersPath),layers=PNG.sync.read(bytes);
+ const setupBytes=fs.readFileSync(setupPath),setup=PNG.sync.read(setupBytes);
  if(layers.width!==layers.height*1.5||setup.width!==setup.height)throw Error('Wrong source grid '+pair);
  for(const [row,heading]of names.entries()){
   const angle=-Math.PI/2+headings.indexOf(heading)*Math.PI/8;
@@ -47,7 +53,7 @@ for(const [pair,names]of Object.entries(camera.pairs)){
   const error=(stats.principalAngleDegrees-expected+270)%180-90;
   if(Math.abs(error)>3)throw Error('Barrel projection differs from the model guide '+heading);
   sources.set(heading,{base,upper,angle,diameter,pivot,setupCells,setupDiameter,setupPivots});
-  records.push({heading,pair,row,layersSha256:sha(bytes),setupSha256:sha(setupBytes),wheelFeatures:wheels,wheelDiameterSourcePixels:diameter,sourceGroundPivot:pivot,setupWheelDiameterSourcePixels:setupDiameter,setupRubberShadeThreshold:heading==='sse'?100:65,setupLandmarkFrames:setupWheels.map((w,i)=>w?i:null).filter(v=>v!==null),setupPivots,barrelAxisErrorDegrees:error,worldWheelDiameterAfterRequestedScale:1.04*14*.75});
+  records.push({heading,pair,row,layersSha256:sha(bytes),setupSha256:sha(setupBytes),wheelFeatures:wheels,wheelDiameterSourcePixels:diameter,sourceGroundPivot:pivot,sourceStatus:pair==='nesw'?'approved-original-art-recalibrated':'fresh-painted-candidate',layersPath,setupPath,setupWheelDiameterSourcePixels:setupDiameter,setupRubberShadeThreshold:heading==='sse'?100:65,setupLandmarkFrames:setupWheels.map((w,i)=>w?i:null).filter(v=>v!==null),setupPivots,barrelAxisErrorDegrees:error,worldWheelDiameterAfterRequestedScale:1.04*14*.75});
  }
 }
 
@@ -65,7 +71,6 @@ for(let page=0;page<4;page++){
  const bounds=[],origins=[],muzzles=[],directions=[];
  for(let d=0;d<4;d++){
   const heading=headings[d*4+page],s=sources.get(heading),nativeSize=s.base.w;
-  if(heading==='ne'||heading==='sw')continue;
   const reference=new PNG({width:nativeSize,height:nativeSize});over(reference,s.base);over(reference,s.upper);
   for(const action of ['setup','fire'])for(let phase=0;phase<(action==='setup'?8:4);phase++){
    const frame=(action==='setup'?8:40)+d*(action==='setup'?8:4)+phase;
@@ -92,19 +97,8 @@ for(let page=0;page<4;page++){
  for(let d=0;d<4;d++){copy(40+d*4,15+d*8);copy(8+d*8,d);copy(40+d*4,4+d);}
  const neutral=new PNG({width,height});neutral.data.set(composeTeamPaintRgba(target.fixed.data,target.paint.data,0xffffff));
  for(const team of [0xffffff,0x0072b2,0xd55e00]){const pixels=composeTeamPaintRgba(target.fixed.data,target.paint.data,team);for(let i=3;i<pixels.length;i+=4)maxAlphaError=Math.max(maxAlphaError,Math.abs(pixels[i]-target.coverage.data[i]));}
- // The user's approved NE/SW pair is immutable. Copy its exact existing
- // page slots, including padding and attachment metadata; no resampling.
- if(page===2){
-  const original=MODEL_GEOMETRY[2],old={fixed:PNG.sync.read(fs.readFileSync('client'+original.teamPaint.baseImage)),paint:PNG.sync.read(fs.readFileSync('client'+original.teamPaint.paintImage)),neutral:PNG.sync.read(fs.readFileSync('client'+original.image))};
-  for(const d of [0,2])for(const frame of [d,4+d,...Array.from({length:8},(_,i)=>8+d*8+i),...Array.from({length:4},(_,i)=>40+d*4+i)]){
-   const x=frame%columns*size,y=Math.floor(frame/columns)*size;
-   for(const key of ['fixed','paint'])PNG.bitblt(old[key],target[key],x,y,size,size,x,y);
-   PNG.bitblt(old.neutral,neutral,x,y,size,size,x,y);
-   bounds[frame]=original.poseGeometry.frameBounds[frame];origins[frame]=original.frameOrigins[frame];muzzles[frame]=original.poseGeometry.muzzleByFrame[frame];directions[frame]=original.frameDirections[frame];
-  }
- }
  const base='/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p'+page+'/';
- const strip={...MODEL_GEOMETRY[page],image:base+'neutral.png',imageVersion:'all-painted-cartoon-candidate-1-p'+page,frameOrigins:origins,frameDirections:directions,poseGeometry:{frameBounds:bounds,muzzleByFrame:muzzles},teamPaint:{baseImage:base+'fixed.png',paintImage:base+'paint.png'},modelReferenceHeadings:[]};
+ const strip={...MODEL_GEOMETRY[page],image:base+'neutral.png',imageVersion:'all-painted-calibrated-2-p'+page,frameOrigins:origins,frameDirections:directions,poseGeometry:{frameBounds:bounds,muzzleByFrame:muzzles},teamPaint:{baseImage:base+'fixed.png',paintImage:base+'paint.png'},modelReferenceHeadings:[]};
  strips.push(strip);
  const colored=new PNG({width,height});colored.data.set(composeTeamPaintRgba(target.fixed.data,target.paint.data,0x0072b2));
  for(let d=0;d<4;d++){const index=d*4+page;PNG.bitblt(colored,preview,(4+d)%columns*size,0,size,size,index%4*size,Math.floor(index/4)*size);}
@@ -113,7 +107,7 @@ for(let page=0;page<4;page++){
  for(const[file,bytes]of outputs){const path=root+'/generated/p'+page+'/'+file;if(check){if(!fs.readFileSync(path).equals(bytes))throw Error('Stale '+path);}else fs.writeFileSync(path,bytes);}
 }
 if(changedOutsideUpper||maxAlphaError>1)throw Error('Recoil/alpha invariant failed');
-const manifest={status:'candidate-user-visual-review-required',headings,freshPaintedDirections:14,preservedApprovedDirections:['ne','sw'],modelSubstitutions:0,frames:224,camera,globalRuntimeSizeFactor:.75,changedPixelsOutsideUpper:changedOutsideUpper,maxAlphaError,calibration:'Physical 1.04m tire major axis; shared setup scale per direction, axle ground registration. No whole-outline fitting.',records};
+const manifest={status:'candidate-user-visual-review-required',headings,freshPaintedDirections:14,preservedApprovedDirections:['ne','sw'],approvedArtRecalibrated:true,approvedScaleCorrections:records.filter(r=>['ne','sw'].includes(r.heading)).map(r=>({heading:r.heading,previousWorldWheelDiameter:r.wheelDiameterSourcePixels*14/75*.75,targetWorldWheelDiameter:1.04*14*.75,scaleFactor:1.04*75/r.wheelDiameterSourcePixels})),modelSubstitutions:0,frames:224,camera,globalRuntimeSizeFactor:.75,changedPixelsOutsideUpper:changedOutsideUpper,maxAlphaError,calibration:'Physical 1.04m tire major axis; shared setup scale per direction, axle ground registration. No whole-outline fitting.',records};
 const outputs=new Map([['generated/manifest.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n')],['generated/directions-review.png',PNG.sync.write(preview)],['../../../../client/src/renderer/rigs/anti_tank_all_painted_metadata.js',Buffer.from('export const STRIPS = '+JSON.stringify(strips)+';\n')]]);
 for(const[file,bytes]of outputs){const path=root+'/'+file;if(check){if(!fs.readFileSync(path).equals(bytes))throw Error('Stale '+path);}else fs.writeFileSync(path,bytes);}
 console.log(JSON.stringify({directions:16,freshDirections:14,preservedApprovedDirections:2,frames:224,pages:4,maxAlphaError,changedOutsideUpper,barrelErrors:records.map(r=>[r.heading,+r.barrelAxisErrorDegrees.toFixed(2)])}));

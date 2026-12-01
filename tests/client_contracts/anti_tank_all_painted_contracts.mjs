@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import {PNG} from 'pngjs';
 import {STRIPS} from '../../client/src/renderer/rigs/anti_tank_all_painted_metadata.js';
-import {STRIPS as ORIGINAL} from '../../client/src/renderer/rigs/anti_tank_sixteen_review_metadata.js';
 import {selectFrameStripPage} from '../../client/src/renderer/rigs/frame_strip_page_selection.js';
 import {frameStripFrameIndex} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {scaleAntiTankStrip} from '../../client/src/renderer/rigs/anti_tank_visual_scale.js';
@@ -28,19 +28,21 @@ for(let h=0;h<16;h++){
  }
  assert.equal(frameStripFrameIndex(page.strip,{...entity,setupState:SETUP.PACKED},{}),local);
 }
-// Approved NE/SW pixels and attachment registration must remain exact.
-for(const key of ['baseImage','paintImage']){
- const old=PNG.sync.read(fs.readFileSync('client'+ORIGINAL[2].teamPaint[key])),current=PNG.sync.read(fs.readFileSync('client'+STRIPS[2].teamPaint[key]));
- for(const d of [0,2])for(const f of [d,4+d,...Array.from({length:8},(_,i)=>8+d*8+i),...Array.from({length:4},(_,i)=>40+d*4+i)]){
-  for(let y=0;y<256;y++){const start=((Math.floor(f/8)*256+y)*old.width+f%8*256)*4;assert(old.data.subarray(start,start+1024).equals(current.data.subarray(start,start+1024)),'approved NE/SW pixels changed');}
-  assert.deepEqual(STRIPS[2].frameOrigins[f],ORIGINAL[2].frameOrigins[f]);assert.deepEqual(STRIPS[2].poseGeometry.muzzleByFrame[f],ORIGINAL[2].poseGeometry.muzzleByFrame[f]);
- }
-}
+// The fourteen views the user liked must not change when calibrating NE/SW.
 const root='client/assets/rigs/anti-tank-all-painted-candidate-v1';
+const baseline=JSON.parse(fs.readFileSync(root+'/fourteen-preserved-pixels.json')),cache=new Map();
+for(const record of baseline.records)for(const layer of ['fixed','paint','neutral']){
+ const key=record.page+'/'+layer;if(!cache.has(key))cache.set(key,PNG.sync.read(fs.readFileSync(root+'/generated/p'+record.page+'/'+layer+'.png')));
+ const png=cache.get(key),hash=crypto.createHash('sha256');for(const f of record.frames)for(let y=0;y<256;y++){const start=((Math.floor(f/8)*256+y)*png.width+f%8*256)*4;hash.update(png.data.subarray(start,start+1024));}
+ assert.equal(hash.digest('hex'),record.sha256[layer],'a previously shown direction changed');
+}
+const approved='client/assets/rigs/anti-tank-pair-candidate-v2';
+for(const request of JSON.parse(fs.readFileSync(approved+'/provenance.json')).requests){const bytes=fs.readFileSync(approved+'/'+request.output);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),request.sha256,'approved native art changed');}
 const manifest=JSON.parse(fs.readFileSync(root+'/generated/manifest.json'));
 assert.equal(manifest.freshPaintedDirections,14);assert.equal(manifest.modelSubstitutions,0);assert.equal(manifest.changedPixelsOutsideUpper,0);assert(manifest.maxAlphaError<=1);
-assert.deepEqual(manifest.preservedApprovedDirections,['ne','sw']);
+assert.deepEqual(manifest.preservedApprovedDirections,['ne','sw']);assert.equal(manifest.approvedArtRecalibrated,true);
+for(const h of ['ne','sw']){const record=manifest.records.find(r=>r.heading===h);assert.equal(record.sourceStatus,'approved-original-art-recalibrated');assert(record.layersPath.startsWith(approved));assert(record.setupPath.startsWith(approved));}
 assert.equal(STRIPS.flatMap(s=>s.modelReferenceHeadings).length,0);
 assert.equal(manifest.records.length,16);assert(manifest.records.every(r=>Math.abs(r.barrelAxisErrorDegrees)<=3));
 assert(manifest.records.every(r=>Math.abs(r.worldWheelDiameterAfterRequestedScale-10.92)<1e-9));
-console.log('Painted AT16: all heading/setup/recoil routes, physical scale, fixed-leg recoil and exact approved NE/SW preservation passed');
+console.log('Painted AT16: all heading/setup/recoil routes, physical scale, fixed-leg recoil unchanged fourteen views, and approved native-art preservation passed');
