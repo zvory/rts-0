@@ -1,6 +1,6 @@
 use super::fixtures::*;
 use super::*;
-use crate::game::entity::{Order, RallyIntent, RallyKind};
+use crate::game::entity::{MovePhase, Order, RallyIntent, RallyKind};
 use crate::game::upgrade::UpgradeKind;
 
 fn player(id: u32) -> PlayerInit {
@@ -661,6 +661,100 @@ fn tournament_entry_intent_survives_a_fully_blocked_approach() {
     }
     assert!(game.state.entities.get(disciple).is_none());
     assert_eq!(entrants(&game, grounds), 1);
+}
+
+/// Moat the arena so its staging ring is legal ground that no outside unit can reach.
+fn moat_arena(game: &mut Game) {
+    let width = game.state.map.width;
+    for ty in 12..=27 {
+        for tx in 12..=27 {
+            if tx <= 13 || tx >= 26 || ty <= 13 || ty >= 26 {
+                game.state.map.terrain[(ty * width + tx) as usize] =
+                    crate::protocol::terrain::WATER;
+            }
+        }
+    }
+}
+
+fn awaiting_path(game: &Game, id: u32) -> bool {
+    game.state.entities.get(id).unwrap().move_phase() == Some(MovePhase::AwaitingPath)
+}
+
+#[test]
+fn tournament_unreachable_entry_does_not_starve_other_units_paths() {
+    let mut game = empty_flat_game(&[player(1)]);
+    let grounds = arena(&mut game);
+    moat_arena(&mut game);
+    // Entrants are created first because waiting paths are served in entity-id order. Each
+    // failed search explores the whole outer region, which spends the rest of a pass's
+    // allowance; with two or more failing entrants, one is always first in line.
+    let novices: Vec<u32> = [608.0, 656.0, 704.0]
+        .into_iter()
+        .map(|y| {
+            game.state
+                .entities
+                .spawn_unit(1, EntityKind::Warrior, 336.0, y)
+                .unwrap()
+        })
+        .collect();
+    let mover = game
+        .state
+        .entities
+        .spawn_unit(1, EntityKind::Warrior, 176.0, 784.0)
+        .unwrap();
+    game.enqueue(
+        1,
+        Command::Move {
+            units: novices.clone(),
+            x: 640.0,
+            y: 640.0,
+            queued: false,
+        },
+    );
+    // The entrants walk up to the water, where their route searches fail.
+    for _ in 0..300 {
+        game.tick();
+    }
+    for &id in &novices {
+        let unit = game.state.entities.get(id).unwrap();
+        assert!(unit.path_is_empty());
+        assert_eq!(
+            unit.movement.as_ref().unwrap().tournament_target,
+            Some(grounds),
+            "a failed approach keeps its entry intent"
+        );
+    }
+
+    // A normal move across the moat needs a tile search, so it competes for the same
+    // per-tick allowance as the entrants' failing retries.
+    game.enqueue(
+        1,
+        Command::Move {
+            units: vec![mover],
+            x: 1040.0,
+            y: 656.0,
+            queued: false,
+        },
+    );
+    for _ in 0..5 {
+        game.tick();
+    }
+    assert!(
+        !awaiting_path(&game, mover),
+        "entrants with an unreachable staging point must not hold the path budget"
+    );
+    assert!(!game.state.entities.get(mover).unwrap().path_is_empty());
+
+    // The entrants still retry, so they enter once a route opens.
+    game.state.map.terrain.fill(crate::protocol::terrain::GRASS);
+    game.clear_and_rebuild_derived_state_for_test();
+    for _ in 0..450 {
+        game.tick();
+    }
+    for &id in &novices {
+        assert!(game.state.entities.get(id).is_none());
+    }
+    assert_eq!(entrants(&game, grounds), 3);
 }
 
 #[test]
