@@ -166,6 +166,7 @@ pub(crate) fn profile_identity_by_id(id: &str) -> Option<AiProfileIdentity> {
                 include_str!("../order_memory.rs"),
                 include_str!("../eco/expansion_claim.rs"),
                 include_str!("../eco/infantry_posts.rs"),
+                include_str!("../shared_tactics/rally_line.rs"),
             ),
             crate::sdk::DEFENSE_PLANNER_SOURCE,
             include_str!("../sdk/actions.rs"),

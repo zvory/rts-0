@@ -1,6 +1,12 @@
 //! Eco's opt-in concentration gate. Other profiles retain their original response orders.
 use super::*;
 use crate::sdk::WorldQueries;
+use crate::shared_tactics::rally_line::{RallyLine, RallyPhase};
+/// A ready Tank farther than this from the enemy Tank cluster joins the rally line; a Tank already
+/// this close is in the fight and keeps the direct response.
+const RALLY_MIN_TILES: f32 = 12.;
+/// The rally line advances this far past the enemy Tank cluster.
+const RALLY_PAST_TILES: f32 = 7.;
 use rts_rules::math::GameplayMath as _;
 
 fn fighting_value(book: AiRulebook, unit: &AiEntity) -> f64 {
@@ -196,6 +202,7 @@ impl IncidentResponse {
                 }
             }
         }
+        let mut line: Vec<u32> = Vec::new();
         for unit in &defenders {
             let contact = self
                 .contacts
@@ -239,6 +246,15 @@ impl IncidentResponse {
                 .map(|e| fighting_value(book, e))
                 .sum();
             let ready = friendly_value >= enemy_value * 0.9;
+            if unit.kind == EntityKind::Tank && self.rally_tanks {
+                let launched = self.rally.launched() && self.rally.has_slot(unit.id);
+                if launched || (ready && distance(unit.position, target) > RALLY_MIN_TILES * size) {
+                    line.push(unit.id);
+                    self.orders.take_issued(unit.id);
+                    retreat_posts.remove(&unit.id);
+                    continue;
+                }
+            }
             let cached = self
                 .orders
                 .issued(unit.id)
@@ -354,6 +370,31 @@ impl IncidentResponse {
                     }
                 }
             }
+        }
+        self.step_rally(frame, actions, &line, size);
+    }
+    /// Lines up ready approaching Tanks on the armored incident, then advances them through it.
+    fn step_rally(&mut self, frame: &AiFrame, actions: &mut AiActions, line: &[u32], size: f32) {
+        let Some(enemy) = self.armor_target(size).filter(|_| !line.is_empty()) else {
+            self.rally = RallyLine::default();
+            return;
+        };
+        let members: Vec<_> = frame.owned().iter().filter(|e| line.contains(&e.id)).collect();
+        let n = members.len().max(1) as f32;
+        let centre = members
+            .iter()
+            .fold((0., 0.), |a, e| (a.0 + e.position.0 / n, a.1 + e.position.1 / n));
+        let (dx, dy) = (enemy.0 - centre.0, enemy.1 - centre.1);
+        let length = dx.det_hypot(dy).max(1.);
+        let past = RALLY_PAST_TILES * size / length;
+        let goal = (enemy.0 + dx * past, enemy.1 + dy * past);
+        let before = self.rally.phase();
+        let phase = self.rally.step(frame, actions, line, enemy, goal);
+        if phase == RallyPhase::Advancing && before != RallyPhase::Advancing {
+            actions.announce(crate::sdk::AiChatTag::Counterattacking);
+        }
+        for id in line {
+            self.fighting.insert(*id, phase == RallyPhase::Advancing);
         }
     }
 }

@@ -141,6 +141,8 @@ checkpoints and do not depend on AI decision cadence or prior entity sightings. 
 cancellation, administrative elimination, and depleted neutral resources do not count.
 Active production identifies either its typed unit kind or its typed research upgrade when one is
 present in the recipient snapshot.
+Entity records carry `facing`, the hull heading in radians (`atan2(dy, dx)` in world pixels, y down)
+that the recipient snapshot already shows, or `None` for kinds without movement facing.
 Entity records retain the public `occupied_trench_id` from that same recipient snapshot so
 strategies can recognize active entrenchment without inspecting enemy research or private state.
 Owned entities, currently visible allies, currently visible enemies, and remembered contacts are
@@ -567,7 +569,13 @@ one armored incident (the largest nearby enemy Tank cluster), rather than splitt
 nearest attacker. Recruitment alone does not authorize an attack: each responder counts healthy
 purchase value within 15 tiles of itself against visible enemy combat value
 within 15 tiles of the contact. At 90% of nearby enemy fighting value it stops local pullbacks and attack-moves. Tank support counts within ten tiles and infantry support within fifteen tiles; the two-to-one
-Tank target applies only to recruitment, with no separate local Tank-count veto. Otherwise units use Move to
+Tank target applies only to recruitment, with no separate local Tank-count veto. A ready Tank still more
+than 12 tiles from the armored incident does not charge: it joins a rally line
+(`shared_tactics/rally_line.rs`) 15 tiles short of the enemy Tank cluster, perpendicular to it, in ranks
+of at most six. When 75% stand in their slots (or 15 seconds after half do) the line points at the
+enemy, and when 75% face within 20 degrees (or after 3 seconds) every Tank attack-moves in its own lane
+to seven tiles past the cluster, never waiting for stragglers; it keeps advancing until the incident
+releases. Tanks already within 12 tiles keep the direct response below. Otherwise units use Move to
 rally outside observed weapon ranges plus two tiles (Tanks conservatively use the public 14-tile
 stationary maximum because enemy ramp timers are private); under-fire units retreat first and known-world
 routes must not deepen their initial exposure. A change between gathering and fighting immediately

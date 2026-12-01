@@ -15,6 +15,9 @@ const MEMORY_TICKS: u32 = 30 * 30;
 pub(crate) struct IncidentResponse {
     include_machine_gunners: bool,
     cohesive: bool,
+    /// Eco opt-in: ready Tanks still approaching an armored incident form a rally line.
+    rally_tanks: bool,
+    rally: super::rally_line::RallyLine,
     prepared_defended_tick: Option<u32>,
     fighting: BTreeMap<u32, bool>,
     release_cleared_contacts: bool,
@@ -80,6 +83,7 @@ impl IncidentResponse {
     pub(crate) fn with_cohesive_reserve() -> Self {
         Self {
             cohesive: true,
+            rally_tanks: true,
             ..Self::with_machine_gunners()
         }
     }
