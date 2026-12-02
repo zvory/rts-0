@@ -401,11 +401,6 @@ function entityRecord(
     factionId: context.factions[owner] || null,
     selected: !!selected,
     visualBounds,
-    anchors: Object.freeze({
-      ground: Object.freeze({ x, y, heightPx: 0 }),
-      selection: Object.freeze({ x, y, heightPx: 0 }),
-      hp: Object.freeze({ x, y, heightPx: visualBounds.heightPx }),
-    }),
   };
   if (prepared?.source === entity) return preparedPresentationEntityRecordWithFrozenDerived(prepared, derived);
   const record = { type: presentationKind };

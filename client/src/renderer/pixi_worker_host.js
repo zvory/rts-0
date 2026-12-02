@@ -827,11 +827,13 @@ function createEditorJob(record, generation) {
   };
 }
 
+const COMPATIBILITY_ENTITY_TYPES = new Set(["entity", "intelEntity", "shotRevealEntity"]);
+
 function compatibilitySnapshot(frame, state) {
   const entities = [];
   for (const records of Object.values(frame.layers || {})) {
     for (const record of records || []) {
-      if (["entity", "intelEntity", "shotRevealEntity"].includes(record?.type)) entities.push(record);
+      if (COMPATIBILITY_ENTITY_TYPES.has(record?.type)) entities.push(record);
     }
   }
   const poses = [];

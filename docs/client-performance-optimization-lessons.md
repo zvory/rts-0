@@ -286,6 +286,11 @@ uncapped runs (experimental graphics on / off): `match.frameEntityViews` 1.011�
 debug counters, frozenness, key order and structured-clone output; 16 seeded ticks were
 pixel-identical with experimental graphics on and off.
 
+A follow-up removed the per-entity `anchors` record (`ground`/`selection`/`hp` points), which no
+main-thread or worker consumer read, saving four frozen objects per entity in assembly and in the
+`postMessage` structured clone. Median `renderWorker.mainSubmitMs` fell 0.82→0.73 / 0.82→0.75 ms
+(experimental on / off) and `match.presentationFrame` about 0.03 ms; pixels stayed identical.
+
 `scripts/client-render-parity.mjs` is not deterministic for Hellhole ticks below roughly 120: the
 same commit flips between two renderings at ticks 2, 57, 72 and 98 across runs, so a
 baseline-versus-baseline control can pass by chance. Select parity ticks from 120 onward (or run

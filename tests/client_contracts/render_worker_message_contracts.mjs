@@ -116,7 +116,7 @@ for (const entry of firstMessages) validateRenderWorkerRequest(entry);
 const sourceJson = JSON.stringify(representative);
 const outgoingFrame = frameMessage.payload.frame;
 assert(Object.isFrozen(representative) && Object.isFrozen(representative.layers)
-  && Object.isFrozen(representative.layers.fogGatedWorld[0].anchors.ground),
+  && Object.isFrozen(representative.layers.fogGatedWorld[0].visualBounds),
   "the wire borrows detached immutable assembler records, including nested entity data");
 assert(outgoingFrame !== representative && outgoingFrame.layers !== representative.layers
   && outgoingFrame.visible !== representative.visible && outgoingFrame.explored !== representative.explored,
@@ -136,9 +136,9 @@ assert(gridMessage.transfer.every((buffer) => buffer.byteLength === 0)
   && representative.visible.values.byteLength === 4 && representative.explored.values.byteLength === 4,
   "posting transfers only wire-owned grid copies and retains source buffers for queued frames and capture");
 assert(receivedFrame.layers.fogGatedWorld !== representative.layers.fogGatedWorld
-  && receivedFrame.layers.fogGatedWorld[0].anchors !== representative.layers.fogGatedWorld[0].anchors,
+  && receivedFrame.layers.fogGatedWorld[0].visualBounds !== representative.layers.fogGatedWorld[0].visualBounds,
   "postMessage supplies the worker's independent entity graph even though local assembly borrows records");
-receivedFrame.layers.fogGatedWorld[0].anchors.ground.x = 999;
+receivedFrame.layers.fogGatedWorld[0].visualBounds.widthPx = 999;
 receivedFrame.projection.camera.focus.x = 999;
 receivedFrame.pixiCompatibility.oil = 999;
 receivedMessages[0].payload.revisions.visible.values.fill(0);
