@@ -54,8 +54,6 @@ function lerpAngle(from, to, t) {
   return normalizeAngle(from + shortestAngleDelta(from, to) * t);
 }
 
-const INTERPOLATED_ANGLE_FIELDS = Object.freeze(["facing", "weaponFacing", "commanderFacing"]);
-
 function interpolateEntity(entity, prior, alpha) {
   if (!prior || entity.kind === KIND.SHOP_DELIVERY) return { ...entity };
   const next = {
@@ -63,7 +61,7 @@ function interpolateEntity(entity, prior, alpha) {
     x: prior.x + (entity.x - prior.x) * alpha,
     y: prior.y + (entity.y - prior.y) * alpha,
   };
-  for (const key of INTERPOLATED_ANGLE_FIELDS) {
+  for (const key of ["facing", "weaponFacing", "commanderFacing"]) {
     if (typeof prior[key] === "number" && typeof entity[key] === "number") {
       next[key] = lerpAngle(prior[key], entity[key], alpha);
     }
