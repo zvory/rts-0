@@ -83,6 +83,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/machine-gunner-pass-01/machine-gunner-pass-01-strip.png \
     && test -s ./client/assets/rigs/mortar-png-pass-01/generated/mortar-m2-wheeled-pass-01-alpha.png \
     && test -s ./client/assets/rigs/mortar-bulky-white/generated/mortar-bulky-white-atlas.png \
+    && test -s ./client/assets/rigs/mortar-directional-candidate-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/mortar-directional-candidate-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/mortar-directional-candidate-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/mortar-png-pass-04/generated/mortar-m2-wheeled-baseplate-pass-04-alpha.png \
     && test -s ./client/assets/rigs/rifleman-pass-02/generated/rifleman-pass-02-recoil-strip.png \
     && test -s ./client/assets/rigs/rifleman-experimental/neutral-atlas.png \
