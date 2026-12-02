@@ -390,6 +390,8 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/shared_tactics/response/cohesion.rs",
   // Pressure's staging formation, shared with Eco, places the Kriegsia Tank rank behind infantry.
   "server/crates/ai/src/shared_tactics/staging.rs",
+  // Eco's rally line routes, points and advances its Kriegsia Tanks (EntityKind::Tank reach).
+  "server/crates/ai/src/shared_tactics/rally_line.rs",
   // The SDK frame adapter converts the protocol's dedicated remembered-anti-tank-gun records back
   // into the typed kind that the wire record omits. Keep this exception at one occurrence.
   "server/crates/ai/src/sdk/frame.rs",

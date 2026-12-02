@@ -3,6 +3,7 @@
 //! and carry policy, so they stay out of the public SDK.
 use rts_rules::math::GameplayMath as _;
 
+pub(crate) mod rally_line;
 pub(crate) mod response;
 pub(crate) mod staging;
 pub(crate) use staging::{ground_reachable, StagingLine};
