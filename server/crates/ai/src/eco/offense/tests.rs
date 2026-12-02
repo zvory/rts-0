@@ -225,9 +225,12 @@ fn tank_moves(orders: &[AiActionRequest], s: &Snapshot) -> BTreeMap<u32, Point> 
     orders
         .iter()
         .filter_map(|r| match r {
-            AiActionRequest::Move { units, x, y, queued: false } if units.len() == 1 && tank(units[0]) => {
-                Some((units[0], (*x, *y)))
-            }
+            AiActionRequest::Move {
+                units,
+                x,
+                y,
+                queued: false,
+            } if units.len() == 1 && tank(units[0]) => Some((units[0], (*x, *y))),
             _ => None,
         })
         .collect()
@@ -259,10 +262,16 @@ fn tank_wave_forms_a_rally_line_35_tiles_short_and_new_production_does_not_join_
     assert_eq!(tanks.len(), 5, "{orders:?}");
     assert_eq!(off.slots.len(), 10);
     let (rally, forward) = off.rally.as_ref().and_then(RallyLine::anchor).unwrap();
-    assert!((distance(rally, target) / 32. - 35.).abs() < 1.5, "rally {rally:?} target {target:?}");
+    assert!(
+        (distance(rally, target) / 32. - 35.).abs() < 1.5,
+        "rally {rally:?} target {target:?}"
+    );
     for p in off.slots.values() {
         let ahead = (p.0 - rally.0) * forward.0 + (p.1 - rally.1) * forward.1;
-        assert!(ahead < -32., "infantry post {p:?} is not behind the Tank line");
+        assert!(
+            ahead < -32.,
+            "infantry post {p:?} is not behind the Tank line"
+        );
     }
     let mut new = s.entities.iter().find(|e| e.id == 1000).unwrap().clone();
     new.id = 2000;
@@ -271,7 +280,10 @@ fn tank_wave_forms_a_rally_line_35_tiles_short_and_new_production_does_not_join_
     s.tick += 9;
     let orders = step(&mut off, &start, &s, &sites, Claims::default());
     assert_eq!(
-        orders.iter().filter(|r| matches!(r, AiActionRequest::PointTanks { .. })).count(),
+        orders
+            .iter()
+            .filter(|r| matches!(r, AiActionRequest::PointTanks { .. }))
+            .count(),
         5,
         "{orders:?}"
     );
@@ -335,7 +347,10 @@ fn armored_wave_launches_on_the_rally_gates_without_waiting_for_infantry() {
     s.tick += 9;
     step(&mut off, &start, &s, &sites, Claims::default());
     for id in (1000..1015).collect::<Vec<_>>() {
-        assert!(off.launched.contains(&id), "{id} did not launch with the wave");
+        assert!(
+            off.launched.contains(&id),
+            "{id} did not launch with the wave"
+        );
     }
     assert!(!off.launched.contains(&3000));
 }
@@ -364,7 +379,10 @@ fn attacking_tag_requires_an_accepted_launch_not_just_activation_or_staging() {
         off.step(&f, &mut actions, &claims);
         let tags = actions.take_chat_tags();
         if tick == 0 {
-            assert!(!tags.contains(&AiChatTag::Attacking), "pointing is not attacking");
+            assert!(
+                !tags.contains(&AiChatTag::Attacking),
+                "pointing is not attacking"
+            );
         } else {
             assert!(tags.contains(&AiChatTag::Attacking));
             assert!(actions
