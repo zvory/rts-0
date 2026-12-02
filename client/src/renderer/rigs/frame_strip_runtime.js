@@ -190,7 +190,7 @@ function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback 
 export function frameStripVisualFacing(stripOrEntity, maybeEntity = null, renderContext = null, frameIndex = null) {
   const strip = maybeEntity ? stripOrEntity : null;
   // Oblique directional art already contains the view of the upright body.
-  if (strip?.directional) return 0;
+  if (strip?.directional || strip?.uprightBillboard) return 0;
   const entity = maybeEntity ?? stripOrEntity;
   const resolvedFrame = frameIndex ?? frameStripFrameIndex(strip, entity, renderContext ?? {});
   const facingOffset = frameStripFacingOffset(strip, resolvedFrame);
