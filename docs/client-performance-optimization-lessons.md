@@ -273,6 +273,24 @@ Client dirty-row fog rendering has not been implemented. The measured client fog
 about 0.3 ms/frame in the 2026-07-18 audit, so it is a valid exact-work reduction with a small
 ceiling, not a leading route to doubling FPS.
 
+### Presentation entity preparation and assembly: merged exact win
+
+The 2026-12-02 pass reduced main-thread allocation in `prepareEntitySnapshots` and
+`PresentationFrameAssembler.assemble` without changing any record: reusable per-call traversal
+scratch, a primitive fast path in the root clone (values still read before cloning, matching
+`Object.entries`), closure-free entity pushes, pre-frozen anchors, and one frozen `visualBounds`
+record per stat/dao-scale/tile size shared across entities and frames. Hellhole medians of three
+uncapped runs (experimental graphics on / off): `match.frameEntityViews` 1.011→0.824 /
+1.015→0.841 ms, `match.presentationFrame` 0.904→0.668 / 0.885→0.661 ms, `frame.work`
+4.165→3.718 / 4.015→3.664 ms. A randomized old-versus-new harness compared prepared interactions,
+debug counters, frozenness, key order and structured-clone output; 16 seeded ticks were
+pixel-identical with experimental graphics on and off.
+
+`scripts/client-render-parity.mjs` is not deterministic for Hellhole ticks below roughly 120: the
+same commit flips between two renderings at ticks 2, 57, 72 and 98 across runs, so a
+baseline-versus-baseline control can pass by chance. Select parity ticks from 120 onward (or run
+the control several times) before treating an early-tick difference as a regression.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.
