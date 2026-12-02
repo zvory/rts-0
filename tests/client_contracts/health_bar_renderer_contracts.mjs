@@ -8,6 +8,9 @@ import {
 import { buildingProgressStatus } from "../../client/src/renderer/entity_state.js";
 import { assert } from "./assertions.mjs";
 import { installFakePixi } from "./pixi_fakes.mjs";
+import {renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
+import {STRIP as mortarPrototype} from '../../client/src/renderer/rigs/mortar_prototype_metadata.js';
+import {createInspectionPngPixiFactory,FakeContainer} from '../helpers/rig_inspection_pixi.mjs';
 
 const restorePixi = installFakePixi();
 try {
@@ -29,6 +32,20 @@ try {
     }, 1);
   };
   const bar = makeBar();
+  // A static Lab override has no infantry/setup animation flags, but its bar
+  // must still clear the authored tube rather than use the legacy body radius.
+  const mortar={id:77,kind:KIND.MORTAR_TEAM,x:100,y:120,hp:75,maxHp:75};
+  const mortarHarness={_liveRigPools:{liveUnitRigs:new Map()},_seen:{liveUnitRigs:new Set()},
+    layers:{units:new FakeContainer()},_rigPixiFactory:createInspectionPngPixiFactory()};
+  const mortarInstance=renderFrameStripUnit(mortarHarness,mortar,mortarPrototype,{},
+    {poolName:'liveUnitRigs',layerName:'units',renderContext:{now:0}});
+  const mortarBar=makeBar();
+  _hpBar.call(mortarHarness,mortarBar,mortar);
+  const tubeTop=mortar.y+(mortarPrototype.poseGeometry.frameBounds[0].y
+    -mortarPrototype.frameOrigins[0][1])*mortarPrototype.worldScale;
+  assert(mortarInstance.visualTopY===tubeTop,'static frame publishes its authored visible top');
+  assert(mortarBar.y===tubeTop-8,'static mortar HP bar clears the tube by eight world pixels');
+  mortarInstance.destroy();
   _hpBar.call({ _map: { tileSize: 32 } }, bar, {
     kind: KIND.RIFLEMAN,
     owner: 1,

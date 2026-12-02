@@ -380,6 +380,9 @@ class FrameStripUnitInstance {
     } else if (this.strip.poseSequence) {
       const top = this.strip.infantryAnimation ? this.strip.poseGeometry.frameBounds[frameIndex].y : this.strip.poseGeometry.topByDirection[this.poseDirection];
       this.visualTopY = ground.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
+    } else if (this.strip.poseGeometry?.frameBounds?.[frameIndex]) {
+      const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
+      this.visualTopY = ground.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     }
     setPoint(this.sprite.position, spriteOffset.x, spriteOffset.y);
     this.sprite.alpha = 1;

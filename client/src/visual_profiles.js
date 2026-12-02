@@ -1,3 +1,4 @@
+import {STRIP as MORTAR_PROTOTYPE} from './renderer/rigs/mortar_prototype_metadata.js';
 import {STRIPS as AT_GUN_ALL_PAINTED_RAW} from './renderer/rigs/anti_tank_all_painted_metadata.js';
 import {STRIPS as AT_GUN_SIXTEEN_RAW} from './renderer/rigs/anti_tank_sixteen_review_metadata.js';
 import {scaleAntiTankStrip} from './renderer/rigs/anti_tank_visual_scale.js';
@@ -175,6 +176,7 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
+ Object.freeze({id:'mortar-directional-prototype',label:'Mortar NE candidate',description:'Unapproved static northeast prototype. Every bearing displays this single view; setup, recoil and directional shadows are not authored.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,3),frameStripOverrides:[{id:'mortar-directional-prototype',kind:KIND.MORTAR_TEAM,strip:MORTAR_PROTOTYPE}]}),
 Object.freeze({id:'anti-tank-cardinals',label:'Anti-tank approved cardinals',description:'User-approved north, east, south and west views at 75 percent of the reviewed size: eight setup poses, fixed-leg recoil, and grounded sloped trails.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1920,2),frameStripOverrides:[{id:'anti-tank-cardinals',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_CARDINAL}]}),
  Object.freeze({id:'anti-tank-all-painted',label:'AT16: shared scale, approved NE/SW art',description:'Approved NE/SW artwork plus fourteen fresh cartoon RTS candidates, all calibrated to the same wheel diameter with the requested 75 percent scale. Eight setup and four fixed-leg recoil frames per direction.',mapTiltDegrees:35,initialCamera:cameraSnapshot(1725,1925,1.5),frameStripOverrides:[{id:'anti-tank-all-painted',kind:KIND.ANTI_TANK_GUN,strip:scaleAntiTankStrip(AT_GUN_ALL_PAINTED_RAW[0]),directionalStrips:AT_GUN_ALL_PAINTED_RAW.map(strip=>scaleAntiTankStrip(strip))}]}),
  Object.freeze({id:'anti-tank-sixteen-review',label:'AT16: 6 painted + 10 model previews',description:'All sixteen bearings at 75 percent scale. Six accepted painted views plus ten flat 3D model references: painted generation is blocked by the image tool. Eight setup and four rigid-upper recoil poses per direction.',mapTiltDegrees:35,initialCamera:cameraSnapshot(1725,1925,1.5),frameStripOverrides:[{id:'anti-tank-sixteen-review',kind:KIND.ANTI_TANK_GUN,strip:scaleAntiTankStrip(AT_GUN_SIXTEEN_RAW[0]),directionalStrips:AT_GUN_SIXTEEN_RAW.map(strip=>scaleAntiTankStrip(strip))}]}),
