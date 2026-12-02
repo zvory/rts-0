@@ -285,6 +285,24 @@ Removing a container while retaining the same children is not equivalent to baki
 parts into one sprite. Any future node-count experiment must report the actual reduction in live
 Pixi children and complete frame work.
 
+### Minimap unit icons: exact per-layer overhead cut
+
+The minimap was about 28% of busy main-thread time in `fixed-roster-hellhole-stream` (about 774
+icon layers per frame for about 450 entities). Replacing per-layer `save()`/`restore()` with an
+identity `setTransform` reset (same `translate`/`rotate`/`scale` calls in the same order) and
+removing per-layer string keys cut paired in-page minimap render time from 1.43 to 1.21 ms and the
+harness `match.minimap` per-frame median from 1.73 to 1.47 ms, with zero differing pixels over
+about 1,180 frames (about 245 stream ticks) in a CPU-raster A/B comparison.
+
+Dead ends: per-call canvas cost dominates what remains. Composing the layer matrix in JavaScript
+for one `setTransform` is not exact, because Blink records `rotate()` as float degrees for Skia.
+`ImageBitmap` sprites did not change `drawImage` cost in a microbenchmark. Caching the minimap
+pose across frames, or skipping `layers()` for some entities, changes the animation history
+(`motion`, setup records). The same-code control showed that history is call-sensitive.
+For GPU-canvas A/B readbacks, Chrome may move the canvas to CPU raster after repeated
+`getImageData`. The one frame where that switch happens differs even for identical code, so use
+`--disable-accelerated-2d-canvas` for exact parity.
+
 ### Fog experiments: keep server and client work separate
 
 [PR #1053](https://github.com/zvory/rts-0/pull/1053) sampled ordinary authoritative server fog at 15

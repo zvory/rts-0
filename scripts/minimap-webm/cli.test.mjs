@@ -78,7 +78,7 @@ test('shared live/export portraits cache drawing, preserve scale and rotate with
   };
   const image = { width: 100, height: 50 };
   const icons = new MinimapUnitIcons({ createCanvas, loadImage: async () => { loads++; return image; } });
-  const ctx = { save() {}, restore() {}, translate() {}, rotate: x => rotations.push(x),
+  const ctx = { save() {}, restore() {}, setTransform() {}, translate() {}, rotate: x => rotations.push(x),
     drawImage: (...args) => draws.push(args) };
   const entity = { kind: 'machine_gunner', facing: 1 };
   icons.draw(ctx, entity, '#0072b2', { x: 0, y: 0 }, 480);
@@ -175,7 +175,7 @@ test('articulated minimap layers follow live facing and setup without loading ea
     },
   });
   await icons.prepare([{ kind: 'tank', color: '#0072b2' }, { kind: 'anti_tank_gun', color: '#0072b2' }]);
-  const ctx = { save() {}, restore() {}, translate() {}, drawImage() {}, rotate: a => rotations.push(a) };
+  const ctx = { save() {}, restore() {}, setTransform() {}, translate() {}, drawImage() {}, rotate: a => rotations.push(a) };
   const draw = e => icons.draw(ctx, e, '#0072b2', { x: 0, y: 0 }, 480);
   draw({ kind: 'tank', facing: 1, weaponFacing: 2 });
   draw({ kind: 'anti_tank_gun', facing: 1, weaponFacing: 2, setupFacing: 3, setupState: 'packed' });
@@ -210,7 +210,7 @@ test('live minimap primes animation frames before the first setup or firing tran
     },
   });
   let draws = 0;
-  const context = { globalAlpha: 1, save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+  const context = { globalAlpha: 1, save() {}, restore() {}, setTransform() {}, translate() {}, rotate() {}, scale() {},
     drawImage() { draws++; } };
   const entity = { id: 1, kind: 'machine_gunner', setupState: 'packed' };
   icons.beginFrame([entity], {}, 0);
@@ -269,7 +269,7 @@ test('minimap uses production setup frames and shot envelopes, with a bounded im
   await icons.prepare([{ kind: 'tank', color: '#0072b2' }, { kind: 'machine_gunner', color: '#0072b2' }]);
   const count = requested.length;
   let visibleDraws = 0;
-  const context = { globalAlpha: 1, save() {}, restore() {}, translate() {}, rotate() {}, scale() {}, drawImage() { visibleDraws++; } };
+  const context = { globalAlpha: 1, save() {}, restore() {}, setTransform() {}, translate() {}, rotate() {}, scale() {}, drawImage() { visibleDraws++; } };
   for (let i = 0; i < 50; i++) {
     tank.weaponFacing = i / 7; recoil = i / 50;
     icons.beginFrame([tank], state, 2400 + i);

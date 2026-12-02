@@ -104,6 +104,7 @@ function recordingContext(label) {
     restore() {
       this.calls.push({ op: "restore" });
     },
+    setTransform(...args) { this.calls.push({ op: "setTransform", args }); },
     beginPath() {
       this.calls.push({ op: "beginPath" });
     },
