@@ -1,10 +1,17 @@
-//! Loss-triggered Pressure-style cohorts, following a scout-ranked attack queue.
+//! Loss-triggered cohorts, following a scout-ranked attack queue. A wave with Tanks forms a rally
+//! line 35 tiles short of the target along the ground route, points, and advances in lanes through
+//! it; its infantry stage just behind that line and attack-move when the line launches.
 use super::{Claims, Role};
 use crate::sdk::{
     AiActions, AiBaseSiteId, AiChatTag, AiEntity, AiEntityState, AiFrame, AiRulebook, EntityKind,
     UnitGroup, WorldQueries,
 };
+use crate::shared_tactics::rally_line::{RallyLine, RallyPhase};
 use crate::shared_tactics::{ground_reachable, StagingLine};
+/// A Tank wave's rally line stands this far short of the target, along the ground route.
+const OFFENSE_STANDOFF_TILES: f32 = 35.0;
+/// Infantry stage this many tiles behind the Tank line's last rank.
+const INFANTRY_BEHIND_TILES: f32 = 2.0;
 use rts_rules::math::GameplayMath as _;
 use std::collections::{BTreeMap, BTreeSet};
 type Point = (f32, f32);
@@ -22,6 +29,8 @@ pub(super) struct EcoOffense {
     launched: BTreeSet<u32>,
     orders: crate::order_memory::OrderMemory,
     failed: BTreeMap<u32, u32>,
+    /// The current Tank wave's rally line; `None` until a wave with Tanks forms.
+    rally: Option<RallyLine>,
 }
 pub(super) fn combat(kind: EntityKind) -> bool {
     matches!(
@@ -66,7 +75,8 @@ impl EcoOffense {
             })
             .count();
         format!(
-            "offense={state} target={:?} staged_tanks={ready}/{} launched={} remaining_targets={}",
+            "offense={state} rally={:?} target={:?} staged_tanks={ready}/{} launched={} remaining_targets={}",
+            self.rally.as_ref().map(RallyLine::phase),
             self.targets.get(self.index),
             tanks.len(),
             self.launched.len(),
@@ -137,6 +147,7 @@ impl EcoOffense {
         self.launched.clear();
         self.orders.clear();
         self.failed.clear();
+        self.rally = None;
     }
     fn clear(&self, frame: &AiFrame, target: Point) -> bool {
         let Some(id) = self.targets.get(self.index) else {
@@ -182,6 +193,54 @@ impl EcoOffense {
                 .owned()
                 .iter()
                 .any(|e| self.launched.contains(&e.id) && distance(e.position, target) <= 6. * size)
+    }
+    /// The Tank wave's rally line has launched: its Tanks already have lane attack-moves, so
+    /// record them, and send the wave's infantry (and other staged units) to the target.
+    #[allow(clippy::too_many_arguments)]
+    fn launch_rally_wave(
+        &mut self,
+        frame: &AiFrame,
+        actions: &mut AiActions,
+        claims: &Claims,
+        units: &[&AiEntity],
+        ready: &[&AiEntity],
+        rally_tanks: &[u32],
+        target: Point,
+    ) {
+        let followers = units
+            .iter()
+            .filter(|e| {
+                e.kind != EntityKind::Tank
+                    && self.cohort.contains(&e.id)
+                    && !claims.outranks(e.id, Role::Offense)
+            })
+            .chain(ready.iter().filter(|e| !self.cohort.contains(&e.id)))
+            .map(|e| e.id)
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect::<Vec<_>>();
+        for chunk in followers.chunks(rts_contract::MAX_UNITS_PER_COMMAND) {
+            if UnitGroup::new(chunk.iter().copied())
+                .and_then(|g| actions.attack_move(&g, target.0, target.1, false))
+                .is_ok()
+            {
+                for id in chunk {
+                    self.launched.insert(*id);
+                    self.slots.remove(id);
+                    self.orders.record_move(*id, frame.tick(), ());
+                }
+            }
+        }
+        for id in rally_tanks {
+            self.launched.insert(*id);
+            self.orders.record_move(*id, frame.tick(), ());
+        }
+        self.has_launched = true;
+        actions.announce(AiChatTag::Attacking);
+        self.cohort.clear();
+        // The next wave plans its own line and infantry staging.
+        self.rally = None;
+        self.line = None;
     }
     pub(super) fn step(&mut self, frame: &AiFrame, actions: &mut AiActions, claims: &Claims) {
         if !self.activated {
@@ -229,21 +288,6 @@ impl EcoOffense {
         for id in claims.released() {
             self.orders.forget(*id);
         }
-        if self.line.is_none() {
-            let Some(home) = frame.players().iter().find(|p| p.id == frame.player_id()) else {
-                return;
-            };
-            let size = frame.map().tile_size as f32;
-            let home = (
-                (home.start_tile.0 as f32 + 0.5) * size,
-                (home.start_tile.1 as f32 + 0.5) * size,
-            );
-            self.line = StagingLine::on_axis(frame.map(), home, target);
-            self.reachable = ground_reachable(frame.map(), home);
-        }
-        let Some(line) = self.line else {
-            return;
-        };
         let mut waiting = units
             .iter()
             .filter(|e| !self.launched.contains(&e.id))
@@ -254,6 +298,55 @@ impl EcoOffense {
         if self.cohort.is_empty() && (!self.has_launched || waiting.len() >= 20) {
             self.cohort.extend(waiting.iter().map(|e| e.id));
         }
+        // A wave with Tanks: they form the rally line, which decides when the wave launches.
+        let rally_tanks = waiting
+            .iter()
+            .filter(|e| {
+                e.kind == EntityKind::Tank
+                    && self.cohort.contains(&e.id)
+                    && !claims.outranks(e.id, Role::Offense)
+            })
+            .map(|e| e.id)
+            .collect::<Vec<_>>();
+        let armored = units
+            .iter()
+            .any(|e| e.kind == EntityKind::Tank && self.cohort.contains(&e.id));
+        let mut rally_phase = None;
+        if armored && !rally_tanks.is_empty() {
+            let rally = self
+                .rally
+                .get_or_insert_with(|| RallyLine::with_standoff(OFFENSE_STANDOFF_TILES));
+            rally_phase = Some(rally.step(frame, actions, &rally_tanks, target, target));
+        }
+        if self.line.is_none() {
+            let Some(home) = frame.players().iter().find(|p| p.id == frame.player_id()) else {
+                return;
+            };
+            let size = frame.map().tile_size as f32;
+            let home = (
+                (home.start_tile.0 as f32 + 0.5) * size,
+                (home.start_tile.1 as f32 + 0.5) * size,
+            );
+            self.line = if armored {
+                // Infantry stand just behind the Tank line's last rank, facing the same way.
+                self.rally.as_ref().and_then(|rally| {
+                    let (center, forward) = rally.anchor()?;
+                    let back = (rally.ranks().max(1) as f32 * 2. + INFANTRY_BEHIND_TILES) * size;
+                    Some(StagingLine::at(
+                        (center.0 - forward.0 * back, center.1 - forward.1 * back),
+                        forward,
+                    ))
+                })
+            } else {
+                StagingLine::on_axis(frame.map(), home, target)
+            };
+            if self.line.is_some() {
+                self.reachable = ground_reachable(frame.map(), home);
+            }
+        }
+        let Some(line) = self.line else {
+            return;
+        };
         let size = frame.map().tile_size as f32;
         // Spread the full cohort over exactly three ranks, each two tiles behind the last.
         let armor_columns = waiting
@@ -264,7 +357,9 @@ impl EcoOffense {
             .max(1);
         let columns = waiting.len().div_ceil(3) + armor_columns * 2 + 4;
         for (rank_index, e) in waiting.iter().enumerate() {
-            if claims.outranks(e.id, Role::Offense) {
+            if claims.outranks(e.id, Role::Offense)
+                || (armored && e.kind == EntityKind::Tank && self.cohort.contains(&e.id))
+            {
                 continue;
             }
             if !self.slots.contains_key(&e.id)
@@ -341,19 +436,13 @@ impl EcoOffense {
             })
             .map(|e| value(book, e))
             .sum::<f64>();
-        let cohort_tanks = units
-            .iter()
-            .filter(|e| self.cohort.contains(&e.id) && e.kind == EntityKind::Tank)
-            .count();
-        let ready_tanks = ready
-            .iter()
-            .filter(|e| self.cohort.contains(&e.id) && e.kind == EntityKind::Tank)
-            .count();
-        // Armor leads the offensive: late infantry cannot hold an assembled Tank force.
-        // Count the frozen cohort, including unslotted/borrowed Tanks, rather than only
-        // units that were successfully assigned a post or fresh production at home.
-        let wave_ready = if cohort_tanks > 0 {
-            ready_tanks * 10 >= cohort_tanks * 9
+        // Armor leads the offensive: the rally line's own gates launch a Tank wave, and late
+        // infantry cannot hold it. Infantry-only waves keep the value gate below.
+        if armored && rally_phase == Some(RallyPhase::Advancing) {
+            self.launch_rally_wave(frame, actions, claims, &units, &ready, &rally_tanks, target);
+        }
+        let wave_ready = if armored {
+            false
         } else {
             required > 0. && assembled >= required * 0.9 && ready.len() >= 20.min(self.cohort.len())
         };
