@@ -82,6 +82,24 @@ const ENEMY_FIGHT_TILES: f32 = 12.0;
 const RETREAT_RATIO: f32 = 1.5;
 /// Re-issue an unchanged order to a non-fighting unit at most this often.
 const REORDER_TICKS: u32 = 90;
+/// Enemy units seen only by their own fire (a unit shooting from forest, see
+/// `AiFrame::revealed_enemies`) are remembered where they fired from for this long: a reveal lasts
+/// 6.5 s and a settled machine gun fires in bursts. They always count in fights, but pull the army
+/// only while the main Nexus is losing HP (`MAIN_HIT_TICKS`). (Wald des Todes vs Rush as side 2:
+/// Rush machine guns firing from the forest beside the main were invisible to the army, which left
+/// on its timing attack and lost the main in 3 of 5 games. Chasing every remembered shooter cost
+/// more than it saved: vs Jeff's AI the Gather army marched ~80 tiles to one rifleman, and vs Rush
+/// the starters walked into the forest after riflemen hitting mines and died.)
+const SHOOTER_MEMORY_TICKS: u32 = TICK_HZ * 15;
+/// An own building that loses HP with no known armed enemy this close has an unseen attacker: a
+/// threat of this power at the building for this long. Like a remembered shooter it pulls the army
+/// (which reveals the shooter when it fires again) only while the main is losing HP...
+const HIDDEN_HIT_TILES: f32 = 12.0;
+const HIDDEN_HIT_POWER: f32 = 2.0;
+const HIDDEN_HIT_TICKS: u32 = TICK_HZ * 10;
+/// ...and while the main Nexus is losing HP, by anyone, the threat at home counts at least
+/// `MAIN_RECALL_POWER` (one machine gun, 1.7, would never bring the army back).
+const MAIN_HIT_TICKS: u32 = TICK_HZ * 5;
 
 /// Orders to issue this decision: (point bucket x, y, attack) -> units.
 type Plan = BTreeMap<(i64, i64, bool), Vec<u32>>;
@@ -134,6 +152,14 @@ pub(super) struct Army {
     stances: BTreeMap<u32, Stance>,
     /// The army's centre (last decision).
     last_centre: Option<(f32, f32)>,
+    /// Enemy units last seen only by their fire: id -> (the unit as seen, tick).
+    shooters: BTreeMap<u32, (AiEntity, u32)>,
+    /// Own buildings' HP at the last decision.
+    building_hp: BTreeMap<u32, u32>,
+    /// Own buildings hit with no known attacker near: (position, tick).
+    hidden_hits: Vec<((f32, f32), u32)>,
+    /// When the main Nexus last lost HP.
+    main_hit: Option<u32>,
 }
 
 /// Where the army waits and new units rally: in front of the Nexus nearest the enemy.
@@ -168,11 +194,22 @@ impl Army {
             .filter(|e| !(census.grounds_ready && e.kind == super::NOVICE))
             .collect();
         self.orders.retain(|id, _| all.iter().any(|f| f.id == *id));
+        // Armed enemies in sight, plus those seen only by their own fire (remembered a while).
+        for e in frame.revealed_enemies().iter().filter(|e| armed_enemy(e)) {
+            self.shooters.insert(e.id, (e.clone(), census.tick));
+        }
+        let in_sight: BTreeSet<u32> = frame.visible_enemies().iter().map(|e| e.id).collect();
+        self.shooters.retain(|id, (_, at)| {
+            !in_sight.contains(id) && census.tick.saturating_sub(*at) < SHOOTER_MEMORY_TICKS
+        });
+        let shooters: Vec<AiEntity> = self.shooters.values().map(|(e, _)| e.clone()).collect();
         let enemies: Vec<&AiEntity> = frame
             .visible_enemies()
             .iter()
             .filter(|e| armed_enemy(e))
+            .chain(shooters.iter())
             .collect();
+        self.note_hits(frame, census, &enemies);
         let mut plan: Plan = BTreeMap::new();
         let staging = staging(frame, census);
         let pushing = self.mode == Mode::Attack
@@ -200,7 +237,25 @@ impl Army {
             self.issue(plan, actions);
             return;
         }
-        let threat = base_threat(frame, &enemies, tile);
+        // Unseen shooters and hits pull the army only while the main is losing HP.
+        let main_hit = self
+            .main_hit
+            .is_some_and(|at| census.tick.saturating_sub(at) < MAIN_HIT_TICKS);
+        let threat_enemies: Vec<&AiEntity> = if main_hit {
+            enemies.clone()
+        } else {
+            frame
+                .visible_enemies()
+                .iter()
+                .filter(|e| armed_enemy(e))
+                .collect()
+        };
+        let threat = base_threat(frame, &threat_enemies, tile).or_else(|| {
+            self.hidden_hits
+                .last()
+                .filter(|_| main_hit)
+                .map(|(at, _)| (*at, HIDDEN_HIT_POWER))
+        });
         let total_power: f32 = fighters.iter().map(|f| power(f)).sum();
         // The guards join an attack, so they count for starting one.
         let reserve: f32 = all
@@ -224,11 +279,14 @@ impl Army {
             .iter()
             .filter(|e| e.kind == EntityKind::Tank && dist(e.position, centre) <= 14.0 * tile)
             .count();
-        let main_threat: f32 = enemies
+        let mut main_threat: f32 = threat_enemies
             .iter()
             .filter(|e| dist(e.position, census.home) <= MAIN_THREAT_TILES * tile)
             .map(|e| power(e))
             .sum();
+        if main_hit {
+            main_threat = main_threat.max(MAIN_RECALL_POWER);
+        }
         let finishing = ours >= theirs * 1.5
             && frame
                 .visible_enemies()
@@ -313,6 +371,42 @@ impl Army {
             self.order_unit(f, point, attack, casters, census, &mut plan);
         }
         self.issue(plan, actions);
+    }
+
+    /// Record own building HP losses: the main Nexus being hit, and hits with no known armed enemy
+    /// within `HIDDEN_HIT_TILES` (an unseen attacker).
+    fn note_hits(&mut self, frame: &AiFrame, census: &Census, enemies: &[&AiEntity]) {
+        let tick = census.tick;
+        let reach = HIDDEN_HIT_TILES * census.tile;
+        let main = frame
+            .owned()
+            .iter()
+            .filter(|e| e.kind == NEXUS && dist(e.position, census.home) <= 4.0 * census.tile)
+            .map(|e| e.id)
+            .min();
+        let mut hp = BTreeMap::new();
+        for b in frame.owned().iter().filter(|e| e.kind.is_building()) {
+            hp.insert(b.id, b.health.current);
+            if self
+                .building_hp
+                .get(&b.id)
+                .is_none_or(|before| b.health.current >= *before)
+            {
+                continue;
+            }
+            if Some(b.id) == main {
+                self.main_hit = Some(tick);
+            }
+            if !enemies
+                .iter()
+                .any(|e| dist(e.position, b.position) <= reach)
+            {
+                self.hidden_hits.push((b.position, tick));
+            }
+        }
+        self.building_hp = hp;
+        self.hidden_hits
+            .retain(|(_, at)| tick.saturating_sub(*at) < HIDDEN_HIT_TICKS);
     }
 
     fn issue(&self, plan: Plan, actions: &mut AiActions) {
