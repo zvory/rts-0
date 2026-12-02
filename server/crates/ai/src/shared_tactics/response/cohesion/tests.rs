@@ -1,3 +1,4 @@
+use rts_rules::math::GameplayMath as _;
 use super::*;
 use crate::sdk::actions::AiActionRequest;
 use rts_sim::game::{Game, PlayerInit};
@@ -583,7 +584,7 @@ fn ready_distant_tanks_form_point_then_advance_through_the_enemy() {
     // Facing the enemy, the line attack-moves past it.
     for (id, (x, y)) in &moves {
         let e = s.entities.iter_mut().find(|e| e.id == *id).unwrap();
-        e.facing = Some((enemy.1 - y).atan2(enemy.0 - x));
+        e.facing = Some((enemy.1 - y).det_atan2(enemy.0 - x));
     }
     s.tick += 9;
     let orders = run(&mut response, &start, &s);

@@ -223,6 +223,8 @@ impl IncidentResponse {
         if self.contacts.is_empty() {
             self.orders.clear();
             self.fighting.clear();
+            // A later incident plans its own line rather than reusing this one's anchor.
+            self.rally = Default::default();
             return ResponsePlan {
                 active: BTreeSet::new(),
                 released: std::mem::take(&mut self.responders),
