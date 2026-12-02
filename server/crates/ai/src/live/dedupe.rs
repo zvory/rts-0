@@ -35,6 +35,12 @@ const REFRESH_TICKS: u32 = 300;
 /// dedupe. A third of the moves the strict bench dropped were to units that had not moved in 2 s.
 const STUCK_STEP_TILES: f32 = 0.25;
 const STUCK_TICKS: u32 = 60;
+/// `ddprog`: a unit walking on a Move/AttackMove that has not got this much nearer its goal in
+/// `PROGRESS_TICKS` is not carrying the order out (an attack-move that chased an enemy walks on
+/// along the chase); its repeated order goes. Without it, Schone Tage side 2 vs Rush AI fell from
+/// 22-4-4 to 12-10-8 on 30 fresh seeds, and keeping every AttackMove repeat won back most of it.
+const PROGRESS_STEP_TILES: f32 = 0.25;
+const PROGRESS_TICKS: u32 = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Sig {
@@ -50,6 +56,9 @@ pub(super) struct OrderDedupe {
     last: BTreeMap<u32, (u32, Vec<Sig>)>,
     /// `ddstuck`: per unit, where it was last seen to have moved `STUCK_STEP_TILES`, and when.
     moved: BTreeMap<u32, (f32, f32, u32)>,
+    /// `ddprog`: per unit, its Move/AttackMove goal, the nearest it has been to it, and when it
+    /// last got `PROGRESS_STEP_TILES` nearer.
+    progress: BTreeMap<u32, (f32, f32, f32, u32)>,
 }
 
 struct Now {
@@ -121,20 +130,37 @@ fn same(a: &[Sig], b: &[Sig], near: f32) -> bool {
         })
 }
 
-/// Why the unit counts as still carrying out `first`, if it does.
-fn carrying_out(now: &Now, first: Sig, arrived: f32) -> Option<&'static str> {
+/// Bench ablation switches: `ddnoam`/`ddnomv`/`ddnohold`/`ddnoatk` never drop that order kind.
+fn kind_deduped(first: Sig) -> bool {
+    let on = |name| !crate::ai_core::profiles::jeff_v1_1_feature_off(name);
+    match first {
+        Sig::AttackMove(..) => !on("ddnoam"),
+        Sig::Move(..) => !on("ddnomv"),
+        Sig::Hold => !on("ddnohold"),
+        Sig::Attack(_) => !on("ddnoatk"),
+    }
+}
+
+/// Why the unit counts as still carrying out `first`, if it does. `progressing`: it got nearer
+/// the Move/AttackMove goal lately (always true without `ddprog`).
+fn carrying_out(now: &Now, first: Sig, arrived: f32, progressing: bool) -> Option<&'static str> {
     let at = |x: f32, y: f32| (now.x - x).hypot(now.y - y) <= arrived;
     match first {
-        Sig::Hold => (!now.state_move).then_some("holding"),
+        // `ddidle`: a repeated hold only changes nothing for a unit without a target (a hold clears
+        // the target, so a Tank re-picks it).
+        Sig::Hold => (!now.state_move
+            && (now.target.is_none()
+                || crate::ai_core::profiles::jeff_v1_1_feature_off("ddidle")))
+        .then_some("holding"),
         Sig::Move(x, y) => {
-            if now.state_move && !now.stuck {
+            if now.state_move && !now.stuck && progressing {
                 Some("moving")
             } else {
                 at(x, y).then_some("arrived")
             }
         }
         Sig::AttackMove(x, y) => {
-            if now.state_move && !now.stuck {
+            if now.state_move && !now.stuck && progressing {
                 Some("moving")
             } else if now.state_attack {
                 Some("fighting")
@@ -258,6 +284,10 @@ impl OrderDedupe {
         } else {
             ARRIVED_STRICT_TILES
         } * tile_size;
+        let track_progress = !crate::ai_core::profiles::jeff_v1_1_feature_off("ddprog");
+        if track_progress {
+            self.progress.retain(|id, _| now.contains_key(id));
+        }
         let mut drop: Vec<u32> = Vec::new();
         for (unit, chain) in chains {
             let Some((first_queued, chain)) = chain else {
@@ -268,10 +298,27 @@ impl OrderDedupe {
                 self.last.remove(&unit);
                 continue;
             }
+            let progressing = match (track_progress, chain[0], now.get(&unit)) {
+                (true, Sig::Move(x, y) | Sig::AttackMove(x, y), Some(at)) => {
+                    let dist = (at.x - x).hypot(at.y - y);
+                    let entry = self.progress.entry(unit).or_insert((x, y, dist, tick));
+                    if (entry.0 - x).hypot(entry.1 - y) > near {
+                        *entry = (x, y, dist, tick);
+                    } else if dist <= entry.2 - PROGRESS_STEP_TILES * tile_size {
+                        entry.2 = dist;
+                        entry.3 = tick;
+                    }
+                    tick.saturating_sub(entry.3) < PROGRESS_TICKS
+                }
+                _ => true,
+            };
             let why = self.last.get(&unit).and_then(|(when, sent)| {
-                if tick.saturating_sub(*when) < REFRESH_TICKS && same(sent, &chain, near) {
+                if tick.saturating_sub(*when) < REFRESH_TICKS
+                    && same(sent, &chain, near)
+                    && kind_deduped(chain[0])
+                {
                     now.get(&unit)
-                        .and_then(|now| carrying_out(now, chain[0], arrived))
+                        .and_then(|now| carrying_out(now, chain[0], arrived, progressing))
                 } else {
                     None
                 }
@@ -282,6 +329,13 @@ impl OrderDedupe {
                 }
                 drop.push(unit);
             } else {
+                // A sent order restarts the unit's progress clock from where it stands.
+                if let (true, Sig::Move(x, y) | Sig::AttackMove(x, y), Some(at)) =
+                    (track_progress, chain[0], now.get(&unit))
+                {
+                    self.progress
+                        .insert(unit, (x, y, (at.x - x).hypot(at.y - y), tick));
+                }
                 self.last.insert(unit, (tick, chain));
             }
         }
