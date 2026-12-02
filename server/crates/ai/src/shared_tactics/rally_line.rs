@@ -7,7 +7,9 @@
 //! forward to the goal; stragglers are never waited for. New Tanks get slots on the same line; the
 //! line itself moves only once, if the enemy moves more than 8 tiles before launch.
 use super::{distance, Point};
-use crate::sdk::{AiActions, AiEntity, AiEntityState, AiFrame, EntityKind, UnitGroup, WorldQueries};
+use crate::sdk::{
+    AiActions, AiEntity, AiEntityState, AiFrame, EntityKind, UnitGroup, WorldQueries,
+};
 use rts_rules::math::GameplayMath as _;
 use std::collections::BTreeMap;
 
@@ -69,7 +71,10 @@ fn route_rally(q: &WorldQueries, from: Point, enemy: Point, standoff: f32) -> Po
         return straight;
     };
     let points: Vec<Point> = route.iter().map(|p| p.as_tuple()).collect();
-    if points.first().is_some_and(|p| distance(*p, enemy) <= standoff) {
+    if points
+        .first()
+        .is_some_and(|p| distance(*p, enemy) <= standoff)
+    {
         return from;
     }
     for pair in points.windows(2) {
@@ -91,19 +96,38 @@ fn route_rally(q: &WorldQueries, from: Point, enemy: Point, standoff: f32) -> Po
 }
 
 /// Ideal slots, before snapping: front rank = Tanks nearest the enemy, each rank left to right.
-pub(crate) fn line_slots(tanks: &[(u32, Point)], rally: Point, forward: Point, gap: f32) -> Vec<(u32, Point)> {
+pub(crate) fn line_slots(
+    tanks: &[(u32, Point)],
+    rally: Point,
+    forward: Point,
+    gap: f32,
+) -> Vec<(u32, Point)> {
     let side = (-forward.1, forward.0);
     let mut order = tanks.to_vec();
-    order.sort_by(|a, b| dot(b.1, forward).total_cmp(&dot(a.1, forward)).then(a.0.cmp(&b.0)));
+    order.sort_by(|a, b| {
+        dot(b.1, forward)
+            .total_cmp(&dot(a.1, forward))
+            .then(a.0.cmp(&b.0))
+    });
     let mut out = Vec::new();
     for (r, rank) in order.chunks(RANK).enumerate() {
         let mut rank = rank.to_vec();
-        rank.sort_by(|a, b| dot(a.1, side).total_cmp(&dot(b.1, side)).then(a.0.cmp(&b.0)));
+        rank.sort_by(|a, b| {
+            dot(a.1, side)
+                .total_cmp(&dot(b.1, side))
+                .then(a.0.cmp(&b.0))
+        });
         let width = (rank.len() as f32 - 1.) * gap;
         for (i, (id, _)) in rank.iter().enumerate() {
             let along = i as f32 * gap - width / 2.;
             let back = r as f32 * gap;
-            out.push((*id, (rally.0 + side.0 * along - forward.0 * back, rally.1 + side.1 * along - forward.1 * back)));
+            out.push((
+                *id,
+                (
+                    rally.0 + side.0 * along - forward.0 * back,
+                    rally.1 + side.1 * along - forward.1 * back,
+                ),
+            ));
         }
     }
     out
@@ -128,7 +152,9 @@ impl RallyLine {
     fn plan(&mut self, frame: &AiFrame, tanks: &[&AiEntity], enemy: Point, goal: Point) {
         let tile = frame.map().tile_size as f32;
         let n = tanks.len() as f32;
-        let centroid = tanks.iter().fold((0., 0.), |a, t| (a.0 + t.position.0 / n, a.1 + t.position.1 / n));
+        let centroid = tanks.iter().fold((0., 0.), |a, t| {
+            (a.0 + t.position.0 / n, a.1 + t.position.1 / n)
+        });
         let q = WorldQueries::new(frame);
         let (rally, forward) = match self.anchor {
             Some(anchor) => anchor,
@@ -148,7 +174,10 @@ impl RallyLine {
         let reach = q
             .world_point(centroid.0, centroid.1)
             .and_then(|p| q.ground_reachability(p, EntityKind::Tank));
-        let ok = |p: Point| q.world_point(p.0, p.1).is_some_and(|w| reach.as_ref().is_none_or(|r| r.contains(w)));
+        let ok = |p: Point| {
+            q.world_point(p.0, p.1)
+                .is_some_and(|w| reach.as_ref().is_none_or(|r| r.contains(w)))
+        };
         // Open ground all the way to the rally point: a slot never sits across water from it.
         let sees_rally = |p: Point| {
             let steps = (distance(p, rally) / (tile * 0.5)).ceil().max(1.0) as i32;
@@ -170,7 +199,10 @@ impl RallyLine {
                             continue;
                         }
                         let p = (want.0 + dx as f32 * tile, want.1 + dy as f32 * tile);
-                        if ok(p) && sees_rally(p) && used.iter().all(|u| distance(*u, p) >= gap * 0.9) {
+                        if ok(p)
+                            && sees_rally(p)
+                            && used.iter().all(|u| distance(*u, p) >= gap * 0.9)
+                        {
                             best = Some(p);
                             break 'rings;
                         }
@@ -193,13 +225,19 @@ impl RallyLine {
         goal: Point,
     ) -> RallyPhase {
         let tile = frame.map().tile_size as f32;
-        let live: Vec<&AiEntity> = frame.owned().iter().filter(|e| members.contains(&e.id)).collect();
+        let live: Vec<&AiEntity> = frame
+            .owned()
+            .iter()
+            .filter(|e| members.contains(&e.id))
+            .collect();
         if live.is_empty() {
             return self.phase;
         }
         if !self.launched() {
             let newcomer = live.iter().any(|e| !self.slots.contains_key(&e.id));
-            let moved = !self.replanned && !self.slots.is_empty() && distance(self.enemy, enemy) > REPLAN_TILES * tile;
+            let moved = !self.replanned
+                && !self.slots.is_empty()
+                && distance(self.enemy, enemy) > REPLAN_TILES * tile;
             if moved {
                 self.replanned = true;
                 self.anchor = None;
@@ -225,15 +263,27 @@ impl RallyLine {
             })
         };
         let now = frame.tick();
-        let in_slots = live.iter().filter(|e| distance(e.position, target(e.id, false)) <= 1.5 * tile).count();
+        let in_slots = live
+            .iter()
+            .filter(|e| distance(e.position, target(e.id, false)) <= 1.5 * tile)
+            .count();
         // The form-up clock starts once half the line stands; pointing's clock starts at once.
         if self.phase != RallyPhase::Forming || in_slots * 2 >= live.len() {
             self.phase_since.get_or_insert(now);
         }
         let elapsed = self.phase_since.map(|since| now.saturating_sub(since));
         let next = match self.phase {
-            RallyPhase::Forming if gate(in_slots, live.len(), elapsed, FORM_TICKS) => Some(RallyPhase::Pointing),
-            RallyPhase::Pointing if gate(live.iter().filter(|e| aligned(e)).count(), live.len(), elapsed, POINT_TICKS) => {
+            RallyPhase::Forming if gate(in_slots, live.len(), elapsed, FORM_TICKS) => {
+                Some(RallyPhase::Pointing)
+            }
+            RallyPhase::Pointing
+                if gate(
+                    live.iter().filter(|e| aligned(e)).count(),
+                    live.len(),
+                    elapsed,
+                    POINT_TICKS,
+                ) =>
+            {
                 Some(RallyPhase::Advancing)
             }
             _ => None,
@@ -248,7 +298,10 @@ impl RallyLine {
         let advancing = self.launched();
         for e in &live {
             let fresh = !self.issued.contains_key(&e.id);
-            let stale = self.issued.get(&e.id).is_some_and(|t| now.saturating_sub(*t) >= REISSUE_TICKS)
+            let stale = self
+                .issued
+                .get(&e.id)
+                .is_some_and(|t| now.saturating_sub(*t) >= REISSUE_TICKS)
                 && e.state == AiEntityState::Idle;
             let t = target(e.id, advancing);
             let done = match self.phase {
@@ -258,7 +311,9 @@ impl RallyLine {
             if !(fresh || (stale && !done)) {
                 continue;
             }
-            let Ok(group) = UnitGroup::new([e.id]) else { continue };
+            let Ok(group) = UnitGroup::new([e.id]) else {
+                continue;
+            };
             let sent = match self.phase {
                 RallyPhase::Forming => actions.move_group(&group, t.0, t.1, false),
                 RallyPhase::Pointing => actions.point_tanks(&group, aim.0, aim.1, false),

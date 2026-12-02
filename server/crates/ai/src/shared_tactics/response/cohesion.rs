@@ -379,11 +379,15 @@ impl IncidentResponse {
             self.rally = RallyLine::default();
             return;
         };
-        let members: Vec<_> = frame.owned().iter().filter(|e| line.contains(&e.id)).collect();
-        let n = members.len().max(1) as f32;
-        let centre = members
+        let members: Vec<_> = frame
+            .owned()
             .iter()
-            .fold((0., 0.), |a, e| (a.0 + e.position.0 / n, a.1 + e.position.1 / n));
+            .filter(|e| line.contains(&e.id))
+            .collect();
+        let n = members.len().max(1) as f32;
+        let centre = members.iter().fold((0., 0.), |a, e| {
+            (a.0 + e.position.0 / n, a.1 + e.position.1 / n)
+        });
         let (dx, dy) = (enemy.0 - centre.0, enemy.1 - centre.1);
         let length = dx.det_hypot(dy).max(1.);
         let past = RALLY_PAST_TILES * size / length;

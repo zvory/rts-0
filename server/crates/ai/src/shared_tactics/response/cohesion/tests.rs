@@ -132,13 +132,19 @@ fn tank_response_recruits_two_per_enemy_but_commits_each_ready_compact_group() {
     let line: Vec<_> = orders
         .iter()
         .filter_map(|a| match a {
-            AiActionRequest::Move { units, x, y, .. } if units.iter().any(|id| (101..108).contains(id)) => {
+            AiActionRequest::Move { units, x, y, .. }
+                if units.iter().any(|id| (101..108).contains(id)) =>
+            {
                 Some((*x, *y))
             }
             _ => None,
         })
         .collect();
-    assert_eq!(line.len(), 5, "each ready distant Tank gets its own line slot: {orders:?}");
+    assert_eq!(
+        line.len(),
+        5,
+        "each ready distant Tank gets its own line slot: {orders:?}"
+    );
     assert!(line
         .iter()
         .all(|p| (distance(*p, (70.5 * 32., 60.5 * 32.)) - 15. * 32.).abs() <= 3. * 32.));
@@ -554,7 +560,11 @@ fn ready_distant_tanks_form_point_then_advance_through_the_enemy() {
             _ => None,
         })
         .collect();
-    assert_eq!(moves.len(), 4, "two Tanks per enemy Tank are recruited and lined up");
+    assert_eq!(
+        moves.len(),
+        4,
+        "two Tanks per enemy Tank are recruited and lined up"
+    );
     // Every Tank reaches its slot: the line points at the enemy.
     for (id, (x, y)) in &moves {
         let e = s.entities.iter_mut().find(|e| e.id == *id).unwrap();
@@ -563,7 +573,10 @@ fn ready_distant_tanks_form_point_then_advance_through_the_enemy() {
     s.tick += 9;
     let orders = run(&mut response, &start, &s);
     assert_eq!(
-        orders.iter().filter(|a| matches!(a, AiActionRequest::PointTanks { .. })).count(),
+        orders
+            .iter()
+            .filter(|a| matches!(a, AiActionRequest::PointTanks { .. }))
+            .count(),
         4,
         "{orders:?}"
     );
@@ -582,6 +595,9 @@ fn ready_distant_tanks_form_point_then_advance_through_the_enemy() {
         })
         .collect();
     assert_eq!(advances.len(), 4, "{orders:?}");
-    assert!(advances.iter().all(|x| *x > enemy.0), "lanes end past the enemy Tanks");
+    assert!(
+        advances.iter().all(|x| *x > enemy.0),
+        "lanes end past the enemy Tanks"
+    );
     assert_eq!(response.attacking_ids().len(), 4);
 }
