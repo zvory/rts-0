@@ -23,6 +23,9 @@ as the specimen does for its public enemy-start point, step count, and one-time 
 Frames and their collections are owned and stable-id ordered, so preserve that ordering or add an
 explicit stable tie-break when selecting candidates.
 
+Each `AiEntity` carries its public hull `facing` in radians (`atan2(dy, dx)`, world pixels with y
+growing down) when the snapshot shows one; `point_tanks` turns Tanks' hulls toward a point.
+
 An `AiFrame` contains owned entities, currently visible allies and enemies, remembered contacts,
 recipient-visible economy and production, public player starts and map data, static resource
 locations, and controller-inferred submitted builds. Remembered contacts are stale, resource

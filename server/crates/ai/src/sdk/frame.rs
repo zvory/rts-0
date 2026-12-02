@@ -266,6 +266,9 @@ pub struct AiEntity {
     /// Owner/ally only: Novices waiting inside a Tournament Grounds (`None` for every other kind
     /// and for enemies' Grounds).
     pub tournament_entrants: Option<u8>,
+    /// Hull heading in radians, `atan2(dy, dx)` in world pixels (y grows down), as the recipient
+    /// snapshot shows it. `None` for kinds without movement facing.
+    pub facing: Option<f32>,
 }
 
 impl AiEntity {
@@ -824,6 +827,7 @@ fn normalize_entity(
             item_radiance_tier: view.item_radiance_tier,
         }),
         tournament_entrants: view.tournament_entrants,
+        facing: view.facing,
     })
 }
 
