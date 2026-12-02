@@ -285,7 +285,7 @@ pub(super) fn power(e: &AiEntity) -> f32 {
 }
 
 /// Armed enemy units (not workers or buildings).
-pub(super) fn armed_enemy(e: &AiEntity) -> bool {
+pub(crate) fn armed_enemy(e: &AiEntity) -> bool {
     e.kind.is_unit()
         && e.health.current > 0
         && !matches!(e.kind, EntityKind::Worker)

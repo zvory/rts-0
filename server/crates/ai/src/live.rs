@@ -31,6 +31,7 @@ use rts_sim::game::entity::EntityKind;
 use rts_sim::game::Game;
 use rts_sim::protocol::{Snapshot, StartPayload};
 
+mod apm_queue;
 mod chat;
 mod factions;
 mod mirror;
@@ -317,6 +318,8 @@ pub struct AiController {
     custom_strategy: Option<Box<dyn AiStrategy>>,
     chat: chat::AiChat,
     strategy_initialized: bool,
+    /// Jeffs Cult's 200 APM cap (`apm_queue`); other profiles bypass it.
+    apm: apm_queue::ApmQueue,
     pressure_waves: crate::pressure::PressureWaves,
     retired_barracks: BTreeSet<u32>,
     rush_strategy: RushStrategy,
@@ -373,6 +376,7 @@ impl AiController {
             custom_strategy: None,
             chat: Default::default(),
             strategy_initialized: false,
+            apm: Default::default(),
             pressure_waves: Default::default(),
             retired_barracks: BTreeSet::new(),
             rush_strategy: Default::default(),
@@ -444,6 +448,16 @@ impl AiController {
     }
 
     pub fn think(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
+        let (start, snapshot, alive) = (context.start, context.snapshot, context.alive_player_ids);
+        let commands = self.think_uncapped(context);
+        if self.behavior_profile_id == JEFFS_CULT_ID {
+            self.apm.pass(self.player, start, snapshot, alive, commands)
+        } else {
+            commands
+        }
+    }
+
+    fn think_uncapped(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
         self.select_for_match(context.match_seed);
         if self.mirror.is_none() {
             let on = crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id)
