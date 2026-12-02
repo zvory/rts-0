@@ -6,6 +6,7 @@ import { flushRigDiagnosticCounts } from "./diagnostics.js";
 import { isImmutablePartSelection, normalizedPartSet, partSelectionKey } from "./part_selection.js";
 import { resolvePngSpriteTransform } from "./png_transform.js";
 import { applyWorldYDepth } from "../world_y_depth.js";
+import { sharedFrameTexture } from "./frame_texture_cache.js";
 
 const ATLAS_SPRITES_CACHE = new WeakMap();
 const ROUTE_COVERAGE_CACHE = new WeakMap();
@@ -221,8 +222,6 @@ class PngAtlasRigInstance {
     this.container.parent?.removeChild?.(this.container);
     for (const rec of this.parts.values()) {
       rec.display.destroy?.({ texture: false, textureSource: false });
-      rec.baseFrame.texture?.destroy?.(false);
-      for (const frame of rec.paletteFrames?.values?.() || []) frame.texture?.destroy?.(false);
     }
     this.parts.clear();
     this.container.destroy?.({ children: true });
@@ -230,10 +229,10 @@ class PngAtlasRigInstance {
 }
 
 function createFrameRecord(frame, baseTexture, pixiFactory) {
-  const rectangle = pixiFactory.createRectangle(frame.x, frame.y, frame.w, frame.h);
+  // Shared per source (frame_texture_cache.js); instances must not destroy it.
   return {
     frame,
-    texture: pixiFactory.createTexture(baseTexture, rectangle),
+    texture: sharedFrameTexture(pixiFactory, baseTexture, frame.x, frame.y, frame.w, frame.h),
   };
 }
 

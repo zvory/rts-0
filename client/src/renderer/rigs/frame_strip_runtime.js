@@ -5,6 +5,7 @@ import { riflemanEightFrame } from "./rifleman_eight_animation.js";
 import {infantryPoseFrame} from "./infantry_pose_animation.js";
 import { riflemanPoseFrame } from "./rifleman_pose_animation.js";
 import { updateUprightUnitSprite } from "../upright_unit_sprite.js";
+import { sharedFrameTexture } from "./frame_texture_cache.js";
 import { tankEightDirection, updateTankEightParts, destroyTankEightParts } from "./tank_eight_animation.js";
 import { teamPaintTextureFor } from "./team_paint.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
@@ -299,10 +300,10 @@ class FrameStripUnitInstance {
     const baseTexture = texture.source;
     const columns = Math.max(1, Math.trunc(finite(strip.frameColumns, frameCount)));
     for (let i = 0; i < frameCount; i += 1) {
-      const rectangle = pixiFactory.createRectangle((i % columns) * frameWidth, Math.floor(i / columns) * frameHeight, frameWidth, frameHeight);
-      this.frameTextures.push(pixiFactory.createTexture(baseTexture, rectangle));
+      const x = (i % columns) * frameWidth, y = Math.floor(i / columns) * frameHeight;
+      this.frameTextures.push(sharedFrameTexture(pixiFactory, baseTexture, x, y, frameWidth, frameHeight));
       if (strip.teamPaint && !silhouetteShadow) {
-        this.itemGlowFrames.push(pixiFactory.createTexture(sourceTexture.source, rectangle));
+        this.itemGlowFrames.push(sharedFrameTexture(pixiFactory, sourceTexture.source, x, y, frameWidth, frameHeight));
       }
     }
 
@@ -322,8 +323,8 @@ class FrameStripUnitInstance {
     this.trailTextures = [];
     if (strip.attackTrail && !silhouetteShadow) {
       for (let i = 0; i < strip.attackTrail.frameCount; i += 1) {
-        const rect = pixiFactory.createRectangle(i * frameWidth, strip.attackTrail.row * frameHeight, frameWidth, frameHeight);
-        this.trailTextures.push(pixiFactory.createTexture(baseTexture, rect));
+        this.trailTextures.push(sharedFrameTexture(pixiFactory, baseTexture,
+          i * frameWidth, strip.attackTrail.row * frameHeight, frameWidth, frameHeight));
       }
       this.trailSprite = pixiFactory.createSprite(this.trailTextures[0]);
       this.trailSprite.anchor?.set?.(0.5, 0.5);
@@ -417,11 +418,9 @@ class FrameStripUnitInstance {
     this.trenchMask = null;
     this.sprite?.destroy?.({ texture: false, textureSource: false });
     this.trailSprite?.destroy?.({ texture: false, textureSource: false });
-    for (const texture of this.trailTextures) texture?.destroy?.(false);
+    // Frame textures are shared per source (frame_texture_cache.js); never destroy them here.
     this.trailTextures = [];
-    for (const texture of this.frameTextures) texture?.destroy?.(false);
     this.frameTextures = [];
-    for (const texture of this.itemGlowFrames) texture.destroy?.(false);
     this.itemGlowFrames = [];
     this.container.destroy?.({ children: true });
   }
