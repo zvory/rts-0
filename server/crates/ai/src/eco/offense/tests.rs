@@ -135,65 +135,6 @@ fn trigger_waits_for_scouting_without_losing_its_latch() {
     assert!(off.has_targets());
 }
 #[test]
-fn staging_waits_for_a_cohort_and_new_production_does_not_postpone_it() {
-    let (start, mut s, sites) = scene();
-    let mut off = EcoOffense::default();
-    arm(&mut off, &frame(&start, &s, &sites));
-    let orders = step(&mut off, &start, &s, &sites, Claims::default());
-    assert!(!orders.is_empty());
-    assert!(off.launched.is_empty());
-    assert_eq!(off.cohort.len(), 15);
-    assert_eq!(off.slots.len(), 15);
-    let origin = off.slots[&1010];
-    let next = off.slots[&1011];
-    assert!((distance(origin, next) - 64.).abs() < 0.1);
-    let direction = ((next.0 - origin.0) / 64., (next.1 - origin.1) / 64.);
-    let depths = off
-        .slots
-        .values()
-        .map(|p| {
-            (((p.0 - origin.0) * direction.0 + (p.1 - origin.1) * direction.1) / 32.).round() as i32
-        })
-        .collect::<BTreeSet<_>>();
-    assert_eq!(depths, BTreeSet::from([0, 2, 4]));
-    let positions = off.slots.values().copied().collect::<Vec<_>>();
-    for (i, a) in positions.iter().enumerate() {
-        assert!(positions[i + 1..].iter().all(|b| distance(*a, *b) > 32.));
-    }
-    let mut new = s.entities.iter().find(|e| e.id == 1000).unwrap().clone();
-    new.id = 2000;
-    s.entities.push(new);
-    for e in &mut s.entities {
-        if let Some(p) = off.slots.get(&e.id) {
-            e.x = p.0;
-            e.y = p.1;
-        }
-    }
-    s.tick += 9;
-    let orders = step(&mut off, &start, &s, &sites, Claims::default());
-    let wave = orders
-        .iter()
-        .find_map(|r| match r {
-            AiActionRequest::AttackMove { units, .. } if units.len() > 1 => Some(units),
-            _ => None,
-        })
-        .unwrap();
-    assert_eq!(wave.len(), 15);
-    assert!(!wave.contains(&2000));
-    assert!(off.cohort.is_empty());
-    // Home defense borrows a launched unit, then releases it while it is still moving.
-    s.tick += 9;
-    s.entities.iter_mut().find(|e| e.id == 1000).unwrap().state = "move".into();
-    let orders = step(&mut off, &start, &s, &sites, {
-        let mut claims = Claims::default();
-        claims.release([1000]);
-        claims
-    });
-    assert!(orders
-        .iter()
-        .any(|r| matches!(r,AiActionRequest::AttackMove{units,..}if units==&[1000])));
-}
-#[test]
 fn base_clear_requires_observation_and_removes_enemy_buildings_before_restaging() {
     let (start, mut s, sites) = scene();
     let mut off = EcoOffense::default();
@@ -278,52 +219,141 @@ fn new_tanks_get_staging_orders_after_infantry_fills_the_center() {
     }
 }
 
-#[test]
-fn armored_wave_launches_with_ninety_percent_of_cohort_tanks_without_waiting_for_infantry() {
-    let (start, mut s, sites) = scene();
-    let template = s.entities.iter().find(|e| e.id == 1010).unwrap().clone();
-    for id in 2000..2005 {
-        let mut e = template.clone();
-        e.id = id;
-        s.entities.push(e);
+/// Single-Tank Move orders: the rally line's slot assignments.
+fn tank_moves(orders: &[AiActionRequest], s: &Snapshot) -> BTreeMap<u32, Point> {
+    let tank = |id: u32| s.entities.iter().any(|e| e.id == id && e.kind == "tank");
+    orders
+        .iter()
+        .filter_map(|r| match r {
+            AiActionRequest::Move {
+                units,
+                x,
+                y,
+                queued: false,
+            } if units.len() == 1 && tank(units[0]) => Some((units[0], (*x, *y))),
+            _ => None,
+        })
+        .collect()
+}
+/// Puts the cohort's infantry on their staging posts and its Tanks on their rally slots.
+fn obey(off: &EcoOffense, s: &mut Snapshot, tanks: &BTreeMap<u32, Point>) {
+    for e in &mut s.entities {
+        if let Some(p) = off.slots.get(&e.id).or_else(|| tanks.get(&e.id)) {
+            (e.x, e.y) = *p;
+        }
     }
+}
+fn face(s: &mut Snapshot, ids: &[u32], at: Point) {
+    for e in s.entities.iter_mut().filter(|e| ids.contains(&e.id)) {
+        e.facing = Some((at.1 - e.y).det_atan2(at.0 - e.x));
+    }
+}
+#[test]
+fn tank_wave_forms_a_rally_line_35_tiles_short_and_new_production_does_not_join_it() {
+    let (start, mut s, sites) = scene();
     let mut off = EcoOffense::default();
     arm(&mut off, &frame(&start, &s, &sites));
-    step(&mut off, &start, &s, &sites, Claims::default());
-    let tanks = s
-        .entities
+    let orders = step(&mut off, &start, &s, &sites, Claims::default());
+    let target = off.target(&frame(&start, &s, &sites)).unwrap();
+    assert!(off.launched.is_empty());
+    assert_eq!(off.cohort.len(), 15);
+    // Tanks take rally slots; only the ten infantry take staging posts behind them.
+    let tanks = tank_moves(&orders, &s);
+    assert_eq!(tanks.len(), 5, "{orders:?}");
+    assert_eq!(off.slots.len(), 10);
+    let (rally, forward) = off.rally.as_ref().and_then(RallyLine::anchor).unwrap();
+    assert!(
+        (distance(rally, target) / 32. - 35.).abs() < 1.5,
+        "rally {rally:?} target {target:?}"
+    );
+    for p in off.slots.values() {
+        let ahead = (p.0 - rally.0) * forward.0 + (p.1 - rally.1) * forward.1;
+        assert!(
+            ahead < -32.,
+            "infantry post {p:?} is not behind the Tank line"
+        );
+    }
+    let mut new = s.entities.iter().find(|e| e.id == 1000).unwrap().clone();
+    new.id = 2000;
+    s.entities.push(new);
+    obey(&off, &mut s, &tanks);
+    s.tick += 9;
+    let orders = step(&mut off, &start, &s, &sites, Claims::default());
+    assert_eq!(
+        orders
+            .iter()
+            .filter(|r| matches!(r, AiActionRequest::PointTanks { .. }))
+            .count(),
+        5,
+        "{orders:?}"
+    );
+    assert!(off.launched.is_empty());
+    let ids = tanks.keys().copied().collect::<Vec<_>>();
+    face(&mut s, &ids, target);
+    s.tick += 9;
+    let orders = step(&mut off, &start, &s, &sites, Claims::default());
+    let lanes = orders
         .iter()
-        .filter(|e| e.kind == "tank")
-        .map(|e| e.id)
-        .collect::<Vec<_>>();
-    assert_eq!(tanks.len(), 10);
-    for id in tanks.iter().take(8) {
-        let p = off.slots[id];
-        let e = s.entities.iter_mut().find(|e| e.id == *id).unwrap();
-        e.x = p.0;
-        e.y = p.1;
+        .filter(|r| matches!(r, AiActionRequest::AttackMove { units, .. } if units.len() == 1 && ids.contains(&units[0])))
+        .count();
+    assert_eq!(lanes, 5, "each Tank advances in its own lane: {orders:?}");
+    let infantry = orders
+        .iter()
+        .find_map(|r| match r {
+            AiActionRequest::AttackMove { units, .. } if units.len() > 1 => Some(units),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(infantry.len(), 10);
+    assert!(!infantry.contains(&2000));
+    assert!(off.cohort.is_empty());
+    // Home defense borrows a launched unit, then releases it while it is still moving.
+    s.tick += 9;
+    s.entities.iter_mut().find(|e| e.id == 1000).unwrap().state = "move".into();
+    let orders = step(&mut off, &start, &s, &sites, {
+        let mut claims = Claims::default();
+        claims.release([1000]);
+        claims
+    });
+    assert!(orders
+        .iter()
+        .any(|r| matches!(r,AiActionRequest::AttackMove{units,..}if units==&[1000])));
+}
+#[test]
+fn armored_wave_launches_on_the_rally_gates_without_waiting_for_infantry() {
+    let (start, mut s, sites) = scene();
+    let mut off = EcoOffense::default();
+    arm(&mut off, &frame(&start, &s, &sites));
+    let orders = step(&mut off, &start, &s, &sites, Claims::default());
+    let target = off.target(&frame(&start, &s, &sites)).unwrap();
+    let mut tanks = tank_moves(&orders, &s);
+    // Four of five Tanks reach the line (80%); one straggler and all infantry stay home.
+    let straggler = *tanks.keys().next().unwrap();
+    tanks.remove(&straggler);
+    for e in &mut s.entities {
+        if let Some(p) = tanks.get(&e.id) {
+            (e.x, e.y) = *p;
+        }
     }
     s.tick += 9;
     step(&mut off, &start, &s, &sites, Claims::default());
-    assert!(off.launched.is_empty(), "80% of Tanks must keep assembling");
-    let p = off.slots[&tanks[8]];
-    let e = s.entities.iter_mut().find(|e| e.id == tanks[8]).unwrap();
-    // Nearly parked armor counts for departure without requiring pixel-perfect alignment.
-    e.x = p.0 + 48.;
-    e.y = p.1;
-    // Ongoing production must not add another Tank to the frozen wave's denominator.
-    let mut late = template.clone();
+    assert!(off.launched.is_empty(), "pointing comes before the launch");
+    let ids = tanks.keys().copied().collect::<Vec<_>>();
+    face(&mut s, &ids, target);
+    // Ongoing production must not join the frozen wave.
+    let mut late = s.entities.iter().find(|e| e.id == 1010).unwrap().clone();
     late.id = 3000;
     s.entities.push(late);
     s.tick += 9;
-    let orders = step(&mut off, &start, &s, &sites, Claims::default());
-    assert_eq!(off.launched.len(), 9);
+    step(&mut off, &start, &s, &sites, Claims::default());
+    for id in (1000..1015).collect::<Vec<_>>() {
+        assert!(
+            off.launched.contains(&id),
+            "{id} did not launch with the wave"
+        );
+    }
     assert!(!off.launched.contains(&3000));
-    assert!(orders
-        .iter()
-        .any(|r| matches!(r,AiActionRequest::AttackMove{units,..}if units.len()==9)));
 }
-
 #[test]
 fn attacking_tag_requires_an_accepted_launch_not_just_activation_or_staging() {
     let (start, mut s, sites) = scene();
@@ -331,24 +361,34 @@ fn attacking_tag_requires_an_accepted_launch_not_just_activation_or_staging() {
     let f = frame(&start, &s, &sites);
     arm(&mut off, &f);
     assert!(off.activated());
-    let mut actions = AiActions::for_frame(&f);
+    let target = off.target(&f).unwrap();
     let mut claims = Claims::default();
     off.claim(&f, &mut claims);
-    off.step(&f, &mut actions, &claims);
-    assert!(!actions.take_chat_tags().contains(&AiChatTag::Attacking));
-    for e in &mut s.entities {
-        if let Some(p) = off.slots.get(&e.id) {
-            e.x = p.0;
-            e.y = p.1;
-        }
-    }
-    s.tick += 9;
-    let f = frame(&start, &s, &sites);
     let mut actions = AiActions::for_frame(&f);
     off.step(&f, &mut actions, &claims);
-    assert!(actions.take_chat_tags().contains(&AiChatTag::Attacking));
-    assert!(actions
-        .into_requests()
-        .iter()
-        .any(|a| matches!(a, AiActionRequest::AttackMove { .. })));
+    assert!(!actions.take_chat_tags().contains(&AiChatTag::Attacking));
+    let tanks = tank_moves(&actions.into_requests(), &s);
+    obey(&off, &mut s, &tanks);
+    for tick in 0..2 {
+        s.tick += 9;
+        if tick == 1 {
+            face(&mut s, &tanks.keys().copied().collect::<Vec<_>>(), target);
+        }
+        let f = frame(&start, &s, &sites);
+        let mut actions = AiActions::for_frame(&f);
+        off.step(&f, &mut actions, &claims);
+        let tags = actions.take_chat_tags();
+        if tick == 0 {
+            assert!(
+                !tags.contains(&AiChatTag::Attacking),
+                "pointing is not attacking"
+            );
+        } else {
+            assert!(tags.contains(&AiChatTag::Attacking));
+            assert!(actions
+                .into_requests()
+                .iter()
+                .any(|a| matches!(a, AiActionRequest::AttackMove { .. })));
+        }
+    }
 }
