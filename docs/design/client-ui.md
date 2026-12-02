@@ -2546,7 +2546,11 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   and tanks 53px, with a 1px white silhouette outline; dimensions scale with backing resolution.
   `Match` injects the image loader, `MinimapUnitIcons` caches loaded assets and outlined portraits,
   and each frame draws the current position/facing without throttling. Pending images never fall
-  back to dots. Failed/pending loads participate in Interact readiness; teardown aborts loads and
+  back to dots. Portrait loads run one per host task: parts the current frame draws go ahead of
+  primed animation frames, so first sight of an army cannot freeze presentation while SVG
+  portraits and their embedded sheets decode. The loader hands each self-contained SVG to its
+  image as a Blob URL (byte-identical to the former data URL, without percent-encoding embedded
+  sheets). Failed/pending loads participate in Interact readiness; teardown aborts loads and
   releases canvases. `Match` injects a renderer-owned `createMinimapAnimation()` collaborator:
   it samples production rig transforms and frame strips using `GameState`'s visual clock and shot
   recoil envelopes, including weapon-specific rifle fire and machine-gunner setup/teardown frames.
