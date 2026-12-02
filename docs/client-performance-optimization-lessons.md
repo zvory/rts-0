@@ -204,6 +204,28 @@ SwiftShader/Vulkan check supplies compiler/API coverage, not physical Nvidia/AMD
 evidence. Texture/ALU balance and gains on those GPUs remain unmeasured. Do not extrapolate the
 Mac percentages to players' PCs or present CPU software-renderer timings as hardware GPU results.
 
+### Worker fog and trench-occupant geometry reuse: merged win
+
+On the render worker the fog facade was rebuilt from every frame message, so the renderer's
+identity-keyed fog cache never hit and the full fog `Graphics` was cleared, rebuilt and
+re-tessellated every frame. Each occupied-trench shadow/lip was likewise redrawn although it
+is a pure function of trench radius and seed. The adapter now reuses the fog facade while the
+worker keeps the same grid-snapshot objects, and trench occupants use keyed static slots.
+Three alternating uncapped Hellhole pairs (medians, base `7250b70ff`): experimental graphics on,
+worker update/present 4.10/3.53 -> 3.83/2.73 ms, 79.1 -> 87.1 presentations/s; off,
+3.62/3.15 -> 3.16/2.23 ms, 83.4 -> 98.8/s. Twelve-tick exact RGBA parity passed in both modes.
+
+### Per-layer Pixi render groups: rejected as specified
+
+With map tilt the world is already a render group, so giving each identity-transform layer its
+own group keeps vertices bit-identical. Relying on Pixi 8.19's incremental (non-rebuild) element
+update path, however, failed exact parity (3-93 changed pixels on rocket-truck/AT crew parts),
+while forcing a full rebuild of every group passed. A variant that rebuilds any group with a
+pending change and skips only untouched groups passed 27 ticks, but measured rebuild time showed
+only buildings/corpses/decals staying untouched (units, HP bars, shadows, fog and feedback
+change every frame), worth roughly 0.2 ms of present in a noisy host. It was not shipped. Do not
+trust Pixi's in-place `updateRenderable` path for exactness without a full-rebuild control.
+
 ### Retained HP/status geometry: rejected and reverted
 
 The experiment reduced HP graphics clears by 96.1%, from 133.4 to 5.2 per frame. That dramatic
