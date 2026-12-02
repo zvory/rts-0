@@ -553,3 +553,27 @@ function frameStripMovementFor(entity, previous, current, motion = new Map(), ti
     "a stationary idle unit never invents walking without displacement");
   animation.destroy();
 }
+
+// Frame sub-textures are shared per (source, rectangle) so instance teardown never
+// unsubscribes from a source listener list that grows with the live unit count.
+{
+  const { sharedFrameTexture } = await import("../../client/src/renderer/rigs/frame_texture_cache.js");
+  const listeners = new Map();
+  const source = { once: (event, fn) => listeners.set(event, fn) };
+  let created = 0;
+  const factory = {
+    createRectangle: (x, y, width, height) => ({ x, y, width, height }),
+    createTexture: (textureSource, frame) => {
+      created += 1;
+      return { source: textureSource, frame, destroyed: false, destroy() { this.destroyed = true; } };
+    },
+  };
+  const a = sharedFrameTexture(factory, source, 0, 32, 32, 32);
+  const b = sharedFrameTexture(factory, source, 0, 32, 32, 32);
+  const c = sharedFrameTexture(factory, source, 32, 32, 32, 32);
+  assert(a === b && a !== c && created === 2, "frame textures are shared per source and rectangle");
+  assert(a.frame.x === 0 && a.frame.y === 32 && c.frame.x === 32, "shared textures keep their own frames");
+  listeners.get("destroy")();
+  assert(a.destroyed && c.destroyed, "destroying the source releases its shared frame textures");
+  assert(sharedFrameTexture(factory, source, 0, 32, 32, 32) !== a, "a released source rebuilds fresh textures");
+}
