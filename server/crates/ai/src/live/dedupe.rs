@@ -20,8 +20,21 @@ use rts_sim::game::command::SimCommand;
 use rts_sim::protocol::Snapshot;
 
 const SAME_TILES: f32 = 1.0;
-const ARRIVED_TILES: f32 = 1.5;
+/// A unit standing this close to its Move/AttackMove goal has got as far as it will: Panzerfausts
+/// crowded off their pack slots stood idle 1.4-1.6 tiles away and were re-sent every decision
+/// (each re-send also cancels a loaded Panzerfaust's windup). `REFRESH_TICKS` still re-sends.
+const ARRIVED_TILES: f32 = 3.0;
+/// `ddstrict`: only a unit this close to its goal has arrived. Units the group move left short of their
+/// post (home defense Riflemen ~2 tiles off) are re-sent until they get there, as without dedupe:
+/// the issuing system waits for them to arrive before it holds them. In 31 bench games none of the
+/// 87,000 Panzerfaust moves `ARRIVED_TILES` dropped hit a Panzerfaust with a target.
+const ARRIVED_STRICT_TILES: f32 = 0.5;
 const REFRESH_TICKS: u32 = 300;
+/// `ddstuck`: a unit in a move state that has not moved this far in `STUCK_TICKS` is jammed (in a
+/// crowd, against tank traps); its repeated order goes, so it plans its path again as without
+/// dedupe. A third of the moves the strict bench dropped were to units that had not moved in 2 s.
+const STUCK_STEP_TILES: f32 = 0.25;
+const STUCK_TICKS: u32 = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Sig {
@@ -35,14 +48,19 @@ enum Sig {
 pub(super) struct OrderDedupe {
     /// Per unit: when its orders were last sent, and what they were.
     last: BTreeMap<u32, (u32, Vec<Sig>)>,
+    /// `ddstuck`: per unit, where it was last seen to have moved `STUCK_STEP_TILES`, and when.
+    moved: BTreeMap<u32, (f32, f32, u32)>,
 }
 
 struct Now {
+    kind: String,
     x: f32,
     y: f32,
     state_move: bool,
     state_attack: bool,
     target: Option<u32>,
+    /// In a move state but has not moved `STUCK_STEP_TILES` for `STUCK_TICKS` (`ddstuck`).
+    stuck: bool,
 }
 
 fn sig(command: &SimCommand) -> (Option<Sig>, bool) {
@@ -103,13 +121,76 @@ fn same(a: &[Sig], b: &[Sig], near: f32) -> bool {
         })
 }
 
-fn carrying_out(now: &Now, first: Sig, arrived: f32) -> bool {
+/// Why the unit counts as still carrying out `first`, if it does.
+fn carrying_out(now: &Now, first: Sig, arrived: f32) -> Option<&'static str> {
     let at = |x: f32, y: f32| (now.x - x).hypot(now.y - y) <= arrived;
     match first {
-        Sig::Hold => !now.state_move,
-        Sig::Move(x, y) => now.state_move || at(x, y),
-        Sig::AttackMove(x, y) => now.state_move || now.state_attack || at(x, y),
-        Sig::Attack(target) => now.target == Some(target) || now.state_move,
+        Sig::Hold => (!now.state_move).then_some("holding"),
+        Sig::Move(x, y) => {
+            if now.state_move && !now.stuck {
+                Some("moving")
+            } else {
+                at(x, y).then_some("arrived")
+            }
+        }
+        Sig::AttackMove(x, y) => {
+            if now.state_move && !now.stuck {
+                Some("moving")
+            } else if now.state_attack {
+                Some("fighting")
+            } else {
+                at(x, y).then_some("arrived")
+            }
+        }
+        Sig::Attack(target) => {
+            if now.target == Some(target) {
+                Some("on_target")
+            } else {
+                (now.state_move && !now.stuck).then_some("moving")
+            }
+        }
+    }
+}
+
+/// Bench-only (drop before ship): `RTS_DEDUPE_LOG=path` writes every dropped order as
+/// "tick player unit kind order why dist_tiles state has_target".
+fn drop_log() -> Option<&'static std::sync::Mutex<std::fs::File>> {
+    static LOG: std::sync::OnceLock<Option<std::sync::Mutex<std::fs::File>>> =
+        std::sync::OnceLock::new();
+    LOG.get_or_init(|| {
+        std::env::var("RTS_DEDUPE_LOG")
+            .ok()
+            .and_then(|path| std::fs::File::create(path).ok())
+            .map(std::sync::Mutex::new)
+    })
+    .as_ref()
+}
+
+fn log_drop(tick: u32, player: u32, unit: u32, now: &Now, first: Sig, why: &str, tile_size: f32) {
+    let Some(log) = drop_log() else {
+        return;
+    };
+    use std::io::Write;
+    let (order, dist) = match first {
+        Sig::Move(x, y) => ("move", (now.x - x).hypot(now.y - y) / tile_size),
+        Sig::AttackMove(x, y) => ("attack_move", (now.x - x).hypot(now.y - y) / tile_size),
+        Sig::Attack(_) => ("attack", 0.0),
+        Sig::Hold => ("hold", 0.0),
+    };
+    let state = if now.state_move {
+        "move"
+    } else if now.state_attack {
+        "attack"
+    } else {
+        "other"
+    };
+    if let Ok(mut file) = log.lock() {
+        let _ = writeln!(
+            file,
+            "{tick} {player} {unit} {} {order} {why} {dist:.2} {state} {}",
+            now.kind,
+            now.target.is_some() as u8
+        );
     }
 }
 
@@ -132,15 +213,29 @@ impl OrderDedupe {
                 (
                     entity.id,
                     Now {
+                        kind: entity.kind.clone(),
                         x: entity.x,
                         y: entity.y,
                         state_move: entity.state == "move",
                         state_attack: entity.state == "attack",
                         target: entity.target_id,
+                        stuck: false,
                     },
                 )
             })
             .collect();
+        let mut now = now;
+        if !crate::ai_core::profiles::jeff_v1_1_feature_off("ddstuck") {
+            let step = STUCK_STEP_TILES * tile_size;
+            self.moved.retain(|id, _| now.contains_key(id));
+            for (id, unit) in now.iter_mut() {
+                let anchor = self.moved.entry(*id).or_insert((unit.x, unit.y, tick));
+                if (unit.x - anchor.0).hypot(unit.y - anchor.1) >= step {
+                    *anchor = (unit.x, unit.y, tick);
+                }
+                unit.stuck = unit.state_move && tick.saturating_sub(anchor.2) >= STUCK_TICKS;
+            }
+        }
         self.last.retain(|id, _| now.contains_key(id));
         // Each unit's orders this decision, in order; `None` once it gets one of another kind.
         let mut chains: BTreeMap<u32, Option<(bool, Vec<Sig>)>> = BTreeMap::new();
@@ -158,7 +253,11 @@ impl OrderDedupe {
             }
         }
         let near = SAME_TILES * tile_size;
-        let arrived = ARRIVED_TILES * tile_size;
+        let arrived = if crate::ai_core::profiles::jeff_v1_1_feature_off("ddstrict") {
+            ARRIVED_TILES
+        } else {
+            ARRIVED_STRICT_TILES
+        } * tile_size;
         let mut drop: Vec<u32> = Vec::new();
         for (unit, chain) in chains {
             let Some((first_queued, chain)) = chain else {
@@ -169,14 +268,18 @@ impl OrderDedupe {
                 self.last.remove(&unit);
                 continue;
             }
-            let repeat = self.last.get(&unit).is_some_and(|(when, sent)| {
-                tick.saturating_sub(*when) < REFRESH_TICKS
-                    && same(sent, &chain, near)
-                    && now
-                        .get(&unit)
-                        .is_some_and(|now| carrying_out(now, chain[0], arrived))
+            let why = self.last.get(&unit).and_then(|(when, sent)| {
+                if tick.saturating_sub(*when) < REFRESH_TICKS && same(sent, &chain, near) {
+                    now.get(&unit)
+                        .and_then(|now| carrying_out(now, chain[0], arrived))
+                } else {
+                    None
+                }
             });
-            if repeat {
+            if let Some(why) = why {
+                if let Some(now) = now.get(&unit) {
+                    log_drop(tick, player, unit, now, chain[0], why, tile_size);
+                }
                 drop.push(unit);
             } else {
                 self.last.insert(unit, (tick, chain));
