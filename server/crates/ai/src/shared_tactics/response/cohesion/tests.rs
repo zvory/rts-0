@@ -1,6 +1,6 @@
-use rts_rules::math::GameplayMath as _;
 use super::*;
 use crate::sdk::actions::AiActionRequest;
+use rts_rules::math::GameplayMath as _;
 use rts_sim::game::{Game, PlayerInit};
 use rts_sim::protocol::{Snapshot, StartPayload};
 fn fixture(infantry: usize, tanks: usize, enemy_tanks: usize) -> (StartPayload, Snapshot) {
