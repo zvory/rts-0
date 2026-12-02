@@ -191,10 +191,8 @@ for (const layer of ["fogGatedWorld", "belowFogIntel", "aboveFogReveal"]) {
 {
   const preparedRecord = preparedFrame.layers.fogGatedWorld.find((record) => record.id === normal.id);
   assert(
-    Object.isFrozen(preparedRecord.visualBounds)
-      && Object.isFrozen(preparedRecord.anchors)
-      && ["ground", "selection", "hp"].every((key) => Object.isFrozen(preparedRecord.anchors[key])),
-    "prepared entity records expose deeply frozen visual bounds and anchors",
+    Object.isFrozen(preparedRecord.visualBounds) && !Object.hasOwn(preparedRecord, "anchors"),
+    "prepared entity records expose frozen visual bounds and no unread anchor records",
   );
 }
 assert(
@@ -244,7 +242,7 @@ assert(frame.layers.fogGatedWorld[0].selected === true, "visual selected state i
 assert(frame.layers.fogGatedWorld[0].relationship === "own", "viewer relationship is resolved before the backend boundary");
 assert(frame.layers.fogGatedWorld[0].teamColor === "#123456", "team color is resolved before the backend boundary");
 assert(frame.layers.fogGatedWorld[0].factionId === "cultivators", "owner faction reaches the worker for faction-specific artwork");
-assert(frame.layers.fogGatedWorld[0].anchors.hp.heightPx === 10, "presentation anchors use semantic mirrored size");
+assert(frame.layers.fogGatedWorld[0].visualBounds.heightPx === 10, "presentation visual bounds use semantic mirrored size");
 assert(frame.layers.fogGatedWorld[0].commanderFacing === -1.2, "independent MG aim survives the worker presentation handoff");
 assert(frame.layers.fogGatedWorld[0].extractorActive === false, "extractor status crosses the presentation boundary");
 assert(frame.layers.fogGatedWorld[0].panzerfaustWindupProgress === 0.4, "Panzerfaust wind-up progress crosses the presentation boundary");
