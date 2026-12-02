@@ -1,5 +1,5 @@
-//! Rally line. The rally point is where the Tanks' ground route to the enemy first comes within 15
-//! tiles of it; Tanks Move to slots on a line through it perpendicular to the enemy, in ranks of at
+//! Rally line. The rally point is where the Tanks' ground route to the enemy first comes within the
+//! standoff (15 tiles by default; Eco's base attack uses 35) of it; Tanks Move to slots on a line through it perpendicular to the enemy, in ranks of at
 //! most 6 Tanks 2 tiles apart, and a slot must see the rally point over open ground, so no slot
 //! lies across water; Tanks nearer the enemy take the front rank and left Tanks the left slots. When 75% stand in their slots, or 15
 //! seconds after half of them do, every Tank points at the enemy. When 75% face within 20 degrees
@@ -43,6 +43,8 @@ pub(crate) struct RallyLine {
     phase: RallyPhase,
     phase_since: Option<u32>,
     issued: BTreeMap<u32, u32>,
+    /// Standoff from the enemy in tiles; zero means `STANDOFF_TILES`.
+    standoff_tiles: f32,
 }
 
 fn sub(a: Point, b: Point) -> Point {
@@ -139,6 +141,28 @@ pub(crate) fn gate(ready: usize, total: usize, elapsed: Option<u32>, limit: u32)
 }
 
 impl RallyLine {
+    /// A line whose rally point stands `tiles` short of the enemy along the route.
+    pub(crate) fn with_standoff(tiles: f32) -> Self {
+        Self {
+            standoff_tiles: tiles,
+            ..Self::default()
+        }
+    }
+    fn standoff_tiles(&self) -> f32 {
+        if self.standoff_tiles > 0. {
+            self.standoff_tiles
+        } else {
+            STANDOFF_TILES
+        }
+    }
+    /// The fixed rally point and unit direction toward the enemy, once planned.
+    pub(crate) fn anchor(&self) -> Option<(Point, Point)> {
+        self.anchor
+    }
+    /// Number of ranks the planned line uses.
+    pub(crate) fn ranks(&self) -> usize {
+        self.slots.len().div_ceil(RANK)
+    }
     pub(crate) fn phase(&self) -> RallyPhase {
         self.phase
     }
@@ -159,7 +183,7 @@ impl RallyLine {
         let (rally, forward) = match self.anchor {
             Some(anchor) => anchor,
             None => {
-                let rally = route_rally(&q, centroid, enemy, STANDOFF_TILES * tile);
+                let rally = route_rally(&q, centroid, enemy, self.standoff_tiles() * tile);
                 let anchor = (rally, unit_vec(sub(enemy, rally)));
                 self.anchor = Some(anchor);
                 self.shift = sub(goal, rally);

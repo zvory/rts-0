@@ -37,6 +37,15 @@ impl StagingLine {
         }
     }
 
+    /// A line centred on `center`, facing the unit vector `forward`.
+    pub(crate) fn at(center: Point, forward: Point) -> Self {
+        Self {
+            center,
+            forward,
+            routed: false,
+        }
+    }
+
     pub(crate) fn on_axis(map: &AiMap, home: Point, target: Point) -> Option<Self> {
         let length = distance(home, target);
         if length <= f32::EPSILON {
