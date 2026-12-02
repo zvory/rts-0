@@ -188,6 +188,15 @@ for (const layer of ["fogGatedWorld", "belowFogIntel", "aboveFogReveal"]) {
     `prepared ${layer} entity records serialize identically to legacy presentation detachment`,
   );
 }
+{
+  const preparedRecord = preparedFrame.layers.fogGatedWorld.find((record) => record.id === normal.id);
+  assert(
+    Object.isFrozen(preparedRecord.visualBounds)
+      && Object.isFrozen(preparedRecord.anchors)
+      && ["ground", "selection", "hp"].every((key) => Object.isFrozen(preparedRecord.anchors[key])),
+    "prepared entity records expose deeply frozen visual bounds and anchors",
+  );
+}
 assert(
   preparedFrame.diagnosticsContext.droppedByCategory.entity === 1,
   "prepared malformed admitted data follows the existing bounded entity-drop diagnostic",

@@ -3,6 +3,27 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+// V8 occasionally records a sample a microsecond before its predecessor (negative delta).
+// Order samples by timestamp, as DevTools does, so the total sampled time is preserved.
+function chronologicalSamples(deltas) {
+  let time = 0;
+  const timed = deltas.map((value, index) => {
+    const delta = Number(value);
+    if (!Number.isFinite(delta)) throw new Error(`CPU profile has invalid time delta at sample ${index}`);
+    time += delta;
+    return { index, time };
+  });
+  if (timed.some((sample, index) => index > 0 && sample.time < timed[index - 1].time)) {
+    timed.sort((a, b) => a.time - b.time || a.index - b.index);
+  }
+  let previous = 0;
+  return timed.map(({ index, time: at }) => {
+    const delta = Math.max(0, at - previous);
+    previous = Math.max(previous, at);
+    return { index, delta };
+  });
+}
+
 export function analyzeCpuProfile(profile) {
   if (!profile || !Array.isArray(profile.nodes) || profile.nodes.length === 0) {
     throw new Error("CPU profile has no call-tree nodes");
@@ -34,11 +55,7 @@ export function analyzeCpuProfile(profile) {
     throw new Error("CPU profile samples and time deltas differ in length");
   }
   let sampledUs = 0;
-  for (let index = 0; index < samples.length; index += 1) {
-    const delta = Number(deltas[index]);
-    if (!Number.isFinite(delta) || delta < 0) {
-      throw new Error(`CPU profile has invalid time delta at sample ${index}`);
-    }
+  for (const { index, delta } of chronologicalSamples(deltas)) {
     const node = nodes.get(samples[index]);
     if (!node) throw new Error(`CPU profile sample ${index} references missing node ${samples[index]}`);
     node.selfUs += delta;

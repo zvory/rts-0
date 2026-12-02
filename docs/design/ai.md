@@ -496,13 +496,16 @@ Live and offline hosts preserve the same all-chat rows in replay `chatLog`, capp
 diagnostics panel, trace payload, and map-analysis rendering are removed. Offline decision traces
 and internal strategy map analysis remain available to tools.
 Once a scouted attack queue exists, it owns the armor ahead of optional expansion escorts; infantry
-expansion screening and the Engineer route check continue. Each target uses Pressure’s staging geometry in three parallel ranks, two tiles apart. Ordinary movement gathers the cohort; attack-move begins at launch. Cohort membership
-is frozen so ongoing production cannot postpone departure. An armored cohort attacks once 90% of
-its surviving Tanks are within two tiles of their posts, taking all ready infantry with it.
-Precise parking still uses the normal 0.9-tile arrival radius; launch readiness is more tolerant. Late infantry does not
-hold the armor. Infantry-only cohorts retain the 90% healthy purchase-value gate. Later reinforcement
-cohorts form in batches of at least 20. New Tanks search the full formation frontage, so existing
-infantry posts cannot leave them without orders inside a smaller Tank-only slot budget.
+expansion screening and the Engineer route check continue. A cohort with Tanks forms the shared rally line
+(`shared_tactics/rally_line.rs`) 35 tiles short of the target along the Tanks' ground route, facing the
+target site; its infantry take Pressure-geometry posts in three ranks two tiles behind the Tank line's
+last rank. The rally line's own gates launch the wave: when 75% of its Tanks stand in their slots (or
+15 seconds after half do) they point at the target, and when 75% face within 20 degrees (or after 3
+seconds) each Tank attack-moves in its own lane through the target while the wave's infantry, ready or
+not, attack-move to it. Cohort membership is frozen so ongoing production cannot postpone departure.
+Infantry-only cohorts keep Pressure's straight-axis staging 25 tiles short and the 90% healthy
+purchase-value gate. Later reinforcement cohorts form in batches of at least 20; Tanks outside a
+cohort take infantry-style posts while they wait.
 A new target is selected only after the current site's center/resource positions are observable,
 no known enemy Depot or relevant visible enemies remain, and attackers have reached the area.
 Each new target restages the surviving army. Outbound troops yield to shared wounded micro and

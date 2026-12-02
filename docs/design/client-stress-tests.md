@@ -88,6 +88,9 @@ Set `RTS_CLIENT_PERF_DETAILED_SHADOWS=1` when invoking the performance harness o
 parity runner to enable the production detailed-unit-shadow preference in both the workload and
 its render worker. The action is recorded in the workload artifact so detailed-shadow results
 cannot be mistaken for the default-off path.
+Set `RTS_CLIENT_PERF_EXPERIMENTAL_GRAPHICS=1` to launch the canonical stream with
+`rtsExperimentalGraphics=1`, so the opt-in directional unit art is measured; leave it unset for
+the default-graphics baseline.
 Set `RTS_CLIENT_PERF_GPU_TIMING=1` on the performance harness to opt into bounded asynchronous GPU
 queries before renderer startup. Harness diagnostic resets also reset pending worker queries and
 samples; each presented acknowledgment returns the current bounded summary, which is persisted as

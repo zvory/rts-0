@@ -124,12 +124,45 @@ test('browser portrait loader produces standalone SVG images with a namespace', 
   let source = '';
   const image = { width: 100, height: 50,
     set src(value) { source = value; if (value) queueMicrotask(() => this.onload?.()); } };
+  const blobs = new Map(), revoked = [];
   const loader = createMinimapUnitIconLoader(() => '<svg width="100" height="50"><path d="M0 0h10v10z"/></svg>',
-    { ownerDocument: { createElement: () => image } });
+    { ownerDocument: { createElement: () => image } }, {
+      createObjectURL: blob => { const url = `blob:test/${blobs.size}`; blobs.set(url, blob); return url; },
+      revokeObjectURL: url => revoked.push(url),
+    });
   const loaded = await loader('tank', '#0072b2', { signal: new AbortController().signal });
   assert.equal(loaded, image);
-  assert.match(decodeURIComponent(source), /<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  assert.equal(blobs.get(source).type, 'image/svg+xml');
+  assert.match(await blobs.get(source).text(), /<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  assert.deepEqual(revoked, [source], 'the portrait URL is released once the image has loaded');
   assert.equal(image.onload, null);
+});
+
+import { inlineSvgImageSourceParts, inlineSvgImageSources } from '../../client/src/minimap_icon_image.js';
+test('blob portrait markup is byte-identical to the inlined data URL markup', async () => {
+  const markup = '<svg><image href="/a.png" x="0"/><g><image href="/b.png"/></g><image href="/a.png"/></svg>';
+  const load = async href => `data:image/png;base64,${href === '/a.png' ? 'QQ==' : 'Qg=='}`;
+  const parts = await inlineSvgImageSourceParts(markup, load);
+  assert.equal(parts.join(''), await inlineSvgImageSources(markup, load));
+  assert.equal(parts.join(''), '<svg><image href="data:image/png;base64,QQ==" x="0"/><g><image href="data:image/png;base64,Qg=="/></g><image href="data:image/png;base64,QQ=="/></svg>');
+});
+
+test('portraits load one per host task, with parts needed for drawing ahead of primed frames', async () => {
+  const order = [];
+  let yields = 0;
+  const icons = new MinimapUnitIcons({
+    createCanvas: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {}, fillRect() {} }) }),
+    loadImage: async (kind, color, { minimapPart }) => { order.push(minimapPart); return { width: 8, height: 8 }; },
+    yieldToHost: async () => { yields++; },
+  });
+  const background = ['frame:0', 'frame:1', 'frame:2', 'frame:3'].map(part =>
+    icons.request('machine_gunner', '#0072b2', part, { urgent: false }));
+  icons.request('machine_gunner', '#0072b2', 'frame:3');
+  await Promise.all(background.map(entry => entry.promise));
+  assert.deepEqual(order, ['frame:3', 'frame:0', 'frame:1', 'frame:2']);
+  assert.equal(yields, 3, 'the host gets a task boundary between portrait loads');
+  assert.ok(background.every(entry => entry.image && !entry.error));
+  icons.destroy();
 });
 
 import { liveUnitIconMarkupFor } from '../../client/src/renderer/rigs/unit_icon_sources.js';

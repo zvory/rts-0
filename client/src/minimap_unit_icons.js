@@ -17,27 +17,63 @@ export function unitPngSize(kind, canvasSize = 480) {
 }
 
 export class MinimapUnitIcons {
-  constructor({ loadImage, createCanvas, animation = null }) {
+  constructor({ loadImage, createCanvas, animation = null, yieldToHost = defaultYieldToHost }) {
     this.animation = animation;
     this.loadImage = loadImage;
     this.createCanvas = createCanvas;
+    this.yieldToHost = yieldToHost;
     this.entries = new Map();
     this.primedAnimations = new Set();
     this.controller = new AbortController();
+    // Portrait decoding is main-thread work (SVG parse, embedded sheet decode, rasterization).
+    // Load one portrait per host task, parts a draw needs now before primed animation frames,
+    // so first sight of an army never blocks presentation for seconds.
+    this.urgentQueue = [];
+    this.backgroundQueue = [];
+    this.pumping = false;
   }
 
-  request(kind, color, part = null) {
+  request(kind, color, part = null, { urgent = true } = {}) {
     const key = `${kind}:${color}:${part || "portrait"}`;
-    if (this.entries.has(key)) return this.entries.get(key);
-    const entry = { key, part, image: null, mask: null, error: null };
+    const existing = this.entries.get(key);
+    if (existing) {
+      if (urgent && existing.queued && !existing.urgent) {
+        existing.urgent = true;
+        this.backgroundQueue.splice(this.backgroundQueue.indexOf(existing), 1);
+        this.urgentQueue.push(existing);
+      }
+      return existing;
+    }
+    const entry = { key, kind, color, part, image: null, mask: null, error: null, queued: true, urgent };
+    entry.promise = new Promise(resolve => { entry.settle = resolve; });
     this.entries.set(key, entry);
-    entry.promise = Promise.resolve().then(() => {
-      if (this.controller.signal.aborted) return null;
+    (urgent ? this.urgentQueue : this.backgroundQueue).push(entry);
+    this._pump();
+    return entry;
+  }
+
+  async _pump() {
+    if (this.pumping) return;
+    this.pumping = true;
+    await Promise.resolve();
+    while (!this.controller.signal.aborted) {
+      const entry = this.urgentQueue.shift() || this.backgroundQueue.shift();
+      if (!entry) break;
+      entry.queued = false;
+      await this._load(entry);
+      if (this.urgentQueue.length || this.backgroundQueue.length) await this.yieldToHost();
+    }
+    this.pumping = false;
+  }
+
+  async _load(entry) {
+    try {
+      if (this.controller.signal.aborted) return;
       if (!this.loadImage) throw Error("Minimap unit image loader is unavailable");
-      return this.loadImage(kind, color, { signal: this.controller.signal, minimapPart: part });
-    }).then(image => {
+      const image = await this.loadImage(entry.kind, entry.color,
+        { signal: this.controller.signal, minimapPart: entry.part });
       if (this.controller.signal.aborted) { image?.close?.(); return; }
-      if (!image?.width || !image?.height) throw Error(`Empty minimap portrait: ${kind}`);
+      if (!image?.width || !image?.height) throw Error(`Empty minimap portrait: ${entry.kind}`);
       const mask = this.createCanvas();
       mask.width = image.width; mask.height = image.height;
       const context = mask.getContext("2d");
@@ -46,10 +82,11 @@ export class MinimapUnitIcons {
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, image.width, image.height);
       entry.image = image; entry.mask = mask;
-    }).catch(error => {
+    } catch (error) {
       if (!this.controller.signal.aborted) entry.error = error;
-    });
-    return entry;
+    } finally {
+      entry.settle();
+    }
   }
 
   async prepare(requests) {
@@ -117,7 +154,7 @@ export class MinimapUnitIcons {
       const key = `${entity.kind}:${color}`;
       if (!this.primedAnimations.has(key)) {
         this.primedAnimations.add(key);
-        for (const part of this._parts(entity.kind)) this.request(entity.kind, color, part);
+        for (const part of this._parts(entity.kind)) this.request(entity.kind, color, part, { urgent: false });
       }
       const size = unitPngSize(entity.kind, canvasSize);
       for (const layer of animated) this._drawLayer(context, entity, color,
@@ -158,6 +195,8 @@ export class MinimapUnitIcons {
   destroy() {
     this.animation?.destroy();
     this.controller.abort();
+    for (const entry of [...this.urgentQueue, ...this.backgroundQueue]) entry.settle();
+    this.urgentQueue = []; this.backgroundQueue = [];
     for (const entry of this.entries.values()) {
       entry.image?.close?.();
       if (entry.mask) { entry.mask.width = 0; entry.mask.height = 0; }
@@ -169,4 +208,8 @@ export class MinimapUnitIcons {
     this.entries.clear();
     this.primedAnimations.clear();
   }
+}
+
+function defaultYieldToHost() {
+  return new Promise(resolve => setTimeout(resolve, 0));
 }

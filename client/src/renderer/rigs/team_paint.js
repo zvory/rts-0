@@ -10,12 +10,24 @@ export function composeTeamPaintRgba(base, paint, teamColor, output = new Uint8C
     throw new Error("Team paint layers must have identical RGBA dimensions");
   }
   const color = hexToInt(teamColor);
-  const tint = [((color >> 16) & 255) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255];
+  const tintR = ((color >> 16) & 255) / 255, tintG = ((color >> 8) & 255) / 255, tintB = (color & 255) / 255;
   for (let i = 0; i < base.length; i += 4) {
-    const p = paint[i + 3] / 255, b = base[i + 3] / 255 * (1 - p), alpha = p + b;
-    for (let channel = 0; channel < 3; channel += 1) {
-      output[i + channel] = alpha ? Math.round((paint[i + channel] * tint[channel] * p + base[i + channel] * b) / alpha) : 0;
+    const paintAlpha = paint[i + 3];
+    if (paintAlpha === 0) {
+      // Without paint the general formula reduces exactly to the base pixel (or transparent
+      // black): round(base * b / b) === base and round(b * 255) === base alpha for every byte.
+      const baseAlpha = base[i + 3];
+      if (baseAlpha === 0) {
+        output[i] = 0; output[i + 1] = 0; output[i + 2] = 0; output[i + 3] = 0;
+      } else {
+        output[i] = base[i]; output[i + 1] = base[i + 1]; output[i + 2] = base[i + 2]; output[i + 3] = baseAlpha;
+      }
+      continue;
     }
+    const p = paintAlpha / 255, b = base[i + 3] / 255 * (1 - p), alpha = p + b;
+    output[i] = Math.round((paint[i] * tintR * p + base[i] * b) / alpha);
+    output[i + 1] = Math.round((paint[i + 1] * tintG * p + base[i + 1] * b) / alpha);
+    output[i + 2] = Math.round((paint[i + 2] * tintB * p + base[i + 2] * b) / alpha);
     output[i + 3] = Math.round(alpha * 255);
   }
   return output;

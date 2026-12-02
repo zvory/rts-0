@@ -108,6 +108,19 @@ const syntheticProfile = {
   }
 }
 
+{
+  const reordered = analyzeCpuProfile({
+    ...syntheticProfile,
+    timeDeltas: syntheticProfile.timeDeltas.map((delta, index) => (index === 2 ? -1 : delta)),
+  });
+  const expectedUs = syntheticProfile.timeDeltas.reduce((sum, delta, index) => sum + (index === 2 ? -1 : delta), 0);
+  assert.equal(reordered.summary.sampledUs, expectedUs, "a negative V8 delta reorders samples instead of failing");
+  assert.throws(
+    () => analyzeCpuProfile({ ...syntheticProfile, timeDeltas: syntheticProfile.timeDeltas.map(() => Number.NaN) }),
+    /invalid time delta/,
+  );
+}
+
 assert.throws(() => analyzeCpuProfile({ nodes: [] }), /no call-tree nodes/);
 assert.throws(() => analyzeCpuProfile({ nodes: syntheticProfile.nodes }), /no samples/);
 assert.throws(

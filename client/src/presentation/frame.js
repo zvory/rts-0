@@ -2,7 +2,7 @@ import { GridSnapshotCache } from "./grid_snapshot.js";
 import { PRESENTATION_LAYER_IDS, createEmptyLayerRecords } from "./layers.js";
 import {
   PRESENTATION_ENTITY_FIELDS,
-  preparedPresentationEntityRecord,
+  preparedPresentationEntityRecordWithFrozenDerived,
 } from "./entity_snapshot.js";
 import { createRendererProjectionRecord } from "./projection_record.js";
 import { DEFAULT_MAP_SUN, DOODAD_TYPE_IDS, DAO_MASTER_BODY_SCALE } from "../config.js";
@@ -114,38 +114,54 @@ export class PresentationFrameAssembler {
       ? frameContext.interpolatedEntities
       : [];
 
+    const preparedEntities = frameContext?.preparedEntities;
+    const tileSizePx = this._staticMap.tileSizePx;
+    const entityStats = this._entityStats;
+    const visualBounds = this._visualBoundsCache(tileSizePx, entityStats);
     for (let entityIndex = 0; entityIndex < entities.length; entityIndex += 1) {
       const entity = entities[entityIndex];
-      const prepared = frameContext?.preparedEntities?.[entityIndex];
+      const prepared = preparedEntities?.[entityIndex];
       const aboveFogReveal = entity?.shotReveal || entity?.aboveFogReveal;
       const layerId = aboveFogReveal
         ? "aboveFogReveal"
         : entity?.visionOnly
           ? "belowFogIntel"
           : "fogGatedWorld";
-      safePush(layers, layerId, "entity", diagnostics, () =>
-        entityRecord(entity, {
+      let record;
+      try {
+        record = entityRecord(
+          entity,
           prepared,
-          selected: selected.has(entity?.id),
+          selected.has(entity?.id),
           context,
-          tileSizePx: this._staticMap.tileSizePx,
-          entityStats: this._entityStats,
-          presentationKind: aboveFogReveal
+          tileSizePx,
+          entityStats,
+          aboveFogReveal
             ? "shotRevealEntity"
             : entity?.visionOnly
               ? "intelEntity"
               : "entity",
-        }));
+          visualBounds,
+        );
+      } catch {
+        recordDropped(diagnostics, "entity");
+        continue;
+      }
+      layers[layerId].push(record);
+      diagnostics.assembledByLayer[layerId] += 1;
     }
     for (const entity of rememberedBuildings || []) {
       safePush(layers, "rememberedWorld", "rememberedBuilding", diagnostics, () =>
-        entityRecord(entity, {
-          selected: false,
+        entityRecord(
+          entity,
+          null,
+          false,
           context,
-          tileSizePx: this._staticMap.tileSizePx,
-          entityStats: this._entityStats,
-          presentationKind: "rememberedBuilding",
-        }));
+          tileSizePx,
+          entityStats,
+          "rememberedBuilding",
+          visualBounds,
+        ));
     }
     pushTypedRecords(layers, "persistentGroundMark", "trench", trenches, diagnostics);
     pushTypedRecords(layers, "persistentGroundMark", "groundDecal", groundDecals, diagnostics);
@@ -235,6 +251,15 @@ export class PresentationFrameAssembler {
       layers: frozenLayers,
       diagnosticsContext,
     });
+  }
+
+  _visualBoundsCache(tileSizePx, entityStats) {
+    let cache = this._visualBounds;
+    if (!cache || cache.tileSizePx !== tileSizePx || cache.entityStats !== entityStats) {
+      cache = new VisualBoundsCache(tileSizePx, entityStats);
+      this._visualBounds = cache;
+    }
+    return cache;
   }
 
   _replaceStaticMap(map) {
@@ -345,14 +370,16 @@ function normalizeStaticDoodads(values, { widthPx, heightPx }) {
   return Object.freeze(records);
 }
 
-function entityRecord(entity, {
-  prepared = null,
+function entityRecord(
+  entity,
+  prepared,
   selected,
   context,
   tileSizePx,
   entityStats,
   presentationKind,
-}) {
+  visualBoundsCache,
+) {
   if (!entity || (typeof entity.id !== "number" && typeof entity.id !== "string")) {
     throw new TypeError("Presented entity requires a stable id.");
   }
@@ -363,8 +390,7 @@ function entityRecord(entity, {
   const y = finiteNumber(entity.y);
   const owner = Number.isFinite(Number(entity.owner)) ? Number(entity.owner) : 0;
   const baseStat = entityStats?.[entity.kind] || null;
-  const stat = entity.daoMaster && baseStat ? { ...baseStat, size: baseStat.size * DAO_MASTER_BODY_SCALE } : baseStat;
-  const semanticHeight = entitySemanticHeight(stat, tileSizePx);
+  const visualBounds = visualBoundsCache.boundsFor(baseStat, !!(entity.daoMaster && baseStat));
   const derived = {
     type: presentationKind,
     x,
@@ -374,20 +400,48 @@ function entityRecord(entity, {
     teamColor: context.colors[owner] || "#9aa0a8",
     factionId: context.factions[owner] || null,
     selected: !!selected,
-    visualBounds: entityVisualBounds(stat, tileSizePx),
-    anchors: {
-      ground: { x, y, heightPx: 0 },
-      selection: { x, y, heightPx: 0 },
-      hp: { x, y, heightPx: semanticHeight },
-    },
+    visualBounds,
+    anchors: Object.freeze({
+      ground: Object.freeze({ x, y, heightPx: 0 }),
+      selection: Object.freeze({ x, y, heightPx: 0 }),
+      hp: Object.freeze({ x, y, heightPx: visualBounds.heightPx }),
+    }),
   };
-  if (prepared?.source === entity) return preparedPresentationEntityRecord(prepared, derived);
+  if (prepared?.source === entity) return preparedPresentationEntityRecordWithFrozenDerived(prepared, derived);
   const record = { type: presentationKind };
   for (const field of PRESENTATION_ENTITY_FIELDS) {
     if (entity[field] !== undefined) record[field] = entity[field];
   }
   Object.assign(record, derived);
   return detachedRecord(record);
+}
+
+/**
+ * Frozen visual bounds depend only on the entity stat record, the dao-master body scale, and the
+ * tile size, so one immutable record per stat is shared by every entity and frame that uses it.
+ */
+class VisualBoundsCache {
+  constructor(tileSizePx, entityStats) {
+    this.tileSizePx = tileSizePx;
+    this.entityStats = entityStats;
+    this._byStat = new Map();
+  }
+
+  boundsFor(baseStat, daoMaster) {
+    let slots = this._byStat.get(baseStat);
+    if (!slots) {
+      slots = [null, null];
+      this._byStat.set(baseStat, slots);
+    }
+    const slot = daoMaster ? 1 : 0;
+    let bounds = slots[slot];
+    if (!bounds) {
+      const stat = daoMaster ? { ...baseStat, size: baseStat.size * DAO_MASTER_BODY_SCALE } : baseStat;
+      bounds = Object.freeze(entityVisualBounds(stat, this.tileSizePx));
+      slots[slot] = bounds;
+    }
+    return bounds;
+  }
 }
 
 function entityVisualBounds(stat, tileSizePx) {
@@ -465,12 +519,16 @@ function safePush(layers, layerId, category, diagnostics, build) {
     layers[layerId].push(build());
     diagnostics.assembledByLayer[layerId] += 1;
   } catch {
-    diagnostics.droppedRecords += 1;
-    diagnostics.droppedByCategory[category] = Math.min(
-      9999,
-      (diagnostics.droppedByCategory[category] || 0) + 1,
-    );
+    recordDropped(diagnostics, category);
   }
+}
+
+function recordDropped(diagnostics, category) {
+  diagnostics.droppedRecords += 1;
+  diagnostics.droppedByCategory[category] = Math.min(
+    9999,
+    (diagnostics.droppedByCategory[category] || 0) + 1,
+  );
 }
 
 export function detachedRecord(value) {
