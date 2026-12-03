@@ -2,8 +2,8 @@
 export const STRIP={
   "enabled": true,
   "unit": "rocket_launcher",
-  "image": "/assets/rigs/rocket-truck-sixteen-review-v2/loaded-preview/neutral.png?v=sixteen-model-body-scale-1",
-  "imageVersion": "sixteen-model-body-scale-1",
+  "image": "/assets/rigs/rocket-truck-sixteen-review-v2/loaded-preview/neutral.png?v=sixteen-model-footprint-3",
+  "imageVersion": "sixteen-model-footprint-3",
   "frameWidth": 320,
   "frameHeight": 320,
   "frameColumns": 4,
@@ -17,7 +17,7 @@ export const STRIP={
   },
   "uprightBillboard": true,
   "worldScale": 0.5,
-  "worldPerMetre": 11,
+  "worldPerMetre": 7.5,
   "anchorX": 0.5,
   "anchorY": 0.5,
   "frameOrigins": [
@@ -91,8 +91,8 @@ export const STRIP={
     {
       "x": 0,
       "y": 0,
-      "rx": 27,
-      "ry": 8
+      "rx": 24,
+      "ry": 13.2
     }
   ],
   "frameDirections": [
@@ -118,106 +118,106 @@ export const STRIP={
   "poseGeometry": {
     "frameBounds": [
       {
-        "x": 130,
-        "y": 95,
-        "width": 61,
-        "height": 134
+        "x": 139,
+        "y": 120,
+        "width": 42,
+        "height": 93
       },
       {
-        "x": 105,
-        "y": 95,
+        "x": 121,
+        "y": 121,
+        "width": 74,
+        "height": 92
+      },
+      {
+        "x": 112,
+        "y": 126,
+        "width": 93,
+        "height": 83
+      },
+      {
+        "x": 106,
+        "y": 131,
         "width": 106,
-        "height": 134
-      },
-      {
-        "x": 90,
-        "y": 102,
-        "width": 138,
-        "height": 122
-      },
-      {
-        "x": 84,
-        "y": 113,
-        "width": 152,
-        "height": 105
-      },
-      {
-        "x": 81,
-        "y": 99,
-        "width": 155,
-        "height": 102
-      },
-      {
-        "x": 87,
-        "y": 119,
-        "width": 148,
-        "height": 94
-      },
-      {
-        "x": 96,
-        "y": 103,
-        "width": 133,
-        "height": 121
+        "height": 73
       },
       {
         "x": 107,
-        "y": 101,
-        "width": 109,
-        "height": 124
-      },
-      {
-        "x": 129,
-        "y": 98,
-        "width": 62,
-        "height": 129
-      },
-      {
-        "x": 111,
-        "y": 97,
-        "width": 98,
-        "height": 133
-      },
-      {
-        "x": 92,
-        "y": 97,
-        "width": 132,
-        "height": 129
-      },
-      {
-        "x": 84,
-        "y": 119,
-        "width": 150,
-        "height": 95
-      },
-      {
-        "x": 82,
-        "y": 96,
-        "width": 158,
-        "height": 106
-      },
-      {
-        "x": 83,
-        "y": 112,
-        "width": 152,
-        "height": 104
-      },
-      {
-        "x": 93,
-        "y": 102,
-        "width": 135,
-        "height": 123
-      },
-      {
-        "x": 110,
-        "y": 95,
+        "y": 123,
         "width": 103,
-        "height": 136
+        "height": 68
+      },
+      {
+        "x": 102,
+        "y": 129,
+        "width": 110,
+        "height": 70
+      },
+      {
+        "x": 109,
+        "y": 117,
+        "width": 102,
+        "height": 92
+      },
+      {
+        "x": 119,
+        "y": 117,
+        "width": 84,
+        "height": 97
+      },
+      {
+        "x": 136,
+        "y": 118,
+        "width": 48,
+        "height": 98
+      },
+      {
+        "x": 124,
+        "y": 117,
+        "width": 71,
+        "height": 97
+      },
+      {
+        "x": 113,
+        "y": 115,
+        "width": 95,
+        "height": 92
+      },
+      {
+        "x": 105,
+        "y": 133,
+        "width": 108,
+        "height": 69
+      },
+      {
+        "x": 109,
+        "y": 122,
+        "width": 104,
+        "height": 70
+      },
+      {
+        "x": 107,
+        "y": 131,
+        "width": 107,
+        "height": 73
+      },
+      {
+        "x": 115,
+        "y": 124,
+        "width": 93,
+        "height": 85
+      },
+      {
+        "x": 125,
+        "y": 121,
+        "width": 71,
+        "height": 93
       }
     ]
   },
   "teamPaint": {
-    "baseImage": "/assets/rigs/rocket-truck-sixteen-review-v2/loaded-preview/fixed.png?v=sixteen-model-body-scale-1",
-    "paintImage": "/assets/rigs/rocket-truck-sixteen-review-v2/loaded-preview/paint.png?v=sixteen-model-body-scale-1"
+    "baseImage": "/assets/rigs/rocket-truck-sixteen-review-v2/loaded-preview/fixed.png?v=sixteen-model-footprint-3",
+    "paintImage": "/assets/rigs/rocket-truck-sixteen-review-v2/loaded-preview/paint.png?v=sixteen-model-footprint-3"
   },
   "targetColorAdjustment": {
     "brightness": 100,
