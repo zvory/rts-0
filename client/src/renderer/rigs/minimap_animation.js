@@ -22,6 +22,14 @@ export function createMinimapAnimation() {
     return [kind, atlas.sprites.filter(sprite => sprite.frame && !blankCells.has(sprite.sourceCell))
       .sort((a, b) => a.drawOrder - b.drawOrder)];
   }));
+  // Part names are stable; build each once instead of per entity per frame.
+  const spriteParts = new Map([...sprites].map(([kind, list]) => [kind, list.map(sprite => `sprite:${sprite.id}`)]));
+  const frameParts = new Map();
+  const framePart = (prefix, frame) => {
+    let names = frameParts.get(prefix);
+    if (!names) frameParts.set(prefix, names = []);
+    return names[frame] ??= `${prefix}:${frame}`;
+  };
   const keyFor = kind => kind === KIND.PANZERFAUST ? LOADED_RIFLEMAN_RIG_KEY : kind;
   let state = {}, now = 0;
   return {
@@ -79,7 +87,7 @@ export function createMinimapAnimation() {
         const frameScale = Math.max(strip.frameWidth, strip.frameHeight) * scale * bodyScale;
         const prefix = entity.daoMaster ? "master:frame" : entity.kind === KIND.PANZERFAUST && entity.panzerfaustLoaded !== true
           ? "unloaded-frame" : "frame";
-        result = [{ part: `${prefix}:${frame}`, rotation, x: Math.cos(rotation) * kick - Math.sin(rotation) * step,
+        result = [{ part: framePart(prefix, frame), rotation, x: Math.cos(rotation) * kick - Math.sin(rotation) * step,
           y: Math.sin(rotation) * kick + Math.cos(rotation) * step, scaleX: frameScale, scaleY: frameScale, alpha: 1 }];
       } else {
         let stage = stages.get(entity.kind);
@@ -91,7 +99,9 @@ export function createMinimapAnimation() {
         }
         const pose = sampleRigAnimationInto(stage, entity, context);
         result = [];
-        for (const sprite of entries) {
+        const partNames = spriteParts.get(entity.kind);
+        for (let index = 0; index < entries.length; index++) {
+          const sprite = entries[index];
           const part = pose.parts[sprite.animationPart];
           if (!part?.visible || part.alpha <= 0) continue;
           const frame = sprite.frame;
@@ -103,7 +113,7 @@ export function createMinimapAnimation() {
           const c = Math.cos(transform.rotation), s = Math.sin(transform.rotation);
           // Same padded 128-unit origin and 1.8 size compensation as articulated minimap icons.
           const scale = 1.8 / (128 * 1.05);
-          result.push({ part: `sprite:${sprite.id}`, rotation: transform.rotation,
+          result.push({ part: partNames[index], rotation: transform.rotation,
             x: (transform.x - dx * c + dy * s) * scale,
             y: (transform.y - dx * s - dy * c) * scale,
             scaleX: transform.scaleX * px, scaleY: transform.scaleY * py,
