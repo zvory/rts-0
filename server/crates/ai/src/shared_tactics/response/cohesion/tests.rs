@@ -1,6 +1,5 @@
 use super::*;
 use crate::sdk::actions::AiActionRequest;
-use rts_rules::math::GameplayMath as _;
 use rts_sim::game::{Game, PlayerInit};
 use rts_sim::protocol::{Snapshot, StartPayload};
 pub(in crate::shared_tactics::response) fn fixture(
