@@ -15,6 +15,7 @@ const AREA_BY_FILE = new Map(Object.entries({
   "version_guard.js": "app-shell",
   "birthday_banner_composition.js": "app-shell",
   "match.js": "app-shell",
+  "ai_diagnostics_panel.js": "app-shell",
   "match_command_issuer.js": "app-shell",
   "match_startup_inbox.js": "app-shell",
   "prediction_runtime_startup.js": "app-shell",

@@ -1,0 +1,173 @@
+[
+  {
+    "id": "wounded",
+    "depth": 0,
+    "text": "FOR EACH badly hurt non-Tank under fire"
+  },
+  {
+    "id": "pull-back",
+    "parent": "wounded",
+    "depth": 1,
+    "text": "Pull back"
+  },
+  {
+    "id": "home",
+    "depth": 0,
+    "text": "IF defensive battle active"
+  },
+  {
+    "id": "pause-expansion",
+    "parent": "home",
+    "depth": 1,
+    "text": "Pause expansion"
+  },
+  {
+    "id": "enemy-tanks",
+    "parent": "home",
+    "depth": 1,
+    "text": "IF enemy Tanks OR force already launched"
+  },
+  {
+    "id": "exposed",
+    "parent": "enemy-tanks",
+    "depth": 2,
+    "text": "Before launch: exposed defenders hold"
+  },
+  {
+    "id": "launched",
+    "parent": "enemy-tanks",
+    "depth": 2,
+    "text": "IF force already launched"
+  },
+  {
+    "id": "continue",
+    "parent": "launched",
+    "depth": 3,
+    "text": "All Tanks + infantry commit · wounded still pull back"
+  },
+  {
+    "id": "staging",
+    "parent": "enemy-tanks",
+    "depth": 2,
+    "text": "ELSE stage other infantry + Tanks"
+  },
+  {
+    "id": "infantry",
+    "parent": "staging",
+    "depth": 3,
+    "text": "Infantry: concave, 15–25 tiles from enemy"
+  },
+  {
+    "id": "tanks",
+    "parent": "staging",
+    "depth": 3,
+    "text": "Tanks: 3 tiles behind infantry"
+  },
+  {
+    "id": "enemy-moves",
+    "parent": "staging",
+    "depth": 3,
+    "text": "IF enemy moves"
+  },
+  {
+    "id": "reform",
+    "parent": "enemy-moves",
+    "depth": 4,
+    "text": "Re-form infantry + Tank lines"
+  },
+  {
+    "id": "weak",
+    "parent": "staging",
+    "depth": 3,
+    "text": "IF nearby force too weak"
+  },
+  {
+    "id": "wait-strength",
+    "parent": "weak",
+    "depth": 4,
+    "text": "Keep forming · wait for strength"
+  },
+  {
+    "id": "strong",
+    "parent": "staging",
+    "depth": 3,
+    "text": "ELSE enough nearby strength"
+  },
+  {
+    "id": "not-ready",
+    "parent": "strong",
+    "depth": 4,
+    "text": "IF Tanks not ready"
+  },
+  {
+    "id": "pointing",
+    "parent": "staging",
+    "depth": 3,
+    "text": "Tanks point toward enemy"
+  },
+  {
+    "id": "wait",
+    "parent": "not-ready",
+    "depth": 5,
+    "text": "Wait for Tanks"
+  },
+  {
+    "id": "ready",
+    "parent": "strong",
+    "depth": 4,
+    "text": "ELSE"
+  },
+  {
+    "id": "launch",
+    "parent": "ready",
+    "depth": 5,
+    "text": "Launch all Tanks + infantry, including held defenders"
+  },
+  {
+    "id": "other-threat",
+    "parent": "home",
+    "depth": 1,
+    "text": "ELSE non-Tank threat"
+  },
+  {
+    "id": "responders",
+    "parent": "other-threat",
+    "depth": 2,
+    "text": "FOR EACH responder"
+  },
+  {
+    "id": "responder-strong",
+    "parent": "responders",
+    "depth": 3,
+    "text": "IF enough nearby strength"
+  },
+  {
+    "id": "attack",
+    "parent": "responder-strong",
+    "depth": 4,
+    "text": "Attack"
+  },
+  {
+    "id": "responder-weak",
+    "parent": "responders",
+    "depth": 3,
+    "text": "ELSE"
+  },
+  {
+    "id": "withdraw",
+    "parent": "responder-weak",
+    "depth": 4,
+    "text": "Withdraw"
+  },
+  {
+    "id": "peace",
+    "depth": 0,
+    "text": "ELSE"
+  },
+  {
+    "id": "posts",
+    "parent": "peace",
+    "depth": 1,
+    "text": "Defend posts"
+  }
+]

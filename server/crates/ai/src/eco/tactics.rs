@@ -19,6 +19,7 @@ pub(super) struct DefenseAssignments {
     pullback: PullbackMemory,
     response: crate::shared_tactics::response::IncidentResponse,
     responding: BTreeSet<u32>,
+    recorded_pullback: bool,
 }
 impl Default for DefenseAssignments {
     fn default() -> Self {
@@ -31,10 +32,22 @@ impl Default for DefenseAssignments {
             pullback: Default::default(),
             response: crate::shared_tactics::response::IncidentResponse::with_cohesive_reserve(),
             responding: Default::default(),
+            recorded_pullback: false,
         }
     }
 }
 impl DefenseAssignments {
+    pub(super) fn recorded_state(&self, tick: u32, player_id: u32) -> crate::RecordedRuleState {
+        let mut state = self.response.recorded_state(tick, player_id);
+        state.expansion_paused = self.expansion_paused();
+        if state.expansion_paused {
+            state.active_nodes.push("pause-expansion".into());
+        }
+        if self.recorded_pullback {
+            state.active_nodes.push("pull-back".into());
+        }
+        state
+    }
     pub(super) fn diagnostic(&self) -> Option<String> {
         self.response.diagnostic()
     }
@@ -132,6 +145,12 @@ impl DefenseAssignments {
         }
         areas
     }
+    pub(super) fn expansion_paused(&self) -> bool {
+        self.response.active()
+    }
+    pub(super) fn pause_expansion(&mut self) {
+        self.expansion.pause(self.expansion_paused());
+    }
     pub(super) fn expansion_push_ids(&self, frame: &AiFrame) -> BTreeSet<u32> {
         self.expansion.expansion_push_ids(frame)
     }
@@ -184,6 +203,7 @@ impl DefenseAssignments {
         let pullback =
             self.pullback
                 .step(frame, &infantry_members, PullbackParams::default(), actions);
+        self.recorded_pullback = !pullback.active.is_empty();
         for id in pullback.active.iter().chain(&pullback.released) {
             self.posts.release_hold(*id);
             self.expansion.drop_pulled_back(*id);
@@ -209,8 +229,7 @@ impl DefenseAssignments {
         for id in response.active.iter().chain(&response.released) {
             self.posts.release_hold(*id);
         }
-        // Responders are already mobilized. They retain tactical ownership, but a distant
-        // response must not block the Engineer when its own build route is clear.
+        // Preserve tactical ownership while the shared incident pauses prospective expansion.
         self.expansion.note_response(
             &response.active,
             &response.released,
@@ -220,6 +239,10 @@ impl DefenseAssignments {
         claims.claim(Role::Response, response.active.iter().copied());
         claims.release(response.released.iter().copied());
         self.responding = response.active;
+        self.pause_expansion();
+        let frontier = (!self.expansion_paused())
+            .then(|| self.expansion.frontier())
+            .flatten();
         self.expansion.retain_advances(&eligible);
         // Borrowing a defender for combat does not remove its home post or shrink the
         // planner's capacity. Otherwise a fight can replace a broad cut with rear garrisons.
@@ -234,7 +257,7 @@ impl DefenseAssignments {
         self.expansion.ensure_depot_reserved(frame);
         let reservations = self.expansion.reservations();
         planner.reserve_posts(&self.sentries.posts().values().copied().collect::<Vec<_>>());
-        let mut plan = if let Some(site) = self.expansion.frontier() {
+        let mut plan = if let Some(site) = frontier {
             planner.plan_claim(frame, sites, site, infantry.len(), &reservations)
         } else {
             planner.plan(frame, sites, infantry.len())
@@ -262,8 +285,7 @@ impl DefenseAssignments {
         );
         // Armor keeps only reserve and expansion-escort Tanks; Sentries are infantry only.
         let armor_unavailable = claims.ids_owned_at_or_above(Role::Offense);
-        let claim = self.expansion.claim_goal(frame);
-        let frontier = self.expansion.frontier();
+        let claim = frontier.and_then(|_| self.expansion.claim_goal(frame));
         if frontier.is_some() {
             self.armor.step_goal(
                 frame,
@@ -317,7 +339,9 @@ impl DefenseAssignments {
             &resumed,
             &mut self.expansion,
         );
-        self.expansion.refresh_wave(frame);
+        if !self.expansion_paused() {
+            self.expansion.refresh_wave(frame);
+        }
         self.guard_posts.extend(
             assigned
                 .iter()

@@ -14,6 +14,8 @@ const MEMORY_TICKS: u32 = 30 * 30;
 
 #[derive(Default, Debug)]
 pub(crate) struct IncidentResponse {
+    pub(crate) recorded_rules: Vec<&'static str>,
+    pub(crate) recorded_phase: &'static str,
     include_machine_gunners: bool,
     cohesive: bool,
     /// Eco opt-in: ready Tanks still approaching an armored incident form a rally line.
@@ -28,7 +30,7 @@ pub(crate) struct IncidentResponse {
     responders: BTreeSet<u32>,
     orders: crate::order_memory::OrderMemory<Point>,
 }
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Contact {
     position: Point,
     value: u32,
@@ -57,6 +59,32 @@ fn on_home_half(position: Point, home: Point, enemy: Point) -> bool {
 }
 
 impl IncidentResponse {
+    pub(crate) fn recorded_state(&self, tick: u32, player_id: u32) -> crate::RecordedRuleState {
+        crate::RecordedRuleState {
+            tick,
+            player_id,
+            active_nodes: if self.active() {
+                self.recorded_rules
+                    .iter()
+                    .map(|id| (*id).to_string())
+                    .collect()
+            } else {
+                vec!["posts".into()]
+            },
+            phase: if self.active() {
+                self.recorded_phase
+            } else {
+                "Posts"
+            }
+            .into(),
+            expansion_paused: false,
+            tanks: self.armored.tanks,
+            held_infantry: self.armored.held.len(),
+            staged_infantry: self.armored.infantry.len(),
+            strength_ready: self.armored.ready,
+        }
+    }
+
     pub(crate) fn diagnostic(&self) -> Option<String> {
         if !self.cohesive || !self.contacts.values().any(|c| c.kind == EntityKind::Tank) {
             return None;
@@ -92,6 +120,10 @@ impl IncidentResponse {
             .filter(|(id, fighting)| **fighting && self.responders.contains(id))
             .map(|(id, _)| *id)
             .collect()
+    }
+
+    pub(crate) fn active(&self) -> bool {
+        !self.contacts.is_empty()
     }
 
     pub(crate) fn with_cohesive_reserve() -> Self {
@@ -164,6 +196,7 @@ impl IncidentResponse {
             .map(base_position);
         self.contacts
             .retain(|_, contact| frame.tick().saturating_sub(contact.seen) < MEMORY_TICKS);
+        let committed_contacts = self.rally.launched().then(|| self.contacts.clone());
         let previous_contacts = self.contacts.keys().copied().collect::<BTreeSet<_>>();
         let mut changed_incident = false;
         if let Some(areas) = areas {
@@ -207,6 +240,34 @@ impl IncidentResponse {
                 });
             }
         }
+        // Launch commits to the already admitted battle. A visible surviving target cannot
+        // end that commitment by crossing a guard's relevance/leash boundary. This does not
+        // acquire new targets, query hidden positions, or extend ordinary fog memory.
+        if let Some(committed) = committed_contacts {
+            let q = crate::sdk::WorldQueries::new(frame);
+            for (id, contact) in committed {
+                if let Some(enemy) = frame.visible_enemies().iter().find(|e| e.id == id) {
+                    if enemy.health.current > 0 {
+                        self.contacts.insert(
+                            id,
+                            Contact {
+                                position: enemy.position,
+                                value: cohesion::fighting_value(book, enemy).ceil() as u32,
+                                kind: enemy.kind,
+                                seen: frame.tick(),
+                            },
+                        );
+                    } else {
+                        self.contacts.remove(&id);
+                    }
+                } else if !q
+                    .world_point(contact.position.0, contact.position.1)
+                    .is_some_and(|point| q.ground_position_is_observable(point))
+                {
+                    self.contacts.entry(id).or_insert(contact);
+                }
+            }
+        }
         if areas.is_some()
             && (changed_incident
                 || previous_contacts
@@ -214,9 +275,9 @@ impl IncidentResponse {
                     .any(|id| !self.contacts.contains_key(id)))
         {
             self.orders.clear();
-            if self.cohesive && changed_incident {
-                // A different protected role is a fresh engagement, not permission to reuse
-                // the preceding army's launch commitment or fixed assembly line.
+            if self.cohesive && changed_incident && !self.rally.launched() {
+                // Before launch a different protected role needs fresh staging. After launch,
+                // role/anchor churn cannot revoke commitment while any response remains active.
                 self.rally = Default::default();
                 self.armored = Default::default();
                 self.fighting.clear();
@@ -230,6 +291,8 @@ impl IncidentResponse {
         areas: Option<&[DefendedArea]>,
         actions: &mut AiActions,
     ) -> ResponsePlan {
+        self.recorded_rules.clear();
+        self.recorded_phase = "Posts";
         let Some(book) = AiRulebook::for_frame(frame) else {
             return ResponsePlan::default();
         };

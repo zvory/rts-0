@@ -45,7 +45,7 @@ fn infantry_stage_on_a_broad_concave_while_tanks_form() {
     );
 }
 #[test]
-fn distance_band_reforms_infantry_only_after_enemy_moves_far_enough() {
+fn distance_band_reforms_both_arms_together_when_enemy_moves() {
     for shift in [-9., 9.] {
         let (start, mut s) = staged_fixture();
         let mut response = IncidentResponse::with_cohesive_reserve();
@@ -60,6 +60,12 @@ fn distance_band_reforms_infantry_only_after_enemy_moves_far_enough() {
             formation(&run(&mut response, &start, &s), false).is_none(),
             "small movement stays in the band"
         );
+        assert_eq!(
+            response.rally.anchor(),
+            tank_anchor,
+            "small shifts preserve the shared cached geometry"
+        );
+        assert!(response.rally.anchor().unwrap().0 .0 < points[8].0 - 2.9 * 32.);
         for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
             e.x += (shift - 2.) * 32.;
         }
@@ -68,13 +74,129 @@ fn distance_band_reforms_infantry_only_after_enemy_moves_far_enough() {
         let next =
             formation(&changed, false).expect("crossing the band moves the infantry concave");
         assert_ne!(next, points.as_slice());
-        assert_eq!(
+        let anchor = response.rally.anchor().unwrap().0;
+        assert_ne!(
             response.rally.anchor(),
             tank_anchor,
-            "tanks keep their first planned line"
+            "tank line moves with infantry"
         );
+        let enemy = ((70.5 + shift) * 32., 60.5 * 32.);
+        assert!(distance(anchor, enemy) >= 23. * 32. - 0.1);
+        assert!(
+            anchor.0 < next[8].0 - 2.9 * 32.,
+            "tank front rank stays behind infantry"
+        );
+        assert!(changed
+            .iter()
+            .filter_map(|a| match a {
+                AiActionRequest::Move { x, y, .. } => Some((*x, *y)),
+                _ => None,
+            })
+            .all(|p| distance(p, enemy) > 17. * 32.));
+        assert_eq!(response.rally.phase(), RallyPhase::Forming);
+        // A second large movement must reposition again; this is not a one-shot replan.
+        for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+            e.x -= shift * 32.;
+        }
+        s.tick += 9;
+        run(&mut response, &start, &s);
+        assert_ne!(response.rally.anchor().unwrap().0, anchor);
     }
 }
+#[test]
+fn infantry_membership_changes_reuse_the_same_shared_cached_staging_geometry() {
+    let (start, mut s) = staged_fixture();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    let first = run(&mut response, &start, &s);
+    let points = formation(&first, false).unwrap().to_vec();
+    let anchor = response.rally.anchor();
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.x -= 4. * 32.;
+    }
+    s.entities.retain(|e| e.id != 0);
+    s.tick += 9;
+    let changed = run(&mut response, &start, &s);
+    assert_eq!(response.rally.anchor(), anchor);
+    assert_eq!(
+        formation(&changed, false).unwrap(),
+        points,
+        "new infantry orders must not independently chase the shifted target"
+    );
+    assert!(anchor.unwrap().0 .0 < points[8].0 - 2.9 * 32.);
+}
+
+#[test]
+fn tank_line_stays_outside_the_front_of_a_visible_enemy_cluster() {
+    let (start, mut s) = staged_fixture();
+    s.entities.iter_mut().find(|e| e.id == 901).unwrap().x -= 8. * 32.;
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    let orders = run(&mut response, &start, &s);
+    let infantry = formation(&orders, false).unwrap();
+    assert!(response.rally.anchor().unwrap().0 .0 < infantry[8].0 - 2.9 * 32.);
+    for order in &orders {
+        if let AiActionRequest::Move { x, y, .. } = order {
+            assert!(s
+                .entities
+                .iter()
+                .filter(|e| e.owner == 2)
+                .all(|e| distance((*x, *y), (e.x, e.y)) >= 18. * 32. - 0.1));
+        }
+    }
+    // If the front Tank disappears into fog, its last observed firing position still matters
+    // when the visible cluster anchor moves away and both staging lines recalculate.
+    let hidden = s.entities.iter().find(|e| e.id == 901).unwrap().clone();
+    s.visible_tiles.fill(0);
+    s.entities.retain(|e| e.id != 901);
+    s.entities.iter_mut().find(|e| e.id == 900).unwrap().x += 6. * 32.;
+    s.tick += 9;
+    let orders = run(&mut response, &start, &s);
+    assert!(formation(&orders, false).is_some());
+    assert!(
+        distance(response.rally.anchor().unwrap().0, (hidden.x, hidden.y)) >= 18. * 32. - 0.1,
+        "replanning must respect the remembered front Tank too"
+    );
+}
+
+#[test]
+fn approaching_tanks_restart_pointing_as_safe_joint_assembly() {
+    let (start, mut s) = staged_fixture();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    for a in run(&mut response, &start, &s) {
+        if let AiActionRequest::Move { units, x, y, .. } = a {
+            let tank = s.entities.iter_mut().find(|e| e.id == units[0]).unwrap();
+            (tank.x, tank.y) = (x, y);
+            tank.facing = Some(0.);
+        }
+    }
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert_eq!(response.rally.phase(), RallyPhase::Pointing);
+    let old = response.rally.anchor().unwrap().0;
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.x -= 9. * 32.;
+    }
+    s.tick += 3 * rts_rules::balance::TICK_HZ;
+    let orders = run(&mut response, &start, &s);
+    assert_eq!(
+        response.rally.phase(),
+        RallyPhase::Forming,
+        "expired pointing clock must not launch after relocating"
+    );
+    let anchor = response.rally.anchor().unwrap().0;
+    assert!(
+        anchor.0 < old.0,
+        "tanks back away from the approaching enemy"
+    );
+    let points = formation(&orders, false).unwrap();
+    assert!(anchor.0 < points[8].0 - 2.9 * 32.);
+    assert!(orders
+        .iter()
+        .any(|a| matches!(a, AiActionRequest::Move{x,..} if *x < old.0)));
+    assert!(!orders
+        .iter()
+        .any(|a| matches!(a, AiActionRequest::AttackMove { .. })));
+}
+
 #[test]
 fn exposed_infantry_hold_instead_of_joining_the_staging_line() {
     let (start, mut s) = staged_fixture();
@@ -127,8 +249,17 @@ fn tank_launch_releases_the_same_infantry_force_and_does_not_reverse_it_independ
         e.hp = 1;
     }
     s.tick += 9;
+    let anchor = response.rally.anchor();
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.x -= 9. * 32.;
+    }
     let later = run(&mut response, &start, &s);
     assert!(response.rally.launched());
+    assert_eq!(
+        response.rally.anchor(),
+        anchor,
+        "committed tanks never rebuild assembly after enemy movement"
+    );
     assert!(
         !later.iter().any(|a| matches!(
             a,
@@ -306,7 +437,8 @@ fn committed_infantry_are_not_repinned_when_they_enter_enemy_tank_reach() {
     s.entities.iter_mut().find(|e| e.id == 11).unwrap().x = 66.5 * 32.;
     let mut response = IncidentResponse::with_cohesive_reserve();
     launch_fixture(&mut response, &start, &mut s);
-    assert!(response.armored.held.contains(&11));
+    assert!(!response.armored.held.contains(&11));
+    assert!(response.armored.infantry.contains(&11));
     assert!(response.armored.infantry.contains(&0));
     s.entities.iter_mut().find(|e| e.id == 0).unwrap().x = 60.5 * 32.;
     s.tick += 9;
@@ -320,13 +452,13 @@ fn committed_infantry_are_not_repinned_when_they_enter_enemy_tank_reach() {
         .iter()
         .any(|a| matches!(a,AiActionRequest::HoldPosition{units,..} if units.contains(&0))));
     assert!(
-        response.armored.held.contains(&11),
-        "initially held defenders keep their position"
+        response.armored.infantry.contains(&11),
+        "initially held defenders join the shared launch"
     );
 }
 
 #[test]
-fn a_distinct_defended_incident_cannot_reuse_a_previous_launch() {
+fn protected_role_handoff_cannot_revoke_an_active_launch() {
     let (start, mut s) = staged_fixture();
     let mut response = IncidentResponse::with_cohesive_reserve();
     launch_fixture(&mut response, &start, &mut s);
@@ -352,8 +484,8 @@ fn a_distinct_defended_incident_cannot_reuse_a_previous_launch() {
         response.defended.changed_incident,
         "the enemy reached a different protected role"
     );
-    assert!(!response.rally.launched());
-    assert!(response.armored.infantry.is_empty());
+    assert!(response.rally.launched());
+    assert!(!response.armored.infantry.is_empty());
     let mut actions = AiActions::for_frame(&f);
     response.step_defended(
         &f,
@@ -362,14 +494,173 @@ fn a_distinct_defended_incident_cannot_reuse_a_previous_launch() {
         &mut actions,
     );
     assert!(
-        !response.rally.launched(),
-        "the new encounter needs fresh assembly and readiness"
+        response.rally.launched(),
+        "protected role handoff during the same battle preserves commitment"
     );
     assert!(!actions.into_requests().iter().any(|a| matches!(
         a,
-        AiActionRequest::FormationMove {
-            attack_move: true,
-            ..
-        }
+        AiActionRequest::Move { .. }
+            | AiActionRequest::FormationMove {
+                attack_move: false,
+                ..
+            }
     )));
+    // Only observable completion releases the commitment. A later incident forms afresh.
+    s.entities.retain(|e| e.owner != 2);
+    s.visible_tiles.fill(1);
+    s.tick += 31 * rts_rules::balance::TICK_HZ;
+    run(&mut response, &start, &s);
+    assert!(!response.rally.launched());
+}
+
+#[test]
+fn launched_targets_crossing_the_original_role_leash_remain_committed_until_cleared() {
+    let (mut start, mut s) = staged_fixture();
+    start.map.concealment_tiles.clear();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    launch_fixture(&mut response, &start, &mut s);
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.x = 100.5 * 32.;
+    }
+    s.tick += 9;
+    let orders = run(&mut response, &start, &s);
+    assert!(
+        response.rally.launched(),
+        "visible tracked Tanks cannot revoke go-time by crossing the original leash"
+    );
+    assert_eq!(response.contacts.len(), 2);
+    assert!(response
+        .contacts
+        .values()
+        .all(|c| c.position.0 == 100.5 * 32.));
+    assert!(!orders.iter().any(|a| matches!(
+        a,
+        AiActionRequest::Move { .. }
+            | AiActionRequest::FormationMove {
+                attack_move: false,
+                ..
+            }
+    )));
+    // An unrelated visible enemy outside the defended roles is not newly acquired by this latch.
+    let mut stranger = s.entities.iter().find(|e| e.owner == 2).unwrap().clone();
+    stranger.id = 9999;
+    stranger.x += 10. * 32.;
+    s.entities.push(stranger);
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert!(!response.contacts.contains_key(&9999));
+    // Hidden contacts retain only last observed position and ordinary bounded memory.
+    s.entities.retain(|e| e.owner != 2);
+    s.visible_tiles.fill(0);
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert!(response.rally.launched());
+    s.visible_tiles.fill(1);
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert!(
+        !response.rally.launched(),
+        "observably clear last-known positions end the battle"
+    );
+}
+
+#[test]
+fn shared_launch_releases_every_exposed_entrenched_infantry_responder() {
+    let (start, mut s) = staged_fixture();
+    for e in s
+        .entities
+        .iter_mut()
+        .filter(|e| e.owner == 1 && e.kind != "tank")
+    {
+        e.x = 66.5 * 32.;
+    }
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    let first = run(&mut response, &start, &s);
+    assert_eq!(response.armored.held.len(), 12);
+    for order in first {
+        if let AiActionRequest::Move { units, x, y, .. } = order {
+            let tank = s.entities.iter_mut().find(|e| e.id == units[0]).unwrap();
+            (tank.x, tank.y) = (x, y);
+            tank.facing = Some(0.);
+        }
+    }
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    s.tick += 9;
+    let launch = run(&mut response, &start, &s);
+    assert!(response.rally.launched());
+    assert!(response.armored.held.is_empty());
+    let attacking = launch
+        .iter()
+        .filter_map(|a| match a {
+            AiActionRequest::FormationMove {
+                units,
+                attack_move: true,
+                ..
+            } => Some(units.iter().copied()),
+            _ => None,
+        })
+        .flatten()
+        .collect::<BTreeSet<_>>();
+    assert_eq!(
+        attacking,
+        (0..12).collect(),
+        "every previously held infantry responder receives the launch order"
+    );
+    assert!(!response.recorded_rules.contains(&"exposed"));
+    assert!(response.recorded_rules.contains(&"launch"));
+}
+
+#[test]
+fn launched_force_stays_committed_when_enemy_tanks_are_lost_but_battle_continues() {
+    let (start, mut s) = staged_fixture();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    launch_fixture(&mut response, &start, &mut s);
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.kind = "rifleman".into();
+    }
+    for e in s.entities.iter_mut().filter(|e| e.owner == 1) {
+        e.hp = 5;
+    }
+    s.tick += 9;
+    let orders = run(&mut response, &start, &s);
+    assert!(response.rally.launched());
+    assert!(
+        response.responders.contains(&100),
+        "own Tanks remain in the launched force"
+    );
+    assert!(!orders.iter().any(|a| matches!(
+        a,
+        AiActionRequest::Move { .. }
+            | AiActionRequest::HoldPosition { .. }
+            | AiActionRequest::FormationMove {
+                attack_move: false,
+                ..
+            }
+    )));
+}
+
+#[test]
+fn recorded_rules_follow_actual_formation_and_reform_decisions() {
+    let (start, mut snapshot) = staged_fixture();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    run(&mut response, &start, &snapshot);
+    let first = response.recorded_state(snapshot.tick, 1);
+    assert_eq!(first.phase, "Forming");
+    assert!(first.active_nodes.iter().any(|id| id == "tanks"));
+    assert!(!first.active_nodes.iter().any(|id| id == "reform"));
+    for enemy in snapshot
+        .entities
+        .iter_mut()
+        .filter(|entity| entity.owner == 2)
+    {
+        enemy.x -= 9. * 32.;
+    }
+    snapshot.tick += 9;
+    run(&mut response, &start, &snapshot);
+    let next = response.recorded_state(snapshot.tick, 1);
+    assert_eq!(next.tick, snapshot.tick);
+    assert_eq!(next.phase, "Reforming");
+    assert!(next.active_nodes.iter().any(|id| id == "reform"));
+    assert!(!next.active_nodes.iter().any(|id| id == "launch"));
 }

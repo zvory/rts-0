@@ -51,6 +51,9 @@ impl Default for EcoStrategy {
     }
 }
 impl EcoStrategy {
+    pub(crate) fn recorded_state(&self, tick: u32, player_id: u32) -> crate::RecordedRuleState {
+        self.army.defense.recorded_state(tick, player_id)
+    }
     pub(crate) fn diagnostics(&self, frame: &AiFrame) -> Vec<String> {
         self.army.diagnostics(frame)
     }
@@ -192,13 +195,28 @@ impl AiStrategy for EcoStrategy {
                 self.army.defense.prepare_expansion(site);
             }
         }
-        if self.army.defense.frontier().is_some()
+        self.refresh_depot_reservation(frame, rules);
+        self.army.command_army(frame, sites.as_slice(), actions);
+        if !self.army.defense.expansion_paused()
+            && self.army.defense.frontier().is_some()
             && self.army.defense.frontier() != previous_frontier
         {
             actions.announce(AiChatTag::TakingBase);
         }
-        self.refresh_depot_reservation(frame, rules);
-        self.army.command_army(frame, sites.as_slice(), actions);
+        // Cancel an unpaid Depot travel order on the first response decision; a paid scaffold
+        // is actual construction and may finish. Do not leave the builder walking to a new base.
+        if self.army.defense.expansion_paused() && unfinished_base.is_none() {
+            for build in frame
+                .submitted_builds()
+                .iter()
+                .filter(|b| b.kind == EntityKind::ResourceDepot)
+            {
+                if let Ok(group) = crate::sdk::UnitGroup::new([build.worker_id]) {
+                    let _ = actions.hold_position(&group, false);
+                    self.last_build = None;
+                }
+            }
+        }
         // Configure standing orders before travel/construction can return from this decision.
         self.production.step(frame, actions);
         if !frame.owned().iter().any(|e| e.kind == EntityKind::Worker)

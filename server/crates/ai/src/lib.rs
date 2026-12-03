@@ -18,6 +18,8 @@ mod eco;
 mod jeffs_cult;
 mod live;
 mod order_memory;
+mod recorded_diagnostics;
+pub use recorded_diagnostics::RecordedRuleState;
 mod pressure;
 mod rush;
 mod shared_tactics;

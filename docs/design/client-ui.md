@@ -48,6 +48,7 @@ src/
   camera.js       # Camera: pan/zoom, world<->screen transforms, edge/keyboard/pointer-lock scroll
   auto_spectator.js # spectator/replay battle director: tick-paced combat clustering and camera framing
   spectator_controls_panel.js # floating live-spectator/replay camera and all-unit range controls
+  ai_diagnostics_panel.js # opt-in recorded AI rule tree, independent move/collapse preferences
   match_auto_spectator.js # Match availability, camera-limit, and director-construction wiring
   renderer/       # Pixi app facade plus layers, terrain, entities, units, buildings,
                   # decals, resources, fog overlay, feedback, rig schema/import, and renderer-local palette helpers
@@ -1686,6 +1687,14 @@ quiet mode may reconsider command activity every 30 ticks. Any combat activity i
 mode immediately, and a newly dominant fight beyond the current viewport also bypasses the routine
 interval. Nearby reframes pan and zoom with a one-second smooth transition. Backward replay seeks
 clear future combat, command activity, and motion tracking before the rebuilt timeline is evaluated.
+
+Local replay review can opt into the **AI diagnostics** panel with `rtsAiDiagnostics=1` and
+`replayArtifact`. `Match` owns mount/update/destroy; the panel reads controller-authored sidecar
+states at the authoritative replay tick and never infers rules from chat or controls gameplay.
+AI-player tabs show each profile's own sections or No diagnostics. Dragging, keyboard nudges,
+Home reset and collapse use the shared floating-panel/touch helpers, with separate persisted
+preferences. Demo fixtures require `rtsAiDiagnosticsPreview=1` and stay labeled Sample data.
+See [the replay diagnostics contract](protocol.md#local-replay-ai-rule-diagnostics-prototype).
 
 `renderer/index.js` (worker-owned; importing it from a main-thread production area is forbidden)
 ```js
