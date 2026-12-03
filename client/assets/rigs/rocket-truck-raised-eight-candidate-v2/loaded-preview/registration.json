@@ -1,0 +1,3089 @@
+{
+  "worldPerMetre": 11,
+  "method": "visible axle-spacing calibration; manual rail endpoints; user-requested shape revision: existing approved prop length scaled by 1.08/1.65 and transverse diameter by 2, then rail-aligned attachment",
+  "rowCount": 3,
+  "rocketsPerRow": 6,
+  "depthOrder": "ascending orthographic camera-space depth of model attachment centres, far to near; source rail order mapped to anatomical right",
+  "records": [
+    {
+      "heading": "north",
+      "frame": 0,
+      "scale": 0.36136067858253457,
+      "sourcePivot": [
+        223,
+        226.47597581753777
+      ],
+      "landmarks": {
+        "frontWheelHub": [
+          223,
+          95
+        ],
+        "rearWheelHub": [
+          223,
+          335
+        ],
+        "visibleSide": 0,
+        "railPlane": [
+          [
+            174,
+            329
+          ],
+          [
+            271,
+            329
+          ],
+          [
+            174,
+            148
+          ],
+          [
+            271,
+            148
+          ]
+        ],
+        "uncertaintySourcePixels": 12
+      },
+      "truckSha256": "791e4a45fbd796911582c2a803b695312fa30acc2c88a076d6264f7bced0d341",
+      "rocketSha256": "8d512fa718e7c94d2c5542df21c4b9da9dbbbc8356b3fb668c5b637db28f8522",
+      "attachments": [
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.8721226272724727,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 0,
+          "target": [
+            142.29332674945582,
+            161.9660152353288
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.8721226272724727,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 1,
+          "target": [
+            149.303723913957,
+            161.9660152353288
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.8721226272724727,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 2,
+          "target": [
+            156.31412107845816,
+            161.9660152353288
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.8721226272724727,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 3,
+          "target": [
+            163.3245182429593,
+            161.9660152353288
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.8721226272724723,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 4,
+          "target": [
+            170.3349154074605,
+            161.9660152353288
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.8721226272724723,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 5,
+          "target": [
+            177.34531257196167,
+            161.9660152353288
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.972351731432279,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 0,
+          "target": [
+            142.29332674945582,
+            181.76002187926423
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.972351731432279,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 1,
+          "target": [
+            149.303723913957,
+            181.76002187926423
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.972351731432279,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 2,
+          "target": [
+            156.31412107845816,
+            181.76002187926423
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.972351731432279,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 3,
+          "target": [
+            163.3245182429593,
+            181.76002187926423
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.972351731432279,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 4,
+          "target": [
+            170.3349154074605,
+            181.76002187926423
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.972351731432279,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 5,
+          "target": [
+            177.34531257196167,
+            181.76002187926423
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 3.0725808355920865,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 0,
+          "target": [
+            142.29332674945582,
+            201.55402852319963
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 3.0725808355920865,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 1,
+          "target": [
+            149.303723913957,
+            201.55402852319963
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 3.0725808355920865,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 2,
+          "target": [
+            156.31412107845816,
+            201.55402852319963
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 3.0725808355920865,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 3,
+          "target": [
+            163.3245182429593,
+            201.55402852319963
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 3.0725808355920865,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 4,
+          "target": [
+            170.3349154074605,
+            201.55402852319963
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 3.0725808355920865,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 5,
+          "target": [
+            177.34531257196167,
+            201.55402852319963
+          ],
+          "uniformScale": 0.08208109316643884,
+          "attachmentRotationDegrees": -0.005357825101326567
+        }
+      ]
+    },
+    {
+      "heading": "ne",
+      "frame": 1,
+      "scale": 0.3426448724562224,
+      "sourcePivot": [
+        200.09624990011628,
+        225.0813666835642
+      ],
+      "landmarks": {
+        "frontWheelHub": [
+          361,
+          174
+        ],
+        "rearWheelHub": [
+          125,
+          329
+        ],
+        "visibleSide": 1,
+        "railPlane": [
+          [
+            63,
+            245
+          ],
+          [
+            121,
+            294
+          ],
+          [
+            244,
+            60
+          ],
+          [
+            303,
+            111
+          ]
+        ],
+        "uncertaintySourcePixels": 5
+      },
+      "truckSha256": "3b440db7e7d4674a8eb6cb3cf9deb2bd41d69978354cb1b62ebf850c3b74e739",
+      "rocketSha256": "ea1bf637ec6e37b5c8d2fb81bd37a7a400cb161a2ff8d690528628bd30a45955",
+      "attachments": [
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.31154629778344,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 0,
+          "target": [
+            123.30672420353329,
+            171.69897788474574
+          ],
+          "uniformScale": 0.11056176260044835,
+          "attachmentRotationDegrees": 6.343674265237152
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.378629963955705,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 0,
+          "target": [
+            142.07554794083924,
+            152.51537351236118
+          ],
+          "uniformScale": 0.11056176260044835,
+          "attachmentRotationDegrees": 6.343674265237152
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.4457136301279716,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 0,
+          "target": [
+            160.84437167814522,
+            133.33176913997664
+          ],
+          "uniformScale": 0.11056176260044835,
+          "attachmentRotationDegrees": 6.343674265237152
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.4474155266537743,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 1,
+          "target": [
+            127.29276610663848,
+            175.07962040004278
+          ],
+          "uniformScale": 0.11049952045963184,
+          "attachmentRotationDegrees": 6.4373011693136375
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.5144991928260394,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 1,
+          "target": [
+            146.08232887569838,
+            155.9374940911661
+          ],
+          "uniformScale": 0.11049952045963184,
+          "attachmentRotationDegrees": 6.4373011693136375
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.5815828589983054,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 1,
+          "target": [
+            164.87189164475828,
+            136.7953677822894
+          ],
+          "uniformScale": 0.11049952045963184,
+          "attachmentRotationDegrees": 6.4373011693136375
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.583284755524108,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 2,
+          "target": [
+            131.27880800974367,
+            178.46026291533983
+          ],
+          "uniformScale": 0.11043757371510468,
+          "attachmentRotationDegrees": 6.5310333584922216
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.650368421696373,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 2,
+          "target": [
+            150.08910981055752,
+            159.35961466997097
+          ],
+          "uniformScale": 0.11043757371510468,
+          "attachmentRotationDegrees": 6.5310333584922216
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.7174520878686392,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 2,
+          "target": [
+            168.89941161137136,
+            140.25896642460214
+          ],
+          "uniformScale": 0.11043757371510468,
+          "attachmentRotationDegrees": 6.5310333584922216
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.719153984394442,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 3,
+          "target": [
+            135.2648499128489,
+            181.8409054306368
+          ],
+          "uniformScale": 0.11037592286422634,
+          "attachmentRotationDegrees": 6.624870507912538
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.786237650566707,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 3,
+          "target": [
+            154.09589074541663,
+            162.78173524877585
+          ],
+          "uniformScale": 0.11037592286422634,
+          "attachmentRotationDegrees": 6.624870507912538
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.8533213167389735,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 3,
+          "target": [
+            172.9269315779844,
+            143.72256506691485
+          ],
+          "uniformScale": 0.11037592286422634,
+          "attachmentRotationDegrees": 6.624870507912538
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.855023213264776,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 4,
+          "target": [
+            139.2508918159541,
+            185.22154794593385
+          ],
+          "uniformScale": 0.1103145684030899,
+          "attachmentRotationDegrees": 6.718812289734072
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.9221068794370413,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 4,
+          "target": [
+            158.10267168027576,
+            166.20385582758072
+          ],
+          "uniformScale": 0.1103145684030899,
+          "attachmentRotationDegrees": 6.718812289734072
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.9891905456093073,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 4,
+          "target": [
+            176.95445154459745,
+            147.1861637092276
+          ],
+          "uniformScale": 0.1103145684030899,
+          "attachmentRotationDegrees": 6.718812289734072
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.99089244213511,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 5,
+          "target": [
+            143.2369337190593,
+            188.60219046123086
+          ],
+          "uniformScale": 0.11025351082650502,
+          "attachmentRotationDegrees": 6.812858373134539
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 3.057976108307375,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 5,
+          "target": [
+            162.1094526151349,
+            169.6259764063856
+          ],
+          "uniformScale": 0.11025351082650502,
+          "attachmentRotationDegrees": 6.812858373134539
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 3.125059774479641,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 5,
+          "target": [
+            180.98197151121053,
+            150.64976235154035
+          ],
+          "uniformScale": 0.11025351082650502,
+          "attachmentRotationDegrees": 6.812858373134539
+        }
+      ]
+    },
+    {
+      "heading": "east",
+      "frame": 2,
+      "scale": 0.3890441176470588,
+      "sourcePivot": [
+        228.7650727650727,
+        256.8849778018399
+      ],
+      "landmarks": {
+        "frontWheelHub": [
+          356,
+          290
+        ],
+        "rearWheelHub": [
+          84,
+          290
+        ],
+        "visibleSide": 1,
+        "railPlane": [
+          [
+            49,
+            208
+          ],
+          [
+            53,
+            167
+          ],
+          [
+            285,
+            105
+          ],
+          [
+            282,
+            63
+          ]
+        ],
+        "uncertaintySourcePixels": 5
+      },
+      "truckSha256": "9599c06779f0d4217f48531d562599841e86496f44f7c70c98c2daecbab81e36",
+      "rocketSha256": "566afd4d6260e741117470bd6919aadf06cdf192a57f0f8fa93ab87c4c3be03d",
+      "attachments": [
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.1535925395231357,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 5,
+          "target": [
+            106.38999941950468,
+            133.62255908111007
+          ],
+          "uniformScale": 0.13820805317235785,
+          "attachmentRotationDegrees": -5.320611610664961
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.3457406457007361,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 4,
+          "target": [
+            106.16906331269354,
+            136.82562072971686
+          ],
+          "uniformScale": 0.1388637056000181,
+          "attachmentRotationDegrees": -5.148067067083649
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.5378887518783366,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 3,
+          "target": [
+            105.94812720588239,
+            140.02868237832365
+          ],
+          "uniformScale": 0.13952060553342793,
+          "attachmentRotationDegrees": -4.977145756301551
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.6246049649893053,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 5,
+          "target": [
+            133.35178057275544,
+            121.37790737832367
+          ],
+          "uniformScale": 0.13820805317235785,
+          "attachmentRotationDegrees": -5.320611610664961
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.730036858055937,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 2,
+          "target": [
+            105.72719109907123,
+            143.23174402693047
+          ],
+          "uniformScale": 0.14017873543455514,
+          "attachmentRotationDegrees": -4.807827879019755
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.8167530711669058,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 4,
+          "target": [
+            133.2956763157895,
+            124.60451643405122
+          ],
+          "uniformScale": 0.1388637056000181,
+          "attachmentRotationDegrees": -5.148067067083649
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.9221849642335376,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 1,
+          "target": [
+            105.5062549922601,
+            146.4348056755373
+          ],
+          "uniformScale": 0.1408380780606521,
+          "attachmentRotationDegrees": -4.640093893644443
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.008901177344506,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 3,
+          "target": [
+            133.23957205882357,
+            127.83112548977877
+          ],
+          "uniformScale": 0.13952060553342793,
+          "attachmentRotationDegrees": -4.977145756301551
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.095617390455476,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 5,
+          "target": [
+            160.31356172600624,
+            109.1332556755373
+          ],
+          "uniformScale": 0.13820805317235785,
+          "attachmentRotationDegrees": -5.320611610664961
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.114333070411138,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 0,
+          "target": [
+            105.28531888544896,
+            149.6378673241441
+          ],
+          "uniformScale": 0.141498616458877,
+          "attachmentRotationDegrees": -4.473924513871692
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.2010492835221065,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 2,
+          "target": [
+            133.1834678018576,
+            131.05773454550632
+          ],
+          "uniformScale": 0.14017873543455514,
+          "attachmentRotationDegrees": -4.807827879019755
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.2877654966330763,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 4,
+          "target": [
+            160.42228931888548,
+            112.38341213838558
+          ],
+          "uniformScale": 0.1388637056000181,
+          "attachmentRotationDegrees": -5.148067067083649
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.393197389699707,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 1,
+          "target": [
+            133.1273635448917,
+            134.2843436012339
+          ],
+          "uniformScale": 0.1408380780606521,
+          "attachmentRotationDegrees": -4.640093893644443
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.4799136028106767,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 3,
+          "target": [
+            160.53101691176474,
+            115.63356860123388
+          ],
+          "uniformScale": 0.13952060553342793,
+          "attachmentRotationDegrees": -4.977145756301551
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.5853454958773074,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 0,
+          "target": [
+            133.07125928792573,
+            137.51095265696142
+          ],
+          "uniformScale": 0.141498616458877,
+          "attachmentRotationDegrees": -4.473924513871692
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.672061708988277,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 2,
+          "target": [
+            160.639744504644,
+            118.88372506408217
+          ],
+          "uniformScale": 0.14017873543455514,
+          "attachmentRotationDegrees": -4.807827879019755
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.8642098151658777,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 1,
+          "target": [
+            160.74847209752326,
+            122.13388152693048
+          ],
+          "uniformScale": 0.1408380780606521,
+          "attachmentRotationDegrees": -4.640093893644443
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 3.056357921343478,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 0,
+          "target": [
+            160.85719969040252,
+            125.38403798977878
+          ],
+          "uniformScale": 0.141498616458877,
+          "attachmentRotationDegrees": -4.473924513871692
+        }
+      ]
+    },
+    {
+      "heading": "se",
+      "frame": 3,
+      "scale": 0.35499874509507917,
+      "sourcePivot": [
+        265.49517533035703,
+        228.62847167756732
+      ],
+      "landmarks": {
+        "frontWheelHub": [
+          328,
+          312
+        ],
+        "rearWheelHub": [
+          93,
+          174
+        ],
+        "visibleSide": 1,
+        "railPlane": [
+          [
+            146,
+            45
+          ],
+          [
+            74,
+            99
+          ],
+          [
+            272,
+            102
+          ],
+          [
+            218,
+            143
+          ]
+        ],
+        "uncertaintySourcePixels": 5
+      },
+      "truckSha256": "f879c3a909ced6e8dd7757c02129d46cc6bb473499bb4ebfecc37e4ae32dcd15",
+      "rocketSha256": "5dc67f6d13d554cfd1289af35813b9f28ac9125910080e445460d8921ff6c9af",
+      "attachments": [
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.2770331677991631,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 0,
+          "target": [
+            124.99509965639822,
+            113.52786339071366
+          ],
+          "uniformScale": 0.08776188850683975,
+          "attachmentRotationDegrees": 5.277658956452298
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.41290239666949713,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 1,
+          "target": [
+            120.09499592541741,
+            117.20882669446007
+          ],
+          "uniformScale": 0.08919684043762598,
+          "attachmentRotationDegrees": 3.7069479285220024
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.5487716255398312,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 2,
+          "target": [
+            115.19489219443658,
+            120.88978999820648
+          ],
+          "uniformScale": 0.09069667665798732,
+          "attachmentRotationDegrees": 2.1870745268930314
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.6846408544101654,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 3,
+          "target": [
+            110.29478846345577,
+            124.57075330195286
+          ],
+          "uniformScale": 0.09225823276288984,
+          "attachmentRotationDegrees": 0.7176461267948304
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.8205100832804993,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 4,
+          "target": [
+            105.39468473247496,
+            128.25171660569927
+          ],
+          "uniformScale": 0.09387842889204898,
+          "attachmentRotationDegrees": -0.7019696495303775
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.9563793121508334,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 5,
+          "target": [
+            100.49458100149414,
+            131.93267990944565
+          ],
+          "uniformScale": 0.09555428223228553,
+          "attachmentRotationDegrees": -2.0726076882540485
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.1519743525592374,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 0,
+          "target": [
+            138.53176233120794,
+            119.65159174360379
+          ],
+          "uniformScale": 0.08776188850683975,
+          "attachmentRotationDegrees": 5.277658956452298
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.2878435814295714,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 1,
+          "target": [
+            134.018420390936,
+            123.0532270873938
+          ],
+          "uniformScale": 0.08919684043762598,
+          "attachmentRotationDegrees": 3.7069479285220024
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.4237128102999055,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 2,
+          "target": [
+            129.505078450664,
+            126.45486243118381
+          ],
+          "uniformScale": 0.09069667665798732,
+          "attachmentRotationDegrees": 2.1870745268930314
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.5595820391702397,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 3,
+          "target": [
+            124.99173651039204,
+            129.8564977749738
+          ],
+          "uniformScale": 0.09225823276288984,
+          "attachmentRotationDegrees": 0.7176461267948304
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.6954512680405736,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 4,
+          "target": [
+            120.47839457012009,
+            133.25813311876382
+          ],
+          "uniformScale": 0.09387842889204898,
+          "attachmentRotationDegrees": -0.7019696495303775
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.8313204969109078,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 5,
+          "target": [
+            115.96505262984812,
+            136.6597684625538
+          ],
+          "uniformScale": 0.09555428223228553,
+          "attachmentRotationDegrees": -2.0726076882540485
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.0269155373193124,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 0,
+          "target": [
+            152.06842500601766,
+            125.7753200964939
+          ],
+          "uniformScale": 0.08776188850683975,
+          "attachmentRotationDegrees": 5.277658956452298
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.1627847661896467,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 1,
+          "target": [
+            147.94184485645457,
+            128.89762748032751
+          ],
+          "uniformScale": 0.08919684043762598,
+          "attachmentRotationDegrees": 3.7069479285220024
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.298653995059981,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 2,
+          "target": [
+            143.8152647068914,
+            132.01993486416114
+          ],
+          "uniformScale": 0.09069667665798732,
+          "attachmentRotationDegrees": 2.1870745268930314
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.4345232239303147,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 3,
+          "target": [
+            139.68868455732834,
+            135.14224224799474
+          ],
+          "uniformScale": 0.09225823276288984,
+          "attachmentRotationDegrees": 0.7176461267948304
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.570392452800649,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 4,
+          "target": [
+            135.56210440776522,
+            138.26454963182837
+          ],
+          "uniformScale": 0.09387842889204898,
+          "attachmentRotationDegrees": -0.7019696495303775
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.706261681670983,
+          "sourceRailToModelRightSign": 1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 5,
+          "target": [
+            131.4355242582021,
+            141.38685701566197
+          ],
+          "uniformScale": 0.09555428223228553,
+          "attachmentRotationDegrees": -2.0726076882540485
+        }
+      ]
+    },
+    {
+      "heading": "south",
+      "frame": 4,
+      "scale": 0.3924278862434762,
+      "sourcePivot": [
+        223,
+        221.3034956028432
+      ],
+      "landmarks": {
+        "frontWheelHub": [
+          223,
+          307
+        ],
+        "rearWheelHub": [
+          223,
+          86
+        ],
+        "visibleSide": 0,
+        "railPlane": [
+          [
+            170,
+            35
+          ],
+          [
+            269,
+            35
+          ],
+          [
+            170,
+            143
+          ],
+          [
+            269,
+            143
+          ]
+        ],
+        "uncertaintySourcePixels": 12
+      },
+      "truckSha256": "6b83daf98c6a33a7da3e45aeeba528738331eb9639a93a4036dcffbd324f7bac",
+      "rocketSha256": "3c725c8253e7aca0142fd9d3d636f23456d1546211393c5dc6fd31ea8cab02a0",
+      "attachments": [
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.19534477434218656,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 0,
+          "target": [
+            139.20132202909576,
+            109.20946739925304
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.19534477434218656,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 1,
+          "target": [
+            146.97139417671661,
+            109.20946739925304
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.19534477434218656,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 2,
+          "target": [
+            154.74146632433744,
+            109.20946739925304
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.19534477434218656,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 3,
+          "target": [
+            162.51153847195826,
+            109.20946739925304
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.19534477434218656,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 4,
+          "target": [
+            170.28161061957908,
+            109.20946739925304
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.19534477434218656,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 5,
+          "target": [
+            178.0516827671999,
+            109.20946739925304
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.2375987294343336,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 0,
+          "target": [
+            139.20132202909576,
+            122.03566304963192
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.2375987294343336,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 1,
+          "target": [
+            146.9713941767166,
+            122.03566304963192
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.2375987294343336,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 2,
+          "target": [
+            154.74146632433744,
+            122.03566304963192
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.2375987294343336,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 3,
+          "target": [
+            162.51153847195826,
+            122.03566304963192
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.2375987294343336,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 4,
+          "target": [
+            170.28161061957908,
+            122.03566304963192
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.2375987294343336,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 5,
+          "target": [
+            178.0516827671999,
+            122.03566304963192
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.2798526845264813,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 0,
+          "target": [
+            139.20132202909576,
+            134.8618587000108
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.2798526845264813,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 1,
+          "target": [
+            146.9713941767166,
+            134.8618587000108
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.2798526845264813,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 2,
+          "target": [
+            154.74146632433744,
+            134.8618587000108
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.2798526845264813,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 3,
+          "target": [
+            162.51153847195826,
+            134.8618587000108
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.2798526845264813,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 4,
+          "target": [
+            170.28161061957908,
+            134.8618587000108
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.2798526845264813,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 5,
+          "target": [
+            178.0516827671999,
+            134.8618587000108
+          ],
+          "uniformScale": 0.11646658898237477,
+          "attachmentRotationDegrees": -0.10971831612766803
+        }
+      ]
+    },
+    {
+      "heading": "sw",
+      "frame": 5,
+      "scale": 0.4224330216987171,
+      "sourcePivot": [
+        188.28387288462326,
+        243.42264274453268
+      ],
+      "landmarks": {
+        "frontWheelHub": [
+          142,
+          323
+        ],
+        "rearWheelHub": [
+          327,
+          188
+        ],
+        "visibleSide": -1,
+        "railPlane": [
+          [
+            302,
+            39
+          ],
+          [
+            368,
+            91
+          ],
+          [
+            135,
+            134
+          ],
+          [
+            218,
+            178
+          ]
+        ],
+        "uncertaintySourcePixels": 5
+      },
+      "truckSha256": "06334a9387388c86a9906a35976a73e455077e8168fa5c0acad3c346eccfbad8",
+      "rocketSha256": "06862629f3317fa0993838c9ddd7f287274391cc70baef2a094793b1fdd156f8",
+      "attachments": [
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.2770331677991631,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 0,
+          "target": [
+            196.3416108214024,
+            95.53806597448684
+          ],
+          "uniformScale": 0.1413601180119225,
+          "attachmentRotationDegrees": -9.35217593107184
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.4129023966694969,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 1,
+          "target": [
+            202.155845532162,
+            99.81931348281869
+          ],
+          "uniformScale": 0.1386038485035996,
+          "attachmentRotationDegrees": -9.44050781750356
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.5487716255398312,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 2,
+          "target": [
+            207.97008024292154,
+            104.10056099115053
+          ],
+          "uniformScale": 0.13584792179415897,
+          "attachmentRotationDegrees": -9.532423881693884
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.684640854410165,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 3,
+          "target": [
+            213.78431495368108,
+            108.38180849948236
+          ],
+          "uniformScale": 0.13309235917848214,
+          "attachmentRotationDegrees": -9.628146286621394
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.8205100832804991,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 4,
+          "target": [
+            219.59854966444064,
+            112.6630560078142
+          ],
+          "uniformScale": 0.13033718374936312,
+          "attachmentRotationDegrees": -9.727915898997603
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 0.956379312150833,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 5,
+          "target": [
+            225.4127843752002,
+            116.94430351614604
+          ],
+          "uniformScale": 0.1275824205909867,
+          "attachmentRotationDegrees": -9.831994294877642
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.1519743525592374,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 0,
+          "target": [
+            174.99206823791857,
+            107.68301534832496
+          ],
+          "uniformScale": 0.1413601180119225,
+          "attachmentRotationDegrees": -9.35217593107184
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.2878435814295712,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 1,
+          "target": [
+            181.2409642946892,
+            111.7597163408869
+          ],
+          "uniformScale": 0.1386038485035996,
+          "attachmentRotationDegrees": -9.44050781750356
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.4237128102999055,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 2,
+          "target": [
+            187.48986035145978,
+            115.83641733344882
+          ],
+          "uniformScale": 0.13584792179415897,
+          "attachmentRotationDegrees": -9.532423881693884
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.5595820391702393,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 3,
+          "target": [
+            193.7387564082304,
+            119.91311832601076
+          ],
+          "uniformScale": 0.13309235917848214,
+          "attachmentRotationDegrees": -9.628146286621394
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.6954512680405733,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 4,
+          "target": [
+            199.98765246500102,
+            123.9898193185727
+          ],
+          "uniformScale": 0.13033718374936312,
+          "attachmentRotationDegrees": -9.727915898997603
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.8313204969109074,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 5,
+          "target": [
+            206.2365485217716,
+            128.0665203111346
+          ],
+          "uniformScale": 0.1275824205909867,
+          "attachmentRotationDegrees": -9.831994294877642
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.026915537319313,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 0,
+          "target": [
+            153.64252565443473,
+            119.82796472216307
+          ],
+          "uniformScale": 0.1413601180119225,
+          "attachmentRotationDegrees": -9.35217593107184
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.1627847661896467,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 1,
+          "target": [
+            160.32608305721638,
+            123.70011919895511
+          ],
+          "uniformScale": 0.1386038485035996,
+          "attachmentRotationDegrees": -9.44050781750356
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.298653995059981,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 2,
+          "target": [
+            167.00964045999802,
+            127.57227367574713
+          ],
+          "uniformScale": 0.13584792179415897,
+          "attachmentRotationDegrees": -9.532423881693884
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.4345232239303147,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 3,
+          "target": [
+            173.69319786277967,
+            131.44442815253916
+          ],
+          "uniformScale": 0.13309235917848214,
+          "attachmentRotationDegrees": -9.628146286621394
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.5703924528006485,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 4,
+          "target": [
+            180.37675526556134,
+            135.31658262933118
+          ],
+          "uniformScale": 0.13033718374936312,
+          "attachmentRotationDegrees": -9.727915898997603
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.706261681670983,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 5,
+          "target": [
+            187.06031266834296,
+            139.18873710612323
+          ],
+          "uniformScale": 0.1275824205909867,
+          "attachmentRotationDegrees": -9.831994294877642
+        }
+      ]
+    },
+    {
+      "heading": "west",
+      "frame": 6,
+      "scale": 0.4070000000000002,
+      "sourcePivot": [
+        212.62162162162141,
+        268.34593466352345
+      ],
+      "landmarks": {
+        "frontWheelHub": [
+          91,
+          300
+        ],
+        "rearWheelHub": [
+          351,
+          300
+        ],
+        "visibleSide": -1,
+        "railPlane": [
+          [
+            395,
+            160
+          ],
+          [
+            392,
+            197
+          ],
+          [
+            161,
+            75
+          ],
+          [
+            161,
+            119
+          ]
+        ],
+        "uncertaintySourcePixels": 5
+      },
+      "truckSha256": "fde92e2e31a21616cef81094dca1a36f0d0991d70e70e0dcc4f448f866a4ba31",
+      "rocketSha256": "cd0307346e8fb67c9713ea40a5ac192354ea4550f2b2a7be9c6be6c20a0baa6c",
+      "attachments": [
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.1535925395231352,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 0,
+          "target": [
+            218.43854210526328,
+            125.43511774984066
+          ],
+          "uniformScale": 0.1444677859547977,
+          "attachmentRotationDegrees": 2.027958538971802
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.3457406457007355,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 1,
+          "target": [
+            218.23482789473695,
+            128.54138459194593
+          ],
+          "uniformScale": 0.1438646106920613,
+          "attachmentRotationDegrees": 1.7711941886896942
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.537888751878336,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 2,
+          "target": [
+            218.03111368421065,
+            131.6476514340512
+          ],
+          "uniformScale": 0.14326434892740483,
+          "attachmentRotationDegrees": 1.5122729736785825
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.624604964989305,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 0,
+          "target": [
+            189.6165157894738,
+            114.96557827615646
+          ],
+          "uniformScale": 0.1444677859547977,
+          "attachmentRotationDegrees": 2.027958538971802
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.7300368580559364,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 3,
+          "target": [
+            217.82739947368432,
+            134.75391827615647
+          ],
+          "uniformScale": 0.14266703743586237,
+          "attachmentRotationDegrees": 1.2511783115589945
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 1.8167530711669055,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 1,
+          "target": [
+            189.48670421052643,
+            118.24428459194593
+          ],
+          "uniformScale": 0.1438646106920613,
+          "attachmentRotationDegrees": 1.7711941886896942
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 1.922184964233537,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 4,
+          "target": [
+            217.62368526315802,
+            137.86018511826174
+          ],
+          "uniformScale": 0.14207271342863848,
+          "attachmentRotationDegrees": 0.9878937014808806
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.008901177344506,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 2,
+          "target": [
+            189.35689263157906,
+            121.52299090773539
+          ],
+          "uniformScale": 0.14326434892740483,
+          "attachmentRotationDegrees": 1.5122729736785825
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.095617390455476,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 0,
+          "target": [
+            160.7944894736843,
+            104.49603880247223
+          ],
+          "uniformScale": 0.1444677859547977,
+          "attachmentRotationDegrees": 2.027958538971802
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.114333070411137,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 5,
+          "target": [
+            217.4199710526317,
+            140.96645196036698
+          ],
+          "uniformScale": 0.1414814145545061,
+          "attachmentRotationDegrees": 0.7224027345901075
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.2010492835221065,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 3,
+          "target": [
+            189.2270810526317,
+            124.80169722352487
+          ],
+          "uniformScale": 0.14266703743586237,
+          "attachmentRotationDegrees": 1.2511783115589945
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.2877654966330763,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 1,
+          "target": [
+            160.73858052631587,
+            107.94718459194591
+          ],
+          "uniformScale": 0.1438646106920613,
+          "attachmentRotationDegrees": 1.7711941886896942
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.393197389699707,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 4,
+          "target": [
+            189.09726947368432,
+            128.08040353931435
+          ],
+          "uniformScale": 0.14207271342863848,
+          "attachmentRotationDegrees": 0.9878937014808806
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.4799136028106767,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 2,
+          "target": [
+            160.68267157894743,
+            111.3983303814196
+          ],
+          "uniformScale": 0.14326434892740483,
+          "attachmentRotationDegrees": 1.5122729736785825
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.5853454958773074,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 5,
+          "target": [
+            188.96745789473695,
+            131.35910985510384
+          ],
+          "uniformScale": 0.1414814145545061,
+          "attachmentRotationDegrees": 0.7224027345901075
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.672061708988277,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 3,
+          "target": [
+            160.62676263157903,
+            114.84947617089328
+          ],
+          "uniformScale": 0.14266703743586237,
+          "attachmentRotationDegrees": 1.2511783115589945
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.8642098151658777,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 4,
+          "target": [
+            160.57085368421062,
+            118.30062196036698
+          ],
+          "uniformScale": 0.14207271342863848,
+          "attachmentRotationDegrees": 0.9878937014808806
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 3.056357921343478,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 5,
+          "target": [
+            160.51494473684218,
+            121.75176774984067
+          ],
+          "uniformScale": 0.1414814145545061,
+          "attachmentRotationDegrees": 0.7224027345901075
+        }
+      ]
+    },
+    {
+      "heading": "nw",
+      "frame": 7,
+      "scale": 0.3824767973813966,
+      "sourcePivot": [
+        250.4356648076852,
+        234.83265781047848
+      ],
+      "landmarks": {
+        "frontWheelHub": [
+          107,
+          188
+        ],
+        "rearWheelHub": [
+          317,
+          329
+        ],
+        "visibleSide": -1,
+        "railPlane": [
+          [
+            379,
+            247
+          ],
+          [
+            317,
+            292
+          ],
+          [
+            204,
+            60
+          ],
+          [
+            150,
+            100
+          ]
+        ],
+        "uncertaintySourcePixels": 5
+      },
+      "truckSha256": "47f135cf837b14f2106be9c5349f8289e759cc57aa93674abcb6b673d40185cb",
+      "rocketSha256": "3bbf89e556f60ea38392a8cc85555444121c675098726465282b5ce1ad0ec14f",
+      "attachments": [
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.3115462977834396,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 0,
+          "target": [
+            198.0760154683252,
+            168.10748060129407
+          ],
+          "uniformScale": 0.12521785304759217,
+          "attachmentRotationDegrees": -5.322763428033486
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.378629963955705,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 0,
+          "target": [
+            177.81984297542888,
+            146.46231342317057
+          ],
+          "uniformScale": 0.12521785304759217,
+          "attachmentRotationDegrees": -5.322763428033486
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.445713630127971,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 0,
+          "target": [
+            157.56367048253253,
+            124.81714624504707
+          ],
+          "uniformScale": 0.12521785304759217,
+          "attachmentRotationDegrees": -5.322763428033486
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.4474155266537734,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 1,
+          "target": [
+            193.43476018389075,
+            171.48636115079236
+          ],
+          "uniformScale": 0.12504359433446124,
+          "attachmentRotationDegrees": -4.907973058546022
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.514499192826039,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 1,
+          "target": [
+            173.36378698235805,
+            149.72544441556659
+          ],
+          "uniformScale": 0.12504359433446124,
+          "attachmentRotationDegrees": -4.907973058546022
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.581582858998305,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 1,
+          "target": [
+            153.29281378082533,
+            127.96452768034081
+          ],
+          "uniformScale": 0.12504359433446124,
+          "attachmentRotationDegrees": -4.907973058546022
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.5832847555241076,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 2,
+          "target": [
+            188.7935048994563,
+            174.86524170029065
+          ],
+          "uniformScale": 0.1248759072140616,
+          "attachmentRotationDegrees": -4.492046854854042
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.650368421696373,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 2,
+          "target": [
+            168.9077309892872,
+            152.98857540796263
+          ],
+          "uniformScale": 0.1248759072140616,
+          "attachmentRotationDegrees": -4.492046854854042
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.7174520878686392,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 2,
+          "target": [
+            149.0219570791181,
+            131.11190911563457
+          ],
+          "uniformScale": 0.1248759072140616,
+          "attachmentRotationDegrees": -4.492046854854042
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.1675,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.719153984394442,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 3,
+          "target": [
+            184.15224961502182,
+            178.24412224978894
+          ],
+          "uniformScale": 0.12471481819418728,
+          "attachmentRotationDegrees": -4.075024157373382
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.1675,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.786237650566707,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 3,
+          "target": [
+            164.45167499621635,
+            156.25170640035864
+          ],
+          "uniformScale": 0.12471481819418728,
+          "attachmentRotationDegrees": -4.075024157373382
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.1675,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.853321316738973,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 3,
+          "target": [
+            144.7511003774109,
+            134.2592905509283
+          ],
+          "uniformScale": 0.12471481819418728,
+          "attachmentRotationDegrees": -4.075024157373382
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.5025000000000001,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.8550232132647757,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 4,
+          "target": [
+            179.51099433058732,
+            181.62300279928724
+          ],
+          "uniformScale": 0.12456035287403518,
+          "attachmentRotationDegrees": -3.656944978824231
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.5025000000000001,
+            2.569700271285271
+          ],
+          "cameraDepth": 2.9221068794370413,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 4,
+          "target": [
+            159.99561900314552,
+            159.51483739275466
+          ],
+          "uniformScale": 0.12456035287403518,
+          "attachmentRotationDegrees": -3.656944978824231
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.5025000000000001,
+            3.144700271285271
+          ],
+          "cameraDepth": 2.9891905456093073,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 4,
+          "target": [
+            140.48024367570366,
+            137.40667198622208
+          ],
+          "uniformScale": 0.12456035287403518,
+          "attachmentRotationDegrees": -3.656944978824231
+        },
+        {
+          "modelPosition": [
+            -2.5081539956158037,
+            -0.8375,
+            1.994700271285271
+          ],
+          "cameraDepth": 2.9908924421351095,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 0,
+          "rail": 5,
+          "target": [
+            174.8697390461529,
+            185.0018833487855
+          ],
+          "uniformScale": 0.1244125359247203,
+          "attachmentRotationDegrees": -3.2378499848416795
+        },
+        {
+          "modelPosition": [
+            -1.5122247812636993,
+            -0.8375,
+            2.569700271285271
+          ],
+          "cameraDepth": 3.057976108307375,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 1,
+          "rail": 5,
+          "target": [
+            155.5395630100747,
+            162.77796838515067
+          ],
+          "uniformScale": 0.1244125359247203,
+          "attachmentRotationDegrees": -3.2378499848416795
+        },
+        {
+          "modelPosition": [
+            -0.5162955669115947,
+            -0.8375,
+            3.144700271285271
+          ],
+          "cameraDepth": 3.1250597744796416,
+          "sourceRailToModelRightSign": -1,
+          "lengthFactor": 0.6545454545454547,
+          "widthFactor": 2,
+          "row": 2,
+          "rail": 5,
+          "target": [
+            136.20938697399646,
+            140.55405342151585
+          ],
+          "uniformScale": 0.1244125359247203,
+          "attachmentRotationDegrees": -3.2378499848416795
+        }
+      ]
+    }
+  ]
+}

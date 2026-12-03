@@ -1,0 +1,56 @@
+{
+  "status": "user-approved-ssw",
+  "generator": "built-in image_gen.imagegen",
+  "modelIdentifier": "not exposed",
+  "transparent_background": true,
+  "selectedHeading": "ssw",
+  "unusedGeneratedHeading": "nne",
+  "records": [
+    {
+      "action": "layers",
+      "prompt": "prompts/layers.txt",
+      "promptSha256": "7c0ae0e50377f445d87444bd6aed2468ccc80cac9aeee02d1116ee8650740977",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nnessw-layers-guide.png",
+          "sha256": "5d51c6089736df257898021f46115758aa25356fabed9d1fa8a2b0491362edea"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-layers.png",
+          "sha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a"
+        }
+      ],
+      "output": "sources/layers.png",
+      "sha256": "c911f7b3ce3e9342067eb18c02db8144c527935db1bf6cadd5ccad0cbd8e9a77",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-01dc2c6b-6ba2-4853-8ce8-a9244fbfbef5.png"
+    },
+    {
+      "action": "setup",
+      "prompt": "prompts/setup.txt",
+      "promptSha256": "54640e8bf2ccfb2f701cd1f2d107cf6c136eb6eb068e29141c681d0a1b5e49bc",
+      "references": [
+        {
+          "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/references/nnessw-setup-guide.png",
+          "sha256": "e1191dac5c198fad98048910624506d5a9cd85b81473f439b4d56b41fb68669e"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-ssw-candidate-v2/sources/layers.png",
+          "sha256": "c911f7b3ce3e9342067eb18c02db8144c527935db1bf6cadd5ccad0cbd8e9a77"
+        },
+        {
+          "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+          "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+        }
+      ],
+      "output": "sources/setup.png",
+      "sha256": "dcc575d17587e48f731d47b3f078b084a6a4c68bb1852dc691f359f0671ec48e",
+      "nativePath": "/Users/az/.codex/generated_images/01a22ea6-3928-7930-804e-67b47c3841e5/exec-a42ab2b4-12ea-4d32-9953-f66070574fb6.png"
+    }
+  ],
+  "processing": "Native source alpha retained; fixed and paint masks use shared packer. SSW upper translated once to align with assembled reference before recoil. Other fifteen directions match existing decoded pixels exactly.",
+  "approvalFile": "client/assets/rigs/anti-tank-all-painted-candidate-v1/approval.json"
+}

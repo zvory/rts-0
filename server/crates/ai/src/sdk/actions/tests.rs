@@ -442,3 +442,67 @@ fn ability_requests_share_actor_ownership_and_fail_atomically_when_full() {
     );
     assert_eq!(state(&full), before);
 }
+
+#[test]
+fn formation_orders_preserve_polyline_and_reserve_the_group_atomically() {
+    let mut actions = AiActions::with_budget(ActionBudget::new(0, 0, 0, 0));
+    let group = UnitGroup::new([3, 2, 3]).unwrap();
+    let points = [(100., 200.), (150., 180.), (200., 200.)];
+    assert!(actions.formation_move(&group, &[], false, false).is_err());
+    assert!(actions
+        .formation_move(&group, &[(f32::NAN, 0.)], false, false)
+        .is_err());
+    assert!(actions.formation_move(&group, &points, true, false).is_ok());
+    assert!(actions.move_group(&group, 0., 0., false).is_err());
+    let requests = actions.into_requests();
+    assert!(
+        matches!(requests.as_slice(),[AiActionRequest::FormationMove{units,points: p,attack_move:true,queued:false}] if units==&vec![2,3] && p==&points)
+    );
+    assert!(
+        matches!(crate::action_emitter::emit_request(requests[0].clone()),
+        rts_sim::game::command::SimCommand::FormationMove{units,points:p,attack_move:true,queued:false} if units==vec![2,3] && p==points)
+    );
+}
+
+#[test]
+fn formation_geometry_limits_and_capacity_fail_without_reserving_actors() {
+    let mut batch = actions(0, 0, 0);
+    let group = UnitGroup::new([999]).unwrap();
+    let points = (0..rts_protocol::MAX_FORMATION_POINTS)
+        .map(|i| (100. + i as f32 * 16., 200.))
+        .collect::<Vec<_>>();
+    let before = state(&batch);
+    let mut oversized = points.clone();
+    oversized.push((200., 300.));
+    for invalid in [oversized, vec![(100., 200.)], vec![(0., f32::INFINITY)]] {
+        assert_eq!(
+            batch
+                .formation_move(&group, &invalid, false, false)
+                .unwrap_err()
+                .blocker(),
+            &ActionBlocker::InvalidFormation
+        );
+        assert_eq!(state(&batch), before);
+    }
+    for id in 0..MAX_ACTIONS_PER_STEP as u32 {
+        batch
+            .hold_position(&UnitGroup::new([id]).unwrap(), false)
+            .unwrap();
+    }
+    let before = state(&batch);
+    assert_eq!(
+        batch
+            .formation_move(&group, &points, false, true)
+            .unwrap_err()
+            .blocker(),
+        &ActionBlocker::ActionCapacity
+    );
+    assert_eq!(state(&batch), before);
+    let mut available = actions(0, 0, 0);
+    available
+        .formation_move(&group, &points, false, true)
+        .unwrap();
+    assert!(matches!(available.into_requests().as_slice(),
+        [AiActionRequest::FormationMove { queued: true, points: emitted, .. }]
+        if emitted == &points));
+}

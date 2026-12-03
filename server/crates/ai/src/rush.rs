@@ -6,6 +6,7 @@ use crate::sdk::{
     AiActions, AiCompletion, AiEntity, AiEntityState, AiFrame, AiStrategy, EntityKind,
     KnownBuildSite, KnownBuildSiteExclusions, UnitGroup, UpgradeKind, WorldQueries,
 };
+use crate::shared_tactics::army::ArmyController;
 use rts_sim::game::entity::RallyKind;
 
 mod flow;
@@ -20,7 +21,7 @@ const ENGINEER_STANDOFF_TILES: f32 = ENGINEER_MIN_DISTANCE_TILES + 2.0;
 #[derive(Default)]
 pub(crate) struct RushStrategy {
     configured: BTreeSet<u32>,
-    waves: staging::RushWaves,
+    army: staging::RushArmy,
     barracks_repeats: BTreeMap<u32, BTreeSet<EntityKind>>,
     research_queued: BTreeSet<(u32, UpgradeKind)>,
     riflemen_retired: bool,
@@ -45,7 +46,7 @@ impl AiStrategy for RushStrategy {
         );
         let queries = WorldQueries::new(frame);
 
-        let rally = self.waves.rally(frame, enemy.id, target);
+        let rally = self.army.rally(frame, enemy.id, target);
         self.riflemen_retired |= frame.owned().iter().any(|entity| {
             entity.kind == EntityKind::TrainingCentre && entity.completion == AiCompletion::Complete
         });
@@ -114,7 +115,7 @@ impl AiStrategy for RushStrategy {
             }
         }
 
-        self.waves.step(frame, target, actions);
+        self.army.command_army(frame, target, actions);
 
         let Some(worker) = frame.owned().iter().find(|e| e.kind == EntityKind::Worker) else {
             return;
@@ -332,15 +333,15 @@ impl RushStrategy {
     pub(crate) fn observe_engineer(&mut self, tick: u32, alive: bool) {
         if !alive && self.recovery_handoff_tick.is_none() {
             self.recovery_handoff_tick = Some(tick.saturating_add(staging::HANDOFF_DELAY_TICKS));
-            self.waves.suspend_launches();
+            self.army.suspend_launches();
         }
     }
     pub(crate) fn handoff_due(&self, tick: u32) -> bool {
-        self.waves.handoff_tick().is_some_and(|due| tick >= due)
+        self.army.handoff_tick().is_some_and(|due| tick >= due)
             || self.recovery_handoff_tick.is_some_and(|due| tick >= due)
     }
     #[cfg(test)]
     pub(crate) fn set_handoff_tick_for_test(&mut self, tick: u32) {
-        self.waves.set_handoff_tick_for_test(tick);
+        self.army.set_handoff_tick_for_test(tick);
     }
 }

@@ -1,13 +1,12 @@
-# Command Car: sixteen-heading review family
+# Command Car: approved sixteen-heading family
 
-The user accepted the resized eight-view family with recessed rectangular headlights A, then requested the remaining eight intermediate views and merge. `approval.json` records that scope and exact fixed/paint/neutral source hashes. New intermediate generations remain candidates: only the user can approve their appearance.
+The user approved the complete sixteen-view family in the fixed-anchor Scout comparison on 2026-12-03. `approval.json` records the exact reviewed layer hashes and user statement, alongside the historical eight-view approval.
 
 ## Runtime and review scope
 
-Experimental graphics uses `COMMAND_ACCEPTED_EIGHT_STRIP`: the eight accepted source cells, unchanged byte for byte, at their reviewed size. Default graphics, gameplay, collision, portraits and minimap art retain their existing routes.
-The authoring-only `command-sixteen-review` Lab visual profile selects `COMMAND_SIXTEEN_STRIP`, exposing all sixteen headings for appearance review with normal Lab commands. The eight new bearings are not selected in normal matches until explicit user approval. Neither merging nor technical validation grants appearance approval.
+Normal experimental graphics and the retained `command-sixteen-review` Lab profile select exactly `COMMAND_SIXTEEN_STRIP`. All sixteen body directions are reachable in 22.5-degree steps, clockwise from north. The historical `COMMAND_ACCEPTED_EIGHT_STRIP` remains a preserved authoring reference. Default graphics, gameplay, collision, portraits and minimap art retain their existing routes.
 
-One frame per heading, clockwise from north in 22.5-degree steps. Eight accepted cardinal/diagonal frames occupy even indices; the eight new frames occupy odd indices. There are no locomotion/firing-state animations. Runtime textures are 1600 x 1600 (16 cells, four columns); the accepted page is 1600 x 800. Both use the same frame origins, world scale, team materials and model-derived contact/cast shadows.
+The sixteen source cells, body scale, frame origins, team materials and model-derived shadows are unchanged from the reviewed comparison. Original cardinal/diagonal cells occupy even indices, and intermediate views odd indices. There are no locomotion/firing-state animations. The runtime texture is 1600 x 1600 (16 cells, four columns).
 
 ## Scale and registration
 
@@ -23,7 +22,7 @@ The first intermediate sheet repeated SSW in the NNE slot. A full-sheet correcti
 
 - `node scripts/art/prepare-command-sixteen.mjs [--check]`: reproducible posed guides. The exact historical generation sheet remains alongside the deterministic area-filtered rebuild rather than being silently replaced.
 - `node scripts/art/pack-command-sixteen.mjs [--check]`: area filtering, original eight-cell preservation, source hashes, size registration, model shadows and runtime metadata.
-- `node tests/client_contracts/command_sixteen_contracts.mjs`: sixteen reachable frames, immutable accepted pixels, normal-match approval gate, HP clearance, world anchors, snapped model-shadow containment and palette/alpha invariance.
+- `node tests/client_contracts/command_sixteen_contracts.mjs`: sixteen reachable frames, immutable accepted pixels, normal-match selection of the exact approved family, HP clearance, world anchors, snapped model-shadow containment and palette/alpha invariance.
 - `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1 node scripts/art/capture-command-sixteen.mjs`: sixteen real Lab captures at one fixed anchor/camera with a matching Scout. Interact owns the ephemeral scene; no arbitrary browser scripting is used. The `target/art-review/command-sixteen` evidence remains local, outside Git.
 
 Packing separates magenta team materials before exact rectangle-area filtering in premultiplied form. Fixed gold/rubber/glass/steel remain invariant under team changes. No body/antenna pixels clip and reconstructed alpha differs by at most one byte. These are technical guarantees, not appearance approval.

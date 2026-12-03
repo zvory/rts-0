@@ -6,6 +6,7 @@ use crate::sdk::{
     AiActions, AiEntityState, AiFrame, EntityKind, PullbackMemory, PullbackParams, UnitGroup,
     UpgradeKind,
 };
+use crate::shared_tactics::army::ArmyController;
 use crate::shared_tactics::response;
 use crate::shared_tactics::{distance, ground_reachable, Point, StagingLine};
 use rts_sim::game::command::SimCommand;
@@ -20,7 +21,7 @@ const ARRIVAL_TILES: f32 = 0.75;
 const RETRY_TICKS: u32 = 90;
 
 #[derive(Default)]
-pub(crate) struct PressureWaves {
+pub(crate) struct PressureArmy {
     response: response::IncidentResponse,
     production: production::PressureProduction,
     pullback: PullbackMemory,
@@ -37,7 +38,7 @@ pub(crate) struct PressureWaves {
     first_wave_unlocked: bool,
 }
 
-impl PressureWaves {
+impl PressureArmy {
     /// The live host's Pressure overlay on the AI 2.1 decision: rally toward the first living
     /// enemy's public start, then step the waves. Returns this decision's wave commands, which the
     /// host appends after the core decision's commands.
@@ -61,7 +62,15 @@ impl PressureWaves {
         );
         self.rally(frame, enemy.id, target);
         let mut actions = AiActions::for_frame(frame);
-        self.step(frame, target, eligible, trained_riflemen, &mut actions);
+        self.command_army(
+            frame,
+            PressureMission {
+                target,
+                eligible,
+                trained_riflemen,
+            },
+            &mut actions,
+        );
         actions
             .into_requests()
             .into_iter()
@@ -101,15 +110,26 @@ impl PressureWaves {
         }
         self.plan.as_ref().map(|(_, line)| line.center())
     }
+}
 
-    pub(crate) fn step(
+pub(crate) struct PressureMission<'a> {
+    pub(crate) target: Point,
+    pub(crate) eligible: &'a BTreeSet<u32>,
+    pub(crate) trained_riflemen: u32,
+}
+
+impl ArmyController<PressureMission<'_>> for PressureArmy {
+    fn command_army(
         &mut self,
         frame: &AiFrame,
-        target: Point,
-        eligible: &BTreeSet<u32>,
-        trained_riflemen: u32,
+        mission: PressureMission<'_>,
         actions: &mut AiActions,
     ) {
+        let PressureMission {
+            target,
+            eligible,
+            trained_riflemen,
+        } = mission;
         self.production.step(frame, trained_riflemen, actions);
         let response = self.response.step(frame, eligible, actions);
         for id in &response.released {

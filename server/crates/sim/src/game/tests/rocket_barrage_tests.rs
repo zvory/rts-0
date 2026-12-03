@@ -75,7 +75,7 @@ fn order_barrage_with_queue(game: &mut Game, launcher: u32, target: (f32, f32), 
 }
 
 #[test]
-fn first_barrage_is_free_and_unloads_sixteen_rockets() {
+fn first_barrage_is_free_and_unloads_eighteen_rockets() {
     assert_eq!(config::ROCKET_BARRAGE_UNLOAD_TICKS, config::TICK_HZ * 4);
     assert_eq!(
         config::ROCKET_BARRAGE_RELOAD_TICKS,
@@ -594,7 +594,7 @@ fn unaffordable_queued_barrage_waits_until_oil_is_available() {
 }
 
 #[test]
-fn one_manual_barrage_stops_after_sixteen_rockets_and_leaves_mortar_decals() {
+fn one_manual_barrage_stops_after_eighteen_rockets_and_leaves_mortar_decals() {
     let (mut game, launcher, target) = fixture(0);
     order_barrage(&mut game, launcher, target);
 
@@ -639,7 +639,7 @@ fn visible_rack_count_matches_each_launch_and_origins_are_distinct_rear_slots() 
         .get(launcher)
         .map(|e| (e.pos_x(), e.pos_y()))
         .unwrap();
-    assert_eq!(config::rocket_rack_count(0, 0), 16);
+    assert_eq!(config::rocket_rack_count(0, 0), 18);
     order_barrage(&mut game, launcher, target);
     let mut fired = 0;
     for _ in 0..=config::ROCKET_BARRAGE_UNLOAD_TICKS + 2 {
@@ -685,15 +685,15 @@ fn visible_rack_count_matches_each_launch_and_origins_are_distinct_rear_slots() 
                     .unwrap()
                     .barrage_unload_ticks
             )),
-            16 - fired
+            18 - fired
         );
         let snapshot = game.snapshot_for(1);
         let view = snapshot.entities.iter().find(|e| e.id == launcher).unwrap();
-        assert_eq!(view.rocket_rack_count, Some((16 - fired) as u8));
+        assert_eq!(view.rocket_rack_count, Some((18 - fired) as u8));
     }
-    assert_eq!(fired, 16);
+    assert_eq!(fired, 18);
     assert_eq!(config::rocket_rack_count(1, 0), 0);
-    assert_eq!(config::rocket_rack_count(0, 0), 16);
+    assert_eq!(config::rocket_rack_count(0, 0), 18);
 }
 
 #[test]
@@ -720,7 +720,7 @@ fn rack_projection_is_public_only_when_truck_is_visible() {
         .recompute(&[1, 2], &game.state.entities, &game.state.map);
     let snapshot = game.snapshot_for(2);
     let view = snapshot.entities.iter().find(|e| e.id == launcher).unwrap();
-    assert_eq!(view.rocket_rack_count, Some(16));
+    assert_eq!(view.rocket_rack_count, Some(18));
     assert!(
         view.abilities.is_empty(),
         "physical rounds must not expose private cooldowns"

@@ -21,7 +21,6 @@ use tower_http::compression::predicate::SizeAbove;
 use tower_http::compression::CompressionLayer;
 use tower_http::services::ServeDir;
 use tracing_subscriber::EnvFilter;
-
 mod client_assets;
 mod client_index;
 mod connection_writer;
@@ -35,9 +34,9 @@ mod map_handoffs;
 mod match_replay_http;
 mod player_activity;
 mod player_name;
+mod replay_ai_diagnostics;
 mod stress_tests;
 mod wiki;
-
 use match_replay_http::{match_replay_artifact_handler, match_replay_launch_handler};
 use player_activity::is_player_activity;
 use player_name::sanitize_name;
@@ -221,6 +220,7 @@ async fn main() {
             get(interact_lab_artifacts::download_handler),
         )
         .route("/dev/replay-artifact", get(dev_replay_artifact_handler))
+        .merge(replay_ai_diagnostics::routes())
         .route(
             "/dev/replay-lobby",
             post(dev_replay_pages::dev_replay_lobby_handler),

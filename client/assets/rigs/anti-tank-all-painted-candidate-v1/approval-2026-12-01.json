@@ -1,0 +1,254 @@
+{
+  "status": "user-approved",
+  "date": "2026-12-01",
+  "userStatement": "Okay, looks good. Let's get this merged.",
+  "scope": "Calibrated sixteen-direction anti-tank gun artwork shown in the anti-tank-all-painted Lab: original approved NE/SW art at shared scale, fourteen newly painted directions, setup and fixed-leg recoil slots.",
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "runtimeScaleFactor": 0.75,
+  "wheelPhysicalDiameterMetres": 1.04,
+  "approvedScaleCorrections": [
+    {
+      "heading": "ne",
+      "previousWorldWheelDiameter": 11.830338619652386,
+      "targetWorldWheelDiameter": 10.92,
+      "scaleFactor": 0.9230505018562913
+    },
+    {
+      "heading": "sw",
+      "previousWorldWheelDiameter": 11.929425909907911,
+      "targetWorldWheelDiameter": 10.92,
+      "scaleFactor": 0.9153835299761124
+    }
+  ],
+  "selectedNativeSources": [
+    {
+      "heading": "north",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ns-cartoon-layers.png",
+        "sha256": "32f0f1ab93bb23ecc9f27c8c03f58e5d493e656409249eeb955ed95dfeff3256"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ns-cartoon-setup.png",
+        "sha256": "e48578aef285a6f185a479165d42d332e31ce75580f32f98505c63d2a8ae57ab"
+      }
+    },
+    {
+      "heading": "south",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ns-cartoon-layers.png",
+        "sha256": "32f0f1ab93bb23ecc9f27c8c03f58e5d493e656409249eeb955ed95dfeff3256"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ns-cartoon-setup.png",
+        "sha256": "e48578aef285a6f185a479165d42d332e31ce75580f32f98505c63d2a8ae57ab"
+      }
+    },
+    {
+      "heading": "east",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-layers.png",
+        "sha256": "f22c0445e5576394f58d4665a427fdb38da15748b60faef3510cee3822858804"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-setup.png",
+        "sha256": "ca3a94ef9984b3c9a3470280b44975bff7ed77a44d8cd331973f176707cb57d4"
+      }
+    },
+    {
+      "heading": "west",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-layers.png",
+        "sha256": "f22c0445e5576394f58d4665a427fdb38da15748b60faef3510cee3822858804"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/ew-cartoon-setup.png",
+        "sha256": "ca3a94ef9984b3c9a3470280b44975bff7ed77a44d8cd331973f176707cb57d4"
+      }
+    },
+    {
+      "heading": "ne",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+        "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/setup.png",
+        "sha256": "006661b234ccde5b0b10605130f249483cc09e35fae482fffe1f2f7212f7c240"
+      }
+    },
+    {
+      "heading": "sw",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/layers.png",
+        "sha256": "8740f0e058a3b1610450bc5f3252b7ea17c223be132af8395f8856555344139e"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-pair-candidate-v2/sources/setup.png",
+        "sha256": "006661b234ccde5b0b10605130f249483cc09e35fae482fffe1f2f7212f7c240"
+      }
+    },
+    {
+      "heading": "nw",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nwse-cartoon-layers.png",
+        "sha256": "b57c2bb6038d4ad5ddde63b375486b7bf9bfc2f7aa39237a60daf502608e8f96"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nwse-cartoon-setup.png",
+        "sha256": "634fc387e4175f05ef327abb0f657cde88e773d47a6c60df979dfbd93db3fb07"
+      }
+    },
+    {
+      "heading": "se",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nwse-cartoon-layers.png",
+        "sha256": "b57c2bb6038d4ad5ddde63b375486b7bf9bfc2f7aa39237a60daf502608e8f96"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nwse-cartoon-setup.png",
+        "sha256": "634fc387e4175f05ef327abb0f657cde88e773d47a6c60df979dfbd93db3fb07"
+      }
+    },
+    {
+      "heading": "nnw",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnwsse-cartoon-layers.png",
+        "sha256": "2b9b3db4c08c5e53b2bbed67d4f631fbc5d516ea951ae1c5f6c9b9aa59501206"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnwsse-cartoon-setup.png",
+        "sha256": "7e417e0d32deec60c2aa9d17cfa3a936f40416e90a9afd1135d24a5a0e1d2b9b"
+      }
+    },
+    {
+      "heading": "sse",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnwsse-cartoon-layers.png",
+        "sha256": "2b9b3db4c08c5e53b2bbed67d4f631fbc5d516ea951ae1c5f6c9b9aa59501206"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnwsse-cartoon-setup.png",
+        "sha256": "7e417e0d32deec60c2aa9d17cfa3a936f40416e90a9afd1135d24a5a0e1d2b9b"
+      }
+    },
+    {
+      "heading": "nne",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-layers.png",
+        "sha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-setup.png",
+        "sha256": "20f799260d030cabfb015a0b93ab90af30abe10c8157a4ef1b52f4a8064e3452"
+      }
+    },
+    {
+      "heading": "ssw",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-layers.png",
+        "sha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-setup.png",
+        "sha256": "20f799260d030cabfb015a0b93ab90af30abe10c8157a4ef1b52f4a8064e3452"
+      }
+    },
+    {
+      "heading": "ene",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/enewsw-cartoon-layers.png",
+        "sha256": "708b43faad2d482c24d3659e18a48bc3bb2cfcd86f87b39384e343cb7ca1ffc4"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/enewsw-cartoon-setup.png",
+        "sha256": "3acf79eabbe1dff97f0a21ded0128082640c273bcac06b07aec2137ffe3cb11d"
+      }
+    },
+    {
+      "heading": "wsw",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/enewsw-cartoon-layers.png",
+        "sha256": "708b43faad2d482c24d3659e18a48bc3bb2cfcd86f87b39384e343cb7ca1ffc4"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/enewsw-cartoon-setup.png",
+        "sha256": "3acf79eabbe1dff97f0a21ded0128082640c273bcac06b07aec2137ffe3cb11d"
+      }
+    },
+    {
+      "heading": "ese",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/esewnw-cartoon-layers.png",
+        "sha256": "0e3c707e12350e19bb3f8a184b11ad22d1f22196b0f3ac1ad00e09c4fff20946"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/esewnw-cartoon-setup.png",
+        "sha256": "236480f67118b9a09816bb79b8f4dff91d47109881f6c26f75de4485b02c7f63"
+      }
+    },
+    {
+      "heading": "wnw",
+      "layers": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/esewnw-cartoon-layers.png",
+        "sha256": "0e3c707e12350e19bb3f8a184b11ad22d1f22196b0f3ac1ad00e09c4fff20946"
+      },
+      "setup": {
+        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/esewnw-cartoon-setup.png",
+        "sha256": "236480f67118b9a09816bb79b8f4dff91d47109881f6c26f75de4485b02c7f63"
+      }
+    }
+  ],
+  "runtimeAssets": [
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p0/fixed.png",
+      "sha256": "ff99767f41114a9e037fa4c97b022c8945cbe3266110802258dbdb12f93e95c7"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p0/neutral.png",
+      "sha256": "12c17559e0b5efc2bf23349c5d8f462f6f9bfcbd289940962c5ce71e56dd4fb0"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p0/paint.png",
+      "sha256": "7366bdf33bd5f010c16148e0aa1d6bf30336b91f6aa44047916966de9a855e89"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/fixed.png",
+      "sha256": "b6bc077dc528663e41f3eb900f79fc2c02a2cf044e702f7ab8bb889014eab946"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/neutral.png",
+      "sha256": "cdd41bb12249394e5f6432fff9821b6513d00257327ec3b5e9a190d7cd3ae47b"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/paint.png",
+      "sha256": "efee431d3e1b3f4841448001b458f5e1a9c8e1ef3084fdc10c73cb1d4aed21e6"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p2/fixed.png",
+      "sha256": "5cf55423ca9ff7cdedffa703c29e56932c570062957a628c9d4b31c6207c5793"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p2/neutral.png",
+      "sha256": "8185042928a9a925f66ea728346ba1050a7c4691b9b349c8e501417c20cfa1f9"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p2/paint.png",
+      "sha256": "3bf50e271ddf0f03cb1bfc53e21d691d0445f95cd0f5fd8158bad95141ff4bde"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/fixed.png",
+      "sha256": "3ed304ad8a983b7d2abaf6d531ffb70f678d0fe57c1a35388ceb0623365589c8"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/neutral.png",
+      "sha256": "99c6be265439a44d789d0ae40b0ebba4aa70a6456496ac3f14c433854a543337"
+    },
+    {
+      "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/paint.png",
+      "sha256": "086693a76e5c426dec9968d047eb22861fedfc77445b4498c729765df7a2d834"
+    }
+  ]
+}

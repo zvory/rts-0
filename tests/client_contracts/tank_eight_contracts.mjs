@@ -13,7 +13,7 @@ const state = { _experimentalGraphicsEnabled: false,
 assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'tank' }), null);
 assert.equal(loads, 0);
 state._experimentalGraphicsEnabled = true;
-for (const kind of ['worker', 'anti_tank_gun', 'mortar_team', 'rocket_launcher']) {
+for (const kind of ['worker', 'anti_tank_gun', 'mortar_team']) {
   assert.equal(_experimentalTankFrameStrip.call(state, { kind }), null, 'archived paired units stay inactive');
 }
 assert.equal(loads, 0);

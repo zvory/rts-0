@@ -41,6 +41,7 @@ await import("./client_contracts/mortar_sixteen_contracts.mjs");
 await import('./client_contracts/anti_tank_grounding_contracts.mjs');
 await import('./client_contracts/anti_tank_sixteen_review_contracts.mjs');
 await import('./client_contracts/anti_tank_all_painted_contracts.mjs');
+await import('./client_contracts/anti_tank_experimental_contracts.mjs');
 await import("./client_contracts/cultivator_golden_attack_contracts.mjs");
 await import("./client_contracts/team_paint_contracts.mjs");
 await import("./client_contracts/kriegsia_team_paint_contracts.mjs");
@@ -93,6 +94,7 @@ await import("./client_contracts/match_shell_contracts.mjs");
 await import("./client_contracts/match_notice_presenter_contracts.mjs");
 await import("./client_contracts/live_pause_overlay_contracts.mjs");
 await import("./client_contracts/match_replay_contracts.mjs");
+await import("./client_contracts/ai_diagnostics_contracts.mjs");
 await import("./client_contracts/replay_seek_state_contracts.mjs");
 await import("./client_contracts/replay_seek_overlay_contracts.mjs");
 await import("./client_contracts/room_time_controls_contracts.mjs");
@@ -192,3 +194,8 @@ await import("./panzerfaust_combined_contracts.mjs");
 await import("./infantry_packing_contracts.mjs");
 
 await import("./client_contracts/anti_tank_visual_scale_contracts.mjs");
+
+await import("./client_contracts/rocket_truck_loaded_preview_contracts.mjs");
+await import("./client_contracts/rocket_truck_sixteen_review_contracts.mjs");
+
+await import('./client_contracts/rocket_gameplay_flight_contracts.mjs');

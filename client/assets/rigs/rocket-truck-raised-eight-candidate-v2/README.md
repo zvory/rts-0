@@ -1,0 +1,9 @@
+# Approved loaded Rocket Truck Lab preview
+
+The `rocket-truck-loaded-thick-preview` Lab profile preserves the user-approved eight headings with three rows of six short thick rockets. Source approval and exact final layer/registration hashes are recorded in `approval.json`. Paths retain their historical candidate names; no additional appearance approval is inferred.
+
+The empty-truck and rocket artwork remain separate immutable sources in the sibling `rocket-truck-raised-eight-candidate-v1` directory. `node scripts/art/pack-rocket-truck-loaded-thick-preview.mjs [--check]` separates source-resolution fixed/paint material contributions, applies the explicitly requested rocket shape change (length factor 1.08/1.65 and transverse factor two), registers each prop onto its rail, and composes a static loaded preview before premultiplied filtering. World scale is 11 world pixels/metre. Manual wheel/rail landmarks have about 5 source pixels uncertainty, and inferred N/S obscured axle landmarks about 12 pixels.
+
+`rocket-preview-depth.mjs` maps annotated source rail order to anatomical right using the projected model-right axis. The compositor sorts the eighteen attachment centres by orthographic camera depth, drawing farther props first with deterministic row/rail ties. East's upper/far rails are drawn before lower/near rails; west reverses the anatomical order. `node scripts/art/check-rocket-preview-depth.mjs` checks all eight headings. The editable physical assembly is in `rocket-truck-raised-model-candidate-v4`.
+
+This profile has a contact shadow and hides the legacy overhead loaded-rocket overlay. It does not activate in ordinary matches or normal experimental graphics. Eighteen displayed props are an authoring preview, not a change to the server's gameplay rocket count. Firing, depletion, projectile origins and directional cast shadows remain outside this approved static-preview scope. The remaining eight intermediate headings are not included.

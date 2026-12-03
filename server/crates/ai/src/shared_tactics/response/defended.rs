@@ -28,15 +28,6 @@ struct Incident {
     seen: u32,
     active: bool,
 }
-/// Last observed remaining combat value; never consult hidden health for remembered contacts.
-fn observed_value(book: AiRulebook, enemy: &AiEntity) -> u32 {
-    let maximum = u64::from(enemy.health.maximum);
-    if maximum == 0 {
-        return 0;
-    }
-    let current = u64::from(enemy.health.current.min(enemy.health.maximum));
-    (u64::from(value(book, enemy)) * current).div_ceil(maximum) as u32
-}
 fn reach(frame: &AiFrame, enemy: &AiEntity) -> Option<f32> {
     let profile = rts_rules::combat::attack_profile(enemy.kind);
     // Artillery applies shell damage outside its zero-direct-damage weapon profile; loaded

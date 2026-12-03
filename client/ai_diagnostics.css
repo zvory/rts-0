@@ -1,0 +1,78 @@
+/* Match the existing observer Analysis / Room Time HUD chrome. */
+.ai-diagnostics {
+  position: absolute;
+  top: 190px;
+  left: 292px;
+  z-index: 26;
+  width: 282px;
+  box-sizing: border-box;
+  padding: 10px;
+  pointer-events: auto;
+  color: var(--ink);
+  background: var(--panel);
+  border-radius: var(--radius);
+  font: 11px/1.4 var(--mono);
+}
+.ai-diagnostics-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ai-diagnostics-header h2 { color: var(--accent); font: 800 12px var(--mono); margin: 0; text-transform: uppercase; }
+.ai-diagnostics-preview { color: var(--ink-dim); font-size: 10px; }
+.ai-diagnostics-tabs { display: flex; gap: 4px; margin-bottom: 8px; overflow-x: auto; }
+.ai-diagnostics-tab {
+  appearance: none;
+  flex: 1 0 auto;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 5px 7px;
+  background: rgba(17, 17, 15, .72);
+  color: var(--ink-dim);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-sm);
+  font: 700 11px var(--mono);
+  cursor: pointer;
+}
+.ai-diagnostics-tab[aria-selected="true"] { color: var(--accent); background: rgba(17, 17, 15, .95); border-color: var(--accent); }
+.ai-diagnostics-tab:hover { border-color: var(--accent); color: var(--ink); }
+.ai-diagnostics-tab:focus-visible { border-color: var(--accent); outline: 2px solid rgba(236, 199, 103, .45); outline-offset: 2px; }
+.ai-diagnostics-body { border-top: 1px solid rgba(231, 223, 197, .14); padding-top: 8px; }
+.ai-diagnostics-section h3 { color: var(--ink-dim); font-size: 10px; font-weight: 700; text-transform: uppercase; margin: 0 0 5px; }
+.ai-diagnostics-phase { color: var(--ink); font-size: 17px; font-weight: 800; }
+.ai-diagnostics-reason { margin: 3px 0 0; color: var(--ink-dim); }
+.ai-diagnostics-counts { margin: 10px 0 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ai-diagnostics-note { margin: 10px 0 0; color: var(--accent); }
+.ai-diagnostics-fixture { border-top: 1px solid rgba(231, 223, 197, .14); padding-top: 6px; margin-top: 10px; color: var(--ink-faint); font-size: 10px; }
+.ai-diagnostics-empty { color: var(--ink-dim); margin: 0; }
+
+/* Rule-tree preview: shared HUD palette, readable hierarchy, explicit active path. */
+.ai-diagnostics { width: 430px; max-height: calc(100vh - 220px); overflow-y: auto; }
+.ai-diagnostics-section h3 { margin-bottom: 8px; }
+.ai-diagnostics-tree { display: grid; gap: 1px; }
+.ai-diagnostics-rule {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 20px;
+  padding: 2px 5px 2px calc(4px + var(--rule-depth) * 12px);
+  border-left: 2px solid transparent;
+  color: var(--ink-dim);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.ai-diagnostics-rule-guide { flex: 0 0 7px; color: var(--panel-edge); }
+.ai-diagnostics-rule[data-active="path"] { color: var(--ink); border-left-color: var(--accent); background: rgba(236, 199, 103, .07); }
+.ai-diagnostics-rule[data-active="leaf"] { color: var(--accent); border-left-color: var(--accent); background: rgba(236, 199, 103, .16); font-weight: 800; }
+.ai-diagnostics-rule[data-active="leaf"] .ai-diagnostics-rule-guide,
+.ai-diagnostics-rule[data-active="path"] .ai-diagnostics-rule-guide { color: var(--accent); }
+.ai-diagnostics-active-label { margin-left: auto; padding-left: 5px; font-size: 9px; }
+.ai-diagnostics-recorded-phase { color: var(--accent); margin: 0 0 6px; font-weight: 700; }
+
+/* Replay controls include a timeline row above this panel. */
+.ai-diagnostics[data-mode="recorded"] { top: 242px; max-height: calc(100vh - 264px); }
+
+.ai-diagnostics-drag-handle { min-width: 0; }
+.ai-diagnostics-drag-handle h2 { white-space: nowrap; }
+.ai-diagnostics[data-collapsed="true"] { width: 292px; overflow: visible; }
+.ai-diagnostics[data-collapsed="true"] .ai-diagnostics-header { margin-bottom: 0; }
+.ai-diagnostics-tabs[hidden], .ai-diagnostics-body[hidden] { display: none; }
+.ai-diagnostics[data-panel-dragging="true"] .ai-diagnostics-drag-handle { cursor: grabbing; background: rgba(17, 17, 15, .46); }

@@ -1,0 +1,223 @@
+{
+  "status": "unapproved geometric candidate; not gameplay or sprite integration",
+  "launcherElevationDegrees": 30,
+  "previousElevationDegrees": 8.594366926962348,
+  "railLengthMetres": 3.8,
+  "rearRailCentre": [
+    -2.95,
+    0,
+    1.5
+  ],
+  "frontRailCentre": [
+    0.340896534380867,
+    0,
+    3.3999999999999995
+  ],
+  "rocketCylinderLengthMetres": 0.82,
+  "rocketConeLengthMetres": 0.26,
+  "rocketDiameterMetres": 0.18,
+  "rocketRows": 3,
+  "rocketsPerRow": 6,
+  "railTopContactOffsetMetres": 0.1175,
+  "rocketAttachment": "cylinder centre; local +x points toward cone tip",
+  "slots": [
+    {
+      "index": 0,
+      "row": 0,
+      "rail": 0,
+      "attachmentCentre": [
+        -2.5081539956158037,
+        -0.8375,
+        1.994700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "rail": 1,
+      "attachmentCentre": [
+        -2.5081539956158037,
+        -0.5025000000000001,
+        1.994700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "rail": 2,
+      "attachmentCentre": [
+        -2.5081539956158037,
+        -0.1675,
+        1.994700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "rail": 3,
+      "attachmentCentre": [
+        -2.5081539956158037,
+        0.1675,
+        1.994700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 4,
+      "row": 0,
+      "rail": 4,
+      "attachmentCentre": [
+        -2.5081539956158037,
+        0.5025000000000001,
+        1.994700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 5,
+      "row": 0,
+      "rail": 5,
+      "attachmentCentre": [
+        -2.5081539956158037,
+        0.8375,
+        1.994700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "rail": 0,
+      "attachmentCentre": [
+        -1.5122247812636993,
+        -0.8375,
+        2.569700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "rail": 1,
+      "attachmentCentre": [
+        -1.5122247812636993,
+        -0.5025000000000001,
+        2.569700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 8,
+      "row": 1,
+      "rail": 2,
+      "attachmentCentre": [
+        -1.5122247812636993,
+        -0.1675,
+        2.569700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 9,
+      "row": 1,
+      "rail": 3,
+      "attachmentCentre": [
+        -1.5122247812636993,
+        0.1675,
+        2.569700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 10,
+      "row": 1,
+      "rail": 4,
+      "attachmentCentre": [
+        -1.5122247812636993,
+        0.5025000000000001,
+        2.569700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 11,
+      "row": 1,
+      "rail": 5,
+      "attachmentCentre": [
+        -1.5122247812636993,
+        0.8375,
+        2.569700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 12,
+      "row": 2,
+      "rail": 0,
+      "attachmentCentre": [
+        -0.5162955669115947,
+        -0.8375,
+        3.144700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 13,
+      "row": 2,
+      "rail": 1,
+      "attachmentCentre": [
+        -0.5162955669115947,
+        -0.5025000000000001,
+        3.144700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 14,
+      "row": 2,
+      "rail": 2,
+      "attachmentCentre": [
+        -0.5162955669115947,
+        -0.1675,
+        3.144700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 15,
+      "row": 2,
+      "rail": 3,
+      "attachmentCentre": [
+        -0.5162955669115947,
+        0.1675,
+        3.144700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 16,
+      "row": 2,
+      "rail": 4,
+      "attachmentCentre": [
+        -0.5162955669115947,
+        0.5025000000000001,
+        3.144700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    },
+    {
+      "index": 17,
+      "row": 2,
+      "rail": 5,
+      "attachmentCentre": [
+        -0.5162955669115947,
+        0.8375,
+        3.144700271285271
+      ],
+      "pitchRadians": 0.5235987755982988
+    }
+  ]
+}

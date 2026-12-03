@@ -29,6 +29,7 @@ import { prepareRenderer } from "./renderer/preparation.js";
 import { liveUnitIconMarkupFor } from "./renderer/rigs/unit_icon_sources.js";
 import { LivePauseOverlay } from "./live_pause_overlay.js";
 import { MatchObserverDiagnostics } from "./match_observer_diagnostics.js";
+import { mountAiPanel } from "./ai_diagnostics_panel.js";
 import { GroundDecalSync } from "./match_ground_decal_sync.js";
 import { ReplayCameraInput } from "./replay_camera_input.js";
 import { RoomTimeControls } from "./replay_controls.js";
@@ -480,6 +481,7 @@ export class Match {
         onVisionSelectionChange: () => this.groundDecalSync.reset(),
       });
     }
+    this.aiUi = mountAiPanel(dom.gameScreen, this.state, this.capabilities);
     this.observerDiagnostics = new MatchObserverDiagnostics({
       root: dom.gameScreen,
       capabilities: this.capabilities,
@@ -1250,6 +1252,7 @@ export class Match {
     this.net.off(S.REPLAY_RESOURCE_HISTORY, this.onReplayResourceHistory);
     window.removeEventListener("keydown", this.onMenuKeyDown, true);
     this.roomTimeControls?.destroy();
+    this.aiUi?.destroy();
     this.observerDiagnostics?.destroy();
     this.livePauseOverlay?.destroy();
     this.tabMenu?.destroy();
@@ -1327,6 +1330,7 @@ export class Match {
       dom.giveUpConfirmButton?.removeEventListener("click", this.onGiveUpConfirm);
     }
     this.roomTimeControls?.destroy();
+    this.aiUi?.destroy();
     this.observerDiagnostics?.destroy();
     this.livePauseOverlay?.destroy();
     this.tabMenu?.destroy();

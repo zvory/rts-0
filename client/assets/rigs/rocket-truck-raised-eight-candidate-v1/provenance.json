@@ -1,0 +1,72 @@
+{
+  "status": "unapproved sprite candidates; user requested current v3 model-based directional generation",
+  "tool": "built-in image_gen",
+  "model": "not exposed by tool",
+  "transparent_background": true,
+  "headingOrder": [
+    "north",
+    "ne",
+    "east",
+    "se",
+    "south",
+    "sw",
+    "west",
+    "nw"
+  ],
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "rollDegrees": 0
+  },
+  "launcherElevationDegrees": 30,
+  "truckLoadedRockets": false,
+  "invocations": [
+    {
+      "prompt": "prompts/truck-eight.txt",
+      "references": [
+        "references/empty-eight-guide.png",
+        "references/empty-low-profile/guide-east.png",
+        "references/previous-paint-style.png"
+      ],
+      "output": "sources/truck-eight.png",
+      "referencePriority": "empty current model authoritative; low-profile structural angle only; old candidate finish only"
+    },
+    {
+      "prompt": "prompts/rocket-eight.txt",
+      "references": [
+        "references/rocket-eight-guide.png",
+        "sources/truck-eight.png"
+      ],
+      "output": "sources/rocket-eight-first-candidate.png",
+      "outcome": "too thick compared with model; retained source"
+    },
+    {
+      "prompt": "prompts/rocket-slim-correction.txt",
+      "references": [
+        "sources/rocket-eight-first-candidate.png",
+        "references/rocket-eight-guide.png"
+      ],
+      "output": "sources/rocket-eight.png",
+      "outcome": "thinner candidate; model registration and final-scale material packing still pending"
+    }
+  ],
+  "sha256": {
+    "sources/truck-eight.png": "4beb11afa70c834361de4e6c8596f67305904878bf10eb098a37f31d15fa997c",
+    "sources/rocket-eight-first-candidate.png": "5b687cf687e6d7eade509e1a11aa009f3562da372e0e16961da649b3964e7b69",
+    "sources/rocket-eight.png": "faf49b773208d2d91b743c3db305fda640e2aa63ae7b80172e59161a7a884671",
+    "prompts/rocket-slim-correction.txt": "3e62c0b39480e8bf9cbf88023869ef0557503b6e219c4204ee71377cbc3d6c83",
+    "prompts/rocket-eight.txt": "b312655597c7c155ac184d0b7dbaeb92d26752cc9b6cea973b6828095a6dcf55",
+    "prompts/truck-eight.txt": "9ab6174b2358e0b82b2dd8b4c29ce314de3254b8a1df29dfdd78a6f9ef260f1d",
+    "references/previous-paint-style.png": "74fcfaae3581ad746b826fef0eb8635ac357e0b11e776b0c83987f217205b2f0",
+    "references/attachments.json": "28a3075f18a6a6854358349d420f4fd906ebc8f656a7e9a32acb9c0ba2e85c1b",
+    "references/truck-empty.json": "dd05f79c317a9b74e8e1ada1bd3243a97ada55b76d9b434ec9ac702fc7e5c111",
+    "references/empty-eight-guide.png": "060b18e9dac34ed15898b33fb90d3356c4b3138f0d4a8ddb21cad6a7481d4545",
+    "references/rocket-eight-guide.png": "9ec1abefd1f023e73de50a7700989e3e504014ca2cbe4ae3d438667e754afc80",
+    "references/rocket-raised.json": "3ddcbc93d1b0ddb1f6eb0bacedcd0e946eb760cc76e804820197b772fdb12458",
+    "references/empty-low-profile/model.json": "e274c06e5838785d0ab58da2052df061fcdddf0ef1a00f67300e1cb1c91359a4",
+    "references/empty-low-profile/guide-east.prompt.txt": "a93fe9fb9cdaa1b75ca1cd988a83fa11e5b41efdd2c7da7017af1b1722f27dba",
+    "references/empty-low-profile/manifest.json": "5f1eb353951fbb5c19bc9fa653dc45a66dae4b71a9f3f4784613c11e07c960bd",
+    "references/empty-low-profile/guide-east.png": "14a34605aac6f953b8947bf9719216db12c15bf79555606d11086ce53d2da41b"
+  }
+}

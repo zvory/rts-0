@@ -1444,6 +1444,27 @@ When adding a projection-affecting field or event, use
 [docs/projection-audit-checklist.md](../projection-audit-checklist.md) and update this section's
 mode/event policy if the new data does not fit an existing row.
 
+### Local replay AI rule diagnostics (prototype)
+
+This local review surface does not change WebSocket messages or snapshots. Self-play `ai-matchup
+--save-replay` writes an optional `ai-diagnostics.json` beside `replay.json`: schema version 1,
+`replayArtifact`, `seed`, `finalTick`, profile-owned `profiles[]` (playerId, profileId, sections and
+rule-tree nodes), and changed-state `timeline[]`. Each sample carries its actual AI invocation
+`tick`, `playerId`, `activeNodes`, phase, expansionPaused, and formation counts/readiness. Rules
+are recorded directly by the controller's decision branches; traces/chat are never parsed.
+Only Eco currently exposes this section. The timeline is capped at 100,000 changes and 16 MiB.
+
+`GET /dev/replay-ai-diagnostics?replay=<safe-artifact-name>` exists only when
+`RTS_REPLAY_AI_DIAGNOSTICS=1`; it reads completed saved replay files, checks their seed and final
+tick against sidecar metadata, and never consults a live room. Names are ASCII alphanumeric,
+underscore or hyphen, at most 128 bytes. This opt-in local artifact endpoint exposes full
+recorded AI decisions, like the existing full replay artifact; do not enable it on a live service.
+The client requires observer-analysis capability plus `replayArtifact` and `rtsAiDiagnostics=1`.
+It chooses the latest recorded decision at or before the authoritative snapshot tick; seeks
+before the first decision clear all highlights. Pause and playback speed never advance this
+cursor independently. Demo fixtures remain separately gated by `rtsAiDiagnosticsPreview=1` and
+are visibly labeled Preview / Sample data. Real playback is labeled Recorded.
+
 ### 2.6 Room time state and vision selection
 
 `roomTimeState` is a full, coalescing latest-only server message that carries the shared

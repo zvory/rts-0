@@ -64,7 +64,7 @@ for(let d=0;d<16;d++){
    fixedCoverage+=fixed.data[i+3];paintCoverage+=paint.data[i+3];
   }
   if(!fixedCoverage||!paintCoverage)throw Error(`Missing material ${a.heading}`);
-  records.push({heading:a.heading,frame:d,source:file,sourceCell:src.sourceCell,sourceSha256:hash(bytes),bodyMeasurementPolygon:a.polygon,sourceBodyArea:sourceArea,scoutBodyWorldArea:scoutArea,measuredLinearRatio:Math.sqrt(sourceArea*scale**2*worldScale**2/scoutArea),sourceHoodCenter:a.hood,sourceGroundOrigin:pivot,targetGroundOrigin:origin,scale,worldScale,clipped,uncertaintySourcePixels:6,status:'new-candidate-not-user-visually-approved'});
+  records.push({heading:a.heading,frame:d,source:file,sourceCell:src.sourceCell,sourceSha256:hash(bytes),bodyMeasurementPolygon:a.polygon,sourceBodyArea:sourceArea,scoutBodyWorldArea:scoutArea,measuredLinearRatio:Math.sqrt(sourceArea*scale**2*worldScale**2/scoutArea),sourceHoodCenter:a.hood,sourceGroundOrigin:pivot,targetGroundOrigin:origin,scale,worldScale,clipped,uncertaintySourcePixels:6,status:'user-approved-2026-12-03'});
  }
  let l=size,t=size,r=-1,b=-1;
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=((dy+y)*width+dx+x)*4;if(fixed.data[i+3]+paint.data[i+3]>8){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}}

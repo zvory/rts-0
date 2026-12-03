@@ -1,8 +1,8 @@
 {
   "status": "user-approved",
-  "date": "2026-12-01",
-  "userStatement": "Okay, looks good. Let's get this merged.",
-  "scope": "Calibrated sixteen-direction anti-tank gun artwork shown in the anti-tank-all-painted Lab: original approved NE/SW art at shared scale, fourteen newly painted directions, setup and fixed-leg recoil slots.",
+  "date": "2026-12-03",
+  "userStatement": "Okay, looks good, merge it. Um, the new SSW candidate.",
+  "scope": "Existing approved sixteen-direction family with the reviewed regenerated SSW component and setup artwork. Other fifteen directions retain exact packed pixels.",
   "camera": {
     "elevationAboveGround": 55,
     "tiltFromVertical": 35
@@ -148,12 +148,12 @@
     {
       "heading": "ssw",
       "layers": {
-        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-layers.png",
-        "sha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a"
+        "path": "client/assets/rigs/anti-tank-ssw-candidate-v2/sources/layers.png",
+        "sha256": "c911f7b3ce3e9342067eb18c02db8144c527935db1bf6cadd5ccad0cbd8e9a77"
       },
       "setup": {
-        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-setup.png",
-        "sha256": "20f799260d030cabfb015a0b93ab90af30abe10c8157a4ef1b52f4a8064e3452"
+        "path": "client/assets/rigs/anti-tank-ssw-candidate-v2/sources/setup.png",
+        "sha256": "dcc575d17587e48f731d47b3f078b084a6a4c68bb1852dc691f359f0671ec48e"
       }
     },
     {
@@ -216,15 +216,15 @@
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/fixed.png",
-      "sha256": "b6bc077dc528663e41f3eb900f79fc2c02a2cf044e702f7ab8bb889014eab946"
+      "sha256": "8f264507b8b2198aedf7a1b7033466c7894fed584352061c46fb98a51bb7afd0"
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/neutral.png",
-      "sha256": "cdd41bb12249394e5f6432fff9821b6513d00257327ec3b5e9a190d7cd3ae47b"
+      "sha256": "34a50ee9e9ce31e9e32e11e8d69cd6bca1dc06187b559f8d464d4da1f36db1e2"
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/paint.png",
-      "sha256": "efee431d3e1b3f4841448001b458f5e1a9c8e1ef3084fdc10c73cb1d4aed21e6"
+      "sha256": "c96d2fc2dfead67fd81cd06dea0271fe128aa7e7b94b68c0b5e594df7b20dd58"
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p2/fixed.png",
@@ -250,5 +250,21 @@
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/paint.png",
       "sha256": "086693a76e5c426dec9968d047eb22861fedfc77445b4498c729765df7a2d834"
     }
-  ]
+  ],
+  "sswRegistration": {
+    "baseShift": [
+      31,
+      0
+    ],
+    "upperToAssembled": {
+      "dx": -16,
+      "dy": 1,
+      "error": 6518.491905354919
+    },
+    "upperToBase": [
+      -47,
+      1
+    ],
+    "unregisteredError": 57889.86849315069
+  }
 }

@@ -48,6 +48,7 @@ src/
   camera.js       # Camera: pan/zoom, world<->screen transforms, edge/keyboard/pointer-lock scroll
   auto_spectator.js # spectator/replay battle director: tick-paced combat clustering and camera framing
   spectator_controls_panel.js # floating live-spectator/replay camera and all-unit range controls
+  ai_diagnostics_panel.js # opt-in recorded AI rule tree, independent move/collapse preferences
   match_auto_spectator.js # Match availability, camera-limit, and director-construction wiring
   renderer/       # Pixi app facade plus layers, terrain, entities, units, buildings,
                   # decals, resources, fog overlay, feedback, rig schema/import, and renderer-local palette helpers
@@ -439,6 +440,9 @@ Raster rig workflow:
   retaining neutral steel/wood colors, the one-tile footprint and native footprint shadow.
   `scripts/art/barbed-wire-pipeline.mjs` rebuilds its chroma-keyed runtime texture from the
   checked-in magenta source; the building SVG remains its standard loading fallback.
+- Lab frame-strip previews may declare `suppressRocketRack: true` to hide the legacy overhead
+  loaded-rocket overlay while displaying their own registered static rack. This is scoped to
+  the active Lab override and does not change gameplay, projectile feedback, or normal routing.
 - PNG-backed units are defined by `renderer/rigs/raster_rig_definitions.js`, frame-strip metadata,
   or `renderer/rigs/*_png_atlas.js`, then routed through `png_routing.js`, `png_runtime.js`, and the
   shared rig animation sampler. Raster-native metadata owns anchors, animation bindings, semantic
@@ -1683,6 +1687,14 @@ quiet mode may reconsider command activity every 30 ticks. Any combat activity i
 mode immediately, and a newly dominant fight beyond the current viewport also bypasses the routine
 interval. Nearby reframes pan and zoom with a one-second smooth transition. Backward replay seeks
 clear future combat, command activity, and motion tracking before the rebuilt timeline is evaluated.
+
+Local replay review can opt into the **AI diagnostics** panel with `rtsAiDiagnostics=1` and
+`replayArtifact`. `Match` owns mount/update/destroy; the panel reads controller-authored sidecar
+states at the authoritative replay tick and never infers rules from chat or controls gameplay.
+AI-player tabs show each profile's own sections or No diagnostics. Dragging, keyboard nudges,
+Home reset and collapse use the shared floating-panel/touch helpers, with separate persisted
+preferences. Demo fixtures require `rtsAiDiagnosticsPreview=1` and stay labeled Sample data.
+See [the replay diagnostics contract](protocol.md#local-replay-ai-rule-diagnostics-prototype).
 
 `renderer/index.js` (worker-owned; importing it from a main-thread production area is forbidden)
 ```js
@@ -3198,3 +3210,7 @@ including projected observer player rows. Breakthrough occupies utility E on the
 costs 100 oil, and describes a permanent +25% movement aura within three tiles for friendly units.
 Its carried and delivery icon uses the existing bolt shape and a pale cyan color. Inventory stays
 private under existing ability-entry projection; public item radiance includes its carried slot.
+
+### Rocket Truck eighteen-round firing
+
+The normal Rocket Truck uses the user-reviewed sixteen-heading painted truck, uniformly fitted to its 48-world-pixel chassis length. Three paged team-paint atlases contain nineteen ammunition states; `rocketRackCount` selects the page/state and facing selects the direction. This replaces the old rack overlay for normal trucks; static Lab review profiles retain their separately selected art. Server launch order is front rank first, six rails per rank, matching eighteen individual visible slots. The existing MortarLaunch event and public fog-gated rack count are unchanged. Client-only launch snapshots retain visible shooter position/facing so each flying sprite starts at its painted rack slot. Missing shooter context falls back to the already-authorized event origin. Rockets slide along the registered rail angle, follow a curved visual path with red exhaust, and end at the authoritative impact point/time. Mortar impact rendering, impact damage, scatter and decals are unchanged. Flight rendering is cosmetic, not a ballistic simulation or an extra damage source.

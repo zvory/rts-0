@@ -1,0 +1,260 @@
+{
+  "status": "candidate; technical checks do not approve appearance",
+  "headingOrder": [
+    "north",
+    "ne",
+    "east",
+    "se",
+    "south",
+    "sw",
+    "west",
+    "nw"
+  ],
+  "processing": "no resizing, rotation, stretching or per-heading fitting; remove disconnected components and red generator artifacts, preserve every connected nonzero alpha byte",
+  "sourceSha256": {
+    "truck": "4beb11afa70c834361de4e6c8596f67305904878bf10eb098a37f31d15fa997c",
+    "rocket": "faf49b773208d2d91b743c3db305fda640e2aa63ae7b80172e59161a7a884671"
+  },
+  "records": [
+    {
+      "family": "truck",
+      "heading": "north",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "width": 444,
+        "height": 444
+      },
+      "bodyPixels": 54693,
+      "removedArtifactPixels": 996,
+      "softAlphaPixels": 54542,
+      "magentaPixels": 18870,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "truck",
+      "heading": "ne",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "width": 443,
+        "height": 444
+      },
+      "bodyPixels": 65569,
+      "removedArtifactPixels": 3166,
+      "softAlphaPixels": 65462,
+      "magentaPixels": 19362,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "truck",
+      "heading": "east",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "width": 444,
+        "height": 444
+      },
+      "bodyPixels": 69484,
+      "removedArtifactPixels": 3205,
+      "softAlphaPixels": 69194,
+      "magentaPixels": 22270,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "truck",
+      "heading": "se",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "width": 443,
+        "height": 444
+      },
+      "bodyPixels": 64491,
+      "removedArtifactPixels": 2874,
+      "softAlphaPixels": 64316,
+      "magentaPixels": 25111,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "truck",
+      "heading": "south",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "width": 444,
+        "height": 443
+      },
+      "bodyPixels": 55729,
+      "removedArtifactPixels": 2429,
+      "softAlphaPixels": 55609,
+      "magentaPixels": 21636,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "truck",
+      "heading": "sw",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "width": 443,
+        "height": 443
+      },
+      "bodyPixels": 68568,
+      "removedArtifactPixels": 9122,
+      "softAlphaPixels": 68386,
+      "magentaPixels": 24515,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "truck",
+      "heading": "west",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "width": 444,
+        "height": 443
+      },
+      "bodyPixels": 72475,
+      "removedArtifactPixels": 3919,
+      "softAlphaPixels": 72299,
+      "magentaPixels": 23645,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "truck",
+      "heading": "nw",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "width": 443,
+        "height": 443
+      },
+      "bodyPixels": 63973,
+      "removedArtifactPixels": 5321,
+      "softAlphaPixels": 63879,
+      "magentaPixels": 17993,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "rocket",
+      "heading": "north",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "width": 444,
+        "height": 444
+      },
+      "bodyPixels": 9833,
+      "removedArtifactPixels": 878,
+      "softAlphaPixels": 9641,
+      "magentaPixels": 9141,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "rocket",
+      "heading": "ne",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "width": 443,
+        "height": 444
+      },
+      "bodyPixels": 7227,
+      "removedArtifactPixels": 804,
+      "softAlphaPixels": 7091,
+      "magentaPixels": 6737,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "rocket",
+      "heading": "east",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "width": 444,
+        "height": 444
+      },
+      "bodyPixels": 6075,
+      "removedArtifactPixels": 608,
+      "softAlphaPixels": 5860,
+      "magentaPixels": 5538,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "rocket",
+      "heading": "se",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "width": 443,
+        "height": 444
+      },
+      "bodyPixels": 4807,
+      "removedArtifactPixels": 534,
+      "softAlphaPixels": 4651,
+      "magentaPixels": 4453,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "rocket",
+      "heading": "south",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "width": 444,
+        "height": 443
+      },
+      "bodyPixels": 4518,
+      "removedArtifactPixels": 411,
+      "softAlphaPixels": 4435,
+      "magentaPixels": 4242,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "rocket",
+      "heading": "sw",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "width": 443,
+        "height": 443
+      },
+      "bodyPixels": 4898,
+      "removedArtifactPixels": 552,
+      "softAlphaPixels": 4832,
+      "magentaPixels": 4556,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "rocket",
+      "heading": "west",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "width": 444,
+        "height": 443
+      },
+      "bodyPixels": 6537,
+      "removedArtifactPixels": 743,
+      "softAlphaPixels": 6424,
+      "magentaPixels": 6050,
+      "clippedOpaquePixels": 0
+    },
+    {
+      "family": "rocket",
+      "heading": "nw",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "width": 443,
+        "height": 443
+      },
+      "bodyPixels": 7487,
+      "removedArtifactPixels": 412,
+      "softAlphaPixels": 7332,
+      "magentaPixels": 6848,
+      "clippedOpaquePixels": 0
+    }
+  ]
+}

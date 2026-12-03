@@ -28,9 +28,9 @@ for(let h=0;h<16;h++){
  }
  assert.equal(frameStripFrameIndex(page.strip,{...entity,setupState:SETUP.PACKED},{}),local);
 }
-// The fourteen views the user liked must not change when calibrating NE/SW.
+// The fifteen views the user liked must not change when replacing SSW.
 const root='client/assets/rigs/anti-tank-all-painted-candidate-v1';
-const baseline=JSON.parse(fs.readFileSync(root+'/fourteen-preserved-pixels.json')),cache=new Map();
+const baseline=JSON.parse(fs.readFileSync(root+'/fifteen-preserved-pixels.json')),cache=new Map();
 for(const record of baseline.records)for(const layer of ['fixed','paint','neutral']){
  const key=record.page+'/'+layer;if(!cache.has(key))cache.set(key,PNG.sync.read(fs.readFileSync(root+'/generated/p'+record.page+'/'+layer+'.png')));
  const png=cache.get(key),hash=crypto.createHash('sha256');for(const f of record.frames)for(let y=0;y<256;y++){const start=((Math.floor(f/8)*256+y)*png.width+f%8*256)*4;hash.update(png.data.subarray(start,start+1024));}
@@ -45,4 +45,4 @@ for(const h of ['ne','sw']){const record=manifest.records.find(r=>r.heading===h)
 assert.equal(STRIPS.flatMap(s=>s.modelReferenceHeadings).length,0);
 assert.equal(manifest.records.length,16);assert(manifest.records.every(r=>Math.abs(r.barrelAxisErrorDegrees)<=3));
 assert(manifest.records.every(r=>Math.abs(r.worldWheelDiameterAfterRequestedScale-10.92)<1e-9));
-console.log('Painted AT16: all heading/setup/recoil routes, physical scale, fixed-leg recoil unchanged fourteen views, and approved native-art preservation passed');
+console.log('Painted AT16: all heading/setup/recoil routes, physical scale, fixed-leg recoil unchanged fifteen views, and approved native-art preservation passed');

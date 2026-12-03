@@ -180,6 +180,8 @@ export class VisualEffectBuffers {
       from: ev.from,
       owner: shooter?.owner,
       facing: shooter?.facing,
+      shooterX: shooter?.x,
+      shooterY: shooter?.y,
       fromX: ev.fromX,
       fromY: ev.fromY,
       toX: ev.toX,

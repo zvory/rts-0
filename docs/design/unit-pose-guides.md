@@ -125,6 +125,15 @@ send the full generation mesh to the shadow renderer. Preserve independently rot
 groups and their shared pivots, and make their shadow headings follow the rendered sprite
 headings, including direction snapping. Match contact-shadow footprints to the same model.
 
+Scale calibration must use a **broad body region or long physical span**: the painted body
+shell, hull/deck perimeter, head-to-foot body height, or frontmost-to-rearmost axle spacing
+when both endpoints are clear. Never set scale from boot size, wheel-hub diameter, helmet
+size, or another small isolated detail: a few annotation pixels can create a large error.
+Foot/sole contact points may establish the ground anchor; that is not a size measurement.
+Compare the same large region or span against the model at the matching pose and heading.
+A whole-body extent can be useful when its included parts match the model; do not make
+different headings share one arbitrary screen bounding box.
+
 Image generation can change apparent proportions even with a correct guide. Calibrate
 each generated view against the same named physical body feature, such as the hull's
 top deck or the turret body, and its expected projection from the model. Whole-image

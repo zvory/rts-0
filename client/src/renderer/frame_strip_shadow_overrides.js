@@ -11,13 +11,13 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
   for (const entity of entities) {
     const override = overrides.get(entity.kind) || overrides.get(liveRigKeyForEntity(entity));
     const experimentalVehicle = renderer._experimentalTankFrameStrip?.(entity);
-    if (!override && !experimentalVehicle && !renderer._experimentalRiflemanFrameStrip?.(entity) && !renderer._experimentalMortarFrameStrip?.(entity)) continue;
+    if (!override && !experimentalVehicle && !renderer._experimentalRiflemanFrameStrip?.(entity) && !renderer._experimentalMortarFrameStrip?.(entity) && !renderer._experimentalAntiTankFrameStrip?.(entity)) continue;
     const context = renderer._rigRenderContextFor(entity, colorByOwner, state);
     // Routing can change during launcher recovery before the body updates its
     // cached context. Select the same strip as the body using this frame's recoil.
     if(override?.directionalPages?.every(page=>!page.strip.shadowVolumesByFrame))continue;
-    if(override?.directionalPages || entity.kind==='panzerfaust')context.frameStripMoving=renderer._frameStripMovementVisual(entity,state).moving;
-    const strip = (selectFrameStripPage(override,entity,context) || experimentalVehicle || renderer._experimentalMortarFrameStrip?.(entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
+    if(override?.directionalPages || entity.kind==='panzerfaust' || entity.kind==='anti_tank_gun')context.frameStripMoving=renderer._frameStripMovementVisual(entity,state).moving;
+    const strip = (selectFrameStripPage(override,entity,context) || experimentalVehicle || renderer._experimentalAntiTankFrameStrip?.(entity,context) || renderer._experimentalMortarFrameStrip?.(entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
     if (!strip?.shadowVolumesByFrame) continue;
     context.frameStripMoving = renderer._frameStripMovementVisual(entity, state).moving;
     const instance = renderer._liveRigPools?.liveUnitRigs?.get(entity.id);

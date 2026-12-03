@@ -5,7 +5,8 @@
 //! seconds after half of them do, every Tank points at the enemy. When 75% face within 20 degrees
 //! of it, or after 3 seconds, every Tank attack-moves along its own lane to its slot shifted
 //! forward to the goal; stragglers are never waited for. New Tanks get slots on the same line; the
-//! line itself moves only once, if the enemy moves more than 8 tiles before launch.
+//! strategic line itself moves only once, if the enemy moves more than 8 tiles before launch.
+//! Defensive combined-arms staging supplies its shared geometry through `stage` instead.
 use super::{distance, Point};
 use crate::sdk::{
     AiActions, AiEntity, AiEntityState, AiFrame, EntityKind, UnitGroup, WorldQueries,
@@ -40,6 +41,7 @@ pub(crate) struct RallyLine {
     /// Fixed line geometry: rally point and unit direction toward the enemy.
     anchor: Option<(Point, Point)>,
     replanned: bool,
+    fixed_anchor: bool,
     phase: RallyPhase,
     phase_since: Option<u32>,
     issued: BTreeMap<u32, u32>,
@@ -141,6 +143,29 @@ pub(crate) fn gate(ready: usize, total: usize, elapsed: Option<u32>, limit: u32)
 }
 
 impl RallyLine {
+    /// Defensive combined-arms assembly receives its geometry from the shared staging plan.
+    pub(crate) fn fixed() -> Self {
+        Self {
+            fixed_anchor: true,
+            ..Self::default()
+        }
+    }
+
+    /// Rebuild both slots and phase timing when the shared defensive staging plan moves.
+    /// Launched forces keep their commitment and are never pulled back into assembly.
+    pub(crate) fn stage(&mut self, rally: Point, enemy: Point, goal: Point) {
+        if self.launched() {
+            return;
+        }
+        self.anchor = Some((rally, unit_vec(sub(enemy, rally))));
+        self.enemy = enemy;
+        self.shift = sub(goal, rally);
+        self.phase = RallyPhase::Forming;
+        self.phase_since = None;
+        self.slots.clear();
+        self.issued.clear();
+    }
+
     /// A line whose rally point stands `tiles` short of the enemy along the route.
     pub(crate) fn with_standoff(tiles: f32) -> Self {
         Self {
@@ -168,9 +193,6 @@ impl RallyLine {
     }
     pub(crate) fn launched(&self) -> bool {
         self.phase == RallyPhase::Advancing
-    }
-    pub(crate) fn has_slot(&self, id: u32) -> bool {
-        self.slots.contains_key(&id)
     }
 
     fn plan(&mut self, frame: &AiFrame, tanks: &[&AiEntity], enemy: Point, goal: Point) {
@@ -224,6 +246,7 @@ impl RallyLine {
                         }
                         let p = (want.0 + dx as f32 * tile, want.1 + dy as f32 * tile);
                         if ok(p)
+                            && (!self.fixed_anchor || dot(sub(p, rally), forward) <= 0.01)
                             && sees_rally(p)
                             && used.iter().all(|u| distance(*u, p) >= gap * 0.9)
                         {
@@ -248,6 +271,19 @@ impl RallyLine {
         enemy: Point,
         goal: Point,
     ) -> RallyPhase {
+        self.step_with_launch_gate(frame, actions, members, enemy, goal, true)
+    }
+
+    /// Formation and facing progress normally, but one army-level gate authorizes the launch.
+    pub(crate) fn step_with_launch_gate(
+        &mut self,
+        frame: &AiFrame,
+        actions: &mut AiActions,
+        members: &[u32],
+        enemy: Point,
+        goal: Point,
+        launch_ready: bool,
+    ) -> RallyPhase {
         let tile = frame.map().tile_size as f32;
         let live: Vec<&AiEntity> = frame
             .owned()
@@ -259,7 +295,8 @@ impl RallyLine {
         }
         if !self.launched() {
             let newcomer = live.iter().any(|e| !self.slots.contains_key(&e.id));
-            let moved = !self.replanned
+            let moved = !self.fixed_anchor
+                && !self.replanned
                 && !self.slots.is_empty()
                 && distance(self.enemy, enemy) > REPLAN_TILES * tile;
             if moved {
@@ -268,6 +305,18 @@ impl RallyLine {
             }
             if self.slots.is_empty() || newcomer || moved {
                 self.plan(frame, &live, enemy, goal);
+            }
+        }
+        if self.fixed_anchor {
+            let moved = distance(self.enemy, enemy) > 2. * tile;
+            if !self.launched() || distance(self.enemy, enemy) > 5. * tile {
+                if let Some((anchor, _)) = self.anchor {
+                    self.shift = sub(goal, anchor);
+                }
+                self.enemy = enemy;
+                if moved {
+                    self.issued.clear();
+                }
             }
         }
         let target = |id: u32, advancing: bool| {
@@ -301,12 +350,13 @@ impl RallyLine {
                 Some(RallyPhase::Pointing)
             }
             RallyPhase::Pointing
-                if gate(
-                    live.iter().filter(|e| aligned(e)).count(),
-                    live.len(),
-                    elapsed,
-                    POINT_TICKS,
-                ) =>
+                if launch_ready
+                    && gate(
+                        live.iter().filter(|e| aligned(e)).count(),
+                        live.len(),
+                        elapsed,
+                        POINT_TICKS,
+                    ) =>
             {
                 Some(RallyPhase::Advancing)
             }

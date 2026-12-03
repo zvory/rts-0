@@ -31,7 +31,7 @@ pub const ARTILLERY_BLANKET_RADIUS_TILES: f32 = 15.0;
 pub const ARTILLERY_MIN_FIRE_RADIUS_TILES: f32 = 4.0;
 pub const ARTILLERY_FIRE_CONTROL_MIN_FIRE_RADIUS_TILES: f32 = 1.0;
 
-pub const ROCKET_BARRAGE_ROCKETS: u32 = 16;
+pub const ROCKET_BARRAGE_ROCKETS: u32 = 18;
 pub const ROCKET_BARRAGE_UNLOAD_TICKS: u32 = TICK_HZ * 4;
 // Cooldown starts when the manual barrage begins and lasts thirty seconds.
 pub const ROCKET_BARRAGE_RELOAD_TICKS: u16 = (TICK_HZ as u16) * 30;
@@ -48,11 +48,11 @@ pub const ROCKET_BARRAGE_OUTER_DAMAGE: u32 = 21;
 
 /// Physical rack slots, in launch order, in world pixels relative to the truck's centre.
 /// Mirrored by client rocket_truck_visuals.js. The rear rack has six rails and three
-/// short ranks; its back rank leaves the two outer rails empty (16 rounds total).
+/// short ranks, with all six rails filled (18 rounds total). Front rank fires first.
 pub fn rocket_rack_slot(index: u32) -> (f32, f32) {
     let index = index.min(ROCKET_BARRAGE_ROCKETS - 1);
-    let column = index / 6;
-    let row = index % 6 + u32::from(column == 2);
+    let column = 2 - index / 6;
+    let row = index % 6;
     (-3.5 - column as f32 * 9.8, -7.9 + row as f32 * 2.8)
 }
 

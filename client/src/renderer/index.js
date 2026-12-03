@@ -1,3 +1,4 @@
+import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
@@ -31,7 +32,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 // This module is worker-owned production code; main-thread client modules must not import it.
 
 import { COLORS } from "../config.js";
-import { setExperimentalGraphicsEnabled, _experimentalRiflemanFrameStrip, _experimentalTankFrameStrip, _experimentalMortarFrameStrip } from "./experimental_graphics.js";
+import { setExperimentalGraphicsEnabled, _experimentalRiflemanFrameStrip, _experimentalTankFrameStrip, _experimentalMortarFrameStrip, _experimentalAntiTankFrameStrip } from "./experimental_graphics.js";
 import { KIND, isUnit, isBuilding, isResource } from "../protocol.js";
 import { _drawBuilding } from "./buildings.js";
 import {
@@ -829,7 +830,7 @@ export class Renderer {
       this._drawSafely("mortarLaunches", () => this._drawMortarLaunches(feedbackView));
       this._drawSafely("mortarShells", () => this._drawMortarShells(feedbackView));
       this._drawSafely("rocketTruckVisuals", () => this._rocketTruckVisuals.update(
-        regularEntities, feedbackView.liveMortarShells(), colorByOwner, this.visualNow(), this._feedbackGfx,
+        regularEntities.filter(entity => !visualFrameStripOverrideMap.get(entity.kind)?.strip?.suppressRocketRack), feedbackView.liveMortarShells(), colorByOwner, this.visualNow(), this._feedbackGfx, {directionalRacks:true,projectPoint:(anchor,point)=>rocketUprightWorldPoint(this,anchor,point)},
       ));
       this._drawSafely("mortarImpacts", () => this._drawMortarImpacts(feedbackView));
       this._drawSafely("artilleryLaunches", () => this._drawArtilleryLaunches(feedbackView));
@@ -1395,6 +1396,7 @@ Object.assign(Renderer.prototype, {
   _experimentalRiflemanFrameStrip,
   _experimentalTankFrameStrip,
   _experimentalMortarFrameStrip,
+  _experimentalAntiTankFrameStrip,
   buildStaticMap: buildStaticMapWithDoodads,
   replaceStaticDoodads,
   patchStaticDoodads,

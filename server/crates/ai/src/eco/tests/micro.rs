@@ -65,7 +65,7 @@ fn targets(request: &AiActionRequest, id: u32) -> bool {
 }
 #[test]
 fn wounded_combat_units_keep_retreat_ownership_then_resume_response_or_posts() {
-    for kind in ["rifleman", "machine_gunner", "panzerfaust", "tank"] {
+    for kind in ["rifleman", "machine_gunner", "panzerfaust"] {
         let (start, mut s, sites, id) = combat(kind, false);
         let mut defense = tactics::DefenseAssignments::default();
         let mut planner = DefensePlanner::with_firing_range_tiles(4.8);
@@ -317,4 +317,22 @@ fn behind_line_presence_protects_even_exhausted_or_unfinished_buildings() {
         );
         assert!(defense.has_responders(),"an untargeted enemy19tiles from{kind}needs a response even with no remaining resources");
     }
+}
+
+#[test]
+fn badly_wounded_targeted_tanks_do_not_enter_the_infantry_pullback_policy() {
+    let (start, s, sites, id) = combat("tank", false);
+    let f = frame(&start, &s, &sites);
+    let mut defense = tactics::DefenseAssignments::default();
+    let mut actions = AiActions::for_frame(&f);
+    defense.step(
+        &f,
+        &mut actions,
+        &mut DefensePlanner::new(),
+        &owned_sites(&f),
+    );
+    let original = f.owned().iter().find(|e| e.id == id).unwrap().position;
+    assert!(!actions.into_requests().iter().any(|a| matches!(a,
+        AiActionRequest::Move { units, x, y, .. } if units.contains(&id)
+        && (*x-(original.0-3.*32.)).abs()<0.01 && (*y-original.1).abs()<0.01)));
 }

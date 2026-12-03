@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {PNG}from 'pngjs';
+import {STRIP}from '../../client/src/renderer/rigs/rocket_truck_loaded_thick_preview_metadata.js';
+import {getVisualProfile}from '../../client/src/visual_profiles.js';
+import {_experimentalTankFrameStrip}from '../../client/src/renderer/experimental_graphics.js';
+import {frameStripFrameIndex}from '../../client/src/renderer/rigs/frame_strip_runtime.js';
+import {composeTeamPaintRgba}from '../../client/src/renderer/rigs/team_paint.js';
+import '../../scripts/art/check-rocket-preview-depth.mjs';
+const root='client/assets/rigs/rocket-truck-raised-eight-candidate-v2';
+const approval=JSON.parse(fs.readFileSync(root+'/approval.json'));
+for(const[file,hash]of Object.entries(approval.reviewedHashes))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(root+'/'+file)).digest('hex'),hash);
+const profile=getVisualProfile('rocket-truck-loaded-thick-preview');
+assert.equal(profile.mapTiltDegrees,35);assert.equal(profile.frameStripOverrides[0].strip,STRIP);
+assert.equal(STRIP.suppressRocketRack,true);assert.equal(STRIP.frameCount,8);
+assert.notEqual(_experimentalTankFrameStrip.call({_visualFrameStripTextureFor:()=>({source:{}})},{kind:'rocket_launcher'}).strip,STRIP,'normal matches use ammunition-aware gameplay art, not the static Lab atlas');
+for(let i=0;i<8;i++)assert.equal(frameStripFrameIndex(STRIP,{kind:'rocket_launcher',facing:-Math.PI/2+i*Math.PI/4,state:'idle'}),i);
+const fixed=PNG.sync.read(fs.readFileSync(root+'/loaded-preview/fixed.png')),paint=PNG.sync.read(fs.readFileSync(root+'/loaded-preview/paint.png'));
+assert.ok(fixed.width<=2048&&fixed.height<=2048);assert.equal(fixed.width,paint.width);assert.equal(fixed.height,paint.height);
+const blue=composeTeamPaintRgba(fixed.data,paint.data,0x0072b2),orange=composeTeamPaintRgba(fixed.data,paint.data,0xd55e00);let fixedCount=0,paintCount=0;
+for(let i=0;i<blue.length;i+=4){assert.equal(blue[i+3],orange[i+3]);if(paint.data[i+3]===0&&fixed.data[i+3]>128){assert.deepEqual(blue.subarray(i,i+4),orange.subarray(i,i+4));fixedCount++;}if(paint.data[i+3]>128&&blue[i]!==orange[i])paintCount++;}
+assert.ok(fixedCount>1000&&paintCount>1000);
+console.log('Rocket Truck Lab contracts passed: approved hashes, eight reachable views, static Lab-only routing and palette invariance');

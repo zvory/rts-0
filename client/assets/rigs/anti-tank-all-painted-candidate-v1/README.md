@@ -9,3 +9,5 @@ All views use 55 degrees elevation above ground. Physical scale uses the painted
 Rebuild: `node scripts/art/build-at-gun-all-painted-guides.mjs` and `node scripts/art/pack-at-gun-all-painted.mjs`; verify packing with `--check`.
 
 The user approved the calibrated sixteen-direction Lab on 2026-12-01 ("Okay, looks good. Let's get this merged."). `approval.json` freezes the selected native source hashes and the reviewed runtime PNG hashes, including the shared-scale NE/SW correction.
+
+The user approved the regenerated SSW candidate on 2026-12-03 and requested integration. Current `approval.json` binds its native sources and reviewed runtime pixels; `approval-2026-12-01.json` preserves the previous approval. The other fifteen directions retain identical decoded pixels, checked against `fifteen-preserved-pixels.json`.

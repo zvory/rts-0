@@ -1,4 +1,7 @@
-import {COMMAND_ACCEPTED_EIGHT_STRIP} from './rigs/command_sixteen_metadata.js';
+import {STRIPS as ROCKET_GAMEPLAY} from './rigs/rocket_truck_gameplay_metadata.js';
+import {STRIPS as AT_APPROVED_PAGES} from './rigs/anti_tank_all_painted_metadata.js';
+import {scaleAntiTankStrip} from './rigs/anti_tank_visual_scale.js';
+import {COMMAND_SIXTEEN_STRIP} from './rigs/command_sixteen_metadata.js';
 import {scaleDirectionalInfantryStrip} from './rigs/infantry_visual_scale.js';
 import {STRIP as rifleman} from './rigs/rifleman_sixteen_metadata.js';
 import {STRIP as machineGunner} from './rigs/machine_gunner_sixteen_metadata.js';
@@ -10,6 +13,7 @@ import {SCOUT_SIXTEEN_STRIP} from './rigs/scout_sixteen_metadata.js';
 import {TANK_EIGHT_STRIP} from './rigs/tank_eight_metadata.js';
 import {STRIPS as MORTAR_APPROVED_PAGES} from './rigs/mortar_sixteen_metadata.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
+const scaledAntiTankPages=Object.freeze(AT_APPROVED_PAGES.map(strip=>scaleAntiTankStrip(strip)));
 const scaledRifleman=scaleDirectionalInfantryStrip(rifleman);
 const scaledMachineGunner=scaleDirectionalInfantryStrip(machineGunner);
 const scaledMachineGunnerTrench=scaleDirectionalInfantryStrip(machineGunnerTrench);
@@ -19,10 +23,20 @@ export function setExperimentalGraphicsEnabled(enabled){
  if(enabled){this._experimentalRiflemanFrameStrip();this._experimentalTankFrameStrip();}
 }
 export function _experimentalTankFrameStrip(entity=null){
+ if(entity?.kind===KIND.ROCKET_LAUNCHER){const pages=this._rocketGameplayPages??ROCKET_GAMEPLAY.map((strip,i)=>({strip,texture:this._visualFrameStripTextureFor('rocket-gameplay-'+i,strip)}));if(pages.every(p=>p.texture))this._rocketGameplayPages=pages;const page=pages[Math.floor(Math.max(0,Math.min(18,entity.rocketRackCount??18))/7)];return page?.texture?page:null;}
  if(!this._experimentalGraphicsEnabled || entity && entity.kind!==KIND.TANK && entity.kind!==KIND.SCOUT_CAR && entity.kind!==KIND.COMMAND_CAR)return null;
- const strip=entity?.kind===KIND.COMMAND_CAR?COMMAND_ACCEPTED_EIGHT_STRIP:entity?.kind===KIND.SCOUT_CAR?SCOUT_SIXTEEN_STRIP:TANK_EIGHT_STRIP;
- const texture=this._visualFrameStripTextureFor(entity?.kind===KIND.COMMAND_CAR?'command-accepted-eight':entity?.kind===KIND.SCOUT_CAR?'scout-sixteen':'tank-eight',strip);
+ const strip=entity?.kind===KIND.COMMAND_CAR?COMMAND_SIXTEEN_STRIP:entity?.kind===KIND.SCOUT_CAR?SCOUT_SIXTEEN_STRIP:TANK_EIGHT_STRIP;
+ const texture=this._visualFrameStripTextureFor(entity?.kind===KIND.COMMAND_CAR?'command-sixteen':entity?.kind===KIND.SCOUT_CAR?'scout-sixteen':'tank-eight',strip);
  return texture?{strip,texture}:null;
+}
+export function _experimentalAntiTankFrameStrip(entity,renderContext=null){
+ if(!this._experimentalGraphicsEnabled||entity?.kind!==KIND.ANTI_TANK_GUN)return null;
+ const cache=this._experimentalInfantryStrips??=new Map();
+ if(!cache.has('anti-tank-approved-sixteen')){
+  const pages=scaledAntiTankPages.map(strip=>({strip,texture:this._visualFrameStripTextureFor('anti-tank-approved-sixteen',strip)}));
+  if(pages.every(page=>page.texture))cache.set('anti-tank-approved-sixteen',{directionalPages:pages});
+ }
+ return selectFrameStripPage(cache.get('anti-tank-approved-sixteen'),entity,renderContext||{})||null;
 }
 export function _experimentalMortarFrameStrip(entity,renderContext=null){
  if(!this._experimentalGraphicsEnabled||entity?.kind!==KIND.MORTAR_TEAM)return null;

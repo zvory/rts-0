@@ -1,5 +1,6 @@
 use super::*;
 use crate::sdk::actions::AiActionRequest;
+use crate::sdk::DefensePlanner;
 use crate::sdk::{AiBaseSite, AiBuildObservation, AiBuildObservationPhase};
 use rts_sim::game::{Game, PlayerInit};
 use rts_sim::protocol::{Snapshot, StartPayload};
@@ -764,12 +765,12 @@ fn assigned_expansion_screen_advances_before_engineer_while_rear_posts_remain() 
             }
         }
     }
-    assert!(!eco.defense.screen_ids().is_empty());
-    for id in eco.defense.screen_ids() {
+    assert!(!eco.army.defense.screen_ids().is_empty());
+    for id in eco.army.defense.screen_ids() {
         assert!(
             requests.iter().any(|r| matches!(r,
                 AiActionRequest::AttackMove { units,x,y,.. } if units.contains(id)
-                    && eco.defense.assigned_posts().get(id).is_some_and(|point| construction::dist2(*point,(*x,*y))<1.)
+                    && eco.army.defense.assigned_posts().get(id).is_some_and(|point| construction::dist2(*point,(*x,*y))<1.)
             )),
             "infantry {id} must attack-move to the future line even while fighting"
         );
@@ -1083,7 +1084,7 @@ fn contact_clearance_requires_visible_open_ground_without_smoke() {
 }
 
 #[test]
-fn engineer_uses_its_route_instead_of_waiting_for_every_combat_contact() {
+fn small_response_does_not_pause_expansion_after_the_engineer_route_clears() {
     let (start, mut s, sites) = fixture();
     add_observation_garrisons(&start, &mut s, &sites);
     s.visible_tiles.fill(0);
@@ -1149,7 +1150,7 @@ fn engineer_uses_its_route_instead_of_waiting_for_every_combat_contact() {
     assert!(defense.has_responders(), "fog retains the tactical contact");
     assert!(
         defense.ready_for_builder(&f, site),
-        "contact memory alone cannot hold a clear Engineer route"
+        "a small remembered response must not pause expansion on a clear route"
     );
 }
 
@@ -1163,14 +1164,15 @@ fn retry_footprint_is_shared_by_defense_and_the_engineer() {
     let original = q.base_depot_site(site, &Default::default()).unwrap();
     let mut eco = EcoStrategy::default();
     eco.exclusions.exclude(EntityKind::ResourceDepot, original);
-    eco.defense.prepare_expansion(site);
+    eco.army.defense.prepare_expansion(site);
     let rules = AiRulebook::for_frame(&f).unwrap();
     eco.refresh_depot_reservation(&f, rules);
-    let actual = eco.defense.depot_tile().unwrap();
+    let actual = eco.army.defense.depot_tile().unwrap();
     assert_ne!(original, actual);
     let mut a = AiActions::for_frame(&f);
-    eco.defense
-        .step(&f, &mut a, &mut eco.planner, &owned_sites(&f));
+    eco.army
+        .defense
+        .step(&f, &mut a, &mut eco.army.planner, &owned_sites(&f));
     let foot = rules
         .entity(EntityKind::ResourceDepot)
         .unwrap()
@@ -1197,7 +1199,7 @@ fn retry_footprint_is_shared_by_defense_and_the_engineer() {
     }
     s.tick += SCREEN_LEAD_TICKS;
     let f = frame(&start, &s, &sites);
-    assert!(eco.defense.ready_for_builder(&f, site));
+    assert!(eco.army.defense.ready_for_builder(&f, site));
     let mut a = AiActions::for_frame(&f);
     assert!(eco.construct(
         &f,
@@ -1216,6 +1218,8 @@ mod armor;
 mod micro;
 
 mod sentries;
+
+mod expansion_pause;
 
 #[test]
 fn threshold_chat_is_once_and_does_not_claim_an_offensive_launch() {

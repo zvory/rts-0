@@ -24,6 +24,7 @@ pub enum ReservationNamespace {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ActionBlocker {
     EmptyGroup,
+    InvalidFormation,
     EmptyCandidates(ReservationNamespace),
     NoKnownCandidate(ReservationNamespace),
     UnsupportedKind(EntityKind),
@@ -636,6 +637,32 @@ impl AiActions {
         )
     }
 
+    /// Spread a tactical group along a world-space polyline using native formation assignment.
+    /// Geometry is bounded here; the authoritative simulator resolves reachable body-sized slots.
+    pub fn formation_move(
+        &mut self,
+        group: &UnitGroup,
+        points: &[(f32, f32)],
+        attack_move: bool,
+        queued: bool,
+    ) -> Result<(), ActionError> {
+        if points.len() < 2
+            || points.len() > rts_protocol::MAX_FORMATION_POINTS
+            || points.iter().any(|(x, y)| !x.is_finite() || !y.is_finite())
+        {
+            return Err(ActionBlocker::InvalidFormation.into());
+        }
+        self.emit_reserved_group(
+            group,
+            AiActionRequest::FormationMove {
+                units: group.0.clone(),
+                points: points.to_vec(),
+                attack_move,
+                queued,
+            },
+        )
+    }
+
     pub fn attack_move(
         &mut self,
         group: &UnitGroup,
@@ -1123,6 +1150,12 @@ fn cost_for_building(kind: EntityKind) -> ActionCost {
 /// SDK-owned action vocabulary translated only by the runtime emitter.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum AiActionRequest {
+    FormationMove {
+        units: Vec<u32>,
+        points: Vec<(f32, f32)>,
+        attack_move: bool,
+        queued: bool,
+    },
     Move {
         units: Vec<u32>,
         x: f32,

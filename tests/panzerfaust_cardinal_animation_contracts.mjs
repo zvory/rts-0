@@ -21,3 +21,14 @@ for(let d=0;d<4;d++){
  }
 }
 console.log('Panzerfaust cardinal animation: four headings, gait, snapshot movement, windup priority, spent recovery and rifle cycle passed');
+
+// Trench readiness uses the rifle even while the launcher is still loaded.
+for (let d = 0; d < 4; d++) {
+ for (const loaded of [true, false]) {
+  const entity = {state:"idle", facing:Math.PI/2+d*Math.PI/2, panzerfaustLoaded:loaded};
+  const base = loaded ? d*15 : 60+d*9;
+  assert.equal(panzerfaustCardinalFrame({strip:{}}, entity, {occupiedTrench:true}), base+6);
+  assert.equal(panzerfaustCardinalFrame({strip:{}}, entity, {occupiedTrench:true,frameStripMoving:true}), base+6);
+  assert.equal(panzerfaustCardinalFrame({strip:{}}, {...entity,panzerfaustWindupProgress:0.5}, {occupiedTrench:true}), d*15+11);
+ }
+}

@@ -6,5 +6,15 @@
     "paint": "63d32e3f25e631c6963cfefff2ac0873271974372e43bb9e4cf6fb3ae39e07cc",
     "neutral": "dbe44d98e9b4d71586e9790f2e53a77e3b2407eb2386943aa9a3a8dd8a568e60"
   },
-  "date": "2026-12-02"
+  "date": "2026-12-02",
+  "sixteenViewApproval": {
+    "date": "2026-12-03",
+    "userStatement": "Yeah, those look good. Let's get 'em merged.",
+    "scope": "All sixteen exact rendered views shown in the fixed-anchor Scout comparison are visually approved and authorized for normal experimental-graphics activation. Retain headlights A, reviewed body scale, frame origins, team materials and model-derived shadows.",
+    "reviewedLayerHashes": {
+      "fixed": "6e907086062917deed798f52aa103949c3963994791457c322114241bcf50a2d",
+      "paint": "b8aff8171e8538900981a3e4530487636b9945a9e5126eb562e949d6ad2949bf",
+      "neutral": "d58b242c73bfbba02d4cd0c98514e36ff634d63f8c96677c34ea371490ccbd52"
+    }
+  }
 }

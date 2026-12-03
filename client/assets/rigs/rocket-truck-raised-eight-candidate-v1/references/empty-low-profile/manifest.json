@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Geometric references for image generation; not final sprites or visual approval",
+  "generator": "scripts/art/render-unit-pose-guide.mjs",
+  "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
+  "modelSource": {
+    "kind": "json-model",
+    "path": "client/assets/rigs/rocket-truck-raised-model-candidate-v3/truck-empty.json",
+    "sha256": "dd05f79c317a9b74e8e1ada1bd3243a97ada55b76d9b434ec9ac702fc7e5c111"
+  },
+  "modelFile": "model.json",
+  "modelSha256": "e274c06e5838785d0ab58da2052df061fcdddf0ef1a00f67300e1cb1c91359a4",
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 15,
+    "tiltFromVerticalDegrees": 75,
+    "azimuthDegrees": 0,
+    "rollDegrees": 0
+  },
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "padding": 16,
+    "origin": [
+      512,
+      470
+    ]
+  },
+  "pixelsPerUnit": 110,
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "coordinateConvention": "+x unit-forward, +y anatomical right, +z up; heading rotates model about z; camera remains fixed",
+  "headingOrder": [
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw",
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse"
+  ],
+  "firstFacingRadians": 1.5707963267948966,
+  "headingStepRadians": 0.39269908169872414,
+  "scalePolicy": "Same pixels-per-unit for every view; no per-heading bounding-box fit",
+  "views": [
+    {
+      "heading": "east",
+      "headingIndex": 12,
+      "facingRadians": 6.283185307179586,
+      "image": "guide-east.png",
+      "sha256": "14a34605aac6f953b8947bf9719216db12c15bf79555606d11086ce53d2da41b",
+      "bounds": {
+        "left": 145.14999999999998,
+        "top": 72.45103275173415,
+        "right": 868.4000000000001,
+        "bottom": 504.7335158527583
+      },
+      "coveredPixels": 173240,
+      "triangleCount": 2456,
+      "projectedForward": [
+        110,
+        0
+      ],
+      "projectedForwardAngleDegrees": 0
+    }
+  ]
+}
