@@ -14,7 +14,16 @@ const profile=getVisualProfile('rocket-truck-model-scale-review');
 assert.equal(profile.frameStripOverrides[0].strip,STRIP);assert.equal(profile.mapTiltDegrees,35);assert.equal(STRIP.frameCount,16);assert.equal(STRIP.suppressRocketRack,true);
 assert.equal(_experimentalTankFrameStrip.call({_experimentalGraphicsEnabled:true},{kind:'rocket_launcher'}),null);
 const extent=JSON.parse(fs.readFileSync(root+'/extent-audit.json'));assert.equal(extent.records.length,16);
-const west=extent.records.find(r=>r.heading==='west');assert(west.widthRelativeError>.05&&west.heightRelativeError>.1,'Current area-only fit must disclose the known west width/height residual');
+const registration=JSON.parse(fs.readFileSync(root+'/loaded-preview/registration.json'));
+assert.deepEqual(extent.records.map(r=>r.heading),registration.records.map(r=>r.heading));
+for(const [i,record]of registration.records.entries()){
+ const fit=record.bodyRegistration,conversion=fit.targetPixelsPerMetre/fit.modelPixelsPerMetre;
+ for(const [dimension,low,high]of [['width','left','right'],['height','top','bottom']]){
+  const actual=(fit.source.bounds[high]-fit.source.bounds[low])*record.scale;
+  const expected=(fit.model.bounds[high]-fit.model.bounds[low])*conversion;
+  assert(Math.abs(extent.records[i][dimension+'RelativeError']-(actual/expected-1))<1e-12,`${record.heading} ${dimension} audit must match registration`);
+ }
+}
 const fixed=PNG.sync.read(fs.readFileSync(root+'/loaded-preview/fixed.png')),paint=PNG.sync.read(fs.readFileSync(root+'/loaded-preview/paint.png'));
 assert.equal(fixed.width,1280);assert.equal(fixed.height,1280);assert.equal(paint.width,fixed.width);assert.equal(paint.height,fixed.height);
 const blue=composeTeamPaintRgba(fixed.data,paint.data,0x0072b2),orange=composeTeamPaintRgba(fixed.data,paint.data,0xd55e00);let fixedPixels=0,paintPixels=0;
