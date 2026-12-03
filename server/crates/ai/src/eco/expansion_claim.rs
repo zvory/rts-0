@@ -189,7 +189,11 @@ impl ExpansionClaim {
             .map(|e| e.id)
             .collect()
     }
-    pub(super) fn claim_goal(&mut self, frame: &AiFrame) -> Option<(f32, f32)> {
+    pub(super) fn claim_goal(
+        &mut self,
+        frame: &AiFrame,
+        unavailable: &BTreeSet<u32>,
+    ) -> Option<(f32, f32)> {
         let Some(site) = self.frontier else {
             self.claim_site = None;
             self.claim_ready = true;
@@ -207,10 +211,11 @@ impl ExpansionClaim {
                 .collect();
         }
         self.claim_wave.retain(|id| {
-            frame
-                .owned()
-                .iter()
-                .any(|e| e.id == *id && e.health.current > 0)
+            !unavailable.contains(id)
+                && frame
+                    .owned()
+                    .iter()
+                    .any(|e| e.id == *id && e.health.current > 0)
         });
         let size = frame.map().tile_size as f32;
         let present = frame

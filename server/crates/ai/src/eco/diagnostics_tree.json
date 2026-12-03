@@ -37,13 +37,19 @@
     "id": "enemy-tanks",
     "parent": "home",
     "depth": 1,
-    "text": "IF enemy Tanks OR force already launched"
+    "text": "IF enemy Tanks OR existing counterattack"
   },
   {
     "id": "exposed",
     "parent": "enemy-tanks",
     "depth": 2,
     "text": "Before launch: exposed defenders hold"
+  },
+  {
+    "id": "counterattack-ownership",
+    "parent": "enemy-tanks",
+    "depth": 2,
+    "text": "Counterattack Tanks stay assigned · expansion uses spare troops"
   },
   {
     "id": "launched",

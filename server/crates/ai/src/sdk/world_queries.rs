@@ -558,6 +558,81 @@ impl<'a> WorldQueries<'a> {
             .filter(|entity| entity.kind.is_building())
     }
 
+    /// Body-clear stationary staging on current known ground. Unlike transit routes, staging
+    /// avoids public resource tiles too; hidden/remembered buildings and transient units are absent.
+    pub fn unit_staging_clear(&self, point: AiWorldPoint, mover: EntityKind) -> bool {
+        let p = point.as_tuple();
+        let map = self.frame.map();
+        let size = map.tile_size as f32;
+        let radius = rts_rules::balance::unit_placement_radius(mover);
+        if p.0 < radius
+            || p.1 < radius
+            || p.0 + radius > map.width as f32 * size
+            || p.1 + radius > map.height as f32 * size
+        {
+            return false;
+        }
+        let vehicle =
+            rts_rules::movement_body_class(mover) == rts_rules::MovementBodyClass::VehicleBody;
+        let touches = |rect| unit_circle_touches_rect(p, radius, rect);
+        for y in
+            ((p.1 - radius) / size).floor().max(0.) as u32..=((p.1 + radius) / size).floor() as u32
+        {
+            for x in ((p.0 - radius) / size).floor().max(0.) as u32
+                ..=((p.0 + radius) / size).floor() as u32
+            {
+                let blocked = tile_index(self.frame, x, y)
+                    .is_none_or(|i| !is_passable(map.terrain[i]))
+                    || map.unwalkable_tiles.contains(&(x, y))
+                    || vehicle && map.no_vehicle_tiles.contains(&(x, y));
+                if blocked
+                    && touches((
+                        x as f32 * size,
+                        y as f32 * size,
+                        (x + 1) as f32 * size,
+                        (y + 1) as f32 * size,
+                    ))
+                {
+                    return false;
+                }
+            }
+        }
+        for entity in self.current_buildings().chain(self.frame.tank_traps()) {
+            let class = rts_rules::static_blocker_class(entity.kind);
+            if class == rts_rules::StaticBlockerClass::None
+                || class == rts_rules::StaticBlockerClass::VehicleBodyOnly && !vehicle
+            {
+                continue;
+            }
+            if let Some((tile, stats)) = self
+                .building_top_left(entity)
+                .zip(rts_rules::balance::building_stats(entity.kind))
+            {
+                if touches((
+                    tile.x as f32 * size,
+                    tile.y as f32 * size,
+                    (tile.x + stats.foot_w) as f32 * size,
+                    (tile.y + stats.foot_h) as f32 * size,
+                )) {
+                    return false;
+                }
+            }
+        }
+        if self.resources().iter().any(|resource| {
+            let x = (resource.position.0 / size).floor();
+            let y = (resource.position.1 / size).floor();
+            touches((x * size, y * size, (x + 1.) * size, (y + 1.) * size))
+        }) {
+            return false;
+        }
+        !vehicle
+            || map.tree_trunks.iter().all(|&(x, y)| {
+                let dx = p.0 - x as f32;
+                let dy = p.1 - y as f32;
+                dx * dx + dy * dy > (radius + rts_rules::balance::TREE_TRUNK_RADIUS_PX).powi(2)
+            })
+    }
+
     fn resource_at_tile(&self, x: u32, y: u32) -> bool {
         self.resources().iter().any(|resource| {
             self.world_point(resource.position.0, resource.position.1)

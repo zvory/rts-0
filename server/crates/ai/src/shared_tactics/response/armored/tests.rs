@@ -664,3 +664,34 @@ fn recorded_rules_follow_actual_formation_and_reform_decisions() {
     assert!(next.active_nodes.iter().any(|id| id == "reform"));
     assert!(!next.active_nodes.iter().any(|id| id == "launch"));
 }
+
+#[test]
+fn prelaunch_counterattack_keeps_tanks_when_last_enemy_tank_is_gone_but_battle_remains() {
+    let (start, mut s) = staged_fixture();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    run(&mut response, &start, &s);
+    assert!(!response.rally.launched());
+    let tanks = response
+        .responders
+        .iter()
+        .filter(|id| **id >= 100 && **id < 200)
+        .copied()
+        .collect::<BTreeSet<_>>();
+    assert_eq!(tanks.len(), 4);
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.kind = "rifleman".into();
+    }
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert!(tanks.iter().all(|id| response.responders.contains(id)));
+    assert!(response.armored_response);
+    assert_ne!(response.recorded_phase, "Local response");
+    s.entities.retain(|e| e.owner != 2);
+    s.visible_tiles.fill(0);
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert!(
+        tanks.iter().all(|id| response.responders.contains(id)),
+        "remembered non-Tank contact still owns the staged cohort"
+    );
+}
