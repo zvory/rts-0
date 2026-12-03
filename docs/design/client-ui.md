@@ -3201,3 +3201,7 @@ including projected observer player rows. Breakthrough occupies utility E on the
 costs 100 oil, and describes a permanent +25% movement aura within three tiles for friendly units.
 Its carried and delivery icon uses the existing bolt shape and a pale cyan color. Inventory stays
 private under existing ability-entry projection; public item radiance includes its carried slot.
+
+### Rocket Truck eighteen-round firing
+
+The normal Rocket Truck uses the user-reviewed sixteen-heading painted truck, uniformly fitted to its 48-world-pixel chassis length. Three paged team-paint atlases contain nineteen ammunition states; `rocketRackCount` selects the page/state and facing selects the direction. This replaces the old rack overlay for normal trucks; static Lab review profiles retain their separately selected art. Server launch order is front rank first, six rails per rank, matching eighteen individual visible slots. The existing MortarLaunch event and public fog-gated rack count are unchanged. Client-only launch snapshots retain visible shooter position/facing so each flying sprite starts at its painted rack slot. Missing shooter context falls back to the already-authorized event origin. Rockets slide along the registered rail angle, follow a curved visual path with red exhaust, and end at the authoritative impact point/time. Mortar impact rendering, impact damage, scatter and decals are unchanged. Flight rendering is cosmetic, not a ballistic simulation or an extra damage source.

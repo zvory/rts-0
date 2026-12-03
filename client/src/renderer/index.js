@@ -1,3 +1,4 @@
+import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
@@ -829,7 +830,7 @@ export class Renderer {
       this._drawSafely("mortarLaunches", () => this._drawMortarLaunches(feedbackView));
       this._drawSafely("mortarShells", () => this._drawMortarShells(feedbackView));
       this._drawSafely("rocketTruckVisuals", () => this._rocketTruckVisuals.update(
-        regularEntities.filter(entity => !visualFrameStripOverrideMap.get(entity.kind)?.strip?.suppressRocketRack), feedbackView.liveMortarShells(), colorByOwner, this.visualNow(), this._feedbackGfx,
+        regularEntities.filter(entity => !visualFrameStripOverrideMap.get(entity.kind)?.strip?.suppressRocketRack), feedbackView.liveMortarShells(), colorByOwner, this.visualNow(), this._feedbackGfx, {directionalRacks:true,projectPoint:(anchor,point)=>rocketUprightWorldPoint(this,anchor,point)},
       ));
       this._drawSafely("mortarImpacts", () => this._drawMortarImpacts(feedbackView));
       this._drawSafely("artilleryLaunches", () => this._drawArtilleryLaunches(feedbackView));

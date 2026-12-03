@@ -14,7 +14,7 @@ for(const[file,hash]of Object.entries(approval.reviewedHashes))assert.equal(cryp
 const profile=getVisualProfile('rocket-truck-loaded-thick-preview');
 assert.equal(profile.mapTiltDegrees,35);assert.equal(profile.frameStripOverrides[0].strip,STRIP);
 assert.equal(STRIP.suppressRocketRack,true);assert.equal(STRIP.frameCount,8);
-assert.equal(_experimentalTankFrameStrip.call({_experimentalGraphicsEnabled:true},{kind:'rocket_launcher'}),null,'static eighteen-prop artwork must stay out of normal matches');
+assert.notEqual(_experimentalTankFrameStrip.call({_visualFrameStripTextureFor:()=>({source:{}})},{kind:'rocket_launcher'}).strip,STRIP,'normal matches use ammunition-aware gameplay art, not the static Lab atlas');
 for(let i=0;i<8;i++)assert.equal(frameStripFrameIndex(STRIP,{kind:'rocket_launcher',facing:-Math.PI/2+i*Math.PI/4,state:'idle'}),i);
 const fixed=PNG.sync.read(fs.readFileSync(root+'/loaded-preview/fixed.png')),paint=PNG.sync.read(fs.readFileSync(root+'/loaded-preview/paint.png'));
 assert.ok(fixed.width<=2048&&fixed.height<=2048);assert.equal(fixed.width,paint.width);assert.equal(fixed.height,paint.height);
