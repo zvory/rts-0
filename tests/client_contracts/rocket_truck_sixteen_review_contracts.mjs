@@ -28,4 +28,4 @@ const fixed=PNG.sync.read(fs.readFileSync(root+'/loaded-preview/fixed.png')),pai
 assert.equal(fixed.width,1280);assert.equal(fixed.height,1280);assert.equal(paint.width,fixed.width);assert.equal(paint.height,fixed.height);
 const blue=composeTeamPaintRgba(fixed.data,paint.data,0x0072b2),orange=composeTeamPaintRgba(fixed.data,paint.data,0xd55e00);let fixedPixels=0,paintPixels=0;
 for(let i=0;i<blue.length;i+=4){assert.equal(blue[i+3],orange[i+3]);if(paint.data[i+3]===0&&fixed.data[i+3]>128){assert.deepEqual(blue.subarray(i,i+4),orange.subarray(i,i+4));fixedPixels++;}if(paint.data[i+3]>128&&blue[i]!==orange[i])paintPixels++;}assert(fixedPixels>1000&&paintPixels>1000);
-console.log('Rocket Truck sixteen-view Lab contracts passed: hashes, routing, frames, depth, palette coverage and disclosed area-only limitations');
+console.log('Rocket Truck sixteen-view Lab contracts passed: hashes, routing, frames, depth, palette coverage and gameplay chassis size and disclosed projection limitations');
