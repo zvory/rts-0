@@ -442,13 +442,25 @@ try {
     m.camera.centerOn(worker.x, worker.y);
     m.clientIntent.closeCommandCardMenu();
     s.setSelection([]);
-    const frameId = m.input.selectionScene?.frameId;
+    const frameId = m.input.selectionScene?.frameId ?? 0;
     return { id: worker.id, frameId, camera: m.camera.projectionSnapshot().camera };
   });
+  // Default-on experimental art may not have presented a scene yet on CI.
+  // The captured frame ID uses zero until that first scene exists.
+  // Still require a newer frame at the exact requested camera before interacting.
   await page.waitForFunction(({ frameId, camera }) => {
     const scene = window.__rts.match.input.selectionScene;
     return scene?.frameId > frameId && JSON.stringify(scene.projection.camera) === JSON.stringify(camera);
-  }, { timeout: 3000 }, boxSelectWorker);
+  }, { timeout: 10000 }, boxSelectWorker).catch(async error => {
+    const presented = await page.evaluate(() => ({
+      currentCamera: window.__rts.match.camera.projectionSnapshot().camera,
+      presentedCamera: window.__rts.match.input.selectionScene?.projection.camera,
+      presentedFrameId: window.__rts.match.input.selectionScene?.frameId,
+    }));
+    throw new Error(`Box-select camera presentation did not settle: ${JSON.stringify({
+      requested: boxSelectWorker, presented, consoleErrors, pageErrors, responseErrors,
+    })}`, { cause: error });
+  });
   const drag = await page.evaluate((id) => {
     const scene = window.__rts.match.input.selectionScene;
     const proxy = scene.proxies.find((entity) => entity.id === id);
