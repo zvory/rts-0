@@ -1,4 +1,5 @@
 import { destroySandLayer } from "./sand.js";
+import { experimentalTankTrapReady } from "./rigs/building_png.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
@@ -709,6 +710,7 @@ export class Renderer {
           viewportHeight: camera?.viewH ?? this.app.renderer.screen?.height,
           frameStripShadowOverrides: frameStripShadowOverrides(this, regularEntities, visualFrameStripOverrideMap, state, colorByOwner),
           experimentalInfantry: this._experimentalGraphicsEnabled,
+          experimentalTankTrap: experimentalTankTrapReady(this),
           experimentalTank: Boolean(this._experimentalTankFrameStrip?.()),
           experimentalScout: Boolean(this._experimentalTankFrameStrip?.({kind:KIND.SCOUT_CAR})),
           proneMachineGunnerIds: this._experimentalGraphicsEnabled ? new Set(regularEntities.filter(e=>e.kind===KIND.MACHINE_GUNNER && !(Number(e.occupiedTrenchId)>0) && this._deployedWeaponSetupVisual(e).frameProgress>=.6).map(e=>e.id)) : null,
