@@ -2501,13 +2501,18 @@ selection rings):
 ### 4.2 Rendering & look (PixiJS rigs — neutral PS1 field-command style)
 
 **Experimental Rifleman graphics.** Game settings includes **Use experimental graphics**, a
-localStorage-backed checkbox that defaults off in the lobby, live matches, Lab, spectators, and
-replays. It switches world Rifleman rendering and sets camera elevation to 55 degrees above
+localStorage-backed switch that defaults on in the lobby, live matches, Lab, spectators, and
+replays after the one-time rollout below. It switches world Rifleman rendering and sets camera elevation to 55 degrees above
 the ground (35 degrees of battlefield tilt from vertical) during a match. Disabling restores top-down projection. It does not alter simulation, HUD portraits,
 or minimap icons. The experimental Rifleman stays upright with perspective-scaled body click bounds, muzzle
 origins and health-bar anchors. Other world artwork shares the tilted ground plane. The render-worker presentation preference
 `experimentalGraphicsEnabled` is a boolean and remains independent of detailed-shadow settings.
-Assets load lazily on opt-in; the normal Rifleman remains visible until that load completes.
+The default-on rollout stores `rts.experimentalGraphics.v2` on first normal startup,
+intentionally enabling graphics once for both new browsers and browsers with older v1 choices.
+Later settings choices persist explicitly as `1` or `0`; choosing off is never reset on later
+startups. Storage-unavailable sessions default on. The `rtsExperimentalGraphics=0|1` preview
+URL override does not migrate or overwrite the saved preference.
+Assets load when experimental graphics are enabled; the normal Rifleman remains visible until that load completes.
 Disabling restores normal routing immediately, including when an earlier load finishes later.
 
 `rifleman_sixteen_metadata.js` selects the user-approved sixteen-heading cartoon set under the
