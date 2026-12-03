@@ -20,6 +20,7 @@ pub(super) struct DefenseAssignments {
     response: crate::shared_tactics::response::IncidentResponse,
     responding: BTreeSet<u32>,
     recorded_pullback: bool,
+    expansion_values: (u64, u64),
 }
 impl Default for DefenseAssignments {
     fn default() -> Self {
@@ -33,6 +34,7 @@ impl Default for DefenseAssignments {
             response: crate::shared_tactics::response::IncidentResponse::with_cohesive_reserve(),
             responding: Default::default(),
             recorded_pullback: false,
+            expansion_values: (0, 0),
         }
     }
 }
@@ -42,6 +44,8 @@ impl DefenseAssignments {
         state.expansion_paused = self.expansion_paused();
         if state.expansion_paused {
             state.active_nodes.push("pause-expansion".into());
+        } else if self.response.active() {
+            state.active_nodes.push("continue-expansion".into());
         }
         if self.recorded_pullback {
             state.active_nodes.push("pull-back".into());
@@ -146,9 +150,11 @@ impl DefenseAssignments {
         areas
     }
     pub(super) fn expansion_paused(&self) -> bool {
-        self.response.active()
+        let (attack, army) = self.expansion_values;
+        attack > 0 && attack.saturating_mul(2) >= army
     }
-    pub(super) fn pause_expansion(&mut self) {
+    pub(super) fn pause_expansion(&mut self, frame: &AiFrame) {
+        self.expansion_values = self.response.expansion_values(frame);
         self.expansion.pause(self.expansion_paused());
     }
     pub(super) fn expansion_push_ids(&self, frame: &AiFrame) -> BTreeSet<u32> {
@@ -239,7 +245,7 @@ impl DefenseAssignments {
         claims.claim(Role::Response, response.active.iter().copied());
         claims.release(response.released.iter().copied());
         self.responding = response.active;
-        self.pause_expansion();
+        self.pause_expansion(frame);
         let frontier = (!self.expansion_paused())
             .then(|| self.expansion.frontier())
             .flatten();
@@ -362,4 +368,28 @@ pub(super) fn infantry(kind: EntityKind) -> bool {
         kind,
         EntityKind::Rifleman | EntityKind::MachineGunner | EntityKind::Panzerfaust
     )
+}
+
+#[cfg(test)]
+mod threshold_tests {
+    use super::*;
+    #[test]
+    fn expansion_pause_includes_exact_half_but_not_smaller_attacks() {
+        let mut defense = DefenseAssignments::default();
+        for (attack, army, paused) in [
+            (49, 100, false),
+            (50, 100, true),
+            (51, 100, true),
+            (1, 0, true),
+            (0, 0, false),
+            (0, 100, false),
+        ] {
+            defense.expansion_values = (attack, army);
+            assert_eq!(
+                defense.expansion_paused(),
+                paused,
+                "attack={attack}, army={army}"
+            );
+        }
+    }
 }

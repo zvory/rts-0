@@ -16,10 +16,22 @@
     "text": "IF defensive battle active"
   },
   {
-    "id": "pause-expansion",
+    "id": "expansion-threshold",
     "parent": "home",
     "depth": 1,
+    "text": "IF attack value ≥ half our current army value"
+  },
+  {
+    "id": "pause-expansion",
+    "parent": "expansion-threshold",
+    "depth": 2,
     "text": "Pause expansion"
+  },
+  {
+    "id": "continue-expansion",
+    "parent": "home",
+    "depth": 1,
+    "text": "ELSE continue expansion"
   },
   {
     "id": "enemy-tanks",

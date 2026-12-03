@@ -13,7 +13,7 @@ fn first_response_decision_recalls_selected_cover_and_cancels_unpaid_builder_tra
     for id in 4000..4040 {
         let mut e = template.clone();
         e.id = id;
-        e.kind = if id >= 4032 { "tank" } else { "rifleman" }.into();
+        e.kind = if id == 4039 { "tank" } else { "rifleman" }.into();
         s.entities.push(e);
     }
     let f = frame(&start, &s, &sites);
@@ -61,7 +61,27 @@ fn first_response_decision_recalls_selected_cover_and_cancels_unpaid_builder_tra
     enemy.id = 999;
     enemy.owner = 2;
     enemy.target_id = Some(template.id);
-    s.entities.push(enemy);
+    let book = AiRulebook::for_frame(&f).unwrap();
+    let troop_value = |kind| {
+        let cost = book.cost(kind).unwrap();
+        cost.steel + cost.oil
+    };
+    let own_value: u32 = f
+        .owned()
+        .iter()
+        .filter(|e| {
+            e.kind.is_unit()
+                && e.kind != EntityKind::Worker
+                && rts_rules::combat::attack_profile(e.kind).range_tiles > 0.
+        })
+        .map(|e| troop_value(e.kind))
+        .sum();
+    let enemy_count = own_value.div_ceil(2 * troop_value(EntityKind::Rifleman));
+    for i in 0..enemy_count {
+        let mut threat = enemy.clone();
+        threat.id = 9000 + i;
+        s.entities.push(threat);
+    }
     s.tick += SCREEN_LEAD_TICKS;
     let pending = AiBuildObservation {
         worker_id: worker,
@@ -133,7 +153,7 @@ fn first_response_decision_recalls_selected_cover_and_cancels_unpaid_builder_tra
         "paid construction may finish during the response"
     );
 
-    s.entities.retain(|e| e.id != 999);
+    s.entities.retain(|e| e.owner != 2);
     s.tick += 31 * rts_rules::balance::TICK_HZ;
     let f = frame(&start, &s, &sites);
     eco.step(&f, &mut AiActions::for_frame(&f));
@@ -145,4 +165,60 @@ fn first_response_decision_recalls_selected_cover_and_cancels_unpaid_builder_tra
         !eco.army.defense.screen_ids().is_empty(),
         "rebuild the selected cover wave on resumption"
     );
+}
+
+#[test]
+fn a_small_scout_response_keeps_selected_expansion_cover_and_tank_escorts() {
+    let (start, mut s, sites) = fixture();
+    add_observation_garrisons(&start, &mut s, &sites);
+    let template = s
+        .entities
+        .iter()
+        .find(|e| e.owner == 1 && e.kind == "rifleman")
+        .unwrap()
+        .clone();
+    for id in 4000..4040 {
+        let mut e = template.clone();
+        e.id = id;
+        e.kind = if id >= 4032 { "tank" } else { "rifleman" }.into();
+        s.entities.push(e);
+    }
+    let f = frame(&start, &s, &sites);
+    let site = expansion(&f).unwrap().0;
+    let mut eco = EcoStrategy::default();
+    eco.army.defense.prepare_expansion(site);
+    eco.army
+        .command_army(&f, &owned_sites(&f), &mut AiActions::for_frame(&f));
+    let escorts = eco.army.defense.expansion_push_ids(&f);
+    assert_eq!(escorts.len(), 8);
+    let mut scout = template.clone();
+    scout.id = 999;
+    scout.owner = 2;
+    scout.kind = "scout_car".into();
+    scout.target_id = Some(template.id);
+    s.entities.push(scout);
+    s.tick += 9;
+    let f = frame(&start, &s, &sites);
+    let mut actions = AiActions::for_frame(&f);
+    eco.army.command_army(&f, &owned_sites(&f), &mut actions);
+    assert!(
+        eco.army.defense.has_responders(),
+        "small attack still gets its local response"
+    );
+    assert!(
+        !eco.army.defense.expansion_paused(),
+        "one scout is below half the full current army"
+    );
+    assert!(
+        !eco.army.defense.screen_ids().is_empty(),
+        "prospective infantry cover continues"
+    );
+    assert_eq!(
+        eco.army.defense.expansion_push_ids(&f),
+        escorts,
+        "the local response must not flip Tank escorts to rear reserve"
+    );
+    let recorded = eco.army.defense.recorded_state(s.tick, 1);
+    assert!(!recorded.active_nodes.contains(&"pause-expansion".into()));
+    assert!(recorded.active_nodes.contains(&"continue-expansion".into()));
 }

@@ -89,11 +89,15 @@ impl ArmyController<&[AiBaseSiteId]> for EcoArmy {
         claims.claim(Role::Sentry, self.defense.prepare_sentries(frame, sites));
         self.offense.claim(frame, &mut claims);
         let incoming = self.defense.prepare_recon(frame, &claims);
-        self.defense.pause_expansion();
+        self.defense.pause_expansion(frame);
         if self.defense.expansion_paused() {
             claims.replace(Role::Screen, []);
             claims.replace(Role::Escort, []);
             push.clear();
+        } else if !self.offense.has_targets() {
+            // A smaller/newly cleared attack releases the pause on this decision too.
+            push = self.defense.expansion_push_ids(frame);
+            claims.replace(Role::Escort, push.iter().copied());
         }
         self.recon.step(frame, actions, incoming);
         // Give the support vehicle a turn before large infantry batches consume action capacity.
