@@ -38,7 +38,7 @@ export function panzerfaustCardinalFrame(instance,entity,context={}){
  else if(launcherShot)pose=clamp(context.recoilPhase)<.35?13:14;
  else if(moving&&!context.occupiedTrench)pose=1+Math.floor(now/180)%4;
  else if(firing&&context.recoilWeaponKind===WEAPON_KIND.RIFLEMAN_RIFLE)pose=clamp(context.recoilPhase)<.3?7:clamp(context.recoilPhase)<.85?8:6;
- else if(context.occupiedTrench)pose=loaded?9:6;
+ else if(context.occupiedTrench)pose=6;
  else if(entity.targetId!=null){
   if(instance.cardinalRifleTarget!==entity.targetId){instance.cardinalRifleTarget=entity.targetId;instance.cardinalRifleReadyAt=now;}
   pose=now-(instance.cardinalRifleReadyAt??now)<120?5:6;
