@@ -416,10 +416,10 @@ impl RallyLine {
             if !advancing && !self.slots.contains_key(&e.id) {
                 // The response owns this Tank even without a safe slot. Cancel an old
                 // expansion route instead of letting it keep marching under stale orders.
-                if !self.issued.contains_key(&e.id) {
+                if let std::collections::btree_map::Entry::Vacant(entry) = self.issued.entry(e.id) {
                     if let Ok(group) = UnitGroup::new([e.id]) {
                         if actions.hold_position(&group, false).is_ok() {
-                            self.issued.insert(e.id, now);
+                            entry.insert(now);
                         }
                     }
                 }
