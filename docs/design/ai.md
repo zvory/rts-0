@@ -612,11 +612,25 @@ outside the original defended role/leash; this never acquires unrelated new targ
 contacts retain only their last observed positions for the ordinary thirty-second memory and
 release immediately when that ground is observably clear. A later battle
 starts fresh assembly; protected-role changes before launch may also restart staging.
-While a defensive response remains active (including remembered contacts, assembly and the
-counterattack), Eco pauses new-base expansion. On the first response decision, prospective
-infantry cover and Tank escorts return to owned-base duties unless recruited by the response,
-and the Engineer cannot receive a new Depot build dispatch; unpaid Depot travel is cancelled. The chosen site remains reserved for
-resumption after the response releases. Existing paid construction and normal production continue.
+Eco pauses new-base expansion only when the detected defensive attack value is at least half
+its total current army value. Both sides use Steel+Oil purchase cost discounted by remaining HP,
+rounded up per troop to whole resources. The numerator sums admitted defensive combat contacts
+at their last observed HP (including normal fog memory). The denominator sums **all** living,
+completed owned combat troops, wherever stationed, including sentries and units outside the
+response; it never uses historical army size or only nearby responders. Combat troops are units
+with a positive public weapon range, excluding Workers; buildings, noncombat utility units,
+dead troops and incomplete own troops do not count. A positive attack pauses expansion against
+a zero-value army; zero attack never pauses, including zero versus zero. The exact comparison is
+`attack > 0 AND 2 * attack >= army`.
+This threshold is refreshed from the current observation before expansion support/claim orders
+and again after response recruitment in the same decision. At or above it, prospective cover
+and Tank escorts return to owned-base duties unless recruited by the response; the Engineer
+cannot receive a new Depot build dispatch, and unpaid Depot travel is cancelled. Below it,
+local defense still responds normally while builder readiness, prospective cover and Tank escort
+continue under their usual rules. Smaller attacks do not globally replan expansion forces.
+The selected site remains reserved, and paid construction and normal production continue.
+The recorded rule tree shows the literal half-army test and either Pause expansion or Continue
+expansion; it does not invent a separate harassment classification.
 When there are no admitted enemy Tanks, the existing infantry-only response remains: each
 infantry responder compares nearby healthy purchase value with 90% of the enemy value around
 its contact, attacking if ready and otherwise using safe rear staging positions. Other profiles

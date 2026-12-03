@@ -52,6 +52,20 @@ fn value(book: AiRulebook, entity: &AiEntity) -> u32 {
     book.cost(entity.kind)
         .map_or(0, |cost| cost.steel.saturating_add(cost.oil))
 }
+/// Last observed HP discounts every troop identically, rounded up per troop to whole resources.
+fn observed_value(book: AiRulebook, unit: &AiEntity) -> u32 {
+    let maximum = u64::from(unit.health.maximum);
+    if maximum == 0 {
+        return 0;
+    }
+    let current = u64::from(unit.health.current.min(unit.health.maximum));
+    (u64::from(value(book, unit)) * current).div_ceil(maximum) as u32
+}
+fn combat_troop(kind: EntityKind) -> bool {
+    kind.is_unit()
+        && kind != EntityKind::Worker
+        && rts_rules::combat::attack_profile(kind).range_tiles > 0.
+}
 // The perpendicular bisector of the public starting-base axis splits the map in half.
 fn on_home_half(position: Point, home: Point, enemy: Point) -> bool {
     let mid = ((home.0 + enemy.0) * 0.5, (home.1 + enemy.1) * 0.5);
@@ -59,6 +73,30 @@ fn on_home_half(position: Point, home: Point, enemy: Point) -> bool {
 }
 
 impl IncidentResponse {
+    /// Detected attack value versus the entire current army, not just recruited/local units.
+    pub(crate) fn expansion_values(&self, frame: &AiFrame) -> (u64, u64) {
+        let Some(book) = AiRulebook::for_frame(frame) else {
+            return (0, 0);
+        };
+        let attack = self
+            .contacts
+            .values()
+            .filter(|c| combat_troop(c.kind))
+            .map(|c| u64::from(c.value))
+            .sum();
+        let army = frame
+            .owned()
+            .iter()
+            .filter(|e| {
+                e.health.current > 0
+                    && e.completion == AiCompletion::Complete
+                    && combat_troop(e.kind)
+            })
+            .map(|e| u64::from(observed_value(book, e)))
+            .sum();
+        (attack, army)
+    }
+
     pub(crate) fn recorded_state(&self, tick: u32, player_id: u32) -> crate::RecordedRuleState {
         crate::RecordedRuleState {
             tick,
@@ -252,7 +290,7 @@ impl IncidentResponse {
                             id,
                             Contact {
                                 position: enemy.position,
-                                value: cohesion::fighting_value(book, enemy).ceil() as u32,
+                                value: observed_value(book, enemy),
                                 kind: enemy.kind,
                                 seen: frame.tick(),
                             },
@@ -427,3 +465,6 @@ mod tests {
         assert!(!on_home_half(home, enemy, home));
     }
 }
+
+#[cfg(test)]
+mod expansion_value_tests;

@@ -1084,7 +1084,7 @@ fn contact_clearance_requires_visible_open_ground_without_smoke() {
 }
 
 #[test]
-fn active_response_pauses_expansion_even_after_the_engineer_route_clears() {
+fn small_response_does_not_pause_expansion_after_the_engineer_route_clears() {
     let (start, mut s, sites) = fixture();
     add_observation_garrisons(&start, &mut s, &sites);
     s.visible_tiles.fill(0);
@@ -1149,8 +1149,8 @@ fn active_response_pauses_expansion_even_after_the_engineer_route_clears() {
     defense.step(&f, &mut a, &mut planner, &owned_sites(&f));
     assert!(defense.has_responders(), "fog retains the tactical contact");
     assert!(
-        !defense.ready_for_builder(&f, site),
-        "remembered active response keeps expansion paused despite a clear route"
+        defense.ready_for_builder(&f, site),
+        "a small remembered response must not pause expansion on a clear route"
     );
 }
 
