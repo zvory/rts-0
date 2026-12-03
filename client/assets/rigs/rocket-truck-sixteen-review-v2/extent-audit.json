@@ -1,0 +1,85 @@
+{
+  "status": "area/centroid equality is not width/height or silhouette parity",
+  "records": [
+    {
+      "heading": "north",
+      "widthRelativeError": 0.07328123197829894,
+      "heightRelativeError": -0.002466012850532606
+    },
+    {
+      "heading": "nne",
+      "widthRelativeError": 0.024388430695903907,
+      "heightRelativeError": 0.012225828932382887
+    },
+    {
+      "heading": "ne",
+      "widthRelativeError": -0.007028982695280628,
+      "heightRelativeError": -0.043001141902167306
+    },
+    {
+      "heading": "ene",
+      "widthRelativeError": -0.01803433709806246,
+      "heightRelativeError": -0.004759724770210916
+    },
+    {
+      "heading": "east",
+      "widthRelativeError": 0.06862646194514399,
+      "heightRelativeError": 0.13494319820625322
+    },
+    {
+      "heading": "ese",
+      "widthRelativeError": -0.024136236099892017,
+      "heightRelativeError": -0.026157542884132856
+    },
+    {
+      "heading": "se",
+      "widthRelativeError": -0.034331853417727154,
+      "heightRelativeError": -0.035615759837621996
+    },
+    {
+      "heading": "sse",
+      "widthRelativeError": 0.0449176297226499,
+      "heightRelativeError": -0.0515927955123171
+    },
+    {
+      "heading": "south",
+      "widthRelativeError": 0.10341750981733,
+      "heightRelativeError": -0.05876151484733172
+    },
+    {
+      "heading": "ssw",
+      "widthRelativeError": -0.05744072292860147,
+      "heightRelativeError": 0.0008341190641516505
+    },
+    {
+      "heading": "sw",
+      "widthRelativeError": -0.05367426834294864,
+      "heightRelativeError": -0.0022457657718260027
+    },
+    {
+      "heading": "wsw",
+      "widthRelativeError": -0.013709287231618461,
+      "heightRelativeError": -0.00935379289288496
+    },
+    {
+      "heading": "west",
+      "widthRelativeError": 0.07021460578941907,
+      "heightRelativeError": 0.14578649570084123
+    },
+    {
+      "heading": "wnw",
+      "widthRelativeError": -0.017159711920244014,
+      "heightRelativeError": -0.024390388063208812
+    },
+    {
+      "heading": "nw",
+      "widthRelativeError": -0.01231216058355622,
+      "heightRelativeError": -0.0440651384350248
+    },
+    {
+      "heading": "nnw",
+      "widthRelativeError": 0.006457622004915287,
+      "heightRelativeError": -0.009508173605435322
+    }
+  ]
+}

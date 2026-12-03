@@ -1,0 +1,53 @@
+{
+  "status": "fresh intermediate candidates; basic eight approved separately",
+  "headingOrder": [
+    "nne",
+    "ene",
+    "ese",
+    "sse",
+    "ssw",
+    "wsw",
+    "wnw",
+    "nnw"
+  ],
+  "nearestApprovedHeadings": [
+    [
+      "north",
+      "ne"
+    ],
+    [
+      "ne",
+      "east"
+    ],
+    [
+      "east",
+      "se"
+    ],
+    [
+      "se",
+      "south"
+    ],
+    [
+      "south",
+      "sw"
+    ],
+    [
+      "sw",
+      "west"
+    ],
+    [
+      "west",
+      "nw"
+    ],
+    [
+      "nw",
+      "north"
+    ]
+  ],
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "launcherPitchDegrees": 30,
+  "loaded": false
+}

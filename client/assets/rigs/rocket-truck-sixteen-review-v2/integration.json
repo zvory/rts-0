@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-03",
+  "integrationAuthorization": "User requested a subagent merge of what exists already while asking to inspect the calibration; this is authorization to preserve the current Lab review, not a claim that the user accepted exact size parity.",
+  "scope": "Selectable sixteen-view static loaded Lab profile only. No normal-match routing, gameplay count, firing/depletion or new visual-correctness claim.",
+  "knownLimitation": "The convex envelope is formed from all sufficiently opaque/pure-magenta pixels, including painted hubs. It bridges empty gaps and matches model area/centroid, not every extent. See extent-audit.json.",
+  "reviewedHashes": {
+    "loaded-preview/fixed.png": "8eb2698e46650cdb3f44e57af768c42802350fce0e8612dd63a032009d484c56",
+    "loaded-preview/paint.png": "915f46150dbb0d7bd01bdf9b89a7bf7c4e39491c0af74a1786fc12947ee8523f",
+    "loaded-preview/neutral.png": "8c1ff4461cd770be5c5b7cab8c8ac231d3ec80f345f2ab6db6956d3c415b861e",
+    "loaded-preview/registration.json": "3e998ebed63d4818f92228482f92e0689d2244db51b4ad3dbc251cf56ff69b26"
+  }
+}
