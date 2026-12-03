@@ -174,6 +174,7 @@ assert(engine.renders[0].state._curById.get(7).x === 22, "allowlisted current po
 assert(engine.renders[0].state.weaponRecoil(7) === 0.25, "allowlisted recoil is sampled once at assembly time");
 assert(engine.renders[0].state.weaponRecoilKind(7) === "rifleman_rifle", "weapon-specific recoil art receives the sampled weapon kind");
 assert(engine.renders[0].fog.isVisible(0, 0) && !engine.renders[0].fog.isVisible(1, 0), "Pixi fog facade reads backend-owned grid copies");
+assert(engine.renders[1].fog === engine.renders[0].fog, "unchanged fog grid snapshots reuse the fog facade so fog geometry stays cached");
 activeVisualProfile = { ...activeVisualProfile, terrainPreviewReveal: true };
 assert((await adapter.render({ ...frame }).settled).status === PRESENTATION_OUTCOME.PRESENTED, "terrain preview profile presents normally");
 assert(engine.renders.at(-1).fog === null, "terrain preview profile suppresses only the Pixi fog presentation");

@@ -1,0 +1,20 @@
+{
+  "scoutBody": {
+    "length": 40.8,
+    "width": 21.6,
+    "clearance": 1
+  },
+  "commandBody": {
+    "length": 34.8,
+    "width": 18.4,
+    "clearance": 1
+  },
+  "lengthRatio": 0.8529411764705882,
+  "widthRatio": 0.8518518518518517,
+  "chosenUniformRatio": 0.8529411764705882,
+  "scoutWorldPerMetre": 8.453543255939929,
+  "commandWorldPerMetre": 7.210375130066409,
+  "sourceTexturePixelsPerMetre": 32,
+  "worldScale": 0.2253242228145753,
+  "previousCommandWorldScale": 0.5
+}

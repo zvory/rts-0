@@ -1,0 +1,11 @@
+{
+  "generator": "built-in image_gen",
+  "model": "not exposed by tool",
+  "status": "candidate-awaiting-user-visual-review",
+  "transparent_background": true,
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/mortar-directional-candidate/client/assets/rigs/mortar-directional-candidate-v1/references/guide/guide-ne.png",
+    "/Users/az/Code/rts-0/client/assets/rigs/roster-team-color-review/source/mortar_team-v3.png"
+  ],
+  "prompt": "Use case: stylized-concept\nAsset type: painted RTS directional mortar sprite prototype, ONE northeast view.\nReference 1 is authoritative 3D geometry, placement, physical proportions and camera. Reference 2 is the existing mortar's painted character/material reference ONLY; ignore its overhead camera and component-sheet layout.\nGenerate ONE complete assembled wheeled mortar matching reference 1 exactly: two chunky black rubber wheels, axle, compact magenta carriage, triangular magenta towing trail pointing down-left, raised thick mortar tube pointing up-right. Keep the steep tube elevation and all attachment points from the model. Make the tube hollow with a dark open bore, not the guide's solid cap. The tube casing and rim should use shaded magenta team paint as in reference 2; trunnion/axle/support hardware dark steel, tires black. Preserve the simple bold painted game style, restrained highlights and dark readable outlines. Orthographic camera exactly 55 degrees above ground, fixed camera with NE ground bearing. No crew or extra equipment, no baseplate added, no duplicate views, no isolated components. Transparent background, no shadows, terrain, labels, text or effects. Center the full assembled subject with generous transparent margins. The reference guide is geometry, not an appearance to copy as low-poly art."
+}

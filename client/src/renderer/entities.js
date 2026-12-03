@@ -256,11 +256,12 @@ function usesVehicleSelectionBody(kind) {
   return kind === KIND.SCOUT_PLANE || isVehicleBodyKind(kind);
 }
 
-function renderedDirectionalInfantry(renderer, entity) {
+function renderedBoundedFrameStrip(renderer, entity) {
   const pool = entity.shotReveal || entity.aboveFogReveal
     ? renderer._liveRigPools?.liveShotRevealRigs : renderer._liveRigPools?.liveUnitRigs;
   const instance = pool?.get?.(entity.id);
-  return isDirectionalInfantryStrip(instance?.strip) || instance?.strip?.directional?.setupFrames > 0 ? instance : null;
+  return isDirectionalInfantryStrip(instance?.strip) || instance?.strip?.directional?.setupFrames > 0
+    || (instance?.strip?.uprightBillboard && Number.isFinite(instance.visualTopY)) ? instance : null;
 }
 
 export function _ringRadius(e) {
@@ -276,7 +277,7 @@ export function _ringRadius(e) {
     return { rx: body.halfLen + 7, ry: body.halfWidth + 7, cy: 2 };
   }
   const r = (entityBodyRadius(e) || 9) + 6;
-  const strip = renderedDirectionalInfantry(this, e)?.strip
+  const strip = renderedBoundedFrameStrip(this, e)?.strip
     || this._experimentalRiflemanFrameStrip?.(e)?.strip;
   return { rx: r, ry: r * INFANTRY_SELECTION_OVAL_FLATTENING, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation || strip?.directional?.setupFrames > 0 ? 0 : r * 0.36 };
 }
@@ -305,7 +306,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
   }
   const barW = halfW * 2;
-  const experimental = renderedDirectionalInfantry(this, e)
+  const experimental = renderedBoundedFrameStrip(this, e)
     || this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e);
   let bodyAnchor = e;
   if (experimental) {

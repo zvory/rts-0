@@ -1,0 +1,30 @@
+{
+  "status": "user-approved-five-view-appearance",
+  "date": "2026-12-02",
+  "userStatement": "Let's increase their size by fifteen percent, all of them, and then have a sub-agent merge that. They look good. They're just a little bit small.",
+  "scope": {
+    "headings": [
+      "north",
+      "ne",
+      "east",
+      "south",
+      "west"
+    ],
+    "states": [
+      "static assembled"
+    ],
+    "reviewedWorldPixelsPerMetre": 7,
+    "requestedUniformScaleMultiplier": 1.15,
+    "integratedWorldPixelsPerMetre": 8.05,
+    "remainingDirectionsApproved": false
+  },
+  "sources": {
+    "client/assets/rigs/mortar-approved-five-v1/sources/cardinals.png": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0",
+    "client/assets/rigs/mortar-directional-candidate-v1/sources/mortar-ne.png": "2638892fd74c22ec6f7d1ac478d131e6afb12210c03eb92ab27bf331963a77ac"
+  },
+  "reviewedRegistrationSha256": "8074851b4d5a7d8e9d98ff66600cf496269fa725a2ddabf33f937ec815b77287",
+  "limitations": [
+    "Five authored views snap all other bearings to the nearest view.",
+    "No new setup, recoil, movement or loading animation; simulation timing is unchanged."
+  ]
+}

@@ -886,6 +886,16 @@ assert(
       occupantLip?.calls.some((call) => call[0] === "lineStyle" && call[2] === COLORS.shadow),
       "occupied trench lip retains its black outline",
     );
+    const occupantShadowCalls = occupantShadow.calls.length;
+    const occupantLipCalls = occupantLip.calls.length;
+    _drawOccupiedTrenches.call(renderer, [entity], {
+      map: { tileSize: 32 },
+      trenches: [{ id: 80, x: 260, y: 160, radiusTiles: 0.375 }],
+    });
+    assert(
+      occupantShadow.calls.length === occupantShadowCalls && occupantLip.calls.length === occupantLipCalls,
+      "unchanged occupied trench overlays keep their geometry instead of clearing and redrawing",
+    );
     const missingTrenchEntity = { ...entity, id: 4310, occupiedTrenchId: 999, x: 310, y: 210 };
     const missingTrenchDrawn = _drawOccupiedTrenches.call(renderer, [missingTrenchEntity], {
       map: { tileSize: 32 },

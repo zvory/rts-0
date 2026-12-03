@@ -1,0 +1,13 @@
+{
+  "generator": "built-in image_gen",
+  "reason": "Batch NNE duplicated SSW; correction added duplicate masts. Isolated one-cell retry, other seven views retained.",
+  "prompt": "Generate ONE SINGLE NNE Command Car RTS sprite. Image 1 is AUTHORITATIVE MODEL/POSE/CAMERA; follow it exactly. Hood with three stars at TOP SLIGHTLY RIGHT, rear cargo/trunk at BOTTOM SLIGHTLY LEFT. This is the REAR view: do not show front grille. EXACTLY TWO tall dark masts mounted together at center of REAR TRUNK, projecting up from the lower-left body region as in guide. NO antennas anywhere on hood/front; no second pair. The guide is coarse geometry; replace it with painted art. Fixed orthographic 55 degrees ABOVE HORIZONTAL GROUND / 35 degrees FROM VERTICAL; zero roll. Ground-plane direction NNE 22.5 degrees clockwise from north; body axis ~63 degrees from horizontal, NOT NE45, NOT straight north. Same car proportions as accepted art. Image2 combines accepted diagonal/cardinal art for materials/style, image3 original successful painted pair (ignore old round headlights), image4 original identity design, image5 current intermediate batch supplies matching painted finish ONLY. Use light shaded MAGENTA/PINK body/hood/fenders, gold two front seats/packed rear radio and maps, black rear cable reel, three gold hood stars, blue-grey glass, dark tires/bumpers. Small recessed rectangular front-face lamps A, no round pods; front face should be hidden in this view. No gun, passengers, extra equipment. Smooth fenders, broad simple highlights, no repeated ridges/noisy texture. Genuine transparent alpha, generous margin including both mast tips, no ground/shadow/text/effects. One complete NNE sprite candidate only.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/command-car-sixteen/client/assets/rigs/kriegsia-command-sixteen-v1/references/intermediates/guide-nne.png",
+    "/tmp/rts-worktrees/command-car-sixteen/client/assets/rigs/kriegsia-command-sixteen-v1/references/accepted-art-context.png",
+    "/tmp/rts-worktrees/command-car-sixteen/client/assets/rigs/kriegsia-command-sixteen-v1/references/original-painted-pair.png",
+    "/tmp/rts-worktrees/command-car-sixteen/client/assets/rigs/kriegsia-command-sixteen-v1/references/original-design.png",
+    "/tmp/rts-worktrees/command-car-sixteen/client/assets/rigs/kriegsia-command-sixteen-v1/sources/intermediates-seven.png"
+  ],
+  "transparent_background": true
+}

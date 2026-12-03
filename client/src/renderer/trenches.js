@@ -167,23 +167,36 @@ export function _drawOccupiedTrenches(entities, state) {
     const trench = trenchById.get(trenchId);
     if (!trench) continue;
     const seed = occupiedTrenchSeed(entity, trench);
+    // Both shapes are pure functions of radius and seed; keep their tessellated geometry
+    // until either changes instead of clearing and redrawing every frame.
+    const renderKey = `${trench.radius}|${seed}`;
 
-    const shadow = this._slot?.("trenchOccupantShadows", entity.id);
+    const shadow = occupiedTrenchSlot(this, "trenchOccupantShadows", entity.id, renderKey);
     if (shadow) {
       shadow.position?.set?.(trench.x, trench.y);
-      drawOccupiedTrenchShadow(shadow, trench.radius, seed);
+      if (shadow.rtsStaticRedraw !== false) {
+        drawOccupiedTrenchShadow(shadow, trench.radius, seed);
+        shadow.rtsStaticRenderKey = renderKey;
+      }
     }
 
-    const lip = this._slot?.("trenchOccupantLips", entity.id);
+    const lip = occupiedTrenchSlot(this, "trenchOccupantLips", entity.id, renderKey);
     if (lip) {
       lip.position?.set?.(trench.x, trench.y);
-      drawOccupiedTrenchLip(lip, trench.radius, seed);
+      if (lip.rtsStaticRedraw !== false) {
+        drawOccupiedTrenchLip(lip, trench.radius, seed);
+        lip.rtsStaticRenderKey = renderKey;
+      }
     }
     drawn += 1;
   }
 
   this._recordRenderDiagnostic?.("renderer.trenchOccupants.visible", drawn);
   return drawn;
+}
+
+function occupiedTrenchSlot(renderer, poolName, id, renderKey) {
+  return renderer._staticSlot?.(poolName, id, renderKey) || renderer._slot?.(poolName, id);
 }
 
 export function normalizedTrenches(trenches, tileSize = 32) {

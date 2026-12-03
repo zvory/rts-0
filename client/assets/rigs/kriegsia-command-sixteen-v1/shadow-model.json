@@ -1,0 +1,149 @@
+{
+  "source": {
+    "file": "client/assets/rigs/kriegsia-command-sixteen-v1/references/posed-model.json",
+    "sha256": "0f28cd53638414a5e6fb800257ec60752a293db16ed3164b0431939e9afbdc6f"
+  },
+  "units": "metres",
+  "worldPerMetre": 7.210375130066409,
+  "contact": {
+    "center": [
+      0,
+      0,
+      0.52
+    ],
+    "size": [
+      4.2,
+      1.75,
+      0.3
+    ]
+  },
+  "parts": [
+    {
+      "id": "running-gear",
+      "center": [
+        0.07500000000000018,
+        0,
+        0.505
+      ],
+      "size": [
+        4.38,
+        2.2,
+        1.01
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "front-fender-1",
+        "rear-fender-2",
+        "front-fender-4",
+        "rear-fender-5",
+        "chassis-7",
+        "tire-0--1-19",
+        "hub-0--1-20",
+        "tire-0-1-21",
+        "hub-0-1-22",
+        "tire-1--1-23",
+        "hub-1--1-24",
+        "tire-1-1-25",
+        "hub-1-1-26",
+        "bumper-front-27",
+        "bumper-rear-28"
+      ]
+    },
+    {
+      "id": "body-shell",
+      "center": [
+        0.0625,
+        0,
+        1.0125
+      ],
+      "size": [
+        4.155,
+        1.78,
+        0.6049999999999999
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "floor-8",
+        "hood-9",
+        "nose-grille-10",
+        "left-side-11",
+        "right-side-12",
+        "rear-panel-13",
+        "hood-gold-star",
+        "hood-gold-star",
+        "hood-gold-star"
+      ]
+    },
+    {
+      "id": "cabin-and-cargo",
+      "center": [
+        -0.5974999999999999,
+        0,
+        1.3575
+      ],
+      "size": [
+        2.455,
+        1.65,
+        1.0050000000000001
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "windshield-14",
+        "front-seat-15",
+        "front-seat-back-16",
+        "front-seat-17",
+        "front-seat-back-18",
+        "rear-gold-deck",
+        "radio-case",
+        "radio-lid",
+        "equipment-case",
+        "map-pack",
+        "map-pack",
+        "cable-reel",
+        "reel-flange",
+        "reel-flange"
+      ]
+    },
+    {
+      "id": "antenna--1",
+      "center": [
+        -1.74,
+        -0.16,
+        3.0875000000000004
+      ],
+      "size": [
+        0.18000000000000016,
+        0.18,
+        3.3750000000000004
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "antenna-base--1",
+        "antenna-whip--1"
+      ]
+    },
+    {
+      "id": "antenna-1",
+      "center": [
+        -1.74,
+        0.16,
+        2.8625
+      ],
+      "size": [
+        0.18000000000000016,
+        0.18,
+        2.9250000000000003
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "sourcePrimitiveIds": [
+        "antenna-base-1",
+        "antenna-whip-1"
+      ]
+    }
+  ]
+}

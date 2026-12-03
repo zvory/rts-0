@@ -1,0 +1,17 @@
+{
+  "method": "Corresponding carriage-top corners, ordered around the visible or inferred plane perimeter. Uniform model-area scaling and centroid registration only.",
+  "annotationUncertaintySourcePixels": 6,
+  "views": [
+    {"heading":"nne","index":1,"sheet":"remaining-eight","cell":0,"corners":[[175,193],[285,225],[251,293],[141,261]]},
+    {"heading":"ene","index":3,"sheet":"remaining-eight","cell":1,"corners":[[155,206],[241,177],[291,259],[207,290]]},
+    {"heading":"ese","index":5,"sheet":"remaining-eight","cell":2,"corners":[[208,169],[302,193],[265,280],[174,255]]},
+    {"heading":"se","index":6,"sheet":"remaining-eight","cell":3,"corners":[[160,228],[244,161],[310,215],[226,282]]},
+    {"heading":"sse","index":7,"sheet":"remaining-eight","cell":4,"corners":[[155,196],[259,166],[292,245],[188,276]]},
+    {"heading":"ssw","index":9,"sheet":"remaining-eight","cell":5,"corners":[[185,165],[290,197],[256,277],[151,245]]},
+    {"heading":"sw","index":10,"sheet":"remaining-eight","cell":6,"corners":[[127,233],[197,168],[276,232],[207,293]]},
+    {"heading":"wsw","index":11,"sheet":"remaining-eight","cell":7,"corners":[[143,194],[236,164],[273,250],[180,279]]},
+    {"heading":"wnw","index":13,"sheet":"remaining-three","cell":0,"corners":[[276,380],[353,260],[478,308],[399,430]]},
+    {"heading":"nw","index":14,"sheet":"remaining-three","cell":1,"corners":[[273,370],[401,273],[495,347],[366,442]]},
+    {"heading":"nnw","index":15,"sheet":"remaining-three","cell":2,"corners":[[264,349],[426,291],[477,387],[315,441]]}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "headings": [
+    "wnw",
+    "nw",
+    "nnw"
+  ],
+  "columns": 3,
+  "rows": 1,
+  "cellSize": 1152,
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "azimuthDegrees": 0,
+    "rollDegrees": 0
+  },
+  "pixelsPerUnit": 240
+}

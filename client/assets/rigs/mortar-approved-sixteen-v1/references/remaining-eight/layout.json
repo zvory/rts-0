@@ -1,0 +1,23 @@
+{
+  "headings": [
+    "nne",
+    "ene",
+    "ese",
+    "se",
+    "sse",
+    "ssw",
+    "sw",
+    "wsw"
+  ],
+  "columns": 4,
+  "rows": 2,
+  "cellSize": 1152,
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "azimuthDegrees": 0,
+    "rollDegrees": 0
+  },
+  "pixelsPerUnit": 240
+}

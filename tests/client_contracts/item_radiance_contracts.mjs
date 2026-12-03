@@ -31,7 +31,6 @@ for (const kind of [
         owner: 2,
         relationship: "enemy",
         visualBounds: {},
-        anchors: {},
       });
       assert(
         cultivatorItemTier(presented) === tier,

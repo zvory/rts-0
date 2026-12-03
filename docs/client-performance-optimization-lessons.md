@@ -204,6 +204,28 @@ SwiftShader/Vulkan check supplies compiler/API coverage, not physical Nvidia/AMD
 evidence. Texture/ALU balance and gains on those GPUs remain unmeasured. Do not extrapolate the
 Mac percentages to players' PCs or present CPU software-renderer timings as hardware GPU results.
 
+### Worker fog and trench-occupant geometry reuse: merged win
+
+On the render worker the fog facade was rebuilt from every frame message, so the renderer's
+identity-keyed fog cache never hit and the full fog `Graphics` was cleared, rebuilt and
+re-tessellated every frame. Each occupied-trench shadow/lip was likewise redrawn although it
+is a pure function of trench radius and seed. The adapter now reuses the fog facade while the
+worker keeps the same grid-snapshot objects, and trench occupants use keyed static slots.
+Three alternating uncapped Hellhole pairs (medians, base `7250b70ff`): experimental graphics on,
+worker update/present 4.10/3.53 -> 3.83/2.73 ms, 79.1 -> 87.1 presentations/s; off,
+3.62/3.15 -> 3.16/2.23 ms, 83.4 -> 98.8/s. Twelve-tick exact RGBA parity passed in both modes.
+
+### Per-layer Pixi render groups: rejected as specified
+
+With map tilt the world is already a render group, so giving each identity-transform layer its
+own group keeps vertices bit-identical. Relying on Pixi 8.19's incremental (non-rebuild) element
+update path, however, failed exact parity (3-93 changed pixels on rocket-truck/AT crew parts),
+while forcing a full rebuild of every group passed. A variant that rebuilds any group with a
+pending change and skips only untouched groups passed 27 ticks, but measured rebuild time showed
+only buildings/corpses/decals staying untouched (units, HP bars, shadows, fog and feedback
+change every frame), worth roughly 0.2 ms of present in a noisy host. It was not shipped. Do not
+trust Pixi's in-place `updateRenderable` path for exactness without a full-rebuild control.
+
 ### Retained HP/status geometry: rejected and reverted
 
 The experiment reduced HP graphics clears by 96.1%, from 133.4 to 5.2 per frame. That dramatic
@@ -263,6 +285,24 @@ Removing a container while retaining the same children is not equivalent to baki
 parts into one sprite. Any future node-count experiment must report the actual reduction in live
 Pixi children and complete frame work.
 
+### Minimap unit icons: exact per-layer overhead cut
+
+The minimap was about 28% of busy main-thread time in `fixed-roster-hellhole-stream` (about 774
+icon layers per frame for about 450 entities). Replacing per-layer `save()`/`restore()` with an
+identity `setTransform` reset (same `translate`/`rotate`/`scale` calls in the same order) and
+removing per-layer string keys cut paired in-page minimap render time from 1.43 to 1.21 ms and the
+harness `match.minimap` per-frame median from 1.73 to 1.47 ms, with zero differing pixels over
+about 1,180 frames (about 245 stream ticks) in a CPU-raster A/B comparison.
+
+Dead ends: per-call canvas cost dominates what remains. Composing the layer matrix in JavaScript
+for one `setTransform` is not exact, because Blink records `rotate()` as float degrees for Skia.
+`ImageBitmap` sprites did not change `drawImage` cost in a microbenchmark. Caching the minimap
+pose across frames, or skipping `layers()` for some entities, changes the animation history
+(`motion`, setup records). The same-code control showed that history is call-sensitive.
+For GPU-canvas A/B readbacks, Chrome may move the canvas to CPU raster after repeated
+`getImageData`. The one frame where that switch happens differs even for identical code, so use
+`--disable-accelerated-2d-canvas` for exact parity.
+
 ### Fog experiments: keep server and client work separate
 
 [PR #1053](https://github.com/zvory/rts-0/pull/1053) sampled ordinary authoritative server fog at 15
@@ -285,6 +325,11 @@ uncapped runs (experimental graphics on / off): `match.frameEntityViews` 1.011�
 4.165→3.718 / 4.015→3.664 ms. A randomized old-versus-new harness compared prepared interactions,
 debug counters, frozenness, key order and structured-clone output; 16 seeded ticks were
 pixel-identical with experimental graphics on and off.
+
+A follow-up removed the per-entity `anchors` record (`ground`/`selection`/`hp` points), which no
+main-thread or worker consumer read, saving four frozen objects per entity in assembly and in the
+`postMessage` structured clone. Median `renderWorker.mainSubmitMs` fell 0.82→0.73 / 0.82→0.75 ms
+(experimental on / off) and `match.presentationFrame` about 0.03 ms; pixels stayed identical.
 
 `scripts/client-render-parity.mjs` is not deterministic for Hellhole ticks below roughly 120: the
 same commit flips between two renderings at ticks 2, 57, 72 and 98 across runs, so a

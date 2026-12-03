@@ -2510,7 +2510,22 @@ mask, scale and aimed hold. Unloaded Panzerfaust soldiers share this rifle prese
 loaded launcher handling and other infantry retain their own strips.
 
 Each frame retains its authored ground origin and muzzle point. HP bars clear the transformed
-visible frame bounds. Thirteen animated, model-derived boxes cast the matching pose's detailed
+visible frame bounds. Upright static Lab frame strips with authored `poseGeometry.frameBounds`
+also publish their visible top and use the upright HP anchor, rather than the legacy unit radius.
+The `mortar-directional-prototype` Lab profile retains one historical, static NE view for material,
+scale and ground-origin review; it does not select art for ordinary matches or claim directional
+or animation completeness. Its provenance is in `mortar-directional-candidate-v1`.
+Experimental mortar graphics now selects all sixteen user-approved directions
+in `mortar-approved-sixteen-v1`, with the same model-carriage registration and the
+requested 15% increase (8.05 world pixels/metre). N/NE/E/S/W retain their previously
+merged textures exactly; the other eleven fill the remaining 22.5-degree bearings.
+Every gameplay state holds the static assembled art;
+no setup, movement, recoil or loading animation is implied. The existing default
+graphics and server-owned gameplay/effect timing remain unchanged. The family
+uses per-heading texture versions, model-derived snapped shadows and wheel
+contact footprints. `mortar-approved-sixteen` exposes the same family in the Lab;
+`mortar-approved-five` retains the prior partial family for comparison.
+Thirteen animated, model-derived boxes cast the Rifleman's matching pose's detailed
 shadow; the foot oval is disabled. Selection stays at the authoritative ground position.
 Fixed and magenta paint layers are separated before premultiplied area filtering, preserving dark
 uniform coverage and natural equipment. Runtime assets, raw sheets, exact prompts, guide model,

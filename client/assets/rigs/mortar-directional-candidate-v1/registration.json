@@ -1,0 +1,65 @@
+{
+  "status": "candidate-awaiting-user-visual-review",
+  "heading": "ne",
+  "sourceSha256": "2638892fd74c22ec6f7d1ac478d131e6afb12210c03eb92ab27bf331963a77ac",
+  "modelSha256": "2f35965e9d1bba52ffb7b7f9d6df89896c223a6f7e7f8c9f8cd8b3f49c2b4f7f",
+  "referenceSha256": [
+    {
+      "path": "client/assets/rigs/mortar-directional-candidate-v1/references/guide/guide-ne.png",
+      "sha256": "6364bfb45cbec91033f31b0af5046eae9027d7e133e928565294bcad3a41acd6"
+    },
+    {
+      "path": "client/assets/rigs/roster-team-color-review/source/mortar_team-v3.png",
+      "sha256": "1c677983965b876812daee1aedf25304c5aa5bdffbf4db14e96811a9d67482c0"
+    }
+  ],
+  "sourceHubs": [
+    [
+      495,
+      555
+    ],
+    [
+      794,
+      802
+    ]
+  ],
+  "modelHubs": [
+    [
+      -0.3,
+      -1,
+      0.48
+    ],
+    [
+      -0.3,
+      1,
+      0.48
+    ]
+  ],
+  "annotationUncertaintySourcePixels": 8,
+  "worldPerMetre": 14,
+  "worldPerSourcePixel": 0.06599244386072685,
+  "sourcePivot": [
+    689.5028564974982,
+    700.0430148465663
+  ],
+  "texturePivot": [
+    128,
+    160
+  ],
+  "packing": {
+    "bounds": {
+      "x": 73,
+      "y": 90,
+      "width": 83,
+      "height": 114
+    },
+    "scale": 0.1319848877214537,
+    "clipped": 0
+  },
+  "maxCoverageError": 1,
+  "limitations": [
+    "Single assembled static prototype; no setup/recoil/locomotion animation.",
+    "All bearings display the same NE candidate in the isolated Lab profile.",
+    "Generic contact shadow only; model-derived directional shadows await approved design."
+  ]
+}

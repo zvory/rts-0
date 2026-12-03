@@ -191,7 +191,7 @@ function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback 
 export function frameStripVisualFacing(stripOrEntity, maybeEntity = null, renderContext = null, frameIndex = null) {
   const strip = maybeEntity ? stripOrEntity : null;
   // Oblique directional art already contains the view of the upright body.
-  if (strip?.directional) return 0;
+  if (strip?.directional || strip?.uprightBillboard) return 0;
   const entity = maybeEntity ?? stripOrEntity;
   const resolvedFrame = frameIndex ?? frameStripFrameIndex(strip, entity, renderContext ?? {});
   const facingOffset = frameStripFacingOffset(strip, resolvedFrame);
@@ -380,6 +380,9 @@ class FrameStripUnitInstance {
       this.visualTopY = ground.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     } else if (this.strip.poseSequence) {
       const top = this.strip.infantryAnimation ? this.strip.poseGeometry.frameBounds[frameIndex].y : this.strip.poseGeometry.topByDirection[this.poseDirection];
+      this.visualTopY = ground.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
+    } else if (this.strip.poseGeometry?.frameBounds?.[frameIndex]) {
+      const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
       this.visualTopY = ground.y + ((top - this.strip.anchorY * this.strip.frameHeight) * worldScale + spriteOffset.y) * scale;
     }
     setPoint(this.sprite.position, spriteOffset.x, spriteOffset.y);

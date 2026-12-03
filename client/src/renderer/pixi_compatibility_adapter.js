@@ -64,6 +64,9 @@ export class PixiPresentationAdapter {
     this._renderer = renderer;
     this._lastFrame = null;
     this._lastView = null;
+    this._fogFacade = null;
+    this._fogVisible = null;
+    this._fogExplored = null;
     this._staticMapRevision = null;
     this._decalFrameKey = null;
     this._retainedGroundDecalKey = null;
@@ -209,6 +212,9 @@ export class PixiPresentationAdapter {
     this._destroyed = true;
     this._lastFrame = null;
     this._lastView = null;
+    this._fogFacade = null;
+    this._fogVisible = null;
+    this._fogExplored = null;
     this._retainedGroundDecalKey = null;
     this._sources = null;
     this._renderer.destroy();
@@ -226,6 +232,19 @@ export class PixiPresentationAdapter {
     }
     this._renderer.buildStaticMap(materializeStaticMap(staticMap));
     this._staticMapRevision = staticMap.revision;
+  }
+
+  // The worker retains one grid snapshot object per revision, so unchanged grid objects mean
+  // unchanged fog. Reusing the facade keeps the renderer's fog geometry cache valid instead
+  // of re-copying both grids and re-tessellating identical fog every frame.
+  _fogFacadeFor(frame) {
+    if (this._fogFacade && this._fogVisible === frame.visible && this._fogExplored === frame.explored) {
+      return this._fogFacade;
+    }
+    this._fogFacade = buildFogFacade(frame);
+    this._fogVisible = frame.visible;
+    this._fogExplored = frame.explored;
+    return this._fogFacade;
   }
 
   _buildView(frame) {
@@ -258,7 +277,7 @@ export class PixiPresentationAdapter {
     return {
       state,
       camera: buildCameraFacade(frame.projection),
-      fog: visualProfile?.terrainPreviewReveal ? null : buildFogFacade(frame),
+      fog: visualProfile?.terrainPreviewReveal ? null : this._fogFacadeFor(frame),
       alpha: frame.diagnosticsContext.interpolationAlpha,
       frameViews: Object.freeze({
         interpolatedEntities: entities,

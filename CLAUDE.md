@@ -22,6 +22,10 @@ Refresh a capsule's section pointers when the design document's structure change
 
 - For requests to investigate, review, audit, scout, or confirm, inspect and report. Keep the pass
   read-only unless the user also requests a change.
+- Sprite generation and visual-review requests stay local: prepare candidates, focused checks,
+  and a playable Lab link, but do not create a PR, push, arm auto-merge, or merge merely to ask
+  for appearance review. Run the PR delivery workflow only when the user requests integration.
+  This exception overrides the general build/change/fix delivery rules below.
 - A request to build, change, or fix authorizes the complete normal delivery workflow: make the
   in-scope edits, run focused non-destructive validation, commit and push the task branch, open an
   owned PR, arm auto-merge, and wait for the PR to merge.

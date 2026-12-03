@@ -64,7 +64,7 @@ export function preparedPresentationEntityRecord(prepared, derived) {
 
 /**
  * Assembler fast path: identical to preparedPresentationEntityRecord, but the caller guarantees
- * `derived.visualBounds` and `derived.anchors` are already deeply frozen plain records.
+ * `derived.visualBounds` is already a deeply frozen plain record.
  */
 export function preparedPresentationEntityRecordWithFrozenDerived(prepared, derived) {
   return buildPreparedRecord(prepared, derived, false);
@@ -89,7 +89,6 @@ function buildPreparedRecord(prepared, derived, freezeNested) {
   record.factionId = derived.factionId;
   record.selected = derived.selected;
   record.visualBounds = freezeNested ? freezeDerived(derived.visualBounds) : derived.visualBounds;
-  record.anchors = freezeNested ? freezeDerived(derived.anchors) : derived.anchors;
   return Object.freeze(record);
 }
 

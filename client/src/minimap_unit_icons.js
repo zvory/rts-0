@@ -23,6 +23,8 @@ export class MinimapUnitIcons {
     this.createCanvas = createCanvas;
     this.yieldToHost = yieldToHost;
     this.entries = new Map();
+    // kind -> color -> part -> entry. Per-frame draws resolve entries without building string keys.
+    this.entriesByKind = new Map();
     this.primedAnimations = new Set();
     this.controller = new AbortController();
     // Portrait decoding is main-thread work (SVG parse, embedded sheet decode, rasterization).
@@ -33,9 +35,18 @@ export class MinimapUnitIcons {
     this.pumping = false;
   }
 
+  _partEntries(kind, color) {
+    let byColor = this.entriesByKind.get(kind);
+    if (!byColor) this.entriesByKind.set(kind, byColor = new Map());
+    let byPart = byColor.get(color);
+    if (!byPart) byColor.set(color, byPart = new Map());
+    return byPart;
+  }
+
   request(kind, color, part = null, { urgent = true } = {}) {
-    const key = `${kind}:${color}:${part || "portrait"}`;
-    const existing = this.entries.get(key);
+    const partKey = part || "portrait";
+    const byPart = this._partEntries(kind, color);
+    const existing = byPart.get(partKey);
     if (existing) {
       if (urgent && existing.queued && !existing.urgent) {
         existing.urgent = true;
@@ -44,9 +55,11 @@ export class MinimapUnitIcons {
       }
       return existing;
     }
+    const key = `${kind}:${color}:${partKey}`;
     const entry = { key, kind, color, part, image: null, mask: null, error: null, queued: true, urgent };
     entry.promise = new Promise(resolve => { entry.settle = resolve; });
     this.entries.set(key, entry);
+    byPart.set(partKey, entry);
     (urgent ? this.urgentQueue : this.backgroundQueue).push(entry);
     this._pump();
     return entry;
@@ -151,9 +164,9 @@ export class MinimapUnitIcons {
     if (animated) {
       // Live matches do not call prepare(). Load the bounded frame set on first sight,
       // so a later shot or setup transition does not start decoding a missing marker.
-      const key = `${entity.kind}:${color}`;
-      if (!this.primedAnimations.has(key)) {
-        this.primedAnimations.add(key);
+      const byPart = this._partEntries(entity.kind, color);
+      if (!this.primedAnimations.has(byPart)) {
+        this.primedAnimations.add(byPart);
         for (const part of this._parts(entity.kind)) this.request(entity.kind, color, part, { urgent: false });
       }
       const size = unitPngSize(entity.kind, canvasSize);
@@ -181,15 +194,18 @@ export class MinimapUnitIcons {
     const entry = this.request(entity.kind, color, part);
     if (!entry.image) return;
     const sprite = this._sprite(entry, entity.kind, canvasSize, flash);
-    context.save();
+    // Callers draw with an identity transform. Resetting the only two properties touched here
+    // replaces a full save()/restore() per layer; the transform calls and their order are unchanged.
+    const alpha = context.globalAlpha;
     context.translate(point.x, point.y);
     context.rotate(rotation);
     if (transform) {
       context.scale(transform.scaleX, transform.scaleY);
-      context.globalAlpha *= transform.alpha;
+      context.globalAlpha = alpha * transform.alpha;
     }
     context.drawImage(sprite, -sprite.width / 8, -sprite.height / 8, sprite.width / 4, sprite.height / 4);
-    context.restore();
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    if (transform) context.globalAlpha = alpha;
   }
 
   destroy() {
@@ -206,6 +222,7 @@ export class MinimapUnitIcons {
       entry.image = null; entry.mask = null;
     }
     this.entries.clear();
+    this.entriesByKind.clear();
     this.primedAnimations.clear();
   }
 }

@@ -773,12 +773,12 @@ export class Minimap {
     if (e.kind === KIND.SHOP_DELIVERY) return;
     const p = this._worldToCanvas(e.x, e.y);
     ctx.fillStyle = color;
-    const entityScale = this._entityBlipScale(e);
     if (isUnit(e.kind)) {
       this._unitIcons.draw(ctx, e, this._unitIconColor(e), p, this.size,
         color === UNDER_ATTACK_STROBE_COLOR);
       return;
     }
+    const entityScale = this._entityBlipScale(e);
     const baseRadius = playerOwned
       ? MINIMAP_OWNED_ENTITY_BLIP_RADIUS
       : MINIMAP_STATIC_ENTITY_BLIP_RADIUS;

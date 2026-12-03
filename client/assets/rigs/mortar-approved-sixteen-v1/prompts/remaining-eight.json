@@ -1,0 +1,14 @@
+{
+  "generator": "built-in image_gen",
+  "model": "not exposed by tool",
+  "status": "candidate-awaiting-user-visual-review",
+  "prompt": "Create finished painted cartoon RTS game sprite artwork of the same fictional wheeled mortar prop shown in the accepted references. Reference 1 is the authoritative fixed elevated camera and ordered direction guide; follow each cell's projected shape, hollow black opening and foreshortening. Reference 2 is the accepted northeast painted design. Reference 3 retains the original color/material artwork only, not its camera or component layout. Reference 4 is the accepted four-cardinal painted family: match its style, proportions and details consistently with reference 2. Show the same complete assembled game prop in each cell. Shaded magenta team-painted surfaces, dark neutral metal details and black wheels. Keep a single physical model scale across cells, allowing natural differences in projected outlines. Truly transparent background with clear gutters and generous cell margins. No scenery, ground shadows, people, text, labels, measurements, arrows, cutaways, exploded parts, extra objects or effects. Only static whole game sprites.\nOutput exactly EIGHT views in a 4-column by 2-row sheet. Read row-major: top row NNE, ENE, ESE, SE; bottom row SSE, SSW, SW, WSW. These are precise 22.5-degree ground headings from a fixed camera. Follow reference 1 cell by cell, including especially the short foreshortened tube in SSE/SSW and reversed trail positions. Do not substitute the already existing north/east/south/west or northeast views. Keep the hollow opening black wherever it faces the camera.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/mortar-cardinal-review/client/assets/rigs/mortar-sixteen-review-v1/references/remaining-eight/guide-sheet.png",
+    "/Users/az/Code/rts-0/client/assets/rigs/mortar-directional-candidate-v1/sources/mortar-ne.png",
+    "/Users/az/Code/rts-0/client/assets/rigs/roster-team-color-review/source/mortar_team-v3.png",
+    "/tmp/rts-worktrees/mortar-cardinal-review/client/assets/rigs/mortar-cardinal-review-v1/sources/hollow-v2/cardinals.png"
+  ],
+  "transparent_background": true,
+  "output": "sources/remaining-eight.png"
+}
