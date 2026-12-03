@@ -103,24 +103,29 @@ impl IncidentResponse {
         } else {
             (0., 1.)
         };
-        let safety = visible
+        // Remembered Tank positions remain threats until the same incident policy releases
+        // them. Their private stationary-ramp timers are never queried: use public max reach.
+        let threats = visible
             .iter()
-            .filter(|e| distance(e.position, enemy) <= 15. * size)
-            .map(|e| {
-                (enemy.0 - e.position.0) * forward.0
-                    + (enemy.1 - e.position.1) * forward.1
-                    + weapon_reach(frame, e)
-                    + 4. * size
+            .map(|e| (e.position, weapon_reach(frame, e)))
+            .chain(
+                self.contacts
+                    .values()
+                    .filter(|c| c.kind == EntityKind::Tank)
+                    .map(|c| (c.position, 14. * size)),
+            )
+            .filter(|(p, _)| distance(*p, enemy) <= 15. * size)
+            .collect::<Vec<_>>();
+        let safety = threats
+            .iter()
+            .map(|(p, reach)| {
+                (enemy.0 - p.0) * forward.0 + (enemy.1 - p.1) * forward.1 + reach + 4. * size
             })
             .fold(23. * size, f32::max);
         let unsafe_line = self.rally.anchor().is_some_and(|(p, _)| {
-            visible
-                .iter()
-                .filter(|e| distance(e.position, enemy) <= 15. * size)
-                .any(|e| {
-                    (e.position.0 - p.0) * forward.0 + (e.position.1 - p.1) * forward.1
-                        < weapon_reach(frame, e) + 3. * size
-                })
+            threats.iter().any(|(position, reach)| {
+                (position.0 - p.0) * forward.0 + (position.1 - p.1) * forward.1 < reach + 3. * size
+            })
         });
         let restage = !self.rally.launched()
             && (self.rally.anchor().is_none()

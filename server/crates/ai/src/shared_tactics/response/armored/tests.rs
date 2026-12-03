@@ -142,6 +142,19 @@ fn tank_line_stays_outside_the_front_of_a_visible_enemy_cluster() {
                 .all(|e| distance((*x, *y), (e.x, e.y)) >= 18. * 32. - 0.1));
         }
     }
+    // If the front Tank disappears into fog, its last observed firing position still matters
+    // when the visible cluster anchor moves away and both staging lines recalculate.
+    let hidden = s.entities.iter().find(|e| e.id == 901).unwrap().clone();
+    s.visible_tiles.fill(0);
+    s.entities.retain(|e| e.id != 901);
+    s.entities.iter_mut().find(|e| e.id == 900).unwrap().x += 6. * 32.;
+    s.tick += 9;
+    let orders = run(&mut response, &start, &s);
+    assert!(formation(&orders, false).is_some());
+    assert!(
+        distance(response.rally.anchor().unwrap().0, (hidden.x, hidden.y)) >= 18. * 32. - 0.1,
+        "replanning must respect the remembered front Tank too"
+    );
 }
 
 #[test]

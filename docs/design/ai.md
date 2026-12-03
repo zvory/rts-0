@@ -571,7 +571,8 @@ home-half policy remains unchanged. Eco recruits infantry worth at least 150% of
 purchase value scaled by last observed remaining HP (rounded up to whole resources), then separately recruits two Tanks per admitted enemy Tank. Remembered contacts retain the last observed health discount; hidden health is never queried. The defensive armored response concentrates on one armored incident (the largest nearby enemy
 Tank cluster) and uses one shared launch decision. Before launch, both arms refresh their staging
 geometry together when the infantry concave leaves its 15–25 tile distance band, or the Tank line
-would enter a visible weapon's maximum reach plus a three-tile margin. Tanks form a perpendicular
+would enter a known weapon's maximum reach plus a three-tile margin. Visible weapons and the last
+observed positions of remembered Tanks in that cluster both contribute to this envelope. Tanks form a perpendicular
 line three tiles behind the concave's twenty-tile middle (normally 23 tiles from the cluster),
 farther back when the visible firing envelope requires it (rebuild with four tiles of clearance
 after crossing the three-tile replan margin). Slot snapping cannot move Tanks in
