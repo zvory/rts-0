@@ -226,3 +226,55 @@ fn a_large_infantry_launch_keeps_broad_spaced_ranks_instead_of_collapsing() {
         assert!(distance(pair[0].1[8], pair[1].1[8]) >= 2. * 32. - 0.01);
     }
 }
+
+#[test]
+fn infantry_wait_for_tanks_even_when_their_shared_strength_is_sufficient() {
+    let (start, mut s) = fixture(30, 0, 1);
+    for e in s.entities.iter_mut().filter(|e| e.owner == 1) {
+        e.x = 40.5 * 32.;
+    }
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    for tick in [0, 9, 900] {
+        s.tick = tick;
+        let orders = run(&mut response, &start, &s);
+        assert!(
+            response.armored.ready,
+            "this is the tank-ready trigger, not insufficient infantry strength"
+        );
+        assert!(!response.rally.launched());
+        assert!(!orders.iter().any(|a| matches!(
+            a,
+            AiActionRequest::FormationMove {
+                attack_move: true,
+                ..
+            }
+        )));
+    }
+}
+
+#[test]
+fn losing_tanks_before_launch_keeps_staging_infantry_waiting() {
+    let (start, mut s) = fixture(50, 4, 2);
+    for e in s.entities.iter_mut().filter(|e| e.owner == 1) {
+        e.x = 40.5 * 32.;
+    }
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    run(&mut response, &start, &s);
+    s.entities.retain(|e| e.owner != 1 || e.kind != "tank");
+    for e in s.entities.iter_mut().filter(|e| e.owner == 1) {
+        e.x = 50.5 * 32.;
+    }
+    for tick in [9, 900] {
+        s.tick = tick;
+        let orders = run(&mut response, &start, &s);
+        assert!(response.armored.ready);
+        assert!(!response.rally.launched());
+        assert!(!orders.iter().any(|a| matches!(
+            a,
+            AiActionRequest::FormationMove {
+                attack_move: true,
+                ..
+            }
+        )));
+    }
+}

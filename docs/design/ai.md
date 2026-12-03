@@ -581,7 +581,10 @@ ranks, rather than squeezing a large force onto one line. The front rank maintai
 band; additional ranks stand farther back.
 The army compares the combined health-adjusted responder value within 15 tiles of the Tank rally
 against visible enemy value within 15 tiles of the armored incident. At 90% strength it may launch;
-assembly/facing timeouts never override this strength gate. When 75% of the Tanks reach their slots
+assembly/facing timeouts never override this strength gate. The Tank-ready trigger is literal:
+if there are no friendly Tanks, or they are all lost before launch, staging infantry wait for
+replacement Tanks rather than receiving an infantry-only charge fallback. Exposed infantry
+still hold/fight, and wounded non-Tank pullback still takes priority. When 75% of the Tanks reach their slots
 (or 15 seconds after half do), they point toward the enemy. Once 75% face it (or after three
 seconds), a ready army launches Tanks and staging infantry on the same decision. Infantry launch
 with attack-formation orders translating their broad lanes through the enemy rather than
