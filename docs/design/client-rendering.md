@@ -273,7 +273,7 @@ Both click polygons use the presented projection and reject depth-plane gaps. Ho
 entity-target commands share this picker; marquee and viewport admission retain original bodies.
 Simulation collision, placement, formation spacing, visuals and selection rings are unchanged.
 
-With the default-off experimental-graphics preference enabled, standing infantry point-click proxies
+With the experimental-graphics preference enabled (on by default after its one-time rollout), standing infantry point-click proxies
 use an authored upright body box: 22×46 world pixels centered 20 pixels above the foot anchor,
 with a 28×52 near-miss box. The normal ground circle remains the marquee footprint. This is a
 presentation-only preference, sent to the Pixi worker as `experimentalGraphicsEnabled`; it
