@@ -1,3 +1,4 @@
+import { assertReplayDisplayPreferences } from "./replay_display_preferences_contracts.mjs";
 // tests/client_contracts/match_replay_contracts.mjs
 // Domain contract assertions imported by ../client_contracts.mjs.
 import { assert, assertApprox } from "./assertions.mjs";
@@ -81,36 +82,7 @@ import { createRoomCapabilities } from "../../client/src/room_capabilities.js";
   const { dom } = await import("../../client/src/bootstrap.js");
   await testAppResourceStartup({ App, Match, dom });
   assert(ReplayViewer.prototype instanceof Match, "ReplayViewer reuses Match rendering lifecycle");
-  {
-    // Capture the actual super-constructor options without mounting a renderer.
-    class MatchOptionsProbe {
-      constructor(...args) { this.options = args.at(-1); }
-    }
-    Object.setPrototypeOf(ReplayViewer, MatchOptionsProbe);
-    try {
-      for (const enabled of [true, false]) {
-        let saved = null;
-        const options = {
-          experimentalGraphicsEnabled: enabled,
-          onExperimentalGraphicsEnabledChange: value => { saved = value; },
-          projectedUnitShadowsEnabled: false,
-          preferredColor: "blue",
-          replayViewer: false,
-        };
-        const viewer = new ReplayViewer(null, {}, null, false, null, null, null, options);
-        assert(viewer.options.experimentalGraphicsEnabled === enabled,
-          "replays inherit both enabled and disabled global graphics choices");
-        viewer.options.onExperimentalGraphicsEnabledChange(!enabled);
-        assert(saved === !enabled, "replay graphics changes reach the shared preference");
-        assert(viewer.options.projectedUnitShadowsEnabled === false && viewer.options.preferredColor === "blue",
-          "replays inherit shared display preferences without a separate allowlist");
-        assert(viewer.options.replayViewer === true, "shared options cannot disable replay mode");
-      }
-    } finally {
-      Object.setPrototypeOf(ReplayViewer, Match);
-    }
-  }
-
+  assertReplayDisplayPreferences(ReplayViewer, Match);
   assert(ReplayControls.prototype instanceof RoomTimeControls, "replay controls keep a neutral room-time base");
   assert(!("command" in ReplayCameraInput.prototype), "Replay camera input has no gameplay command API");
   {
