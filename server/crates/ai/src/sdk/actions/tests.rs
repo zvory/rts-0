@@ -442,3 +442,24 @@ fn ability_requests_share_actor_ownership_and_fail_atomically_when_full() {
     );
     assert_eq!(state(&full), before);
 }
+
+#[test]
+fn formation_orders_preserve_polyline_and_reserve_the_group_atomically() {
+    let mut actions = AiActions::with_budget(ActionBudget::new(0, 0, 0, 0));
+    let group = UnitGroup::new([3, 2, 3]).unwrap();
+    let points = [(100., 200.), (150., 180.), (200., 200.)];
+    assert!(actions.formation_move(&group, &[], false, false).is_err());
+    assert!(actions
+        .formation_move(&group, &[(f32::NAN, 0.)], false, false)
+        .is_err());
+    assert!(actions.formation_move(&group, &points, true, false).is_ok());
+    assert!(actions.move_group(&group, 0., 0., false).is_err());
+    let requests = actions.into_requests();
+    assert!(
+        matches!(requests.as_slice(),[AiActionRequest::FormationMove{units,points: p,attack_move:true,queued:false}] if units==&vec![2,3] && p==&points)
+    );
+    assert!(
+        matches!(crate::action_emitter::emit_request(requests[0].clone()),
+        rts_sim::game::command::SimCommand::FormationMove{units,points:p,attack_move:true,queued:false} if units==vec![2,3] && p==points)
+    );
+}

@@ -59,6 +59,7 @@ impl EcoArmy {
             self.offense.diagnostic(frame),
         ];
         lines.extend(self.targeting.diagnostics(frame));
+        lines.extend(self.defense.diagnostic());
         lines
     }
 }
