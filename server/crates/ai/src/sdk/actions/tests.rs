@@ -474,7 +474,7 @@ fn formation_geometry_limits_and_capacity_fail_without_reserving_actors() {
     let before = state(&batch);
     let mut oversized = points.clone();
     oversized.push((200., 300.));
-    for invalid in [oversized, vec![(0., f32::INFINITY)]] {
+    for invalid in [oversized, vec![(100., 200.)], vec![(0., f32::INFINITY)]] {
         assert_eq!(
             batch
                 .formation_move(&group, &invalid, false, false)

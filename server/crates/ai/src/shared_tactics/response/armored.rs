@@ -141,11 +141,16 @@ impl IncidentResponse {
         let mut held = BTreeSet::new();
         let mut infantry = BTreeSet::new();
         for unit in defenders.iter().filter(|e| e.kind != EntityKind::Tank) {
-            // Preserve entrenchment instead of dragging exposed defenders across tank fire.
-            if visible.iter().any(|e| {
-                e.target == Some(unit.id)
-                    || distance(e.position, unit.position) <= weapon_reach(frame, e)
-            }) {
+            // Initially exposed defenders keep their firing position. A selected attack cohort
+            // does not acquire a new hold just by entering enemy reach after the shared launch.
+            let committed = launched && self.armored.infantry.contains(&unit.id);
+            if (launched && self.armored.held.contains(&unit.id))
+                || (!committed
+                    && visible.iter().any(|e| {
+                        e.target == Some(unit.id)
+                            || distance(e.position, unit.position) <= weapon_reach(frame, e)
+                    }))
+            {
                 held.insert(unit.id);
                 if !self.armored.held.contains(&unit.id) {
                     if let Ok(group) = UnitGroup::new([unit.id]) {

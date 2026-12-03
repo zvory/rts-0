@@ -214,6 +214,13 @@ impl IncidentResponse {
                     .any(|id| !self.contacts.contains_key(id)))
         {
             self.orders.clear();
+            if self.cohesive && changed_incident {
+                // A different protected role is a fresh engagement, not permission to reuse
+                // the preceding army's launch commitment or fixed assembly line.
+                self.rally = Default::default();
+                self.armored = Default::default();
+                self.fighting.clear();
+            }
         }
     }
     fn step_inner(

@@ -646,7 +646,7 @@ impl AiActions {
         attack_move: bool,
         queued: bool,
     ) -> Result<(), ActionError> {
-        if points.is_empty()
+        if points.len() < 2
             || points.len() > rts_protocol::MAX_FORMATION_POINTS
             || points.iter().any(|(x, y)| !x.is_finite() || !y.is_finite())
         {

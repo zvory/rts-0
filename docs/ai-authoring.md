@@ -28,7 +28,7 @@ growing down) when the snapshot shows one; `point_tanks` turns Tanks' hulls towa
 
 Use `actions.formation_move(&group, &points, attack_move, queued)` to spread a group along a
 world-space polyline with the simulator's native line/formation assignment. The helper rejects
-empty, non-finite or over-limit geometry before reserving actors; normal per-step action capacity
+fewer than two points, non-finite or over-limit geometry before reserving actors; normal per-step action capacity
 and group reservations still apply. The simulator chooses reachable body-sized destinations.
 
 An `AiFrame` contains owned entities, currently visible allies and enemies, remembered contacts,

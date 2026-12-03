@@ -593,8 +593,10 @@ this deliberately favors splash spacing over forcing every infantry unit into im
 The fixed Tank line can re-aim and retarget its advance without rebuilding its assembly slots.
 The existing Eco trace includes `defense_army` phase, shared readiness/strength values and cohort
 counts, so replay inspection can explain the decision without omniscient sensors.
-Infantry cannot independently retreat while the Tank formation remains committed. Exposed
-infantry continue holding their firing positions. The incident's existing relevance/release
+Infantry cannot independently retreat while the Tank formation remains committed. Initially held infantry continue holding their firing positions. Committed attacking infantry
+cannot acquire a new hold merely by entering the enemy firing envelope; wounded non-Tank
+pullback remains the explicit exception. A handoff to a genuinely different defended incident
+clears the old assembly/launch commitment and starts a fresh response. The incident's existing relevance/release
 policy ends the shared commitment; it does not silently reset on a single unit's readiness test.
 When there are no admitted enemy Tanks, the existing infantry-only response remains: each
 infantry responder compares nearby healthy purchase value with 90% of the enemy value around

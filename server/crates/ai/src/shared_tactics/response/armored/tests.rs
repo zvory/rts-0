@@ -278,3 +278,98 @@ fn losing_tanks_before_launch_keeps_staging_infantry_waiting() {
         )));
     }
 }
+
+fn launch_fixture(
+    response: &mut IncidentResponse,
+    start: &rts_sim::protocol::StartPayload,
+    s: &mut rts_sim::protocol::Snapshot,
+) {
+    let first = run(response, start, s);
+    for a in first {
+        if let AiActionRequest::Move { units, x, y, .. } = a {
+            let tank = s.entities.iter_mut().find(|e| e.id == units[0]).unwrap();
+            (tank.x, tank.y) = (x, y);
+            tank.facing = Some((60.5 * 32. - y).det_atan2(70.5 * 32. - x));
+        }
+    }
+    s.tick += 9;
+    run(response, start, s);
+    s.tick += 9;
+    run(response, start, s);
+    assert!(response.rally.launched());
+}
+
+#[test]
+fn committed_infantry_are_not_repinned_when_they_enter_enemy_tank_reach() {
+    let (start, mut s) = staged_fixture();
+    // This original defender holds while the other infantry form the attacking cohort.
+    s.entities.iter_mut().find(|e| e.id == 11).unwrap().x = 66.5 * 32.;
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    launch_fixture(&mut response, &start, &mut s);
+    assert!(response.armored.held.contains(&11));
+    assert!(response.armored.infantry.contains(&0));
+    s.entities.iter_mut().find(|e| e.id == 0).unwrap().x = 60.5 * 32.;
+    s.tick += 9;
+    let orders = run(&mut response, &start, &s);
+    assert!(
+        response.armored.infantry.contains(&0),
+        "the launch owns this unit even inside the14tile envelope"
+    );
+    assert!(!response.armored.held.contains(&0));
+    assert!(!orders
+        .iter()
+        .any(|a| matches!(a,AiActionRequest::HoldPosition{units,..} if units.contains(&0))));
+    assert!(
+        response.armored.held.contains(&11),
+        "initially held defenders keep their position"
+    );
+}
+
+#[test]
+fn a_distinct_defended_incident_cannot_reuse_a_previous_launch() {
+    let (start, mut s) = staged_fixture();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    launch_fixture(&mut response, &start, &mut s);
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.x = 100.5 * 32.;
+    }
+    s.tick += 9;
+    let f = AiFrame::from_host(&start, &s, 1, [], Some(&[1, 2])).unwrap();
+    let areas = [
+        DefendedArea {
+            anchor: (66.5 * 32., 60.5 * 32.),
+            radius_tiles: None,
+            members: BTreeSet::from([0, 100]),
+        },
+        DefendedArea {
+            anchor: (100.5 * 32., 60.5 * 32.),
+            radius_tiles: None,
+            members: BTreeSet::from([1]),
+        },
+    ];
+    response.prepare_defended(&f, &areas);
+    assert!(
+        response.defended.changed_incident,
+        "the enemy reached a different protected role"
+    );
+    assert!(!response.rally.launched());
+    assert!(response.armored.infantry.is_empty());
+    let mut actions = AiActions::for_frame(&f);
+    response.step_defended(
+        &f,
+        &f.owned().iter().map(|e| e.id).collect(),
+        &areas,
+        &mut actions,
+    );
+    assert!(
+        !response.rally.launched(),
+        "the new encounter needs fresh assembly and readiness"
+    );
+    assert!(!actions.into_requests().iter().any(|a| matches!(
+        a,
+        AiActionRequest::FormationMove {
+            attack_move: true,
+            ..
+        }
+    )));
+}
