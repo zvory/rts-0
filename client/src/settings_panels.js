@@ -1,4 +1,5 @@
 import { initializeMinimapSize, renderMinimapSizeControl } from "./minimap_size_control.js";
+import { initializeChatSize, renderChatSizeControl } from "./chat_size_control.js";
 import { renderDefaultZoomControl } from "./default_zoom_control.js";
 import { renderPreferredColorControl } from "./preferred_color_control.js";
 import { renderHotkeyEditor } from "./hotkey_editor.js";
@@ -11,6 +12,7 @@ export function buildSettingsTabs({
   debug = null,
 } = {}) {
   initializeMinimapSize();
+  initializeChatSize();
   return [
     {
       id: "game",
@@ -87,6 +89,7 @@ function renderGamePanel(root, game, preferredColor) {
   root.classList.add("settings-game-panel");
   renderMinimapSizeControl(root);
   renderDefaultZoomControl(root);
+  renderChatSizeControl(root);
   if (game?.prediction) renderPredictionControl(root, game.prediction);
   if (game?.exclusiveFullscreen) {
     renderExclusiveFullscreenControl(root, game.exclusiveFullscreen);
@@ -102,23 +105,21 @@ function renderGamePanel(root, game, preferredColor) {
 }
 
 function renderExperimentalGraphicsControl(root, control) {
-  const label = document.createElement("label");
-  label.className = "settings-toggle";
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  input.id = "experimental-graphics-toggle";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "experimental-graphics-toggle";
+  button.className = "settings-toggle";
+  button.setAttribute("role", "switch");
   const sync = () => {
     const state = control.state?.() || {};
-    input.checked = state.enabled === true;
-    input.disabled = state.available === false;
+    button.setAttribute("aria-checked", String(state.enabled === true));
+    button.textContent = `Use experimental graphics: ${state.enabled === true ? "on" : "off"}`;
+    button.disabled = state.available === false;
   };
-  input.addEventListener("change", () => { control.onToggle?.(); sync(); });
-  label.appendChild(input);
-  const text = document.createElement("span");
-  text.textContent = " Use experimental graphics";
-  label.appendChild(text);
-  root.appendChild(label);
+  button.addEventListener("click", () => { control.onToggle?.(); sync(); });
+  root.appendChild(button);
   sync();
+  control.onMount?.(sync);
 }
 
 function renderProjectedUnitShadowControl(root, projectedUnitShadows) {
