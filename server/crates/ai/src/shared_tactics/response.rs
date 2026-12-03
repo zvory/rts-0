@@ -5,6 +5,7 @@ use crate::sdk::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+mod armored;
 mod cohesion;
 mod defended;
 pub(crate) use defended::DefendedArea;
@@ -18,6 +19,7 @@ pub(crate) struct IncidentResponse {
     /// Eco opt-in: ready Tanks still approaching an armored incident form a rally line.
     rally_tanks: bool,
     rally: super::rally_line::RallyLine,
+    armored: armored::ArmoredFormation,
     prepared_defended_tick: Option<u32>,
     fighting: BTreeMap<u32, bool>,
     release_cleared_contacts: bool,
@@ -55,6 +57,18 @@ fn on_home_half(position: Point, home: Point, enemy: Point) -> bool {
 }
 
 impl IncidentResponse {
+    pub(crate) fn diagnostic(&self) -> Option<String> {
+        if !self.cohesive || !self.contacts.values().any(|c| c.kind == EntityKind::Tank) {
+            return None;
+        }
+        Some(format!(
+            "defense_army phase={:?} ready={} friendly_value={:.0} enemy_value={:.0} tanks={} held_infantry={} staged_infantry={}",
+            self.rally.phase(), self.armored.ready, self.armored.friendly_value,
+            self.armored.enemy_value, self.armored.tanks,
+            self.armored.held.len(), self.armored.infantry.len(),
+        ))
+    }
+
     pub(crate) fn recon_target(&self, frame: &AiFrame) -> Option<Point> {
         self.contacts
             .iter()
@@ -200,6 +214,13 @@ impl IncidentResponse {
                     .any(|id| !self.contacts.contains_key(id)))
         {
             self.orders.clear();
+            if self.cohesive && changed_incident {
+                // A different protected role is a fresh engagement, not permission to reuse
+                // the preceding army's launch commitment or fixed assembly line.
+                self.rally = Default::default();
+                self.armored = Default::default();
+                self.fighting.clear();
+            }
         }
     }
     fn step_inner(
@@ -225,6 +246,7 @@ impl IncidentResponse {
             self.fighting.clear();
             // A later incident plans its own line rather than reusing this one's anchor.
             self.rally = Default::default();
+            self.armored = Default::default();
             return ResponsePlan {
                 active: BTreeSet::new(),
                 released: std::mem::take(&mut self.responders),

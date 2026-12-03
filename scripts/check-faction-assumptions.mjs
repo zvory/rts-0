@@ -388,6 +388,8 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/shared_tactics/response.rs",
   // Eco opts into Kriegsia infantry/armor recruitment and cohesion; value uses AiRulebook.
   "server/crates/ai/src/shared_tactics/response/cohesion.rs",
+  // Eco's opt-in combined-arms response uses catalog-derived values and explicit Tank roles.
+  "server/crates/ai/src/shared_tactics/response/armored.rs",
   // Pressure's staging formation, shared with Eco, places the Kriegsia Tank rank behind infantry.
   "server/crates/ai/src/shared_tactics/staging.rs",
   // Eco's rally line routes, points and advances its Kriegsia Tanks (EntityKind::Tank reach).

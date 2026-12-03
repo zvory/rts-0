@@ -545,8 +545,9 @@ An unpaid Build order remains tracked while the Engineer waits for resources; on
 stuck travel recovery applies. Other profiles retain their existing submitted-build expiry policy.
 Eco reuses the same SDK wounded-unit helper called by Pressure and Rush, with its default
 15-HP threshold, three-tile backward Move, and 45-tick ownership window. Its combat roster
-(Riflemen, Machine Gunners, Panzerfausts and Tanks) is eligible when a visible enemy targets a
-wounded member and another healthy combat member remains. Pullback runs before mobilization;
+(Riflemen, Machine Gunners and Panzerfausts) is eligible when a visible enemy targets a
+wounded member and another healthy infantry member remains. Tanks never use this wounded-unit
+pullback. Pullback runs before mobilization;
 active retreaters are excluded from response recruitment, infantry posts, armor routes and the
 Engineer screen. When the helper releases a unit, response or defensive movement is reissued,
 rather than leaving its retreat order in place. It can retreat again if it remains targeted;
@@ -567,24 +568,41 @@ the same guard's anchor; arrival at a genuinely distinct protected role can star
 Visible irrelevance or observable clear ground releases active commitment immediately; fog,
 concealment and smoke preserve uncertain contacts for up to 30 seconds. Pressure's default
 home-half policy remains unchanged. Eco recruits infantry worth at least 150% of admitted enemy
-purchase value scaled by last observed remaining HP (rounded up to whole resources), then separately recruits two Tanks per admitted enemy Tank. Remembered contacts retain the last observed health discount; hidden health is never queried. Armor concentrates on
-one armored incident (the largest nearby enemy Tank cluster), rather than splitting by each Tank's
-nearest attacker. Recruitment alone does not authorize an attack: each responder counts healthy
-purchase value within 15 tiles of itself against visible enemy combat value
-within 15 tiles of the contact. At 90% of nearby enemy fighting value it stops local pullbacks and attack-moves. Tank support counts within ten tiles and infantry support within fifteen tiles; the two-to-one
-Tank target applies only to recruitment, with no separate local Tank-count veto. A ready Tank still more
-than 12 tiles from the armored incident does not charge: it joins a rally line
-(`shared_tactics/rally_line.rs`) where its ground route to the enemy Tank cluster first comes within 15
-tiles of it, perpendicular to the cluster, in ranks of at most six; every slot must see that rally point over
-open ground, so the line never splits across water. Later recruits take slots on the same line. When 75% stand in their slots (or 15 seconds after half do) the line points at the
-enemy, and when 75% face within 20 degrees (or after 3 seconds) every Tank attack-moves in its own lane
-to seven tiles past the cluster, never waiting for stragglers; it keeps advancing until the incident
-releases. Tanks already within 12 tiles keep the direct response below. Otherwise units use Move to
-rally outside observed weapon ranges plus two tiles (Tanks conservatively use the public 14-tile
-stationary maximum because enemy ramp timers are private); under-fire units retreat first and known-world
-routes must not deepen their initial exposure. A change between gathering and fighting immediately
-replaces the old order. No safe route falls back to Hold Position. This policy uses fog-filtered
-observations, not omniscient combat strength. Retreaters are excluded from recruitment, and responder
+purchase value scaled by last observed remaining HP (rounded up to whole resources), then separately recruits two Tanks per admitted enemy Tank. Remembered contacts retain the last observed health discount; hidden health is never queried. The defensive armored response concentrates on one armored incident (the largest nearby enemy
+Tank cluster) and uses one shared launch decision. Tanks form a fixed rally line 15 tiles short of
+that cluster along their ground route. The initial anchor does not chase the enemy. Infantry
+already targeted by a visible enemy or within a visible weapon's reach receive Hold Position so
+that they keep or establish entrenchment; wounded-infantry pullback still has priority.
+Other recruited infantry use the native FormationMove command to spread along a broad concave
+on the friendly side of the enemy, roughly 20 tiles away. The cached line remains until it leaves
+the 15–25 tile distance band, its membership changes, or an idle unit is stranded outside the band;
+travelling reinforcements do not continually reset it. Infantry use ranks of at most 24, with roughly two-tile spacing along each arc and between
+ranks, rather than squeezing a large force onto one line. The front rank maintains the distance
+band; additional ranks stand farther back.
+The army compares the combined health-adjusted responder value within 15 tiles of the Tank rally
+against visible enemy value within 15 tiles of the armored incident. At 90% strength it may launch;
+assembly/facing timeouts never override this strength gate. The Tank-ready trigger is literal:
+if there are no friendly Tanks, or they are all lost before launch, staging infantry wait for
+replacement Tanks rather than receiving an infantry-only charge fallback. Exposed infantry
+still hold/fight, and wounded non-Tank pullback still takes priority. When 75% of the Tanks reach their slots
+(or 15 seconds after half do), they point toward the enemy. Once 75% face it (or after three
+seconds), a ready army launches Tanks and staging infantry on the same decision. Infantry launch
+with attack-formation orders translating their broad lanes through the enemy rather than
+collapsing onto one shared destination. Outer lanes may flank beyond a narrow enemy cluster;
+this deliberately favors splash spacing over forcing every infantry unit into immediate range.
+The fixed Tank line can re-aim and retarget its advance without rebuilding its assembly slots.
+The existing Eco trace includes `defense_army` phase, shared readiness/strength values and cohort
+counts, so replay inspection can explain the decision without omniscient sensors.
+Infantry cannot independently retreat while the Tank formation remains committed. Initially held infantry continue holding their firing positions. Committed attacking infantry
+cannot acquire a new hold merely by entering the enemy firing envelope; wounded non-Tank
+pullback remains the explicit exception. A handoff to a genuinely different defended incident
+clears the old assembly/launch commitment and starts a fresh response. The incident's existing relevance/release
+policy ends the shared commitment; it does not silently reset on a single unit's readiness test.
+When there are no admitted enemy Tanks, the existing infantry-only response remains: each
+infantry responder compares nearby healthy purchase value with 90% of the enemy value around
+its contact, attacking if ready and otherwise using safe rear staging positions. Other profiles
+and Eco's strategic offensive rules are unchanged. All decisions use fog-filtered observations.
+Retreaters are excluded from recruitment, and responder
 orders cannot be overwritten by normal frontier/armor maintenance. Released guards get fresh
 assignments; only the initial cover wave controls expansion lead time. Engineer dispatch
 requires the infantry lead and a known terrain route to the actual Depot perimeter with no visible
@@ -620,10 +638,10 @@ existing separate overlay sink after the legacy core; the refactor does not merg
   and wave flow. Its mission is the current enemy objective. The economic strategy still computes
   producer rally setup before movement and retains its existing handoff timing.
 
-This is a structural boundary, **not yet a shared engagement policy**. Eco's per-unit 90% readiness,
-launched Tank persistence, incident release and return-to-post behavior are deliberately preserved.
-A future coordinated engage/withdraw decision should live inside the army controller above its
-infantry and Tank executors; changing those rules is a separate, explicit behavior change.
+The interface is shared, while engagement policy remains profile-owned. Eco's defensive armored
+response now coordinates the Tank rally and infantry launch as one force, as described above;
+infantry-only incidents and strategic offensives retain their separate existing rules. Further
+policy changes belong above the infantry and Tank executors rather than in a competing host overlay.
 
 For behavior-preserving refactors, run baseline and changed `ai-matchup` binaries with identical
 profiles, map, seed and tick cap, saving each run with `--save-replay <case> --replay-dir <dir>`.

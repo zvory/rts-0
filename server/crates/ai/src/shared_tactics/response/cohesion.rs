@@ -1,15 +1,9 @@
 //! Eco's opt-in concentration gate. Other profiles retain their original response orders.
 use super::*;
 use crate::sdk::WorldQueries;
-use crate::shared_tactics::rally_line::{RallyLine, RallyPhase};
-/// A ready Tank farther than this from the enemy Tank cluster joins the rally line; a Tank already
-/// this close is in the fight and keeps the direct response.
-const RALLY_MIN_TILES: f32 = 12.;
-/// The rally line advances this far past the enemy Tank cluster.
-const RALLY_PAST_TILES: f32 = 7.;
 use rts_rules::math::GameplayMath as _;
 
-fn fighting_value(book: AiRulebook, unit: &AiEntity) -> f64 {
+pub(super) fn fighting_value(book: AiRulebook, unit: &AiEntity) -> f64 {
     if unit.health.current == 0 || unit.health.maximum == 0 {
         return 0.;
     }
@@ -32,7 +26,7 @@ pub(super) fn weapon_reach(frame: &AiFrame, unit: &AiEntity) -> f32 {
     (range.max(0.) + trench) * frame.map().tile_size as f32
 }
 impl IncidentResponse {
-    fn armor_target(&self, size: f32) -> Option<Point> {
+    pub(super) fn armor_target(&self, size: f32) -> Option<Point> {
         // Concentrate on one armored incident. Independently choosing every Tank's nearest
         // enemy would split the reserve between attacks and recreate piecemeal arrivals.
         self.contacts
@@ -146,23 +140,26 @@ impl IncidentResponse {
         actions: &mut AiActions,
     ) {
         let size = frame.map().tile_size as f32;
-        let radius = 15. * size;
-        let visible: Vec<_> = frame
+        if let Some(enemy) = self.armor_target(size).filter(|_| self.rally_tanks) {
+            self.order_armored(frame, eligible, book, actions, enemy);
+            return;
+        }
+        self.armored = Default::default();
+        self.rally = Default::default();
+        // Infantry-only incidents retain their existing local response policy. Tanks are
+        // not recruited for these incidents, and armored incidents use the one force above.
+        let visible = frame
             .visible_enemies()
             .iter()
-            .filter(|e| {
-                e.health.current > 0
-                    && (e.kind.is_unit() || e.kind.is_building())
-                    && weapon_reach(frame, e) > 0.
-            })
-            .collect();
-        let defenders: Vec<_> = frame
+            .filter(|e| e.health.current > 0 && weapon_reach(frame, e) > 0.)
+            .collect::<Vec<_>>();
+        let defenders = frame
             .owned()
             .iter()
             .filter(|e| {
-                eligible.contains(&e.id) && e.health.current > 0 && self.responders.contains(&e.id)
+                eligible.contains(&e.id) && self.responders.contains(&e.id) && e.health.current > 0
             })
-            .collect();
+            .collect::<Vec<_>>();
         let rear = frame
             .owned()
             .iter()
@@ -175,136 +172,58 @@ impl IncidentResponse {
         } else {
             defenders.first().map_or((0., 0.), |e| e.position)
         };
-        let responders = &self.responders;
-        self.orders.retain_issued(|id, _| responders.contains(&id));
+        self.orders
+            .retain_issued(|id, _| self.responders.contains(&id));
         self.fighting.retain(|id, _| self.responders.contains(id));
-        let armor: Vec<_> = defenders
-            .iter()
-            .filter(|e| e.kind == EntityKind::Tank)
-            .map(|e| e.id)
-            .collect();
-        let columns = (armor.len() as f32).det_sqrt().ceil().max(1.) as usize;
-        let queries = std::cell::LazyCell::new(|| WorldQueries::new(frame));
-        // Placement reservations only: each unit still decides independently whether
-        // to fight. Preserve valid old destinations before any fallback search runs.
-        let mut retreat_posts: BTreeMap<u32, Point> = BTreeMap::new();
-        for unit in defenders.iter().filter(|e| e.kind == EntityKind::Tank) {
-            if self.fighting.get(&unit.id) != Some(&false) {
-                continue;
-            }
-            if let Some(point) = self.orders.issued(unit.id).map(|i| &i.target) {
-                if retreat_posts
-                    .values()
-                    .all(|p| distance(*p, *point) >= 2. * size - 0.01)
-                    && retreat_route(frame, &queries, unit, *point, &visible).is_some()
-                {
-                    retreat_posts.insert(unit.id, *point);
-                }
-            }
-        }
-        let mut line: Vec<u32> = Vec::new();
         for unit in &defenders {
-            let contact = self
-                .contacts
-                .values()
-                .filter(|c| unit.kind != EntityKind::Tank || c.kind == EntityKind::Tank)
-                .min_by(|a, b| {
-                    distance(unit.position, a.position)
-                        .total_cmp(&distance(unit.position, b.position))
-                });
-            let Some(contact) = contact else { continue };
-            let target = if unit.kind == EntityKind::Tank {
-                self.armor_target(size).unwrap_or(contact.position)
-            } else {
-                contact.position
+            let Some(contact) = self.contacts.values().min_by(|a, b| {
+                distance(unit.position, a.position).total_cmp(&distance(unit.position, b.position))
+            }) else {
+                continue;
             };
-            // Count forces that can actually support this unit and this engagement, not distant
-            // commitments. Use visible enemy reinforcements too, even outside admitted incidents.
-            let enemies: Vec<_> = visible
+            let target = contact.position;
+            let hostile: f64 = visible
                 .iter()
-                .filter(|e| distance(e.position, target) <= radius)
-                .collect();
-            let enemy_value: f64 = enemies.iter().map(|e| fighting_value(book, e)).sum();
-            let enemy_value = if enemy_value > 0. {
-                enemy_value
+                .filter(|e| distance(e.position, target) <= 15. * size)
+                .map(|e| fighting_value(book, e))
+                .sum();
+            let hostile = if hostile > 0. {
+                hostile
             } else {
                 f64::from(contact.value)
             };
-            // Tank support counts inside the compact ten-tile core; infantry support has
-            // the usual fifteen-tile radius. Composition does not impose another veto:
-            // infantry and armor together may provide the90% needed to fight.
-            let friendly_value: f64 = defenders
+            let friendly: f64 = defenders
                 .iter()
-                .filter(|e| {
-                    distance(e.position, unit.position)
-                        <= if e.kind == EntityKind::Tank {
-                            10. * size
-                        } else {
-                            radius
-                        }
-                })
+                .filter(|e| distance(e.position, unit.position) <= 15. * size)
                 .map(|e| fighting_value(book, e))
                 .sum();
-            let ready = friendly_value >= enemy_value * 0.9;
-            if unit.kind == EntityKind::Tank && self.rally_tanks {
-                let launched = self.rally.launched() && self.rally.has_slot(unit.id);
-                if launched || (ready && distance(unit.position, target) > RALLY_MIN_TILES * size) {
-                    line.push(unit.id);
-                    self.orders.take_issued(unit.id);
-                    retreat_posts.remove(&unit.id);
-                    continue;
-                }
-            }
+            let ready = friendly >= hostile * 0.9;
             let cached = self
                 .orders
                 .issued(unit.id)
-                .map(|i| (i.tick, i.target))
-                .filter(|(tick, p)| {
+                .filter(|i| {
                     self.fighting.get(&unit.id) == Some(&false)
-                        && (unit.kind == EntityKind::Tank
-                            || frame.tick().saturating_sub(*tick) < 90)
+                        && frame.tick().saturating_sub(i.tick) < 90
                         && visible.iter().all(|e| {
                             distance(unit.position, e.position)
                                 >= weapon_reach(frame, e) + 2. * size
                         })
-                        && visible
-                            .iter()
-                            .all(|e| distance(*p, e.position) >= weapon_reach(frame, e) + 2. * size)
-                        && (unit.kind != EntityKind::Tank || retreat_posts.get(&unit.id) == Some(p))
+                        && visible.iter().all(|e| {
+                            distance(i.target, e.position) >= weapon_reach(frame, e) + 2. * size
+                        })
                 })
-                .map(|(_, p)| p);
-            let destination = if ready {
+                .map(|i| i.target);
+            let point = if ready {
                 Some(target)
             } else {
-                let slot = armor
-                    .iter()
-                    .position(|id| *id == unit.id)
-                    .map(|i| {
-                        (
-                            (i % columns) as f32 - (columns - 1) as f32 / 2.,
-                            (i / columns) as f32,
-                        )
-                    })
-                    .unwrap_or((0., 0.));
-                let occupied = if unit.kind == EntityKind::Tank {
-                    retreat_posts
-                        .iter()
-                        .filter(|(id, _)| **id != unit.id)
-                        .map(|(_, p)| *p)
-                        .collect::<Vec<_>>()
-                } else {
-                    Vec::new()
-                };
-                cached
-                    .or_else(|| staging_point(frame, unit, target, rear, &visible, slot, &occupied))
+                cached.or_else(|| staging_point(frame, unit, target, rear, &visible, (0., 0.), &[]))
             };
-            let changed_mode = self.fighting.get(&unit.id) != Some(&ready);
-            if changed_mode && !ready {
+            let changed = self.fighting.get(&unit.id) != Some(&ready);
+            if changed && !ready {
                 actions.announce(crate::sdk::AiChatTag::InsufficientForces);
             }
-            let Some(point) = destination else {
-                retreat_posts.remove(&unit.id);
-                if changed_mode || self.orders.take_issued(unit.id).is_some() {
+            let Some(point) = point else {
+                if changed || self.orders.take_issued(unit.id).is_some() {
                     if let Ok(group) = UnitGroup::new([unit.id]) {
                         let _ = actions.hold_position(&group, false);
                     }
@@ -312,20 +231,13 @@ impl IncidentResponse {
                 self.fighting.insert(unit.id, ready);
                 continue;
             };
-            if unit.kind == EntityKind::Tank {
-                if ready {
-                    retreat_posts.remove(&unit.id);
-                } else {
-                    retreat_posts.insert(unit.id, point);
-                }
-            }
             let unsafe_goal = !ready
                 && self.orders.issued(unit.id).is_some_and(|i| {
                     visible.iter().any(|e| {
                         distance(i.target, e.position) < weapon_reach(frame, e) + 2. * size
                     })
                 });
-            let reissue = changed_mode
+            let reissue = changed
                 || unsafe_goal
                 || self.orders.issued(unit.id).is_none_or(|i| {
                     distance(i.target, point) >= size
@@ -334,71 +246,24 @@ impl IncidentResponse {
                 });
             if reissue {
                 if let Ok(group) = UnitGroup::new([unit.id]) {
-                    let mut retreat_move = false;
-                    let result = if ready {
+                    let sent = if ready {
                         actions.attack_move(&group, point.0, point.1, false)
-                    } else if unit.kind == EntityKind::Tank {
-                        if let Some(route) = retreat_route(frame, &queries, unit, point, &visible) {
-                            let points = crate::sdk::ground_route_corners(&route)
-                                .into_iter()
-                                .skip(1)
-                                .take(24)
-                                .collect::<Vec<_>>();
-                            if let Some((first, rest)) = points.split_first() {
-                                retreat_move = true;
-                                actions.move_route(&group, *first, rest)
-                            } else {
-                                actions.hold_position(&group, false)
-                            }
-                        } else {
-                            actions.hold_position(&group, false)
-                        }
                     } else {
-                        retreat_move = true;
                         actions.move_group(&group, point.0, point.1, false)
                     };
-                    if result.is_ok() {
-                        if changed_mode {
-                            if ready {
-                                actions.announce(crate::sdk::AiChatTag::Counterattacking);
-                            } else if retreat_move {
-                                actions.announce(crate::sdk::AiChatTag::RetreatOverwhelmed);
-                            }
+                    if sent.is_ok() {
+                        if changed {
+                            actions.announce(if ready {
+                                crate::sdk::AiChatTag::Counterattacking
+                            } else {
+                                crate::sdk::AiChatTag::RetreatOverwhelmed
+                            });
                         }
                         self.orders.note_issued(unit.id, frame.tick(), point);
                         self.fighting.insert(unit.id, ready);
                     }
                 }
             }
-        }
-        self.step_rally(frame, actions, &line, size);
-    }
-    /// Lines up ready approaching Tanks on the armored incident, then advances them through it.
-    fn step_rally(&mut self, frame: &AiFrame, actions: &mut AiActions, line: &[u32], size: f32) {
-        let Some(enemy) = self.armor_target(size).filter(|_| !line.is_empty()) else {
-            self.rally = RallyLine::default();
-            return;
-        };
-        let members: Vec<_> = frame
-            .owned()
-            .iter()
-            .filter(|e| line.contains(&e.id))
-            .collect();
-        let n = members.len().max(1) as f32;
-        let centre = members.iter().fold((0., 0.), |a, e| {
-            (a.0 + e.position.0 / n, a.1 + e.position.1 / n)
-        });
-        let (dx, dy) = (enemy.0 - centre.0, enemy.1 - centre.1);
-        let length = dx.det_hypot(dy).max(1.);
-        let past = RALLY_PAST_TILES * size / length;
-        let goal = (enemy.0 + dx * past, enemy.1 + dy * past);
-        let before = self.rally.phase();
-        let phase = self.rally.step(frame, actions, line, enemy, goal);
-        if phase == RallyPhase::Advancing && before != RallyPhase::Advancing {
-            actions.announce(crate::sdk::AiChatTag::Counterattacking);
-        }
-        for id in line {
-            self.fighting.insert(*id, phase == RallyPhase::Advancing);
         }
     }
 }
@@ -493,4 +358,4 @@ fn staging_point(
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

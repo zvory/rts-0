@@ -35,6 +35,10 @@ impl Default for DefenseAssignments {
     }
 }
 impl DefenseAssignments {
+    pub(super) fn diagnostic(&self) -> Option<String> {
+        self.response.diagnostic()
+    }
+
     #[cfg(test)]
     pub(super) fn assigned_sentry_posts(&self) -> &BTreeMap<u32, (f32, f32)> {
         self.sentries.posts()
@@ -171,9 +175,15 @@ impl DefenseAssignments {
             .collect();
         // Reuse Pressure/Rush's shared wounded-unit policy. It must keep command ownership
         // during combat responses as well as ordinary defensive post maintenance.
-        let pullback = self
-            .pullback
-            .step(frame, &members, PullbackParams::default(), actions);
+        let infantry_members = frame
+            .owned()
+            .iter()
+            .filter(|e| infantry(e.kind))
+            .map(|e| e.id)
+            .collect::<Vec<_>>();
+        let pullback =
+            self.pullback
+                .step(frame, &infantry_members, PullbackParams::default(), actions);
         for id in pullback.active.iter().chain(&pullback.released) {
             self.posts.release_hold(*id);
             self.expansion.drop_pulled_back(*id);

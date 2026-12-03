@@ -85,7 +85,8 @@ impl<'a> AiActionContext<'a> {
             .flat_map(|action| {
                 let (units, hold): (&[u32], bool) = match action {
                     AiActionRequest::HoldPosition { units, .. } => (units, true),
-                    AiActionRequest::Move { units, .. }
+                    AiActionRequest::FormationMove { units, .. }
+                    | AiActionRequest::Move { units, .. }
                     | AiActionRequest::AttackMove { units, .. }
                     | AiActionRequest::Attack { units, .. }
                     | AiActionRequest::ClearObstacleArea { units, .. }
