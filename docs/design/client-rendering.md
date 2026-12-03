@@ -168,6 +168,17 @@ footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbac
 kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
 the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
 
+Experimental tank traps select the user-approved grounded four-view atlas in
+`client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
+silhouette spans 32 world pixels without changing the one-tile collision/selection footprint.
+Bodies use fixed neutral steel colors, with no team tint. The three supporting beam ends
+share the model's ground plane. Fifteen oriented boxes from that same model provide
+sun-projected shadows only while the experimental atlas is ready and enabled. A pooled
+entity-owned ground mark combines a translucent support-triangle imprint with darker
+patches at the three feet; it never blinks and leaves the actual terrain visible. These
+marks follow normal building visibility/removal rather than persistent combat-decal history.
+Normal graphics, pending assets and failed assets retain the existing imperative tank trap.
+
 The same preference selects the user-approved sixteen-direction Tank hull and connected
 turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
 each rounded to 22.5-degree steps; the modeled turret-ring offset follows the hull independently.
