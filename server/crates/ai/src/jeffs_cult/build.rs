@@ -515,8 +515,7 @@ fn next_building(frame: &AiFrame, census: &Census, gate: ExpansionGate) -> Optio
     if nexuses < 2 && gate.site {
         // An earlier natural (after the first or second Adept) dies to Rush: 3 Nexuses lost
         // against Rush before 10:00 in 32 games -> 6-11.
-        return (adepts >= NATURAL_AFTER_ADEPTS || seconds >= NATURAL_BY_SECONDS)
-            .then_some(NEXUS);
+        return (adepts >= NATURAL_AFTER_ADEPTS || seconds >= NATURAL_BY_SECONDS).then_some(NEXUS);
     }
     if portals < 2 {
         return Some(PORTAL);
