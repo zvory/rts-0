@@ -1322,7 +1322,8 @@ pub(super) fn push_keep_home(observation: &AiObservation, memory: &AiDecisionMem
     } else {
         memory.home_tank_reserve()
     };
-    reserve.saturating_sub(usize::from(home_tank_alive))
+    // Jeff's AI V1.1 (`masspush`, `pushclock`) keeps only the home Tank back.
+    jeff_v1_1::mass_push::keep_home(observation, memory, reserve.saturating_sub(usize::from(home_tank_alive)))
 }
 
 /// The most Tanks Jeff's AI V1.1's push leaves at home, the home Tank included.

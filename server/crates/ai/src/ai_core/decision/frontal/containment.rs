@@ -333,6 +333,25 @@ pub(super) fn issue_expansion_containment_wave(
             Some(ready) => !ready,
             None => memory.recent_enemy_tanks() + lead_needed > tanks.len() + joining,
         };
+        // Jeff's AI V1.1 (`pushclock`) sends its first push on the clock whatever it weighs.
+        let launch_outnumbered = launch_outnumbered
+            && !jeff_v1_1::mass_push::clock_due(observation, memory, tanks.len() + joining);
+        // Jeff's AI V1.1 (`masspush`) leaves with most of its army gathered.
+        let mass_gathered = {
+            let units: Vec<u32> = tanks
+                .iter()
+                .copied()
+                .chain(riflemen.iter().copied())
+                .chain(std::iter::once(scout))
+                .collect();
+            jeff_v1_1::mass_push::gathered(
+                observation,
+                memory,
+                &units,
+                formation_center,
+                assembly_elapsed,
+            )
+        };
         // Nor while enemy Tanks shelling a base outnumber the home Tanks near them.
         let home_outgunned = push_uses_available_armor && memory.home_outgunned;
         // The live Jeff's push waits while enemies hold its natural before the Depot is up: its
@@ -351,6 +370,7 @@ pub(super) fn issue_expansion_containment_wave(
                 && !launch_outnumbered
                 && !home_outgunned
                 && !natural_held
+                && mass_gathered
         };
         if !assembly_ready {
             if formation_command_due(memory, observation.tick) {

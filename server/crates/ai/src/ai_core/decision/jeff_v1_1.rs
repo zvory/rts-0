@@ -17,6 +17,7 @@ pub(super) mod home_guard;
 pub(super) mod hunt;
 pub(super) mod later_intel;
 pub(crate) mod matchup;
+pub(super) mod mass_push;
 pub(super) mod meth_strike;
 pub(super) mod nat_guns;
 pub(super) mod natclear;
