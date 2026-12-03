@@ -5,7 +5,8 @@
 //! seconds after half of them do, every Tank points at the enemy. When 75% face within 20 degrees
 //! of it, or after 3 seconds, every Tank attack-moves along its own lane to its slot shifted
 //! forward to the goal; stragglers are never waited for. New Tanks get slots on the same line; the
-//! line itself moves only once, if the enemy moves more than 8 tiles before launch.
+//! strategic line itself moves only once, if the enemy moves more than 8 tiles before launch.
+//! Defensive combined-arms staging supplies its shared geometry through `stage` instead.
 use super::{distance, Point};
 use crate::sdk::{
     AiActions, AiEntity, AiEntityState, AiFrame, EntityKind, UnitGroup, WorldQueries,
@@ -142,12 +143,27 @@ pub(crate) fn gate(ready: usize, total: usize, elapsed: Option<u32>, limit: u32)
 }
 
 impl RallyLine {
-    /// Defensive combined-arms assembly keeps its first planned tank line.
+    /// Defensive combined-arms assembly receives its geometry from the shared staging plan.
     pub(crate) fn fixed() -> Self {
         Self {
             fixed_anchor: true,
             ..Self::default()
         }
+    }
+
+    /// Rebuild both slots and phase timing when the shared defensive staging plan moves.
+    /// Launched forces keep their commitment and are never pulled back into assembly.
+    pub(crate) fn stage(&mut self, rally: Point, enemy: Point, goal: Point) {
+        if self.launched() {
+            return;
+        }
+        self.anchor = Some((rally, unit_vec(sub(enemy, rally))));
+        self.enemy = enemy;
+        self.shift = sub(goal, rally);
+        self.phase = RallyPhase::Forming;
+        self.phase_since = None;
+        self.slots.clear();
+        self.issued.clear();
     }
 
     /// A line whose rally point stands `tiles` short of the enemy along the route.
@@ -230,6 +246,7 @@ impl RallyLine {
                         }
                         let p = (want.0 + dx as f32 * tile, want.1 + dy as f32 * tile);
                         if ok(p)
+                            && (!self.fixed_anchor || dot(sub(p, rally), forward) <= 0.01)
                             && sees_rally(p)
                             && used.iter().all(|u| distance(*u, p) >= gap * 0.9)
                         {

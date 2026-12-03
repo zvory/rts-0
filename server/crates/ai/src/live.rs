@@ -313,6 +313,7 @@ pub struct AiController {
     /// Jeff's AI V1.1: since when each attack-held unit has had no enemy near (`release_quiet_fights`).
     quiet_since: BTreeMap<u32, u32>,
     last_decision_trace: Option<AiDecisionTraceSnapshot>,
+    last_rule_decision_tick: Option<u32>,
     last_debug_map_layers: Vec<ObserverMapAnalysisLayer>,
     custom_strategy: Option<Box<dyn AiStrategy>>,
     chat: chat::AiChat,
@@ -342,6 +343,12 @@ impl AiController {
         &self.memory
     }
 
+    /// Captured only for an actual invocation at this tick, never a replay AI rerun.
+    pub(crate) fn recorded_rule_state(&self, tick: u32) -> Option<crate::RecordedRuleState> {
+        (self.behavior_profile_id == ECO_AI_ID && self.last_rule_decision_tick == Some(tick))
+            .then(|| self.eco_strategy.recorded_state(tick, self.player))
+    }
+
     pub fn new(player: u32) -> Self {
         Self::with_profile_id(player, DEFAULT_LIVE_PROFILE_ID)
     }
@@ -369,6 +376,7 @@ impl AiController {
             active_attack_units: BTreeMap::new(),
             quiet_since: BTreeMap::new(),
             last_decision_trace: None,
+            last_rule_decision_tick: None,
             last_debug_map_layers: Vec::new(),
             custom_strategy: None,
             chat: Default::default(),
@@ -627,6 +635,7 @@ impl AiController {
             );
             self.pending_builds.record_commands(tick, &commands);
             if self.behavior_profile_id == ECO_AI_ID {
+                self.last_rule_decision_tick = Some(tick);
                 self.last_decision_trace = Some(AiDecisionTraceSnapshot {
                     player_id: self.player,
                     profile_id: self.profile_id,

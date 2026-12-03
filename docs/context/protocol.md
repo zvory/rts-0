@@ -1,7 +1,5 @@
 # Capsule: wire protocol
 
-Wire protocol changes.
-
 ## Read first
 - [docs/design/protocol.md](../design/protocol.md) — wire protocol
   - §2.0 Boundary authority and guardrails
@@ -12,6 +10,7 @@ Wire protocol changes.
   - §2.4.1 Boundary inventory
   - §2.5 `Event` (transient, one snapshot only)
   - §2.5.1 Projection contract summary
+  - Local replay AI rule diagnostics — opt-in sidecar
   - §2.6 Replay playback state and vision
   - §2.7 Observer analysis state
   - Three Dao Pavilion vocabulary
@@ -27,7 +26,7 @@ Wire protocol changes.
 - `server/crates/protocol/src/{client_message,server_message,lib}.rs` — Rust wire
   DTOs
 - `server/crates/contract/src/lib.rs` — shared semantic DTOs re-exported by protocol
-- `server/src/protocol.rs` — server-shell adapter for typed kind conversion and legacy imports
+- `server/src/protocol.rs` — typed kind conversion and legacy imports
 - `server/crates/sim/src/protocol.rs` — sim-facing adapter for typed kind conversion
 - `client/src/protocol.js` — mirror; must agree on every tag, field name, and shape
 - `server/src/map_handoffs.rs` + `client/src/map_editor_handoff.js` — one-use HTTP Map Editor ↔
@@ -35,7 +34,7 @@ Wire protocol changes.
 - `server/src/lobby/mod.rs` + `client/src/config.js` — `PLAYER_PALETTE` cross-surface mirror,
   checked by `node tests/protocol_parity.mjs`
 
-## Current lobby fields
+## Lobby fields
 - `setName { name }` updates the sender's sanitized name during the lobby
   phase; countdown and in-game requests are ignored.
 - `chatSend` is routed; lobby chat is ephemeral and game chat uses `chatLog[]`.

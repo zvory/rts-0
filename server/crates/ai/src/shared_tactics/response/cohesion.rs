@@ -66,7 +66,9 @@ impl IncidentResponse {
                 && frame.owned().iter().any(|u| {
                     u.id == *id
                         && u.health.current > 0
-                        && (u.kind != EntityKind::Tank || tanks_required > 0)
+                        && (u.kind != EntityKind::Tank
+                            || tanks_required > 0
+                            || self.rally.launched())
                 })
         });
         let armor_target = self.armor_target(frame.map().tile_size as f32);
@@ -140,7 +142,18 @@ impl IncidentResponse {
         actions: &mut AiActions,
     ) {
         let size = frame.map().tile_size as f32;
-        if let Some(enemy) = self.armor_target(size).filter(|_| self.rally_tanks) {
+        if let Some(enemy) = self
+            .armor_target(size)
+            .or_else(|| {
+                // Losing the last enemy Tank does not send a launched counterattack back into
+                // local infantry retreat logic while the defensive battle is still active.
+                self.rally
+                    .launched()
+                    .then(|| self.contacts.values().next().map(|c| c.position))
+                    .flatten()
+            })
+            .filter(|_| self.rally_tanks)
+        {
             self.order_armored(frame, eligible, book, actions, enemy);
             return;
         }
@@ -198,6 +211,11 @@ impl IncidentResponse {
                 .map(|e| fighting_value(book, e))
                 .sum();
             let ready = friendly >= hostile * 0.9;
+            let rule = if ready { "attack" } else { "withdraw" };
+            if !self.recorded_rules.contains(&rule) {
+                self.recorded_rules.push(rule);
+            }
+            self.recorded_phase = "Local response";
             let cached = self
                 .orders
                 .issued(unit.id)
