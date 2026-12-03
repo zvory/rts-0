@@ -37,13 +37,14 @@ trains Novices up to three, the Serf builds the Three Dao Pavilion once the Port
 first Dao is researched the moment the Pavilion finishes; the Technique Library follows the first Dao, and Shield is researched there after the first two Magic Adepts (or by 2:00). Only the Magic-first branch exists
 (`build.rs`, `build/production.rs`): Magic Adepts on repeat, the natural Nexus after three Adepts
 (production pauses to save for it, and stays paused while the Serf walks there, because a build
-pays on arrival), a third Nexus 90 s after the natural and one more every 2 minutes up to eight while
-the army can hold it (no armed enemy near our buildings, two Adepts per base, and at least the
+pays on arrival), a third Nexus 30 s after the natural and one more every 40 s up to eight while
+the army can hold it (no armed enemy near our buildings, one Adept per base, and at least 0.8x the
 enemy power seen), and enough Portals to
 spend the extractors' income. Dao of War comes when the first enemy Tank is seen (or by 3:45);
-then the War Adept share follows the Tanks seen in the last minute (25% to 70%), and War Adepts
-throw their swords at Tanks first (`war.rs`) once Throw Sword is researched (Throw Sword and Charge follow Dao of War when money is spare). Spare Steel after 5:00 buys a Tournament Grounds and
-a Novice Portal; every Novice walks into the Grounds, four for one random Adept. Spare Oil after
+then the War Adept share follows the Tanks seen in the last minute (25% to 70%, never under 35% once
+Dao of War is done), and War Adepts
+throw their swords at Tanks first (`war.rs`) once Throw Sword is researched (Throw Sword and Charge follow Dao of War when money is spare). It builds no Tournament Grounds (a third of its
+Adepts would come out Wind; Magic and War are what beat Kriegsia). Spare Oil after
 6:00 buys a Shop, then Vitality and Armor for the strongest Adepts. A second Serf comes at 5:00.
 Saving for a Dao or the Shield research stops every Portal; saving for a Nexus stops them all only for the first
 expansion, half for later ones, gives up after 45 s (up to 90 s while the bank would cover it
@@ -57,8 +58,7 @@ three Nexuses on, each Nexus away from the staging point keeps three guards of t
 mix (twice that at the guarded Nexus nearest the enemy, at most 30% of the army); guards fight raids
 they outnumber by 1.2x, fall back toward the army from bigger ones, and join every attack. Buildings
 other than extractors keep three clear tiles around them, because Adepts need lanes three tiles
-wide in the path grid, and a Novice whose walk into the Grounds stalls for 10 s is stopped instead
-of re-sent. Micro (`magic.rs`): a Magic Adept casts
+wide in the path grid. Micro (`magic.rs`): a Magic Adept casts
 Shield only where it would prevent at least half of what a fully used Shield can (the
 blockable fire on uncovered fighters, and on 3x3 or larger buildings it can centre on, for as long as
 the Shield survives the full drain: a Tank's cannon pierces Shields, its coaxial machine gun does not); fighters a healthy friendly Shield (60 HP, 1 s left) already holds do not

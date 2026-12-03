@@ -190,8 +190,6 @@ impl Army {
             .owned()
             .iter()
             .filter(|e| is_fighter(e.kind) && alive(e))
-            // Novices bound for the Tournament Grounds are not soldiers.
-            .filter(|e| !(census.grounds_ready && e.kind == super::NOVICE))
             .collect();
         self.orders.retain(|id, _| all.iter().any(|f| f.id == *id));
         // Armed enemies in sight, plus those seen only by their own fire (remembered a while).
