@@ -292,9 +292,11 @@ The older `panzerfaust-rifleman-motion` Lab profile retains the prior family.
 
 Experimental graphics selects the four-page `anti-tank-all-painted-candidate-v1` family
 for all sixteen anti-tank gun headings. The calibrated Lab was approved on 2026-12-01;
-`approval.json` records the exact native sources and runtime layer hashes. The existing
-SSW view remains part of this approved integration while a replacement is reviewed locally.
-No new SSW candidate is included here. The normal-art opt-out remains unchanged.
+`approval.json` records the exact native sources and runtime layer hashes. On 2026-12-03,
+the user approved the regenerated SSW view; its native component/setup sources live in
+`anti-tank-ssw-candidate-v2`. Packing applies the reviewed one-time upper-piece registration
+before recoil and preserves every packed pixel of the other fifteen directions. The earlier
+approval remains in `approval-2026-12-01.json`. The normal-art opt-out remains unchanged.
 
 The experimental route uses the same raw pages and one `scaleAntiTankStrip` application
 as the `anti-tank-all-painted` Lab profile. Setup selects `setupFacing`; idle/firing
