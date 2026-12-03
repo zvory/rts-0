@@ -20,7 +20,11 @@ No JS build step (plain ES modules + PixiJS from CDN). The client is served from
 relative to the server crate, so `cargo run` from `server/` is the whole dev loop. Release Docker
 builds pin the repository Rust toolchain and use independent stages for the native `rts-server`
 binary and prediction WASM. Runtime client files are copied after both stages so client-only edits
-reuse the Rust layers. The WASM stage runs `scripts/build-sim-wasm.sh` into a separate output, and
+reuse the Rust layers. `.dockerignore` excludes local snapshot-stream benchmarks and obsolete or
+Lab-only sprite textures; these remain in the checkout for local review. Deployed visual profiles
+that depend on those textures require a local server instead. Keep gameplay, HUD/icon and shared
+renderer assets included, even when their paths contain `preview` or `experimental`.
+Run `node scripts/check-deploy-assets.mjs` after changing asset exclusions. The WASM stage runs `scripts/build-sim-wasm.sh` into a separate output, and
 the final image fails if `client/vendor/sim-wasm/rts_sim_wasm.js` or
 `rts_sim_wasm_bg.wasm` is missing. Beta workflow summaries report each deploy phase and cache hit.
 Every push to `main` triggers beta deployment independently of post-merge CI. Required PR checks
