@@ -303,3 +303,20 @@ as the `anti-tank-all-painted` Lab profile. Setup selects `setupFacing`; idle/fi
 selects `weaponFacing`; movement uses the snapshot-aware movement signal and body facing.
 All four page textures must be ready before the family is used. Body, muzzle, HP bounds,
 fixed-leg recoil, ground contacts, and model-derived sloped-trail shadows share that selection.
+
+### Approved static Rocket Truck Lab preview
+
+On 2026-12-03 the user approved the eight-view raised-rack truck with separate magenta rocket
+sources, then approved the resized three-row composition and its corrected far-to-near ordering.
+The exact reviewed loaded-layer hashes are in
+[`rocket-truck-raised-eight-candidate-v2/approval.json`](../../client/assets/rigs/rocket-truck-raised-eight-candidate-v2/approval.json).
+The `rocket-truck-loaded-thick-preview` Lab profile selects that static composition: three rows of
+six short thick props on the 30-degree rails. Source truck and rocket images remain independent;
+source-resolution fixed/paint separation precedes compositing and filtering. Camera-space depth
+sorts the attachment centres, with source rail order mapped to anatomical right for each heading.
+The v4 editable model preserves physical dimensions and the rail/prop attachment convention.
+
+Approval covers the eight headings and static Lab presentation only. Normal-match graphics,
+gameplay rocket counts, firing/depletion and projectile feedback remain unchanged. The remaining
+eight intermediate bearings require their own generation and user review. Historical `candidate`
+asset-directory names and generation prompts are retained as provenance, not current approval state.

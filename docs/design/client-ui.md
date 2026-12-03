@@ -439,6 +439,9 @@ Raster rig workflow:
   retaining neutral steel/wood colors, the one-tile footprint and native footprint shadow.
   `scripts/art/barbed-wire-pipeline.mjs` rebuilds its chroma-keyed runtime texture from the
   checked-in magenta source; the building SVG remains its standard loading fallback.
+- Lab frame-strip previews may declare `suppressRocketRack: true` to hide the legacy overhead
+  loaded-rocket overlay while displaying their own registered static rack. This is scoped to
+  the active Lab override and does not change gameplay, projectile feedback, or normal routing.
 - PNG-backed units are defined by `renderer/rigs/raster_rig_definitions.js`, frame-strip metadata,
   or `renderer/rigs/*_png_atlas.js`, then routed through `png_routing.js`, `png_runtime.js`, and the
   shared rig animation sampler. Raster-native metadata owns anchors, animation bindings, semantic
