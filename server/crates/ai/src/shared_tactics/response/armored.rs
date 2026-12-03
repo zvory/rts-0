@@ -13,6 +13,7 @@ pub(super) struct ArmoredFormation {
     pub(super) held: BTreeSet<u32>,
     pub(super) infantry: BTreeSet<u32>,
     points: Vec<Point>,
+    staging: Option<(Point, Point)>,
     launched: bool,
     issued: u32,
     enemy: Option<Point>,
@@ -88,13 +89,57 @@ impl IncidentResponse {
         if self.rally.anchor().is_none() {
             self.rally = RallyLine::fixed();
         }
-        let centre = self.rally.anchor().map(|a| a.0).unwrap_or_else(|| {
-            defenders
+        // One staging update owns both arms. The infantry keeps its 15–25 tile deadband;
+        // Tanks stand three tiles behind its middle, with room for the visible firing envelope.
+        let outside_band = self.armored.staging.is_some_and(|(target, rear)| {
+            concave(target, rear, STANDOFF, size, frame, (0., 1.))
                 .iter()
-                .filter(|e| e.kind == EntityKind::Tank)
-                .min_by(|a, b| distance(a.position, enemy).total_cmp(&distance(b.position, enemy)))
-                .map_or(rear, |e| e.position)
+                .any(|p| !(NEAR..=FAR).contains(&(distance(*p, enemy) / size)))
         });
+        let forward = (enemy.0 - rear.0, enemy.1 - rear.1);
+        let length = forward.0.det_hypot(forward.1).max(1.);
+        let forward = if length > 1. {
+            (forward.0 / length, forward.1 / length)
+        } else {
+            (0., 1.)
+        };
+        let safety = visible
+            .iter()
+            .filter(|e| distance(e.position, enemy) <= 15. * size)
+            .map(|e| {
+                (enemy.0 - e.position.0) * forward.0
+                    + (enemy.1 - e.position.1) * forward.1
+                    + weapon_reach(frame, e)
+                    + 4. * size
+            })
+            .fold(23. * size, f32::max);
+        let unsafe_line = self.rally.anchor().is_some_and(|(p, _)| {
+            visible
+                .iter()
+                .filter(|e| distance(e.position, enemy) <= 15. * size)
+                .any(|e| {
+                    (e.position.0 - p.0) * forward.0 + (e.position.1 - p.1) * forward.1
+                        < weapon_reach(frame, e) + 3. * size
+                })
+        });
+        let restage = !self.rally.launched()
+            && (self.rally.anchor().is_none()
+                || self.armored.staging.is_none()
+                || outside_band
+                || unsafe_line);
+        if restage {
+            // Keep the rear side stable even if the enemy has already crossed the old line.
+            self.armored.staging = Some((enemy, rear));
+            self.rally.stage(
+                (enemy.0 - forward.0 * safety, enemy.1 - forward.1 * safety),
+                enemy,
+                (
+                    enemy.0 + forward.0 * 7. * size,
+                    enemy.1 + forward.1 * 7. * size,
+                ),
+            );
+        }
+        let centre = self.rally.anchor().map_or(rear, |a| a.0);
         // One strength comparison for the assembled response; distant commitments do not count.
         let friendly: f64 = defenders
             .iter()
@@ -168,10 +213,6 @@ impl IncidentResponse {
         self.armored.held = held;
         // Keep the line while it remains inside the distance band. Inspect destinations, not
         // travelling recruits, so a far-away reinforcement cannot continually reset the force.
-        let outside_band = self.armored.points.iter().take(17).any(|p| {
-            let d = distance(*p, enemy) / size;
-            !(NEAR..=FAR).contains(&d)
-        });
         let changed = infantry != self.armored.infantry || launched != self.armored.launched;
         let retarget = launched
             && self
@@ -190,12 +231,15 @@ impl IncidentResponse {
                         .all(|p| distance(e.position, *p) > 2. * size)
             });
         if !infantry.is_empty()
-            && (changed
-                || self.armored.points.is_empty()
-                || (!launched && outside_band)
-                || stalled
-                || retarget)
+            && (changed || self.armored.points.is_empty() || restage || stalled || retarget)
         {
+            // Membership/reissue changes reuse the shared cached geometry too. Moving just
+            // infantry toward a slightly newer target could put them behind their own Tanks.
+            let (staging_enemy, staging_rear) = if launched {
+                (enemy, rear)
+            } else {
+                self.armored.staging.unwrap_or((enemy, rear))
+            };
             let mut points = Vec::new();
             let mut sent = true;
             let mut ids = infantry.iter().copied().collect::<Vec<_>>();
@@ -219,8 +263,8 @@ impl IncidentResponse {
                 .enumerate()
             {
                 let mut segment = concave(
-                    enemy,
-                    rear,
+                    staging_enemy,
+                    staging_rear,
                     STANDOFF + rank as f32 * 2.,
                     size,
                     frame,

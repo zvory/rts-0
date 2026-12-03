@@ -569,8 +569,14 @@ Visible irrelevance or observable clear ground releases active commitment immedi
 concealment and smoke preserve uncertain contacts for up to 30 seconds. Pressure's default
 home-half policy remains unchanged. Eco recruits infantry worth at least 150% of admitted enemy
 purchase value scaled by last observed remaining HP (rounded up to whole resources), then separately recruits two Tanks per admitted enemy Tank. Remembered contacts retain the last observed health discount; hidden health is never queried. The defensive armored response concentrates on one armored incident (the largest nearby enemy
-Tank cluster) and uses one shared launch decision. Tanks form a fixed rally line 15 tiles short of
-that cluster along their ground route. The initial anchor does not chase the enemy. Infantry
+Tank cluster) and uses one shared launch decision. Before launch, both arms refresh their staging
+geometry together when the infantry concave leaves its 15–25 tile distance band, or the Tank line
+would enter a visible weapon's maximum reach plus a three-tile margin. Tanks form a perpendicular
+line three tiles behind the concave's twenty-tile middle (normally 23 tiles from the cluster),
+farther back when the visible firing envelope requires it (rebuild with four tiles of clearance
+after crossing the three-tile replan margin). Slot snapping cannot move Tanks in
+front of that line. Each meaningful staging update rebuilds slots and restarts assembly/facing
+timing, allowing Tanks to back away from approaching enemies; small shifts retain the line. Infantry
 already targeted by a visible enemy or within a visible weapon's reach receive Hold Position so
 that they keep or establish entrenchment; wounded-infantry pullback still has priority.
 Other recruited infantry use the native FormationMove command to spread along a broad concave
@@ -590,7 +596,8 @@ seconds), a ready army launches Tanks and staging infantry on the same decision.
 with attack-formation orders translating their broad lanes through the enemy rather than
 collapsing onto one shared destination. Outer lanes may flank beyond a narrow enemy cluster;
 this deliberately favors splash spacing over forcing every infantry unit into immediate range.
-The fixed Tank line can re-aim and retarget its advance without rebuilding its assembly slots.
+After launch the Tank line can re-aim and retarget its advance without rebuilding assembly slots;
+enemy movement never sends the committed force back to staging.
 The existing Eco trace includes `defense_army` phase, shared readiness/strength values and cohort
 counts, so replay inspection can explain the decision without omniscient sensors.
 Infantry cannot independently retreat while the Tank formation remains committed. Initially held infantry continue holding their firing positions. Committed attacking infantry
@@ -598,6 +605,11 @@ cannot acquire a new hold merely by entering the enemy firing envelope; wounded 
 pullback remains the explicit exception. A handoff to a genuinely different defended incident
 clears the old assembly/launch commitment and starts a fresh response. The incident's existing relevance/release
 policy ends the shared commitment; it does not silently reset on a single unit's readiness test.
+While a defensive response remains active (including remembered contacts, assembly and the
+counterattack), Eco pauses new-base expansion. On the first response decision, prospective
+infantry cover and Tank escorts return to owned-base duties unless recruited by the response,
+and the Engineer cannot receive a new Depot build dispatch; unpaid Depot travel is cancelled. The chosen site remains reserved for
+resumption after the response releases. Existing paid construction and normal production continue.
 When there are no admitted enemy Tanks, the existing infantry-only response remains: each
 infantry responder compares nearby healthy purchase value with 90% of the enemy value around
 its contact, attacking if ready and otherwise using safe rear staging positions. Other profiles
@@ -606,7 +618,7 @@ Retreaters are excluded from recruitment, and responder
 orders cannot be overwritten by normal frontier/armor maintenance. Released guards get fresh
 assignments; only the initial cover wave controls expansion lead time. Engineer dispatch
 requires the infantry lead and a known terrain route to the actual Depot perimeter with no visible
-in-range ground threats. Unrelated active or remembered combat contacts do not globally block it;
+in-range ground threats, and no active defensive response.
 reinforcement training can continue during response. Defense and construction share the same
 intended tile, including failed-site exclusions, submitted orders, and scaffold positions. Posts
 are allocated around that reservation before assignment, with no shared-slot overflow fallback.

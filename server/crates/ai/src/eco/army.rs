@@ -77,8 +77,8 @@ impl ArmyController<&[AiBaseSiteId]> for EcoArmy {
             actions.announce(AiChatTag::AttackThreshold);
         }
         // A chosen offensive owns the armor; optional expansion escorts cannot hold it home.
-        // Infantry screening and the builder's route check continue independently.
-        let push = if self.offense.has_targets() {
+        // Active defensive incidents pause the optional expansion roles below.
+        let mut push = if self.offense.has_targets() {
             Default::default()
         } else {
             self.defense.expansion_push_ids(frame)
@@ -89,6 +89,12 @@ impl ArmyController<&[AiBaseSiteId]> for EcoArmy {
         claims.claim(Role::Sentry, self.defense.prepare_sentries(frame, sites));
         self.offense.claim(frame, &mut claims);
         let incoming = self.defense.prepare_recon(frame, &claims);
+        self.defense.pause_expansion();
+        if self.defense.expansion_paused() {
+            claims.replace(Role::Screen, []);
+            claims.replace(Role::Escort, []);
+            push.clear();
+        }
         self.recon.step(frame, actions, incoming);
         // Give the support vehicle a turn before large infantry batches consume action capacity.
         // Engagement (who is fighting), not command ownership, picks the car's escort group.

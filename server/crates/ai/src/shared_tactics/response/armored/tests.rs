@@ -45,7 +45,7 @@ fn infantry_stage_on_a_broad_concave_while_tanks_form() {
     );
 }
 #[test]
-fn distance_band_reforms_infantry_only_after_enemy_moves_far_enough() {
+fn distance_band_reforms_both_arms_together_when_enemy_moves() {
     for shift in [-9., 9.] {
         let (start, mut s) = staged_fixture();
         let mut response = IncidentResponse::with_cohesive_reserve();
@@ -60,6 +60,12 @@ fn distance_band_reforms_infantry_only_after_enemy_moves_far_enough() {
             formation(&run(&mut response, &start, &s), false).is_none(),
             "small movement stays in the band"
         );
+        assert_eq!(
+            response.rally.anchor(),
+            tank_anchor,
+            "small shifts preserve the shared cached geometry"
+        );
+        assert!(response.rally.anchor().unwrap().0 .0 < points[8].0 - 2.9 * 32.);
         for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
             e.x += (shift - 2.) * 32.;
         }
@@ -68,13 +74,116 @@ fn distance_band_reforms_infantry_only_after_enemy_moves_far_enough() {
         let next =
             formation(&changed, false).expect("crossing the band moves the infantry concave");
         assert_ne!(next, points.as_slice());
-        assert_eq!(
+        let anchor = response.rally.anchor().unwrap().0;
+        assert_ne!(
             response.rally.anchor(),
             tank_anchor,
-            "tanks keep their first planned line"
+            "tank line moves with infantry"
         );
+        let enemy = ((70.5 + shift) * 32., 60.5 * 32.);
+        assert!(distance(anchor, enemy) >= 23. * 32. - 0.1);
+        assert!(
+            anchor.0 < next[8].0 - 2.9 * 32.,
+            "tank front rank stays behind infantry"
+        );
+        assert!(changed
+            .iter()
+            .filter_map(|a| match a {
+                AiActionRequest::Move { x, y, .. } => Some((*x, *y)),
+                _ => None,
+            })
+            .all(|p| distance(p, enemy) > 17. * 32.));
+        assert_eq!(response.rally.phase(), RallyPhase::Forming);
+        // A second large movement must reposition again; this is not a one-shot replan.
+        for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+            e.x -= shift * 32.;
+        }
+        s.tick += 9;
+        run(&mut response, &start, &s);
+        assert_ne!(response.rally.anchor().unwrap().0, anchor);
     }
 }
+#[test]
+fn infantry_membership_changes_reuse_the_same_shared_cached_staging_geometry() {
+    let (start, mut s) = staged_fixture();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    let first = run(&mut response, &start, &s);
+    let points = formation(&first, false).unwrap().to_vec();
+    let anchor = response.rally.anchor();
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.x -= 4. * 32.;
+    }
+    s.entities.retain(|e| e.id != 0);
+    s.tick += 9;
+    let changed = run(&mut response, &start, &s);
+    assert_eq!(response.rally.anchor(), anchor);
+    assert_eq!(
+        formation(&changed, false).unwrap(),
+        points,
+        "new infantry orders must not independently chase the shifted target"
+    );
+    assert!(anchor.unwrap().0 .0 < points[8].0 - 2.9 * 32.);
+}
+
+#[test]
+fn tank_line_stays_outside_the_front_of_a_visible_enemy_cluster() {
+    let (start, mut s) = staged_fixture();
+    s.entities.iter_mut().find(|e| e.id == 901).unwrap().x -= 8. * 32.;
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    let orders = run(&mut response, &start, &s);
+    let infantry = formation(&orders, false).unwrap();
+    assert!(response.rally.anchor().unwrap().0 .0 < infantry[8].0 - 2.9 * 32.);
+    for order in &orders {
+        if let AiActionRequest::Move { x, y, .. } = order {
+            assert!(s
+                .entities
+                .iter()
+                .filter(|e| e.owner == 2)
+                .all(|e| distance((*x, *y), (e.x, e.y)) >= 18. * 32. - 0.1));
+        }
+    }
+}
+
+#[test]
+fn approaching_tanks_restart_pointing_as_safe_joint_assembly() {
+    let (start, mut s) = staged_fixture();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    for a in run(&mut response, &start, &s) {
+        if let AiActionRequest::Move { units, x, y, .. } = a {
+            let tank = s.entities.iter_mut().find(|e| e.id == units[0]).unwrap();
+            (tank.x, tank.y) = (x, y);
+            tank.facing = Some(0.);
+        }
+    }
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert_eq!(response.rally.phase(), RallyPhase::Pointing);
+    let old = response.rally.anchor().unwrap().0;
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.x -= 9. * 32.;
+    }
+    s.tick += 3 * rts_rules::balance::TICK_HZ;
+    let orders = run(&mut response, &start, &s);
+    assert_eq!(
+        response.rally.phase(),
+        RallyPhase::Forming,
+        "expired pointing clock must not launch after relocating"
+    );
+    let anchor = response.rally.anchor().unwrap().0;
+    assert!(
+        anchor.0 < old.0,
+        "tanks back away from the approaching enemy"
+    );
+    let points = formation(&orders, false).unwrap();
+    assert!(anchor.0 < points[8].0 - 2.9 * 32.);
+    assert!(orders
+        .iter()
+        .any(|a| matches!(a, AiActionRequest::Move{x,..} if *x < old.0)));
+    assert!(!orders
+        .iter()
+        .any(|a| matches!(a, AiActionRequest::AttackMove { .. })));
+}
+
 #[test]
 fn exposed_infantry_hold_instead_of_joining_the_staging_line() {
     let (start, mut s) = staged_fixture();
@@ -127,8 +236,17 @@ fn tank_launch_releases_the_same_infantry_force_and_does_not_reverse_it_independ
         e.hp = 1;
     }
     s.tick += 9;
+    let anchor = response.rally.anchor();
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.x -= 9. * 32.;
+    }
     let later = run(&mut response, &start, &s);
     assert!(response.rally.launched());
+    assert_eq!(
+        response.rally.anchor(),
+        anchor,
+        "committed tanks never rebuild assembly after enemy movement"
+    );
     assert!(
         !later.iter().any(|a| matches!(
             a,

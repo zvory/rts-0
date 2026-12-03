@@ -94,6 +94,10 @@ impl IncidentResponse {
             .collect()
     }
 
+    pub(crate) fn active(&self) -> bool {
+        !self.contacts.is_empty()
+    }
+
     pub(crate) fn with_cohesive_reserve() -> Self {
         Self {
             cohesive: true,
