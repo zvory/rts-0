@@ -598,12 +598,8 @@ impl<'a> WorldQueries<'a> {
             }
         }
         for entity in self.current_buildings().chain(self.frame.tank_traps()) {
-            let class = rts_rules::static_blocker_class(entity.kind);
-            if class == rts_rules::StaticBlockerClass::None
-                || class == rts_rules::StaticBlockerClass::VehicleBodyOnly && !vehicle
-            {
-                continue;
-            }
+            // Travel may pass through mining structures, but an open staging position
+            // must not overlap any current known building footprint.
             if let Some((tile, stats)) = self
                 .building_top_left(entity)
                 .zip(rts_rules::balance::building_stats(entity.kind))

@@ -249,7 +249,7 @@ impl RallyLine {
         };
         let behind = |p: Point| !self.fixed_anchor || dot(sub(p, wanted), forward) <= 0.01;
         // Translate the whole line together to the nearest open alternative within twelve
-        // tiles. Defensive alternatives stay on the rear side of the original safe plane.
+        // tiles per axis. Defensive alternatives stay on the rear side of the original safe plane.
         let mut candidates = Vec::new();
         for dx in -12..=12i32 {
             for dy in -12..=12i32 {
@@ -338,7 +338,11 @@ impl RallyLine {
                 q.world_point(p.0, p.1)
                     .is_none_or(|w| !q.unit_staging_clear(w, EntityKind::Tank))
             });
-            if self.slots.is_empty() || newcomer || moved || blocked {
+            let departed = self
+                .planned
+                .keys()
+                .any(|id| !live.iter().any(|e| e.id == *id));
+            if self.slots.is_empty() || newcomer || departed || moved || blocked {
                 self.plan(frame, &live, enemy, goal);
             }
         }

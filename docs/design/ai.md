@@ -610,7 +610,7 @@ expansion gate does not release individual counterattack ownership: spare troops
 while the counterattack cohort stays assigned until the response actually clears.
 Tank staging floods body-aware reachability from actual Tanks, never an unchecked centroid.
 If a desired line overlaps a known Depot/building, solid terrain, trees or a public resource tile,
-the entire line searches the nearest body-clear reachable alternative within twelve tiles on its
+the entire line searches the nearest body-clear reachable alternative within twelve tiles per axis on its
 original rear side, preserving its spacing and enemy standoff. Existing slots are rechecked when
 new construction appears. Disconnected stragglers cannot repeatedly reset the main formation;
 Tanks without a safe slot receive Hold rather than continuing a stale expansion route. No blocked

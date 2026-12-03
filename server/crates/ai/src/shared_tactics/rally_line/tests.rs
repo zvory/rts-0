@@ -233,3 +233,74 @@ fn no_safe_plan_holds_tanks_instead_of_leaving_old_expansion_orders_running() {
         AiActionRequest::Move { .. } | AiActionRequest::AttackMove { .. }
     )));
 }
+
+#[test]
+fn casualties_replan_for_a_stationary_previously_disconnected_survivor() {
+    use crate::shared_tactics::response::test_fixture as fixture;
+    let (mut start, mut s) = fixture(0, 4, 2);
+    for x in 0..start.map.width {
+        start.map.terrain[(50 * start.map.width + x) as usize] = 1;
+    }
+    for (i, e) in s.entities.iter_mut().filter(|e| e.owner == 1).enumerate() {
+        e.x = 45.5 * 32.;
+        e.y = if i == 3 {
+            55.5 * 32.
+        } else {
+            (41.5 + i as f32 * 2.) * 32.
+        };
+    }
+    let mut rally = RallyLine::fixed();
+    rally.stage(
+        (55.5 * 32., 43.5 * 32.),
+        (78.5 * 32., 43.5 * 32.),
+        (85.5 * 32., 43.5 * 32.),
+    );
+    let f = AiFrame::from_host(&start, &s, 1, [], Some(&[1, 2])).unwrap();
+    rally.step_with_launch_gate(
+        &f,
+        &mut AiActions::for_frame(&f),
+        &[100, 101, 102, 103],
+        (78.5 * 32., 43.5 * 32.),
+        (85.5 * 32., 43.5 * 32.),
+        false,
+    );
+    assert_eq!(rally.slots.len(), 3);
+    assert!(!rally.slots.contains_key(&103));
+    assert_eq!(rally.phase_since, None);
+    s.entities.retain(|e| ![100, 101, 102].contains(&e.id));
+    s.tick += 9;
+    let f = AiFrame::from_host(&start, &s, 1, [], Some(&[1, 2])).unwrap();
+    rally.step_with_launch_gate(
+        &f,
+        &mut AiActions::for_frame(&f),
+        &[103],
+        (78.5 * 32., 43.5 * 32.),
+        (85.5 * 32., 43.5 * 32.),
+        false,
+    );
+    assert_eq!(rally.planned.len(), 1);
+    assert_eq!(rally.slots.len(), 1);
+    assert!(
+        rally.slots.contains_key(&103),
+        "a surviving reachable alternative replaces dead cohort slots"
+    );
+}
+
+#[test]
+fn open_staging_also_avoids_walk_through_mining_building_footprints() {
+    use crate::shared_tactics::response::test_fixture as fixture;
+    let (start, mut s) = fixture(0, 1, 1);
+    let mut mine = s.entities.iter().find(|e| e.owner == 1).unwrap().clone();
+    mine.id = 311;
+    mine.kind = "steel_mine".into();
+    mine.x = 53.5 * 32.;
+    mine.y = 43.5 * 32.;
+    s.entities.push(mine);
+    let f = AiFrame::from_host(&start, &s, 1, [], Some(&[1, 2])).unwrap();
+    let q = WorldQueries::new(&f);
+    let point = q.world_point(53.5 * 32., 43.5 * 32.).unwrap();
+    assert!(
+        !q.unit_staging_clear(point, EntityKind::Tank),
+        "open staging avoids the structure even if ordinary movement can pass through it"
+    );
+}
