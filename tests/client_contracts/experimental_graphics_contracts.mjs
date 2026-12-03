@@ -104,8 +104,9 @@ withFakeSettingsDocument(() => {
   } } }).filter(tab => tab.id === "game");
   const root = document.createElement("div"); tab.render(root, {});
   const checkbox = findFakeById(root, "experimental-graphics-toggle");
-  assert.equal(checkbox.type, "checkbox"); assert.equal(checkbox.checked, false);
-  checkbox.listeners.change(); assert.equal(enabled, true); assert.equal(checkbox.checked, true);
+  assert.equal(checkbox.type, "button"); assert.equal(checkbox.getAttribute("role"), "switch");
+  assert.equal(checkbox.getAttribute("aria-checked"), "false");
+  checkbox.listeners.click(); assert.equal(enabled, true); assert.equal(checkbox.getAttribute("aria-checked"), "true");
 });
 
 // Disabled means no experimental image load; a late load cannot switch an opted-out match.
