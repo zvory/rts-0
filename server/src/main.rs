@@ -220,10 +220,7 @@ async fn main() {
             get(interact_lab_artifacts::download_handler),
         )
         .route("/dev/replay-artifact", get(dev_replay_artifact_handler))
-        .route(
-            "/dev/replay-ai-diagnostics",
-            get(replay_ai_diagnostics::handler),
-        )
+        .merge(replay_ai_diagnostics::routes())
         .route(
             "/dev/replay-lobby",
             post(dev_replay_pages::dev_replay_lobby_handler),

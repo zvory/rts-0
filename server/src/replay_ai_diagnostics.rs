@@ -4,7 +4,11 @@ use axum::http::{header, StatusCode};
 use axum::response::{IntoResponse, Response};
 use std::collections::HashMap;
 
-pub async fn handler(Query(params): Query<HashMap<String, String>>) -> Response {
+pub fn routes<S: Clone + Send + Sync + 'static>() -> axum::Router<S> {
+    axum::Router::new().route("/dev/replay-ai-diagnostics", axum::routing::get(handler))
+}
+
+async fn handler(Query(params): Query<HashMap<String, String>>) -> Response {
     if std::env::var("RTS_REPLAY_AI_DIAGNOSTICS").as_deref() != Ok("1") {
         return StatusCode::NOT_FOUND.into_response();
     }
