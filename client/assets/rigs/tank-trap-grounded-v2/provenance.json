@@ -1,0 +1,29 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "rawOutput": "exec-517d3ea1-eb9a-485b-a4d5-9f9e5fe1a116.png",
+  "transparentBackground": true,
+  "inputOrder": [
+    "clean-four-views.png",
+    "contact-four-views.png",
+    "style-reference.png"
+  ],
+  "exactPrompt": "generation-prompt.txt",
+  "userApproval": {
+    "date": "2026-12-03",
+    "scope": "Generated grounded tank-trap sprites and combined translucent imprint with larger darker foot patches; integrate only when experimental graphics enabled."
+  },
+  "camera": {
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35
+  },
+  "teamTint": false,
+  "files": {
+    "source.png": "e98bfc902d552ebfa40af9897f7c6cc7c60239619d4119aa9f8a7776250e6f6f",
+    "style-reference.png": "5b56c45ea6b9985bff09d0c9b4d9e7cceafa0fc649a49dc50ec689fde03cec86",
+    "clean-four-views.png": "65bb988ee2defa9210ad6644264931eae18b72e927b4156eb5be48b4faf30902",
+    "contact-four-views.png": "a6ee68b2e1a22eec7104e3fead3081dbf54cc391f9aa89cb9d050c0fdc3f7b55",
+    "generation-prompt.txt": "2c70e9d04ae922986346c24112ab5e5cdd0f4596692954cdeca783996224c4ab",
+    "model.json": "b98cf332bb569fc2d8841b5d8e0d80b2604a15d7f7b40c4a55b75b1692706894",
+    "atlas.png": "44e0bad43c11cdf33ee9e71e891ee689b38be2b35779b484872d7826848e7d4c"
+  }
+}

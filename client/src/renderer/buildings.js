@@ -1,3 +1,4 @@
+import { drawTankTrapContactPatches } from "./tank_trap_contact_patches.js";
 import { JadeSilkPortal } from "./jade_silk_portal.js";
 import { drawTrainingLightning } from "./training_lightning.js";
 import { gfxNoFill, gfxCircle, gfxRect, gfxStrokeLine, gfxFill, gfxStroke } from "./native_graphics.js";
@@ -13,6 +14,8 @@ import {
 import { buildingRigDefinitionFor } from "./rigs/building_routing.js";
 import {
   buildingPngRigAtlasFor,
+  tankTrapAtlasVariant,
+  experimentalTankTrapReady,
   buildingPngRigKey,
   buildingPngRigDefinitionFor,
 } from "./rigs/building_png.js";
@@ -95,13 +98,15 @@ export function _drawBuilding(e, colorByOwner, state) {
     ? null
     : buildingRigDefinitionFor(this._buildingRigDefinitions, e.kind);
   const pngKey = buildingPngRigKey(e.kind, e.factionId);
-  const pngDefinition = e.kind === KIND.TANK_TRAP
+  const useExperimentalTrap = e.kind === KIND.TANK_TRAP && experimentalTankTrapReady(this);
+  const pngDefinition = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
     ? null
     : buildingPngRigDefinitionFor(this._buildingPngRigDefinitions, pngKey);
-  const pngAtlas = e.kind === KIND.TANK_TRAP
+  const basePngAtlas = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
     ? null
     : buildingPngRigAtlasFor(this._buildingPngRigAtlasesByKind, pngKey);
-  const pngAtlasTexture = e.kind === KIND.TANK_TRAP
+  const pngAtlas = useExperimentalTrap && basePngAtlas ? tankTrapAtlasVariant(basePngAtlas, e.id) : basePngAtlas;
+  const pngAtlasTexture = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
     ? null
     : this._buildingPngRigAtlasTextures?.get?.(pngKey) ?? null;
   const usePngRig = !!(pngDefinition && pngAtlas && pngAtlasTexture);
@@ -110,6 +115,7 @@ export function _drawBuilding(e, colorByOwner, state) {
   const pngBodyParts = pngAtlas?.routes?.body;
   const pngShadowParts = pngAtlas?.routes?.shadow;
   const usePngSilhouetteShadow = usePngRig && pngShadowParts.length > 0;
+  if (useExperimentalTrap && usePngRig) drawTankTrapContactPatches(this, e, bodyAlpha);
   if (usePngSilhouetteShadow) {
     renderPngUnitRig(this, e, colorByOwner, state, pngDefinition, {
       atlas: pngAtlas,
@@ -142,7 +148,7 @@ export function _drawBuilding(e, colorByOwner, state) {
   const tint = e.kind !== KIND.TANK_TRAP && !definition
     ? this._tintFor(e.owner, colorByOwner)
     : null;
-  const bodyKey = e.kind === KIND.TANK_TRAP
+  const bodyKey = e.kind === KIND.TANK_TRAP && !usePngRig
     ? `tankTrap|${e.x}|${e.y}|${ts}|${e.id}|${bodyAlpha}`
     : definition
       ? `${usePngRig ? "png" : "rig"}|${e.kind}`
@@ -150,7 +156,7 @@ export function _drawBuilding(e, colorByOwner, state) {
   const g = this._staticSlot?.("buildings", e.id, bodyKey)
     || this._slot("buildings", e.id);
   g.position.set(0, 0);
-  if (e.kind === KIND.TANK_TRAP) {
+  if (e.kind === KIND.TANK_TRAP && !usePngRig) {
     if (g.rtsStaticRedraw !== false) {
       drawTankTrap(g, e.x, e.y, ts, e.id, bodyAlpha);
       g.rtsStaticRenderKey = bodyKey;

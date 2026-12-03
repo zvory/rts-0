@@ -32,6 +32,7 @@ const expectedFootprints = new Map([
   [KIND.PROVEN_GROUNDS, [3, 3]],
   [KIND.SHOP, [3, 4]],
   [KIND.BARBED_WIRE, [1, 1]],
+  [KIND.TANK_TRAP, [1, 1]],
   [KIND.TOURNAMENT_GROUNDS, [4, 4]],
   [KIND.RESOURCE_DEPOT, [4, 4]],
   [KIND.BARRACKS, [3, 2]],
@@ -98,7 +99,7 @@ for (const sprite of depotAtlas.sprites) {
 
 strictAssert.equal(definitions.size, expectedFootprints.size + 1);
 strictAssert.equal(atlases.size, expectedFootprints.size + 1);
-for (const excludedKind of [KIND.DEPOT, KIND.TANK_TRAP]) {
+for (const excludedKind of [KIND.DEPOT]) {
   strictAssert.equal(definitions.has(excludedKind), false);
   strictAssert.equal(atlases.has(excludedKind), false);
 }
@@ -114,7 +115,7 @@ for (const [kind, footprint] of expectedFootprints) {
   );
   const hasSilhouetteShadow = silhouetteShadowKinds.has(kind);
   const hasEmblem = emblemKinds.has(kind);
-  const componentBodyParts = kind === KIND.BARBED_WIRE
+  const componentBodyParts = (kind === KIND.BARBED_WIRE || kind === KIND.TANK_TRAP)
     ? ["part.base"]
     : kind === KIND.STEEL_MINE
       ? ["part.jackhammer"]
@@ -160,7 +161,7 @@ for (const [kind, footprint] of expectedFootprints) {
     new Set(atlas.sprites.flatMap((sprite) => sprite.sourceParts)),
     new Set(definition.parts.map((part) => part.id)),
   );
-  strictAssert.equal(atlas.grid.columns, atlas.sprites.length);
+  strictAssert.equal(atlas.grid.columns, kind === KIND.TANK_TRAP ? 4 : atlas.sprites.length);
   for (const [column, sprite] of atlas.sprites.entries()) {
     strictAssert.equal(sprite.frame.x, column * sprite.frame.w);
     strictAssert.ok(sprite.frame.x >= 0 && sprite.frame.y >= 0, `${kind}.${sprite.id} frame starts in grid`);
@@ -171,7 +172,9 @@ for (const [kind, footprint] of expectedFootprints) {
     );
     const expectedVisualScale = kind === KIND.RESOURCE_DEPOT || kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
       ? 1.1
-      : kind === KIND.STEEL_MINE
+      : kind === KIND.TANK_TRAP
+        ? 16 / 9
+        : kind === KIND.STEEL_MINE
         ? 1.35
         : 1;
     strictAssert.equal(
@@ -313,6 +316,26 @@ try {
   };
   renderer = await Renderer.create(parent);
   renderer._map = { tileSize: 32 };
+  const trap = {id: 900, owner: 2, kind: KIND.TANK_TRAP, x: 160, y: 160, hp: 72, maxHp: 72};
+  const trapColors = new Map([[2, 0xff0000]]);
+  const trapState = {playerId: 99, players: [{id: 2, color: "#ff0000"}], spectator: true};
+  const clearSeen = () => { for (const seen of Object.values(renderer._seen)) seen.clear(); };
+  renderer._experimentalGraphicsEnabled = true;
+  renderer._drawBuilding(trap, trapColors, trapState);
+  assert(!renderer._liveRigPools.buildingRigs.has(trap.id), "pending tank-trap artwork retains legacy fallback");
+  renderer._buildingPngRigAtlasTextures.set(KIND.TANK_TRAP, PIXI.Texture.from("trap-atlas-test"));
+  clearSeen();
+  renderer._drawBuilding(trap, trapColors, trapState);
+  renderer._sweep();
+  const paintedTrap = renderer._liveRigPools.buildingRigs.get(trap.id);
+  assert(paintedTrap?.parts.size === 1, "ready experimental trap uses one fixed-color sprite");
+  assert(paintedTrap.parts.get("sprite.base").display.tint === 0xffffff, "tank-trap steel never receives team tint");
+  renderer._experimentalGraphicsEnabled = false;
+  clearSeen();
+  renderer._drawBuilding(trap, trapColors, trapState);
+  renderer._sweep();
+  assert(paintedTrap.container.visible === false, "disabling experimental art immediately hides the PNG rig");
+  assert(renderer._pools.buildings.get(trap.id)?.visible === true, "normal graphics retains legacy trap body");
   const entity = {
     id: 506,
     owner: 2,

@@ -1,3 +1,4 @@
+import { tankTrapVariant } from "./tank_trap_shadow_geometry.js";
 import { CULTIVATORS_FACTION_ID, STATS } from "../../config.js";
 import { KIND } from "../../protocol.js";
 import { RIG_SCHEMA_VERSION, validateRigDefinition } from "./schema.js";
@@ -66,7 +67,7 @@ const PUMP_JACK_COMPONENT_RIG = Object.freeze({
   ]),
 });
 
-// Supply Depots and Tank Traps intentionally stay off this visual pass.
+// Supply Depots retain their legacy renderer.
 const BUILDING_PNG_SPECS = Object.freeze([
   buildingSpec(KIND.SHOP, 384, 384,
     "/assets/rigs/cultivator-shop/shop-atlas.png?v=gourd-01",
@@ -93,6 +94,17 @@ const BUILDING_PNG_SPECS = Object.freeze([
       omitFootprintShadow: true,
       componentRig: {
         parts: [{ id: "part.base", drawOrder: 10, column: 0, originX: 128, originY: 128 }],
+        animations: [],
+      },
+    }),
+  buildingSpec(KIND.TANK_TRAP, 256, 256,
+    "/assets/rigs/tank-trap-grounded-v2/atlas.png?v=grounded-combined-01",
+    {
+      silhouetteShadow: false,
+      omitFootprintShadow: true,
+      visualScale: 16 / 9,
+      componentRig: {
+        parts: [{ id: "part.base", drawOrder: 10, column: 0, originX: 128, originY: 117.5 }],
         animations: [],
       },
     }),
@@ -265,9 +277,9 @@ function atlas(spec) {
       omitFootprintShadow,
       viewBox: { x: -worldWidth / 2, y: -worldHeight / 2, width: worldWidth, height: worldHeight },
       grid: {
-        columns: sprites.length,
+        columns: kind === KIND.TANK_TRAP ? 4 : sprites.length,
         rows: 1,
-        width: frameWidth * sprites.length,
+        width: frameWidth * (kind === KIND.TANK_TRAP ? 4 : sprites.length),
         height: frameHeight,
       },
       routes: { body: componentRig.parts.map((component) => component.id), shadow: [] },
@@ -367,4 +379,21 @@ export function buildingPngRigDefinitionFor(definitions, kind) {
 
 export function buildingPngRigAtlasFor(atlases, kind) {
   return atlases?.get?.(kind) ?? null;
+}
+
+// The approved atlas contains four stable views; changing a view never changes collision geometry.
+const TANK_TRAP_VARIANT_ATLASES = new WeakMap();
+export function tankTrapAtlasVariant(atlas, id) {
+  const variant = tankTrapVariant(id);
+  let variants = TANK_TRAP_VARIANT_ATLASES.get(atlas);
+  if (!variants) { variants = []; TANK_TRAP_VARIANT_ATLASES.set(atlas, variants); }
+  if (!variants[variant]) variants[variant] = deepFreeze({...atlas,
+    sprites: atlas.sprites.map(sprite => ({...sprite, frame: {...sprite.frame, x: variant * 256}})),
+  });
+  return variants[variant];
+}
+
+export function experimentalTankTrapReady(renderer) {
+  return renderer?._experimentalGraphicsEnabled === true
+    && !!renderer?._buildingPngRigAtlasTextures?.get?.(KIND.TANK_TRAP);
 }
