@@ -41,6 +41,7 @@ await import("./client_contracts/mortar_sixteen_contracts.mjs");
 await import('./client_contracts/anti_tank_grounding_contracts.mjs');
 await import('./client_contracts/anti_tank_sixteen_review_contracts.mjs');
 await import('./client_contracts/anti_tank_all_painted_contracts.mjs');
+await import('./client_contracts/anti_tank_experimental_contracts.mjs');
 await import("./client_contracts/cultivator_golden_attack_contracts.mjs");
 await import("./client_contracts/team_paint_contracts.mjs");
 await import("./client_contracts/kriegsia_team_paint_contracts.mjs");
