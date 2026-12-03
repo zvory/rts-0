@@ -279,6 +279,16 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/rocket-truck-raised-eight-candidate-v2/loaded-preview/fixed.png \
     && test -s ./client/assets/rigs/rocket-truck-raised-eight-candidate-v2/loaded-preview/paint.png \
     && test -s ./client/assets/rigs/rocket-truck-raised-eight-candidate-v2/loaded-preview/neutral.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/fixed-0.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/paint-0.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/neutral-0.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/fixed-1.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/paint-1.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/neutral-1.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/fixed-2.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/paint-2.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/neutral-2.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/projectile.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/truck.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/rocket.png \
     && test -s ./client/assets/rigs/tank-ps1/tank-atlas.png \

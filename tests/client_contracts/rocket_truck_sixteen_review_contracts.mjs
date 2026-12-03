@@ -12,7 +12,7 @@ const integrated=JSON.parse(fs.readFileSync(root+'/integration.json'));
 for(const[file,hash]of Object.entries(integrated.reviewedHashes))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(root+'/'+file)).digest('hex'),hash);
 const profile=getVisualProfile('rocket-truck-model-scale-review');
 assert.equal(profile.frameStripOverrides[0].strip,STRIP);assert.equal(profile.mapTiltDegrees,35);assert.equal(STRIP.frameCount,16);assert.equal(STRIP.suppressRocketRack,true);
-assert.equal(_experimentalTankFrameStrip.call({_experimentalGraphicsEnabled:true},{kind:'rocket_launcher'}),null);
+assert.notEqual(_experimentalTankFrameStrip.call({_visualFrameStripTextureFor:()=>({source:{}})},{kind:'rocket_launcher'}).strip,STRIP);
 const extent=JSON.parse(fs.readFileSync(root+'/extent-audit.json'));assert.equal(extent.records.length,16);
 const registration=JSON.parse(fs.readFileSync(root+'/loaded-preview/registration.json'));
 assert.deepEqual(extent.records.map(r=>r.heading),registration.records.map(r=>r.heading));

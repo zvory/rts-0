@@ -1,3 +1,4 @@
+import {STRIPS as ROCKET_GAMEPLAY} from './rigs/rocket_truck_gameplay_metadata.js';
 import {STRIPS as AT_APPROVED_PAGES} from './rigs/anti_tank_all_painted_metadata.js';
 import {scaleAntiTankStrip} from './rigs/anti_tank_visual_scale.js';
 import {COMMAND_SIXTEEN_STRIP} from './rigs/command_sixteen_metadata.js';
@@ -22,6 +23,7 @@ export function setExperimentalGraphicsEnabled(enabled){
  if(enabled){this._experimentalRiflemanFrameStrip();this._experimentalTankFrameStrip();}
 }
 export function _experimentalTankFrameStrip(entity=null){
+ if(entity?.kind===KIND.ROCKET_LAUNCHER){const pages=this._rocketGameplayPages??ROCKET_GAMEPLAY.map((strip,i)=>({strip,texture:this._visualFrameStripTextureFor('rocket-gameplay-'+i,strip)}));if(pages.every(p=>p.texture))this._rocketGameplayPages=pages;const page=pages[Math.floor(Math.max(0,Math.min(18,entity.rocketRackCount??18))/7)];return page?.texture?page:null;}
  if(!this._experimentalGraphicsEnabled || entity && entity.kind!==KIND.TANK && entity.kind!==KIND.SCOUT_CAR && entity.kind!==KIND.COMMAND_CAR)return null;
  const strip=entity?.kind===KIND.COMMAND_CAR?COMMAND_SIXTEEN_STRIP:entity?.kind===KIND.SCOUT_CAR?SCOUT_SIXTEEN_STRIP:TANK_EIGHT_STRIP;
  const texture=this._visualFrameStripTextureFor(entity?.kind===KIND.COMMAND_CAR?'command-sixteen':entity?.kind===KIND.SCOUT_CAR?'scout-sixteen':'tank-eight',strip);

@@ -93,6 +93,7 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
     const count = Math.max(1, Math.trunc(finite(strip.directional.directionCount, strip.frameCount)));
     const turn = (facing - finite(strip.directional.firstFacing, 0)) / (2 * Math.PI);
     const direction = ((Math.round(turn * count) % count) + count) % count;
+    if (strip.rocketRackFrames) return validFrame(strip, direction + count * (Math.max(0, Math.min(18, Math.round(entity.rocketRackCount ?? 18))) - strip.rocketRackOffset));
     // Partial directional support-weapon previews share the authoritative setup clock.
     if (strip.directional.setupFrames > 0) {
       const setup = entity?.setupState || SETUP.PACKED;
