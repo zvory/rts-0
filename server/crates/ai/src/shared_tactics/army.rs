@@ -2,8 +2,9 @@
 //!
 //! A profile owns one implementation containing its persistent combat policy and executors.
 //! The economic host supplies the current fog-filtered frame and a profile-specific mission;
-//! the controller emits orders into the host's existing action budget. Do not create a second
-//! action sink or replay a buffered batch: command ordering and budget failures affect memory.
+//! the controller emits orders into its existing pass's action budget. Preserve sink boundaries
+//! and issue order: buffering a new batch changes budget failures and memory. Pressure retains
+//! its legacy overlay sink after the core decision; this interface does not merge those budgets.
 //!
 //! This seam centralizes movement ownership without prescribing engagement rules. Existing
 //! policies (including per-unit readiness and Tank rally persistence) intentionally remain

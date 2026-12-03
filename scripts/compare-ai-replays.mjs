@@ -11,6 +11,21 @@ if (!before || !after) {
   console.error('Usage: node scripts/compare-ai-replays.mjs <before-dir> <after-dir> [case ...]');
   process.exit(2);
 }
+// The checkpoint is serialized JSON inside the replay. Its compatibility metadata also
+// records the creating checkout, independently of the top-level replay build stamp.
+function semanticReplay(replay) {
+  const { serverBuildSha: _buildSha, ...rest } = replay;
+  const checkpoint = JSON.parse(replay.startState.checkpointPayload);
+  const { serverBuildSha: _checkpointSha, ...compatibility } = checkpoint.compatibility;
+  return {
+    ...rest,
+    startState: {
+      ...replay.startState,
+      checkpointPayload: { ...checkpoint, compatibility },
+    },
+  };
+}
+
 const cases = requested.length ? requested : ['classic', 'crossroads', 'river', 'schone-tage'];
 let failed = false;
 for (const name of cases) {
@@ -20,8 +35,8 @@ for (const name of cases) {
     const b = load(after);
     // Build SHA is expected to differ across the refactor. Everything describing the
     // starting game, emitted orders and final authoritative state must remain identical.
-    const { serverBuildSha: _beforeSha, ...beforeReplay } = a;
-    const { serverBuildSha: _afterSha, ...afterReplay } = b;
+    const beforeReplay = semanticReplay(a);
+    const afterReplay = semanticReplay(b);
     if (!isDeepStrictEqual(beforeReplay, afterReplay)) {
       failed = true;
       const fields = [...new Set([...Object.keys(beforeReplay), ...Object.keys(afterReplay)])]

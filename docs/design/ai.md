@@ -604,7 +604,8 @@ Eco, Pressure and Rush enter combat movement through the crate-private
 fog-filtered `AiFrame`, a profile-specific mission, and the existing `AiActions` sink. The controller
 owns persistent movement memory and coordinates its executors; its economic host supplies setup
 information and calls it once per decision. Executors keep using the same action budget and issue
-order: buffering orders in a second action sink would change acceptance and memory updates.
+order: buffering a new batch would change acceptance and memory updates. Pressure preserves its
+existing separate overlay sink after the legacy core; the refactor does not merge those budgets.
 
 - **Eco:** `eco/army.rs::EcoArmy` owns target selection, recon, command support, offensive waves,
   defensive assignments and their planner. The economic strategy retains construction and
