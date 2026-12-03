@@ -625,7 +625,8 @@ impl<'a> WorldQueries<'a> {
             || map.tree_trunks.iter().all(|&(x, y)| {
                 let dx = p.0 - x as f32;
                 let dy = p.1 - y as f32;
-                dx * dx + dy * dy > (radius + rts_rules::balance::TREE_TRUNK_RADIUS_PX).powi(2)
+                let clearance = radius + rts_rules::balance::TREE_TRUNK_RADIUS_PX;
+                dx * dx + dy * dy > clearance * clearance
             })
     }
 
