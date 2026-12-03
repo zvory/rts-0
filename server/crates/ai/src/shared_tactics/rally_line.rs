@@ -5,7 +5,7 @@
 //! seconds after half of them do, every Tank points at the enemy. When 75% face within 20 degrees
 //! of it, or after 3 seconds, every Tank attack-moves along its own lane to its slot shifted
 //! forward to the goal; stragglers are never waited for. New Tanks get slots on the same line; the
-//! strategic line follows enemy movement only once, beyond8tiles before launch; blocked slots
+//! strategic line follows enemy movement only once, beyond eight tiles before launch; blocked slots
 //! always trigger a fresh open-ground plan.
 //! Defensive combined-arms staging supplies its shared geometry through `stage` instead.
 use super::{distance, Point};
