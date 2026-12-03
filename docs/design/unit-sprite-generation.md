@@ -102,8 +102,8 @@ Support-weapon review families can span atlas pages with explicit
 `supportWeaponHeadingIndices` (north=0, clockwise in 22.5-degree steps). Body and
 model shadows use the same snapshot-aware page selector, honoring `setupFacing`
 during setup/teardown and `weaponFacing` during firing. Each page retains its own
-uniform directional layout and unique image-version cache key. The current
-`anti-tank-sixteen-review` profile displays six accepted painted bearings and ten
+uniform directional layout and unique image-version cache key. The historical
+`anti-tank-sixteen-review` diagnostic profile displays six accepted painted bearings and ten
 clearly labeled flat model references because the remaining painted generation was
 blocked; it does not represent a completed painted sixteen-direction set.
 
@@ -287,3 +287,17 @@ Four extra idle-breathing frames complete the page; spent idle holds rifle low-r
 All eight headings now have the core loaded/spent actions. The other eight bearings
 still snap to the closest authored view; no sixteen-heading completeness is implied.
 The older `panzerfaust-rifleman-motion` Lab profile retains the prior family.
+
+### Approved painted anti-tank family
+
+Experimental graphics selects the four-page `anti-tank-all-painted-candidate-v1` family
+for all sixteen anti-tank gun headings. The calibrated Lab was approved on 2026-12-01;
+`approval.json` records the exact native sources and runtime layer hashes. The existing
+SSW view remains part of this approved integration while a replacement is reviewed locally.
+No new SSW candidate is included here. The normal-art opt-out remains unchanged.
+
+The experimental route uses the same raw pages and one `scaleAntiTankStrip` application
+as the `anti-tank-all-painted` Lab profile. Setup selects `setupFacing`; idle/firing
+selects `weaponFacing`; movement uses the snapshot-aware movement signal and body facing.
+All four page textures must be ready before the family is used. Body, muzzle, HP bounds,
+fixed-leg recoil, ground contacts, and model-derived sloped-trail shadows share that selection.

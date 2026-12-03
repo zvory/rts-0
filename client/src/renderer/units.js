@@ -116,12 +116,13 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
   const frameStripKey = liveFrameStripKeyForEntity(e);
   let experimentalContext=this._experimentalGraphicsEnabled && !visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
   let familyMovement=null;
-  if(pools.visualFrameStrip?.directionalPages || this._experimentalGraphicsEnabled && (e.kind==='panzerfaust'||e.kind==='mortar_team')){
+  if(pools.visualFrameStrip?.directionalPages || this._experimentalGraphicsEnabled && (e.kind==='panzerfaust'||e.kind==='mortar_team'||e.kind==='anti_tank_gun')){
     experimentalContext=experimentalContext||pools.renderContext||this._rigRenderContextFor?.(e,colorByOwner,state)||{};
     familyMovement=pools.renderContext?null:this._frameStripMovementVisual?.(e,state);
     if(familyMovement){experimentalContext.frameStripMoving=familyMovement.moving;experimentalContext.frameStripMovementActivity=familyMovement.activity;}
   }
   const visualFrameStrip = !visualOverride ? selectFrameStripPage(pools.visualFrameStrip,e,experimentalContext||{})
+    || this._experimentalAntiTankFrameStrip?.(e,experimentalContext)
     || this._experimentalMortarFrameStrip?.(e,experimentalContext)
     || this._experimentalTankFrameStrip?.(e)
     || this._experimentalRiflemanFrameStrip?.(e,experimentalContext) || null : null;
