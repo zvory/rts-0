@@ -601,6 +601,20 @@ After launch the Tank line can re-aim and retarget its advance without rebuildin
 enemy movement never sends the committed force back to staging.
 The existing Eco trace includes `defense_army` phase, shared readiness/strength values and cohort
 counts, so replay inspection can explain the decision without omniscient sensors.
+An established counterattack owns its Tank cohort throughout Forming, Pointing, Reforming and
+Advancing, including after its last enemy Tank disappears while non-Tank or remembered contacts
+keep the battle active. Its membership is reserved before expansion/support dependency selection;
+these Tanks are excluded from expansion escort candidates and the initial arrival/readiness wave.
+The ordinary response command claim also outranks expansion orders. The fifty-percent global
+expansion gate does not release individual counterattack ownership: spare troops may expand,
+while the counterattack cohort stays assigned until the response actually clears.
+Tank staging floods body-aware reachability from actual Tanks, never an unchecked centroid.
+If a desired line overlaps a known Depot/building, solid terrain, trees or a public resource tile,
+the entire line searches the nearest body-clear reachable alternative within twelve tiles per axis on its
+original rear side, preserving its spacing and enemy standoff. Existing slots are rechecked when
+new construction appears. Disconnected stragglers cannot repeatedly reset the main formation;
+Tanks without a safe slot receive Hold rather than continuing a stale expansion route. No blocked
+or unreachable desired slot is used as a fallback.
 At launch, every eligible infantry responder joins the attack, including defenders previously
 holding or entrenched under fire. Infantry cannot independently retreat or acquire a new exposure
 hold while the Tank formation remains committed; wounded non-Tank pullback remains the explicit

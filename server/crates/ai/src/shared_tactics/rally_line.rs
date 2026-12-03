@@ -5,7 +5,8 @@
 //! seconds after half of them do, every Tank points at the enemy. When 75% face within 20 degrees
 //! of it, or after 3 seconds, every Tank attack-moves along its own lane to its slot shifted
 //! forward to the goal; stragglers are never waited for. New Tanks get slots on the same line; the
-//! strategic line itself moves only once, if the enemy moves more than 8 tiles before launch.
+//! strategic line follows enemy movement only once, beyond eight tiles before launch; blocked slots
+//! always trigger a fresh open-ground plan.
 //! Defensive combined-arms staging supplies its shared geometry through `stage` instead.
 use super::{distance, Point};
 use crate::sdk::{
@@ -36,6 +37,7 @@ pub(crate) enum RallyPhase {
 #[derive(Debug, Default)]
 pub(crate) struct RallyLine {
     slots: BTreeMap<u32, Point>,
+    planned: BTreeMap<u32, Point>,
     shift: Point,
     enemy: Point,
     /// Fixed line geometry: rally point and unit direction toward the enemy.
@@ -202,64 +204,88 @@ impl RallyLine {
             (a.0 + t.position.0 / n, a.1 + t.position.1 / n)
         });
         let q = WorldQueries::new(frame);
-        let (rally, forward) = match self.anchor {
-            Some(anchor) => anchor,
-            None => {
-                let rally = route_rally(&q, centroid, enemy, self.standoff_tiles() * tile);
-                let anchor = (rally, unit_vec(sub(enemy, rally)));
-                self.anchor = Some(anchor);
+        let (wanted, forward) = self.anchor.unwrap_or_else(|| {
+            let p = route_rally(&q, centroid, enemy, self.standoff_tiles() * tile);
+            (p, unit_vec(sub(enemy, p)))
+        });
+        if !self.slots.is_empty() {
+            self.issued.clear();
+        }
+        self.slots.clear();
+        self.planned = tanks.iter().map(|t| (t.id, t.position)).collect();
+        self.phase = RallyPhase::Forming;
+        self.phase_since = None;
+        // A centroid can lie inside a Depot although every Tank stands outside it. Flood
+        // actual Tank positions, never interpret an unavailable component as open ground.
+        let mut fields: Vec<crate::sdk::AiGroundReachability> = Vec::new();
+        let mut component = BTreeMap::new();
+        for tank in tanks {
+            let Some(point) = q.world_point(tank.position.0, tank.position.1) else {
+                continue;
+            };
+            let field = fields.iter().position(|f| f.contains(point)).or_else(|| {
+                let field = q.ground_reachability(point, EntityKind::Tank)?;
+                fields.push(field);
+                Some(fields.len() - 1)
+            });
+            if let Some(field) = field {
+                component.insert(tank.id, field);
+            }
+        }
+        let Some(index) =
+            (0..fields.len()).max_by_key(|i| component.values().filter(|j| *j == i).count())
+        else {
+            return;
+        };
+        let field = &fields[index];
+        let poses: Vec<_> = tanks
+            .iter()
+            .filter(|t| component.get(&t.id) == Some(&index))
+            .map(|t| (t.id, t.position))
+            .collect();
+        let clear = |p: Point| {
+            q.world_point(p.0, p.1)
+                .is_some_and(|w| field.contains(w) && q.unit_staging_clear(w, EntityKind::Tank))
+        };
+        let behind = |p: Point| !self.fixed_anchor || dot(sub(p, wanted), forward) <= 0.01;
+        // Translate the whole line together to the nearest open alternative within twelve
+        // tiles per axis. Defensive alternatives stay on the rear side of the original safe plane.
+        let mut candidates = Vec::new();
+        for dx in -12..=12i32 {
+            for dy in -12..=12i32 {
+                candidates.push((wanted.0 + dx as f32 * tile, wanted.1 + dy as f32 * tile));
+            }
+        }
+        candidates.sort_by(|a, b| {
+            distance(*a, wanted)
+                .total_cmp(&distance(*b, wanted))
+                .then(a.0.total_cmp(&b.0))
+                .then(a.1.total_cmp(&b.1))
+        });
+        for rally in candidates {
+            if !behind(rally) || !clear(rally) {
+                continue;
+            }
+            let slots = line_slots(&poses, rally, forward, GAP_TILES * tile);
+            if slots.iter().all(|(_, p)| {
+                behind(*p) && clear(*p) && {
+                    let steps = (distance(*p, rally) / (tile * 0.5)).ceil().max(1.) as i32;
+                    (0..=steps).all(|i| {
+                        let f = i as f32 / steps as f32;
+                        clear((p.0 + (rally.0 - p.0) * f, p.1 + (rally.1 - p.1) * f))
+                    })
+                }
+            }) {
+                self.anchor = Some((rally, forward));
                 self.shift = sub(goal, rally);
                 self.enemy = enemy;
-                self.phase = RallyPhase::Forming;
-                self.phase_since = None;
-                anchor
+                self.slots.extend(slots);
+                self.issued.clear();
+                return;
             }
-        };
-        self.slots.clear();
-        self.issued.clear();
-        let reach = q
-            .world_point(centroid.0, centroid.1)
-            .and_then(|p| q.ground_reachability(p, EntityKind::Tank));
-        let ok = |p: Point| {
-            q.world_point(p.0, p.1)
-                .is_some_and(|w| reach.as_ref().is_none_or(|r| r.contains(w)))
-        };
-        // Open ground all the way to the rally point: a slot never sits across water from it.
-        let sees_rally = |p: Point| {
-            let steps = (distance(p, rally) / (tile * 0.5)).ceil().max(1.0) as i32;
-            (0..=steps).all(|i| {
-                let f = i as f32 / steps as f32;
-                ok((p.0 + (rally.0 - p.0) * f, p.1 + (rally.1 - p.1) * f))
-            })
-        };
-        let gap = GAP_TILES * tile;
-        let poses: Vec<_> = tanks.iter().map(|t| (t.id, t.position)).collect();
-        let mut used: Vec<Point> = Vec::new();
-        for (id, want) in line_slots(&poses, rally, forward, gap) {
-            // Snap to the nearest reachable, unused tile centre within six tiles.
-            let mut best = None;
-            'rings: for ring in 0..=6i32 {
-                for dx in -ring..=ring {
-                    for dy in -ring..=ring {
-                        if dx.abs().max(dy.abs()) != ring {
-                            continue;
-                        }
-                        let p = (want.0 + dx as f32 * tile, want.1 + dy as f32 * tile);
-                        if ok(p)
-                            && (!self.fixed_anchor || dot(sub(p, rally), forward) <= 0.01)
-                            && sees_rally(p)
-                            && used.iter().all(|u| distance(*u, p) >= gap * 0.9)
-                        {
-                            best = Some(p);
-                            break 'rings;
-                        }
-                    }
-                }
-            }
-            let slot = best.unwrap_or(want);
-            used.push(slot);
-            self.slots.insert(id, slot);
         }
+        // No safe formation exists in the bounded search: wait and retry, never issue an
+        // unchecked desired slot inside a building or send an unassigned Tank to the enemy.
     }
 
     /// Orders `members` (living owned Tanks) for one decision and returns the phase.
@@ -294,7 +320,11 @@ impl RallyLine {
             return self.phase;
         }
         if !self.launched() {
-            let newcomer = live.iter().any(|e| !self.slots.contains_key(&e.id));
+            let newcomer = live.iter().any(|e| {
+                self.planned.get(&e.id).is_none_or(|old| {
+                    !self.slots.contains_key(&e.id) && distance(*old, e.position) > tile
+                })
+            });
             let moved = !self.fixed_anchor
                 && !self.replanned
                 && !self.slots.is_empty()
@@ -303,7 +333,16 @@ impl RallyLine {
                 self.replanned = true;
                 self.anchor = None;
             }
-            if self.slots.is_empty() || newcomer || moved {
+            let q = WorldQueries::new(frame);
+            let blocked = self.slots.values().any(|p| {
+                q.world_point(p.0, p.1)
+                    .is_none_or(|w| !q.unit_staging_clear(w, EntityKind::Tank))
+            });
+            let departed = self
+                .planned
+                .keys()
+                .any(|id| !live.iter().any(|e| e.id == *id));
+            if self.slots.is_empty() || newcomer || departed || moved || blocked {
                 self.plan(frame, &live, enemy, goal);
             }
         }
@@ -338,7 +377,10 @@ impl RallyLine {
         let now = frame.tick();
         let in_slots = live
             .iter()
-            .filter(|e| distance(e.position, target(e.id, false)) <= 1.5 * tile)
+            .filter(|e| {
+                self.slots.contains_key(&e.id)
+                    && distance(e.position, target(e.id, false)) <= 1.5 * tile
+            })
             .count();
         // The form-up clock starts once half the line stands; pointing's clock starts at once.
         if self.phase != RallyPhase::Forming || in_slots * 2 >= live.len() {
@@ -371,6 +413,18 @@ impl RallyLine {
         self.issued.retain(|id, _| members.contains(id));
         let advancing = self.launched();
         for e in &live {
+            if !advancing && !self.slots.contains_key(&e.id) {
+                // The response owns this Tank even without a safe slot. Cancel an old
+                // expansion route instead of letting it keep marching under stale orders.
+                if let std::collections::btree_map::Entry::Vacant(entry) = self.issued.entry(e.id) {
+                    if let Ok(group) = UnitGroup::new([e.id]) {
+                        if actions.hold_position(&group, false).is_ok() {
+                            entry.insert(now);
+                        }
+                    }
+                }
+                continue;
+            }
             let fresh = !self.issued.contains_key(&e.id);
             let stale = self
                 .issued

@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 mod armored;
 mod cohesion;
 mod defended;
+#[cfg(test)]
+pub(in crate::shared_tactics) use cohesion::tests::fixture as test_fixture;
 pub(crate) use defended::DefendedArea;
 
 const MEMORY_TICKS: u32 = 30 * 30;
@@ -22,6 +24,7 @@ pub(crate) struct IncidentResponse {
     rally_tanks: bool,
     rally: super::rally_line::RallyLine,
     armored: armored::ArmoredFormation,
+    armored_response: bool,
     prepared_defended_tick: Option<u32>,
     fighting: BTreeMap<u32, bool>,
     release_cleared_contacts: bool,
@@ -198,6 +201,29 @@ impl IncidentResponse {
     ) -> ResponsePlan {
         self.step_inner(frame, eligible, Some(areas), actions)
     }
+    /// Reserve the same responder cohort before expansion/support selects dependencies.
+    pub(crate) fn reserve_defended(
+        &mut self,
+        frame: &AiFrame,
+        eligible: &BTreeSet<u32>,
+    ) -> BTreeSet<u32> {
+        if self.contacts.is_empty() {
+            return BTreeSet::new();
+        }
+        let Some(book) = AiRulebook::for_frame(frame) else {
+            return BTreeSet::new();
+        };
+        let required = self
+            .contacts
+            .values()
+            .map(|c| u64::from(c.value))
+            .sum::<u64>()
+            .saturating_mul(3)
+            .div_ceil(2);
+        self.recruit_cohesive(frame, eligible, book, required);
+        self.responders.clone()
+    }
+
     /// Refresh the same observations used by troop control before spending support abilities.
     pub(crate) fn prepare_defended(
         &mut self,
@@ -348,6 +374,7 @@ impl IncidentResponse {
             // A later incident plans its own line rather than reusing this one's anchor.
             self.rally = Default::default();
             self.armored = Default::default();
+            self.armored_response = false;
             return ResponsePlan {
                 active: BTreeSet::new(),
                 released: std::mem::take(&mut self.responders),
