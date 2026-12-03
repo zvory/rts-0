@@ -8,6 +8,8 @@ use crate::sdk::{
     PullbackParams, UnitGroup, UpgradeKind,
 };
 
+use crate::shared_tactics::army::ArmyController;
+
 type Point = (f32, f32);
 const STAGING_DISTANCE_TILES: f32 = 20.0;
 const PANZERFAUST_REAR_OFFSET_TILES: f32 = 3.0;
@@ -20,7 +22,7 @@ pub(crate) const HANDOFF_WAVES: u32 = 5;
 pub(crate) const HANDOFF_DELAY_TICKS: u32 = rts_rules::balance::TICK_HZ * 30;
 
 #[derive(Default)]
-pub(super) struct RushWaves {
+pub(super) struct RushArmy {
     plan: Option<(u32, StagingLine)>,
     slots: BTreeMap<u32, Point>,
     orders: crate::order_memory::OrderMemory,
@@ -44,7 +46,7 @@ struct StagingLine {
     forward: Point,
 }
 
-impl RushWaves {
+impl RushArmy {
     pub(super) fn suspend_launches(&mut self) {
         self.launches_suspended = true;
     }
@@ -77,7 +79,57 @@ impl RushWaves {
         self.plan.as_ref().map(|(_, line)| line.center)
     }
 
-    pub(super) fn step(&mut self, frame: &AiFrame, target: Point, actions: &mut AiActions) {
+    /// A staged cohort stays together until its visible attackers are gone, then regroups.
+    fn defend_stage(&mut self, frame: &AiFrame, actions: &mut AiActions) -> bool {
+        let members: BTreeSet<_> = self
+            .staged
+            .iter()
+            .copied()
+            .filter(|id| self.slots.contains_key(id))
+            .collect();
+        let enemies: Vec<_> = frame
+            .visible_enemies()
+            .iter()
+            .filter(|enemy| enemy.health.current > 0 && enemy.state != AiEntityState::Dead)
+            .collect();
+        self.staging_attackers
+            .retain(|id| enemies.iter().any(|enemy| enemy.id == *id));
+        self.staging_attackers.extend(
+            enemies
+                .iter()
+                .filter(|enemy| enemy.target.is_some_and(|id| members.contains(&id)))
+                .map(|enemy| enemy.id),
+        );
+        let threat = enemies
+            .iter()
+            .filter(|enemy| self.staging_attackers.contains(&enemy.id))
+            .min_by_key(|enemy| enemy.id);
+        if let Some(threat) = threat.filter(|_| !members.is_empty()) {
+            // Preserve the same destination for every command-sized slice of the cohort.
+            let ids: Vec<_> = members.into_iter().collect();
+            for chunk in ids.chunks(rts_contract::MAX_UNITS_PER_COMMAND) {
+                if let Ok(group) = UnitGroup::new(chunk.iter().copied()) {
+                    if actions
+                        .attack_move(&group, threat.position.0, threat.position.1, false)
+                        .is_ok()
+                    {
+                        self.defending.extend(chunk.iter().copied());
+                    }
+                }
+            }
+            return true;
+        }
+        self.staging_attackers.clear();
+        for id in std::mem::take(&mut self.defending) {
+            // Force a return order even if the previous defense attack-move is still active.
+            self.orders.forget(id);
+        }
+        false
+    }
+}
+
+impl ArmyController<Point> for RushArmy {
+    fn command_army(&mut self, frame: &AiFrame, target: Point, actions: &mut AiActions) {
         let Some((_, line)) = self.plan else {
             return;
         };
@@ -212,54 +264,6 @@ impl RushWaves {
                 self.orders.record_move(entity.id, frame.tick(), ());
             }
         }
-    }
-
-    /// A staged cohort stays together until its visible attackers are gone, then regroups.
-    fn defend_stage(&mut self, frame: &AiFrame, actions: &mut AiActions) -> bool {
-        let members: BTreeSet<_> = self
-            .staged
-            .iter()
-            .copied()
-            .filter(|id| self.slots.contains_key(id))
-            .collect();
-        let enemies: Vec<_> = frame
-            .visible_enemies()
-            .iter()
-            .filter(|enemy| enemy.health.current > 0 && enemy.state != AiEntityState::Dead)
-            .collect();
-        self.staging_attackers
-            .retain(|id| enemies.iter().any(|enemy| enemy.id == *id));
-        self.staging_attackers.extend(
-            enemies
-                .iter()
-                .filter(|enemy| enemy.target.is_some_and(|id| members.contains(&id)))
-                .map(|enemy| enemy.id),
-        );
-        let threat = enemies
-            .iter()
-            .filter(|enemy| self.staging_attackers.contains(&enemy.id))
-            .min_by_key(|enemy| enemy.id);
-        if let Some(threat) = threat.filter(|_| !members.is_empty()) {
-            // Preserve the same destination for every command-sized slice of the cohort.
-            let ids: Vec<_> = members.into_iter().collect();
-            for chunk in ids.chunks(rts_contract::MAX_UNITS_PER_COMMAND) {
-                if let Ok(group) = UnitGroup::new(chunk.iter().copied()) {
-                    if actions
-                        .attack_move(&group, threat.position.0, threat.position.1, false)
-                        .is_ok()
-                    {
-                        self.defending.extend(chunk.iter().copied());
-                    }
-                }
-            }
-            return true;
-        }
-        self.staging_attackers.clear();
-        for id in std::mem::take(&mut self.defending) {
-            // Force a return order even if the previous defense attack-move is still active.
-            self.orders.forget(id);
-        }
-        false
     }
 }
 

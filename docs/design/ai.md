@@ -597,6 +597,43 @@ sites. Completed owned Depots drive base stages; submitted commands are never tr
 of completed construction. Defensive assignments follow the shared cut/garrison planner and move
 forward when the defended base set changes.
 
+### Army movement controller boundary
+
+Eco, Pressure and Rush enter combat movement through the crate-private
+`shared_tactics::army::ArmyController<Mission>::command_army` interface. It receives the current
+fog-filtered `AiFrame`, a profile-specific mission, and the existing `AiActions` sink. The controller
+owns persistent movement memory and coordinates its executors; its economic host supplies setup
+information and calls it once per decision. Executors keep using the same action budget and issue
+order: buffering a new batch would change acceptance and memory updates. Pressure preserves its
+existing separate overlay sink after the legacy core; the refactor does not merge those budgets.
+
+- **Eco:** `eco/army.rs::EcoArmy` owns target selection, recon, command support, offensive waves,
+  defensive assignments and their planner. The economic strategy retains construction and
+  production. Construction exchanges expansion reservations and builder-readiness information
+  with the army; it does not independently command combat troops. The army runs target observation,
+  claims, recon, support, defense and offense in their previous order.
+- **Pressure:** `pressure.rs::PressureArmy` owns the existing incident response, pullbacks, staging
+  and launched routes. Its mission supplies the target, eligible units and trained-Rifleman count.
+  The legacy host still runs the economic/core decision first; Pressure's existing production
+  configuration stays at the start of the army pass to preserve budget ordering.
+- **Rush:** `rush/staging.rs::RushArmy` owns assembly, staging defense, pullbacks, launch memory
+  and wave flow. Its mission is the current enemy objective. The economic strategy still computes
+  producer rally setup before movement and retains its existing handoff timing.
+
+This is a structural boundary, **not yet a shared engagement policy**. Eco's per-unit 90% readiness,
+launched Tank persistence, incident release and return-to-post behavior are deliberately preserved.
+A future coordinated engage/withdraw decision should live inside the army controller above its
+infantry and Tank executors; changing those rules is a separate, explicit behavior change.
+
+For behavior-preserving refactors, run baseline and changed `ai-matchup` binaries with identical
+profiles, map, seed and tick cap, saving each run with `--save-replay <case> --replay-dir <dir>`.
+Use Classic, Crossroads, The River and Schone Tage as the key Eco-versus-Jeff cases (seed 20261203,
+cap 54000 ticks); include Pressure/Rush cases when changing their controller entry points.
+`node scripts/compare-ai-replays.mjs <before-dir> <after-dir> [case ...]` compares freshly generated
+command streams, initial states, outcomes and final simulation hashes, ignoring only build SHA.
+Replaying the baseline commands alone does not test the changed AI's decisions. This is a focused
+refactor check, not a requirement to preserve these policies during later intentional improvements.
+
 ### Shared decision core
 
 Each controller runs on a staggered cadence and constructs the typed `AiFrame`. Legacy built-in profiles
