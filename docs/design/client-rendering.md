@@ -188,12 +188,13 @@ remain fixed-color. Three conservative body-only shadow boxes come from the same
 model; the gun and pole cast no shadow. Both body and contact shadows snap to the body artwork.
 A separate ready-Scout-atlas flag preserves the ordinary proxy during loading and when the
 preference is off. Runtime atlas dimensions are 1920×1920 (32 frames in six columns).
-Command Cars now have a separate accepted eight-heading experimental strip with subtle recessed
+Command Cars use the user-approved sixteen-heading experimental strip with subtle recessed
 rectangular headlights, packed gold radio cargo and two central rear antennas. Body size follows
 an antenna-excluded body-area registration at the game Command/Scout length ratio (34.8/40.8).
-The eight accepted cells remain byte-identical. Eight additional intermediate candidates complete
-the authoring-only `command-sixteen-review` Lab profile; they are not normal-match selections until
-explicit user appearance approval. Both strips derive chassis contacts and five conservative cast
+The original eight accepted cells remain byte-identical; the user approved the eight intermediate
+views in the fixed-anchor Scout comparison on 2026-12-03. Normal experimental graphics and the
+retained `command-sixteen-review` Lab profile select exactly the same sixteen-view family.
+The current and historical eight-view strips derive chassis contacts and five conservative cast
 shadow boxes (including the two antenna masts) from their generation model, snapped to the selected
 sprite heading. The shared frame-strip shadow override resolver accepts texture-ready experimental
 vehicle strips as well as explicit Lab overrides, keeping loading/default fallbacks intact.
