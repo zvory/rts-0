@@ -98,13 +98,13 @@ const BUILDING_PNG_SPECS = Object.freeze([
       },
     }),
   buildingSpec(KIND.TANK_TRAP, 256, 256,
-    "/assets/rigs/tank-trap-grounded-v2/atlas.png?v=grounded-combined-01",
+    "/assets/rigs/tank-trap-grounded-v2/atlas.png?v=grounded-combined-02",
     {
       silhouetteShadow: false,
       omitFootprintShadow: true,
       visualScale: 16 / 9,
       componentRig: {
-        parts: [{ id: "part.base", drawOrder: 10, column: 0, originX: 128, originY: 117.5 }],
+        parts: [{ id: "part.base", drawOrder: 10, column: 0, originX: 128, originY: 165.5 }],
         animations: [],
       },
     }),

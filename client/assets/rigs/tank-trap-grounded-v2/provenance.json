@@ -24,6 +24,7 @@
     "contact-four-views.png": "a6ee68b2e1a22eec7104e3fead3081dbf54cc391f9aa89cb9d050c0fdc3f7b55",
     "generation-prompt.txt": "2c70e9d04ae922986346c24112ab5e5cdd0f4596692954cdeca783996224c4ab",
     "model.json": "b98cf332bb569fc2d8841b5d8e0d80b2604a15d7f7b40c4a55b75b1692706894",
-    "atlas.png": "44e0bad43c11cdf33ee9e71e891ee689b38be2b35779b484872d7826848e7d4c"
-  }
+    "atlas.png": "d824f798258fdb469440e33b78d39eceba373838f4c2e7cf2cf6ce8fbe224c05"
+  },
+  "packingCorrection": "48px additional top padding with frame ground origin shifted by48px; preserves approved world alignment and restores clipped upper tips."
 }
