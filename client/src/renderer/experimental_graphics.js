@@ -1,3 +1,4 @@
+import {COMMAND_ACCEPTED_EIGHT_STRIP} from './rigs/command_sixteen_metadata.js';
 import {scaleDirectionalInfantryStrip} from './rigs/infantry_visual_scale.js';
 import {STRIP as rifleman} from './rigs/rifleman_sixteen_metadata.js';
 import {STRIP as machineGunner} from './rigs/machine_gunner_sixteen_metadata.js';
@@ -18,9 +19,9 @@ export function setExperimentalGraphicsEnabled(enabled){
  if(enabled){this._experimentalRiflemanFrameStrip();this._experimentalTankFrameStrip();}
 }
 export function _experimentalTankFrameStrip(entity=null){
- if(!this._experimentalGraphicsEnabled || entity && entity.kind!==KIND.TANK && entity.kind!==KIND.SCOUT_CAR)return null;
- const strip=entity?.kind===KIND.SCOUT_CAR?SCOUT_SIXTEEN_STRIP:TANK_EIGHT_STRIP;
- const texture=this._visualFrameStripTextureFor(entity?.kind===KIND.SCOUT_CAR?'scout-sixteen':'tank-eight',strip);
+ if(!this._experimentalGraphicsEnabled || entity && entity.kind!==KIND.TANK && entity.kind!==KIND.SCOUT_CAR && entity.kind!==KIND.COMMAND_CAR)return null;
+ const strip=entity?.kind===KIND.COMMAND_CAR?COMMAND_ACCEPTED_EIGHT_STRIP:entity?.kind===KIND.SCOUT_CAR?SCOUT_SIXTEEN_STRIP:TANK_EIGHT_STRIP;
+ const texture=this._visualFrameStripTextureFor(entity?.kind===KIND.COMMAND_CAR?'command-accepted-eight':entity?.kind===KIND.SCOUT_CAR?'scout-sixteen':'tank-eight',strip);
  return texture?{strip,texture}:null;
 }
 export function _experimentalMortarFrameStrip(entity,renderContext=null){
