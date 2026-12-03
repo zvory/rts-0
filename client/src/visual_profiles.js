@@ -1,3 +1,4 @@
+import {STRIP as ROCKET_LOADED_THICK_PREVIEW} from './renderer/rigs/rocket_truck_loaded_thick_preview_metadata.js';
 import {COMMAND_SIXTEEN_STRIP} from './renderer/rigs/command_sixteen_metadata.js';
 import {STRIP as MORTAR_PROTOTYPE} from './renderer/rigs/mortar_prototype_metadata.js';
 import {STRIPS as MORTAR_APPROVED} from './renderer/rigs/mortar_approved_metadata.js';
@@ -179,6 +180,7 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
+ Object.freeze({id:"rocket-truck-loaded-thick-preview",label:"Rocket Truck approved eight-view loaded preview",description:"User-approved three rows of six rockets, resized and depth-sorted on the raised rack. Static loading review; normal gameplay and firing/depletion remain unchanged.",mapTiltDegrees:35,initialCamera:cameraSnapshot(2040,2020,2.0),frameStripOverrides:[{id:"rocket-truck-loaded-thick-preview",kind:KIND.ROCKET_LAUNCHER,strip:ROCKET_LOADED_THICK_PREVIEW}]}),
  Object.freeze({id:"command-sixteen-review",label:"Command Car approved sixteen headings",description:"User-approved sixteen-view family at the reviewed Scout-relative size, identical to normal experimental graphics; full normal commands.",mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,2.8),frameStripOverrides:[{id:"command-sixteen-review",kind:KIND.COMMAND_CAR,strip:COMMAND_SIXTEEN_STRIP}]}),
  Object.freeze({id:'mortar-approved-sixteen',label:'Mortar approved sixteen views',description:'All sixteen user-approved static directions at the shared 8.05-world-pixels-per-metre scale. No locomotion, setup or recoil animation is implied.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1940,2.4),frameStripOverrides:[{id:'mortar-approved-sixteen',kind:KIND.MORTAR_TEAM,strip:MORTAR_SIXTEEN[0],directionalStrips:MORTAR_SIXTEEN}]}),
  Object.freeze({id:'mortar-approved-five',label:'Mortar approved five views',description:'User-approved N, NE, E, S and W at the requested 15 percent larger model-calibrated size. Static assembled art; other bearings snap to the nearest authored view.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1940,2.4),frameStripOverrides:[{id:'mortar-approved-five',kind:KIND.MORTAR_TEAM,strip:MORTAR_APPROVED[0],directionalStrips:MORTAR_APPROVED}]}),
