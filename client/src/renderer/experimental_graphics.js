@@ -8,7 +8,7 @@ import {selectPanzerfaustPage} from './rigs/panzerfaust_cardinal_animation.js';
 import {KIND} from '../protocol.js';
 import {SCOUT_SIXTEEN_STRIP} from './rigs/scout_sixteen_metadata.js';
 import {TANK_EIGHT_STRIP} from './rigs/tank_eight_metadata.js';
-import {STRIPS as MORTAR_APPROVED_PAGES} from './rigs/mortar_approved_metadata.js';
+import {STRIPS as MORTAR_APPROVED_PAGES} from './rigs/mortar_sixteen_metadata.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
 const scaledRifleman=scaleDirectionalInfantryStrip(rifleman);
 const scaledMachineGunner=scaleDirectionalInfantryStrip(machineGunner);
@@ -27,11 +27,11 @@ export function _experimentalTankFrameStrip(entity=null){
 export function _experimentalMortarFrameStrip(entity,renderContext=null){
  if(!this._experimentalGraphicsEnabled||entity?.kind!==KIND.MORTAR_TEAM)return null;
  const cache=this._experimentalInfantryStrips??=new Map();
- if(!cache.has('mortar-approved-five')){
-  const pages=MORTAR_APPROVED_PAGES.map(strip=>({strip,texture:this._visualFrameStripTextureFor('mortar-approved-five',strip)}));
-  if(pages.every(page=>page.texture))cache.set('mortar-approved-five',{directionalPages:pages});
+ if(!cache.has('mortar-approved-sixteen')){
+  const pages=MORTAR_APPROVED_PAGES.map(strip=>({strip,texture:this._visualFrameStripTextureFor('mortar-approved-sixteen',strip)}));
+  if(pages.every(page=>page.texture))cache.set('mortar-approved-sixteen',{directionalPages:pages});
  }
- return selectFrameStripPage(cache.get('mortar-approved-five'),entity,renderContext||{})||null;
+ return selectFrameStripPage(cache.get('mortar-approved-sixteen'),entity,renderContext||{})||null;
 }
 // The historical method name remains the renderer seam for experimental infantry.
 export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){

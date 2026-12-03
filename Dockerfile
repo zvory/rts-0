@@ -101,6 +101,39 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/west-fixed.png \
     && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/west-paint.png \
     && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/west-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nne-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nne-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nne-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ene-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ene-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ene-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ese-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ese-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ese-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/se-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/se-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/se-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sse-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sse-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sse-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ssw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ssw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ssw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wsw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wsw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wsw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wnw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wnw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wnw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nnw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nnw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nnw-neutral.png \
     && test -s ./client/assets/rigs/mortar-png-pass-04/generated/mortar-m2-wheeled-baseplate-pass-04-alpha.png \
     && test -s ./client/assets/rigs/rifleman-pass-02/generated/rifleman-pass-02-recoil-strip.png \
     && test -s ./client/assets/rigs/rifleman-experimental/neutral-atlas.png \

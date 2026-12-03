@@ -1,6 +1,7 @@
 import {COMMAND_SIXTEEN_STRIP} from './renderer/rigs/command_sixteen_metadata.js';
 import {STRIP as MORTAR_PROTOTYPE} from './renderer/rigs/mortar_prototype_metadata.js';
 import {STRIPS as MORTAR_APPROVED} from './renderer/rigs/mortar_approved_metadata.js';
+import {STRIPS as MORTAR_SIXTEEN} from './renderer/rigs/mortar_sixteen_metadata.js';
 import {STRIPS as AT_GUN_ALL_PAINTED_RAW} from './renderer/rigs/anti_tank_all_painted_metadata.js';
 import {STRIPS as AT_GUN_SIXTEEN_RAW} from './renderer/rigs/anti_tank_sixteen_review_metadata.js';
 import {scaleAntiTankStrip} from './renderer/rigs/anti_tank_visual_scale.js';
@@ -179,6 +180,7 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
  Object.freeze({id:"command-sixteen-review",label:"Command Car sixteen-heading review",description:"Eight user-accepted views plus eight fresh intermediate candidates; full normal commands. Intermediate artwork awaits user appearance review.",mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,2.8),frameStripOverrides:[{id:"command-sixteen-review",kind:KIND.COMMAND_CAR,strip:COMMAND_SIXTEEN_STRIP}]}),
+ Object.freeze({id:'mortar-approved-sixteen',label:'Mortar approved sixteen views',description:'All sixteen user-approved static directions at the shared 8.05-world-pixels-per-metre scale. No locomotion, setup or recoil animation is implied.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1940,2.4),frameStripOverrides:[{id:'mortar-approved-sixteen',kind:KIND.MORTAR_TEAM,strip:MORTAR_SIXTEEN[0],directionalStrips:MORTAR_SIXTEEN}]}),
  Object.freeze({id:'mortar-approved-five',label:'Mortar approved five views',description:'User-approved N, NE, E, S and W at the requested 15 percent larger model-calibrated size. Static assembled art; other bearings snap to the nearest authored view.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1940,2.4),frameStripOverrides:[{id:'mortar-approved-five',kind:KIND.MORTAR_TEAM,strip:MORTAR_APPROVED[0],directionalStrips:MORTAR_APPROVED}]}),
  Object.freeze({id:'mortar-directional-prototype',label:'Mortar NE candidate',description:'Unapproved static northeast prototype. Every bearing displays this single view; setup, recoil and directional shadows are not authored.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,3),frameStripOverrides:[{id:'mortar-directional-prototype',kind:KIND.MORTAR_TEAM,strip:MORTAR_PROTOTYPE}]}),
 Object.freeze({id:'anti-tank-cardinals',label:'Anti-tank approved cardinals',description:'User-approved north, east, south and west views at 75 percent of the reviewed size: eight setup poses, fixed-leg recoil, and grounded sloped trails.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1920,2),frameStripOverrides:[{id:'anti-tank-cardinals',kind:KIND.ANTI_TANK_GUN,strip:AT_GUN_CARDINAL}]}),

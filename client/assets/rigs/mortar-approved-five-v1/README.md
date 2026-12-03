@@ -6,8 +6,9 @@ records that exact statement, reviewed registration hash and source-image hashes
 Only these five static assembled views are approved. Other directions snap to the
 nearest authored view; no sixteen-direction or animation completeness is claimed.
 
-Experimental graphics selects this family in normal matches and the
-`mortar-approved-five` Lab profile. The normal graphics setting retains the
+This family remains the immutable five-view source baseline and the
+`mortar-approved-five` Lab profile. Normal experimental matches now select
+`mortar-approved-sixteen-v1`, which reuses these five textures unchanged. The normal graphics setting retains the
 existing articulated mortar. Simulation, deployment/reload clocks, abilities,
 projectile/audio timing, collision and selection rules are unchanged. These
 sprites hold a static assembled pose through those gameplay states.
