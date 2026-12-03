@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Geometric references for image generation; not final sprites or visual approval",
+  "generator": "scripts/art/render-unit-pose-guide.mjs",
+  "generatorSha256": "4111dbed3f8931b8d55672a514deff7dfedb938db77149768137cc218d3c2798",
+  "modelSource": {
+    "kind": "json-model",
+    "path": "client/assets/rigs/mortar-cardinal-review-v1/references/hollow-v2/posed-model.json",
+    "sha256": "3937b3cee630b6b8cb2ba827f5aa99ce450a7ccfa1c3834d2ae38db050cb2b39"
+  },
+  "modelFile": "model.json",
+  "modelSha256": "3937b3cee630b6b8cb2ba827f5aa99ce450a7ccfa1c3834d2ae38db050cb2b39",
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "azimuthDegrees": 0,
+    "rollDegrees": 0
+  },
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "padding": 8,
+    "origin": [
+      512,
+      470
+    ]
+  },
+  "pixelsPerUnit": 240,
+  "anchor": [
+    0,
+    0,
+    0.6
+  ],
+  "coordinateConvention": "+x unit-forward, +y anatomical right, +z up; heading rotates model about z; camera remains fixed",
+  "headingOrder": [
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw",
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse"
+  ],
+  "firstFacingRadians": 1.5707963267948966,
+  "headingStepRadians": 0.39269908169872414,
+  "scalePolicy": "Same pixels-per-unit for every view; no per-heading bounding-box fit",
+  "views": [
+    {
+      "heading": "north",
+      "headingIndex": 8,
+      "facingRadians": 4.71238898038469,
+      "image": "guide-north.png",
+      "sha256": "8cb20894c9849708d9e2e20a6a8b54f74a6995832c21fe1708da8fa2063e33d7",
+      "bounds": {
+        "left": 272,
+        "top": 32.86931023954526,
+        "right": 752,
+        "bottom": 964.2688742381004
+      },
+      "coveredPixels": 167902,
+      "triangleCount": 1356,
+      "projectedForward": [
+        -5.684341886080802e-14,
+        -196.59649062935807
+      ],
+      "projectedForwardAngleDegrees": -90.00000000000001
+    },
+    {
+      "heading": "east",
+      "headingIndex": 12,
+      "facingRadians": 6.283185307179586,
+      "image": "guide-east.png",
+      "sha256": "1d7714bdb29881e0ab70e5c8d1d1ec3335c9c33330da072b8d000840c157fe69",
+      "bounds": {
+        "left": 12.799999999999955,
+        "top": 149.89349901447258,
+        "right": 756.9748206501969,
+        "bottom": 743.293602745028
+      },
+      "coveredPixels": 168003,
+      "triangleCount": 1356,
+      "projectedForward": [
+        240,
+        -5.684341886080802e-14
+      ],
+      "projectedForwardAngleDegrees": -1.3570366640911004e-14
+    },
+    {
+      "heading": "south",
+      "headingIndex": 0,
+      "facingRadians": 1.5707963267948966,
+      "image": "guide-south.png",
+      "sha256": "a0b574ef574b2f1e03efe4968b21e1f0bc3b4d755a3487ff16a471658dab7c8d",
+      "bounds": {
+        "left": 272,
+        "top": 99.62363601372556,
+        "right": 752,
+        "bottom": 540.9899073251091
+      },
+      "coveredPixels": 101304,
+      "triangleCount": 1356,
+      "projectedForward": [
+        0,
+        196.59649062935807
+      ],
+      "projectedForwardAngleDegrees": 90
+    },
+    {
+      "heading": "west",
+      "headingIndex": 4,
+      "facingRadians": 3.141592653589793,
+      "image": "guide-west.png",
+      "sha256": "ed041545994dcc5091d0e8182e8bdfe3821b5530e0d08d93f4b95895858d04f9",
+      "bounds": {
+        "left": 267.0251793498031,
+        "top": 149.89349901447264,
+        "right": 1011.2,
+        "bottom": 743.293602745028
+      },
+      "coveredPixels": 168003,
+      "triangleCount": 1356,
+      "projectedForward": [
+        -240,
+        0
+      ],
+      "projectedForwardAngleDegrees": 180
+    }
+  ]
+}
