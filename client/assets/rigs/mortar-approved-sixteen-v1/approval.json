@@ -1,0 +1,147 @@
+{
+  "status": "user-approved-all-sixteen",
+  "userApproval": "Looks fantastic, let's get it merged.",
+  "scope": "All sixteen static model-aligned mortar directions at 15 percent larger than the prior seven-world-pixels-per-metre review. This is appearance approval and explicit integration authorization; it does not claim authored locomotion/setup/recoil animation.",
+  "worldPerMetre": 8.05,
+  "worldScale": 0.5,
+  "headingOrder": [
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse",
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw"
+  ],
+  "reviewedVisualProfile": "mortar-sixteen-review",
+  "sources": [
+    {
+      "path": "client/assets/rigs/mortar-approved-five-v1/sources/cardinals.png",
+      "sha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0"
+    },
+    {
+      "path": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-eight.png",
+      "sha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10"
+    },
+    {
+      "path": "client/assets/rigs/mortar-directional-candidate-v1/sources/mortar-ne.png",
+      "sha256": "2638892fd74c22ec6f7d1ac478d131e6afb12210c03eb92ab27bf331963a77ac"
+    },
+    {
+      "path": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-three.png",
+      "sha256": "d208b31a751744f3f0beae90b246ea9593c7fff016b9d1cea626e447dcb5759b"
+    }
+  ],
+  "registrationSha256": "78004f22a8335a645eb0b1d8bd957da8e1a580d7d326e0d8a7036118ff6fca4e",
+  "fixedAnchorCaptureSha256": "8be3b256e273db9fc47fd217f2d35cf54988f8a8f4ba5f4660c6b001ba4428d7",
+  "reviewedSourcePaths": [
+    {
+      "path": "client/assets/rigs/mortar-cardinal-review-v1/sources/hollow-v2/cardinals.png",
+      "sha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0"
+    },
+    {
+      "path": "client/assets/rigs/mortar-sixteen-review-v1/sources/remaining-eight.png",
+      "sha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10"
+    },
+    {
+      "path": "client/assets/rigs/mortar-directional-candidate-v1/sources/mortar-ne.png",
+      "sha256": "2638892fd74c22ec6f7d1ac478d131e6afb12210c03eb92ab27bf331963a77ac"
+    },
+    {
+      "path": "client/assets/rigs/mortar-sixteen-review-v1/sources/remaining-three.png",
+      "sha256": "d208b31a751744f3f0beae90b246ea9593c7fff016b9d1cea626e447dcb5759b"
+    }
+  ],
+  "preservedReviewedRegistration": "reviewed-registration.json",
+  "reviewedLayerSha256": {
+    "north": {
+      "fixed": "2bfc95cc5f0c71ad131504c3bd262ca6eb7e513b4a0e24026a944e80b41f2939",
+      "paint": "135ebf568b95ce0bd521b6ed506218b7b882ea90a7674b75edc3fa3756bb6ed5",
+      "neutral": "d73f5edd1e08f84068ca5e312aca4d2ecde6ad28af95111e34d016f6e440b313"
+    },
+    "nne": {
+      "fixed": "2bb5c31b5eb4cf0a756e5cd442f7922e7c59dea3b489c89d9d6bc02058489d12",
+      "paint": "a11745bb9666846ea548c324cbb049e8697fd594bcea7ebcb126d4a03c8ab357",
+      "neutral": "77f93fbd8b1afc63ec776e9bee32a23ab023489e92081bf813f8f060cc1238a5"
+    },
+    "ne": {
+      "fixed": "cc05eae028b29a5dd9615456c539b8f18a4c0768355d924fbb29afd7b5fa9b9f",
+      "paint": "f73f7d9a2c746bc20fd5547339a508eb243d75e09024d29c2f9b368ef7a6c96d",
+      "neutral": "761dc2a9a98de53d93c6fcbde042a6e0d9dc579780114a7937672d9bc3d91409"
+    },
+    "ene": {
+      "fixed": "ceda9c414f06e2f5acfe255c785742990ead5bf300f34ba319922f0bded59266",
+      "paint": "375058f008ca6cf7d1898ed7594cd2b7ff4ff97b2d3d41ca524c43608c6a3525",
+      "neutral": "0e882e5ba3ab531bc883accf0c4388aa55c4bdff810c97910c9b4e01830bb0a8"
+    },
+    "east": {
+      "fixed": "ac79025ef1269d927075f18967acfe66dc5f00c61ffddfda6c785d339a5cb0c5",
+      "paint": "46e56ca552eaf7a3a958794a39781a3fba6ac78cce8febdde6f8e5e6e0caf1f5",
+      "neutral": "d96275318fed4c80b8849adb051b71eaf3e93b7805b03d963b5ca5b9bab16e6d"
+    },
+    "ese": {
+      "fixed": "3babd3377a5224d007f79f003a9013dd977074bb0f7c31340282cded5ef34a00",
+      "paint": "41630b141a46e759743bd3855fea25374cd20e182db9720d53af482f1db4133c",
+      "neutral": "e4c4d0c2eb88c6f04696b061df03dff09f16f01b323d51da21fdd3dbac5420b0"
+    },
+    "se": {
+      "fixed": "c1c2625ee6250ce590361e4e5ceedf1b65a9ceb5cac9849233d299bc99154c39",
+      "paint": "1259701a66dbfe68f8d450a17062ab659cfcf502213edf43acfaa3e91ec2732b",
+      "neutral": "db57c6b199813caab056fc7039c96440909b125c695546a23dbe0eff3204705f"
+    },
+    "sse": {
+      "fixed": "af7f8deb2836cb594cddab245a45ca305144d85dc5327f10a25f01640a6b88d1",
+      "paint": "9712142c78b4bed2a286fabbd401c56381f6def896a09c0815d4160ca434d284",
+      "neutral": "b35ff67db17235700305ee952a8d74c5f29201c9d58b5f11a0b41cdd27483059"
+    },
+    "south": {
+      "fixed": "05557ed11e0a00dfca8171a6efbba25869a9d2975295f74a7b83e4c8dbfe012e",
+      "paint": "c69ce869a4201629590bfb151ab549f6ba4f992fd77a3efce39bdbc9999ed222",
+      "neutral": "6ba6354f7406f05af94e898b567f0029917a293245ee107523022c85c0f0786c"
+    },
+    "ssw": {
+      "fixed": "dde9307cc59079d64bf9ac2414cd7b2a0d15152b94f0096ea83731ac1b5c72a5",
+      "paint": "0ba8f213d97346d4d53aab281418a1a4adde73c11e346579a7ad433394904569",
+      "neutral": "f127684d805fcce5fb65f7510905bc4a3935e0cf8df7e4d0cbde35fe51b9a0da"
+    },
+    "sw": {
+      "fixed": "bef87e962ca00556f7938a69581def9794552c71d48ffb057bb2b04c1d872fa9",
+      "paint": "3d8f927bfccb5fa47cb9a928d6f07e6dcf928b01b3a8bca72584e0b191e375ac",
+      "neutral": "6e8010ed8e62749afe548e0e33003e64931937d18f1725d135b7d65f0c245e74"
+    },
+    "wsw": {
+      "fixed": "97dfa317ee6a6ec8a6939f5f09de8ecc51988e973669408dcad84babc249d884",
+      "paint": "c1b4e88faa8fe86fac5da4d47ebf6d28f469601297895b45ee0672a05faa3cca",
+      "neutral": "6920cbe5541da7367970519bdf9f783472478f4f73c381fabc9db16e68e73448"
+    },
+    "west": {
+      "fixed": "b06d7f19d20fbc4430b23e80c5f37fed0581e3630c5c8989fb21418e892c269d",
+      "paint": "51f4e794dc7c24041f05100d5c4451ecd97a8a7529410cc06ac7182fa3da8501",
+      "neutral": "7725b729c36ac3ccb915c0c179d199f15658813e4957e0d7d71ae9ce5c3f72e2"
+    },
+    "wnw": {
+      "fixed": "6e710efc2bb596c6f2670b0938f9f7d0d267118d31740214d5e75b162c57768e",
+      "paint": "78e58ba25b5f10a270fb32d0a7811477b3edf9ff94eab4778f16031aff7d0eb1",
+      "neutral": "10f8638c3a585d01bb3c46bd089405f166ab84c20e0585361a3d4e6de3f5fb2c"
+    },
+    "nw": {
+      "fixed": "2997d45d77fc0350a322551e8be74171d902e6284500a36eeaf8f5a459193dab",
+      "paint": "e2a6ab061d80c818c227fdb5c630dd89cd45a813b5bd2a5f0ba996e7fd27205a",
+      "neutral": "6be9400235b08a95fed0438402f500375f121741cac1fa0cac8cd8eeb8d9d344"
+    },
+    "nnw": {
+      "fixed": "4af7dbfd5d45524b2c4424b1d56592c6eb226b90f55fd473a034a8f27652031b",
+      "paint": "46562baf59f1e48c8565acf16635e703bb50d18bb9edb40bbf385f06146530fd",
+      "neutral": "0f66335e34273006f8da9d46da8eb06496ee9c6d8fc346b7c230afdb1891e4bb"
+    }
+  }
+}
