@@ -22,7 +22,7 @@ fn frame(start: &StartPayload, snapshot: &Snapshot) -> AiFrame {
 }
 
 fn step(
-    waves: &mut PressureWaves,
+    waves: &mut PressureArmy,
     start: &StartPayload,
     snapshot: &Snapshot,
     target: Point,
@@ -30,11 +30,19 @@ fn step(
     let frame = frame(start, snapshot);
     let mut actions = AiActions::for_frame(&frame);
     let eligible = frame.owned().iter().map(|e| e.id).collect();
-    waves.step(&frame, target, &eligible, 0, &mut actions);
+    waves.command_army(
+        &frame,
+        PressureMission {
+            target: target,
+            eligible: &eligible,
+            trained_riflemen: 0,
+        },
+        &mut actions,
+    );
     actions.into_requests()
 }
 
-fn assemble(snapshot: &mut Snapshot, waves: &PressureWaves) {
+fn assemble(snapshot: &mut Snapshot, waves: &PressureArmy) {
     for entity in &mut snapshot.entities {
         if let Some(slot) = waves.slots.get(&entity.id) {
             entity.x = slot.0;
@@ -60,7 +68,7 @@ fn waves_wait_for_ninety_percent_then_require_five_arrivals_without_retasking_ol
         (enemy.start_tile.0 as f32 + 0.5) * size,
         (enemy.start_tile.1 as f32 + 0.5) * size,
     );
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     let rally = waves.rally(&frame, 2, target).unwrap();
     assert!((distance(rally, target) / size - 45.0).abs() < 0.001);
     let specimen = snapshot
@@ -195,7 +203,7 @@ fn panzerfausts_join_front_infantry_while_tanks_stage_three_tiles_behind() {
         (enemy.start_tile.0 as f32 + 0.5) * size,
         (enemy.start_tile.1 as f32 + 0.5) * size,
     );
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     waves.rally(&initial, 2, target).unwrap();
     let specimen = snapshot
         .entities
@@ -246,14 +254,22 @@ fn defense_can_borrow_unlaunched_units_and_they_resume_staging_when_released() {
         (enemy.start_tile.0 as f32 + 0.5) * size,
         (enemy.start_tile.1 as f32 + 0.5) * size,
     );
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     waves.rally(&initial, 2, target).unwrap();
     step(&mut waves, &start, &snapshot, target);
     let id = *waves.slots.keys().next().unwrap();
     let current = frame(&start, &snapshot);
     let eligible = BTreeSet::new();
     let mut actions = AiActions::for_frame(&current);
-    waves.step(&current, target, &eligible, 0, &mut actions);
+    waves.command_army(
+        &current,
+        PressureMission {
+            target: target,
+            eligible: &eligible,
+            trained_riflemen: 0,
+        },
+        &mut actions,
+    );
     assert!(
         actions.into_requests().is_empty(),
         "defense owns every unit this decision"
@@ -442,7 +458,7 @@ fn timed_fixture(count: usize) -> (StartPayload, Snapshot, Vec<crate::sdk::AiBas
 }
 
 fn timed_step(
-    waves: &mut PressureWaves,
+    waves: &mut PressureArmy,
     start: &StartPayload,
     snapshot: &Snapshot,
     sites: &[crate::sdk::AiBaseSite],
@@ -452,7 +468,15 @@ fn timed_step(
     waves.rally(&current, 2, main).unwrap();
     let eligible = current.owned().iter().map(|e| e.id).collect();
     let mut actions = AiActions::for_frame(&current);
-    waves.step(&current, main, &eligible, 0, &mut actions);
+    waves.command_army(
+        &current,
+        PressureMission {
+            target: main,
+            eligible: &eligible,
+            trained_riflemen: 0,
+        },
+        &mut actions,
+    );
     actions.into_requests()
 }
 
@@ -461,7 +485,7 @@ fn pressure_retargets_at_exact_four_and_eight_minute_boundaries_on_the_main_base
     let (start, mut snapshot, sites, main) = timed_fixture(4);
     let home = sites[0].position;
     let size = start.map.tile_size as f32;
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     for (tick, phase, target) in [
         (7199, 0, main),
         (7200, 1, sites[2].position),
@@ -498,7 +522,7 @@ fn pressure_waits_for_ten_then_twenty_arrivals_and_queues_each_lower_base() {
     for (tick, minimum, expected) in [(7200, 10, vec![2, 1]), (14400, 20, vec![3, 2, 1])] {
         let (start, mut snapshot, sites, main) = timed_fixture(minimum - 1);
         snapshot.tick = tick;
-        let mut waves = PressureWaves {
+        let mut waves = PressureArmy {
             first_wave_launched: true,
             ..Default::default()
         };
@@ -547,7 +571,7 @@ fn pressure_waits_for_ten_then_twenty_arrivals_and_queues_each_lower_base() {
 fn pressure_retargets_only_unlaunched_units_and_reissues_their_movement() {
     let (start, mut snapshot, sites, main) = timed_fixture(4);
     snapshot.tick = 7199;
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     waves.launched.insert(1);
     timed_step(&mut waves, &start, &snapshot, &sites, main);
     let previous = waves.slots.clone();
@@ -575,7 +599,7 @@ fn pressure_late_wave_still_requires_opening_research_and_handles_missing_ranked
     let (start, mut snapshot, _, main) = timed_fixture(20);
     snapshot.tick = 14400;
     snapshot.upgrades.clear();
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     timed_step(&mut waves, &start, &snapshot, &[], main);
     assemble(&mut snapshot, &waves);
     assert!(!timed_step(&mut waves, &start, &snapshot, &[], main)
@@ -598,7 +622,7 @@ fn pressure_late_wave_still_requires_opening_research_and_handles_missing_ranked
 #[test]
 fn pressure_keeps_initial_ranked_landmarks_when_later_resources_or_site_rankings_change() {
     let (start, mut snapshot, mut sites, main) = timed_fixture(4);
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     timed_step(&mut waves, &start, &snapshot, &sites, main);
     let second = sites[2].position;
     let third = sites[3].position;
@@ -630,7 +654,7 @@ fn later_axis_slots_skip_disconnected_ground_without_moving_the_line() {
         start.map.terrain[y * start.map.width as usize + wall_x] =
             rts_rules::terrain::MAP_TERRAIN_WATER;
     }
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     timed_step(&mut waves, &start, &snapshot, &sites, main);
     assert_eq!(waves.plan.unwrap().1.center(), expected.center());
     assert!(
@@ -736,7 +760,7 @@ fn response_recruits_value_escalates_tracks_fog_and_releases_at_thirty_seconds()
 fn recalled_launched_units_return_to_staging_after_contact_expires() {
     let (start, mut snapshot) = fixture();
     let target = (2000.0, 2000.0);
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     waves.rally(&frame(&start, &snapshot), 2, target).unwrap();
     step(&mut waves, &start, &snapshot, target);
     assemble(&mut snapshot, &waves);
@@ -777,7 +801,15 @@ fn recalled_launched_units_return_to_staging_after_contact_expires() {
     // Construction clearance retains ownership even while a response is active.
     let f = frame(&start, &snapshot);
     let mut actions = AiActions::for_frame(&f);
-    waves.step(&f, target, &BTreeSet::new(), 0, &mut actions);
+    waves.command_army(
+        &f,
+        PressureMission {
+            target: target,
+            eligible: &BTreeSet::new(),
+            trained_riflemen: 0,
+        },
+        &mut actions,
+    );
     assert!(!actions
         .into_requests()
         .iter()
@@ -919,7 +951,7 @@ fn response_ignores_forward_fights_and_never_refreshes_a_contact_across_the_midp
 fn wounded_launched_rifle_resumes_its_original_route_and_yields_to_construction_clearance() {
     let (start, mut snapshot) = fixture();
     let target = (2000.0, 2000.0);
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     waves.rally(&frame(&start, &snapshot), 2, target).unwrap();
     step(&mut waves, &start, &snapshot, target);
     assemble(&mut snapshot, &waves);
@@ -970,7 +1002,15 @@ fn wounded_launched_rifle_resumes_its_original_route_and_yields_to_construction_
         .map(|e| e.id)
         .collect();
     let mut actions = AiActions::for_frame(&frame);
-    waves.step(&frame, target, &eligible, 0, &mut actions);
+    waves.command_army(
+        &frame,
+        PressureMission {
+            target: target,
+            eligible: &eligible,
+            trained_riflemen: 0,
+        },
+        &mut actions,
+    );
     assert!(!actions.into_requests().iter().any(|a| matches!(a,
         AiActionRequest::AttackMove { units, .. } | AiActionRequest::Move { units, .. } if units.contains(&id))));
 }
@@ -979,7 +1019,7 @@ fn wounded_launched_rifle_resumes_its_original_route_and_yields_to_construction_
 fn released_third_base_rifle_restores_all_queued_objectives() {
     let (start, mut snapshot, sites, main) = timed_fixture(20);
     snapshot.tick = 14400;
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     timed_step(&mut waves, &start, &snapshot, &sites, main);
     assemble(&mut snapshot, &waves);
     timed_step(&mut waves, &start, &snapshot, &sites, main);
@@ -1039,7 +1079,7 @@ fn response_defends_even_without_a_staging_route() {
     enemy.id = 999;
     enemy.owner = 2;
     snapshot.entities.push(enemy.clone());
-    let mut waves = PressureWaves::default();
+    let mut waves = PressureArmy::default();
     assert!(waves.plan.is_none());
     let actions = step(&mut waves, &start, &snapshot, (2000.0, 2000.0));
     assert!(actions.iter().any(|action| matches!(action, AiActionRequest::AttackMove { x,y,.. } if (*x,*y) == (enemy.x,enemy.y))));

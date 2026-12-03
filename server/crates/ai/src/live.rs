@@ -317,7 +317,7 @@ pub struct AiController {
     custom_strategy: Option<Box<dyn AiStrategy>>,
     chat: chat::AiChat,
     strategy_initialized: bool,
-    pressure_waves: crate::pressure::PressureWaves,
+    pressure_army: crate::pressure::PressureArmy,
     retired_barracks: BTreeSet<u32>,
     rush_strategy: RushStrategy,
     eco_strategy: EcoStrategy,
@@ -373,7 +373,7 @@ impl AiController {
             custom_strategy: None,
             chat: Default::default(),
             strategy_initialized: false,
-            pressure_waves: Default::default(),
+            pressure_army: Default::default(),
             retired_barracks: BTreeSet::new(),
             rush_strategy: Default::default(),
             eco_strategy: Default::default(),
@@ -738,7 +738,7 @@ impl AiController {
             decision.commands,
         ));
         if self.behavior_profile_id == PRESSURE_AI_ID {
-            commands.extend(self.pressure_waves.host_step(
+            commands.extend(self.pressure_army.host_step(
                 &frame,
                 &decision.pressure_wave_units,
                 self.opening.trained_riflemen(),

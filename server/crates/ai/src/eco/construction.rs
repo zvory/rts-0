@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 impl EcoStrategy {
     /// Defense and construction share one actual intended footprint, including retry exclusions.
     pub(super) fn refresh_depot_reservation(&mut self, frame: &AiFrame, rules: AiRulebook) {
-        let Some(frontier) = self.defense.frontier() else {
+        let Some(frontier) = self.army.defense.frontier() else {
             return;
         };
         let q = WorldQueries::new(frame);
@@ -51,7 +51,7 @@ impl EcoStrategy {
             })
             .or_else(|| q.base_depot_site(frontier, &self.exclusions));
         if let Some(tile) = tile {
-            self.defense.reserve_depot(tile);
+            self.army.defense.reserve_depot(tile);
         }
     }
 
@@ -148,7 +148,7 @@ impl EcoStrategy {
                     dist2(a.position, building.position)
                         .total_cmp(&dist2(b.position, building.position))
                 });
-                if !site.is_some_and(|site| self.defense.ready_for_builder(frame, site.id)) {
+                if !site.is_some_and(|site| self.army.defense.ready_for_builder(frame, site.id)) {
                     return false;
                 }
             }
@@ -212,8 +212,8 @@ impl EcoStrategy {
                 .base_sites()
                 .iter()
                 .find(|site| site.position == point)
-                .filter(|site| self.defense.frontier() == Some(site.id))
-                .and_then(|_| self.defense.depot_tile())
+                .filter(|site| self.army.defense.frontier() == Some(site.id))
+                .and_then(|_| self.army.defense.depot_tile())
                 .filter(|tile| {
                     let allowed = q.planned_build_site_with_access(kind, *tile, &self.exclusions)
                         == KnownBuildSite::NoKnownConflict;
