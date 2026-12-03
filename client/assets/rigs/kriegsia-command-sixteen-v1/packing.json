@@ -171,7 +171,7 @@
       "worldScale": 0.2253242228145753,
       "clipped": 0,
       "uncertaintySourcePixels": 6,
-      "status": "new-candidate-not-user-visually-approved"
+      "status": "user-approved-2026-12-03"
     },
     {
       "bodyMeasurementPolygon": [
@@ -345,7 +345,7 @@
       "worldScale": 0.2253242228145753,
       "clipped": 0,
       "uncertaintySourcePixels": 6,
-      "status": "new-candidate-not-user-visually-approved"
+      "status": "user-approved-2026-12-03"
     },
     {
       "bodyMeasurementPolygon": [
@@ -507,7 +507,7 @@
       "worldScale": 0.2253242228145753,
       "clipped": 0,
       "uncertaintySourcePixels": 6,
-      "status": "new-candidate-not-user-visually-approved"
+      "status": "user-approved-2026-12-03"
     },
     {
       "bodyMeasurementPolygon": [
@@ -681,7 +681,7 @@
       "worldScale": 0.2253242228145753,
       "clipped": 0,
       "uncertaintySourcePixels": 6,
-      "status": "new-candidate-not-user-visually-approved"
+      "status": "user-approved-2026-12-03"
     },
     {
       "bodyMeasurementPolygon": [
@@ -831,7 +831,7 @@
       "worldScale": 0.2253242228145753,
       "clipped": 0,
       "uncertaintySourcePixels": 6,
-      "status": "new-candidate-not-user-visually-approved"
+      "status": "user-approved-2026-12-03"
     },
     {
       "bodyMeasurementPolygon": [
@@ -1009,7 +1009,7 @@
       "worldScale": 0.2253242228145753,
       "clipped": 0,
       "uncertaintySourcePixels": 6,
-      "status": "new-candidate-not-user-visually-approved"
+      "status": "user-approved-2026-12-03"
     },
     {
       "bodyMeasurementPolygon": [
@@ -1171,7 +1171,7 @@
       "worldScale": 0.2253242228145753,
       "clipped": 0,
       "uncertaintySourcePixels": 6,
-      "status": "new-candidate-not-user-visually-approved"
+      "status": "user-approved-2026-12-03"
     },
     {
       "bodyMeasurementPolygon": [
@@ -1341,7 +1341,7 @@
       "worldScale": 0.2253242228145753,
       "clipped": 0,
       "uncertaintySourcePixels": 6,
-      "status": "new-candidate-not-user-visually-approved"
+      "status": "user-approved-2026-12-03"
     }
   ]
 }

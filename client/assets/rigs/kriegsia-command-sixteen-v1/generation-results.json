@@ -1,7 +1,7 @@
 {
   "generator": "built-in image_gen",
   "model": "not exposed by tool",
-  "status": "new-intermediate-candidates-await-user-appearance-review",
+  "status": "All sixteen rendered views user-approved on 2026-12-03; exact reviewed layer hashes in approval.json",
   "successfulSources": {
     "sevenIntermediateCells": "sources/intermediates-seven.png",
     "nneDefectRetry": "sources/nne-retry.png"
@@ -10,7 +10,7 @@
     "sources/rejected-duplicate-nne.png": "NNE duplicated SSW; seven other cells retained",
     "sources/rejected-four-mast-nne.png": "NNE correction added a second antenna pair"
   },
-  "runtimeScope": "Normal matches select accepted eight only; full sixteen are authoring-only Lab review",
+  "runtimeScope": "Normal experimental graphics and retained command-sixteen-review Lab profile select the approved full sixteen-view family",
   "sourceHashes": {
     "rejected-four-mast-nne.png": "7d8e17ed65ba21fc05707f5918e075dcb839b84c417cd0bfea261564ff5b7de5",
     "cardinals.png": "365fe6c90e1a8e0e3066f6e863373142d5c771e0025c67b824e8cf948b225c71",
