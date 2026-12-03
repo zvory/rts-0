@@ -469,6 +469,13 @@ of angular rasterization error; sub-texel blockers can soften rather than wideni
 atmosphere and directional unit shadows. Players may disable detailed unit shadows, retaining
 lightweight native unit shadows and sunlight.
 
+Dry ochre dirt (`DIRT_C`, map character `5`) renders as warm golden sandy soil with
+small pale grit and sparse sage tufts. A separate map-masked material uses the same static
+terrain-lighting field and world sun tint as grass. Broad ground-hugging sand fronts pass each
+fixed point every 20 seconds, retaining 450 world pixels/second travel and 145-pixel softness;
+ground grains and stones remain anchored. Material boundaries feather into adjacent ground,
+and map replacement, editor terrain patches, and teardown rebuild or release the layer.
+
 Scout Plane shadows use the aircraft frame strip's alpha silhouette as a flat plane three tiles
 above the ground. They retain the sprite's scale and facing, offset away from the shared sun by
 `3 * tileSize / tan(sunElevation)`, with 25% black opacity and a soft blur. They replace the native

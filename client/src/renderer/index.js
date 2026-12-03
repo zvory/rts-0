@@ -1,3 +1,4 @@
+import { destroySandLayer } from "./sand.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
@@ -397,6 +398,7 @@ export class Renderer {
   present(nowMs = this.visualNow()) {
     if (this._destroyed) throw new Error("Cannot present a destroyed Pixi renderer.");
     updateTerrainMaterials(this, nowMs);
+    this._sandLayer?.update(nowMs);
     const present = () => presentBattlefield(this);
     if (this._gpuShadowTimer) {
       this._gpuShadowTimer.measure("renderer.present.total", present);
@@ -1338,6 +1340,7 @@ export class Renderer {
     this._doodads?.destroy();
     this._doodads = null;
     destroyShorelineLayer(this);
+    destroySandLayer(this);
     destroyGrassLayer(this, { releaseLighting: true });
     this._waterLayer?.destroy();
     this._waterLayer = null;
