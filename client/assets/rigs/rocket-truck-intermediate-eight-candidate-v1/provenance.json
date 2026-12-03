@@ -1,0 +1,86 @@
+{
+  "status": "fresh intermediate truck candidates for user review; not part of approved eight-view merge",
+  "tool": "built-in image_gen",
+  "model": "not exposed by tool",
+  "transparent_background": true,
+  "headingOrder": [
+    "nne",
+    "ene",
+    "ese",
+    "sse",
+    "ssw",
+    "wsw",
+    "wnw",
+    "nnw"
+  ],
+  "camera": {
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "projection": "orthographic"
+  },
+  "launcherPitchDegrees": 30,
+  "loadedRockets": false,
+  "styleReferences": "neighboring approved directions plus canonical complete approved original eight-view sheet",
+  "invocations": [
+    {
+      "prompt": "prompts/truck-intermediate-eight.txt",
+      "references": [
+        "references/intermediate-guides.png",
+        "references/neighbor-style-pairs.png",
+        "references/approved-base-eight.png",
+        "references/empty-low-profile.png"
+      ],
+      "output": "sources/first-eight-candidate.png",
+      "review": "ENE,ESE,WSW,WNW and NNW rejected for snapping toward old headings; NNE,SSE,SSW retained as candidates"
+    },
+    {
+      "prompt": "prompts/near-east-west-correction.txt",
+      "references": [
+        "references/near-east-west-correction-guide.png",
+        "references/approved-base-eight.png"
+      ],
+      "output": "sources/near-east-west-correction.png",
+      "review": "replaces ENE,ESE,WSW,WNW with intermediate camera-guided candidates"
+    },
+    {
+      "prompt": "prompts/nnw-correction.txt",
+      "references": [
+        "references/guide-nnw.png",
+        "references/approved-base-eight.png"
+      ],
+      "output": "sources/nnw-correction.png",
+      "review": "replaces NNW, whose first pass remained too close to NW"
+    }
+  ],
+  "sha256": {
+    "sources/nnw-correction.png": "99b3309c35f9aa4bb6a26d3f7053d2d97e66026f8662521b3dae61343a4cd3a2",
+    "sources/near-east-west-correction.png": "c82fe4862c43a9a1af809e0bf4b3f93ca975b5042edd7fa0b6b820dc4ecfb4dc",
+    "sources/first-eight-candidate.png": "75bc0e80b16917ab841586b3b333cf148c0d893ed6a464bbe18022ee026f35df",
+    "prompts/nnw-correction.txt": "cca7fda04c2986d6f9ebb059cdb76d23da5f67e01e44848db202e706c4db7579",
+    "prompts/truck-intermediate-eight.txt": "a0c65f422e5d09472d72d3043d02a1f64b0b0da5bb00e912d62961e42e242279",
+    "prompts/near-east-west-correction.txt": "d63b649c9092466f816fb82481e0e3951a1f04993e2d9dad78a020d4cff15e6e",
+    "references/guide-nne.png": "9c23d8fb583da548a7faa2dac4ff74d8db9012d7397aea6d85417b2aeb4392ef",
+    "references/model.json": "1d42f967f758ceab77092395468a24070671876cf2a0ec3c72af95dee11f8373",
+    "references/guide-ese.png": "4c4e41dc551a737a8596e15696d0fa00a18a7945fa42e1652ef700683d290af6",
+    "references/guide-ene.prompt.txt": "ed86c8bc4c56b5d5e5e53cc5034848c6cef68582757500a78830fcefb1063f67",
+    "references/guide-wnw.png": "bd058a75cde392d7e59d8113936e0050f81373ebf56392d6e64b543262bafcac",
+    "references/guide-nnw.png": "d58269beba5e22649a1231dc40c907e819efa0d1d7e507fca307f800e3f2c383",
+    "references/intermediate-guides.png": "77b51c0ecf392da09972c82f2b801a6f31e23fafbe90a5617cedaba87d9f8edd",
+    "references/guide-wsw.prompt.txt": "f521b5c664eedaa8c520869f4a762177bda85e8cc47cba077d32f973421eaad8",
+    "references/guide-sse.prompt.txt": "01b80cdfffd58deea1b9f5676c71251000b03146d5222efd973aa8f9e58499bd",
+    "references/empty-low-profile.png": "14a34605aac6f953b8947bf9719216db12c15bf79555606d11086ce53d2da41b",
+    "references/guide-nne.prompt.txt": "8ec266cf5c2d62570a25aadb2c9fc9482cdacf9b91b9283064ad1d84f6c2d5f6",
+    "references/approved-base-eight.png": "4beb11afa70c834361de4e6c8596f67305904878bf10eb098a37f31d15fa997c",
+    "references/guide-ene.png": "273588f2da74600d9bc2bf305fac4d7ac35b11e4034999ebea4b0c6b87c82e23",
+    "references/guide-ssw.png": "6f0dd926e07b6f8e1ef139a5f8b7ffad39812f26d36f1dda4cd84b2065ad4eb3",
+    "references/guide-sse.png": "130f8525913fb7ca9eac82ba7e3c8e27994f46afd6d05d4ff50dda82aeb57b8b",
+    "references/guide-wsw.png": "d1ae3d757581ce5a6f1df23a28b121145dfcb1e0d8450073edca82d87b73cfad",
+    "references/manifest.json": "465558506a2948307b11e077915b375fe677a99c9331495b1486b41e64646e26",
+    "references/near-east-west-correction-guide.png": "86af93ed9fbf58c6220e4cb7fdc99e0553d157ac3b40e114a1f7acea1b6bfe4f",
+    "references/neighbor-style-pairs.png": "cbdb4a3a7ac2461a304b8717c1bad9ace539449682cc810b2afda53efc112e12",
+    "references/guide-nnw.prompt.txt": "24bdb1f36dae6f34d36f2b443ba568741eb9377c60c1cb596d90488dd040ac43",
+    "references/guide-ese.prompt.txt": "036ad8d6ee611ba4245cddc73a17f390da23133b350e935d787bf30f10336c07",
+    "references/guide-wnw.prompt.txt": "84e7ea5b8b0fcbee791fd92829066551e820e550a7a643fdabb4284f076cbd1d",
+    "references/guide-ssw.prompt.txt": "77a14efc58aaef17a3224692215909eaaecbb81dc3f7325a944e15d0af3bf04c"
+  }
+}
