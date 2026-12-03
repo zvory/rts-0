@@ -2512,9 +2512,17 @@ loaded launcher handling and other infantry retain their own strips.
 Each frame retains its authored ground origin and muzzle point. HP bars clear the transformed
 visible frame bounds. Upright static Lab frame strips with authored `poseGeometry.frameBounds`
 also publish their visible top and use the upright HP anchor, rather than the legacy unit radius.
-The `mortar-directional-prototype` Lab profile is one unapproved, static NE view for material,
+The `mortar-directional-prototype` Lab profile retains one historical, static NE view for material,
 scale and ground-origin review; it does not select art for ordinary matches or claim directional
 or animation completeness. Its provenance is in `mortar-directional-candidate-v1`.
+Experimental mortar graphics now selects the five user-approved N/NE/E/S/W views
+in `mortar-approved-five-v1`, with the same model-carriage registration and the
+requested 15% increase (8.05 world pixels/metre). Unsupported bearings snap to
+the nearest authored view. Every gameplay state holds the static assembled art;
+no setup, movement, recoil or loading animation is implied. The existing default
+graphics and server-owned gameplay/effect timing remain unchanged. The family
+uses per-heading texture versions, model-derived snapped shadows and wheel
+contact footprints. `mortar-approved-five` exposes the same family in the Lab.
 Thirteen animated, model-derived boxes cast the Rifleman's matching pose's detailed
 shadow; the foot oval is disabled. Selection stays at the authoritative ground position.
 Fixed and magenta paint layers are separated before premultiplied area filtering, preserving dark

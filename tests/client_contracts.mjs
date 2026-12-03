@@ -36,6 +36,7 @@ await import("./client_contracts/tree_unit_depth_contracts.mjs");
 await import("./client_contracts/presentation_coordinator_contracts.mjs");
 await import("./client_contracts/pixi_presentation_adapter_contracts.mjs");
 await import("./client_contracts/frame_strip_runtime_contracts.mjs");
+await import("./client_contracts/mortar_approved_contracts.mjs");
 await import('./client_contracts/anti_tank_grounding_contracts.mjs');
 await import('./client_contracts/anti_tank_sixteen_review_contracts.mjs');
 await import('./client_contracts/anti_tank_all_painted_contracts.mjs');
