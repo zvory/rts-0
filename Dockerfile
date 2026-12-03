@@ -86,6 +86,21 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/mortar-directional-candidate-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/mortar-directional-candidate-v1/generated/paint.png \
     && test -s ./client/assets/rigs/mortar-directional-candidate-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/ne-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/ne-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/ne-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/east-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/east-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/east-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/south-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/south-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/south-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/west-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/west-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/west-neutral.png \
     && test -s ./client/assets/rigs/mortar-png-pass-04/generated/mortar-m2-wheeled-baseplate-pass-04-alpha.png \
     && test -s ./client/assets/rigs/rifleman-pass-02/generated/rifleman-pass-02-recoil-strip.png \
     && test -s ./client/assets/rigs/rifleman-experimental/neutral-atlas.png \

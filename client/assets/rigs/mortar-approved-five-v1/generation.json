@@ -1,0 +1,25 @@
+{
+  "generator": "built-in image_gen",
+  "status": "candidate-awaiting-user-visual-review",
+  "prompt": "Create a 2x2 contact sheet of finished painted cartoon RTS game sprites showing the same fictional wheeled mortar prop from four directions. This is visual game artwork.\nReference 1 is the authoritative viewing guide, with a clearly hollow dark opening and visible rim at the raised tube tip. EXACT layout: NORTH top-left, EAST top-right, SOUTH bottom-left, WEST bottom-right. Copy each guide view's silhouette, elevated camera, foreshortening and placement. In the bottom-left SOUTH view the open end faces the camera: preserve the prominent BLACK CIRCULAR OPENING and surrounding rim; do not replace it with a solid cap or closed rear end. Keep the camera fixed across all four cells.\nReference 2 is the accepted northeast painted sprite: match its chunky game-art identity and painted style. Reference 3 retains the original team-color/material artwork for consistency only, not its overhead camera or component layout.\nUse shaded magenta for the painted surfaces, dark neutral wheels and metal details. Four complete assembled static sprites, one per equal square cell, generous transparent margins. Follow the guide's shared scale; allow natural differences in projected size between views. Truly transparent background. No scenery, ground shadows, people, text, labels, arrows, measurements, cutaways, exploded parts, extra views or effects.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/mortar-cardinal-review/client/assets/rigs/mortar-cardinal-review-v1/references/hollow-v2/cardinal-guide.png",
+    "/Users/az/Code/rts-0/client/assets/rigs/mortar-directional-candidate-v1/sources/mortar-ne.png",
+    "/Users/az/Code/rts-0/client/assets/rigs/roster-team-color-review/source/mortar_team-v3.png"
+  ],
+  "transparent_background": true,
+  "output": "sources/hollow-v2/cardinals.png",
+  "order": [
+    "north",
+    "east",
+    "south",
+    "west"
+  ],
+  "source": "/Users/az/.codex/generated_images/01a23266-55fb-7670-812f-2c54eaf18817/exec-c65c69e7-bbaa-415d-9cf6-0d01d5928b2e.png",
+  "notes": "Fresh source contact sheet only. Not packed or selected for live rendering. Guide uses hollow mesh tip and 2x model zoom; game size remains unchanged.",
+  "preservedReferences": [
+    "references/hollow-guide/cardinal-guide.png",
+    "../mortar-directional-candidate-v1/sources/mortar-ne.png",
+    "../roster-team-color-review/source/mortar_team-v3.png"
+  ]
+}

@@ -1,0 +1,519 @@
+{
+  "method": "Uniform scale from corresponding carriage-top polygon area; translate corresponding polygon centroids to the model ground origin. No bitmap rotation, nonuniform scaling, whole-outline fitting or heading-specific physical model scale.",
+  "worldPerMetre": 8.05,
+  "worldScale": 0.5,
+  "modelSha256": "3937b3cee630b6b8cb2ba827f5aa99ce450a7ccfa1c3834d2ae38db050cb2b39",
+  "modelPath": "client/assets/rigs/mortar-approved-five-v1/references/hollow-guide/posed-model.json",
+  "records": [
+    {
+      "heading": "north",
+      "index": 0,
+      "cell": 0,
+      "corners": [
+        [
+          230,
+          275
+        ],
+        [
+          395.5,
+          275
+        ],
+        [
+          395.5,
+          380
+        ],
+        [
+          230,
+          380
+        ]
+      ],
+      "sourceCorners": [
+        [
+          230,
+          275
+        ],
+        [
+          395.5,
+          275
+        ],
+        [
+          395.5,
+          380
+        ],
+        [
+          230,
+          380
+        ]
+      ],
+      "sourceSha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0",
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "projectedModelCorners": [
+        [
+          507.77375,
+          470.783570810089
+        ],
+        [
+          507.77375,
+          465.50823164486786
+        ],
+        [
+          516.22625,
+          465.50823164486786
+        ],
+        [
+          516.22625,
+          470.783570810089
+        ]
+      ],
+      "sourceArea": 17377.5,
+      "modelArea": 44.58980429402436,
+      "worldPerSourcePixel": 0.05065521167749708,
+      "sourcePivot": [
+        312.75,
+        364.1023299700323
+      ],
+      "annotationUncertaintySourcePixels": 6,
+      "cornerResidualRmsWorldPixels": 0.04079898117113126,
+      "packed": {
+        "bounds": {
+          "x": 62,
+          "y": 64,
+          "width": 36,
+          "height": 62
+        },
+        "scale": 0.10131042335499416,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "ne",
+      "index": 2,
+      "cell": null,
+      "corners": [
+        [
+          460,
+          627.5
+        ],
+        [
+          606.5,
+          513.5
+        ],
+        [
+          796,
+          655.5
+        ],
+        [
+          649.5,
+          769.5
+        ]
+      ],
+      "sourceCorners": [
+        [
+          460,
+          627.5
+        ],
+        [
+          606.5,
+          513.5
+        ],
+        [
+          796,
+          655.5
+        ],
+        [
+          649.5,
+          769.5
+        ]
+      ],
+      "sourceSha256": "2638892fd74c22ec6f7d1ac478d131e6afb12210c03eb92ab27bf331963a77ac",
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "projectedModelCorners": [
+        [
+          505.02704325402414,
+          466.9836364366926
+        ],
+        [
+          509.58081092486555,
+          463.2534083399058
+        ],
+        [
+          515.5576309928448,
+          468.1493327169385
+        ],
+        [
+          511.00386332200344,
+          471.87956081372533
+        ]
+      ],
+      "sourceArea": 42406,
+      "modelArea": 44.58980429403891,
+      "worldPerSourcePixel": 0.03242680266182886,
+      "sourcePivot": [
+        680.6620800198638,
+        716.5464191170172
+      ],
+      "annotationUncertaintySourcePixels": 10,
+      "cornerResidualRmsWorldPixels": 0.19554503357949246,
+      "packed": {
+        "bounds": {
+          "x": 53,
+          "y": 64,
+          "width": 42,
+          "height": 57
+        },
+        "scale": 0.06485360532365772,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "east",
+      "index": 4,
+      "cell": 1,
+      "corners": [
+        [
+          850,
+          230
+        ],
+        [
+          984.5,
+          230
+        ],
+        [
+          984.5,
+          369.5
+        ],
+        [
+          850,
+          369.5
+        ]
+      ],
+      "sourceCorners": [
+        [
+          223,
+          230
+        ],
+        [
+          357.5,
+          230
+        ],
+        [
+          357.5,
+          369.5
+        ],
+        [
+          223,
+          369.5
+        ]
+      ],
+      "sourceSha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0",
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "projectedModelCorners": [
+        [
+          506.365,
+          462.7057077133441
+        ],
+        [
+          512.805,
+          462.7057077133441
+        ],
+        [
+          512.805,
+          469.62959036769684
+        ],
+        [
+          506.365,
+          469.62959036769684
+        ]
+      ],
+      "sourceArea": 18762.75,
+      "modelArea": 44.58980429402436,
+      "worldPerSourcePixel": 0.048749429442907465,
+      "sourcePivot": [
+        339.78904133028533,
+        378.36324744257274
+      ],
+      "annotationUncertaintySourcePixels": 6,
+      "cornerResidualRmsWorldPixels": 0.08493219364548588,
+      "packed": {
+        "bounds": {
+          "x": 47,
+          "y": 73,
+          "width": 48,
+          "height": 41
+        },
+        "scale": 0.09749885888581493,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "south",
+      "index": 8,
+      "cell": 2,
+      "corners": [
+        [
+          220,
+          852.5
+        ],
+        [
+          399.5,
+          852.5
+        ],
+        [
+          399.5,
+          960.5
+        ],
+        [
+          220,
+          960.5
+        ]
+      ],
+      "sourceCorners": [
+        [
+          220,
+          225.5
+        ],
+        [
+          399.5,
+          225.5
+        ],
+        [
+          399.5,
+          333.5
+        ],
+        [
+          220,
+          333.5
+        ]
+      ],
+      "sourceSha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0",
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "projectedModelCorners": [
+        [
+          516.22625,
+          461.55172727095203
+        ],
+        [
+          516.22625,
+          466.82706643617314
+        ],
+        [
+          507.77375,
+          466.82706643617314
+        ],
+        [
+          507.77375,
+          461.55172727095203
+        ]
+      ],
+      "sourceArea": 19386,
+      "modelArea": 44.58980429399526,
+      "worldPerSourcePixel": 0.0479593931230775,
+      "sourcePivot": [
+        309.75,
+        400.65672797455437
+      ],
+      "annotationUncertaintySourcePixels": 6,
+      "cornerResidualRmsWorldPixels": 0.09160392557301651,
+      "packed": {
+        "bounds": {
+          "x": 63,
+          "y": 69,
+          "width": 35,
+          "height": 31
+        },
+        "scale": 0.095918786246155,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "west",
+      "index": 12,
+      "cell": 3,
+      "corners": [
+        [
+          853.5,
+          846
+        ],
+        [
+          994,
+          846
+        ],
+        [
+          994,
+          990
+        ],
+        [
+          853.5,
+          990
+        ]
+      ],
+      "sourceCorners": [
+        [
+          226.5,
+          219
+        ],
+        [
+          367,
+          219
+        ],
+        [
+          367,
+          363
+        ],
+        [
+          226.5,
+          363
+        ]
+      ],
+      "sourceSha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0",
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "projectedModelCorners": [
+        [
+          517.635,
+          469.62959036769684
+        ],
+        [
+          511.195,
+          469.62959036769684
+        ],
+        [
+          511.195,
+          462.7057077133441
+        ],
+        [
+          517.635,
+          462.7057077133441
+        ]
+      ],
+      "sourceArea": 20232,
+      "modelArea": 44.58980429402436,
+      "worldPerSourcePixel": 0.04694597627397628,
+      "sourcePivot": [
+        245.30789160915418,
+        372.6332146788036
+      ],
+      "annotationUncertaintySourcePixels": 6,
+      "cornerResidualRmsWorldPixels": 0.1130189116447876,
+      "packed": {
+        "bounds": {
+          "x": 65,
+          "y": 73,
+          "width": 47,
+          "height": 40
+        },
+        "scale": 0.09389195254795256,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    }
+  ]
+}
