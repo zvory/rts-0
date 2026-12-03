@@ -1,0 +1,21 @@
+{
+  "diagonalSourceUnchanged": true,
+  "eightRuntimeHeadingsReachable": true,
+  "deterministicRebuild": "passed --check",
+  "clientArchitecture": "passed",
+  "bodyOnlyMeasuredRatios": {
+    "north": 0.8529411764705883,
+    "ne": 0.8529411764705883,
+    "east": 0.8529411764705882,
+    "se": 0.8529411764705882,
+    "south": 0.8529411764705882,
+    "sw": 0.8529411764705883,
+    "west": 0.8529411764705882,
+    "nw": 0.8529411764705882
+  },
+  "clippedPixels": 0,
+  "maxAlphaCoverageError": 1,
+  "inGameFrameErrors": [],
+  "missingTextureSubjects": 0,
+  "scope": "Technical evidence only; generated appearance awaits user review"
+}

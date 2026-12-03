@@ -47,6 +47,7 @@ await import("./client_contracts/rifleman_eight_contracts.mjs");
 await import("./rifleman_sixteen_contracts.mjs");
 await import("./client_contracts/tank_eight_contracts.mjs");
 await import("./client_contracts/scout_sixteen_contracts.mjs");
+await import("./client_contracts/command_sixteen_contracts.mjs");
 await import("./client_contracts/tank_shadow_contracts.mjs");
 await import("./tank_eight_size_contracts.mjs");
 await import("./unit_pose_guide_contracts.mjs");

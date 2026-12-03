@@ -218,6 +218,12 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png \
     && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png \
     && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/review/command-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/review/command-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/review/command-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/sources/accepted-eight-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/sources/accepted-eight-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/sources/accepted-eight-neutral.png \
     && test -s ./client/assets/effects/disciple-arrow/arrow.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/truck.png \
     && test -s ./client/assets/rigs/rocket-truck-preview/rocket.png \
