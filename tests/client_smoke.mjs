@@ -442,10 +442,11 @@ try {
     m.camera.centerOn(worker.x, worker.y);
     m.clientIntent.closeCommandCardMenu();
     s.setSelection([]);
-    const frameId = m.input.selectionScene?.frameId;
+    const frameId = m.input.selectionScene?.frameId ?? 0;
     return { id: worker.id, frameId, camera: m.camera.projectionSnapshot().camera };
   });
-  // Default-on experimental art can delay presentation on software-rendered CI.
+  // Default-on experimental art may not have presented a scene yet on CI.
+  // The captured frame ID uses zero until that first scene exists.
   // Still require a newer frame at the exact requested camera before interacting.
   await page.waitForFunction(({ frameId, camera }) => {
     const scene = window.__rts.match.input.selectionScene;
