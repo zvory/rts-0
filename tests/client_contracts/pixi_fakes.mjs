@@ -277,6 +277,7 @@ export function installFakePixi() {
     Sprite: FakeSprite,
     Filter: FakeFilter,
     BlurFilter: FakeFilter,
+    AlphaFilter: FakeFilter,
     GlProgram: FakeGlProgram,
     UniformGroup: FakeUniformGroup,
     Geometry: class {

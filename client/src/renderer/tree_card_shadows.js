@@ -55,9 +55,18 @@ export class TreeCardShadows {
       instance.shadow?.parent?.removeChild(instance.shadow);
       instance.shadow?.destroy();
       instance.shadow = new this.pixi.Sprite(entry.texture);
-      instance.shadow.alpha = 0.32;
+      // Opaque silhouettes union in an isolated target. Applying opacity to each sprite
+      // would darken the same patch of ground again for every overlapping tree.
+      instance.shadow.alpha = 1;
       instance.cardShadow = true;
-      parent.addChild(instance.shadow);
+      if (!this.coverageLayer) {
+        this.coverageLayer = new this.pixi.Container();
+        this.softEdge = new this.pixi.BlurFilter({ strength: 1.5, quality: 3 });
+        this.opacity = new this.pixi.AlphaFilter({ alpha: 0.32 });
+        this.coverageLayer.filters = [this.softEdge, this.opacity];
+        parent.addChild(this.coverageLayer);
+      }
+      this.coverageLayer.addChild(instance.shadow);
     }
     instance.shadow.texture = entry.texture;
     instance.shadow.anchor.set(-entry.minX / entry.width, -entry.minY / entry.height);
@@ -74,6 +83,10 @@ export class TreeCardShadows {
   destroy() {
     this.destroyed = true;
     this.finishSync();
+    this.coverageLayer?.parent?.removeChild(this.coverageLayer);
+    this.coverageLayer?.destroy({ children: false });
+    this.softEdge?.destroy();
+    this.opacity?.destroy();
     for (const entry of this.shadows.values()) releaseTexture(entry.texture);
     for (const texture of this.atlases.values()) releaseTexture(texture);
     this.shadows.clear();
