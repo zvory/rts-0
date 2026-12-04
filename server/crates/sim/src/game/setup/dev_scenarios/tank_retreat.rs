@@ -320,7 +320,10 @@ mod tests {
             setup.game.tick();
         }
         setup.game.enqueue(setup.player_id, setup.command());
-        for _ in 0..config::TICK_HZ * 5 {
+        // Observe two reload cycles so the assertion is independent of the volley
+        // phase when the move order is issued.
+        let reload = crate::rules::combat::attack_profile(EntityKind::AntiTankGun).cooldown;
+        for _ in 0..reload * 2 {
             setup.game.tick();
         }
 
@@ -332,7 +335,7 @@ mod tests {
             .max()
             .expect("at least one inspection Tank should take damage");
         assert!(
-            latest_hit > setup.issue_after_ticks + config::TICK_HZ * 3,
+            latest_hit > setup.issue_after_ticks + reload,
             "the spotter should keep anti-tank fire active late into the merge"
         );
     }

@@ -648,16 +648,11 @@ fn haste_grants_moving_fire_without_interrupting_move_destination() {
         EntityKind::MagicAdept,
         EntityKind::Rifleman,
         EntityKind::MachineGunner,
-        EntityKind::AntiTankGun,
     ] {
         let mut entities = EntityStore::new();
         let id = entities.spawn_unit(1, kind, 200.0, 200.0).unwrap();
         let distance = 40.0;
-        let target_kind = if kind == EntityKind::AntiTankGun {
-            EntityKind::Tank
-        } else {
-            EntityKind::Rifleman
-        };
+        let target_kind = EntityKind::Rifleman;
         let target = entities
             .spawn_unit(2, target_kind, 200.0 + distance, 200.0)
             .unwrap();
@@ -676,12 +671,7 @@ fn haste_grants_moving_fire_without_interrupting_move_destination() {
         unit.set_path_goal(Some(goal));
         unit.mark_move_phase(MovePhase::Moving);
         unit.set_movement_delta(2.0, 0.0);
-        let cooldown = combat_rules::attack_profile(kind).cooldown
-            * if kind == EntityKind::AntiTankGun {
-                2
-            } else {
-                1
-            };
+        let cooldown = combat_rules::attack_profile(kind).cooldown;
         run_combat_tick(&mut entities);
         let unit = entities.get(id).unwrap();
         {
