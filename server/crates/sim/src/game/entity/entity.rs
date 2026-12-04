@@ -985,10 +985,7 @@ impl Entity {
         amount: u32,
         attribution: Option<(u32, (f32, f32), u32)>,
     ) -> bool {
-        if self.hp == 0
-            || amount == 0
-            || self.invulnerable
-            || self.kind == EntityKind::HealingSeal
+        if self.hp == 0 || amount == 0 || self.invulnerable || self.kind == EntityKind::HealingSeal
         {
             return false;
         }

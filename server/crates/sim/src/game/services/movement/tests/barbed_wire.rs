@@ -196,9 +196,16 @@ fn tank_crushes_fresh_or_used_wire_on_first_entry_without_damage() {
 #[test]
 fn barbed_wire_matches_tank_trap_hp_and_takes_weapon_damage() {
     let mut entities = EntityStore::new();
-    let wire = entities.spawn_building(1, EntityKind::BarbedWire, 176.0, 176.0, true).unwrap();
-    let trap = entities.spawn_building(1, EntityKind::TankTrap, 240.0, 176.0, true).unwrap();
-    assert_eq!(entities.get(wire).unwrap().max_hp, entities.get(trap).unwrap().max_hp);
+    let wire = entities
+        .spawn_building(1, EntityKind::BarbedWire, 176.0, 176.0, true)
+        .unwrap();
+    let trap = entities
+        .spawn_building(1, EntityKind::TankTrap, 240.0, 176.0, true)
+        .unwrap();
+    assert_eq!(
+        entities.get(wire).unwrap().max_hp,
+        entities.get(trap).unwrap().max_hp
+    );
     assert!(entities.get_mut(wire).unwrap().apply_damage(12, None));
     assert_eq!(entities.get(wire).unwrap().hp, 60);
 }

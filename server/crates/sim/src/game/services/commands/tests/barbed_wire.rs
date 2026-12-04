@@ -150,7 +150,6 @@ fn visible_barbed_wire_authorizes_clear_area_without_memory() {
     );
 }
 
-
 #[test]
 fn barbed_wire_cluster_attack_continues_to_nearby_wire() {
     let map = flat_map(32);
