@@ -409,7 +409,10 @@ Tree sprites use five normalized species (oak, Scots pine, Norway spruce, alder,
 with equal alpha-weighted canopy area and retained deterministic size variation. Static tree
 shadows project four upright cutout cards and one horizontal card onto flat ground using the map
 sun. The five shared species textures are rebuilt only when the sun changes, readiness-tracked,
-and released with the renderer. Shadow extents participate in culling. These shadows do not yet
+and released with the renderer. Opaque tree silhouettes share an isolated ground-layer container:
+its combined coverage receives a modest 1.5-screen-pixel blur followed by one 32% opacity filter,
+so overlapping trees do not repeatedly darken the same ground. Both filters are renderer-owned
+and destroyed at teardown. Shadow extents participate in culling. These shadows do not yet
 intersect elevated terrain; canopies retain the existing shared world-Y depth and fog policy.
 
 Within Pixi's fog-gated world, tree canopies and unit body/overlay/effect containers share

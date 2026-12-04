@@ -38,6 +38,11 @@ try {
   const a={record:{typeId:'tree.oak',x:10,y:20},variation:1};
   const b={record:{typeId:'tree.oak',x:40,y:50},variation:1.08};
   cache.apply(a,parent);cache.apply(b,parent);
+  assert.equal(a.shadow.alpha, 1, 'tree coverage is opaque before shared opacity');
+  assert.equal(a.shadow.parent, b.shadow.parent, 'overlapping trees share one isolated coverage layer');
+  assert.equal(a.shadow.parent.parent, parent, 'coverage stays on the ground layer');
+  assert.equal(cache.coverageLayer.filters[1].options.alpha, 0.32, 'opacity is applied once after union');
+  assert.equal(cache.coverageLayer.filters[0].options.strength, 1.5, 'combined coverage gets a modest soft edge');
   assert.equal(a.shadow.texture,b.shadow.texture,'one species shares one shadow texture across trees');
   assert.equal(b.shadow.width,a.shadow.width*1.08,'sprite and caster retain matching variation');
   assert.equal(cache.sync({azimuthDegrees:315,elevationDegrees:45}),false,'unchanged sun reuses raster');
