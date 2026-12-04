@@ -398,6 +398,13 @@ Back-to-front layer ids are exact:
 
 Each descriptor is `{id, order, space, visibilityPolicy, depthPolicy}`. Later work may add optional
 namespaced metadata but cannot rename/reorder layers or weaken visibility policy.
+The bundled forest placements are baked from `forestSpans` using the current normalized canopy
+bounds. Regeneration changes saved tree species/root positions, while retaining the forest gameplay
+mask and independent doodads. Classic's legacy generated ids were replaced during the rebake to
+avoid duplicating trees after its map dimensions changed. Map-bake contracts compare saved placements
+to the current generator and pin unchanged gameplay fields. Whole sprites still have leaf gaps and
+small canopy overhang; this is approximate boundary fitting rather than alpha clipping.
+
 Tree sprites use five normalized species (oak, Scots pine, Norway spruce, alder, silver birch),
 with equal alpha-weighted canopy area and retained deterministic size variation. Static tree
 shadows project four upright cutout cards and one horizontal card onto flat ground using the map
