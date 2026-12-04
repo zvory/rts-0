@@ -17,7 +17,7 @@ const CONTEXT_LABELS = Object.freeze({
   "worker-build": "Worker Build Menu",
   "worker-advanced-build": "Worker Advanced Build Menu",
   "mixed-army-support": "Army Abilities",
-  artillery: "Artillery Commands",
+  artillery: "Big Gun Commands",
   "resource-depot-train": "Resource Depot",
   "factory-train": "Vehicle Works",
   "gun-works-train": "Gun Works",
