@@ -387,7 +387,9 @@ pub const MAP_DOODAD_TYPE_IDS: [&str; 8] = [
 
 pub fn classify_map_doodad(type_id: &str) -> Option<MapDoodadClass> {
     match type_id {
-        "tree.oak" | "tree.pine" | "tree.spruce" | "tree.alder" | "tree.birch" => Some(MapDoodadClass::Tree),
+        "tree.oak" | "tree.pine" | "tree.spruce" | "tree.alder" | "tree.birch" => {
+            Some(MapDoodadClass::Tree)
+        }
         "wildflower.single" | "wildflower.cluster" => Some(MapDoodadClass::Wildflower),
         "unit.tank_trap" => Some(MapDoodadClass::TankTrap),
         _ => None,

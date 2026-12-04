@@ -1,6 +1,5 @@
 import { buildCliffLandform, CLIFF_FIELD_STEP } from './cliff_field.js';
 import { shadowSunModel } from './unified_gpu_shadows.js';
-import { rebuildCliffReviewGrid } from './cliff_review_grid.js';
 
 const VERTEX=`#version 300 es
 precision highp float;
@@ -71,10 +70,9 @@ void main(){
 export function rebuildCliffs(renderer,map){
  const started=performance.now();
  renderer._cliffs?.destroy();renderer._cliffs=null;
- renderer._cliffReviewGrid?.destroy();renderer._cliffReviewGrid=null;
  if(!map)return;
  map.visualCliffHeight=null;
- if(!map.terrain.some(code=>code===1)){rebuildCliffReviewGrid(renderer,map);return;}
+ if(!map.terrain.some(code=>code===1))return;
  const fieldStarted=performance.now(),field=buildCliffLandform(map),fieldMs=performance.now()-fieldStarted;
  map.visualCliffHeight={width:field.w,height:field.h,step:CLIFF_FIELD_STEP,data:field.heightData};
  const pixels=new Uint8ClampedArray(field.w*field.h*4);
@@ -122,7 +120,6 @@ export function rebuildCliffs(renderer,map){
   map.visualCliffHeight=null;
   throw error;
  } finally {shader?.destroy();texture?.destroy(true);}
- rebuildCliffReviewGrid(renderer,map);
  const summary={technique:'gpu-baked-raymarch',fieldMs,buildMs:performance.now()-started,fieldSamples:field.w*field.h,rockTiles,texturePixels,chunks:chunks.size,raySteps:32};
  renderer._cliffContourEvidence=summary;
 }
