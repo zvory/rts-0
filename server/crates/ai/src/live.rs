@@ -34,6 +34,7 @@ use rts_sim::protocol::{Snapshot, StartPayload};
 mod chat;
 mod factions;
 mod dedupe;
+mod jeff_apm;
 mod mirror;
 mod opening;
 mod rush_handoff;
@@ -337,6 +338,8 @@ pub struct AiController {
     quiet_since: BTreeMap<u32, u32>,
     /// Jeff's AI V1.1 (`dedupe`): the unit orders last sent, to drop repeats.
     order_dedupe: dedupe::OrderDedupe,
+    /// Jeff's AI V1.1 (`apmcap`): the 200 APM queue.
+    jeff_apm: jeff_apm::JeffApm,
     last_decision_trace: Option<AiDecisionTraceSnapshot>,
     last_rule_decision_tick: Option<u32>,
     last_debug_map_layers: Vec<ObserverMapAnalysisLayer>,
@@ -401,6 +404,7 @@ impl AiController {
             active_attack_units: BTreeMap::new(),
             quiet_since: BTreeMap::new(),
             order_dedupe: dedupe::OrderDedupe::default(),
+            jeff_apm: Default::default(),
             last_decision_trace: None,
             last_rule_decision_tick: None,
             last_debug_map_layers: Vec::new(),
@@ -478,20 +482,26 @@ impl AiController {
     }
 
     pub fn think(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
-        let snapshot = context.snapshot;
+        let (start, snapshot, alive) = (context.start, context.snapshot, context.alive_player_ids);
         let tile_size = context.start.map.tile_size.max(1) as f32;
-        let commands = self.think_undeduped(context);
-        if crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id)
+        let mut commands = self.think_undeduped(context);
+        let jeff = crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id);
+        if jeff
             && !crate::ai_core::profiles::jeff_v1_1_feature_off("dedupe")
             && !commands.is_empty()
         {
-            return self.order_dedupe.filter(
+            commands = self.order_dedupe.filter(
                 self.player,
                 snapshot.tick,
                 tile_size,
                 snapshot,
                 commands,
             );
+        }
+        if jeff && !crate::ai_core::profiles::jeff_v1_1_feature_off("apmcap") {
+            return self
+                .jeff_apm
+                .pass(self.player, start, snapshot, alive, commands);
         }
         commands
     }
