@@ -359,11 +359,11 @@ fn strategy_objective_is_the_enemy_start_tile_centre() {
 
 #[test]
 fn weapon_reach_matches_the_simulation_firing_distance() {
-    // Rifles fire at 5 tiles + 9 px radius + 4 px slack = 173 px centre to centre, so an enemy
-    // 5.35 tiles (171.2 px) away is both a legal focus target and contact for a holding squad.
+    // Rifles fire at 5 tiles + 9.9 px radius + 4 px slack = 173.9 px centre to centre.
+    // A target 173.6 px away is now reachable, beyond the former 173 px body-size limit.
     let owned = vec![rifleman(1, 1, 10.0, 10.0, 45)];
     let enemies = vec![
-        rifleman(10, 2, 15.35, 10.0, 20),
+        rifleman(10, 2, 15.425, 10.0, 20),
         rifleman(11, 2, 12.0, 10.0, 45),
     ];
     let observation = observation(owned, enemies);
@@ -374,5 +374,5 @@ fn weapon_reach_matches_the_simulation_firing_distance() {
     };
     let targets = attack_targets(&plan(&observation, &params));
     assert_eq!(targets.get(&1), Some(&10));
-    assert!((RifleWeapon::current().reach_px(TILE) - 173.0).abs() < f32::EPSILON);
+    assert!((RifleWeapon::current().reach_px(TILE) - 173.9).abs() < f32::EPSILON);
 }

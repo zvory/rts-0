@@ -13,8 +13,9 @@ function edge(kind, inside, outside, extras = {}) {
   assert.equal(pickSelectionProxy(s, { x: 100 + inside, y: 100 })?.id, 1, `${kind} inside reviewed radius`);
   assert.equal(pickSelectionProxy(s, { x: 100 + outside, y: 100 }), null, `${kind} outside reviewed radius`);
 }
-for (const kind of [KIND.WORKER, KIND.RIFLEMAN, KIND.PANZERFAUST]) edge(kind, 13.4, 13.6);
-edge(KIND.MACHINE_GUNNER, 14.9, 15.1);
+edge(KIND.WORKER, 13.4, 13.6);
+for (const kind of [KIND.RIFLEMAN, KIND.PANZERFAUST]) edge(kind, 14.8, 14.9);
+edge(KIND.MACHINE_GUNNER, 16.4, 16.6);
 for (const kind of [KIND.WARRIOR, KIND.WIND_ADEPT, KIND.MAGIC_ADEPT]) edge(kind, 19.4, 19.6);
 edge(KIND.WAR_ADEPT, 22.7, 22.8);
 edge(KIND.WAR_ADEPT, 32.7, 32.8, { daoMaster: true });

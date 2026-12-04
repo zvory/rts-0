@@ -29,6 +29,12 @@ first-shot readiness, windups, projectile travel, and barrage unload duration ar
 The disposable Panzerfaust rocket has no repeat cooldown; its rifle follows the doubled cadence.
 The infantry Machine Gunner fires 20% faster than that cadence: 10 ticks instead of 12.
 Scout Car MG and Tank coax retain 12-tick cooldowns.
+Rifleman and Panzerfaust physical radii are 9.9 px (formerly 9); Machine Gunner radius is
+11 px (formerly 10). Collision, placement and client ground-selection footprints use these
+10% larger radii. Directional infantry art, shadows, muzzle offsets, click rectangles and
+selection ovals are also 10% larger. The directional art calibration is 0.77 (formerly 0.7);
+Machine Gunner sprite brightness is 85%, Panzerfaust brightness 115%, and Rifleman 100%.
+These brightness adjustments apply to the full team-colored sprite, including equipment.
 Mortar Fire has a further 50% cooldown increase to 180 ticks (6 seconds).
 Novice and all Dao Adept/Master ordinary attack rates are reduced a further 30%,
 using whole-tick cooldowns: 91 ticks for Novice/War/Magic and 61 for Wind.
