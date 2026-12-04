@@ -1411,6 +1411,9 @@ impl Entity {
     }
 
     fn cancel_panzerfaust_windup(&mut self) {
+        if let Some(combat) = self.combat.as_mut() {
+            combat.mortar_aim = None;
+        }
         if matches!(
             self.combat.as_ref().and_then(|combat| combat.panzerfaust),
             Some(PanzerfaustState::Windup { .. })
@@ -1450,9 +1453,7 @@ fn initial_ability_uses(kind: EntityKind) -> BTreeMap<AbilityKind, u16> {
 
 fn initial_combat_state(kind: EntityKind) -> CombatState {
     let mut combat = CombatState::default();
-    if kind == EntityKind::MortarTeam {
-        combat.autocast_enabled = false;
-    }
+
     if kind == EntityKind::Panzerfaust {
         combat.panzerfaust = Some(PanzerfaustState::Loaded);
     }

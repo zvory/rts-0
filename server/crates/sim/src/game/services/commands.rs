@@ -1,4 +1,5 @@
 use super::{dist2, shop_items, standability, tournament};
+mod autocast;
 mod research;
 mod vector_field;
 use crate::config::{self, support_weapon_teardown_ticks};
@@ -692,17 +693,17 @@ pub(in crate::game) fn apply_commands(
                     tick,
                 );
             }
-            SimCommand::SetAutocast {
-                ability,
-                units,
-                enabled,
-            } => {
-                if let Some(units) =
-                    validate_command_units(entities, events, player, units, command_admission)
-                {
-                    shop_items::set_autocast(entities, player, &units, ability, enabled);
-                }
-            }
+            cmd @ SimCommand::SetAutocast { .. } => autocast::apply(
+                &mut command_context!(),
+                player,
+                cmd,
+                command_admission,
+                &|owner| {
+                    players
+                        .iter()
+                        .any(|p| p.id == owner && p.has_upgrade(UpgradeKind::MortarAutocast))
+                },
+            ),
             SimCommand::Gather {
                 units,
                 node,

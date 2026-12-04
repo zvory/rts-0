@@ -163,7 +163,6 @@ pub(in crate::game) fn combat_system(
             .is_some_and(|entity| entity.kind == EntityKind::MortarTeam)
         {
             if let Some(entity) = entities.get_mut(id) {
-                entity.set_target_id(None);
                 entity.mark_attack_phase(AttackPhase::Waiting);
             }
             continue;

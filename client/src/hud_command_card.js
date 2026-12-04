@@ -32,7 +32,7 @@ import {
   setupSupportWeaponDescriptor,
   stopDescriptor,
 } from "./hud_unit_commands.js";
-import { abilityButtonDescriptor } from "./hud_ability_descriptor.js";
+import { abilityButtonDescriptor, cardAbility } from "./hud_ability_descriptor.js";
 import {
   constructionCancelDescriptor,
   firstOpenCommandSlot,
@@ -519,6 +519,7 @@ export function selectedAbilityAffordances(ctx, selection) {
   const resources = resourcesOf(ctx);
   return commandCardAbilitiesForFaction(commandFactionId(ctx))
     .map((definition) => {
+      definition = cardAbility(definition, ctx);
       const carriers = (selection || []).filter((e) =>
         isOwn(ctx, e) && e.kind !== KIND.SCOUT_PLANE && abilityCarriedByEntity(definition, e));
       if (carriers.length === 0) return null;
@@ -544,7 +545,7 @@ export function selectedAbilityAffordances(ctx, selection) {
         ? projectedUses.reduce((total, uses) => total + uses, 0)
         : null;
       const autocastEnabledIds = carriers
-        .filter((e) => abilityAutocastEnabled(e, definition.ability))
+        .filter((e) => definition.autocast && abilityAutocastEnabled(e, definition.ability))
         .map((e) => e.id);
       return {
         definition,

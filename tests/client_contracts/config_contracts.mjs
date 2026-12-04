@@ -342,7 +342,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
   assertDeepEqual(
     STATS[KIND.ENGINEERING_COMPLEX].researches,
     [
-      null,
+      UPGRADE.MORTAR_AUTOCAST,
       UPGRADE.ARTILLERY_UNLOCK,
       UPGRADE.BALLISTIC_TABLES,
       UPGRADE.TANK_UNLOCK,
@@ -351,7 +351,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
       UPGRADE.ROCKETS,
       UPGRADE.TANK_PLUS,
     ],
-    "Engineering Complex should preserve an empty former AT Guns slot before Artillery and Fire Control",
+    "Engineering Complex uses the former AT Guns slot for Mortar Autocast",
   );
   assert(
     STATS[KIND.ROCKET_LAUNCHER].label === "Rocket Truck" &&

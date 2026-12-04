@@ -74,14 +74,14 @@ function buttonSlots(card) {
 
 {
   const ids = slotIds(engineeringComplexCard());
-  assert.equal(ids[0], null);
+  assert.equal(ids[0], `research:${UPGRADE.MORTAR_AUTOCAST}`);
   assert.equal(ids[1], null);
   assert.equal(ids[2], null);
   assert.equal(ids[3], `research:${UPGRADE.TANK_UNLOCK}`);
   assert.equal(ids[4], `research:${UPGRADE.SMOKE_PLUS}`);
   assert.equal(ids[5], `research:${UPGRADE.SCOUT_PLANE_UNLOCK}`);
   assert.deepEqual(slotCommandIds(engineeringComplexCard()).slice(0, 6), [
-    null,
+    kriegsiaCommandId("research", UPGRADE.MORTAR_AUTOCAST),
     null,
     null,
     kriegsiaCommandId("research", UPGRADE.TANK_UNLOCK),
@@ -100,7 +100,7 @@ function buttonSlots(card) {
 
 {
   const ids = slotIds(engineeringComplexCard([UPGRADE.TANK_UNLOCK]));
-  assert.equal(ids[0], null);
+  assert.equal(ids[0], `research:${UPGRADE.MORTAR_AUTOCAST}`);
   assert.equal(ids[1], null);
   assert.equal(ids[2], null);
   assert.equal(ids[3], null);
@@ -111,7 +111,7 @@ function buttonSlots(card) {
 {
   const card = engineeringComplexCard([UPGRADE.ARTILLERY_UNLOCK]);
   const ids = slotIds(card);
-  assert.equal(ids[0], null);
+  assert.equal(ids[0], `research:${UPGRADE.MORTAR_AUTOCAST}`);
   assert.equal(ids[1], null);
   assert.equal(ids[2], null);
   assert.equal(ids[3], `research:${UPGRADE.TANK_UNLOCK}`);

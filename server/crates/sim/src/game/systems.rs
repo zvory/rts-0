@@ -244,6 +244,21 @@ pub(crate) fn run_tick(
     });
     services::tournament::advance(entities, players, rng, &coordinator);
     services::shop_items::refresh_breakthrough_auras(entities, &teams);
+    crate::game::mortar::advance(
+        entities,
+        &|owner| {
+            players
+                .iter()
+                .any(|p| p.id == owner && p.has_upgrade(UpgradeKind::MortarAutocast))
+        },
+        &teams,
+        map,
+        fog,
+        smokes,
+        mortar_shells,
+        events,
+        tick,
+    );
     crate::perf::timed(perf.as_deref_mut(), "movement", || {
         services::movement::movement_system_with_context(
             map,

@@ -1,6 +1,7 @@
 use super::fixtures::*;
 use super::*;
 use crate::game::entity::MovePhase;
+use crate::game::upgrade::UpgradeKind;
 
 fn manual_fire_fixture() -> (Game, u32, (f32, f32)) {
     let players = [
@@ -398,4 +399,134 @@ fn manual_mortar_fire_has_full_range_immediately_after_moving() {
     assert_eq!(mortar_launch_count(&events, 1, mortar), 1);
     let entity = game.state.entities.get(mortar).expect("mortar");
     assert_eq!((entity.pos_x(), entity.pos_y()), origin);
+}
+
+fn autocast_fixture() -> (Game, u32, u32, (f32, f32)) {
+    let (mut game, mortar, point) = manual_fire_fixture();
+    game.state
+        .players
+        .iter_mut()
+        .find(|p| p.id == 1)
+        .unwrap()
+        .upgrades
+        .insert(UpgradeKind::MortarAutocast);
+    let enemy = game
+        .state
+        .entities
+        .spawn_unit(2, EntityKind::Rifleman, point.0, point.1)
+        .unwrap();
+    game.state.entities.get_mut(enemy).unwrap().hold_position();
+    game.rebuild_final_spatial();
+    game.state
+        .fog
+        .recompute(&[1, 2], &game.state.entities, &game.state.map);
+    (game, mortar, enemy, point)
+}
+
+#[test]
+fn mortar_autocast_locks_point_and_waits_one_second_without_scatter() {
+    let (mut game, mortar, enemy, point) = autocast_fixture();
+    let first = game.tick();
+    assert_eq!(mortar_launch_count(&first, 1, mortar), 0);
+    assert!(first
+        .iter()
+        .filter(|(p, _)| *p == 1)
+        .flat_map(|(_, e)| e)
+        .any(|e| matches!(e, Event::MortarWarning { tentative: true, x,y,.. } if (*x,*y)==point)));
+    game.state
+        .entities
+        .get_mut(enemy)
+        .unwrap()
+        .set_position(point.0 + 96.0, point.1);
+    for _ in 1..config::TICK_HZ {
+        assert_eq!(mortar_launch_count(&game.tick(), 1, mortar), 0);
+    }
+    let events = game.tick();
+    assert_eq!(mortar_launch_targets(&events, 1, mortar), vec![point]);
+    assert!(game.state.entities.get(mortar).unwrap().attack_cd() > 0);
+}
+
+#[test]
+fn mortar_autocast_movement_cancels_pending_shot() {
+    let (mut game, mortar, _, point) = autocast_fixture();
+    game.tick();
+    game.enqueue(
+        1,
+        Command::Move {
+            units: vec![mortar],
+            x: point.0,
+            y: point.1 + 200.0,
+            queued: false,
+        },
+    );
+    for _ in 0..config::TICK_HZ {
+        assert_eq!(mortar_launch_count(&game.tick(), 1, mortar), 0);
+    }
+}
+
+#[test]
+fn mortar_autocast_holds_fire_when_friend_enters_locked_impact() {
+    let (mut game, mortar, _, point) = autocast_fixture();
+    game.tick();
+    let friend = game
+        .state
+        .entities
+        .spawn_unit(1, EntityKind::Rifleman, point.0, point.1 + 16.0)
+        .unwrap();
+    game.state.entities.get_mut(friend).unwrap().hold_position();
+    for _ in 0..config::TICK_HZ + 2 {
+        assert_eq!(mortar_launch_count(&game.tick(), 1, mortar), 0);
+    }
+}
+
+#[test]
+fn mortar_autocast_requires_research() {
+    let (mut game, mortar, _, _) = autocast_fixture();
+    game.state
+        .players
+        .iter_mut()
+        .find(|p| p.id == 1)
+        .unwrap()
+        .upgrades
+        .clear();
+    for _ in 0..config::TICK_HZ + 2 {
+        assert_eq!(mortar_launch_count(&game.tick(), 1, mortar), 0);
+    }
+}
+
+#[test]
+fn mortar_autocast_research_uses_requested_building_cost_and_duration() {
+    let def = crate::game::upgrade::definition(UpgradeKind::MortarAutocast);
+    assert_eq!(def.researched_at, EntityKind::EngineeringComplex);
+    assert_eq!(
+        (def.cost_steel, def.cost_oil, def.research_ticks),
+        (150, 200, 40 * config::TICK_HZ)
+    );
+}
+
+#[test]
+fn mortar_autocast_toggle_cancels_aim_and_blocks_automatic_fire() {
+    let (mut game, mortar, _, _) = autocast_fixture();
+    game.tick();
+    game.enqueue(
+        1,
+        Command::SetAutocast {
+            ability: ability::AbilityKind::MortarFire,
+            units: vec![mortar],
+            enabled: false,
+        },
+    );
+    for _ in 0..config::TICK_HZ + 2 {
+        assert_eq!(mortar_launch_count(&game.tick(), 1, mortar), 0);
+    }
+    assert!(game
+        .state
+        .entities
+        .get(mortar)
+        .unwrap()
+        .combat
+        .as_ref()
+        .unwrap()
+        .mortar_aim
+        .is_none());
 }
