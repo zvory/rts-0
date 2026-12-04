@@ -75,6 +75,8 @@ pub(super) struct JeffApm {
     /// Own unit -> the last unqueued order sent to it, and when.
     last_sent: BTreeMap<u32, (u32, Sig)>,
     observed: Option<u32>,
+    /// Own unit -> position at the last observation (for `apmrel`).
+    pos: BTreeMap<u32, (f32, f32)>,
     tile: f32,
     hot: bool,
     /// The units of the last unqueued order dropped as a repeat (`apmsup`), and when: their queued
@@ -117,6 +119,14 @@ impl JeffApm {
         if self.tile <= 0.0 {
             self.tile = start.map.tile_size.max(1) as f32;
         }
+        // `apmrel`: the repeat test needs where the units are now, so look before queueing.
+        let early = param("apmrel", 0.0) > 0.0 && !fresh.is_empty();
+        let mut frame = early
+            .then(|| AiFrame::from_host(start, snapshot, player, std::iter::empty(), Some(alive)))
+            .flatten();
+        if let Some(frame) = &frame {
+            self.observe(frame, tick);
+        }
         for command in fresh {
             self.enqueue(tick, command);
         }
@@ -130,11 +140,13 @@ impl JeffApm {
             || self
                 .observed
                 .is_none_or(|t| tick.saturating_sub(t) >= OBSERVE_EVERY_TICKS);
-        let frame = due
-            .then(|| AiFrame::from_host(start, snapshot, player, std::iter::empty(), Some(alive)))
-            .flatten();
+        if frame.is_none() && due {
+            frame = AiFrame::from_host(start, snapshot, player, std::iter::empty(), Some(alive));
+            if let Some(frame) = &frame {
+                self.observe(frame, tick);
+            }
+        }
         if let Some(frame) = &frame {
-            self.observe(frame, tick);
             let hot = HOT_TILES * self.tile;
             self.hot = frame.owned().iter().filter(|e| e.kind.is_unit()).any(|u| {
                 self.contacts
@@ -242,6 +254,7 @@ impl JeffApm {
         let mut seen = BTreeSet::new();
         for unit in frame.owned().iter().filter(|e| e.kind.is_unit()) {
             seen.insert(unit.id);
+            self.pos.insert(unit.id, unit.position);
             let hp = unit.health.current;
             let entry = self.hp.entry(unit.id).or_insert((hp, None));
             if hp < entry.0 {
@@ -250,6 +263,7 @@ impl JeffApm {
             entry.0 = hp;
         }
         self.hp.retain(|id, _| seen.contains(id));
+        self.pos.retain(|id, _| seen.contains(id));
         self.last_sent.retain(|id, _| seen.contains(id));
         for enemy in frame.visible_enemies().iter().filter(|e| armed(e)) {
             self.contacts.insert(enemy.id, (enemy.position, tick));
@@ -394,13 +408,19 @@ impl JeffApm {
         let owned = |id: u32| view.frame.owned().iter().find(|e| e.id == id);
         let alive = |id: &u32| owned(*id).is_some();
         let near = param("apmnear", 1.0).max(0.0) * tile;
-        // Exact groups: the same hold, the same target, the same point.
+        // Exact groups: the same hold, the same target, the same point (each kind on unless
+        // `apmgh` / `apmga` / `apmgm` is 0).
+        let (gh, ga, gm) = (
+            param("apmgh", 1.0) > 0.0,
+            param("apmga", 1.0) > 0.0,
+            param("apmgm", 1.0) > 0.0,
+        );
         let lead = command.clone();
         let taken = self.take_waiting(|c| match (&lead, c) {
             (
                 SimCommand::HoldPosition { queued: a, .. },
                 SimCommand::HoldPosition { queued: b, .. },
-            ) => a == b,
+            ) => gh && a == b,
             (
                 SimCommand::Attack {
                     target: ta,
@@ -412,7 +432,7 @@ impl JeffApm {
                     queued: b,
                     ..
                 },
-            ) => ta == tb && a == b,
+            ) => ga && ta == tb && a == b,
             (
                 SimCommand::Move {
                     x: ax,
@@ -440,7 +460,7 @@ impl JeffApm {
                     queued: b,
                     ..
                 },
-            ) => a == b && dist2((*ax, *ay), (*bx, *by)) <= near * near,
+            ) => gm && a == b && dist2((*ax, *ay), (*bx, *by)) <= near * near,
             _ => false,
         });
         if !taken.is_empty() {
@@ -512,6 +532,19 @@ impl JeffApm {
                 _ => None,
             }
         };
+        // `apmexact`: one kind per line (any slot swap the game makes is then a swap of equals),
+        // and the gap between points at least the game's own slot spacing for that kind, so it
+        // keeps one rank.
+        let exact = param("apmexact", 0.0) > 0.0;
+        let lead_kind = owned(lead_unit).map(|e| e.kind);
+        let gap = if exact {
+            lead_kind
+                .and_then(rts_rules::balance::unit_stats)
+                .map_or(tile, |s| (2.0 * s.radius + 0.25 * tile).max(tile))
+                + 0.5
+        } else {
+            tile
+        };
         let mut candidates: Vec<(u64, u32, (f32, f32))> = Vec::new();
         let mut earlier: BTreeSet<u32> = BTreeSet::new();
         for q in &self.queue {
@@ -520,7 +553,9 @@ impl JeffApm {
             earlier.extend(units.iter().copied());
             if !blocked {
                 if let Some((unit, point)) = one(&q.command) {
-                    candidates.push((q.seq, unit, point));
+                    if !exact || owned(unit).map(|e| e.kind) == lead_kind {
+                        candidates.push((q.seq, unit, point));
+                    }
                 }
             }
         }
@@ -540,7 +575,7 @@ impl JeffApm {
             }
             set.push((unit, point));
             let points: Vec<(f32, f32)> = set.iter().map(|(_, p)| *p).collect();
-            if formation_line(&points, tile, dev).is_some() {
+            if formation_line(&points, gap, dev).is_some() {
                 chosen.insert(seq);
             } else {
                 set.pop();
@@ -551,7 +586,7 @@ impl JeffApm {
         }
         self.queue.retain(|q| !chosen.contains(&q.seq));
         let points: Vec<(f32, f32)> = set.iter().map(|(_, p)| *p).collect();
-        let Some(line) = formation_line(&points, tile, dev) else {
+        let Some(line) = formation_line(&points, gap, dev) else {
             return command;
         };
         for (unit, point) in &set {
@@ -606,9 +641,19 @@ impl JeffApm {
             return false;
         };
         let near = tiles * self.tile;
+        // `apmrel`: a new point counts as the same only within this share of the unit's distance
+        // to its current point (at least a tile, at most `tiles`), so a short step near the goal
+        // (a pull-back, a slot change) still goes out while far-off re-aims are dropped.
+        let rel = param("apmrel", 0.0);
         !units.is_empty()
             && units.iter().all(|id| {
                 self.last_sent.get(id).is_some_and(|(at, last)| {
+                    let near = match (last, self.pos.get(id)) {
+                        (Sig::Move(x, y) | Sig::AttackMove(x, y), Some(p)) if rel > 0.0 => {
+                            (rel * dist2(*p, (*x, *y)).sqrt()).max(self.tile).min(near.max(self.tile))
+                        }
+                        _ => near,
+                    };
                     (tick.saturating_sub(*at) as f32) < ticks && same_sig(*last, sig, near)
                 })
             })
@@ -782,8 +827,8 @@ fn command_units(command: &SimCommand) -> &[u32] {
 }
 
 /// The points sorted along their main axis, when the game's formation move (slots evenly spaced
-/// along that line, one rank while they are at least a tile apart) puts a slot within `dev` of
-/// every point.
+/// along that line, one rank while they are at least `tile` apart on average) puts a slot within
+/// `dev` of every point.
 fn formation_line(points: &[(f32, f32)], tile: f32, dev: f32) -> Option<Vec<(f32, f32)>> {
     let n = points.len();
     if n < 2 {
