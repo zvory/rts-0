@@ -783,7 +783,7 @@ pub const BUILDINGS: &[BuildingDef] = &[
         stats: balance::BuildingStats {
             hp: 72,
             sight_tiles: 0,
-            cost_steel: 15,
+            cost_steel: 5,
             cost_oil: 0,
             foot_w: 1,
             foot_h: 1,
@@ -802,7 +802,7 @@ pub const BUILDINGS: &[BuildingDef] = &[
         stats: balance::BuildingStats {
             hp: 72,
             sight_tiles: 0,
-            cost_steel: 4,
+            cost_steel: 2,
             cost_oil: 0,
             foot_w: 1,
             foot_h: 1,
