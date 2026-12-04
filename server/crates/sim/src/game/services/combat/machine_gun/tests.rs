@@ -114,9 +114,7 @@ fn bullets_stop_at_first_enemy_and_pass_friendly_infantry() {
     )
     .unwrap();
     assert_eq!(hit.0, front);
-    let front_radius = entities.get(front).unwrap().radius();
-    let expected_contact = (145.0 - front_radius - 100.0) / 200.0;
-    assert!((hit.1 - expected_contact).abs() < 0.001);
+    assert!((hit.1 - (45.0 - entities.get(front).unwrap().radius()) / 200.0).abs() < 0.001);
 }
 
 #[test]
