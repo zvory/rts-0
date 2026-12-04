@@ -8,6 +8,7 @@ import { updateUprightUnitSprite } from "../upright_unit_sprite.js";
 import { sharedFrameTexture } from "./frame_texture_cache.js";
 import { tankEightDirection, updateTankEightParts, destroyTankEightParts } from "./tank_eight_animation.js";
 import { teamPaintTextureFor } from "./team_paint.js";
+import { supportWeaponTeamColor } from "./support_weapon_team_color.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
 import { EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
@@ -23,7 +24,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
   if (!pool) return null;
   const renderContext = options.renderContext || {};
   const sourceTexture = texture;
-  if (strip.teamPaint) texture = teamPaintTextureFor(texture, renderContext.teamColor);
+  if (strip.teamPaint) texture = teamPaintTextureFor(texture, supportWeaponTeamColor(renderContext.teamColor, entity.kind));
   if (typeof options.alpha === "number") renderContext.shotRevealAlpha = options.alpha;
 
   let instance = pool.get(entity.id);

@@ -68,7 +68,7 @@ impl IncidentResponse {
                         && u.health.current > 0
                         && (u.kind != EntityKind::Tank
                             || tanks_required > 0
-                            || self.rally.launched())
+                            || self.armored_response)
                 })
         });
         let armor_target = self.armor_target(frame.map().tile_size as f32);
@@ -145,10 +145,9 @@ impl IncidentResponse {
         if let Some(enemy) = self
             .armor_target(size)
             .or_else(|| {
-                // Losing the last enemy Tank does not send a launched counterattack back into
+                // Losing the last enemy Tank does not send an established counterattack back into
                 // local infantry retreat logic while the defensive battle is still active.
-                self.rally
-                    .launched()
+                self.armored_response
                     .then(|| self.contacts.values().next().map(|c| c.position))
                     .flatten()
             })

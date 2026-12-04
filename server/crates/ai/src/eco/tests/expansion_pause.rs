@@ -222,3 +222,112 @@ fn a_small_scout_response_keeps_selected_expansion_cover_and_tank_escorts() {
     assert!(!recorded.active_nodes.contains(&"pause-expansion".into()));
     assert!(recorded.active_nodes.contains(&"continue-expansion".into()));
 }
+
+#[test]
+fn staging_counterattack_owns_tanks_before_escort_selection_and_until_battle_clears() {
+    let (mut start, mut s, sites) = fixture();
+    start.map.terrain.fill(0);
+    start.map.unwalkable_tiles.clear();
+    start.map.no_vehicle_tiles.clear();
+    start.map.doodads.clear();
+    start.map.resources.clear();
+    add_observation_garrisons(&start, &mut s, &sites);
+    let template = s
+        .entities
+        .iter()
+        .find(|e| e.owner == 1 && e.kind == "rifleman")
+        .unwrap()
+        .clone();
+    for id in 4000..4048 {
+        let mut e = template.clone();
+        e.id = id;
+        e.kind = if id >= 4040 { "tank" } else { "rifleman" }.into();
+        e.x = 40.5 * 32.;
+        e.y = 60.5 * 32.;
+        s.entities.push(e);
+    }
+    building(
+        &mut s,
+        311,
+        "resource_depot",
+        (66.5 * 32., 60.5 * 32.),
+        None,
+    );
+    for id in 9000..9002 {
+        let mut e = template.clone();
+        e.id = id;
+        e.owner = 2;
+        e.kind = "tank".into();
+        e.x = 70.5 * 32.;
+        e.y = 60.5 * 32.;
+        e.target_id = Some(311);
+        s.entities.push(e);
+    }
+    let f = frame(&start, &s, &sites);
+    let site = expansion(&f).unwrap().0;
+    let mut eco = EcoStrategy::default();
+    eco.army.defense.prepare_expansion(site);
+    let mut initial = AiActions::for_frame(&f);
+    eco.army.command_army(&f, &owned_sites(&f), &mut initial);
+    let owned = eco
+        .army
+        .defense
+        .response_ids()
+        .iter()
+        .filter(|id| (4040..4048).contains(*id))
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(owned.len(), 4);
+    assert!(!eco.army.defense.expansion_paused());
+    let escorts = eco.army.defense.expansion_push_ids(&f);
+    assert_eq!(
+        escorts.len(),
+        4,
+        "only spare Tanks are expansion escort candidates"
+    );
+    assert!(owned.is_disjoint(&escorts));
+    assert!(initial.into_requests().iter().any(|a|matches!(a,AiActionRequest::Move{units,..} if units.iter().any(|id|owned.contains(id)))),"real rally orders command the reserved cohort");
+    for e in s.entities.iter_mut().filter(|e| e.owner == 2) {
+        e.kind = "rifleman".into();
+    }
+    s.tick += 9;
+    s.visible_tiles.fill(0);
+    let f = frame(&start, &s, &sites);
+    let mut actions = AiActions::for_frame(&f);
+    eco.army.command_army(&f, &owned_sites(&f), &mut actions);
+    assert!(owned.is_subset(eco.army.defense.response_ids()));
+    assert!(owned.is_disjoint(&eco.army.defense.expansion_push_ids(&f)));
+    s.entities.retain(|e| e.owner != 2);
+    s.tick += 9;
+    let f = frame(&start, &s, &sites);
+    eco.army
+        .command_army(&f, &owned_sites(&f), &mut AiActions::for_frame(&f));
+    assert!(
+        owned.is_subset(eco.army.defense.response_ids()),
+        "remembered local battle cannot release staged Tanks to expansion"
+    );
+}
+
+#[test]
+fn expansion_arrival_wave_never_waits_for_counterattack_tanks() {
+    use crate::eco::expansion_claim::ExpansionClaim;
+    let (mut start, mut s, sites) = fixture();
+    start.map.concealment_tiles.clear();
+    s.visible_tiles.fill(1);
+    let f = frame(&start, &s, &sites);
+    let site = expansion(&f).unwrap().0;
+    let center = sites.iter().find(|b| b.id == site).unwrap().position;
+    let home = f
+        .owned()
+        .iter()
+        .find(|e| e.kind == EntityKind::ResourceDepot)
+        .unwrap()
+        .position;
+    building(&mut s, 300, "tank", home, None);
+    building(&mut s, 301, "tank", center, None);
+    let f = frame(&start, &s, &sites);
+    let mut claim = ExpansionClaim::default();
+    claim.prepare(site);
+    assert!(claim.claim_goal(&f,&std::collections::BTreeSet::from([300])).is_none(),
+        "the only eligible escort has arrived; a staged Tank at home cannot hold expansion readiness hostage");
+}

@@ -133,24 +133,21 @@ function ekatCard() {
     "hotkey command catalog includes the exposed Scout Plane Command Car ability in the C slot",
   );
   assert(
-    catalog.commands.some((command) =>
-      command.commandId === kriegsiaCommandId("ability", ABILITY.POINT_FIRE) &&
-        command.slotIndex === 7
+    !catalog.commands.some((command) =>
+      command.commandId === kriegsiaCommandId("ability", ABILITY.POINT_FIRE)
     ),
-    "hotkey command catalog keeps the artillery Point Fire ability discoverable",
+    "Big Gun does not expose barrage hotkeys",
   );
   assert(
     !catalog.commands.some((command) =>
-      command.commandId === kriegsiaCommandId("research", UPGRADE.ARTILLERY_UNLOCK) ||
-      command.commandId === kriegsiaCommandId("research", UPGRADE.BALLISTIC_TABLES) ||
-      command.commandId === kriegsiaCommandId("train", KIND.ARTILLERY)
+      command.commandId === kriegsiaCommandId("research", UPGRADE.BALLISTIC_TABLES)
     ),
-    "hidden artillery production and upgrades cannot be activated through hotkey profiles",
+    "fire control remains hidden from hotkeys",
   );
   assert(
     catalog.contexts.some((context) =>
       context.id === "engineering-complex-artillery" &&
-        context.label === "Engineering Complex (Artillery researched)"
+        context.label === "Engineering Complex (Heavy Guns researched)"
     ),
     "hotkey command catalog names the researched Artillery context explicitly",
   );
@@ -216,7 +213,7 @@ function ekatCard() {
       scoutPlane: classic.factionBindings.kriegsia[kriegsiaCommandId("ability", ABILITY.SCOUT_PLANE)],
       artillery: classic.factionBindings.kriegsia[kriegsiaCommandId("train", KIND.ARTILLERY)],
     },
-    { tankTrap: "KeyK", smoke: "KeyD", scoutPlane: "KeyP", artillery: undefined },
+    { tankTrap: "KeyK", smoke: "KeyD", scoutPlane: "KeyP", artillery: "KeyR" },
     "Classic RTS conflict resolutions are mnemonic rather than Grid-slot fallbacks",
   );
   assert.deepEqual(

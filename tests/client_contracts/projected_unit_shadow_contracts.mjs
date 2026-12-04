@@ -235,6 +235,13 @@ assert.equal(layer.unitGeometry.instanceCount, 0,
   "turning detailed unit shadows off clears the retained instanced draw instead of redrawing stale boxes");
 layer.setUnitShadowsEnabled(true);
 
+const trap = {id: 21, kind: KIND.TANK_TRAP, x: 100, y: 200};
+assert.equal(layer.update([trap], camera), 0, "normal tank-trap graphics do not select the painted model shadow");
+assert.equal(layer.update([trap], {...camera, experimentalInfantry: true}), 0, "pending trap atlas does not select the model shadow");
+assert.equal(layer.update([trap], {...camera, experimentalTankTrap: true}), 15, "ready painted trap projects its fifteen authored model boxes");
+assert(layer.hasShadowFor(trap.id));
+assert.equal(layer.update([trap], camera), 0, "turning experimental traps off removes their model shadow");
+assert(!layer.hasShadowFor(trap.id));
 const tank = { id: 500, kind: KIND.TANK, x: 100, y: 200, facing: 0, weaponFacing: Math.PI / 2 };
 assert.equal(layer.update([tank], camera), 1, "normal tank retains the legacy single-box shadow");
 assert.equal(layer.update([tank], { ...camera, experimentalInfantry: true }), 1,

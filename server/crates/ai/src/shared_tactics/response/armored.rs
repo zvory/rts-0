@@ -60,6 +60,7 @@ impl IncidentResponse {
         actions: &mut AiActions,
         enemy: Point,
     ) {
+        self.armored_response = true;
         let size = frame.map().tile_size as f32;
         let defenders = frame
             .owned()
@@ -215,6 +216,7 @@ impl IncidentResponse {
             }
         }
         self.armored.held = held;
+        self.recorded_rules.push("counterattack-ownership");
         self.recorded_phase = match phase {
             RallyPhase::Advancing => "Advancing",
             RallyPhase::Pointing => "Pointing",

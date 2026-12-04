@@ -62,18 +62,6 @@ fn phase7_players() -> [PlayerInit; 3] {
     ]
 }
 
-fn deploy_artillery_toward(game: &mut Game, artillery: u32, target: (f32, f32)) {
-    let unit = game
-        .state
-        .entities
-        .get_mut(artillery)
-        .expect("artillery should exist");
-    let facing = (target.1 - unit.pos_y()).det_atan2(target.0 - unit.pos_x());
-    unit.set_weapon_setup(WeaponSetup::Deployed);
-    unit.set_emplacement_facing(Some(facing));
-    unit.set_weapon_facing(facing);
-}
-
 #[test]
 fn visible_enemy_deployed_anti_tank_gun_projects_fixed_setup_facing() {
     let mut game = empty_flat_game(&phase7_players());
@@ -435,50 +423,6 @@ fn full_world_snapshot_exposes_private_planning_for_all_projected_owners() {
         .all(|explored| *explored == 1));
     assert!(selected_owner.explored_tiles.contains(&0));
     assert_eq!(full_world.player_resources.len(), phase7_players().len());
-}
-
-#[test]
-fn artillery_target_marker_is_visible_to_allies_not_hidden_enemies() {
-    let mut game = empty_flat_game(&phase7_players());
-    let pos = game.state.map.tile_center(10, 10);
-    let target = game.state.map.tile_center(26, 10);
-    let artillery = game
-        .state
-        .entities
-        .spawn_unit(1, EntityKind::Artillery, pos.0, pos.1)
-        .expect("artillery should spawn");
-    deploy_artillery_toward(&mut game, artillery, target);
-
-    game.enqueue(
-        1,
-        Command::UseAbility {
-            target_id: None,
-            ability: ability::AbilityKind::PointFire,
-            units: vec![artillery],
-            x: Some(target.0),
-            y: Some(target.1),
-            queued: false,
-        },
-    );
-    let events = game.tick();
-    let ally_events = events
-        .iter()
-        .find(|(player_id, _)| *player_id == 2)
-        .map(|(_, events)| events.as_slice())
-        .unwrap_or(&[]);
-    let enemy_events = events
-        .iter()
-        .find(|(player_id, _)| *player_id == 3)
-        .map(|(_, events)| events.as_slice())
-        .unwrap_or(&[]);
-
-    assert!(ally_events
-        .iter()
-        .any(|event| matches!(event, Event::ArtilleryTarget { from, .. } if *from == artillery)));
-    assert!(enemy_events.iter().all(|event| !matches!(
-        event,
-        Event::ArtilleryTarget { .. } | Event::ArtilleryIncoming { .. } | Event::Attack { .. }
-    )));
 }
 
 #[test]

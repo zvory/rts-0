@@ -50,10 +50,8 @@ fn every_playable_unit_building_and_research_has_a_page() {
         let factions = std::iter::once(format!("faction-{}.html", catalog.id));
         for file in units.chain(buildings).chain(research).chain(factions) {
             if [
-                "unit-artillery.html",
                 "building-depot.html",
                 "building-healing_seal.html",
-                "research-artillery_unlock.html",
                 "research-ballistic_tables.html",
             ]
             .contains(&file.as_str())
@@ -153,8 +151,6 @@ fn current_wiki_hides_archived_content_and_links() {
         "unit-ekat.html",
         "unit-golem.html",
         "building-zamok.html",
-        "unit-artillery.html",
-        "research-artillery_unlock.html",
         "research-ballistic_tables.html",
         "building-healing_seal.html",
         "building-depot.html",
@@ -190,7 +186,7 @@ fn current_wiki_hides_archived_content_and_links() {
         );
     }
     let weapons = &site()["weapons.html"];
-    assert!(!weapons.contains("id=\"w-artillery_gun\""));
+    assert!(weapons.contains("id=\"w-artillery_gun\""));
     assert!(site().contains_key("unit-rocket_launcher.html"));
     assert!(site().contains_key("faction-cultivators.html"));
 }
@@ -199,7 +195,7 @@ fn current_wiki_hides_archived_content_and_links() {
 fn hidden_content_leaves_no_constants_or_history_behind() {
     // constants whose home is hidden content: not listed, not searchable, not in any changelog
     for (page, html) in site() {
-        for prefix in ["EKAT_", "ARTILLERY_", "HEALING_SEAL_", "BALLISTIC_TABLES_"] {
+        for prefix in ["EKAT_", "HEALING_SEAL_", "BALLISTIC_TABLES_"] {
             assert!(!html.contains(prefix), "{page} shows a {prefix}* constant");
         }
         // raw ids of hidden abilities used to leak into faction list changes

@@ -1,3 +1,4 @@
+import { assertReplayDisplayPreferences } from "./replay_display_preferences_contracts.mjs";
 // tests/client_contracts/match_replay_contracts.mjs
 // Domain contract assertions imported by ../client_contracts.mjs.
 import { assert, assertApprox } from "./assertions.mjs";
@@ -81,6 +82,7 @@ import { createRoomCapabilities } from "../../client/src/room_capabilities.js";
   const { dom } = await import("../../client/src/bootstrap.js");
   await testAppResourceStartup({ App, Match, dom });
   assert(ReplayViewer.prototype instanceof Match, "ReplayViewer reuses Match rendering lifecycle");
+  assertReplayDisplayPreferences(ReplayViewer, Match);
   assert(ReplayControls.prototype instanceof RoomTimeControls, "replay controls keep a neutral room-time base");
   assert(!("command" in ReplayCameraInput.prototype), "Replay camera input has no gameplay command API");
   {

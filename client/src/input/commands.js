@@ -222,7 +222,7 @@ export function _issueTargetedCommand(p, ev = {}) {
   const target = pickedTarget;
   if (explicitAttackCommandTarget(this.state, target, this.controlPolicy)) {
     const issuedAttack = isNeutralObstacle(target)
-      ? issueClearObstacleAreaForLandUnits(this, landUnits, target, !!ev.shiftKey)
+      ? issueObstacleAttackQueueForLandUnits(this, landUnits, target, !!ev.shiftKey)
       : issueTargetAttackForLandUnits(this, landUnits, target, !!ev.shiftKey);
     if (issuedAttack) {
       this._addCommandFeedback("attack", target.x, target.y, !!ev.shiftKey);
@@ -421,7 +421,7 @@ function issueNormalRightClickAction(input, action, queued) {
       break;
     case "attack":
       if (action.units.length > 0) {
-        input.commandInteraction.issueCommand(cmd.attack(action.units, action.target.id, queued));
+        input.commandInteraction.issueCommand(cmd.attack(action.units, action.target.id, queued, isNeutralObstacle(action.target)));
       }
       break;
     case "move":
@@ -451,9 +451,9 @@ function issueAttackMoveForLandUnits(input, landUnits, x, y, queued) {
   return false;
 }
 
-function issueClearObstacleAreaForLandUnits(input, landUnits, target, queued) {
+function issueObstacleAttackQueueForLandUnits(input, landUnits, target, queued) {
   if (landUnits.length === 0) return false;
-  input.commandInteraction.issueCommand(cmd.clearObstacleArea(landUnits, target.id, queued));
+  input.commandInteraction.issueCommand(cmd.attack(landUnits, target.id, queued, true));
   return true;
 }
 
@@ -477,7 +477,7 @@ function isAttackableEntityTarget(target) {
 }
 
 function isNeutralObstacle(target) {
-  return Number(target?.owner) === 0 && target?.kind === KIND.TANK_TRAP;
+  return Number(target?.owner) === 0 && [KIND.TANK_TRAP, KIND.BARBED_WIRE].includes(target?.kind);
 }
 
 function attackTargetPreviewForRightClickAction(action) {
@@ -518,7 +518,7 @@ function clearObstacleAreaPreviewTargets(anchor, entities, tileSize) {
   const radiusPx = TANK_TRAP_CLUSTER_ATTACK_RADIUS_TILES * tileSize;
   const radiusSq = radiusPx * radiusPx;
   return entities
-    .filter((entity) => isNeutralObstacle(entity))
+    .filter((entity) => isNeutralObstacle(entity) && entity.kind === anchor.kind)
     .map((entity) => ({
       entity,
       distanceSq: (entity.x - anchor.x) ** 2 + (entity.y - anchor.y) ** 2,

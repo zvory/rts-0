@@ -653,51 +653,18 @@ function pointerEvent(canvas, clientX, clientY, {
   h.minimap.destroy();
 }
 
-// Unified Artillery Fire uses the same two-click center/radius gesture on the minimap.
+// Big Gun uses the normal attack-move target flow on the minimap.
 {
-  const artillery = {
-    id: 17,
-    owner: 1,
-    kind: KIND.ARTILLERY,
-    x: 100,
-    y: 100,
-    setupState: SETUP.DEPLOYED,
-    setupFacing: 0,
-  };
-  const h = minimapHarness({
-    selected: [artillery],
-    commandTarget: { kind: "ability", ability: ABILITY.POINT_FIRE },
-  });
-  const center = { x: artillery.x + 5, y: artillery.y };
-  assert(
-    h.minimap._issuePrimaryTarget(center, { shiftKey: true }) === true &&
-      h.net.sent.length === 0 &&
-      h.clientIntent.commandTarget?.ability === ABILITY.POINT_FIRE,
-    "minimap Artillery Fire first click stores a center and keeps targeting armed",
-  );
-  h.minimap._issuePrimaryTarget({ x: center.x + 6, y: center.y }, { shiftKey: true });
-  assert(
-    h.net.sent[0]?.c === "artilleryFire" &&
-      h.net.sent[0].x === center.x &&
-      h.net.sent[0].radiusTiles === 6 &&
-      h.net.sent[0].queued === true &&
-      h.clientIntent.commandTarget?.ability === ABILITY.POINT_FIRE &&
-      h.clientIntent.artilleryFireCenter === null,
-    "minimap Artillery Fire second click sends the raw center and selected radius",
-  );
-  assert(
-    h.clientIntent.commandFeedback[0]?.kind === "artillery" &&
-      h.clientIntent.commandFeedback[0].x === center.x &&
-      h.clientIntent.commandFeedback[0].y === center.y &&
-      h.clientIntent.commandFeedback[0].radiusTiles === 6,
-    "minimap Artillery Fire feedback preserves the clicked center and selected radius",
-  );
+  const h = minimapHarness({ selected: [{ id: 17, owner: 1, kind: KIND.ARTILLERY }], commandTarget: "attack" });
+  h.router.pointerDown(lockedEvent(150, 250, 0));
+  h.router.pointerUp(lockedEvent(150, 250, 0));
+  assert(h.net.sent.length === 1 && h.net.sent[0].c === "attackMove", "Big Gun minimap targeting sends attack-move");
   h.minimap.destroy();
 }
 
 // Smoke Plus minimap targeting uses the upgraded cloud radius in local feedback.
 // Both two-stage abilities accept a press-drag-release gesture on the minimap.
-for (const ability of [ABILITY.POINT_FIRE, ABILITY.VECTOR_FIELD]) {
+for (const ability of [ABILITY.VECTOR_FIELD]) {
   const artillery = {
     id: 18,
     owner: 1,
@@ -911,58 +878,6 @@ for (const ability of [ABILITY.POINT_FIRE, ABILITY.VECTOR_FIELD]) {
   assert(
     unqueuedPreviewGun?.x === 50 && unqueuedPreviewGun?.y === 60,
     "releasing Shift while stationary immediately restores the current setup origin",
-  );
-  h.minimap.destroy();
-}
-
-// Queued minimap artillery fire uses the same local planned origin and setup facing as world targeting.
-{
-  const artillery = {
-    id: 33,
-    owner: 1,
-    kind: KIND.ARTILLERY,
-    x: 40,
-    y: 50,
-    setupState: SETUP.PACKED,
-    facing: 0,
-    orderPlan: [],
-  };
-  const plannedOrigin = { x: 140, y: 150 };
-  const h = minimapHarness({
-    selected: [artillery],
-    commandTarget: { kind: "ability", ability: ABILITY.POINT_FIRE },
-  });
-  h.clientIntent.recordPlannedCommand(
-    cmd.move([artillery.id], plannedOrigin.x, plannedOrigin.y, false),
-    [artillery],
-    { sent: true, clientSeq: 7 },
-  );
-  h.clientIntent.recordPlannedCommand(
-    cmd.setupAntiTankGuns([artillery.id], plannedOrigin.x, plannedOrigin.y + 40, true),
-    [artillery],
-    { sent: true, clientSeq: 8 },
-  );
-  h.minimap._issueOrder(plannedOrigin.x, plannedOrigin.y, true);
-  h.minimap._issueOrder(plannedOrigin.x + 6, plannedOrigin.y, true);
-  assert(
-    h.net.sent[0]?.c === "artilleryFire" &&
-      h.net.sent[0].queued === true &&
-      h.net.sent[0].x === plannedOrigin.x &&
-      h.net.sent[0].y === plannedOrigin.y &&
-      h.net.sent[0].radiusTiles === 6,
-    "minimap queued Artillery Fire sends the same raw command semantics as world targeting",
-  );
-  assertApprox(
-    h.clientIntent.commandFeedback[0]?.x,
-    plannedOrigin.x,
-    0.001,
-    "minimap queued Point Fire feedback keeps the locally planned origin x",
-  );
-  assertApprox(
-    h.clientIntent.commandFeedback[0]?.y,
-    plannedOrigin.y,
-    0.001,
-    "minimap queued Point Fire feedback preserves the clicked center",
   );
   h.minimap.destroy();
 }

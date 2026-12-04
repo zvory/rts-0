@@ -648,16 +648,11 @@ fn haste_grants_moving_fire_without_interrupting_move_destination() {
         EntityKind::MagicAdept,
         EntityKind::Rifleman,
         EntityKind::MachineGunner,
-        EntityKind::AntiTankGun,
     ] {
         let mut entities = EntityStore::new();
         let id = entities.spawn_unit(1, kind, 200.0, 200.0).unwrap();
         let distance = 40.0;
-        let target_kind = if kind == EntityKind::AntiTankGun {
-            EntityKind::Tank
-        } else {
-            EntityKind::Rifleman
-        };
+        let target_kind = EntityKind::Rifleman;
         let target = entities
             .spawn_unit(2, target_kind, 200.0 + distance, 200.0)
             .unwrap();

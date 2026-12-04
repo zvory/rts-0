@@ -30,7 +30,6 @@ const PURE_POLICY_FORBIDDEN_IMPORTS: &[&str] = &[
 
 const SERVICE_ROLES: &[(&str, ServiceRole)] = &[
     ("ability_orders", ServiceRole::MutationHelper),
-    ("artillery_attack_move", ServiceRole::TickSystem),
     ("artillery_fire", ServiceRole::MutationHelper),
     ("combat", ServiceRole::TickSystem),
     ("commands", ServiceRole::CommandAdapter),
@@ -106,15 +105,6 @@ const ALLOWED_SERVICE_IMPORTS: &[(&str, &[&str])] = &[
     (
         "ability_orders",
         &["commands", "move_coordinator", "world_query"],
-    ),
-    (
-        "artillery_attack_move",
-        &[
-            "artillery_fire",
-            "move_coordinator",
-            "spatial",
-            "world_query",
-        ],
     ),
     ("artillery_fire", &[]),
     (

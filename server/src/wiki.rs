@@ -573,7 +573,7 @@ fn kind_label(kind: EntityKind) -> String {
         EntityKind::MachineGunner => "Machine Gunner",
         EntityKind::AntiTankGun => "Anti-Tank Gun",
         EntityKind::MortarTeam => "Mortar Team",
-        EntityKind::Artillery => "Artillery",
+        EntityKind::Artillery => "Big Gun",
         EntityKind::RocketLauncher => "Rocket Truck",
         EntityKind::ScoutCar => "Scout Car",
         EntityKind::ScoutPlane => "Scout Plane",

@@ -157,14 +157,30 @@ impl DefenseAssignments {
         self.expansion_values = self.response.expansion_values(frame);
         self.expansion.pause(self.expansion_paused());
     }
+    pub(super) fn response_ids(&self) -> &BTreeSet<u32> {
+        &self.responding
+    }
     pub(super) fn expansion_push_ids(&self, frame: &AiFrame) -> BTreeSet<u32> {
-        self.expansion.expansion_push_ids(frame)
+        self.expansion
+            .expansion_push_ids(frame)
+            .difference(&self.responding)
+            .copied()
+            .collect()
     }
     pub(super) fn prepare_recon(&mut self, frame: &AiFrame, claims: &Claims) -> Option<(f32, f32)> {
         self.guard_posts
             .retain(|id, _| !claims.holds(*id, Role::Offense));
         let areas = self.defended_areas(frame);
-        self.response.prepare_defended(frame, &areas)
+        let recon = self.response.prepare_defended(frame, &areas);
+        let eligible = frame
+            .owned()
+            .iter()
+            .filter(|e| infantry(e.kind) || e.kind == EntityKind::Tank)
+            .filter(|e| !claims.outranks(e.id, Role::Response))
+            .map(|e| e.id)
+            .collect();
+        self.responding = self.response.reserve_defended(frame, &eligible);
+        recon
     }
     pub(super) fn attacking_ids(&self) -> BTreeSet<u32> {
         self.response.attacking_ids()
@@ -291,7 +307,7 @@ impl DefenseAssignments {
         );
         // Armor keeps only reserve and expansion-escort Tanks; Sentries are infantry only.
         let armor_unavailable = claims.ids_owned_at_or_above(Role::Offense);
-        let claim = frontier.and_then(|_| self.expansion.claim_goal(frame));
+        let claim = frontier.and_then(|_| self.expansion.claim_goal(frame, &armor_unavailable));
         if frontier.is_some() {
             self.armor.step_goal(
                 frame,

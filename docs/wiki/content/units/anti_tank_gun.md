@@ -1,11 +1,11 @@
 ## Setup
 
-- Deals **no damage** until set up ({{ANTI_TANK_GUN_SETUP_TICKS|s}}). Packing up takes {{ANTI_TANK_GUN_TEARDOWN_TICKS|s}}.
+- Cannot fire until fully set up, including with Haste. Setup takes {{ANTI_TANK_GUN_SETUP_TICKS|s}}. Packing up takes {{ANTI_TANK_GUN_TEARDOWN_TICKS|s}}.
 - Once set up: {{ANTI_TANK_GUN_DEPLOYED_RANGE_TILES}}-tile range, but only within a {{ANTI_TANK_GUN_FIELD_OF_FIRE_RAD|deg}} arc.
 
 ## Damage
 
-One shot every {{unit:anti_tank_gun.attack.cooldownTicks|s}}.
+Once set up, one shot every {{unit:anti_tank_gun.attack.cooldownTicks|s}}.
 
 | Target | Damage |
 |---|---|

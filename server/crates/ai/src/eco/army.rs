@@ -89,6 +89,7 @@ impl ArmyController<&[AiBaseSiteId]> for EcoArmy {
         claims.claim(Role::Sentry, self.defense.prepare_sentries(frame, sites));
         self.offense.claim(frame, &mut claims);
         let incoming = self.defense.prepare_recon(frame, &claims);
+        claims.replace(Role::Response, self.defense.response_ids().iter().copied());
         self.defense.pause_expansion(frame);
         if self.defense.expansion_paused() {
             claims.replace(Role::Screen, []);

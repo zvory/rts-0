@@ -52,6 +52,7 @@ await import("./client_contracts/tank_eight_contracts.mjs");
 await import("./client_contracts/scout_sixteen_contracts.mjs");
 await import("./client_contracts/command_sixteen_contracts.mjs");
 await import("./client_contracts/tank_shadow_contracts.mjs");
+await import("./client_contracts/tank_trap_grounding_contracts.mjs");
 await import("./tank_eight_size_contracts.mjs");
 await import("./unit_pose_guide_contracts.mjs");
 await import("./client_contracts/machine_gunner_white_strip_contracts.mjs");

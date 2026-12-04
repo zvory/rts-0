@@ -1397,7 +1397,7 @@ fn tank_trap_cluster_targets(
     let Some(anchor_entity) = entities.get(anchor).filter(|entity| entity.hp > 0) else {
         return Vec::new();
     };
-    if anchor_entity.kind != EntityKind::TankTrap {
+    if !anchor_entity.is_neutral_obstacle() {
         return vec![anchor];
     }
     if !rules::projection::team_visible_world(
@@ -1416,7 +1416,8 @@ fn tank_trap_cluster_targets(
     let radius_sq = radius * radius;
     let mut targets: Vec<(u32, f32)> = entities
         .iter()
-        .filter(|entity| entity.hp > 0 && entity.kind == EntityKind::TankTrap)
+        .filter(|entity| entity.hp > 0 && entity.is_neutral_obstacle())
+        .filter(|entity| entity.kind == anchor_entity.kind)
         .filter_map(|entity| {
             let dx = entity.pos_x() - center.0;
             let dy = entity.pos_y() - center.1;

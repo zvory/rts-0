@@ -954,7 +954,7 @@ withFakeHudDocument(({ FakeElement }) => {
   }));
   assert(
     buttonByAction(artilleryScoutPlaneCard, "setupAntiTankGuns")?.slotIndex === 6 &&
-      buttonByLabel(artilleryScoutPlaneCard, "Fire")?.slotIndex === 7 &&
+      !buttonByLabel(artilleryScoutPlaneCard, "Fire") &&
       !buttonByLabel(artilleryScoutPlaneCard, "Blanket Fire"),
     "mixed Artillery plus Scout Plane selection ignores the plane and preserves support-weapon controls",
   );
@@ -1260,39 +1260,8 @@ withFakeHudDocument(({ FakeElement }) => {
     entities: [{ id: 40, owner: 1, kind: KIND.STEELWORKS }, artillery],
     resources: { steel: 0, oil: 0 },
   }));
-  const pointFire = buttonByLabel(pointFireCard, "Fire");
-  assert(pointFire.enabled && !pointFire.unaffordable, "Artillery Fire should be enabled with zero resources");
-  assert(pointFire.intent.targetMode === "worldPoint", "Artillery Fire arms a world-point target");
-  assert(!buttonByLabel(pointFireCard, "Blanket Fire"), "legacy Blanket Fire stays off the command card");
-
-  const packedArtillery = {
-    ...artillery,
-    id: 32,
-    setupState: SETUP.PACKED,
-  };
-  const packedPointFireCard = buildCommandCardDescriptors(commandCardCtx({
-    selection: [packedArtillery],
-    entities: [{ id: 40, owner: 1, kind: KIND.STEELWORKS }, packedArtillery],
-    resources: { steel: 1000, oil: 1000 },
-  }));
-  const packedPointFire = buttonByLabel(packedPointFireCard, "Fire");
-  assert(packedPointFire.enabled, "packed Artillery Fire should be enabled for auto-setup");
-  const redeployingArtillery = {
-    ...artillery,
-    id: 33,
-    setupState: SETUP.TEARING_DOWN,
-    orderPlan: [{ kind: ORDER_STAGE.POINT_FIRE, x: 720, y: 360 }],
-  };
-  const redeployingPointFireCard = buildCommandCardDescriptors(commandCardCtx({
-    selection: [redeployingArtillery],
-    entities: [{ id: 40, owner: 1, kind: KIND.STEELWORKS }, redeployingArtillery],
-    resources: { steel: 1000, oil: 1000 },
-  }));
-  const redeployingPointFire = buttonByLabel(redeployingPointFireCard, "Fire");
-  assert(
-    redeployingPointFire.enabled,
-    "artillery already redeploying for Point Fire should allow retargeting",
-  );
+  assert(!buttonByLabel(pointFireCard, "Fire"), "Big Gun has no barrage command");
+  assert(!buttonByLabel(pointFireCard, "Blanket Fire"), "Big Gun has no blanket barrage");
 
   const steelworks = { id: 50, owner: 1, kind: KIND.STEELWORKS, buildProgress: null };
   const upgradeCard = buildCommandCardDescriptors(commandCardCtx({
@@ -1321,14 +1290,14 @@ withFakeHudDocument(({ FakeElement }) => {
     resources: { steel: 200, oil: 200 },
   }));
   assert(!buttonByLabel(researchCard, "AT Guns"), "retired AT Guns research should stay out of the command card");
-  assert(researchCard.slots[1] === null, "hidden Artillery leaves its W slot empty");
+  assert(buttonByLabel(researchCard, "Heavy Guns")?.slotIndex === 1, "Heavy Guns occupies research W");
   assert(!buttonByLabel(researchCard, "Artillery Fire Control"), "Artillery upgrade is hidden");
   const gunCard = buildCommandCardDescriptors(commandCardCtx({
     selection: [steelworks], entities: [steelworks],
     upgrades: [UPGRADE.ARTILLERY_UNLOCK],
   }));
-  assert(!buttonByLabel(gunCard, "Artillery"), "unlocked Artillery remains hidden");
-  assert(gunCard.slots[2] === null, "Artillery leaves its E slot empty");
+  assert(buttonByLabel(gunCard, "Big Gun"), "unlocked Big Gun is visible");
+  assert(buttonByLabel(gunCard, "Big Gun")?.slotIndex === 2, "Big Gun occupies production E");
   assert(buttonByLabel(gunCard, "Rocket Truck")?.slotIndex === 3,
     "Rocket Truck retains its A slot after hiding Artillery");
   for (const upgrades of [[], [UPGRADE.ARTILLERY_UNLOCK], [UPGRADE.ARTILLERY_UNLOCK, UPGRADE.BALLISTIC_TABLES]]) {
@@ -1336,8 +1305,8 @@ withFakeHudDocument(({ FakeElement }) => {
       selection: [engineeringComplex], entities: [engineeringComplex], upgrades,
     }));
     assert(!commandButtons(hiddenCard).some((button) =>
-      [artilleryResearchId, defaultFactionCommandId("research", UPGRADE.BALLISTIC_TABLES)].includes(button.commandId)),
-    "artillery research stays hidden regardless of completed upgrades");
+      button.commandId === defaultFactionCommandId("research", UPGRADE.BALLISTIC_TABLES)),
+    "fire control stays hidden regardless of completed upgrades");
   }
   const catalog = buildCommandCardContextCatalog();
   assert(catalog.some((entry) => entry.id === "worker-build"), "command-card context catalog includes worker build context");

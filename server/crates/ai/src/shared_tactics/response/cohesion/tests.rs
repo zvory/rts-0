@@ -2,7 +2,7 @@ use super::*;
 use crate::sdk::actions::AiActionRequest;
 use rts_sim::game::{Game, PlayerInit};
 use rts_sim::protocol::{Snapshot, StartPayload};
-pub(in crate::shared_tactics::response) fn fixture(
+pub(in crate::shared_tactics) fn fixture(
     infantry: usize,
     tanks: usize,
     enemy_tanks: usize,

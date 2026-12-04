@@ -13,7 +13,7 @@ pub fn randomized_attack_reload(
     tick: u32,
     base: u32,
 ) -> u32 {
-    if !kind.is_unit() || kind == EntityKind::Ekat || base == 0 {
+    if !kind.is_unit() || matches!(kind, EntityKind::Ekat | EntityKind::Artillery) || base == 0 {
         return base;
     }
     // Stable string salt plus a 32-bit avalanche: adjacent entities and firing ticks must

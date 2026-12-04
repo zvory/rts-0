@@ -1,3 +1,4 @@
+import { TANK_TRAP_SHADOW_PARTS, TANK_TRAP_SCALES, TANK_TRAP_ANGLES, tankTrapVariant } from "./rigs/tank_trap_shadow_geometry.js";
 import {DIRECTIONAL_INFANTRY_VISUAL_SCALE} from './rigs/infantry_visual_scale.js';
 import {experimentalInfantryShadowVolumes} from "./infantry_shadow_pose.js";
 import {experimentalTankShadowVolumes} from "./tank_shadow_pose.js";
@@ -343,7 +344,7 @@ export class UnifiedGpuShadowLayer {
       let volumes = frameStripShadow?.volumes || (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
         || (viewport?.experimentalInfantry
           ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null)
-        || proxyVolumesFor(entity);
+        || proxyVolumesFor(entity, viewport);
       if (!volumes || entity?.visionOnly) continue;
       if (!frameStripShadow && viewport?.experimentalInfantry && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
         volumes = volumes.map(part => ({...part, center:part.center.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE), size:part.size.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE)}));
@@ -730,7 +731,15 @@ function createUnitGeometry(pixi, instanceBuffer) {
   });
 }
 
-function proxyVolumesFor(entity) {
+function proxyVolumesFor(entity, viewport) {
+  if (entity?.kind === KIND.TANK_TRAP && viewport?.experimentalTankTrap) {
+    const variant = tankTrapVariant(entity.id), scale = TANK_TRAP_SCALES[variant];
+    return TANK_TRAP_SHADOW_PARTS.map(part => ({...part,
+      center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),
+      facing: TANK_TRAP_ANGLES[variant],
+    }));
+  }
+
   const fixed = PROXIES[entity?.kind];
   if (fixed) {
     return fixed.map((volume) => ({

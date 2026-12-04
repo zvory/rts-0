@@ -49,7 +49,11 @@ pub(super) fn direct_fire_target_legal(
             attacker,
         )
     };
-    if !targetable
+    if (attacker_entity.kind == EntityKind::Artillery
+        && legality == DirectFireLegality::AutoAcquire
+        && target_entity.kind != EntityKind::Tank
+        && !target_entity.kind.is_building())
+        || !targetable
         || !crate::rules::target::default_weapon_can_target(
             attacker_entity.kind,
             target_entity.kind,
@@ -122,6 +126,12 @@ pub(super) fn auto_target_candidate(
         return None;
     }
     if !crate::rules::target::default_weapon_can_target(attacker.kind, target.kind) {
+        return None;
+    }
+    if attacker.kind == EntityKind::Artillery
+        && target.kind != EntityKind::Tank
+        && !target.kind.is_building()
+    {
         return None;
     }
     let concealment = terrain::concealment_modifier(target.kind, TerrainKind::Open).max(0.0);

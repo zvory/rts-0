@@ -1,3 +1,4 @@
+import { gameplaySourceFiles } from "./check-gameplay-asset-dependencies.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,13 +12,6 @@ const MAX_RUNTIME_RIG_TEXTURE_DIMENSION = 2048;
 
 function read(relativePath) {
   return fs.readFileSync(path.join(repoRoot, relativePath), "utf8");
-}
-
-function filesUnder(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const entryPath = path.join(directory, entry.name);
-    return entry.isDirectory() ? filesUnder(entryPath) : [entryPath];
-  });
 }
 
 function assertIncludes(text, needle, message) {
@@ -189,7 +183,7 @@ const clientRuntimeSourceFiles = [
   path.join(repoRoot, "client/index.html"),
   path.join(repoRoot, "client/manifest.webmanifest"),
   path.join(repoRoot, "client/styles.css"),
-  ...filesUnder(path.join(repoRoot, "client/src")),
+  ...gameplaySourceFiles,
 ];
 const runtimeRigAssets = new Set();
 for (const sourceFile of clientRuntimeSourceFiles) {
@@ -212,7 +206,6 @@ for (const kind of Object.values(KIND)) {
 const paintSources = new Map([...createLiveFrameStrips().values(), ...createLivePngRigAtlases().values()]
   .filter(asset => asset.teamPaint).map(asset => [`./client${new URL(asset.image, "http://localhost").pathname}`, asset]));
 const checkedInRuntimeAssets = [
-  "./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream",
   ...Array.from(runtimeRigAssets).sort(),
 ];
 for (const asset of checkedInRuntimeAssets) {

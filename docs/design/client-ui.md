@@ -465,7 +465,11 @@ Raster rig workflow:
   row; the existing Cultivator default remains two rows for independent attack effects. Atlas
   palette textures are cached by owner color just like strips and remain ordinary batched sprites.
   HUD portraits and animated minimap parts split the same component frames into fixed and paint
-  layers while retaining sampled rig transforms. Mortar tubes receive paint; gunmetal, wood,
+  layers while retaining sampled rig transforms. Anti-Tank Gun paint uses 65% of each owner-color
+  channel; Mortar paint blends each channel 40% toward white. The shared role tint applies to
+  gameplay frame strips, component atlases, HUD portraits and animated minimap parts, preserving
+  source shading and fixed materials. Other unit kinds retain their owner color unchanged.
+  Mortar tubes receive paint; gunmetal, wood,
   skin, tan equipment, tires and tracks stay fixed. The Tank roof gun is packed as fixed artwork
   at its original attachment coordinates. `scripts/art/kriegsia-team-color-pipeline.mjs` reproducibly
   packs all original frame counts, alpha silhouettes and fixed muzzle tips from retained sources.
@@ -1873,8 +1877,8 @@ preview data: the first valid sites dispatch as one immediate single-worker buil
 worker, and any remaining valid sites dispatch as queued standard build commands against the
 selected worker set. Line placement only offers vehicle-closing Tank Trap steps: exact diagonal adjacency `(1,1)` or
 one-tile orthogonal gaps `(2,0)` / `(0,2)`. Invalid intermediate sites break the line instead of
-letting dispatch skip ahead across a larger gap. The renderer draws Tank Traps larger than their
-1x1 build footprint so these sparse vehicle-blocking gaps read as closed barrier segments.
+letting dispatch skip ahead across a larger gap. Normal graphics draws Tank Traps larger than their 1x1 build footprint. Experimental graphics
+uses a full-tile visible sprite span with stable per-id views; the placement and collision rules are unchanged.
 
 `command_composer.js` owns command-target arming lifetime for command-card targets. HUD, input, and
 minimap receive `ClientIntent` from `Match`; input and minimap clicks call
@@ -2501,13 +2505,18 @@ selection rings):
 ### 4.2 Rendering & look (PixiJS rigs — neutral PS1 field-command style)
 
 **Experimental Rifleman graphics.** Game settings includes **Use experimental graphics**, a
-localStorage-backed checkbox that defaults off in the lobby, live matches, Lab, spectators, and
-replays. It switches world Rifleman rendering and sets camera elevation to 55 degrees above
+localStorage-backed switch that defaults on in the lobby, live matches, Lab, spectators, and
+replays after the one-time rollout below. It switches world Rifleman rendering and sets camera elevation to 55 degrees above
 the ground (35 degrees of battlefield tilt from vertical) during a match. Disabling restores top-down projection. It does not alter simulation, HUD portraits,
 or minimap icons. The experimental Rifleman stays upright with perspective-scaled body click bounds, muzzle
 origins and health-bar anchors. Other world artwork shares the tilted ground plane. The render-worker presentation preference
 `experimentalGraphicsEnabled` is a boolean and remains independent of detailed-shadow settings.
-Assets load lazily on opt-in; the normal Rifleman remains visible until that load completes.
+The default-on rollout stores `rts.experimentalGraphics.v2` on first normal startup,
+intentionally enabling graphics once for both new browsers and browsers with older v1 choices.
+Later settings choices persist explicitly as `1` or `0`; choosing off is never reset on later
+startups. Storage-unavailable sessions default on. The `rtsExperimentalGraphics=0|1` preview
+URL override does not migrate or overwrite the saved preference.
+Assets load when experimental graphics are enabled; the normal Rifleman remains visible until that load completes.
 Disabling restores normal routing immediately, including when an earlier load finishes later.
 
 `rifleman_sixteen_metadata.js` selects the user-approved sixteen-heading cartoon set under the
@@ -2634,7 +2643,9 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   with a grayscale mask extracted from authored white paint and tinted to the owning player at
   runtime; brick, doors, windows, machinery, outlines, and material shading stay fixed. Selected
   perspective buildings supply blurred, offset silhouette shadows instead of rectangular footprint
-  shadows. Supply Depots, Zamok, Tank Traps, and asset load failures retain their non-raster paths.
+  shadows. Supply Depots, Zamok, and asset load failures retain their non-raster paths. Tank Traps
+  retain their procedural path with normal graphics; experimental graphics selects the approved
+  four-view neutral steel atlas once its texture is ready.
   Production progress bars and queue labels remain imperative overlays, while construction and
   deconstruction status uses the shared HP bar layer. Building art carries identity without a
   separate abbreviation stencil.
@@ -2798,8 +2809,9 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   entities and do not use this flag.
 - Buildings: selected structures render from footprint-scaled PNG atlases with fixed-color art,
   broad white-painted team-tint surfaces, and silhouette-derived shadows. They do not overlay
-  abbreviation stencils; their art and silhouette carry the gameplay identity. Tank Traps remain
-  procedural neutral steel hedgehogs. Under construction → translucent with a single HP-layer status bar whose
+  abbreviation stencils; their art and silhouette carry the gameplay identity. Normal Tank Traps remain
+  procedural neutral steel hedgehogs; experimental Tank Traps use the approved grounded four-view
+  sprites, model-projected shadows and translucent ground/contact marks, with no team tint. Under construction → translucent with a single HP-layer status bar whose
   fill reflects authoritative `buildProgress` (including Resource Depot-linked extractor progress)
   rather than the scaffold's independently damageable current HP;
   production → small top-edge progress bar. Completed Tournament Grounds waiting for entrants

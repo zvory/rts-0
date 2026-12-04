@@ -9,7 +9,6 @@ use crate::rules::{combat, terrain::TerrainKind};
 
 mod ability_runtime_tests;
 mod ai_identity_tests;
-mod artillery_blanket_tests;
 mod artillery_tests;
 mod at_gun_firing_reveal_tests;
 mod bow_novice_tests;

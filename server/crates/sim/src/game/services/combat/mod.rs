@@ -479,7 +479,7 @@ pub(in crate::game) fn combat_system(
             if let Some(e) = entities.get_mut(id) {
                 if uses_vehicle_weapon_policy(e) {
                     weapon_aligned = rotate_vehicle_weapon_for_combat(e, target_angle);
-                } else if e.kind == EntityKind::AntiTankGun {
+                } else if matches!(e.kind, EntityKind::AntiTankGun | EntityKind::Artillery) {
                     weapon_aligned =
                         rotate_anti_tank_gun_for_combat(e, target_angle, |e, facing| {
                             body_blockers.motion_clear(e, (e.pos_x(), e.pos_y()), facing, teams)

@@ -3,6 +3,7 @@ import {
   ANTI_TANK_GUN_DEPLOYED_RANGE_TILES,
   ANTI_TANK_GUN_FIELD_OF_FIRE_RAD,
   ARTILLERY_MAX_RANGE_TILES,
+  ARTILLERY_FIELD_OF_FIRE_RAD,
   MORTAR_FIELD_OF_FIRE_RAD,
   MORTAR_MIN_RANGE_TILES,
   MORTAR_RANGE_TILES,
@@ -336,15 +337,7 @@ function dynamicUnitRangeProfile(e, tileSize) {
 }
 
 function staticUnitRangeProfile(e, tileSize) {
-  if (e.kind === KIND.ARTILLERY) {
-    return {
-      kind: "circle",
-      minRadius: 0,
-      maxRadius: ARTILLERY_MAX_RANGE_TILES * tileSize,
-    };
-  }
-
-  if (e.kind === KIND.ANTI_TANK_GUN) {
+  if (e.kind === KIND.ANTI_TANK_GUN || e.kind === KIND.ARTILLERY) {
     if (e.setupState !== SETUP.DEPLOYED) return null;
     const weapon = fieldOfFireProfile(e.kind, tileSize);
     if (!weapon) return null;
@@ -386,6 +379,9 @@ function fieldOfFireProfile(kind, tileSize) {
       maxRadius: ANTI_TANK_GUN_DEPLOYED_RANGE_TILES * tileSize,
       arc: ANTI_TANK_GUN_FIELD_OF_FIRE_RAD,
     };
+  }
+  if (kind === KIND.ARTILLERY) {
+    return { minRadius: 0, maxRadius: ARTILLERY_MAX_RANGE_TILES * tileSize, arc: ARTILLERY_FIELD_OF_FIRE_RAD };
   }
   if (kind === KIND.MORTAR_TEAM) {
     return {

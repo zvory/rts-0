@@ -168,6 +168,17 @@ footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbac
 kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
 the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
 
+Experimental tank traps select the user-approved grounded four-view atlas in
+`client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
+silhouette spans 32 world pixels without changing the one-tile collision/selection footprint.
+Bodies use fixed neutral steel colors, with no team tint. The three supporting beam ends
+share the model's ground plane. Fifteen oriented boxes from that same model provide
+sun-projected shadows only while the experimental atlas is ready and enabled. A pooled
+entity-owned ground mark combines a translucent support-triangle imprint with darker
+patches at the three feet; it never blinks and leaves the actual terrain visible. These
+marks follow normal building visibility/removal rather than persistent combat-decal history.
+Normal graphics, pending assets and failed assets retain the existing imperative tank trap.
+
 The same preference selects the user-approved sixteen-direction Tank hull and connected
 turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
 each rounded to 22.5-degree steps; the modeled turret-ring offset follows the hull independently.
@@ -273,7 +284,7 @@ Both click polygons use the presented projection and reject depth-plane gaps. Ho
 entity-target commands share this picker; marquee and viewport admission retain original bodies.
 Simulation collision, placement, formation spacing, visuals and selection rings are unchanged.
 
-With the default-off experimental-graphics preference enabled, standing infantry point-click proxies
+With the experimental-graphics preference enabled (on by default after its one-time rollout), standing infantry point-click proxies
 use an authored upright body box: 22×46 world pixels centered 20 pixels above the foot anchor,
 with a 28×52 near-miss box. The normal ground circle remains the marquee footprint. This is a
 presentation-only preference, sent to the Pixi worker as `experimentalGraphicsEnabled`; it
@@ -468,6 +479,13 @@ of angular rasterization error; sub-texel blockers can soften rather than wideni
 `warmth` applies a matching static world tint. Flat maps skip terrain relief while retaining
 atmosphere and directional unit shadows. Players may disable detailed unit shadows, retaining
 lightweight native unit shadows and sunlight.
+
+Dry ochre dirt (`DIRT_C`, map character `5`) renders as warm golden sandy soil with
+small pale grit and sparse sage tufts. A separate map-masked material uses the same static
+terrain-lighting field and world sun tint as grass. Broad ground-hugging sand fronts pass each
+fixed point every 20 seconds, retaining 450 world pixels/second travel and 145-pixel softness;
+ground grains and stones remain anchored. Material boundaries feather into adjacent ground,
+and map replacement, editor terrain patches, and teardown rebuild or release the layer.
 
 Scout Plane shadows use the aircraft frame strip's alpha silhouette as a flat plane three tiles
 above the ground. They retain the sprite's scale and facing, offset away from the shared sun by

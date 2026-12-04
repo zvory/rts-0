@@ -1,3 +1,4 @@
+import { rebuildSandLayer, destroySandLayer } from "./sand.js";
 import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer } from "./grass.js";
 import { terrainLightingPixels } from "./terrain_lighting.js";
@@ -500,6 +501,7 @@ export function buildStaticMap(map, {
 
   destroyShorelineLayer(this);
   destroyGrassLayer(this);
+  destroySandLayer(this);
   this._waterLayer?.destroy();
   this._waterLayer = null;
   const layer = this.layers.terrain;
@@ -518,6 +520,7 @@ export function buildStaticMap(map, {
   }
   rebuildWaterLayer(this, this._map);
   reconcileGrassLayer(this);
+  rebuildSandLayer(this);
   reconcileShorelineLayer(this);
   if (!preserveMapLayers) {
     this._initGroundDecalsForMap?.(map);
@@ -543,12 +546,14 @@ export function updateStaticTerrainTiles(changes) {
   const dirty = new Set();
   let waterChanged = false;
   let grassChanged = false;
+  let sandChanged = false;
   for (const change of changes) {
     const x = Math.trunc(Number(change?.x));
     const y = Math.trunc(Number(change?.y));
     const code = Number(change?.code);
     if (x < 0 || y < 0 || x >= map.width || y >= map.height || !Number.isInteger(code)) continue;
     const index = y * map.width + x;
+    sandChanged ||= (map.terrain[index] === TERRAIN.DIRT_C) !== (code === TERRAIN.DIRT_C);
     grassChanged ||= (map.terrain[index] === TERRAIN.GRASS) !== (code === TERRAIN.GRASS);
     waterChanged ||= (map.terrain[index] === TERRAIN.WATER) !== (code === TERRAIN.WATER);
     map.terrain[index] = code;
@@ -579,6 +584,7 @@ export function updateStaticTerrainTiles(changes) {
       destroyGrassLayer(this);
       reconcileGrassLayer(this, technique);
     }
+    if (sandChanged || hasRelief) rebuildSandLayer(this);
     reconcileShorelineLayer(this);
   }
   return dirty.size;
