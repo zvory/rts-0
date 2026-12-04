@@ -182,6 +182,12 @@ impl DefenseAssignments {
         self.responding = self.response.reserve_defended(frame, &eligible);
         recon
     }
+    pub(super) fn attack_group(
+        &self,
+        frame: &AiFrame,
+    ) -> Option<crate::shared_tactics::attack_group::AttackGroupView> {
+        self.response.attack_group(frame)
+    }
     pub(super) fn attacking_ids(&self) -> BTreeSet<u32> {
         self.response.attacking_ids()
     }
