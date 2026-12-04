@@ -1,0 +1,132 @@
+{
+  "status": "user approved for integration",
+  "method": "Source-resolution chroma/purity separation, then alpha-aware uniform downsampling",
+  "registrations": [
+    {
+      "kind": "vehicle-a1",
+      "source": "vehicle-a1/source.png",
+      "sourceSha256": "46a20031c8b13672a19dace90d0815ab2ed053719c9428e5e8c6223d5e655e1a",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceGroundAnchor": [
+        627,
+        752
+      ],
+      "structuralSpan": [
+        140,
+        1115
+      ],
+      "landmark": "outer front service-pad width",
+      "worldSpan": 148,
+      "worldPixelsPerMetre": 10,
+      "worldPerSource": 0.1517948717948718,
+      "uniformPackScale": 0.6071794871794872,
+      "cameraElevationAboveGround": 45,
+      "tiltFromVertical": 45,
+      "pixelsPerUnit": 4,
+      "frameSize": [
+        1024,
+        1024
+      ],
+      "frameGroundAnchor": [
+        512,
+        512
+      ],
+      "frames": [
+        "fixed",
+        "team-paint"
+      ],
+      "visualTop": -90,
+      "soilSpan": 256,
+      "paintPixels": 82663,
+      "atlasSha256": "5c65b681a41ec0e823486bfd80dcb97420aa041142687c1891b21a9888953bce",
+      "registrationUncertainty": "User-reviewed manual broad-span and ground registration; approximately +/-6 source pixels"
+    },
+    {
+      "kind": "gun-a1",
+      "source": "gun-a1/source.png",
+      "sourceSha256": "df876c604ef14377ddbd68e19d09b1a6312e66c50d4b36bf817c21fda4161998",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceGroundAnchor": [
+        627,
+        826
+      ],
+      "structuralSpan": [
+        147,
+        1112
+      ],
+      "landmark": "outer artillery-hall roof width",
+      "worldSpan": 118,
+      "worldPixelsPerMetre": 10,
+      "worldPerSource": 0.12227979274611399,
+      "uniformPackScale": 0.48911917098445595,
+      "cameraElevationAboveGround": 45,
+      "tiltFromVertical": 45,
+      "pixelsPerUnit": 4,
+      "frameSize": [
+        1024,
+        1024
+      ],
+      "frameGroundAnchor": [
+        512,
+        512
+      ],
+      "frames": [
+        "fixed",
+        "team-paint"
+      ],
+      "visualTop": -92,
+      "soilSpan": 208,
+      "paintPixels": 145878,
+      "atlasSha256": "c5cc4ac07212dd254f8486225b360ea4d1b002aabc315f9e7968eefa05b893a1",
+      "registrationUncertainty": "User-reviewed manual broad-span and ground registration; approximately +/-6 source pixels"
+    },
+    {
+      "kind": "engineering-a1",
+      "source": "engineering-a1/source.png",
+      "sourceSha256": "3e0af859c492d9f2d69d75514f40170db6212688a326b4d362f03d6eadc44a14",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceGroundAnchor": [
+        627,
+        780
+      ],
+      "structuralSpan": [
+        146,
+        1107
+      ],
+      "landmark": "flat laboratory roof width",
+      "worldSpan": 125,
+      "worldPixelsPerMetre": 10,
+      "worldPerSource": 0.13007284079084286,
+      "uniformPackScale": 0.5202913631633714,
+      "cameraElevationAboveGround": 45,
+      "tiltFromVertical": 45,
+      "pixelsPerUnit": 4,
+      "frameSize": [
+        1024,
+        1024
+      ],
+      "frameGroundAnchor": [
+        512,
+        512
+      ],
+      "frames": [
+        "fixed",
+        "team-paint"
+      ],
+      "visualTop": -98,
+      "soilSpan": 224,
+      "paintPixels": 96014,
+      "atlasSha256": "7b6faefe3817773a7fbef580ed136df750ebb0f97736db39f0e5657100c1cfdc",
+      "registrationUncertainty": "User-reviewed manual broad-span and ground registration; approximately +/-6 source pixels"
+    }
+  ]
+}

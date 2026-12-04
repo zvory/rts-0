@@ -308,7 +308,8 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
   }
   if (e.kind === KIND.OBSERVATION_POST) topY = e.y + OBSERVATION_POST_VISUAL_TOP - 8;
-  const militaryRaster = (e.kind === KIND.BARRACKS || e.kind === KIND.TRAINING_CENTRE)
+  const militaryRaster = [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
+    KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(e.kind)
     && this._buildingPngRigAtlasTextures?.has(e.kind);
   if (militaryRaster) {
     const visualTop = this._buildingPngRigDefinitions?.get(e.kind)?.anchors?.hp?.y;

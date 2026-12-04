@@ -35,6 +35,14 @@ try {
   assert.equal(barracks.texture, training.texture);
   assert.equal(barracks.width, 160); assert.equal(training.width, 176);
   assert.equal(training.alpha, .5, 'caller opacity applies to ground as well as body');
+  for (const [id, kind, span] of [[4, 'factory', 256], [5, 'steelworks', 208], [6, 'engineering_complex', 224]]) {
+    drawMilitaryBuildingGrounding(renderer, { id, kind, x: 0, y: 0 });
+    const sprite = slots.get(`militaryYard:${id}`).rtsMilitaryGround.sprite;
+    assert.equal(sprite.width, span);
+    assert.equal(sprite.texture, barracks.texture);
+    slots.get(`militaryYard:${id}`).destroy();
+  }
+  assert.equal(creates, 1, 'all five kinds share one soil texture');
   slots.get('militaryYard:1').destroy(); assert.equal(releases, 0, 'live slot retains shared texture');
   slots.get('militaryYard:2').destroy(); assert.equal(releases, 1, 'last slot frees the GPU texture');
   slots.get('militaryYard:2').destroy(); assert.equal(releases, 1, 'release is idempotent');
