@@ -170,7 +170,9 @@ fn barbed_wire_cluster_attack_continues_to_nearby_wire() {
         .spawn_building(2, EntityKind::BarbedWire, 416.0, 160.0, true)
         .expect("outside trap should spawn");
 
-    let other_kind = entities.spawn_building(2, EntityKind::TankTrap, 288.0, 160.0, true).unwrap();
+    let other_kind = entities
+        .spawn_building(2, EntityKind::TankTrap, 288.0, 160.0, true)
+        .unwrap();
     apply(
         &map,
         &mut entities,

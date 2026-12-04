@@ -218,7 +218,9 @@ fn tank_trap_cluster_attack_captures_visible_traps_inside_four_tiles() {
         .spawn_building(2, EntityKind::TankTrap, 416.0, 160.0, true)
         .expect("outside trap should spawn");
 
-    let wire = entities.spawn_building(2, EntityKind::BarbedWire, 288.0, 160.0, true).unwrap();
+    let wire = entities
+        .spawn_building(2, EntityKind::BarbedWire, 288.0, 160.0, true)
+        .unwrap();
     apply(
         &map,
         &mut entities,
