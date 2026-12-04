@@ -329,7 +329,7 @@ export const STATS = Object.freeze({
   [KIND.BARBED_WIRE]: { label: "Barbed Wire", icon: "BW", footW: 1, footH: 1, sight: 0,
     cost: { steel: 4, oil: 0 }, buildTicks: TICK_HZ * 3, trains: [],
     requires: KIND.TRAINING_CENTRE, requiresText: "Requires Training Centre",
-    description: "Anti-infantry obstacle. Attack a segment to clear nearby obstacles." },
+    description: "Anti-infantry obstacle. Attack a segment to queue attacks on nearby wire." },
   [KIND.TANK_TRAP]: { label: "Tank Trap", icon: "TT", footW: 1, footH: 1, sight: 0,
     cost: { steel: 15, oil: 0 }, buildTicks: TICK_HZ * 4, trains: [],
     requires: KIND.TRAINING_CENTRE,

@@ -465,7 +465,11 @@ Raster rig workflow:
   row; the existing Cultivator default remains two rows for independent attack effects. Atlas
   palette textures are cached by owner color just like strips and remain ordinary batched sprites.
   HUD portraits and animated minimap parts split the same component frames into fixed and paint
-  layers while retaining sampled rig transforms. Mortar tubes receive paint; gunmetal, wood,
+  layers while retaining sampled rig transforms. Anti-Tank Gun paint uses 65% of each owner-color
+  channel; Mortar paint blends each channel 40% toward white. The shared role tint applies to
+  gameplay frame strips, component atlases, HUD portraits and animated minimap parts, preserving
+  source shading and fixed materials. Other unit kinds retain their owner color unchanged.
+  Mortar tubes receive paint; gunmetal, wood,
   skin, tan equipment, tires and tracks stay fixed. The Tank roof gun is packed as fixed artwork
   at its original attachment coordinates. `scripts/art/kriegsia-team-color-pipeline.mjs` reproducibly
   packs all original frame counts, alpha silhouettes and fixed muzzle tips from retained sources.
