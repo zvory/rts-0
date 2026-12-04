@@ -477,7 +477,7 @@ function isAttackableEntityTarget(target) {
 }
 
 function isNeutralObstacle(target) {
-  return Number(target?.owner) === 0 && target?.kind === KIND.TANK_TRAP;
+  return Number(target?.owner) === 0 && [KIND.TANK_TRAP, KIND.BARBED_WIRE].includes(target?.kind);
 }
 
 function attackTargetPreviewForRightClickAction(action) {

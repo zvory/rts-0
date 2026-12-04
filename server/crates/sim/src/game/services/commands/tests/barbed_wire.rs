@@ -116,3 +116,115 @@ fn barbed_wire_construction_charges_on_arrival_and_uses_spec_build_time() {
         Some(trap_stats.build_ticks)
     );
 }
+
+#[test]
+fn visible_barbed_wire_authorizes_clear_area_without_memory() {
+    let map = flat_map(32);
+    let mut entities = EntityStore::new();
+    let tank = entities
+        .spawn_unit(1, EntityKind::Tank, 160.0, 160.0)
+        .expect("tank should spawn");
+    let trap = entities
+        .spawn_building(2, EntityKind::BarbedWire, 256.0, 160.0, true)
+        .expect("Tank Trap should spawn");
+
+    apply(
+        &map,
+        &mut entities,
+        vec![(
+            1,
+            SimCommand::ClearObstacleArea {
+                units: vec![tank],
+                target: trap,
+                queued: false,
+            },
+        )],
+    );
+
+    assert_eq!(
+        entities
+            .get(tank)
+            .and_then(|entity| entity.order().clear_obstacle_area())
+            .map(|objective| objective.anchor),
+        Some(trap)
+    );
+}
+
+#[test]
+fn barbed_wire_cluster_attack_continues_to_nearby_wire() {
+    let map = flat_map(32);
+    let mut entities = EntityStore::new();
+    let tank = entities
+        .spawn_unit(1, EntityKind::Tank, 160.0, 160.0)
+        .expect("tank should spawn");
+    let anchor = entities
+        .spawn_building(2, EntityKind::BarbedWire, 256.0, 160.0, true)
+        .expect("anchor should spawn");
+    let inside = entities
+        .spawn_building(2, EntityKind::BarbedWire, 352.0, 160.0, true)
+        .expect("inside trap should spawn");
+    let edge = entities
+        .spawn_building(2, EntityKind::BarbedWire, 256.0, 288.0, true)
+        .expect("edge trap should spawn");
+    let outside = entities
+        .spawn_building(2, EntityKind::BarbedWire, 416.0, 160.0, true)
+        .expect("outside trap should spawn");
+
+    apply(
+        &map,
+        &mut entities,
+        vec![(
+            1,
+            SimCommand::AttackTankTrapCluster {
+                units: vec![tank],
+                target: anchor,
+                queued: false,
+            },
+        )],
+    );
+
+    let Order::Attack(order) = entities.get(tank).expect("tank should survive").order() else {
+        panic!("cluster command should become one direct attack order");
+    };
+    assert_eq!(
+        order.intent.target, anchor,
+        "clicked trap should be attacked first"
+    );
+    assert_eq!(order.intent.remaining_targets, vec![inside, edge]);
+    assert!(!order.intent.remaining_targets.contains(&outside));
+
+    entities
+        .get_mut(anchor)
+        .expect("anchor should still exist")
+        .apply_damage(u32::MAX, None);
+    let mut fog = Fog::new(map.width, map.height);
+    fog.recompute(&[1, 2], &entities, &map);
+    let teams = TeamRelations::from_player_teams([(1, 1), (2, 2)]);
+    let mut players = vec![player_state(1), player_state(2)];
+    let mut events = HashMap::from([(1, Vec::new()), (2, Vec::new())]);
+    let mut lingering_sight = Vec::new();
+    let mut ground_decals = crate::game::ground_decal::GroundDecalStore::new();
+    crate::game::services::death::death_system(
+        &map,
+        &crate::game::ability_runtime::AbilityRuntime::new(),
+        &mut entities,
+        &fog,
+        &SmokeCloudStore::new(),
+        &teams,
+        &mut players,
+        &mut lingering_sight,
+        &mut ground_decals,
+        &mut events,
+        1,
+    );
+
+    let Order::Attack(order) = entities.get(tank).expect("tank should survive").order() else {
+        panic!("cluster attack should continue after the first trap dies");
+    };
+    assert_eq!(order.intent.target, inside);
+    assert_eq!(order.intent.remaining_targets, vec![edge]);
+    assert_eq!(
+        entities.get(tank).and_then(|entity| entity.target_id()),
+        Some(inside)
+    );
+}

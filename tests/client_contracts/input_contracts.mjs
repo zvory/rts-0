@@ -401,6 +401,14 @@ import {
       attackHoverInput.clientIntent.attackTargetPreview.radiusTiles === 4,
     "A-hover on a Tank Trap previews only the traps captured inside the four-tile radius",
   );
+  enemyTankTrap.kind = KIND.BARBED_WIRE;
+  nearbyTrap.kind = KIND.BARBED_WIRE;
+  attackHoverInput._refreshAttackTargetPreview();
+  assert(
+    attackHoverInput.clientIntent.attackTargetPreview?.targets?.map((target) => target.targetId).join(",") === "43,44" &&
+      attackHoverInput.clientIntent.attackTargetPreview.radiusTiles === 4,
+    "A-hover on Barbed Wire previews nearby obstacles inside the same four-tile radius",
+  );
 }
 
 {

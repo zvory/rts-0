@@ -9,10 +9,9 @@ implementation and reasonable assumptions in the task request.
   Golem and Mortar Team take 10 direct HP damage on entering a completed segment's tile and move at
   70% speed while their centre is on that tile. Includes the builder. Leaving and re-entering
   triggers damage again; standing still does not. Other terrain speed multipliers multiply.
-- Assumptions: 2 crossing HP, Small armor, no weapon, sight, supply, production, research or income.
+- Assumptions: 72 HP (matching Tank Traps), Small armor, no weapon, sight, supply, production, research or income.
   Completed wire becomes neutral like Tank Traps, never keeps a player alive, does not block
-  movement or sight, and is untargetable and immune to weapon damage. Tanks destroy a completed segment immediately on tile entry. Other ground units consume one
-  crossing HP on entry; wire disappears after two such entries.
+  movement or sight, and can be explicitly attacked with weapons. Attacking a segment uses the same four-tile area-clear objective as Tank Traps, prioritizing visible completed neutral field obstacles within that area. Tanks destroy a completed segment immediately on tile entry. Other ground units consume half its maximum HP on entry; undamaged wire disappears after two such entries. Weapon damage can make it expire sooner.
   Vehicles and Anti-Tank Guns take no damage or slowdown.
   Scaffolds have no hazard effects. Completing wire beneath a unit does not count as entry.
 - Standard engineer construction, cancellation, refund and placement terrain rules.
