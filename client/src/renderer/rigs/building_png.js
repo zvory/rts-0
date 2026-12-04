@@ -25,10 +25,14 @@ function buildingSpec(kind, frameWidth, frameHeight, image, {
   componentRig = null,
   omitFootprintShadow = false,
   factionId = null,
+  pixelsPerUnit = null,
+  visualTop = null,
 } = {}) {
   return Object.freeze({
     kind,
     factionId,
+    pixelsPerUnit,
+    visualTop,
     frameWidth,
     frameHeight,
     image,
@@ -122,12 +126,12 @@ const BUILDING_PNG_SPECS = Object.freeze([
   buildingSpec(KIND.RESOURCE_DEPOT, 384, 384,
     "/assets/rigs/resource-depot-warehouse-v1/atlas.png?v=hardpack-01",
     { silhouetteShadow: false, omitFootprintShadow: true, visualScale: RESOURCE_DEPOT_VISUAL_SCALE }),
-  buildingSpec(KIND.BARRACKS, 384, 256,
-    "/assets/rigs/building-emblems-preview/barracks-atlas-m14-team-tint.png?v=building-emblems-preview-04",
-    { emblem: true }),
-  buildingSpec(KIND.TRAINING_CENTRE, 384, 256,
-    "/assets/rigs/building-emblems-preview/training_centre-atlas-mg42-panzerfaust-team-tint.png?v=building-emblems-preview-06",
-    { emblem: true }),
+  buildingSpec(KIND.BARRACKS, 512, 512,
+    "/assets/rigs/military-buildings-v1/barracks/atlas.png",
+    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 4, visualTop: -48 }),
+  buildingSpec(KIND.TRAINING_CENTRE, 512, 512,
+    "/assets/rigs/military-buildings-v1/training/atlas.png",
+    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 4, visualTop: -56 }),
   buildingSpec(KIND.ENGINEERING_COMPLEX, 384, 384,
     "/assets/rigs/building-emblems-preview/engineering_complex-atlas-team-tint.png?v=building-emblems-preview-03",
     { emblem: true }),
@@ -207,6 +211,7 @@ function buildingFootprint(kind) {
 
 function definition(spec) {
   const { kind, silhouetteShadow, emblem, componentRig } = spec;
+  const visualTop = spec.visualTop;
   const { footW, footH } = buildingFootprint(kind);
   const width = footW * RUNTIME_TILE_SIZE;
   const height = footH * RUNTIME_TILE_SIZE;
@@ -223,11 +228,11 @@ function definition(spec) {
     anchors: {
       origin: { x: 0, y: 0 },
       selection: { x: 0, y: 0 },
-      hp: { x: 0, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP : -height / 2 },
+      hp: { x: 0, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP : (visualTop ?? -height / 2) },
     },
     bounds: {
       selection: { x: -width / 2, y: -height / 2, width, height },
-      hp: { x: -width * 0.4, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP - 8 : -height / 2 - 7, width: width * 0.8, height: 6 },
+      hp: { x: -width * 0.4, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP - 8 : (visualTop ?? -height / 2) - 7, width: width * 0.8, height: 6 },
     },
     animations: componentRig?.animations ?? [],
     requiredRuntimeInputs: componentRig
@@ -264,8 +269,8 @@ function atlas(spec) {
     originY: frameHeight / 2,
     // Keep authoritative footprint and selection geometry unchanged while
     // allowing atlas-specific transparent padding to be compensated visually.
-    pixelsPerUnitX: frameWidth / (worldWidth * visualScale),
-    pixelsPerUnitY: frameHeight / (worldHeight * visualScale),
+    pixelsPerUnitX: spec.pixelsPerUnit ?? frameWidth / (worldWidth * visualScale),
+    pixelsPerUnitY: spec.pixelsPerUnit ?? frameHeight / (worldHeight * visualScale),
   });
   if (componentRig) {
     const sprites = componentRig.parts.map((component) => ({
