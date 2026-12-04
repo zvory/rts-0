@@ -477,6 +477,10 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/sim/src/game/lab/scenario.rs",
   "server/crates/sim/src/game/mod.rs",
   "server/crates/sim/src/game/mortar.rs",
+  // Mortar-only aim/reload/safety policy; research availability remains in the faction catalog.
+  "server/crates/sim/src/game/mortar_autocast.rs",
+  // Routes the catalog-backed Mortar Fire toggle and the existing Shop toggle after admission.
+  "server/crates/sim/src/game/services/commands/autocast.rs",
   // Delayed Panzerfaust resolution and its inline regression test cover the current Tank target.
   "server/crates/sim/src/game/panzerfaust_shot.rs",
   "server/crates/sim/src/game/player_state.rs",

@@ -1,8 +1,9 @@
 # Capsule: client UI
 
-Use for changes under `client/src/`: rendering, input, HUD, and lobby UI.
+Client rendering, input, HUD, and lobby UI.
 
 ## Read first
+- Mortar Autocast
 - Sprites: [workflow](../design/unit-sprite-generation.md), [3D pose guides](../design/unit-pose-guides.md).
 - [Architecture](../design/architecture.md) — client section
 - [docs/design/client-ui.md](../design/client-ui.md) — module contracts in §4.1 and current Pixi

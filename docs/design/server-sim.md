@@ -1432,9 +1432,8 @@ They damage owned, allied, and enemy units/buildings with the same falloff and a
 nodes are ignored. Same-team mortar damage is intentionally real friendly fire, but it is
 unattributed: it does not update `last_damage_owner`/position/tick, does not trigger AI worker
 retreat, does not emit enemy under-attack notices, and does not award kill credit or combat score.
-Mortar Teams do not participate in ordinary combat acquisition: Idle, Hold Position, Attack Move,
-and even direct Attack orders cannot launch a shell. Every shot requires an explicit `mortarFire`
-ability command, lands exactly on the selected point, and remains intentionally allowed onto
+Without Mortar Autocast research, every mortar shot requires an explicit `mortarFire` ability
+command. Manual shots land exactly on the selected point and remain intentionally allowed onto
 same-team positions so players can take risky shots deliberately. Manual commands still obey the
 five-to-17-tile range band, setup/repositioning rules, weapon reload, and queued-command semantics.
 
@@ -2401,3 +2400,26 @@ Training and tournament promotion use the same non-passive helper. Cosmic Energy
 Before movement, Shop item policy rebuilds each entity's skipped/derived `breakthrough_aura`
 from living friendly carriers at pre-movement positions. Movement speed multiplies by 1.25 once
 when covered. See [Shop rules](shop.md#breakthrough-utility-item).
+
+### Mortar Autocast
+
+Engineering Complex research `mortar_autocast` costs 150 steel / 200 oil and takes
+1,200 ticks (40 seconds). It enables automatic fire for existing and future Mortar Teams,
+with a per-unit Mortar Fire autocast toggle. Manual Fire remains available without research.
+Idle, Hold Position and Attack Move acquire visible, non-concealed enemy targets within the
+existing 5–17-tile range; Attack Move pauses while an eligible target is present and resumes
+its route when none remains. Explicit Move and manual ability orders take precedence.
+Automatic fire locks a ground point for 30 ticks (one second), without tracking or scatter.
+Normal shell damage, flight duration and shared manual/automatic reload apply at launch.
+A new active order, movement, death, disabling autocast or a friendly unit/building in the
+impact radius cancels the pending shot. Friendly-fire safety is checked at acquisition and
+throughout aiming, including launch. Launched shells remain committed.
+
+The locked aim is serialized in entity combat state as `mortar_aim` (ground point, origin,
+start tick), and restored with checkpoints. It is never projected as an enemy shooter id.
+During aiming, `mortarWarning` carries `tentative: true` and a short refreshed three-tick
+lifetime. Its marker uses 40% of normal opacity and expires promptly after cancellation.
+At launch it is replaced by the normal marker and projectile; no projectile appears early.
+Warnings reveal only landing points currently visible to the receiving team, or the firing
+team's own aim. Compact `mortarWarning` appends boolean `tentative` at slot 5; ordinary
+launched warnings carry false.

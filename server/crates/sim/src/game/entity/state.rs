@@ -269,6 +269,9 @@ pub struct CombatState {
     pub pending_redeploy_facing: Option<f32>,
     /// Whether this support weapon may acquire and fire at targets without a point-fire command.
     pub autocast_enabled: bool,
+    /// Locked ground point, origin and start tick; canceled by active-order changes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(in crate::game) mortar_aim: Option<(f32, f32, f32, f32, u32)>,
     /// Ticks this tank has spent still enough to extend its weapon range.
     pub tank_stationary_range_ticks: u16,
     /// Materialized owner research; refreshed each tick, including newly spawned tanks.
@@ -302,6 +305,7 @@ impl Default for CombatState {
             emplacement_facing: None,
             pending_redeploy_facing: None,
             autocast_enabled: true,
+            mortar_aim: None,
             tank_stationary_range_ticks: 0,
             tank_plus: false,
             tank_stationary_range_reset_this_tick: false,
