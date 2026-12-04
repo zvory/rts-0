@@ -506,7 +506,7 @@ const DEFAULT_ABILITIES: [AbilityCatalogEntry; 9] = [
         icon: "SMK",
         hotkey: Some("D"),
         title: "Hide and deny vision.",
-        carriers: &[EntityKind::ScoutCar],
+        carriers: &[EntityKind::ScoutCar, EntityKind::MortarTeam],
         target_mode: AbilityTargetMode::WorldPoint,
         range_tiles: Some(balance::SMOKE_ABILITY_RANGE_TILES as f32),
         min_range_tiles: None,

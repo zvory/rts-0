@@ -4,7 +4,7 @@ mod autocast;
 #[path = "mortar_launch.rs"]
 mod launch;
 pub(in crate::game) use autocast::{advance, set_autocast};
-use launch::emit_launch;
+pub(crate) use launch::emit_launch;
 
 use std::collections::HashMap;
 

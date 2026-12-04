@@ -461,7 +461,7 @@ export const ABILITIES = Object.freeze({
     icon: "SMK",
     hotkey: "D",
     title: "Hide and deny vision.",
-    carriers: Object.freeze([KIND.SCOUT_CAR]),
+    carriers: Object.freeze([KIND.SCOUT_CAR, KIND.MORTAR_TEAM]),
     targetMode: "worldPoint",
     rangeTiles: SMOKE_ABILITY_RANGE_TILES,
     cooldownTicks: SMOKE_ABILITY_COOLDOWN_TICKS,
@@ -805,7 +805,7 @@ export const UPGRADES = Object.freeze({
     icon: "SMK+",
     cost: Object.freeze({ steel: 150, oil: 150 }),
     researchTicks: SMOKE_PLUS_RESEARCH_TICKS,
-    description: "Increase Scout Car Smoke radius to 4 tiles and double duration",
+    description: "Increase Scout Car and Mortar Smoke radius to 4 tiles and double duration",
     researchedAt: KIND.ENGINEERING_COMPLEX,
   }),
   [UPGRADE.SCOUT_PLANE_UNLOCK]: Object.freeze({
