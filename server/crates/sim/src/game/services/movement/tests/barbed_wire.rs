@@ -21,13 +21,13 @@ fn barbed_wire_two_mixed_crossings_and_reentry() {
             let before = positions(&map, &entities);
             entities.get_mut(a).unwrap().set_position(176.0, 176.0);
             apply_entries(&map, &mut entities, &before);
-            assert_eq!(entities.get(wire).unwrap().hp, 1);
+            assert_eq!(entities.get(wire).unwrap().hp, 36);
             assert_eq!(entities.get(a).unwrap().hp, initial_a - 10);
             let before = positions(&map, &entities);
             apply_entries(&map, &mut entities, &before);
             assert_eq!(
                 entities.get(wire).unwrap().hp,
-                1,
+                36,
                 "standing still must not consume wire"
             );
             entities.get_mut(b).unwrap().set_position(176.0, 176.0);
@@ -44,11 +44,11 @@ fn barbed_wire_two_mixed_crossings_and_reentry() {
                 &mut Vec::new(),
                 &mut crate::game::ground_decal::GroundDecalStore::new(),
                 &mut std::collections::HashMap::new(),
-                1,
+                36,
             );
             assert!(
                 entities.get(wire).is_none(),
-                "untargetable exhausted wire must be removed"
+                "exhausted wire must be removed"
             );
             assert_eq!(
                 entities.get(b).unwrap().hp,
@@ -73,7 +73,7 @@ fn barbed_wire_two_mixed_crossings_and_reentry() {
 }
 
 #[test]
-fn barbed_wire_is_untargetable_immune_and_scaffolds_are_inactive() {
+fn barbed_wire_is_targetable_and_scaffolds_are_inactive() {
     let map = flat_map(2);
     let mut entities = EntityStore::new();
     let wire = entities
@@ -83,8 +83,7 @@ fn barbed_wire_is_untargetable_immune_and_scaffolds_are_inactive() {
         .spawn_unit(1, EntityKind::Worker, 144.0, 176.0)
         .unwrap();
     let hp = entities.get(wire).unwrap().hp;
-    assert!(!entities.get(wire).unwrap().is_targetable());
-    assert!(!entities.get_mut(wire).unwrap().apply_damage(999, None));
+    assert!(entities.get(wire).unwrap().is_targetable());
     let before = positions(&map, &entities);
     entities.get_mut(unit).unwrap().set_position(176.0, 176.0);
     apply_entries(&map, &mut entities, &before);
@@ -93,12 +92,12 @@ fn barbed_wire_is_untargetable_immune_and_scaffolds_are_inactive() {
         entities.get_mut(wire).unwrap().advance_construction();
     }
     assert_eq!(entities.get(wire).unwrap().owner, 0);
-    assert_eq!(entities.get(wire).unwrap().hp, 2);
+    assert_eq!(entities.get(wire).unwrap().hp, 72);
     let before = positions(&map, &entities);
     apply_entries(&map, &mut entities, &before);
     assert_eq!(
         entities.get(wire).unwrap().hp,
-        2,
+        72,
         "completion beneath a unit is not entry"
     );
 }
@@ -141,7 +140,7 @@ fn barbed_wire_slows_only_infantry_and_mortars_and_is_walkable() {
             (moved - expected).abs() < 0.001,
             "{kind}: {moved} vs {expected}"
         );
-        assert_eq!(entities.get(wire).unwrap().hp, 2);
+        assert_eq!(entities.get(wire).unwrap().hp, 72);
     }
 }
 
@@ -192,4 +191,14 @@ fn tank_crushes_fresh_or_used_wire_on_first_entry_without_damage() {
             );
         }
     }
+}
+
+#[test]
+fn barbed_wire_matches_tank_trap_hp_and_takes_weapon_damage() {
+    let mut entities = EntityStore::new();
+    let wire = entities.spawn_building(1, EntityKind::BarbedWire, 176.0, 176.0, true).unwrap();
+    let trap = entities.spawn_building(1, EntityKind::TankTrap, 240.0, 176.0, true).unwrap();
+    assert_eq!(entities.get(wire).unwrap().max_hp, entities.get(trap).unwrap().max_hp);
+    assert!(entities.get_mut(wire).unwrap().apply_damage(12, None));
+    assert_eq!(entities.get(wire).unwrap().hp, 60);
 }

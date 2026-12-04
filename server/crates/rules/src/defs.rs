@@ -800,7 +800,7 @@ pub const BUILDINGS: &[BuildingDef] = &[
     BuildingDef {
         kind: EntityKind::BarbedWire,
         stats: balance::BuildingStats {
-            hp: 2,
+            hp: 72,
             sight_tiles: 0,
             cost_steel: 4,
             cost_oil: 0,

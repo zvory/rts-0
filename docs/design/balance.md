@@ -1051,3 +1051,5 @@ Bow Novice approved brief and complete rules: [Bow Novice](bow-novice.md). Both 
 share the existing insight, shop inventory, tournament/training and Dao evolution rules.
 Bow Novice uses the preserved Wind archer strip and `disciple_arrow` profile (5 damage,
 5 tiles, 32 ticks, zero penetration). Sword Disciple retains its existing melee rules.
+
+Barbed Wire has 72 HP, matching Tank Traps, and remains Small armor. Weapons can target and damage it. Each ground crossing removes half maximum HP; tanks crush it immediately. Explicit attacks use the same four-tile clear-area objective as Tank Traps.

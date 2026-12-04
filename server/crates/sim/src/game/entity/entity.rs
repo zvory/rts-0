@@ -988,7 +988,7 @@ impl Entity {
         if self.hp == 0
             || amount == 0
             || self.invulnerable
-            || matches!(self.kind, EntityKind::BarbedWire | EntityKind::HealingSeal)
+            || self.kind == EntityKind::HealingSeal
         {
             return false;
         }
@@ -1281,7 +1281,7 @@ impl Entity {
     /// Whether this building can be attacked / can take damage and die. Resource nodes are
     /// indestructible (they only deplete).
     pub fn is_targetable(&self) -> bool {
-        if matches!(self.kind, EntityKind::BarbedWire | EntityKind::HealingSeal) {
+        if self.kind == EntityKind::HealingSeal {
             return false;
         }
         !self.is_node() && self.kind != EntityKind::ScoutPlane

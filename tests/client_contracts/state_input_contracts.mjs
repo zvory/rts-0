@@ -1505,11 +1505,11 @@ function buttonByLabel(card, label) {
 
   targetedInput.clientIntent.beginCommandTarget("attack");
   targetedInput._entityAtScreen = () => null;
-  targetedInput._rememberedEntityAtScreen = () => ({ id: 101, owner: 0, kind: KIND.TANK_TRAP });
+  targetedInput._rememberedEntityAtScreen = () => ({ id: 101, owner: 0, kind: KIND.BARBED_WIRE });
   clickTarget(targetedInput, { x: 312, y: 312 }, { shiftKey: true });
   lastSent = sentCommands[sentCommands.length - 1];
   assert(lastSent.c === "clearObstacleArea" && lastSent.target === 101 && lastSent.queued === true,
-    "A-clicking a remembered Tank Trap requests one queued authoritative clear-area order");
+    "A-clicking remembered Barbed Wire requests one queued authoritative clear-area order");
   targetedInput._rememberedEntityAtScreen = () => null;
 
   targetedInput.clientIntent.beginCommandTarget("attack");
