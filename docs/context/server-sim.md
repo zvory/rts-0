@@ -1,8 +1,7 @@
 # Capsule: server simulation
 
-Simulation and AI.
-
 ## Read
+- Mortar Autocast
 - [docs/design/architecture.md](../design/architecture.md) — tick and networking model
 - [docs/design/server-sim.md](../design/server-sim.md) — Rust server and `Game` API
 - §3.1 `game::Game` public API and replay fingerprint contract; keep the seam stable

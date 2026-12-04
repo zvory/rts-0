@@ -882,7 +882,7 @@ export function _drawMortarTargets(state) {
     const duration = Math.max(1, target.durationMs || 1);
     const age = now - target.createdAt;
     const t = clamp01(age / duration);
-    const fade = 1 - smoothstep01(Math.max(0, t - 0.78) / 0.22);
+    const fade = target.tentative ? 0.4 : 1 - smoothstep01(Math.max(0, t - 0.78) / 0.22);
     const radius = Math.max(20, (target.radiusTiles || 1) * ts);
     const pulse = 1 + Math.sin(t * Math.PI * 5) * 0.035;
 

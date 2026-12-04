@@ -499,8 +499,7 @@ profiles and explicit activation/autocast policy instead of being folded into de
   before other modifiers. Entrenched eligible infantry retain their 25% area-damage reduction.
   Manual Fire uses hotkey
   `X` and is the only way to fire; it must land in the
-  5-to-17-tile range band. Mortar Teams never acquire or fire at targets through Idle, Hold Position,
-  Attack, or Attack Move; every shell requires an explicit Mortar Fire command. Manual shots always
+  5-to-17-tile range band. Before Mortar Autocast research, Mortar Teams require explicit Mortar Fire commands. Manual shots always
   land exactly on the clicked point, including in fog.
   Mortar impacts apply the same damage to friendly and enemy units/buildings, and manual fire
   remains unrestricted even when the selected impact point would hit same-team units or buildings.
@@ -1031,6 +1030,20 @@ Bow Novice uses the preserved Wind archer strip and `disciple_arrow` profile (5 
 5 tiles, 32 ticks, zero penetration). Sword Disciple retains its existing melee rules.
 
 Barbed Wire has 72 HP, matching Tank Traps, and remains Small armor. Weapons can target and damage it. Each ground crossing removes half maximum HP; tanks crush it immediately. Explicit wire attacks capture an ordered list of nearby visible wire within four tiles; Tank Trap attack lists contain only Tank Traps.
+
+### Mortar Autocast
+
+Engineering Complex research `mortar_autocast` costs 150 steel / 200 oil and takes
+1,200 ticks (40 seconds). It enables automatic fire for existing and future Mortar Teams,
+with a per-unit Mortar Fire autocast toggle. Manual Fire remains available without research.
+Idle, Hold Position and Attack Move acquire visible, non-concealed enemy targets within the
+existing 5–17-tile range; Attack Move pauses while an eligible target is present and resumes
+its route when none remains. Explicit Move and manual ability orders take precedence.
+Automatic fire locks a ground point for 30 ticks (one second), without tracking or scatter.
+Normal shell damage, flight duration and shared manual/automatic reload apply at launch.
+A new active order, movement, death, disabling autocast or a friendly unit/building in the
+impact radius cancels the pending shot. Friendly-fire safety is checked at acquisition and
+throughout aiming, including launch. Launched shells remain committed.
 
 ### Big Gun (formerly Artillery)
 

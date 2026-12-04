@@ -52,7 +52,7 @@ impl Default for EcoStrategy {
 }
 impl EcoStrategy {
     pub(crate) fn recorded_state(&self, tick: u32, player_id: u32) -> crate::RecordedRuleState {
-        self.army.defense.recorded_state(tick, player_id)
+        self.army.recorded_state(tick, player_id)
     }
     pub(crate) fn diagnostics(&self, frame: &AiFrame) -> Vec<String> {
         self.army.diagnostics(frame)

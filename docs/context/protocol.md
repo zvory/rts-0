@@ -1,6 +1,7 @@
 # Capsule: wire protocol
 
-## Read first
+## Read
+- Mortar Autocast
 - [docs/design/protocol.md](../design/protocol.md) — wire protocol
   - §2.0 Boundary authority and guardrails
   - [Observation Post](../design/protocol.md#observation-post-vocabulary)
@@ -16,7 +17,7 @@
   - §2.7 Observer analysis state
   - Three Dao Pavilion vocabulary
   - Technique Library; Tournament Grounds
-- Proving Grounds and Portal Adept production
+- Proving Grounds/Portal Adept
 - [docs/projection-audit-checklist.md](../projection-audit-checklist.md) — checklist for new
   projection-affecting snapshot fields, events, or observer modes
 

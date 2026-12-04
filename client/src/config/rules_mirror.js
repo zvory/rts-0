@@ -136,6 +136,7 @@ export const ENTRENCHMENT_TRENCH_RADIUS_TILES = 0.375;
 export const ARTILLERY_UNLOCK_RESEARCH_TICKS = TICK_HZ * 25;
 export const BALLISTIC_TABLES_RESEARCH_TICKS = TICK_HZ * 15;
 export const TANK_UNLOCK_RESEARCH_TICKS = TICK_HZ * 20;
+export const MORTAR_AUTOCAST_RESEARCH_TICKS = TICK_HZ * 40;
 export const SCOUT_PLANE_UNLOCK_RESEARCH_TICKS = TICK_HZ * 20;
 export const ROCKETS_RESEARCH_TICKS = TICK_HZ * 25;
 export const ROCKET_BARRAGE_ROCKETS = 18;
@@ -308,7 +309,7 @@ export const STATS = Object.freeze({
   [KIND.ENGINEERING_COMPLEX]: { label: "Engineering Complex", icon: "EC", footW: 3, footH: 3, sight: 1,
     cost: { steel: 100, oil: 100 }, buildTicks: TICK_HZ * 15, trains: [],
     researches: [
-      null,
+      UPGRADE.MORTAR_AUTOCAST,
       UPGRADE.ARTILLERY_UNLOCK,
       UPGRADE.BALLISTIC_TABLES,
       UPGRADE.TANK_UNLOCK,
@@ -489,6 +490,7 @@ export const ABILITIES = Object.freeze({
     cost: Object.freeze({ steel: 0, oil: 0 }),
     radiusTiles: MORTAR_OUTER_RADIUS_TILES,
     queued: true,
+    autocast: true,
     queuePolicy: "waitUntilReady",
   }),
   [ABILITY.BARRAGE]: Object.freeze({
@@ -789,6 +791,13 @@ export const UPGRADES = Object.freeze({
     researchedAt: KIND.ENGINEERING_COMPLEX,
     requiresUpgrade: UPGRADE.TANK_UNLOCK,
     requiresText: "Requires Tank Production",
+  }),
+  [UPGRADE.MORTAR_AUTOCAST]: Object.freeze({
+    upgrade: UPGRADE.MORTAR_AUTOCAST, label: "Mortar Autocast", icon: "MT+",
+    cost: Object.freeze({ steel: 150, oil: 200 }),
+    researchTicks: MORTAR_AUTOCAST_RESEARCH_TICKS,
+    description: "Enable accurate automatic mortar fire with a one-second aim warning",
+    researchedAt: KIND.ENGINEERING_COMPLEX,
   }),
   [UPGRADE.SMOKE_PLUS]: Object.freeze({
     upgrade: UPGRADE.SMOKE_PLUS,

@@ -24,6 +24,7 @@ pub enum UpgradeKind {
     BallisticTables,
     TankUnlock,
     TankPlus,
+    MortarAutocast,
     SmokePlus,
     ScoutPlaneUnlock,
     Rockets,
@@ -46,6 +47,7 @@ impl UpgradeKind {
         Self::BallisticTables,
         Self::TankUnlock,
         Self::TankPlus,
+        Self::MortarAutocast,
         Self::SmokePlus,
         Self::ScoutPlaneUnlock,
         Self::Rockets,
@@ -68,6 +70,7 @@ impl UpgradeKind {
             Self::BallisticTables => "ballistic_tables",
             Self::TankUnlock => "tank_unlock",
             Self::TankPlus => "tank_plus",
+            Self::MortarAutocast => "mortar_autocast",
             Self::SmokePlus => "smoke_plus",
             Self::ScoutPlaneUnlock => "scout_plane_unlock",
             Self::Rockets => "rockets",
@@ -227,6 +230,7 @@ pub const ARTILLERY_UNLOCK_UPGRADE: &str = UpgradeKind::ArtilleryUnlock.stable_i
 pub const BALLISTIC_TABLES_UPGRADE: &str = UpgradeKind::BallisticTables.stable_id();
 pub const TANK_UNLOCK_UPGRADE: &str = UpgradeKind::TankUnlock.stable_id();
 pub const TANK_PLUS_UPGRADE: &str = UpgradeKind::TankPlus.stable_id();
+pub const MORTAR_AUTOCAST_UPGRADE: &str = UpgradeKind::MortarAutocast.stable_id();
 pub const SMOKE_PLUS_UPGRADE: &str = UpgradeKind::SmokePlus.stable_id();
 pub const SCOUT_PLANE_UNLOCK_UPGRADE: &str = UpgradeKind::ScoutPlaneUnlock.stable_id();
 pub const ROCKETS_UPGRADE: &str = UpgradeKind::Rockets.stable_id();
@@ -426,7 +430,7 @@ const LEGACY_ANTI_TANK_GUN_UNLOCK: UpgradeCatalogEntry = UpgradeCatalogEntry {
     researched_at: EntityKind::EngineeringComplex,
 };
 
-const DEFAULT_UPGRADES: [UpgradeCatalogEntry; 10] = [
+const DEFAULT_UPGRADES: [UpgradeCatalogEntry; 11] = [
     UpgradeCatalogEntry {
         kind: UpgradeKind::Methamphetamines,
         researched_at: EntityKind::TrainingCentre,
@@ -449,6 +453,10 @@ const DEFAULT_UPGRADES: [UpgradeCatalogEntry; 10] = [
     },
     UpgradeCatalogEntry {
         kind: UpgradeKind::TankUnlock,
+        researched_at: EntityKind::EngineeringComplex,
+    },
+    UpgradeCatalogEntry {
+        kind: UpgradeKind::MortarAutocast,
         researched_at: EntityKind::EngineeringComplex,
     },
     UpgradeCatalogEntry {
@@ -534,7 +542,7 @@ const DEFAULT_ABILITIES: [AbilityCatalogEntry; 9] = [
         tech_requirement: None,
         upgrade_requirement: None,
         queue_policy: AbilityQueuePolicy::QueueWaitUntilReady,
-        autocast: false,
+        autocast: true,
         command_card: true,
         protocol_code: 3,
         order_stage_code: 9,
@@ -1133,7 +1141,7 @@ pub fn ability_cost_for_carrier(kind: AbilityKind, carrier: EntityKind) -> Resou
 }
 
 pub fn upgrade_definition(kind: UpgradeKind) -> UpgradeCatalogEntry {
-    let [methamphetamines, panzerfausts, entrenchment, artillery_unlock, ballistic_tables, tank_unlock, smoke_plus, scout_plane_unlock, rockets, tank_plus] =
+    let [methamphetamines, panzerfausts, entrenchment, artillery_unlock, ballistic_tables, tank_unlock, mortar_autocast, smoke_plus, scout_plane_unlock, rockets, tank_plus] =
         DEFAULT_UPGRADES;
     match kind {
         UpgradeKind::Methamphetamines => methamphetamines,
@@ -1143,6 +1151,7 @@ pub fn upgrade_definition(kind: UpgradeKind) -> UpgradeCatalogEntry {
         UpgradeKind::BallisticTables => ballistic_tables,
         UpgradeKind::TankUnlock => tank_unlock,
         UpgradeKind::TankPlus => tank_plus,
+        UpgradeKind::MortarAutocast => mortar_autocast,
         UpgradeKind::SmokePlus => smoke_plus,
         UpgradeKind::ArtilleryUnlock => artillery_unlock,
         UpgradeKind::ScoutPlaneUnlock => scout_plane_unlock,

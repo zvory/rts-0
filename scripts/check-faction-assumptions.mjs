@@ -392,6 +392,8 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/ai/src/shared_tactics/response/armored.rs",
   // Pressure's staging formation, shared with Eco, places the Kriegsia Tank rank behind infantry.
   "server/crates/ai/src/shared_tactics/staging.rs",
+  // Eco's shared attack group distinguishes its Kriegsia Tank front from infantry formation rows.
+  "server/crates/ai/src/shared_tactics/attack_group.rs",
   // Eco's rally line routes, points and advances its Kriegsia Tanks (EntityKind::Tank reach).
   "server/crates/ai/src/shared_tactics/rally_line.rs",
   // The SDK frame adapter converts the protocol's dedicated remembered-anti-tank-gun records back
@@ -475,6 +477,10 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/sim/src/game/lab/scenario.rs",
   "server/crates/sim/src/game/mod.rs",
   "server/crates/sim/src/game/mortar.rs",
+  // Mortar-only aim/reload/safety policy; research availability remains in the faction catalog.
+  "server/crates/sim/src/game/mortar_autocast.rs",
+  // Routes the catalog-backed Mortar Fire toggle and the existing Shop toggle after admission.
+  "server/crates/sim/src/game/services/commands/autocast.rs",
   // Delayed Panzerfaust resolution and its inline regression test cover the current Tank target.
   "server/crates/sim/src/game/panzerfaust_shot.rs",
   "server/crates/sim/src/game/player_state.rs",

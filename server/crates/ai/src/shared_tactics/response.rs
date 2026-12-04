@@ -155,6 +155,17 @@ impl IncidentResponse {
             .map(|(_, c)| c.position)
     }
     /// Read-only tactical ownership for support vehicles; staging/withdrawal is not an attack.
+    pub(crate) fn attack_group(
+        &self,
+        frame: &AiFrame,
+    ) -> Option<crate::shared_tactics::attack_group::AttackGroupView> {
+        if !self.active() {
+            return None;
+        }
+        self.armored
+            .group
+            .view(frame, |id| self.responders.contains(&id))
+    }
     pub(crate) fn attacking_ids(&self) -> BTreeSet<u32> {
         self.fighting
             .iter()
@@ -343,7 +354,7 @@ impl IncidentResponse {
                 // Before launch a different protected role needs fresh staging. After launch,
                 // role/anchor churn cannot revoke commitment while any response remains active.
                 self.rally = Default::default();
-                self.armored = Default::default();
+                // Keep the force identity and shared target while its staging geometry refreshes.
                 self.fighting.clear();
             }
         }
