@@ -1,6 +1,7 @@
 # Generated unit sprites
 
-Workflow for new or regenerated raster unit art. Read the
+Workflow for new or regenerated raster unit art. Buildings use
+[Generated building sprites](building-sprite-generation.md). Read the
 [raster handoff](raster-unit-art-handoff.md) for production ownership and rendering contracts.
 The live experimental Rifleman set has sixteen user-approved headings (idle, run and firing),
 selected behind the existing experimental graphics setting. Track heading/state completeness separately

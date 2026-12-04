@@ -34,8 +34,9 @@ emerges with a random Dao specialization. Supports a rally point.”
 - Durable state belongs to each entity and is checkpoint/replay serialized. Entry intent cancels
   when another order replaces it. No new public Game API is needed.
 - Available in Lab; AI can encounter/attack it but autonomous AI tournament strategy is deferred.
-- White-painted, low-detail isometric generated arena art, using Nexus/Pavilion references and
-  magenta source background; existing team tint, construction and damage presentation apply.
+- Low-detail arena art using Nexus/Pavilion references; existing team tint, construction and
+  damage presentation apply. New generations follow [the building workflow](building-sprite-generation.md)
+  with natural materials, designated magenta team paint and transparency.
 - Audio: existing generic building feedback only; bespoke tournament audio deferred.
 
 ## Verification / delivery checklist
