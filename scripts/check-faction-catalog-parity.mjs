@@ -20,6 +20,7 @@ import {
   ANTI_TANK_GUN_BODY,
   MORTAR_BODY,
   ANTI_TANK_GUN_DEPLOYED_RANGE_TILES,
+  ANTI_TANK_GUN_PACKED_RANGE_TILES,
   ANTI_TANK_GUN_FIELD_OF_FIRE_RAD,
   ARTILLERY_AMMO_COST,
   ARTILLERY_BLANKET_RADIUS_TILES,
@@ -177,6 +178,7 @@ const EXPECTED_CLIENT_CONFIG_SECTIONS = Object.freeze([
 ]);
 const EXPECTED_CLIENT_CONFIG_CONSTANT_KEYS = Object.freeze([
   "antiTankGunDeployedRangeTiles",
+  "antiTankGunPackedRangeTiles",
   "antiTankGunFieldOfFireRad",
   "artilleryAmmoCost",
   "artilleryBlanketRadiusTiles",
@@ -583,6 +585,7 @@ const clientConstants = {
   oilLoad: OIL_LOAD,
   harvestTicks: HARVEST_TICKS,
   antiTankGunDeployedRangeTiles: ANTI_TANK_GUN_DEPLOYED_RANGE_TILES,
+  antiTankGunPackedRangeTiles: ANTI_TANK_GUN_PACKED_RANGE_TILES,
   antiTankGunFieldOfFireRad: ANTI_TANK_GUN_FIELD_OF_FIRE_RAD,
   mortarMinRangeTiles: MORTAR_MIN_RANGE_TILES,
   mortarFieldOfFireRad: MORTAR_FIELD_OF_FIRE_RAD,

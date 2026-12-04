@@ -311,7 +311,7 @@ pub const UNITS: &[UnitDef] = &[
             hp: 45,
             dmg: 100,
             range_tiles: 5.0,
-            cooldown: 144,
+            cooldown: 120,
             speed: 1.7556,
             sight_tiles: 9,
             cost_steel: 150,
@@ -1059,13 +1059,13 @@ mod tests {
     }
 
     #[test]
-    fn anti_tank_gun_uses_three_supply_and_doubled_cooldown() {
+    fn anti_tank_gun_uses_three_supply_and_four_second_cooldown() {
         let stats = unit_def(EntityKind::AntiTankGun)
             .expect("anti-tank gun def")
             .stats;
 
         assert_eq!(stats.supply, 3);
-        assert_eq!(stats.cooldown, 144);
+        assert_eq!(stats.cooldown, 120);
     }
 
     #[test]

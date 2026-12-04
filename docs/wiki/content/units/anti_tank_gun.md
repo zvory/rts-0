@@ -1,6 +1,6 @@
 ## Setup
 
-- Can fire before setup, including during setup and packing, once aimed: **half range (10 tiles)** and **double cooldown**, with full damage. Setup takes {{ANTI_TANK_GUN_SETUP_TICKS|s}}. Packing up takes {{ANTI_TANK_GUN_TEARDOWN_TICKS|s}}.
+- Can fire before setup, including during setup and packing, once aimed: **{{ANTI_TANK_GUN_PACKED_RANGE_TILES}}-tile range** and **double cooldown**, with full damage. Setup takes {{ANTI_TANK_GUN_SETUP_TICKS|s}}. Packing up takes {{ANTI_TANK_GUN_TEARDOWN_TICKS|s}}.
 - Once set up: {{ANTI_TANK_GUN_DEPLOYED_RANGE_TILES}}-tile range, but only within a {{ANTI_TANK_GUN_FIELD_OF_FIRE_RAD|deg}} arc.
 
 ## Damage

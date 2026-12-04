@@ -86,7 +86,8 @@ export const ROCKET_LAUNCHER_BODY = Object.freeze({
 export const MINING_ANCHOR_RANGE_TILES = 11.0;
 export const OIL_LOAD = 2;
 export const HARVEST_TICKS = 40;
-export const ANTI_TANK_GUN_DEPLOYED_RANGE_TILES = 20;
+export const ANTI_TANK_GUN_DEPLOYED_RANGE_TILES = 21;
+export const ANTI_TANK_GUN_PACKED_RANGE_TILES = 11;
 export const ANTI_TANK_GUN_FIELD_OF_FIRE_RAD = 40 * Math.PI / 180;
 export const ARTILLERY_MIN_RANGE_TILES = 10;
 export const ARTILLERY_MAX_RANGE_TILES = 35;
@@ -226,7 +227,7 @@ export const STATS = Object.freeze({
   [KIND.ANTI_TANK_GUN]: { armored: false, label: "Anti-Tank Gun", icon: "ATG", size: 20, sight: 9, body: ANTI_TANK_GUN_BODY,
     rangeTiles: ANTI_TANK_GUN_DEPLOYED_RANGE_TILES, cost: { steel: 150, oil: 40 }, supply: 3, buildTicks: 440,
     requires: [KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX],
-    description: "Requires setup but kills tanks." },
+    description: "Kills tanks; setup improves range and reload speed." },
   [KIND.MORTAR_TEAM]: { armored: false, label: "Mortar Team", icon: "MT", size: 21.6, sight: 10,
     rangeTiles: MORTAR_RANGE_TILES, minRangeTiles: MORTAR_MIN_RANGE_TILES,
     cost: { steel: 150, oil: 40 }, supply: 3, buildTicks: 460,

@@ -313,7 +313,7 @@ pub(super) fn effective_attack_profile(e: &Entity) -> EffectiveAttackProfile {
     if matches!(e.weapon_setup(), WeaponSetup::Deployed) {
         profile.range_tiles = config::ANTI_TANK_GUN_DEPLOYED_RANGE_TILES as f32;
     } else {
-        profile.range_tiles = config::ANTI_TANK_GUN_DEPLOYED_RANGE_TILES as f32 / 2.0;
+        profile.range_tiles = config::ANTI_TANK_GUN_PACKED_RANGE_TILES as f32;
         profile.cooldown = profile.cooldown.saturating_mul(2);
     }
     profile

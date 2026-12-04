@@ -61,7 +61,7 @@ fn haste_preserves_deployed_anti_tank_range_without_granting_it_while_packed() {
 }
 
 #[test]
-fn non_deployed_anti_tank_gun_fires_with_half_range_and_double_reload() {
+fn non_deployed_anti_tank_gun_fires_with_packed_range_and_double_reload() {
     for setup in [
         WeaponSetup::Packed,
         WeaponSetup::SettingUp { ticks: 60 },
@@ -81,13 +81,13 @@ fn non_deployed_anti_tank_gun_fires_with_half_range_and_double_reload() {
         unit.set_weapon_facing(0.0);
         unit.set_order(Order::HoldPosition);
         let profile = effective_attack_profile(unit);
-        assert_eq!(profile.range_tiles, 10.0);
-        assert_eq!(profile.cooldown, 288);
+        assert_eq!(profile.range_tiles, 11.0);
+        assert_eq!(profile.cooldown, 240);
         assert_eq!(profile.dmg, 100);
         let hp = entities.get(target).unwrap().hp;
         let events = run_combat_tick(&mut entities);
         assert!(entities.get(target).unwrap().hp < hp, "{setup:?}");
-        assert!((287..=290).contains(&entities.get(gun).unwrap().attack_cd()));
+        assert!((239..=242).contains(&entities.get(gun).unwrap().attack_cd()));
         assert!(events
             .values()
             .flatten()
