@@ -274,3 +274,6 @@ client/assets/effects/disciple-arrow/arrow-source.png
 
 # Local renderer benchmark recordings are not gameplay assets.
 client/assets/snapshot-streams
+
+# Approved Observation Post runtime atlas; source/reference art remains excluded.
+!client/assets/rigs/observation-post/atlas.png

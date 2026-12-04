@@ -4,10 +4,11 @@
 - Mortar Autocast
 - [docs/design/protocol.md](../design/protocol.md) — wire protocol
   - §2.0 Boundary authority and guardrails
+  - [Observation Post](../design/protocol.md#observation-post-vocabulary)
   - §2.1 `ClientMessage`
   - §2.2 `ServerMessage`
   - §2.3 `start` payload
-  - §2.4 `snapshot` payload (per-player, fog-filtered)
+  - §2.4 `snapshot` payload (fog-filtered)
   - §2.4.1 Boundary inventory
   - §2.5 `Event` (transient, one snapshot only)
   - §2.5.1 Projection contract summary
@@ -24,11 +25,10 @@
 
 
 ## Code map
-- `server/crates/protocol/src/{client_message,server_message,lib}.rs` — Rust wire
-  DTOs
+- `server/crates/protocol/src/{client_message,server_message,lib}.rs` — wire DTOs
 - `server/crates/contract/src/lib.rs` — shared semantic DTOs re-exported by protocol
-- `server/src/protocol.rs` — typed kind conversion and legacy imports
-- `server/crates/sim/src/protocol.rs` — sim-facing adapter for typed kind conversion
+- `server/src/protocol.rs` — kind conversion
+- `server/crates/sim/src/protocol.rs` — sim kind adapter
 - `client/src/protocol.js` — mirror; must agree on every tag, field name, and shape
 - `server/src/map_handoffs.rs` + `client/src/map_editor_handoff.js` — one-use HTTP Map Editor ↔
   Lab map-transfer DTO; map bodies never enter URLs

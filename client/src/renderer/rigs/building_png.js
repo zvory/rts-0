@@ -1,3 +1,4 @@
+import { OBSERVATION_POST_VISUAL_TOP } from "./observation_post_shadow_geometry.js";
 import { tankTrapVariant } from "./tank_trap_shadow_geometry.js";
 import { CULTIVATORS_FACTION_ID, STATS } from "../../config.js";
 import { KIND } from "../../protocol.js";
@@ -69,6 +70,14 @@ const PUMP_JACK_COMPONENT_RIG = Object.freeze({
 
 // Supply Depots retain their legacy renderer.
 const BUILDING_PNG_SPECS = Object.freeze([
+  buildingSpec(KIND.OBSERVATION_POST, 1024, 1024,
+    "/assets/rigs/observation-post/atlas.png",
+    { silhouetteShadow: false, omitFootprintShadow: true, visualScale: 1024 / 230,
+      componentRig: { parts: [
+        { id: "part.base", drawOrder: 10, column: 0, originX: 512, originY: 470 },
+        { id: "part.tint", drawOrder: 11, column: 1, originX: 512, originY: 470, tintSlot: "team" },
+      ], animations: [] } }),
+
   buildingSpec(KIND.SHOP, 384, 384,
     "/assets/rigs/cultivator-shop/shop-atlas.png?v=gourd-01",
     { silhouetteShadow: false, omitFootprintShadow: true, visualScale: 1.1 }),
@@ -213,11 +222,11 @@ function definition(spec) {
     anchors: {
       origin: { x: 0, y: 0 },
       selection: { x: 0, y: 0 },
-      hp: { x: 0, y: -height / 2 },
+      hp: { x: 0, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP : -height / 2 },
     },
     bounds: {
       selection: { x: -width / 2, y: -height / 2, width, height },
-      hp: { x: -width * 0.4, y: -height / 2 - 7, width: width * 0.8, height: 6 },
+      hp: { x: -width * 0.4, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP - 8 : -height / 2 - 7, width: width * 0.8, height: 6 },
     },
     animations: componentRig?.animations ?? [],
     requiredRuntimeInputs: componentRig

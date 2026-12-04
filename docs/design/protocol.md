@@ -1019,7 +1019,7 @@ Compact numeric codes:
 
 | Vocabulary | Codes |
 |------------|-------|
-| `kind` | 1 `worker`, 2 `rifleman`, 3 `machine_gunner`, 4 `anti_tank_gun`, 5 `tank`, 6 `resource_depot`, 7 `depot`, 8 `barracks`, 9 `training_centre`, 10 `factory`, 11 `steel`, 12 `oil`, 13 `steelworks`, 14 `scout_car`, 15 `mortar_team`, 16 `artillery`, 17 `engineering_complex`, 18 `command_car`, 19 `ekat`, 20 `zamok`, 21 `tank_trap`, 30 `barbed_wire`, 22 `golem`, 23 `pump_jack`, 24 `panzerfaust`, 25 `scout_plane`, 26 `steel_mine`, 27 `rocket_launcher`, 28 `portal`, 29 `warrior`, 31 `three_dao_pavilion`, 32 `tournament_grounds`, 33 `proven_grounds`, 34 `shop`, 35 `wind_adept`, 36 `war_adept`, 37 `magic_adept`, 38 `healing_seal`, 39 `shop_delivery`, 40 `technique_library`, 41 `bow_novice` |
+| `kind` | 1 `worker`, 2 `rifleman`, 3 `machine_gunner`, 4 `anti_tank_gun`, 5 `tank`, 6 `resource_depot`, 7 `depot`, 8 `barracks`, 9 `training_centre`, 10 `factory`, 11 `steel`, 12 `oil`, 13 `steelworks`, 14 `scout_car`, 15 `mortar_team`, 16 `artillery`, 17 `engineering_complex`, 18 `command_car`, 19 `ekat`, 20 `zamok`, 21 `tank_trap`, 30 `barbed_wire`, 22 `golem`, 23 `pump_jack`, 24 `panzerfaust`, 25 `scout_plane`, 26 `steel_mine`, 27 `rocket_launcher`, 28 `portal`, 29 `warrior`, 31 `three_dao_pavilion`, 32 `tournament_grounds`, 33 `proven_grounds`, 34 `shop`, 35 `wind_adept`, 36 `war_adept`, 37 `magic_adept`, 38 `healing_seal`, 39 `shop_delivery`, 40 `technique_library`, 41 `bow_novice`, 42 `observation_post` |
 | `state` | 1 `idle`, 2 `move`, 3 `attack`, 4 `gather`, 5 `build`, 6 `train`, 7 `construct`, 8 `dead` |
 | `setupState` | 1 `packed`, 2 `setting_up`, 3 `deployed`, 4 `tearing_down` |
 | `orderStage` | 1 `move`, 2 `attackMove`, 3 `attack`, 4 `gather`, 5 `build`, 6 `smoke`, 7 `setupAntiTankGuns`, 8 `charge`, 9 `mortarFire`, 10 `pointFire`, 11 `breakthrough`, 12 `ekatTeleport`, 13 `ekatLineShot`, 14 `ekatMagicAnchor`, 15 `deconstruct`, 16 `ekatConsumeGolem`, 17 `blanketFire`, 18 `dismissScoutPlane`, 19 `scoutPlane`, 20 `holdPosition`, 21 `barrage`, 22 `evolveWind`, 23 `evolveWar`, 24 `evolveMagic`, 25 `discipleShield`, 26 `throwSword`, 27 `regen`, 28 `escapeTreasure`, 29 `windDash`, 30 `healingSeal`, 31 `haste`, 32 `doubleDamage`, 33 `armorTreasure`, 34 `vitalityTreasure`, 35 `vectorField`, 36 `repair`, 37 `doubleXp`, 38 `breakthroughTreasure` |
@@ -2236,6 +2236,15 @@ Compact snapshot version 79 extends an owner-only `rallyPlan` marker with option
 `[kindCode, x, y, buildingKindCodeOrNull, [[x,y], ...]]`. Point-only markers keep their
 three/four-slot encoding. Expanded JSON markers use `points: [{x,y}, ...]`. Selected-building
 privacy gates also protect line vertices.
+
+### Observation Post vocabulary
+
+`observation_post` is an ordinary building entity kind (compact kind code **42**). The existing
+`build` command and entity/construction snapshots carry it; no fields or message tags are added.
+Kriegsia availability and Training Centre prerequisites remain server-validated. Existing per-player
+fog filtering governs its 30-tile sight and all resulting visible entity data. The protocol crate
+exports the string and compact code; simulation/server kind conversion uses the shared rules enum,
+and the browser constants mirror it.
 
 ### Mortar Autocast wire additions
 

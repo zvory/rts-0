@@ -1,3 +1,4 @@
+import { OBSERVATION_POST_VISUAL_TOP } from "./rigs/observation_post_shadow_geometry.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { drawCarriedItemRosette } from "./carried_items.js";
 import { rigContainerScale } from "./rigs/animation.js";
@@ -305,6 +306,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
       topY = e.y - r - 8;
     }
   }
+  if (e.kind === KIND.OBSERVATION_POST) topY = e.y + OBSERVATION_POST_VISUAL_TOP - 8;
   const barW = halfW * 2;
   const experimental = renderedBoundedFrameStrip(this, e)
     || this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e);
@@ -354,7 +356,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
     if (dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
-  const barOrigin = experimental
+  const barOrigin = experimental || (e.kind === KIND.OBSERVATION_POST && this._experimentalGraphicsEnabled)
     ? uprightWorldPoint(this, bodyAnchor, { x: e.x, y: topY }) : { x: e.x, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;

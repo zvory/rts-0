@@ -8,6 +8,7 @@ Use when tuning costs, supply, sight, sizes, unit/building stats, or any number 
 - [docs/design/balance.md](../design/balance.md) — balance definitions & constants
   - [Big Gun](../design/balance.md#big-gun-formerly-artillery) — direct fire and Heavy Guns unlock
   - Final source-of-truth map and guardrails
+  - [Observation Post](../design/balance.md#observation-post)
   - Client mirror boundary inventory
   - §5.1 Target theme and MVP combat loop
   - §5.2 Current implementation constants

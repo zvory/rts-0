@@ -116,6 +116,18 @@ export function _drawBuilding(e, colorByOwner, state) {
   const pngShadowParts = pngAtlas?.routes?.shadow;
   const usePngSilhouetteShadow = usePngRig && pngShadowParts.length > 0;
   if (useExperimentalTrap && usePngRig) drawTankTrapContactPatches(this, e, bodyAlpha);
+  if (e.kind === KIND.OBSERVATION_POST && usePngRig) {
+    const contact = this._slot("buildingShadows", e.id);
+    gfxFill(contact, COLORS.shadow, 0.25 * bodyAlpha);
+    // Model feet: +/-0.31 tiles at doubled scale, SW heading, 32 world pixels per tile.
+    const a = 0.31 * 64, angle = Math.PI * 3 / 4;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      gfxCircle(contact, e.x + a * (sx * Math.cos(angle) - sy * Math.sin(angle)),
+        e.y + a * (sx * Math.sin(angle) + sy * Math.cos(angle)), 2.6);
+    }
+    gfxNoFill(contact);
+  }
+
   if (usePngSilhouetteShadow) {
     renderPngUnitRig(this, e, colorByOwner, state, pngDefinition, {
       atlas: pngAtlas,

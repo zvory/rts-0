@@ -153,6 +153,9 @@ function buttonSlots(card) {
   assert.equal(buildCard.slots[1].hotkey, "W");
   assert.equal(buildCard.slots[2].commandId, kriegsiaCommandId("build", KIND.BARRACKS));
   assert.equal(buildCard.slots[2].hotkey, "E");
+  assert.equal(buildCard.slots[4].commandId, kriegsiaCommandId("build", KIND.OBSERVATION_POST));
+  assert.equal(buildCard.slots[4].label, "Observation Post");
+  assert.equal(buildCard.slots[4].hotkey, "S");
   assert.equal(buildCard.slots[7].commandId, kriegsiaCommandId("build", KIND.TANK_TRAP));
   assert.equal(buildCard.slots[7].label, "Tank Trap");
   assert.equal(buildCard.slots[6].commandId, kriegsiaCommandId("build", KIND.BARBED_WIRE));
@@ -790,6 +793,7 @@ for (const [kind, upgrade] of [
     KIND.PUMP_JACK,
     KIND.BARRACKS,
     KIND.TRAINING_CENTRE,
+    KIND.OBSERVATION_POST,
     KIND.ENGINEERING_COMPLEX,
     KIND.FACTORY,
     KIND.STEELWORKS,

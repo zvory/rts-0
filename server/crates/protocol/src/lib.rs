@@ -1,3 +1,4 @@
+// Entity kind vocabulary includes observation_post (compact code 42).
 // Wind Dash: windDash (ability 21, order stage 29), without a return marker.
 //! Wire protocol (JSON + binary snapshots over WebSocket). See `docs/design/protocol.md`.
 //!
