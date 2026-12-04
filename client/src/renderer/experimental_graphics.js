@@ -19,7 +19,9 @@ const scaledMachineGunner=scaleDirectionalInfantryStrip(machineGunner);
 const scaledMachineGunnerTrench=scaleDirectionalInfantryStrip(machineGunnerTrench);
 
 export function setExperimentalGraphicsEnabled(enabled){
+ const changed=this._experimentalGraphicsEnabled!==(enabled===true);
  this._experimentalGraphicsEnabled=enabled===true;
+ if(changed&&this._map){this.previewStaticTerrain(this._map);this._projectedUnitShadows?.setMap(this._map);}
  if(enabled){this._experimentalRiflemanFrameStrip();this._experimentalTankFrameStrip();}
 }
 export function _experimentalTankFrameStrip(entity=null){

@@ -1,3 +1,5 @@
+import { buildCliffGroundMap } from "./cliff_ground.js";
+import { rebuildCliffContourCandidate } from "./cliff_contour.js";
 import { rebuildSandLayer, destroySandLayer } from "./sand.js";
 import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer } from "./grass.js";
@@ -47,7 +49,8 @@ function fillImpassableEdge(ctx, map, tx, ty, code, ts) {
 
 export function drawTerrainTile(ctx, map, tx, ty, textureTileSize) {
   if (tx < 0 || ty < 0 || tx >= map.width || ty >= map.height) return;
-  const code = map.terrain[ty * map.width + tx];
+  const rawCode = map.terrain[ty * map.width + tx];
+  const code = map.cliffGroundMap?.terrain[ty * map.width + tx] ?? rawCode;
   const x = tx * textureTileSize;
   const y = ty * textureTileSize;
   const color = terrainColor(code, tx, ty);
@@ -70,10 +73,10 @@ export function drawTerrainTile(ctx, map, tx, ty, textureTileSize) {
       }
     }
   }
-  drawGroundTransitions(ctx, map, tx, ty, code, textureTileSize);
+  drawGroundTransitions(ctx, map.cliffGroundMap || map, tx, ty, code, textureTileSize);
   // Markings belong to the road surface and must remain legible above edge dither.
   drawRoadMarking(ctx, code, x, y, textureTileSize);
-  fillImpassableEdge(ctx, map, tx, ty, code, textureTileSize);
+  if(!map.cliffGroundMap || rawCode !== TERRAIN.ROCK) fillImpassableEdge(ctx, map.cliffGroundMap || map, tx, ty, code, textureTileSize);
 }
 
 function elevationAt(map, tx, ty) {
@@ -480,6 +483,7 @@ export function buildStaticMap(map, {
     elevation: Array.from(map.elevation || new Uint8Array(map.width * map.height)),
     sun: map.sun ? { ...map.sun } : null,
   };
+  if(this._experimentalGraphicsEnabled) this._map.cliffGroundMap = buildCliffGroundMap(this._map);
   const ts = map.tileSize;
   const textureTileSize = Math.max(1, Math.round(ts / TERRAIN_TEXTURE_DOWNSAMPLE));
   const reusable = this._terrainCanvas
@@ -522,6 +526,7 @@ export function buildStaticMap(map, {
   reconcileGrassLayer(this);
   rebuildSandLayer(this);
   reconcileShorelineLayer(this);
+  rebuildCliffContourCandidate(this,this._experimentalGraphicsEnabled ? this._map : null);
   if (!preserveMapLayers) {
     this._initGroundDecalsForMap?.(map);
     this._initTrenchesForMap?.(map);
@@ -562,6 +567,13 @@ export function updateStaticTerrainTiles(changes) {
     dirty.add(`${x + 1},${y}`);
     dirty.add(`${x},${y - 1}`);
     dirty.add(`${x},${y + 1}`);
+  }
+  // A changed boundary can change a whole continuous component and its underlay.
+  // Rebuild from the authoritative cells rather than leaving stale cliff art/casters.
+  if (dirty.size && this._experimentalGraphicsEnabled) {
+    previewStaticTerrain.call(this,map);
+    this._projectedUnitShadows?.setMap(this._map);
+    return dirty.size;
   }
   const hasRelief = hasElevationRelief(map);
   if (hasRelief && dirty.size) {
