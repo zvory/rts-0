@@ -106,7 +106,7 @@ export class GrassLayer {
     const positions = [];
     const ts = map.tileSize;
     for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
-      if (map.terrain[y * map.width + x] !== TERRAIN.GRASS) continue;
+      if ((map.cliffGroundMap || map).terrain[y * map.width + x] !== TERRAIN.GRASS) continue;
       const l = x * ts, t = y * ts, r = l + ts, b = t + ts;
       positions.push(l,t,r,t,r,b,l,t,r,b,l,b);
     }

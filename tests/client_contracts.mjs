@@ -201,4 +201,7 @@ await import("./client_contracts/rocket_truck_loaded_preview_contracts.mjs");
 await import("./client_contracts/rocket_truck_sixteen_review_contracts.mjs");
 
 await import('./client_contracts/rocket_gameplay_flight_contracts.mjs');
+
+await import("./client_contracts/cliff_ground_contracts.mjs");
+await import("./client_contracts/cliff_rendering_contracts.mjs");
 await import('./client_contracts/resource_depot_grounding_contracts.mjs');

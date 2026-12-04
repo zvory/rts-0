@@ -1056,7 +1056,7 @@ function terrainLabel(code) {
   if (code === TERRAIN.MUD_B) return "waterlogged mud";
   if (code === TERRAIN.MUD_C) return "clay mud";
   if (code === TERRAIN.FROSTED_GROUND) return "frosted ground";
-  if (code === TERRAIN.ROCK) return "stone";
+  if (code === TERRAIN.ROCK) return "cliffs";
   if (code === TERRAIN.WATER) return "water";
   return "grass";
 }

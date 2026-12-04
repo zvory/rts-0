@@ -65,11 +65,18 @@ export function shorelineField(map) {
  for(let y=0;y<height;y++) for(let x=0;x<width;x++)
   mask[y*width+x]=Number(map.terrain[Math.floor(y/SAMPLES)*map.width+Math.floor(x/SAMPLES)]===TERRAIN.WATER);
  const toLand=distanceTo(mask,width,height,0), toWater=distanceTo(mask,width,height,1);
+ const cliff=new Uint8Array(mask.length),walkLand=new Uint8Array(mask.length);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++) {
+  const i=y*width+x,code=map.terrain[Math.floor(y/SAMPLES)*map.width+Math.floor(x/SAMPLES)];
+  cliff[i]=Number(!!map.cliffGroundMap&&code===TERRAIN.ROCK);walkLand[i]=Number(code!==TERRAIN.WATER&&(!map.cliffGroundMap||code!==TERRAIN.ROCK));
+ }
+ const toCliff=distanceTo(cliff,width,height,1),toWalkLand=distanceTo(walkLand,width,height,1);
  const pixels=new Uint8ClampedArray(width*height*4);
  for(let i=0;i<mask.length;i++) {
   const signed=(mask[i] ? toLand[i]-.5 : .5-toWater[i])*map.tileSize/SAMPLES;
   pixels[i*4]=Math.round((Math.max(-RANGE,Math.min(RANGE,signed))+RANGE)/256*255);
   pixels[i*4+1]=mask[i]*255;
+  pixels[i*4+2]=(cliff[i] || (mask[i] && toCliff[i]<toWalkLand[i]))?255:0;
   pixels[i*4+3]=255;
  }
  return {width,height,pixels};
@@ -93,7 +100,8 @@ export class ShorelineLayer {
    uTint:{value:waterSunTint(tint),type:"vec3<f32>"},
   });
   this.geometry=new pixi.Geometry({attributes:{aPosition:{buffer:new Float32Array([0,0,w,0,w,h,0,0,w,h,0,h]),format:"float32x2"}}});
-  this.shader=pixi.Shader.from({gl:{vertex:VERTEX,fragment:HEADER+FRAGMENTS[technique],name:`shoreline-study-${technique}`},
+  this.shader=pixi.Shader.from({gl:{vertex:VERTEX,fragment:HEADER+FRAGMENTS[technique].replace("void main()", "void shoreMain()")+`
+void main(){if(texture(uShore,vWorld/uMapSize).b>.5){finalColor=vec4(0.);return;}shoreMain();}`,name:`shoreline-study-${technique}`},
    resources:{shorelineUniforms:this.uniforms,uShore:this.texture.source}});
   this.mesh=new pixi.Mesh({geometry:this.geometry,shader:this.shader}); layer.addChild(this.mesh);
  }

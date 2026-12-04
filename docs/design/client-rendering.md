@@ -490,6 +490,15 @@ of angular rasterization error; sub-texel blockers can soften rather than wideni
 atmosphere and directional unit shadows. Players may disable detailed unit shadows, retaining
 lightweight native unit shadows and sunlight.
 
+Experimental graphics attach renderer-owned `visualCliffHeight` data
+`{width,height,step,data}` (world-pixel heights) to the static renderer map. The existing directional
+horizon sweep samples this approximate surface in addition to authored elevation for static cliff
+casting/receiving, using the same authored sun, cache resolution and coverage compositor. This field
+is not serialized and changes neither terrain authority nor fog. Dynamic unit-shadow receivers still
+use the authored elevation texture; cliff receiver projection and the ground-plane volume's
+perspective/height alignment remain prototype limitations.
+
+
 Dry ochre dirt (`DIRT_C`, map character `5`) renders as warm golden sandy soil with
 small pale grit and sparse sage tufts. A separate map-masked material uses the same static
 terrain-lighting field and world sun tint as grass. Broad ground-hugging sand fronts pass each
@@ -682,3 +691,7 @@ match flat, tilted and experimental upright projection, using current frame boun
 than full padded textures. Legacy strips use generated per-frame source-alpha bounds (alpha >=64).
 No runtime readback, extra texture, new fog admission, or movement blocker is introduced. Units in
 front remain full-color. `visionOnly` entities keep their existing dedicated above-fog outline pass.
+
+Experimental cliffs also keep a renderer-only `cliffGroundMap`: its terrain array extends nearest non-ROCK materials beneath the clipped volume, leaving the actual map terrain and collision untouched. Base terrain, animated grass, sand and water share this underlay. Shoreline blue-channel suppression distinguishes cliff/water boundaries from ordinary shores; water depth-distance seeds exclude ROCK. Water meshes stay beneath the cliff art even when their assets finish asynchronously.
+
+The umber scree appearance was approved in the Schöne Tage four-area review. Cliffs retain ROCK code1 and their existing collision/shot-blocking authority. The editor labels that terrain Cliffs; one-tile-deep formations remain valid. Experimental graphics use the35° continuous volume, warmer dust, softened cap/face transition and ground-cell review grid. Flat graphics retain their existing terrain appearance. Changing the graphics setting or editing terrain rebuilds the visual terrain and static shadow input. The4× synchronous CPU bake is still expensive (roughly two minutes for Schöne Tage on the review machine); it is not a measured production performance improvement.
