@@ -8,7 +8,7 @@ import { TREE_DOODAD_GEOMETRY, doodadSizeVariation } from "../config.js";
 
 export const FOREST_DOODAD_ID_BASE = 0x8000_0000;
 
-const TREE_TYPES = Object.freeze(["tree.oak", "tree.pine", "tree.spruce", "tree.alder"]);
+const TREE_TYPES = Object.freeze(["tree.oak", "tree.pine", "tree.spruce", "tree.alder", "tree.birch"]);
 const TARGET_TREE_DENSITY = 0.23;
 const MAX_GENERATED_TREES = 3_500;
 const TILE_SIZE = 32;

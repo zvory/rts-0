@@ -20,6 +20,8 @@ class RecordingCanvasContext {
   constructor() {
     this.calls = [];
   }
+  setTransform(...values) { this.calls.push(["setTransform", ...values]); }
+  resetTransform() { this.calls.push(["resetTransform"]); }
   save() { this.calls.push(["save"]); }
   restore() { this.calls.push(["restore"]); }
   translate(x, y) { this.calls.push(["translate", x, y]); }
