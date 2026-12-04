@@ -45,13 +45,13 @@ try {
     },
   });
   await layer.ready();
-  for (const species of ["oak", "pine", "spruce", "alder"]) {
+  for (const species of ["oak", "pine", "spruce", "alder", "birch"]) {
     assert.equal(DOODAD_MANIFEST[`tree.${species}`]?.image, `/assets/doodads/tree-${species}.png`,
       `${species} uses its exact worker-safe raster asset path`);
   }
-  assert.equal(DOODAD_TYPE_IDS.filter((typeId) => typeId.startsWith("tree.")).length, 4,
-    "renderer catalog exposes the four accepted tree species");
-  assert.equal(readiness.size, DOODAD_TYPE_IDS.length, "every allowlisted doodad asset is readiness-tracked");
+  assert.equal(DOODAD_TYPE_IDS.filter((typeId) => typeId.startsWith("tree.")).length, 5,
+    "renderer catalog exposes the five accepted tree species");
+  assert.equal(readiness.size, DOODAD_TYPE_IDS.length + 5, "every allowlisted doodad asset is readiness-tracked");
   assert([...readiness.values()].every((status) => status === "ready"), "doodad readiness requires every texture");
 
   layer.replace([

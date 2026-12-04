@@ -159,7 +159,7 @@
       "id": 2147484214
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2077,
       "y": 190,
       "id": 2147484218
@@ -237,7 +237,7 @@
       "id": 2147487744
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2073,
       "y": 1111,
       "id": 2147487746
@@ -273,7 +273,7 @@
       "id": 2147488246
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2075,
       "y": 1217,
       "id": 2147488250
@@ -345,7 +345,7 @@
       "id": 2147491213
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 208,
       "y": 1999,
       "id": 2147491215
@@ -375,7 +375,7 @@
       "id": 2147491243
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1168,
       "y": 2003,
       "id": 2147491245
@@ -453,7 +453,7 @@
       "id": 2147491454
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3888,
       "y": 2030,
       "id": 2147491456
@@ -663,7 +663,7 @@
       "id": 2147491747
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1168,
       "y": 2095,
       "id": 2147491749
@@ -717,7 +717,7 @@
       "id": 2147491930
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2971,
       "y": 2128,
       "id": 2147491932
@@ -741,7 +741,7 @@
       "id": 2147491958
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3888,
       "y": 2129,
       "id": 2147491960
@@ -813,7 +813,7 @@
       "id": 2147494923
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2044,
       "y": 2912,
       "id": 2147494927
@@ -909,7 +909,7 @@
       "id": 2147498580
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1960,
       "y": 3877,
       "id": 2147498703
@@ -927,7 +927,7 @@
       "id": 2147498955
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2046,
       "y": 3933,
       "id": 2147498959

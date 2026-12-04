@@ -213,7 +213,7 @@
       "id": 2147483711
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2045,
       "y": 78,
       "id": 2147483713
@@ -243,7 +243,7 @@
       "id": 2147484215
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2077,
       "y": 205,
       "id": 2147484218
@@ -291,7 +291,7 @@
       "id": 2147484974
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2051,
       "y": 414,
       "id": 2147485098
@@ -351,7 +351,7 @@
       "id": 2147485729
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2013,
       "y": 592,
       "id": 2147485854
@@ -405,7 +405,7 @@
       "id": 2147486337
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1438,
       "y": 747,
       "id": 2147486340
@@ -417,7 +417,7 @@
       "id": 2147486346
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1712,
       "y": 748,
       "id": 2147486348
@@ -435,7 +435,7 @@
       "id": 2147486465
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1457,
       "y": 769,
       "id": 2147486466
@@ -489,7 +489,7 @@
       "id": 2147486601
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1808,
       "y": 785,
       "id": 2147486603
@@ -513,7 +513,7 @@
       "id": 2147486718
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1520,
       "y": 816,
       "id": 2147486720
@@ -543,7 +543,7 @@
       "id": 2147488185
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 26,
       "y": 1237,
       "id": 2147488186
@@ -555,7 +555,7 @@
       "id": 2147488311
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 56,
       "y": 1272,
       "id": 2147488313
@@ -639,7 +639,7 @@
       "id": 2147489193
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 39,
       "y": 1507,
       "id": 2147489319
@@ -669,7 +669,7 @@
       "id": 2147489445
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 78,
       "y": 1544,
       "id": 2147489447
@@ -693,7 +693,7 @@
       "id": 2147489451
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 35,
       "y": 1567,
       "id": 2147489571
@@ -753,7 +753,7 @@
       "id": 2147490078
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 209,
       "y": 1701,
       "id": 2147490081
@@ -783,7 +783,7 @@
       "id": 2147490327
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 109,
       "y": 1765,
       "id": 2147490330
@@ -831,7 +831,7 @@
       "id": 2147490705
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 123,
       "y": 1841,
       "id": 2147490709
@@ -843,7 +843,7 @@
       "id": 2147490831
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 93,
       "y": 1872,
       "id": 2147490834
@@ -885,7 +885,7 @@
       "id": 2147491210
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3586,
       "y": 1996,
       "id": 2147491320
@@ -963,7 +963,7 @@
       "id": 2147491458
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3992,
       "y": 2040,
       "id": 2147491460
@@ -975,7 +975,7 @@
       "id": 2147491569
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3664,
       "y": 2033,
       "id": 2147491575
@@ -1029,7 +1029,7 @@
       "id": 2147491706
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3888,
       "y": 2066,
       "id": 2147491708
@@ -1071,7 +1071,7 @@
       "id": 2147491824
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1672,
       "y": 2168,
       "id": 2147491890
@@ -1101,7 +1101,7 @@
       "id": 2147492021
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1850,
       "y": 2195,
       "id": 2147492023
@@ -1131,7 +1131,7 @@
       "id": 2147492150
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3330,
       "y": 2220,
       "id": 2147492194
@@ -1143,7 +1143,7 @@
       "id": 2147492198
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1767,
       "y": 2226,
       "id": 2147492271
@@ -1179,7 +1179,7 @@
       "id": 2147492322
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1794,
       "y": 2255,
       "id": 2147492398
@@ -1227,7 +1227,7 @@
       "id": 2147492490
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1831,
       "y": 2289,
       "id": 2147492525
@@ -1275,7 +1275,7 @@
       "id": 2147492697
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 752,
       "y": 2382,
       "id": 2147492744
@@ -1311,7 +1311,7 @@
       "id": 2147492825
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 647,
       "y": 2404,
       "id": 2147492866
@@ -1341,7 +1341,7 @@
       "id": 2147492950
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 614,
       "y": 2451,
       "id": 2147492991
@@ -1353,7 +1353,7 @@
       "id": 2147493033
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3321,
       "y": 2417,
       "id": 2147493077
@@ -1419,7 +1419,7 @@
       "id": 2147493495
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3272,
       "y": 2565,
       "id": 2147493578
@@ -1461,7 +1461,7 @@
       "id": 2147493832
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 3326,
       "y": 2635,
       "id": 2147493833
@@ -1491,7 +1491,7 @@
       "id": 2147493995
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 531,
       "y": 2688,
       "id": 2147493997
@@ -1527,7 +1527,7 @@
       "id": 2147494124
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 632,
       "y": 2706,
       "id": 2147494127
@@ -1599,7 +1599,7 @@
       "id": 2147496550
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1616,
       "y": 3341,
       "id": 2147496551
@@ -1653,7 +1653,7 @@
       "id": 2147496808
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1380,
       "y": 3440,
       "id": 2147496921
@@ -1701,7 +1701,7 @@
       "id": 2147497180
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1626,
       "y": 3473,
       "id": 2147497182
@@ -1743,7 +1743,7 @@
       "id": 2147497425
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 1393,
       "y": 3550,
       "id": 2147497426
@@ -1791,7 +1791,7 @@
       "id": 2147498053
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2403,
       "y": 3854,
       "id": 2147498591
@@ -1845,7 +1845,7 @@
       "id": 2147498853
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2243,
       "y": 3950,
       "id": 2147498964
@@ -1893,7 +1893,7 @@
       "id": 2147499089
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2325,
       "y": 3966,
       "id": 2147499093
@@ -1917,7 +1917,7 @@
       "id": 2147499100
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2574,
       "y": 3966,
       "id": 2147499101
@@ -1947,7 +1947,7 @@
       "id": 2147499222
     },
     {
-      "typeId": "tree.alder",
+      "typeId": "tree.birch",
       "x": 2539,
       "y": 3999,
       "id": 2147499226

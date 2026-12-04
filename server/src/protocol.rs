@@ -1,3 +1,4 @@
+// Shared MapDoodad catalog includes tree.birch; reexported from rts-contract.
 // Observation Post kind conversion is shared with the simulation adapter.
 // observerAnalysis carries resource/army statistics; AI decision tags use ordinary all-chat.
 // replayResourceHistory also carries players[] with id, lifetimeSteel/lifetimeOil and absolute steel/oil, aliveSteel/aliveOil, lostSteel/lostOil, unitSteel/unitOil values for up to four players.

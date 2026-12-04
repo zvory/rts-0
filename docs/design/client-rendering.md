@@ -398,6 +398,13 @@ Back-to-front layer ids are exact:
 
 Each descriptor is `{id, order, space, visibilityPolicy, depthPolicy}`. Later work may add optional
 namespaced metadata but cannot rename/reorder layers or weaken visibility policy.
+Tree sprites use five normalized species (oak, Scots pine, Norway spruce, alder, silver birch),
+with equal alpha-weighted canopy area and retained deterministic size variation. Static tree
+shadows project four upright cutout cards and one horizontal card onto flat ground using the map
+sun. The five shared species textures are rebuilt only when the sun changes, readiness-tracked,
+and released with the renderer. Shadow extents participate in culling. These shadows do not yet
+intersect elevated terrain; canopies retain the existing shared world-Y depth and fog policy.
+
 Within Pixi's fog-gated world, tree canopies and unit body/overlay/effect containers share
 back-to-front world-Y ordering; tree understory and shadows remain below them, while selection, HP and private carried-item rosettes,
 and fog remain above. Any received ordinary unit occupying concealment, or overlapping a foreground

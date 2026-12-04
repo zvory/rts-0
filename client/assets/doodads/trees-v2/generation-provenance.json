@@ -1,0 +1,123 @@
+{
+  "status": "User approved 2026-12-04; dimension normalization and integration explicitly authorized",
+  "scope": "All five species integrated; authored roots and gameplay tree behavior retained.",
+  "generator": "built-in image_gen; one fresh call per species",
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGround": 55,
+    "tiltFromVertical": 35,
+    "azimuth": 35
+  },
+  "trunkTransformation": "On source full meshes: find lowest world-space foliage vertex as crownBase and source minimum Y as root. Compress vertices below crownBase by .5 along Y; translate the entire intact crown down by half the previous exposed length. Move root to Y0, rebake all four upright views plus horizontal.",
+  "models": [
+    {
+      "species": "oak",
+      "trunkChange": {
+        "rootY": -1.6368507146835327,
+        "crownBase": 2.916066884994507,
+        "exposedBefore": 4.5529175996780396,
+        "exposedAfter": 2.2764587998390198,
+        "ratio": 0.5
+      },
+      "cards": 5,
+      "triangles": 10,
+      "prompt": "prompts/oak.json",
+      "rawImage": "sprites/oak-raw.png"
+    },
+    {
+      "species": "pine",
+      "trunkChange": {
+        "rootY": -0.9251686930656433,
+        "crownBase": 6.610742092132568,
+        "exposedBefore": 7.535910785198212,
+        "exposedAfter": 3.767955392599106,
+        "ratio": 0.5
+      },
+      "cards": 5,
+      "triangles": 10,
+      "prompt": "prompts/pine.json",
+      "rawImage": "sprites/pine-raw.png"
+    },
+    {
+      "species": "spruce",
+      "trunkChange": {
+        "rootY": -1.1390825510025024,
+        "crownBase": -0.13532449305057526,
+        "exposedBefore": 1.0037580579519272,
+        "exposedAfter": 0.5018790289759636,
+        "ratio": 0.5
+      },
+      "cards": 5,
+      "triangles": 10,
+      "prompt": "prompts/spruce.json",
+      "rawImage": "sprites/spruce-raw.png"
+    },
+    {
+      "species": "alder",
+      "trunkChange": {
+        "rootY": -0.8390675783157349,
+        "crownBase": 3.2717368602752686,
+        "exposedBefore": 4.110804438591003,
+        "exposedAfter": 2.0554022192955017,
+        "ratio": 0.5
+      },
+      "cards": 5,
+      "triangles": 10,
+      "prompt": "prompts/alder.json",
+      "rawImage": "sprites/alder-raw.png"
+    },
+    {
+      "species": "birch",
+      "trunkChange": {
+        "rootY": -0.5591378211975098,
+        "crownBase": 2.8229849338531494,
+        "exposedBefore": 3.382122755050659,
+        "exposedAfter": 1.6910613775253296,
+        "ratio": 0.5
+      },
+      "cards": 5,
+      "triangles": 10,
+      "prompt": "prompts/birch.json",
+      "rawImage": "sprites/birch-raw.png"
+    }
+  ],
+  "shadowProjection": {
+    "worldPixelsPerModelUnit": 10.5,
+    "sun": "Actual renderer map sun azimuth/elevation; alpha-cutout affine projection refreshed when sun changes.",
+    "opacity": 0.32,
+    "receiver": "Flat ground only; no uneven terrain intersection.",
+    "scale": "Sprite extents calibrated from corresponding model guide; exact crown pixels remain an approximation."
+  },
+  "speciesCaveat": "Alder model remains the previously disclosed beech-derived stand-in. Its generated sprite was explicitly prompted as black alder.",
+  "processing": "Preserved generated alpha; crop at alpha>40, proportionally fit240x300, bottom-center at y310 on transparent256x320; no painted alpha masks or shadow baked into sprite.",
+  "checks": {
+    "geometry": "All five models have ten triangles and exposed trunk ratio exactly .5.",
+    "architecture": "node scripts/check-client-architecture.mjs passed",
+    "syntax": "node --check for changed render modules passed",
+    "captureReady": true,
+    "renderErrors": []
+  },
+  "preview": {
+    "available": true,
+    "url": "http://olympus.tail6943f.ts.net:8091/p/q0L1BQqiNt7lYUgPlUg334d1/short-trunk-trees-grass-2026-12-04T19-51-01-919Z.png",
+    "mimeType": "image/png",
+    "bytes": 1514523,
+    "expiresAt": 1796500262402,
+    "availability": "available for at least 24 hours after publication",
+    "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+  },
+  "image": "in-game.png",
+  "hashes": {
+    "sprites/spruce-raw.png": "c0fc3aea23f1245b79d0284cbfcf960311b5f31a516b72de85faf9328841777e",
+    "sprites/pine-raw.png": "32ccca3e91883f943b8dba57427d81b6022fab6cb6f1facb5806ef3cb58c66c9",
+    "sprites/birch-raw.png": "a304d3d6fccf195b90fba4694bc936424d19a7d17e6e562bfc7a89249933082d",
+    "sprites/oak-raw.png": "a60ea71951e1d9ea8fcd976b1bad90ae1732fef2f4a16b3c11ab449a511bcd76",
+    "sprites/alder-raw.png": "dae56b9e4101c5f352d58313ca814eba7c028bce2d4ddbd08ed97356ffcc6a54",
+    "models/oak.glb": "a5a04374baa7a847e5aa9bb9e40fa224d3010668dc36d82fb262d38b30b611d4",
+    "models/pine.glb": "9b8a15cbe8f02a3d75c0ac735f5429a6dbec81edd38c854aa322d028ed4e9492",
+    "models/alder.glb": "a99e60fca64ea3d53e4a3cbf8338bbd9a73b84528f904e2a54fe9d234505f4cf",
+    "models/spruce.glb": "ee4a59d77128c16a6539c7e66addd365241a47ff4c827fbf13f036a1e58fb769",
+    "models/birch.glb": "da43345fdf76713361ce63410f54bc452b1a294fa8a56cf9968cfdc2efcc08e3"
+  },
+  "normalization": "See normalization.json; target6400 alpha-weighted world canopy pixels excluding bottom40 packed pixels. Same uniform scale applied to shadow model."
+}

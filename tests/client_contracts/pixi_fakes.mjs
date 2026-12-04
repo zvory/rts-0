@@ -332,6 +332,8 @@ function fakeCanvasContext(canvas) {
     }),
     save() {},
     restore() {},
+    setTransform() {},
+    resetTransform() {},
     translate() {},
     rotate() {},
     scale() {},
