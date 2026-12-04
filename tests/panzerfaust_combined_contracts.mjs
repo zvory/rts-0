@@ -37,7 +37,7 @@ for(let h=0;h<16;h++){
  const context={frameStripMoving:true};
  const actual=route.call(renderer,e,context),expected=selectPanzerfaustPage(family,e,context);
  assert.equal(actual.strip.image,expected.strip.image,'normal route keeps the approved artwork');
- assert.equal(actual.strip.worldScale,expected.strip.worldScale*.7,'normal route applies the approved infantry calibration');
+ assert.equal(actual.strip.worldScale,expected.strip.worldScale*(.7*1.1),'normal route applies the approved infantry enlargement');
  assert.equal(route.call(renderer,{...e,panzerfaustLoaded:false},context).strip,actual.strip,'spent loadout keeps the same family');
 }
 renderer._experimentalGraphicsEnabled=false;
