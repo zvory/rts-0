@@ -10,7 +10,7 @@ import { cliffBakeSignature, CLIFF_BAKE_VERSION } from '../../client/src/rendere
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = path.join(root, 'client/assets/cliff-bakes');
-const sourceFiles = ['cliff_contour.js','cliff_rock_material.js','cliff_variant.js','shared.js','vendor/fast_noise_lite/FastNoiseLite.js'];
+const sourceFiles = ['cliff_contour.js','cliff_rock_material.js','cliff_variant.js','unified_gpu_shadows.js','shared.js','vendor/fast_noise_lite/FastNoiseLite.js'];
 const sourceHash = createHash('sha256');
 for (const file of sourceFiles) {
   let source = fs.readFileSync(path.join(root,'client/src/renderer',file),'utf8');
