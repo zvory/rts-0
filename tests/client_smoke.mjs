@@ -257,21 +257,6 @@ try {
 
   await page.waitForSelector("#viewport canvas", { timeout: 5000 });
   await page.waitForFunction(() => window.__rtsRenderWorkerStats?.backendInfo?.backend === "webgl", { timeout: 5000 });
-  // A mounted canvas/backend is not a presented scene. The experimental cliff
-  // bake is a known load-time cost; isolate that bounded startup wait from the
-  // unchanged 10s camera-response assertion below.
-  const firstSceneStartedAt = Date.now();
-  await page.waitForFunction(() => window.__rts.match.input.selectionScene?.frameId > 0,
-    { timeout: 300000 }).catch(async error => {
-    const startup = await page.evaluate(() => ({
-      worker: window.__rtsRenderWorkerStats,
-      frameId: window.__rts.match.input.selectionScene?.frameId ?? 0,
-    }));
-    throw new Error(`First rendered scene did not become ready: ${JSON.stringify({
-      startup, consoleErrors, pageErrors, responseErrors,
-    })}`, { cause: error });
-  });
-  console.log(`Client first-scene startup: ${Date.now() - firstSceneStartedAt}ms`);
   const workerBackend = await page.evaluate(() => window.__rtsRenderWorkerStats);
   ok(workerBackend.mode === "pixi-webgl-module-worker" && workerBackend.backendInfo.pixiVersion === "8.19.0",
     `sole Pixi module worker owns WebGL (v${workerBackend.backendInfo.pixiVersion})`);
@@ -346,6 +331,24 @@ try {
     own.resourceDepot === 1 && own.workers === 1 && own.completedSteelMines >= 6 && own.steelMines >= 6,
     `client sees own Resource Depot + Engineer + at least 6 completed Steel Mines as automatic production advances (${JSON.stringify(own)})`,
   );
+
+  // Assert the initial economy above before the accelerated server can deplete
+  // its starting mines during the experimental renderer's first-scene bake.
+  // A mounted canvas/backend is not a presented scene. The experimental cliff
+  // bake is a known load-time cost; isolate that bounded startup wait from the
+  // unchanged 10s camera-response assertion below.
+  const firstSceneStartedAt = Date.now();
+  await page.waitForFunction(() => window.__rts.match.input.selectionScene?.frameId > 0,
+    { timeout: 300000 }).catch(async error => {
+    const startup = await page.evaluate(() => ({
+      worker: window.__rtsRenderWorkerStats,
+      frameId: window.__rts.match.input.selectionScene?.frameId ?? 0,
+    }));
+    throw new Error(`First rendered scene did not become ready: ${JSON.stringify({
+      startup, consoleErrors, pageErrors, responseErrors,
+    })}`, { cause: error });
+  });
+  console.log(`Client first-scene startup: ${Date.now() - firstSceneStartedAt}ms`);
 
   await page.waitForFunction(() => {
     const wasm = window.__rtsPredictionDebug?.wasm;
