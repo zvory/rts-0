@@ -45,7 +45,9 @@ pub(in crate::game) fn advance(
                 e.order(),
                 Order::Idle | Order::HoldPosition | Order::AttackMove(_)
             )
-            && e.queued_orders().is_empty();
+            // Future intents do not change the current attack-move's engagement policy.
+            // Idle/hold must still yield to an order waiting for promotion this tick.
+            && (matches!(e.order(), Order::AttackMove(_)) || e.queued_orders().is_empty());
         let aim = e.combat.as_ref().and_then(|c| c.mortar_aim);
         if !enabled {
             if let Some(e) = entities.get_mut(id) {

@@ -495,6 +495,50 @@ fn mortar_autocast_requires_research() {
 }
 
 #[test]
+fn mortar_autocast_attack_move_engages_with_future_orders_queued() {
+    let (mut game, mortar, enemy, _) = autocast_fixture();
+    let destination = game.state.map.tile_center(20, 8);
+    game.enqueue(
+        1,
+        Command::AttackMove {
+            units: vec![mortar],
+            x: destination.0,
+            y: destination.1,
+            queued: false,
+        },
+    );
+    game.enqueue(
+        1,
+        Command::Move {
+            units: vec![mortar],
+            x: destination.0,
+            y: destination.1 + 96.0,
+            queued: true,
+        },
+    );
+    let origin = {
+        let e = game.state.entities.get(mortar).unwrap();
+        (e.pos_x(), e.pos_y())
+    };
+    game.tick();
+    let e = game.state.entities.get(mortar).unwrap();
+    assert!(e.combat.as_ref().unwrap().mortar_aim.is_some());
+    assert_eq!((e.pos_x(), e.pos_y()), origin);
+    assert_eq!(e.queued_orders().len(), 1);
+    for _ in 1..config::TICK_HZ {
+        assert_eq!(mortar_launch_count(&game.tick(), 1, mortar), 0);
+    }
+    assert_eq!(mortar_launch_count(&game.tick(), 1, mortar), 1);
+    game.state.entities.remove(enemy);
+    for _ in 0..5 {
+        game.tick();
+    }
+    let e = game.state.entities.get(mortar).unwrap();
+    assert_ne!((e.pos_x(), e.pos_y()), origin);
+    assert_eq!(e.queued_orders().len(), 1);
+}
+
+#[test]
 fn mortar_autocast_research_uses_requested_building_cost_and_duration() {
     let def = crate::game::upgrade::definition(UpgradeKind::MortarAutocast);
     assert_eq!(def.researched_at, EntityKind::EngineeringComplex);
