@@ -321,6 +321,7 @@ pub(crate) fn unit_clear_obstacle_area_target(
         .entities
         .iter()
         .filter(|target| target.hp > 0 && target.is_neutral_obstacle())
+        .filter(|target| target.kind == EntityKind::TankTrap)
         .filter_map(|target| {
             let dx = target.pos_x() - objective.center_x;
             let dy = target.pos_y() - objective.center_y;
