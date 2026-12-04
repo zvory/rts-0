@@ -1,4 +1,4 @@
-import { STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH, directionalInfantryGroundOffset } from "../config.js";
+import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH, directionalInfantryGroundOffset } from "../config.js";
 import { KIND, isBuilding, isResource, isUnit } from "../protocol.js";
 import { clickGeometry } from "./click_geometry.js";
 import { DEFAULT_HIT_RADIUS, DEFAULT_TILE_SIZE } from "./constants.js";
@@ -82,23 +82,24 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     : Math.max(8, size);
   const pointClick = clickGeometry(entity, footprint);
   if (experimentalGraphicsEnabled && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
+    const bodyScale = DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER;
     // Authored body bounds only; collision, marquee and selection rings keep the ground footprint.
     pointClick.uprightClick = true;
     const groundY = entity.y + directionalInfantryGroundOffset(entity);
     pointClick.uprightAnchor = Object.freeze({x: entity.x, y: groundY, heightPx: 0});
-    pointClick.clickFootprint = polygonFootprint(entity.x, groundY - 20, 28, 52, 0);
-    pointClick.directClickFootprint = polygonFootprint(entity.x, groundY - 20, 22, 46, 0);
+    pointClick.clickFootprint = polygonFootprint(entity.x, groundY - 20 * bodyScale, 28 * bodyScale, 52 * bodyScale, 0);
+    pointClick.directClickFootprint = polygonFootprint(entity.x, groundY - 20 * bodyScale, 22 * bodyScale, 46 * bodyScale, 0);
     if(entity.kind===KIND.MACHINE_GUNNER && entity.setupState==="deployed" && !(Number(entity.occupiedTrenchId)>0)){
       const facing=Number.isFinite(entity.weaponFacing)?entity.weaponFacing:entity.facing||0;pointClick.uprightClick=false;
-      pointClick.clickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,groundY-Math.sin(facing)*4,58,22,facing);
-      pointClick.directClickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4,groundY-Math.sin(facing)*4,54,18,facing);
+      pointClick.clickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4*bodyScale,groundY-Math.sin(facing)*4*bodyScale,58*bodyScale,22*bodyScale,facing);
+      pointClick.directClickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4*bodyScale,groundY-Math.sin(facing)*4*bodyScale,54*bodyScale,18*bodyScale,facing);
     }
     if (Number.isInteger(Number(entity.occupiedTrenchId)) && Number(entity.occupiedTrenchId) > 0) {
       const { sinkPx, clipY, scale } = EXPERIMENTAL_RIFLEMAN_TRENCH;
       const box = (width, height) => {
-        const top = (-20 - height / 2 + sinkPx) * scale;
-        const bottom = clipY * scale;
-        return polygonFootprint(entity.x, entity.y + (top + bottom) / 2, width * scale, bottom - top, 0);
+        const top = (-20 - height / 2 + sinkPx) * scale * bodyScale;
+        const bottom = clipY * scale * bodyScale;
+        return polygonFootprint(entity.x, entity.y + (top + bottom) / 2, width * scale * bodyScale, bottom - top, 0);
       };
       pointClick.clickFootprint = box(28, 52);
       pointClick.directClickFootprint = box(22, 46);

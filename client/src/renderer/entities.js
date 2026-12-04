@@ -11,6 +11,7 @@ import {
   EXPERIMENTAL_RIFLEMAN_TRENCH,
   STATS,
   entityBodyRadius,
+  unitSelectionPadding,
   INFANTRY_SELECTION_OVAL_FLATTENING,
   DISCIPLE_INSIGHT_REQUIRED,
   DISCIPLE_EVOLVED_INSIGHT_CAP,
@@ -276,7 +277,7 @@ export function _ringRadius(e) {
     const body = tankBodyVisual(stat);
     return { rx: body.halfLen + 7, ry: body.halfWidth + 7, cy: 2 };
   }
-  const r = (entityBodyRadius(e) || 9) + 6;
+  const r = (entityBodyRadius(e) || 9) + unitSelectionPadding(e);
   const strip = renderedBoundedFrameStrip(this, e)?.strip
     || this._experimentalRiflemanFrameStrip?.(e)?.strip;
   return { rx: r, ry: r * INFANTRY_SELECTION_OVAL_FLATTENING, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation || strip?.directional?.setupFrames > 0 ? 0 : r * 0.36 };

@@ -4,6 +4,13 @@
 import { KIND, TERRAIN } from "../protocol.js";
 import { entityBodyRadius } from "./rules_mirror.js";
 
+// Approved readability enlargement; physical radii are mirrored separately in STATS.
+export const DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER = 1.1;
+export function unitSelectionPadding(entity) {
+  return 6 * ([KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER].includes(entity?.kind)
+    ? DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER : 1);
+}
+
 export const INFANTRY_SELECTION_OVAL_FLATTENING = 0.68;
 // Presentation anchor only: collision, command positions and the oval stay put.
 export function directionalInfantryGroundOffset(entity, occupiedTrench = false, context = {}) {
@@ -12,7 +19,7 @@ export function directionalInfantryGroundOffset(entity, occupiedTrench = false, 
   if (entity?.kind === KIND.MACHINE_GUNNER && (entity.setupState === "deployed"
       || (["setting_up", "tearing_down"].includes(entity.setupState)
         && Number(context.setupVisual?.frameProgress ?? context.setupVisual?.prongFactor) >= 0.5))) return 0;
-  return ((entityBodyRadius(entity) || 9) + 6) * INFANTRY_SELECTION_OVAL_FLATTENING;
+  return ((entityBodyRadius(entity) || 9) + unitSelectionPadding(entity)) * INFANTRY_SELECTION_OVAL_FLATTENING;
 }
 
 export const MORTAR_IMPACT_DURATION_MS = 500;

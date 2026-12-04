@@ -179,7 +179,7 @@ function scene(entities, projection = orthographic(), options = {}) {
   const proxy = built.proxies[0];
   assert(proxy.selectClass === "unit", "unit proxies expose a renderer-neutral select class");
   assert(proxy.footprint.kind === "circle", "ordinary unit proxies use mirrored circular footprints");
-  assert(proxy.anchor.heightPx === 9, "unit proxy anchor height uses the mirrored selection size");
+  assert(proxy.anchor.heightPx === 9.9, "unit proxy anchor height uses the mirrored selection size");
   source.x = 300;
   source.orderPlan[0].x = 999;
   assert(proxy.anchor.x === 100, "SelectionScene proxy anchors detach from later entity movement");
