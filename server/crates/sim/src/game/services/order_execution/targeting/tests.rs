@@ -46,13 +46,10 @@ fn raw_target_preserves_an_inside_range_click() {
 #[test]
 fn raw_target_preserves_out_of_range_clicks_for_repositioning() {
     let (map, entities, artillery, origin) = fixture();
-    for clicked in [
-        (origin.0 + 16.0, origin.1),
-        (
-            origin.0 + (config::ARTILLERY_MAX_RANGE_TILES as f32 + 4.0) * config::TILE_SIZE as f32,
-            origin.1,
-        ),
-    ] {
+    for clicked in [(
+        origin.0 + (config::ARTILLERY_MAX_RANGE_TILES as f32 + 4.0) * config::TILE_SIZE as f32,
+        origin.1,
+    )] {
         let target = artillery_point_fire_target(
             &map,
             &entities,

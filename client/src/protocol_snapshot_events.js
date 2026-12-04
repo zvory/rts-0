@@ -80,9 +80,10 @@ export function decodeCompactEvent(record, index) {
       };
     }
     case EVENT.MORTAR_WARNING:
-      requireLength(fields, 5, `mortar warning event ${index}`);
+      requireLength(fields, 6, `mortar warning event ${index}`);
       return {
         e: EVENT.MORTAR_WARNING,
+        tentative: fields[5] === true,
         x: readNumber(fields[1], "event.mortarWarning.x"),
         y: readNumber(fields[2], "event.mortarWarning.y"),
         radiusTiles: readNumber(fields[3], "event.mortarWarning.radiusTiles"),

@@ -224,26 +224,27 @@ pub(crate) fn run_tick(
             perf.record_pathing(record);
         }
     }
-    crate::perf::timed(perf.as_deref_mut(), "artillery_attack_move", || {
-        services::artillery_attack_move::run(
-            map,
-            entities,
-            players,
-            &pre_command.spatial,
-            &mut coordinator,
-            artillery_shells,
-            firing_reveals,
-            events,
-            fog,
-            smokes,
-            tick,
-        );
-    });
+
     crate::perf::timed(perf.as_deref_mut(), "stationary_attack_move", || {
         services::combat::hold_attack_move_engagements(map, entities, &teams, fog, smokes);
     });
     services::tournament::advance(entities, players, rng, &coordinator);
     services::shop_items::refresh_breakthrough_auras(entities, &teams);
+    crate::game::mortar::advance(
+        entities,
+        &|owner| {
+            players
+                .iter()
+                .any(|p| p.id == owner && p.has_upgrade(UpgradeKind::MortarAutocast))
+        },
+        &teams,
+        map,
+        fog,
+        smokes,
+        mortar_shells,
+        events,
+        tick,
+    );
     crate::perf::timed(perf.as_deref_mut(), "movement", || {
         services::movement::movement_system_with_context(
             map,

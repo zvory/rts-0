@@ -67,8 +67,8 @@ fn default_catalog_routes_current_tech_tree() {
     assert!(!catalog.can_act_as_production_anchor(EntityKind::PumpJack));
     assert!(!catalog.can_act_as_production_anchor(EntityKind::SteelMine));
     assert!(catalog.allows_ability(AbilityKind::Smoke, EntityKind::ScoutCar));
-    assert!(catalog.allows_ability(AbilityKind::PointFire, ARTILLERY_ABILITY_CARRIERS[0]));
-    assert!(catalog.allows_ability(AbilityKind::BlanketFire, ARTILLERY_ABILITY_CARRIERS[0]));
+    assert!(!catalog.allows_ability(AbilityKind::PointFire, EntityKind::Artillery));
+    assert!(!catalog.allows_ability(AbilityKind::BlanketFire, EntityKind::Artillery));
     for carrier in SCOUT_PLANE_ABILITY_CARRIERS {
         assert!(catalog.allows_ability(AbilityKind::ScoutPlane, *carrier));
     }
