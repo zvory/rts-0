@@ -96,7 +96,10 @@ for(let page=0;page<4;page++){
     for(let p=0;p<mask.length;p++)if(!mask[p])for(let c=0;c<4;c++)if(png.data[p*4+c]!==reference.data[p*4+c])changedOutsideUpper++;
     cell=extractCell(png,{columns:1,rows:1,column:0,row:0});pivot=s.pivot;diameter=s.diameter;
    }
-   const units=1.04*14/diameter;
+   // User-approved option C: mean neighboring packed bounds area; keep deployed size.
+   const candidateFactor=Math.sqrt(((55*115+104*78)/2)/(107*155));
+   const reviewScale=heading==='ssw'&&action==='setup'?candidateFactor+(1-candidateFactor)*phase/7:1;
+   const units=1.04*14/diameter*reviewScale;
    const packed=rasterizeInfantryFrame({cell,sourceWorldUnitsPerPixel:units,sourcePivot:pivot,texturePivot:[128,128],target,frame,columns,frameWidth:size});
    if(packed.clipped||cell.border||cell.paint.length<20)throw Error('Invalid painted cell '+heading+'/'+action+'/'+phase);
    bounds[frame]=packed.bounds;origins[frame]=[128,128];directions[frame]=d;
@@ -111,7 +114,7 @@ for(let page=0;page<4;page++){
  const neutral=new PNG({width,height});neutral.data.set(composeTeamPaintRgba(target.fixed.data,target.paint.data,0xffffff));
  for(const team of [0xffffff,0x0072b2,0xd55e00]){const pixels=composeTeamPaintRgba(target.fixed.data,target.paint.data,team);for(let i=3;i<pixels.length;i+=4)maxAlphaError=Math.max(maxAlphaError,Math.abs(pixels[i]-target.coverage.data[i]));}
  const base='/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p'+page+'/';
- const strip={...MODEL_GEOMETRY[page],image:base+'neutral.png',imageVersion:page===1?'all-painted-ssw-approved-3-p1':'all-painted-calibrated-2-p'+page,frameOrigins:origins,frameDirections:directions,poseGeometry:{frameBounds:bounds,muzzleByFrame:muzzles},teamPaint:{baseImage:base+'fixed.png',paintImage:base+'paint.png'},modelReferenceHeadings:[]};
+ const strip={...MODEL_GEOMETRY[page],image:base+'neutral.png',imageVersion:page===1?'all-painted-ssw-size-c-4-p1':'all-painted-calibrated-2-p'+page,frameOrigins:origins,frameDirections:directions,poseGeometry:{frameBounds:bounds,muzzleByFrame:muzzles},teamPaint:{baseImage:base+'fixed.png',paintImage:base+'paint.png'},modelReferenceHeadings:[]};
  strips.push(strip);
  const colored=new PNG({width,height});colored.data.set(composeTeamPaintRgba(target.fixed.data,target.paint.data,0x0072b2));
  for(let d=0;d<4;d++){const index=d*4+page;PNG.bitblt(colored,preview,(4+d)%columns*size,0,size,size,index%4*size,Math.floor(index/4)*size);}
@@ -120,7 +123,7 @@ for(let page=0;page<4;page++){
  for(const[file,bytes]of outputs){const path=root+'/generated/p'+page+'/'+file;if(check){if(!fs.readFileSync(path).equals(bytes))throw Error('Stale '+path);}else fs.writeFileSync(path,bytes);}
 }
 if(changedOutsideUpper||maxAlphaError>1)throw Error('Recoil/alpha invariant failed');
-const manifest={sswRegistration:alignment,status:'candidate-user-visual-review-required',headings,freshPaintedDirections:14,preservedApprovedDirections:['ne','sw'],approvedArtRecalibrated:true,approvedScaleCorrections:records.filter(r=>['ne','sw'].includes(r.heading)).map(r=>({heading:r.heading,previousWorldWheelDiameter:r.wheelDiameterSourcePixels*14/75*.75,targetWorldWheelDiameter:1.04*14*.75,scaleFactor:1.04*75/r.wheelDiameterSourcePixels})),modelSubstitutions:0,frames:224,camera,globalRuntimeSizeFactor:.75,changedPixelsOutsideUpper:changedOutsideUpper,maxAlphaError,calibration:'Physical 1.04m tire major axis; shared setup scale per direction, axle ground registration. No whole-outline fitting.',records};
+const manifest={sswPackedScaleCorrection:{factor:Math.sqrt(((55*115+104*78)/2)/(107*155)),setupInterpolation:'linear to unchanged deployed scale',approval:'option C, 2026-12-04'},sswRegistration:alignment,status:'candidate-user-visual-review-required',headings,freshPaintedDirections:14,preservedApprovedDirections:['ne','sw'],approvedArtRecalibrated:true,approvedScaleCorrections:records.filter(r=>['ne','sw'].includes(r.heading)).map(r=>({heading:r.heading,previousWorldWheelDiameter:r.wheelDiameterSourcePixels*14/75*.75,targetWorldWheelDiameter:1.04*14*.75,scaleFactor:1.04*75/r.wheelDiameterSourcePixels})),modelSubstitutions:0,frames:224,camera,globalRuntimeSizeFactor:.75,changedPixelsOutsideUpper:changedOutsideUpper,maxAlphaError,calibration:'Physical 1.04m tire major axis; shared setup scale per direction, axle ground registration. No whole-outline fitting.',records};
 const outputs=new Map([['generated/manifest.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n')],['generated/directions-review.png',PNG.sync.write(preview)],['../../../../client/src/renderer/rigs/anti_tank_all_painted_metadata.js',Buffer.from('export const STRIPS = '+JSON.stringify(strips)+';\n')]]);
 for(const[file,bytes]of outputs){const path=root+'/'+file;if(check){if(!fs.readFileSync(path).equals(bytes))throw Error('Stale '+path);}else fs.writeFileSync(path,bytes);}
 console.log(JSON.stringify({directions:16,freshDirections:14,preservedApprovedDirections:2,frames:224,pages:4,maxAlphaError,changedOutsideUpper,barrelErrors:records.map(r=>[r.heading,+r.barrelAxisErrorDegrees.toFixed(2)])}));
