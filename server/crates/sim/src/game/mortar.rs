@@ -1,7 +1,7 @@
 use rts_rules::math::{Coord, GameplayMath as _};
 #[path = "mortar_launch.rs"]
 mod launch;
-use launch::emit_launch;
+pub(crate) use launch::emit_launch;
 
 use std::collections::HashMap;
 

@@ -253,8 +253,14 @@ pub(crate) fn launch_world_ability(
             let Some(caster_pos) = entities.get(caster).map(|e| (e.pos_x(), e.pos_y())) else {
                 return false;
             };
-            let delay_ticks =
-                smoke_launch_delay_ticks(map, caster_pos.0, caster_pos.1, ability, x, y);
+            let mortar = entities
+                .get(caster)
+                .is_some_and(|e| e.kind == EntityKind::MortarTeam);
+            let delay_ticks = if mortar {
+                config::MORTAR_MANUAL_SHELL_DELAY_TICKS
+            } else {
+                smoke_launch_delay_ticks(map, caster_pos.0, caster_pos.1, ability, x, y)
+            };
             let Some(e) = entities.get_mut(caster) else {
                 return false;
             };
@@ -286,17 +292,32 @@ pub(crate) fn launch_world_ability(
                 duration_ticks,
                 tick.saturating_add(delay_ticks),
             );
-            for pid in events.keys().copied().collect::<Vec<_>>() {
-                if !teams.same_team_or_same_owner(pid, player) {
-                    continue;
-                }
-                events.entry(pid).or_default().push(Event::SmokeLaunch {
-                    from_x: caster_pos.0,
-                    from_y: caster_pos.1,
-                    to_x: x,
-                    to_y: y,
+            if mortar {
+                crate::game::mortar::emit_launch(
+                    events,
+                    teams,
+                    player,
+                    caster,
+                    caster_pos.0,
+                    caster_pos.1,
+                    x,
+                    y,
                     delay_ticks,
-                });
+                    false,
+                );
+            } else {
+                for pid in events.keys().copied().collect::<Vec<_>>() {
+                    if !teams.same_team_or_same_owner(pid, player) {
+                        continue;
+                    }
+                    events.entry(pid).or_default().push(Event::SmokeLaunch {
+                        from_x: caster_pos.0,
+                        from_y: caster_pos.1,
+                        to_x: x,
+                        to_y: y,
+                        delay_ticks,
+                    });
+                }
             }
             notice_positioned(
                 events,

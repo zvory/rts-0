@@ -625,7 +625,7 @@ profiles and explicit activation/autocast policy instead of being folded into de
   Works. Scout Cars remain immediately trainable from Vehicle Works; Command Cars require only a
   completed Engineering Complex and do not require Tank Production.
 - **Smoke Plus** (Engineering Complex research, protocol id `smoke_plus`): costs 150 steel / 150 oil and
-  takes 600 ticks (~20s). Once complete, future Scout Car Smoke casts by that player use a 4-tile
+  takes 600 ticks (~20s). Once complete, future Scout Car and Mortar Smoke casts by that player use a 4-tile
   cloud radius and last 10 seconds instead of the base 2.25-tile radius and 5-second duration.
 - **Scout Plane** (Engineering Complex research, protocol id `scout_plane_unlock`): costs 100 steel /
   200 oil and takes 600 ticks (~20s). Once complete, Command Cars owned by that
@@ -665,8 +665,8 @@ profiles and explicit activation/autocast policy instead of being folded into de
   self-targeted, has no resource cost or cooldown, consumes the nearest owned living Golem within 2
   tiles, and heals Ekat to full HP. Existing prototype combat abilities remain directly available
   until the Ekat tech-unlock building slice replaces them.
-- **Scout Car Smoke** (hotkey `D`): Scout cars have a targeted smoke-grenade ability once their
-  player completes an Engineering Complex; no completed Gun Works is required. Each scout car holds up to
+- **Scout Car and Mortar Smoke** (hotkey `D`): Scout cars and mortar teams have a targeted smoke-grenade ability once their
+  player completes an Engineering Complex; no completed Gun Works is required. Each carrier holds up to
   2 Smoke charges and has unlimited lifetime uses. Smoke has no steel or oil cost and no activation
   cooldown, so both stored charges can be cast back-to-back. Spending the first charge starts a
   sequential recharge queue: one missing charge returns after 15 seconds, and a second missing
@@ -674,6 +674,10 @@ profiles and explicit activation/autocast policy instead of being folded into de
   to 100 ms at max range, scaling down for closer targets. Cloud radius: 2.25 tiles. Cloud duration:
   5 seconds. After Smoke Plus research, future casts by that player use a 4-tile
   radius and 10-second duration.
+  Mortars use the same range, charges, recharge, cloud stats, and movement-preserving orders.
+  Their smoke travels with the normal mortar shell flight time and launch presentation before
+  deploying, without consuming or checking the regular weapon firing cooldown. Scout cars retain
+  their short canister delay.
   Expected role: an offensive tool for closing on long-range defenses; push a scout car forward,
   place smoke between the advance and the anti-tank gun / machine-gun nest, then move mobile units through
   the resulting dead zone. Active smoke is neutral world state: it blocks authoritative fog and
