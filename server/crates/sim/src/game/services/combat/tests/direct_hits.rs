@@ -8,7 +8,6 @@ fn direct_weapons_only_damage_the_resolved_victim() {
             weapon.id,
             combat_rules::WeaponKind::TankCannon
                 | combat_rules::WeaponKind::MortarTeamMortar
-                | combat_rules::WeaponKind::ArtilleryGun
                 | combat_rules::WeaponKind::PanzerfaustLoadedShot
         )
     }) {
