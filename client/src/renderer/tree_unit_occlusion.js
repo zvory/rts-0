@@ -1,3 +1,4 @@
+import { observationPostOccluders, observationPostsOccludeUnit } from "./observation_post_occlusion.js";
 import { isUnit } from "../protocol.js";
 import { _tintFor } from "./entities.js";
 import { liveRigKeyForEntity } from "./rigs/live_routing.js";
@@ -9,7 +10,7 @@ const FOREST_OUTLINE_POOL_NAMES = Object.freeze([
 ]);
 
 /**
- * Duplicate the actual presented unit rig when the authoritative concealment mask obscures it.
+ * Duplicate the presented unit rig for concealment tiles or opaque foreground tower art.
  * Enemy admission remains server/fog-owned: this pass only sees the filtered entity list.
  */
 export function _drawConcealmentTileUnitOutlines(entities, state, colorByOwner, options = {}) {
@@ -20,9 +21,11 @@ export function _drawConcealmentTileUnitOutlines(entities, state, colorByOwner, 
   }
   if (!Array.isArray(entities)) return 0;
   let count = 0;
+  const posts = observationPostOccluders(this, entities);
   for (const entity of entities) {
     if (!isUnit(entity?.kind) || entity.visionOnly) continue;
-    if (!concealmentTilesOccludeUnit(this._map, entity, unitConcealmentOutlineRadius(entity))) continue;
+    if (!concealmentTilesOccludeUnit(this._map, entity, unitConcealmentOutlineRadius(entity))
+      && !observationPostsOccludeUnit(this, entity, posts)) continue;
     const renderContext = options.renderContexts?.get?.(entity.id);
     if (!renderContext) continue;
     if (drawActualUnitOutline.call(this, entity, state, colorByOwner, {
