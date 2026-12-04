@@ -174,6 +174,7 @@ await import("./client_contracts/map_editor_terrain_layer_contracts.mjs");
 await import("./client_contracts/map_editor_symmetry_contracts.mjs");
 await import("./client_contracts/map_editor_resource_patch_contracts.mjs");
 await import("./client_contracts/map_editor_forest_overlay_contracts.mjs");
+await import("./client_contracts/forest_map_bake_contracts.mjs");
 await import("./client_contracts/map_editor_doodad_brush_contracts.mjs");
 await import("./client_contracts/map_author_analysis_contracts.mjs");
 await import("./client_contracts/map_preview_contracts.mjs");
