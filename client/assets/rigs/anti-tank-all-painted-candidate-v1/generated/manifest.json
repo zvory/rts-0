@@ -1,4 +1,9 @@
 {
+  "sswPackedScaleCorrection": {
+    "factor": 0.6597292544498592,
+    "setupInterpolation": "linear to unchanged deployed scale",
+    "approval": "option C, 2026-12-04"
+  },
   "sswRegistration": {
     "baseShift": [
       31,
