@@ -504,9 +504,9 @@ profiles and explicit activation/autocast policy instead of being folded into de
   land exactly on the clicked point, including in fog.
   Mortar impacts apply the same damage to friendly and enemy units/buildings, and manual fire
   remains unrestricted even when the selected impact point would hit same-team units or buildings.
-- anti-tank guns have full range and reload speed while deployed, with `ANTI_TANK_GUN_DEPLOYED_RANGE_TILES = 20` and
+- anti-tank guns have full range and reload speed while deployed, with `ANTI_TANK_GUN_DEPLOYED_RANGE_TILES = 22` and
   `ANTI_TANK_GUN_FIELD_OF_FIRE_RAD = 40 degrees total`. Packed, setting-up, and tearing-down guns
-  can fire once aimed, with half deployed range (10 tiles), double cooldown (288 ticks), and unchanged damage. AT guns cannot target Workers, Golems, Novices, Riflemen,
+  cannot fire, including with Haste. Deployed base cooldown is 105 ticks (3.5 seconds). AT guns cannot target Workers, Golems, Novices, Riflemen,
   Panzerfausts, or Machine Gunners, either automatically or through direct Attack orders.
   Adepts, Masters, crewed support weapons, vehicles, Ekat, and buildings remain legal targets. A deployed gun's setup cone remains fixed while its body and barrel turn together at
   `ANTI_TANK_GUN_TURN_RATE_RAD_PER_TICK = 0.070` to track targets inside that cone;
@@ -752,7 +752,7 @@ Unit stats (hp, dmg, range[tiles], cooldown[ticks], speed[px/tick], sight[tiles]
 | panzerfaust     | 45  | 5 rifle / 100 launcher | 5 | 32 rifle / one lifetime launcher | 1.6 | 11 | 55 | 10 | 1 | 300 (~10s); requires completed Panzerfausts research |
 | machine_gunner  | 55  | 4   | 6.1   | 10  | 1.28  | 11    | 75  | 10  | 2   | 400 (~13s) |
 | mortar_team     | 75  | 100→10 rounded inverse-square AOE over 0–2 tiles | 5-17 | 180 | 1.6 | 10 | 150 | 40 | 3 | 460 (~15s); trained at Gun Works (`steelworks` kind) |
-| anti_tank_gun         | 45  | 100; cannot target infantry | 20 deployed / 10 otherwise | 144 deployed / 288 otherwise | 1.7556 | 9    | 150 | 40  | 3   | 440 (~15s); half range and double cooldown while packed or transitioning; requires a completed owned Gun Works (`steelworks` kind) and past ownership of a completed Engineering Complex; no research required (temporary hack; remove later) |
+| anti_tank_gun         | 45  | 100; cannot target infantry | 22 deployed | 105 | 1.7556 | 9    | 150 | 40  | 3   | 440 (~15s); cannot fire while packed or transitioning; requires a completed owned Gun Works (`steelworks` kind) and past ownership of a completed Engineering Complex; no research required (temporary hack; remove later) |
 | artillery (Big Gun) | 200 | 200 full AP, no splash | 35 direct fire | 150 | 1.6 | 7 | 150 | 50 | 4 | 600 (~20s); requires Gun Works (`steelworks` kind) and Heavy Guns (`artillery_unlock`) researched in Engineering Complex; rendered at 75% of its prior size with a matching 75%-of-Tank gameplay footprint; 4s setup, 1s teardown; soft target with no armor damage reduction |
 | rocket_launcher (Rocket Truck) | 150 | 18 rockets, each dealing 70 armor-piercing damage within 0.5 tile, 53 non-piercing damage beyond 0.5 through 1 tile, and 21 non-piercing damage beyond 1 through 2 tiles, measured from impact to target centre; all resulting damage is reduced to 25% against buildings | 10-44 Barrage | 900-tick (~30s) cooldown from activation | 2.0 | 8 | 225 | 100 | 3 | 600 (~20s); requires Gun Works (`steelworks` kind) and Rockets (`rockets`) researched in Engineering Complex; vehicle movement; must stop to launch; one manual command unloads exactly 18 rockets over 120 ticks (~4s) into a 6-tile scatter radius and then stops; its team-tinted rack carries 18 rounds, empties one slot per launch, and refills at cooldown completion; the PNG and collision footprint are enlarged by 20% (48×26.4 px body, 1.2 px clearance, 21.6 px selection radius); Barrage accepts in-range world points without requiring current vision; first barrage is free and later barrages cost 150 oil |
 | scout_car       | 100 | 6   | 7     | 12  | 2.35  | 15    | 125 | 60  | 3   | 480 (~16s) |
