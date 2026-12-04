@@ -676,7 +676,12 @@ fn haste_grants_moving_fire_without_interrupting_move_destination() {
         unit.set_path_goal(Some(goal));
         unit.mark_move_phase(MovePhase::Moving);
         unit.set_movement_delta(2.0, 0.0);
-        let cooldown = combat_rules::attack_profile(kind).cooldown;
+        let cooldown = combat_rules::attack_profile(kind).cooldown
+            * if kind == EntityKind::AntiTankGun {
+                2
+            } else {
+                1
+            };
         run_combat_tick(&mut entities);
         let unit = entities.get(id).unwrap();
         {

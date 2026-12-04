@@ -480,10 +480,9 @@ mod tests {
         assert_eq!(summary.ticks, 2);
         assert_eq!(summary.serialized_snapshots, 2);
         assert_eq!(summary.initial_entities, INITIAL_ENTITY_COUNT);
-        assert_eq!(
-            summary.final_entities, INITIAL_ENTITY_COUNT,
-            "alternating combat precedence keeps the opening shot from becoming lethal"
-        );
+        // Packed AT guns can now kill on the opening volley. This smoke test checks
+        // snapshot delivery, so it must allow combat casualties in the fixed roster.
+        assert!((1..=INITIAL_ENTITY_COUNT).contains(&summary.final_entities));
         assert!(summary.snapshot_bytes > 0);
     }
 }
