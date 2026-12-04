@@ -1154,8 +1154,8 @@ try {
     const response = await fetch("/maps/1v1.json");
     window.__mapEditor.session.loadAuthoredMap(await response.json());
   });
-  const previewButton = await editorPage.evaluateHandle(() => [...document.querySelectorAll(".map-editor-toolbar button")]
-    .find((button) => button.textContent === "Preview"));
+  // Loading a map can rerender the toolbar while the first terrain frame settles.
+  const previewButton = editorPage.locator(".map-editor-toolbar ::-p-text(Preview)");
   await previewButton.hover();
   await editorPage.waitForFunction(() => {
     const popover = document.querySelector(".map-editor-minimap-preview");
@@ -1177,7 +1177,6 @@ try {
     && window.__mapEditorCopiedPreview?.type === "image/png"
     && window.__mapEditorCopiedPreview?.size > 10_000, { timeout: 15000 });
   ok(true, "MAP EDITOR: clicking Preview copies the 2048 px minimap PNG to the clipboard");
-  await previewButton.dispose();
   await editorPage.evaluate(() => [...document.querySelectorAll(".map-editor-toolbar button")]
     .find((button) => button.textContent === "Map settings")?.click());
   const settingsMode = await editorPage.evaluate(() => ({
