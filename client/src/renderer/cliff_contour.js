@@ -1,3 +1,4 @@
+import { COLORS } from '../config.js';
 import { buildCliffLandform, CLIFF_FIELD_STEP } from './cliff_field.js';
 import { shadowSunModel } from './unified_gpu_shadows.js';
 
@@ -61,7 +62,7 @@ void main(){
  value*=.83+.17*smoothstep(0.,15.,z);
  vec3 rock=vec3(137.+broad*8.,129.+broad*4.,111.-broad*3.)*value;
  float topNoise=noise(q*.035)*2.-1.,fine=noise(q*.77)*2.-1.;
- vec3 cap=vec3(49,39,28)*(.77+light*.38)*(1.+topNoise*.27+fine*.16);
+ vec3 cap=vec3(${(COLORS.cliffTop >>> 16) & 255},${(COLORS.cliffTop >>> 8) & 255},${COLORS.cliffTop & 255})*(.77+light*.38)*(1.+topNoise*.27+fine*.16);
  vec3 color=mix(rock,cap,top)/255.;
  float alpha=smoothstep(0.,7.,z);
  finalColor=vec4(color*uTint*alpha,alpha);
