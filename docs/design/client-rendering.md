@@ -718,3 +718,18 @@ The simplified procedural umber-scree appearance was approved in the before/afte
 This replaces the offline bundled-map cache and the slow custom-map CPU fallback: no cliff pictures are shipped or downloaded. The approved local Schone Tage prototype measured 15–48 ms for generation plus GPU completion at 1200×800/DPR 1. Whole editor paint-to-preview updates were still approximately 0.67–0.72 seconds at DPR 2 because the broader terrain presentation rebuild remains; the generation measurement is not a claim about total editor latency.
 
 Minimap stone fills use `COLORS.cliffTop`, the same umber base RGB as the procedural cap shader. This applies to the in-game minimap and authoritative editor previews; bundled lobby thumbnails are regenerated through `scripts/map-preview.mjs`. Legacy flat world rock color, map lighting, cast shadows and directional cliff shading remain unchanged.
+
+## Barracks and training-centre raster grounding
+
+The approved `military-buildings-v1` sources use two 512-square fixed/team-paint frames, uniform
+four-pixels-per-world-pixel registration and the existing 3x2 gameplay footprints. Source-resolution
+paint separation precedes alpha-aware downsampling. `scripts/art/military-buildings-pipeline.mjs`
+retains exact source hashes, broad-span calibration and manual anchor uncertainty. The body and
+track-free isotropic-noise soil preserve the approved preview; new physical cast-shadow geometry
+is deferred rather than adding an unreviewed generic shadow. The loaded raster route suppresses
+old emblem/silhouette/rectangular shadows, while missing textures retain the ordinary SVG fallback.
+
+Military soil is generated once per renderer, shared across entity-owned ground slots and freed
+when the last slot is destroyed. It is drawn only for ready, completed rasters and follows normal
+pool visibility. Fixed materials remain separate from team paint. Visible raster envelopes raise
+health-bar clearance without changing placement or selection geometry.

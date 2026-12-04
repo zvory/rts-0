@@ -1,0 +1,10 @@
+{
+  "status": "user approved for integration",
+  "date": "2026-12-04",
+  "scope": "Barracks Model A and training-centre candidate 2 front-magenta revision, plus independent track-free noise soil v3. User: looks good merge it; then explicitly delegated merging to subagent.",
+  "sources": {
+    "barracks": "3e4fe1a7c0a8350e1bc64504af291002a019dce8d96d797e5323f4e7da92a4e1",
+    "training": "1afc535e3c89744d2d0468cf50f239b0595e94ec49b6a648f32415c32e626485"
+  },
+  "groundSourceSha256": "4a1ce5d1eb49e866f057334aa29468e70a2345fd25b0c37b58883400131d9899"
+}

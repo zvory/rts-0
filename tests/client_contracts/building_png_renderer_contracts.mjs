@@ -1,3 +1,4 @@
+import { uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
 import strictAssert from "node:assert/strict";
 import fs from "node:fs";
 import { PNG } from "pngjs";
@@ -45,15 +46,11 @@ const expectedFootprints = new Map([
   [KIND.PUMP_JACK, [1, 1]],
 ]);
 const silhouetteShadowKinds = new Set([
-  KIND.BARRACKS,
-  KIND.TRAINING_CENTRE,
   KIND.ENGINEERING_COMPLEX,
   KIND.FACTORY,
   KIND.STEELWORKS,
 ]);
 const emblemKinds = new Set([
-  KIND.BARRACKS,
-  KIND.TRAINING_CENTRE,
   KIND.ENGINEERING_COMPLEX,
   KIND.FACTORY,
   KIND.STEELWORKS,
@@ -176,13 +173,14 @@ for (const [kind, footprint] of expectedFootprints) {
         : kind === KIND.STEEL_MINE
         ? 1.35
         : 1;
+    const uniformMilitary = kind === KIND.BARRACKS || kind === KIND.TRAINING_CENTRE;
     strictAssert.equal(
       sprite.frame.w / sprite.frame.pixelsPerUnitX,
-      footprint[0] * 32 * expectedVisualScale,
+      uniformMilitary ? 128 : footprint[0] * 32 * expectedVisualScale,
     );
     strictAssert.equal(
       sprite.frame.h / sprite.frame.pixelsPerUnitY,
-      footprint[1] * 32 * expectedVisualScale,
+      uniformMilitary ? 128 : footprint[1] * 32 * expectedVisualScale,
     );
   }
   strictAssert.equal(definition.parts.some((part) => part.id === "part.emblem"), hasEmblem);
@@ -202,6 +200,29 @@ for (const [kind, footprint] of expectedFootprints) {
     width: atlas.grid.width,
     height: atlas.grid.height,
   });
+}
+
+for (const kind of [KIND.BARRACKS, KIND.TRAINING_CENTRE]) {
+  const atlas = atlases.get(kind), definition = definitions.get(kind);
+  const pixels = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client", atlas.image)));
+  strictAssert.equal(atlas.omitFootprintShadow, true);
+  strictAssert.equal(atlas.grid.columns, 2, "production atlas has no duplicated authoring slots");
+  for (const sprite of atlas.sprites) {
+    strictAssert.equal(sprite.frame.pixelsPerUnitX, 4);
+    strictAssert.equal(sprite.frame.pixelsPerUnitY, 4, "uniform body scale on the rectangular footprint");
+    const bounds = alphaBounds(pixels, sprite.frame);
+    strictAssert.ok(bounds.minX > 0 && bounds.minY > 0 && bounds.maxX < 512 && bounds.maxY < 512,
+      "both layers preserve transparent margins without clipping");
+    const bodyTop = (bounds.minY - sprite.frame.originY) / 4;
+    strictAssert.ok(definition.anchors.hp.y <= bodyTop, "health-bar anchor clears the visible body");
+  }
+  const paint = atlas.sprites.find(sprite => sprite.id === "sprite.tint").frame;
+  for (let y = 0; y < paint.h; y++) for (let x = 0; x < paint.w; x++) {
+    const i = (y * pixels.width + paint.x + x) * 4;
+    if (pixels.data[i + 3] === 0) continue;
+    strictAssert.equal(pixels.data[i], pixels.data[i + 1], "team paint retains neutral shading");
+    strictAssert.equal(pixels.data[i], pixels.data[i + 2]);
+  }
 }
 
 const pavilionAtlas = atlases.get(KIND.THREE_DAO_PAVILION);
@@ -345,10 +366,28 @@ try {
   renderer._sweep();
   assert(paintedTrap.container.visible === false, "disabling experimental art immediately hides the PNG rig");
   assert(renderer._pools.buildings.get(trap.id)?.visible === true, "normal graphics retains legacy trap body");
+  // The raster body cancels map tilt; its HP anchor must cancel the same warp.
+  const previousTilt = renderer._mapTiltDegrees, previousExperimental = renderer._experimentalGraphicsEnabled;
+  const previousScreen = renderer.app.renderer.screen;
+  renderer.app.renderer.screen = { width: 640, height: 480 };
+  renderer.world.x = renderer.world.y = 0; renderer.world.scale.x = 1;
+  renderer._experimentalGraphicsEnabled = true;
+  renderer._mapTiltDegrees = 55;
+  renderer._buildingPngRigAtlasTextures.set(KIND.BARRACKS, PIXI.Texture.from("military-hp-test"));
+  const military = { id: 998, kind: KIND.BARRACKS, x: 160, y: 160, hp: 98, maxHp: 98 };
+  const hp = renderer._hpBarSlot(military.id);
+  renderer._hpBar(hp, military, null, 0x0072b2, true);
+  const hpPoint = uprightWorldPoint(renderer, military, { x: military.x, y: military.y - 48 - 8 });
+  strictAssert.equal(hp.x, hpPoint.x);
+  strictAssert.equal(hp.y, hpPoint.y, "HP anchor shares the raster's upright projection");
+  renderer._buildingPngRigAtlasTextures.delete(KIND.BARRACKS);
+  renderer._mapTiltDegrees = previousTilt;
+  renderer._experimentalGraphicsEnabled = previousExperimental;
+  renderer.app.renderer.screen = previousScreen;
   const entity = {
     id: 506,
     owner: 2,
-    kind: KIND.BARRACKS,
+    kind: KIND.STEELWORKS,
     x: 160,
     y: 160,
     hp: 100,
@@ -375,8 +414,8 @@ try {
 
   for (const seen of Object.values(renderer._seen)) seen.clear();
   renderer._buildingPngRigAtlasTextures.set(
-    KIND.BARRACKS,
-    PIXI.Texture.from("barracks-building-atlas-test-texture"),
+    KIND.STEELWORKS,
+    PIXI.Texture.from("gun-works-building-atlas-test-texture"),
   );
   renderer._drawBuilding(entity, colorByOwner, state);
   renderer._sweep();
