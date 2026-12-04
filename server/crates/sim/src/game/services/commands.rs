@@ -1340,7 +1340,7 @@ fn clear_obstacle_area_center(
     target: u32,
 ) -> Option<(f32, f32)> {
     if let Some(entity) = entities.get(target) {
-        if !entity.is_neutral_obstacle() || entity.hp == 0 {
+        if entity.kind != EntityKind::TankTrap || entity.hp == 0 || entity.under_construction() {
             return None;
         }
         let currently_actionable = rules::projection::team_visible_world(
@@ -1356,7 +1356,7 @@ fn clear_obstacle_area_center(
     }
     building_memory.get(player, target).and_then(|memory| {
         (memory.owner == 0
-            && matches!(memory.kind, EntityKind::TankTrap | EntityKind::BarbedWire)
+            && memory.kind == EntityKind::TankTrap
             && !memory.under_construction
             && memory.x.is_finite()
             && memory.y.is_finite())
@@ -1417,6 +1417,7 @@ fn tank_trap_cluster_targets(
     let mut targets: Vec<(u32, f32)> = entities
         .iter()
         .filter(|entity| entity.hp > 0 && entity.is_neutral_obstacle())
+        .filter(|entity| entity.kind == anchor_entity.kind)
         .filter_map(|entity| {
             let dx = entity.pos_x() - center.0;
             let dy = entity.pos_y() - center.1;

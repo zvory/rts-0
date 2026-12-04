@@ -403,11 +403,12 @@ import {
   );
   enemyTankTrap.kind = KIND.BARBED_WIRE;
   nearbyTrap.kind = KIND.BARBED_WIRE;
+  edgeTrap.x = 200;
   attackHoverInput._refreshAttackTargetPreview();
   assert(
     attackHoverInput.clientIntent.attackTargetPreview?.targets?.map((target) => target.targetId).join(",") === "43,44" &&
       attackHoverInput.clientIntent.attackTargetPreview.radiusTiles === 4,
-    "A-hover on Barbed Wire previews nearby obstacles inside the same four-tile radius",
+    "A-hover on Barbed Wire includes nearby wire and excludes nearby Tank Traps",
   );
 }
 

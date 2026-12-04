@@ -118,7 +118,7 @@ fn barbed_wire_construction_charges_on_arrival_and_uses_spec_build_time() {
 }
 
 #[test]
-fn visible_barbed_wire_authorizes_clear_area_without_memory() {
+fn barbed_wire_does_not_authorize_dynamic_area_clear() {
     let map = flat_map(32);
     let mut entities = EntityStore::new();
     let tank = entities
@@ -146,7 +146,7 @@ fn visible_barbed_wire_authorizes_clear_area_without_memory() {
             .get(tank)
             .and_then(|entity| entity.order().clear_obstacle_area())
             .map(|objective| objective.anchor),
-        Some(trap)
+        None
     );
 }
 
@@ -170,6 +170,7 @@ fn barbed_wire_cluster_attack_continues_to_nearby_wire() {
         .spawn_building(2, EntityKind::BarbedWire, 416.0, 160.0, true)
         .expect("outside trap should spawn");
 
+    let other_kind = entities.spawn_building(2, EntityKind::TankTrap, 288.0, 160.0, true).unwrap();
     apply(
         &map,
         &mut entities,
@@ -192,6 +193,7 @@ fn barbed_wire_cluster_attack_continues_to_nearby_wire() {
     );
     assert_eq!(order.intent.remaining_targets, vec![inside, edge]);
     assert!(!order.intent.remaining_targets.contains(&outside));
+    assert!(!order.intent.remaining_targets.contains(&other_kind));
 
     entities
         .get_mut(anchor)

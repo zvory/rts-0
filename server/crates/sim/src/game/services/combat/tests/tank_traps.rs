@@ -332,37 +332,3 @@ fn tank_destroys_only_commanded_tank_trap_on_second_shot() {
         "the tank must not acquire a neutral trap after destroying its commanded target"
     );
 }
-
-#[test]
-fn clear_obstacle_area_preempts_enemy_units_with_actionable_barbed_wire() {
-    let mut entities = EntityStore::new();
-    let tank = entities
-        .spawn_unit(1, EntityKind::Tank, 100.0, 100.0)
-        .expect("tank should spawn");
-    let enemy = entities
-        .spawn_unit(2, EntityKind::AntiTankGun, 135.0, 100.0)
-        .expect("enemy should spawn");
-    let trap = entities
-        .spawn_building(2, EntityKind::BarbedWire, 180.0, 100.0, true)
-        .expect("Tank Trap should spawn");
-    if let Some(tank) = entities.get_mut(tank) {
-        tank.set_order(Order::clear_obstacle_area_to(
-            150.0, 100.0, trap, 180.0, 100.0,
-        ));
-        tank.set_target_id(Some(enemy));
-        // Keep the obstacle alive while checking target priority.
-        tank.set_weapon_cooldown(combat_rules::WeaponKind::TankCannon, 10);
-    }
-
-    run_combat_tick_on_map(
-        &mut entities,
-        &[player_state(1, false), player_state(2, false)],
-        &open_map(16),
-    );
-
-    assert_eq!(
-        entities.get(tank).and_then(|entity| entity.target_id()),
-        Some(trap),
-        "an actionable objective Tank Trap must outrank a nearer enemy unit"
-    );
-}
