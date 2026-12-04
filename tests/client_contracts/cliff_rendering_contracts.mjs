@@ -39,10 +39,9 @@ class Geometry {
  constructor(options){this.options=options;live.geometry++;}
  destroy(){live.geometry--;}
 }
-class Graphics extends Display {moveTo(){return this;}lineTo(){return this;}stroke(){return this;}}
 class Matrix {translate(x,y){this.x=x;this.y=y;return this;}}
 globalThis.PIXI={
- Container:Display,Graphics,Sprite,Geometry,Matrix,Texture,
+ Container:Display,Sprite,Geometry,Matrix,Texture,
  BufferImageSource:class{constructor(options){Object.assign(this,options);}},
  UniformGroup:class{constructor(options){this.uniforms=Object.fromEntries(Object.entries(options).map(([k,v])=>[k,v.value]));}},
  Mesh:class extends Display{constructor(options){super();Object.assign(this,options);}},
@@ -72,6 +71,7 @@ const renderer={layers:{terrain:new Display()},app:{renderer:{render:record=>{
 try {
  rebuildCliffs(renderer,scene);
  assert(scene.visualCliffHeight.data.some(v=>v>0));
+ assert.equal(renderer.layers.terrain.children.length,1,"cliff generation adds only its volume container, without a review grid or boundary strokes");
  assert.equal(scene.visualCliffHeight.step,CLIFF_FIELD_STEP);
  assert.deepEqual(scene.terrain,originalTerrain,"visual geometry never changes collision terrain");
  assert.deepEqual({geometry:live.geometry,shader:live.shader},{geometry:0,shader:0},"temporary GPU resources released after bake");
@@ -92,6 +92,7 @@ try {
  assert.deepEqual(live,{texture:0,geometry:0,shader:0},"graphics disable releases all GPU allocations");
  rebuildCliffs(renderer,{...scene,terrain:Array(24*16).fill(0)});
  assert.equal(renderer._cliffs,null,"no-rock map clears old cliff art");
+ assert.equal(renderer.layers.terrain.children.length,0,"no-rock maps must not acquire a terrain-wide review grid");
  for(const [owner,key] of [[PIXI.Shader,'from'],[PIXI.RenderTexture,'create']]){
   const original=owner[key];
   owner[key]=()=>{throw new Error('injected allocation failure');};
