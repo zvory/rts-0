@@ -37,6 +37,7 @@ pub enum EntityKind {
     Depot,
     Barracks,
     TrainingCentre,
+    ObservationPost,
     EngineeringComplex,
     Factory,
     Steelworks,
@@ -49,7 +50,7 @@ pub enum EntityKind {
 }
 
 impl EntityKind {
-    pub const ALL: [EntityKind; 41] = [
+    pub const ALL: [EntityKind; 42] = [
         EntityKind::Worker,
         EntityKind::Golem,
         EntityKind::Warrior,
@@ -82,6 +83,7 @@ impl EntityKind {
         EntityKind::Depot,
         EntityKind::Barracks,
         EntityKind::TrainingCentre,
+        EntityKind::ObservationPost,
         EntityKind::EngineeringComplex,
         EntityKind::Factory,
         EntityKind::Steelworks,
@@ -183,6 +185,7 @@ impl EntityKind {
             EntityKind::Depot => "depot",
             EntityKind::Barracks => "barracks",
             EntityKind::TrainingCentre => "training_centre",
+            EntityKind::ObservationPost => "observation_post",
             EntityKind::EngineeringComplex => "engineering_complex",
             EntityKind::Factory => "factory",
             EntityKind::Steelworks => "steelworks",
@@ -233,6 +236,7 @@ impl FromStr for EntityKind {
             "depot" => Ok(EntityKind::Depot),
             "barracks" => Ok(EntityKind::Barracks),
             "training_centre" => Ok(EntityKind::TrainingCentre),
+            "observation_post" => Ok(EntityKind::ObservationPost),
             "engineering_complex" => Ok(EntityKind::EngineeringComplex),
             "factory" => Ok(EntityKind::Factory),
             "steelworks" => Ok(EntityKind::Steelworks),

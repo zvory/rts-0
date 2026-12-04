@@ -19,6 +19,7 @@ mod build;
 mod command_budget;
 mod construction_cancel;
 mod mortar_setup;
+mod observation_post;
 mod orders;
 mod production;
 mod production_repeat;

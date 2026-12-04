@@ -375,6 +375,7 @@ pub fn default_weapon_kind(kind: EntityKind) -> Option<WeaponKind> {
         | EntityKind::Depot
         | EntityKind::Barracks
         | EntityKind::TrainingCentre
+        | EntityKind::ObservationPost
         | EntityKind::EngineeringComplex
         | EntityKind::Factory
         | EntityKind::Steelworks
@@ -845,6 +846,7 @@ mod tests {
             (EntityKind::Depot, None),
             (EntityKind::Barracks, None),
             (EntityKind::TrainingCentre, None),
+            (EntityKind::ObservationPost, None),
             (EntityKind::EngineeringComplex, None),
             (EntityKind::Factory, None),
             (EntityKind::Steelworks, None),

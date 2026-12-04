@@ -93,6 +93,7 @@ pub mod kinds {
     pub const DEPOT: &str = "depot";
     pub const BARRACKS: &str = "barracks";
     pub const TRAINING_CENTRE: &str = "training_centre";
+    pub const OBSERVATION_POST: &str = "observation_post";
     pub const ENGINEERING_COMPLEX: &str = "engineering_complex";
     pub const FACTORY: &str = "factory";
     pub const STEELWORKS: &str = "steelworks";
@@ -462,6 +463,7 @@ const KIND_CODES: &[(&str, u8)] = &[
     (kinds::DEPOT, 7),
     (kinds::BARRACKS, 8),
     (kinds::TRAINING_CENTRE, 9),
+    (kinds::OBSERVATION_POST, 42),
     (kinds::FACTORY, 10),
     (kinds::STEEL, 11),
     (kinds::OIL, 12),
@@ -852,6 +854,7 @@ fn kind_vocabulary() -> BTreeMap<&'static str, &'static str> {
         ("DEPOT", kinds::DEPOT),
         ("BARRACKS", kinds::BARRACKS),
         ("TRAINING_CENTRE", kinds::TRAINING_CENTRE),
+        ("OBSERVATION_POST", kinds::OBSERVATION_POST),
         ("ENGINEERING_COMPLEX", kinds::ENGINEERING_COMPLEX),
         ("FACTORY", kinds::FACTORY),
         ("STEELWORKS", kinds::STEELWORKS),

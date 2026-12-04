@@ -32,6 +32,11 @@ try {
     }, 1);
   };
   const bar = makeBar();
+  const towerBar = makeBar();
+  _hpBar.call({ _map: { tileSize: 32 } }, towerBar, {
+    kind: KIND.OBSERVATION_POST, owner: 1, x: 100, y: 200, hp: 100, maxHp: 100,
+  });
+  assert(towerBar.y < 80, "Observation Post health bar clears the tall canvas, not its ground footprint");
   // A static Lab override has no infantry/setup animation flags, but its bar
   // must still clear the authored tube rather than use the legacy body radius.
   const mortar={id:77,kind:KIND.MORTAR_TEAM,x:100,y:120,hp:75,maxHp:75,facing:Math.PI/2,weaponFacing:Math.PI/3};

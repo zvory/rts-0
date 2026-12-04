@@ -650,3 +650,14 @@ The white cork, rope and awning receive player tint; the ochre shell, 愛, timbe
 stay fixed. It has no production or rally overlay.
 
 Machine-gunner prone frames and the final two authored deployment frames retain their original ground registration. Standing, running and the first two deployment frames use oval-bottom alignment; teardown follows the same poses in reverse.
+
+### Observation Post
+
+The approved Observation Post uses a fixed-color PNG layer plus shaded grayscale canvas paint
+multiplied by the owner team color. The 2x2 plot contains a slender tower approximately 5.3 tiles tall.
+Its packed anchor and uniform doubled scale retain the approved SW view. Physical render height is
+presentation only. Six conservative shadow boxes (four legs, platform, canvas) derive from the
+same source model; the unified sun pass uses the fixed SW heading. Four small model-derived foot
+contact patches remain when detailed shadows are disabled. HP anchors sit above the tower; ground
+selection and collision remain the 2x2 footprint. `scripts/art/observation-post-pipeline.mjs` rebuilds
+the atlas and coarse shadow geometry; `--check` verifies their exact bytes.
