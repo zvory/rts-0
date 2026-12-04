@@ -3,6 +3,7 @@ import { rebuildCliffReviewGrid } from "./cliff_review_grid.js";
 import { shadowSunModel } from "./unified_gpu_shadows.js";
 import { createCliffTopMaterial, createCliffRockMaterial } from "./cliff_rock_material.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
+import { preparedCliffBake } from "./cliff_bake_cache.js";
 import { hash2 } from "./shared.js";
 
 // Continuous cliff volume, clipped inside the authoritative blocking footprint.
@@ -92,13 +93,32 @@ export function rebuildCliffContourCandidate(renderer,map) {
   if(!map) return;
   map.visualCliffHeight=null;
   if(!map.terrain.some(code=>code===1)) {rebuildCliffReviewGrid(renderer,map);return;}
+  const prepared=preparedCliffBake(map);
+  const container=new PIXI.Container();renderer.layers.terrain.addChild(container);
+  renderer._cliffContourCandidate=container;
+  const addChunk=(chunk,scale)=>{
+    const canvas=chunk.canvas || createWorkerSafeCanvas(chunk.width,chunk.height);
+    if(!chunk.canvas) {
+      const ctx=canvas.getContext("2d"),pixels=ctx.createImageData(chunk.width,chunk.height);
+      pixels.data.set(chunk.rgba);ctx.putImageData(pixels,0,0);
+    }
+    const texture=PIXI.Texture.from(canvas);texture.source.scaleMode="linear";
+    const sprite=new PIXI.Sprite(texture);sprite.position.set(chunk.x,chunk.y);sprite.scale.set(1/scale);container.addChild(sprite);
+  }
+  const bake=prepared || bakeCliffContour(map,chunk=>addChunk(chunk,4));
+  if(prepared) for(const chunk of prepared.chunks) addChunk(chunk,prepared.scale);
+  map.visualCliffHeight=bake.field;
+  rebuildCliffReviewGrid(renderer,map);
+  renderer._cliffContourEvidence=bake.evidence;
+}
+
+// The offline baker and uncached authored maps use the exact same rasterizer.
+export function bakeCliffContour(map, emitChunk = null) {
   const field=buildCliffLandform(map),ts=map.tileSize,scale=4;
-  map.visualCliffHeight={width:field.w,height:field.h,step:FIELD_STEP,data:field.heightData};
   const sun=shadowSunModel(map.sun),sunNorm=1/Math.hypot(1,sun.slope);
   const rockMaterial=createCliffRockMaterial(map.width*ts);
   const preset=CLIFF_VARIANTS[CLIFF_VARIANT_INDEX]||CLIFF_VARIANTS[0],topMaterial=createCliffTopMaterial(preset);
-  const container=new PIXI.Container();renderer.layers.terrain.addChild(container);
-  renderer._cliffContourCandidate=container;
+  const chunks=[];
   const visited=new Set(),components=[];
   for(let y=0;y<map.height;y++) for(let x=0;x<map.width;x++) {
     const id=y*map.width+x;if(visited.has(id)||!field.rock(x,y)) continue;
@@ -144,8 +164,7 @@ export function rebuildCliffContourCandidate(renderer,map) {
     const minX=Math.min(...tiles.map(t=>t[0]))*ts,minY=Math.min(...tiles.map(t=>t[1]))*ts;
     const maxX=(Math.max(...tiles.map(t=>t[0]))+1)*ts,maxY=(Math.max(...tiles.map(t=>t[1]))+1)*ts;
     const width=(maxX-minX)*scale,height=(maxY-minY)*scale;
-    const canvas=createWorkerSafeCanvas(width,height),ctx=canvas.getContext("2d");
-    const pixels=ctx.createImageData(width,height),rgba=pixels.data;
+    const rgba=new Uint8ClampedArray(width*height*4);
     for(const [tx,ty] of tiles) {
     for(let by=0;by<ts*scale;by++) for(let bx=0;bx<ts*scale;bx++) {
       const x=tx*ts+(bx+.5)/scale,y=ty*ts+(by+.5)/scale;
@@ -215,10 +234,12 @@ export function rebuildCliffContourCandidate(renderer,map) {
     }
   }
   removeContourSplinters(rgba,width,height);
-  ctx.putImageData(pixels,0,0);
-  const texture=PIXI.Texture.from(canvas);texture.source.scaleMode="linear";
-  const sprite=new PIXI.Sprite(texture);sprite.position.set(minX,minY);sprite.scale.set(1/scale);container.addChild(sprite);
+  const chunk={x:minX,y:minY,width,height,rgba};
+  if(emitChunk) emitChunk(chunk);else chunks.push(chunk);
   }
-  rebuildCliffReviewGrid(renderer,map);
-  renderer._cliffContourEvidence={variant:preset.id,opaquePixels,footprintClipped:true,fieldStep:FIELD_STEP,texturePixelsPerWorldPixel:scale,projectionTilt:35};
+  return {
+    field:{width:field.w,height:field.h,step:FIELD_STEP,data:field.heightData},
+    chunks,scale,
+    evidence:{variant:preset.id,opaquePixels,footprintClipped:true,fieldStep:FIELD_STEP,texturePixelsPerWorldPixel:scale,projectionTilt:35},
+  };
 }

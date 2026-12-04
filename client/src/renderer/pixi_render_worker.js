@@ -1,3 +1,4 @@
+import { prepareCliffBake } from "./cliff_bake_cache.js";
 import {
   RENDER_WORKER_MESSAGE,
   RENDER_WORKER_RESPONSE,
@@ -108,6 +109,7 @@ async function handleMessage(candidate) {
         message.payload.projectedUnitShadowsEnabled,
       );
       if (message.payload.experimentalGraphicsEnabled != null) {
+        if (message.payload.experimentalGraphicsEnabled && renderer?._map) await prepareCliffBake(renderer._map);
         renderer?.setExperimentalGraphicsEnabled?.(message.payload.experimentalGraphicsEnabled);
       }
       break;
@@ -203,6 +205,8 @@ async function presentFrame(message) {
   let submission = null;
   if (message.payload.editor) {
     frameId = message.payload.editor.frameId;
+    const preparation = adapter.prepareFrame(message.payload.editor);
+    if (preparation) await preparation;
     adapter.present(message.payload.editor);
   } else {
     const frame = presentation.frame(message);
@@ -210,6 +214,8 @@ async function presentFrame(message) {
     compatibility = compatibilityState(frame.pixiCompatibility);
     visualProfile = frame.visualProfile || null;
     visualTimeMs = frame.visualTimeMs;
+    const preparation = adapter.prepareFrame(frame);
+    if (preparation) await preparation;
     submission = adapter.render(frame);
     const retained = await submission.retained;
     if (retained?.status === "retained") presentation.decalsPresented(frame.groundDecalRevision);
