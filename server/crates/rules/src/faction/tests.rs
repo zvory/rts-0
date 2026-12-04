@@ -103,7 +103,10 @@ fn ekat_catalog_exposes_hero_golem_and_zamok() {
 fn default_ability_registry_preserves_current_metadata() {
     let smoke = CURRENT_CATALOG.ability(AbilityKind::Smoke).unwrap();
     assert_eq!(smoke.label, "Smoke");
-    assert_eq!(smoke.carriers, &[EntityKind::ScoutCar, EntityKind::MortarTeam]);
+    assert_eq!(
+        smoke.carriers,
+        &[EntityKind::ScoutCar, EntityKind::MortarTeam]
+    );
     assert_eq!(smoke.target_mode, AbilityTargetMode::WorldPoint);
     assert_eq!(
         smoke.range_tiles,
