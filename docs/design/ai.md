@@ -405,10 +405,13 @@ separate two-tile Tank grid destinations. Bounded atomic Move
 route batches reserve each Tank once and retain all queued corners, gathering armor without acquiring fights en route; idle/stalled units retry and released
 responders return to reserve. Armor does not entrench. Supply and standing production remain native.
 Eco targets one Command Car per completed base beyond the second, replaces losses,
-and keeps Tank auto-production enabled. The car follows the greatest Tank concentration within
-a nine-tile clustering radius, prioritizing attacking/mobilized Tanks over idle reserves. It parks
-two tiles toward home from the cluster, uses body-aware queued routes and a two-tile destination
-deadband, and casts ready Breakthrough when it can cover an engaged Tank group with visible enemies
+and keeps Tank auto-production enabled. During assembly a car attaches to the response or offensive
+attack group's stable identity and approaches its staging anchor. It retains that assignment after
+launch and front-line casualties, instead of choosing a larger rear reinforcement cluster. It parks
+two tiles behind the shared front, away from the group's enemy target. Without an attack group it
+follows the greatest Tank concentration within nine tiles, prioritizing mobilized Tanks over idle
+reserves. It uses body-aware queued routes and a two-tile destination deadband, and casts ready
+Breakthrough when it can cover an engaged Tank group with visible enemies
 nearby or while escorting a claim. Cars rotate casts and wait for active Breakthrough to expire. Support commands run before large infantry batches so the action cap cannot starve the car.
 
 At four completed bases Eco queues Tank Plus, then Scout Plane research at an Engineering Complex. After the
@@ -501,11 +504,11 @@ expansion screening and the Engineer route check continue. A cohort with Tanks f
 target site; its infantry take Pressure-geometry posts in three ranks two tiles behind the Tank line's
 last rank. The rally line's own gates launch the wave: when 75% of its Tanks stand in their slots (or
 15 seconds after half do) they point at the target, and when 75% face within 20 degrees (or after 3
-seconds) each Tank attack-moves in its own lane through the target while the wave's infantry, ready or
-not, attack-move to it. Cohort membership is frozen so ongoing production cannot postpone departure.
+seconds) the Tanks and the wave's infantry, ready or not, attack the same target. Cohort membership
+is frozen so ongoing production cannot postpone departure.
 Infantry-only cohorts keep Pressure's straight-axis staging 25 tiles short and the 90% healthy
-purchase-value gate. Later reinforcement cohorts form in batches of at least 20; Tanks outside a
-cohort take infantry-style posts while they wait.
+purchase-value gate. After launch both paths use the shared attack group described below:
+reinforcements rendezvous with its front before joining, rather than forming an independent attack.
 A new target is selected only after the current site's center/resource positions are observable,
 no known enemy Depot or relevant visible enemies remain, and attackers have reached the area.
 Each new target restages the surviving army. Outbound troops yield to shared wounded micro and
@@ -586,19 +589,24 @@ the 15–25 tile distance band, its membership changes, or an idle unit is stran
 travelling reinforcements do not continually reset it. Infantry use ranks of at most 24, with roughly two-tile spacing along each arc and between
 ranks, rather than squeezing a large force onto one line. The front rank maintains the distance
 band; additional ranks stand farther back.
-The army compares the combined health-adjusted responder value within 15 tiles of the Tank rally
-against visible enemy value within 15 tiles of the armored incident. At 90% strength it may launch;
+The army compares the combined health-adjusted value of joined responders against visible enemy
+value within 15 tiles of the armored incident. Joined means within nine tiles of the staging anchor
+and connected to it by a body-aware ground route, the same membership used by Command Car support. At 90% strength it may launch;
 assembly/facing timeouts never override this strength gate. The Tank-ready trigger is literal:
 if there are no friendly Tanks, or they are all lost before launch, staging infantry wait for
 replacement Tanks rather than receiving an infantry-only charge fallback. Exposed infantry
 still hold/fight, and wounded non-Tank pullback still takes priority. When 75% of the Tanks reach their slots
 (or 15 seconds after half do), they point toward the enemy. Once 75% face it (or after three
 seconds), a ready army launches Tanks and staging infantry on the same decision. Infantry launch
-with attack-formation orders translating their broad lanes through the enemy rather than
-collapsing onto one shared destination. Outer lanes may flank beyond a narrow enemy cluster;
-this deliberately favors splash spacing over forcing every infantry unit into immediate range.
-After launch the Tank line can re-aim and retarget its advance without rebuilding assembly slots;
-enemy movement never sends the committed force back to staging.
+with native attack-formation orders in compact rows around the same enemy target as the Tanks.
+Rows contain at most eight infantry with 1.25-tile spacing; they do not translate the broad staging
+arc through unrelated bases. One target ID is retained while it remains a known contact; replacement
+contacts are chosen near the previous target. The group follows an assembled front Tank, retaining
+nearby surviving front members or its last front anchor after casualties. It never selects a larger
+rear cluster. All initial responding infantry attack on launch, including exposed entrenched units.
+Later reinforcements first attack-move to that front anchor and join only within nine tiles, with a
+known body-aware ground route. Until then they do not count toward group strength or support
+selection. Enemy movement and arriving reinforcements never rebuild a launched force's staging.
 The existing Eco trace includes `defense_army` phase, shared readiness/strength values and cohort
 counts, so replay inspection can explain the decision without omniscient sensors.
 An established counterattack owns its Tank cohort throughout Forming, Pointing, Reforming and
