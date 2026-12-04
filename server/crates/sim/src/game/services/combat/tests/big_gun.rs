@@ -145,6 +145,46 @@ fn big_gun_cannot_fire_packed_or_outside_its_deployed_arc() {
 }
 
 #[test]
+fn big_gun_automatic_setup_keeps_its_original_arc_while_tracking() {
+    let mut entities = EntityStore::new();
+    let gun = entities
+        .spawn_unit(1, EntityKind::Artillery, 320.0, 320.0)
+        .unwrap();
+    let target = entities
+        .spawn_unit(2, EntityKind::Tank, 480.0, 320.0)
+        .unwrap();
+    let players = [player_state(1, false), player_state(2, false)];
+    let map = open_map(64);
+    for _ in 0..config::ARTILLERY_SETUP_TICKS + 1 {
+        run_combat_tick_on_map(&mut entities, &players, &map);
+    }
+    assert_eq!(
+        entities.get(gun).unwrap().weapon_setup(),
+        WeaponSetup::Deployed
+    );
+
+    // Successive small target movements must not drag the fixed cone around with the barrel.
+    for degrees in [15.0_f32, 30.0] {
+        let angle = degrees.to_radians();
+        entities.get_mut(target).unwrap().set_position(
+            320.0 + angle.det_cos() * 160.0,
+            320.0 + angle.det_sin() * 160.0,
+        );
+        for _ in 0..10 {
+            run_combat_tick_on_map(&mut entities, &players, &map);
+        }
+    }
+    let unit = entities.get(gun).unwrap();
+    assert!(unit.weapon_facing().unwrap().abs() <= 20.0_f32.to_radians());
+    assert_eq!(unit.emplacement_facing(), Some(0.0));
+    assert_eq!(
+        unit.target_id(),
+        None,
+        "target outside original arc is released"
+    );
+}
+
+#[test]
 fn big_gun_requires_a_clear_direct_line_of_fire_even_with_spotter_vision() {
     let mut map = open_map(64);
     map.terrain[10 * 64 + 12] = terrain::ROCK;

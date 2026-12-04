@@ -195,6 +195,9 @@ pub(super) fn deployed_weapon_ready_to_fire(entities: &mut EntityStore, id: u32)
             let Some(ticks) = config::support_weapon_setup_ticks(e.kind) else {
                 return false;
             };
+            if e.kind == EntityKind::Artillery && e.emplacement_facing().is_none() {
+                e.set_emplacement_facing(Some(e.weapon_facing().unwrap_or_else(|| e.facing())));
+            }
             e.set_weapon_setup(WeaponSetup::SettingUp { ticks });
             false
         }
