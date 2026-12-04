@@ -34,14 +34,13 @@ Novice and all Dao Adept/Master ordinary attack rates are reduced a further 30%,
 using whole-tick cooldowns: 91 ticks for Novice/War/Magic and 61 for Wind.
 Each committed repeating unit attack adds an OpenBW-style pseudorandom offset of -1, 0, +1,
 or +2 simulation ticks to the final modified reload (minimum one tick). This includes melee,
-arrows/orbs, rifles/MGs, both Tank weapons, Mortar Fire, artillery and the Rocket Truck barrage
+arrows/orbs, rifles/MGs, both Tank weapons, Mortar Fire and the Rocket Truck barrage
 reload. Ekat, buildings, one-shot weapon windups, burst spacing and non-attack ability timers
-are excluded. First-shot readiness is unchanged; subsequent volleys drift apart. The offset
+and Big Gun reloads are excluded. First-shot readiness is unchanged; subsequent volleys drift apart. The offset
 averages +0.5 tick, so sustained attack rates are slightly lower than the listed base cadence.
 Offsets are a stable integer hash of entity id, weapon/attack id and firing tick, so replay and
 checkpoint continuation reproduce them without adding state or consuming the damage RNG stream.
-Mortar manual-ability and weapon reload gates use the same offset; artillery command-phase
-cooldown compensation is applied afterward. Failed/unaffordable attacks do not randomize reload. Rocket rack ammunition follows the existing
+Mortar manual-ability and weapon reload gates use the same offset. Failed/unaffordable attacks do not randomize reload. Rocket rack ammunition follows the existing
 unload clock independently of the randomized reload, keeping each visible round aligned with launch.
 Attack-speed multipliers are unchanged.
 Base weapon ranges use fractional tiles (`f32`) throughout stat records and attack profiles.
@@ -159,7 +158,7 @@ the generated `/wiki/stats` page.
 The single-unit selection panel displays Armored or Unarmored beneath the kill count.
 `STATS[kind].armored` mirrors each Rust `UnitDef.armor_class` through the checked
 `clientConfig.unitStats` dump. Its hover explanation describes the 75% HP damage reduction
-against non-piercing attacks and partial/full armor penetration. Artillery is Small/unarmored
+against non-piercing attacks and partial/full armor penetration. Big Gun is Small/unarmored
 and receives no armor damage reduction. Buildings and resource nodes omit this unit-only row.
 
 Shield grants a separate 100% armor layer against attacks entering its field, using ordinary
@@ -313,7 +312,7 @@ MVP scope:
   Command Car Scout Plane ability. Each sortie has a 30-second total lifetime from launch, flies
   to a targeted orbit, provides vision throughout transit and any remaining orbit time, and then
   disappears.
-- Late-game Artillery is implemented as the Superior Firepower capstone; Mortar Teams remain the
+- Late-game Big Gun is implemented as the Superior Firepower capstone; Mortar Teams remain the
   early delayed-area fire tool.
 - No mines, morale, logistics, suppression-depth model, or detailed tank armor model yet. Tanks
   do have a simple hull-facing armor rule for anti-tank damage.
@@ -347,10 +346,9 @@ Core unit roles:
 - **Mortar Team** is the Superior Firepower path-entry pressure unit from Gun Works: it has no
   setup/teardown state, cannot shoot while moving, and lands delayed area shells that punish static
   positions and clumped units.
-- **Artillery** is the Superior Firepower late capstone from Gun Works: it uses a tank-sized
-  gameplay footprint but renders at 75% of its prior authored size as an exposed field piece, must
-  deploy into a narrow firing arc,
-  cannot shoot inside its minimum range, and spends steel on each long-range Fire shell.
+- **Big Gun** is the Superior Firepower late capstone from Gun Works. After Heavy Guns
+  research it provides accurate direct anti-tank/building fire at 35 tiles, with team vision,
+  200 full-AP damage, five-second reload, AT-style setup and no splash.
 
 Terrain rules:
 - **Open ground** favors machine guns and tanks.
@@ -531,29 +529,9 @@ profiles and explicit activation/autocast policy instead of being folded into de
   `0.035` pivot-drive rate retained by Artillery. Scout Cars and Command Cars continue to use their
   curvature-based car movement. Tank turret traverse remains independently governed by
   `TANK_TURRET_TURN_RATE_RAD_PER_TICK = 0.070`.
-- Artillery uses `ARTILLERY_MIN_RANGE_TILES = 10`, `ARTILLERY_MAX_RANGE_TILES = 35`,
-  `ARTILLERY_FIELD_OF_FIRE_RAD = 30 degrees total`, `ARTILLERY_RELOAD_TICKS = 90` (~3s),
-  `ARTILLERY_SETUP_TICKS = 180` (~6s setup or teardown), `ARTILLERY_SHELL_DELAY_TICKS = 150` (~5s), and
-  `ARTILLERY_AMMO_COST_STEEL = 0` (firing is free). It moves at 1.6 px/tick, slightly slower than the
-  Anti-Tank Gun's 1.7556 px/tick speed.
-  Unified Fire uses a player-selected radius clamped between
-  `ARTILLERY_MIN_FIRE_RADIUS_TILES = 4` and `ARTILLERY_BLANKET_RADIUS_TILES = 15` around the stored
-  locked center. Every shell lands at a point sampled uniformly by area inside that circle. There
-  is no separate range-based error, accuracy sequence, or repeated-shot tightening. Artillery Fire
-  Control costs 100 steel and 150 oil, takes 20 seconds, requires Artillery, and reduces the
-  minimum selected radius to `ARTILLERY_FIRE_CONTROL_MIN_FIRE_RADIUS_TILES = 1`.
-  Artillery Fire also works autonomously during Attack Move. A travelling gun stops for currently team-visible
-  enemy units in its firing band, falling back to buildings only when no unit is eligible, and
-  ranks exposed unarmored targets such as support weapons and light cars first, combat infantry
-  second, and armored units last. Within each tier it scores aim points by the summed purchase
-  value inside its minimum dispersion circle. It sets up
-  without abandoning the commanded route, prefers targets inside its deployed field before
-  redeploying, fires without spending steel, retains friendly fire, and resumes movement
-  after a one-second no-target grace. Separate guns make independent choices, so overkill is valid.
-  Its body length, width, clearance, and selection radius are scaled to 75% of the Tank, matching
-  its rendered rig and shrinking both its visual and authoritative gameplay footprint. It costs
-  150 steel / 50 oil to train. Impacts deal 75 armor-piercing damage within 2/3 tile and
-  non-armor-piercing falloff down to 20 damage at 2 tiles, including friendly fire.
+- Big Gun uses the existing `artillery` identifiers. Its current stats and targeting rules
+  are specified in [Big Gun](#big-gun-formerly-artillery). Legacy shell constants are retained
+  only for archived projectile/checkpoint resolution.
 - Tanks, Scout Cars, and Command Cars do not consume oil while moving. Zero oil does not pause
   their path movement or prevent a stationary Tank from turning its hull toward an anti-armor hit.
 - Scout Plane sorties cost no Steel or Oil from either Resource Depots or Command Cars.
@@ -614,10 +592,10 @@ profiles and explicit activation/autocast policy instead of being folded into de
   brown rim. The selected-unit panel reports existing-trench reuse, researched dig-in availability,
   and occupied benefits as a player-facing status only; the server remains authoritative for actual
   occupation and combat modifiers.
-- **Artillery** (Engineering Complex research, protocol id `artillery_unlock`): costs 200 steel / 100 oil
+- **Heavy Guns** (Engineering Complex research, protocol id `artillery_unlock`): costs 200 steel / 100 oil
   and takes 750 ticks (~25s). It has its own permanent Engineering Complex slot and can be researched
   independently. The former AT Guns slot before it remains empty so all other research hotkeys retain
-  their established positions. Once complete, that player can train Artillery from Gun Works.
+  their established positions. Once complete, that player can train Big Guns from Gun Works.
 - **Rockets** (Engineering Complex research, protocol id `rockets`): costs 75 steel / 125 oil and
   takes 750 ticks (~25s). Once complete, that player can train Rocket Trucks from Gun Works. No Vehicle Works is required.
 - **Tank Production** (Engineering Complex research, protocol id `tank_unlock`): costs 150 steel /
@@ -638,9 +616,8 @@ profiles and explicit activation/autocast policy instead of being folded into de
   against that registry for client-visible ability descriptors. Server execution maps those
   registry rows to a small set of sim-local effect hooks: legacy no-op, owned area status, delayed
   world effect, dash return, line projectile, Magic Anchor placement, Golem consumption, and the
-  artillery fire path. The visible `pointFire` catalog row supplies the unified Fire button, while
-  the hidden `blanketFire` row backs the radius-bearing server order. Both retain the same range
-  band, ammunition cost, and reload cadence. The legacy `charge` ability id remains
+  retired artillery fire path. The `pointFire` and `blanketFire` rows have no carriers and no
+  command-card entries. The legacy `charge` ability id remains
   registry-backed only for old command/replay decoding and has no carriers, cooldown, command-card
   entry, or runtime status.
 - **Ekat** is the first playable one-hero faction unit. The `ekat` catalog starts with
@@ -776,7 +753,7 @@ Unit stats (hp, dmg, range[tiles], cooldown[ticks], speed[px/tick], sight[tiles]
 | machine_gunner  | 55  | 4   | 6.1   | 10  | 1.28  | 11    | 75  | 10  | 2   | 400 (~13s) |
 | mortar_team     | 75  | 100→10 rounded inverse-square AOE over 0–2 tiles | 5-17 | 180 | 1.6 | 10 | 150 | 40 | 3 | 460 (~15s); trained at Gun Works (`steelworks` kind) |
 | anti_tank_gun         | 45  | 100; cannot target infantry | 22 deployed | 105 | 1.7556 | 9    | 150 | 40  | 3   | 440 (~15s); cannot fire while packed or transitioning; requires a completed owned Gun Works (`steelworks` kind) and past ownership of a completed Engineering Complex; no research required (temporary hack; remove later) |
-| artillery       | 200 | 75 AP inner / 75-20 outer AOE | 10-35 artillery fire | 180 | 1.6 | 7 | 150 | 50 | 4 | 600 (~20s); requires Gun Works (`steelworks` kind) and Artillery (`artillery_unlock`) researched in Engineering Complex; rendered at 75% of its prior size with a matching 75%-of-Tank gameplay footprint; 2/3-tile inner and 2-tile outer blast radii; soft target with no armor damage reduction |
+| artillery (Big Gun) | 200 | 200 full AP, no splash | 35 direct fire | 150 | 1.6 | 7 | 150 | 50 | 4 | 600 (~20s); requires Gun Works (`steelworks` kind) and Heavy Guns (`artillery_unlock`) researched in Engineering Complex; rendered at 75% of its prior size with a matching 75%-of-Tank gameplay footprint; 4s setup, 1s teardown; soft target with no armor damage reduction |
 | rocket_launcher (Rocket Truck) | 150 | 18 rockets, each dealing 70 armor-piercing damage within 0.5 tile, 53 non-piercing damage beyond 0.5 through 1 tile, and 21 non-piercing damage beyond 1 through 2 tiles, measured from impact to target centre; all resulting damage is reduced to 25% against buildings | 10-44 Barrage | 900-tick (~30s) cooldown from activation | 2.0 | 8 | 225 | 100 | 3 | 600 (~20s); requires Gun Works (`steelworks` kind) and Rockets (`rockets`) researched in Engineering Complex; vehicle movement; must stop to launch; one manual command unloads exactly 18 rockets over 120 ticks (~4s) into a 6-tile scatter radius and then stops; its team-tinted rack carries 18 rounds, empties one slot per launch, and refills at cooldown completion; the PNG and collision footprint are enlarged by 20% (48×26.4 px body, 1.2 px clearance, 21.6 px selection radius); Barrage accepts in-range world points without requiring current vision; first barrage is free and later barrages cost 150 oil |
 | scout_car       | 100 | 6   | 7     | 12  | 2.35  | 15    | 125 | 60  | 3   | 480 (~16s) |
 | scout_plane     | 40  | 0   | 0     | 0  | 2.6   | 19    | 0   | 0   | 0   | 0; instant sorties are free from a Command Car; uses the C slot after research; unlimited independent active sorties; non-combat recon with 2-tile orbit radius and a 30-second total lifetime from launch, including transit, followed by despawn; 30-second carrier-local cooldown, no ground collision reservation, and 48x34 px client render body |
@@ -799,9 +776,9 @@ footprint plus a one-tile perimeter around it. Sight 0 buildings do not reveal f
 | depot                      | Supply Depot       | 65 | 1     | 100 | 2x2  | 300       | disabled in the current experiment (not buildable and no command-card button); retained for replay and fixture compatibility; no supply |
 | barracks                   | Barracks           | 98 | 1     | 150 | 3x2  | 200       | trains rifleman, machine_gunner, and panzerfaust; Machine Gunner requires a completed Training Centre and Panzerfaust requires completed Panzerfausts research; requires a Resource Depot |
 | training_centre            | Training Centre    | 120 | 1     | 100 steel + 25 oil | 3x2  | 560       | shared prerequisite before either advanced path; unlocks machine_gunner training at barracks and researches Methamphetamines, Panzerfausts, and Entrenchment; requires a Resource Depot and Barracks |
-| engineering_complex           | Engineering Complex        | 98 | 1     | 100 steel + 100 oil | 3x3  | 450       | research-only building for Artillery, Rockets, Tank Production, Tank Plus, Smoke Plus, and Scout Plane; its first command-card slot remains empty to preserve existing research hotkeys; requires a Resource Depot and Training Centre |
+| engineering_complex           | Engineering Complex        | 98 | 1     | 100 steel + 100 oil | 3x3  | 450       | research-only building for Heavy Guns, Rockets, Tank Production, Tank Plus, Smoke Plus, and Scout Plane; its first command-card slot remains empty to preserve existing research hotkeys; requires a Resource Depot and Training Centre |
 | factory                    | Vehicle Works      | 120 | 1     | 125 steel + 125 oil | 3x3  | 749       | Mobile Warfare path building; trains scout_car immediately, command_car after a completed Engineering Complex, and tank after Tank Production research; requires a Resource Depot and Training Centre |
-| steelworks                 | Gun Works          | 120 | 1     | 150 steel + 100 oil | 3x3  | 599       | Superior Firepower path building; trains mortar_team immediately, Anti-Tank Guns after ever owning a completed Engineering Complex (temporary hack), Artillery after Artillery research, and Rocket Trucks after Rockets research; requires a Resource Depot and Training Centre |
+| steelworks                 | Gun Works          | 120 | 1     | 150 steel + 100 oil | 3x3  | 599       | Superior Firepower path building; trains mortar_team immediately, Anti-Tank Guns after ever owning a completed Engineering Complex (temporary hack), Big Guns after Heavy Guns research, and Rocket Trucks after Rockets research; requires a Resource Depot and Training Centre |
 | tank_trap                  | Tank Trap          | 72 | 0     | 5 steel + 0 oil | 1x1  | 120       | engineer-built vehicle obstacle available from the worker build card after a completed Training Centre; A-clicking a visible or remembered completed trap creates a four-tile clear-area Attack Move objective whose actionable traps outrank ordinary enemies; workers deconstruct completed traps in 60 ticks and refund the cost to the deconstructing player; sparse orthogonal pairs close the single tile between them for vehicle movement only; armored, no trains, no supply, no weapon, no fog reveal, not an elimination building |
 | steel_mine                 | Steel Mine         | 37  | 1     | 0 | 1x1  | 720       | free permanent Resource Depot background job on in-range Steel patches; mines 2 steel per 40 ticks; unarmored, immobile, no trains, no supply, and no weapon |
 | pump_jack                  | Pump Jack          | 56  | 1     | 150 steel | 1x1  | 300      | manual Engineer or Serf construction; also a free 1080-tick permanent Resource Depot background job on in-range Oil patches; mines 2 oil per 40 ticks; unarmored, immobile, no trains, no supply, no weapon, and does not block shots or line of sight |
@@ -1053,3 +1030,18 @@ Bow Novice uses the preserved Wind archer strip and `disciple_arrow` profile (5 
 5 tiles, 32 ticks, zero penetration). Sword Disciple retains its existing melee rules.
 
 Barbed Wire has 72 HP, matching Tank Traps, and remains Small armor. Weapons can target and damage it. Each ground crossing removes half maximum HP; tanks crush it immediately. Explicit wire attacks capture an ordered list of nearby visible wire within four tiles; Tank Trap attack lists contain only Tank Traps.
+
+### Big Gun (formerly Artillery)
+
+The existing `artillery` kind is presented as **Big Gun**, trained at Steelworks after
+**Heavy Guns** research (the existing `artillery_unlock`, Engineering Complex, 200 steel /
+100 oil, 25 seconds). Production and research are visible again. Artillery Fire Control
+remains hidden. Cost, HP, supply and movement are unchanged.
+
+Its direct-fire gun has 35-tile range, zero minimum range, 200 base damage (twice AT Gun),
+100% armor penetration, perfect accuracy, no splash and a five-second reload. It needs
+team vision and a clear direct line of fire. Automatic targeting selects only Tanks and
+buildings; explicit attack orders may select other legal visible targets. It must deploy
+before firing, with AT Gun's four-second setup, one-second teardown and 40-degree firing
+arc. Manual deployment uses the existing setup command. Point/blanket barrage abilities
+are retired from normal gameplay. Stable kind and weapon identifiers remain unchanged.
