@@ -10,6 +10,8 @@ const FAR: f32 = 25.;
 
 #[derive(Debug, Default)]
 pub(super) struct ArmoredFormation {
+    pub(super) group: crate::shared_tactics::attack_group::AttackGroup,
+    target_id: Option<u32>,
     pub(super) held: BTreeSet<u32>,
     pub(super) infantry: BTreeSet<u32>,
     points: Vec<Point>,
@@ -61,6 +63,23 @@ impl IncidentResponse {
         enemy: Point,
     ) {
         self.armored_response = true;
+        let preferred = self.armored.enemy.unwrap_or(enemy);
+        let chosen = self
+            .armored
+            .target_id
+            .and_then(|id| self.contacts.get(&id).map(|c| (id, c.position)))
+            .or_else(|| {
+                self.contacts
+                    .iter()
+                    .min_by(|(aid, a), (bid, b)| {
+                        distance(a.position, preferred)
+                            .total_cmp(&distance(b.position, preferred))
+                            .then(aid.cmp(bid))
+                    })
+                    .map(|(id, c)| (*id, c.position))
+            });
+        let enemy = chosen.map_or(enemy, |(_, p)| p);
+        self.armored.target_id = chosen.map(|(id, _)| id);
         let size = frame.map().tile_size as f32;
         let defenders = frame
             .owned()
@@ -147,10 +166,17 @@ impl IncidentResponse {
             );
         }
         let centre = self.rally.anchor().map_or(rear, |a| a.0);
-        // One strength comparison for the assembled response; distant commitments do not count.
+        self.armored.group.prepare(frame, &defenders, centre, enemy);
+        let joined = self
+            .armored
+            .group
+            .view(frame, |_| true)
+            .map(|g| g.members)
+            .unwrap_or_default();
+        // The same reachable front membership controls readiness and support assignment.
         let friendly: f64 = defenders
             .iter()
-            .filter(|e| distance(e.position, centre) <= 15. * size)
+            .filter(|e| joined.contains(&e.id))
             .map(|e| fighting_value(book, e))
             .sum();
         let hostile: f64 = visible
@@ -181,11 +207,14 @@ impl IncidentResponse {
         let before = self.rally.phase();
         let phase = self
             .rally
-            .step_with_launch_gate(frame, actions, &tanks, enemy, goal, ready);
+            .assemble_group(frame, actions, &tanks, enemy, goal, ready);
         let launched = phase == RallyPhase::Advancing;
-        if launched && before != phase {
-            actions.announce(crate::sdk::AiChatTag::Counterattacking);
+        if !launched {
+            if let Some((anchor, _)) = self.rally.anchor() {
+                self.armored.group.prepare(frame, &defenders, anchor, enemy);
+            }
         }
+
         for id in &tanks {
             self.fighting.insert(*id, launched);
         }
@@ -216,7 +245,8 @@ impl IncidentResponse {
             }
         }
         self.armored.held = held;
-        self.recorded_rules.push("counterattack-ownership");
+        self.recorded_rules
+            .extend(["counterattack-ownership", "shared-target"]);
         self.recorded_phase = match phase {
             RallyPhase::Advancing => "Advancing",
             RallyPhase::Pointing => "Pointing",
@@ -248,14 +278,45 @@ impl IncidentResponse {
             }
         }
 
+        if launched {
+            let assembled = self.rally.assembled_ids(frame);
+            self.armored
+                .group
+                .start(frame, &defenders, &assembled, enemy);
+            self.armored.group.refresh(frame, &defenders, enemy);
+            let front = self
+                .armored
+                .group
+                .view(frame, |_| true)
+                .map(|g| g.members)
+                .unwrap_or_default();
+            for unit in &defenders {
+                self.fighting.insert(unit.id, front.contains(&unit.id));
+            }
+            self.armored.friendly_value = defenders
+                .iter()
+                .filter(|e| front.contains(&e.id))
+                .map(|e| fighting_value(book, e))
+                .sum();
+            self.armored.ready = self.armored.friendly_value >= hostile * 0.9;
+            self.recorded_rules
+                .extend(["shared-target", "joined-group"]);
+            if self.armored.group.catching_up(&defenders) {
+                self.recorded_rules.push("catch-up");
+            }
+            let sent = self.armored.group.order(frame, actions, &defenders);
+            if sent && before != phase {
+                actions.announce(crate::sdk::AiChatTag::Counterattacking);
+            }
+            self.armored.infantry = infantry;
+            self.armored.launched = true;
+            self.armored.enemy = Some(enemy);
+            return;
+        }
+
         // Keep the line while it remains inside the distance band. Inspect destinations, not
         // travelling recruits, so a far-away reinforcement cannot continually reset the force.
         let changed = infantry != self.armored.infantry || launched != self.armored.launched;
-        let retarget = launched
-            && self
-                .armored
-                .enemy
-                .is_some_and(|p| distance(p, enemy) > 5. * size);
         let stalled = !launched
             && frame.tick().saturating_sub(self.armored.issued) >= 90
             && defenders.iter().any(|e| {
@@ -267,8 +328,7 @@ impl IncidentResponse {
                         .iter()
                         .all(|p| distance(e.position, *p) > 2. * size)
             });
-        if !infantry.is_empty()
-            && (changed || self.armored.points.is_empty() || restage || stalled || retarget)
+        if !infantry.is_empty() && (changed || self.armored.points.is_empty() || restage || stalled)
         {
             // Membership/reissue changes reuse the shared cached geometry too. Moving just
             // infantry toward a slightly newer target could put them behind their own Tanks.
@@ -291,15 +351,14 @@ impl IncidentResponse {
                     .total_cmp(&distance(p(*b), enemy))
                     .then(a.cmp(b))
             });
-            let direction = (enemy.0 - rear.0, enemy.1 - rear.1);
-            let length = direction.0.det_hypot(direction.1).max(1.);
+
             // About two tiles along each arc, plus two tiles between ranks. Advancing
             // translates those lanes through the enemy; it never compresses them onto a point.
             for (rank, chunk) in ids
                 .chunks(24.min(rts_contract::MAX_UNITS_PER_COMMAND))
                 .enumerate()
             {
-                let mut segment = concave(
+                let segment = concave(
                     staging_enemy,
                     staging_rear,
                     STANDOFF + rank as f32 * 2.,
@@ -307,14 +366,6 @@ impl IncidentResponse {
                     frame,
                     (0., 1.),
                 );
-                if launched {
-                    for p in &mut segment {
-                        p.0 = (p.0 + direction.0 / length * 27. * size)
-                            .clamp(size * 0.5, (frame.map().width as f32 - 0.5) * size);
-                        p.1 = (p.1 + direction.1 / length * 27. * size)
-                            .clamp(size * 0.5, (frame.map().height as f32 - 0.5) * size);
-                    }
-                }
                 points.extend(&segment);
                 if UnitGroup::new(chunk.iter().copied())
                     .and_then(|g| actions.formation_move(&g, &segment, launched, false))

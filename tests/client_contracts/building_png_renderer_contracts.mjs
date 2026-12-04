@@ -37,6 +37,7 @@ const expectedFootprints = new Map([
   [KIND.RESOURCE_DEPOT, [4, 4]],
   [KIND.BARRACKS, [3, 2]],
   [KIND.TRAINING_CENTRE, [3, 2]],
+  [KIND.OBSERVATION_POST, [2, 2]],
   [KIND.ENGINEERING_COMPLEX, [3, 3]],
   [KIND.FACTORY, [3, 3]],
   [KIND.STEELWORKS, [3, 3]],
@@ -170,7 +171,7 @@ for (const [kind, footprint] of expectedFootprints) {
         && sprite.frame.y + sprite.frame.h <= atlas.grid.height,
       `${kind}.${sprite.id} frame fits grid`,
     );
-    const expectedVisualScale = kind === KIND.RESOURCE_DEPOT || kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
+    const expectedVisualScale = kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.RESOURCE_DEPOT || kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
       ? 1.1
       : kind === KIND.TANK_TRAP
         ? 16 / 9
@@ -316,6 +317,16 @@ try {
   };
   renderer = await Renderer.create(parent);
   renderer._map = { tileSize: 32 };
+  const post = { id: 899, owner: 2, kind: KIND.OBSERVATION_POST, x: 160, y: 177, hp: 100, maxHp: 100 };
+  renderer._buildingPngRigAtlasTextures.set(KIND.OBSERVATION_POST, PIXI.Texture.from("post-atlas-test"));
+  renderer._drawBuilding(post, new Map([[2, 0xff0000]]), { playerId: 2 });
+  const postRig = renderer._liveRigPools.buildingRigs.get(post.id);
+  strictAssert.equal(postRig.container.parent, renderer.layers.units,
+    "only the tall post body joins the shared unit/canopy depth layer");
+  strictAssert.equal(postRig.container.zIndex, 177, "tower sorting uses its ground Y, not roof height");
+  for (const seen of Object.values(renderer._seen)) seen.clear();
+  renderer._sweep();
+  strictAssert.equal(postRig.container.visible, false, "ordinary building pool lifecycle hides an unseen depth-sorted post");
   const trap = {id: 900, owner: 2, kind: KIND.TANK_TRAP, x: 160, y: 160, hp: 72, maxHp: 72};
   const trapColors = new Map([[2, 0xff0000]]);
   const trapState = {playerId: 99, players: [{id: 2, color: "#ff0000"}], spectator: true};
@@ -538,3 +549,21 @@ function alphaBounds(png, frame) {
   strictAssert.ok(bounds.count > 0, "depot layer has visible pixels");
   return bounds;
 }
+
+// Only the cloth is recolorable; lower wood/steel and transparent openings must remain fixed.
+const postAtlas = atlases.get(KIND.OBSERVATION_POST);
+const postPixels = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client", postAtlas.image)));
+let clothPixels = 0, fixedLowerPixels = 0;
+for (let y = 0; y < 1024; y++) for (let x = 0; x < 1024; x++) {
+  const base = (y * 2048 + x) * 4, paint = base + 1024 * 4;
+  if (postPixels.data[paint + 3]) {
+    clothPixels++;
+    strictAssert.ok(y < 200, "team paint must stay on the canvas above the deck");
+    strictAssert.equal(postPixels.data[paint], postPixels.data[paint + 1]);
+    strictAssert.equal(postPixels.data[paint], postPixels.data[paint + 2]);
+    strictAssert.equal(postPixels.data[base + 3], 0, "cloth is carried by team layer only");
+  } else if (y >= 200 && postPixels.data[base + 3]) fixedLowerPixels++;
+}
+strictAssert.ok(clothPixels > 10000 && fixedLowerPixels > 10000);
+strictAssert.equal(postAtlas.sprites.find(s => s.id === "sprite.tint").tintSlot, "team");
+strictAssert.deepEqual([postAtlas.sprites[0].frame.originX, postAtlas.sprites[0].frame.originY], [512, 470]);

@@ -1,11 +1,16 @@
+import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER } from "../../config.js";
+
 // User-approved directional infantry calibration; simulation sizes remain authoritative.
-export const DIRECTIONAL_INFANTRY_VISUAL_SCALE = 0.7;
+export const DIRECTIONAL_INFANTRY_VISUAL_SCALE = 0.7 * DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER;
 export function scaleDirectionalInfantryStrip(strip) {
   const scale = DIRECTIONAL_INFANTRY_VISUAL_SCALE;
   const volumes = parts => parts.map(part => ({ ...part,
     center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),
   }));
-  return { ...strip, worldScale: strip.worldScale * scale, infantryVisualScale: scale,
+  const brightness = strip.unit === 'machine_gunner' ? 85 : strip.unit === 'panzerfaust' ? 115 : 100;
+  return { ...strip,
+    targetColorAdjustment: { ...(strip.targetColorAdjustment || { saturation: 100, hue: 100 }), brightness },
+    worldScale: strip.worldScale * scale, infantryVisualScale: scale,
     poseGeometry: { ...strip.poseGeometry,
       muzzleByFrame: strip.poseGeometry.muzzleByFrame.map(p => ({ x: p.x * scale, y: p.y * scale })),
     },

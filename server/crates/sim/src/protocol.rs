@@ -49,6 +49,7 @@ mod tests {
         kinds::DEPOT,
         kinds::BARRACKS,
         kinds::TRAINING_CENTRE,
+        kinds::OBSERVATION_POST,
         kinds::ENGINEERING_COMPLEX,
         kinds::FACTORY,
         kinds::STEELWORKS,

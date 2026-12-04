@@ -1,4 +1,4 @@
-import { ABILITY } from "./protocol.js";
+import { ABILITY, UPGRADE } from "./protocol.js";
 import { shopItemTooltipHtml } from "./hud_shop_tooltip.js";
 
 export function abilityButtonDescriptor({
@@ -81,4 +81,12 @@ export function abilityButtonDescriptor({
       : null,
     contextHotkeyModifiers: definition.autocast ? ["alt"] : [],
   };
+}
+
+export function cardAbility(definition, ctx) {
+  if (definition.ability === ABILITY.MORTAR_FIRE &&
+      !(ctx.upgrades || []).includes(UPGRADE.MORTAR_AUTOCAST)) {
+    return { ...definition, autocast: false };
+  }
+  return definition;
 }

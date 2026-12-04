@@ -11,6 +11,8 @@ export {
 export {
   CAMERA,
   INFANTRY_SELECTION_OVAL_FLATTENING,
+  DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER,
+  unitSelectionPadding,
   directionalInfantryGroundOffset,
   EXPERIMENTAL_RIFLEMAN_TRENCH,
   DEFAULT_MAP_SUN,

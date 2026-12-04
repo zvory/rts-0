@@ -174,3 +174,85 @@ fn scout_car_smoke_recharges_two_spent_charges_sequentially() {
         "recharged Smoke should support unlimited lifetime casts"
     );
 }
+
+#[test]
+fn mortar_smoke_uses_shared_charges_and_waits_for_shell_without_weapon_reload() {
+    let (mut game, scout, _, _) = smoke_command_fixture();
+    let pos = game.state.map.tile_center(8, 8);
+    game.state.entities.remove(scout);
+    let mortar = game
+        .state
+        .entities
+        .spawn_unit(1, EntityKind::MortarTeam, pos.0, pos.1)
+        .unwrap();
+    let target = game.state.map.tile_center(12, 8);
+    game.state
+        .entities
+        .get_mut(mortar)
+        .unwrap()
+        .set_attack_cd(100);
+    game.state.players[0]
+        .upgrades
+        .insert(upgrade::UpgradeKind::SmokePlus);
+    game.enqueue(
+        1,
+        Command::Move {
+            units: vec![mortar],
+            x: pos.0 + 200.0,
+            y: pos.1,
+            queued: false,
+        },
+    );
+    game.enqueue(
+        1,
+        Command::Move {
+            units: vec![mortar],
+            x: pos.0 + 250.0,
+            y: pos.1,
+            queued: true,
+        },
+    );
+    game.enqueue(
+        1,
+        Command::UseAbility {
+            target_id: None,
+            ability: ability::AbilityKind::Smoke,
+            units: vec![mortar],
+            x: Some(target.0),
+            y: Some(target.1),
+            queued: false,
+        },
+    );
+    let events = game.tick();
+    assert!(events
+        .iter()
+        .flat_map(|(_, events)| events)
+        .any(|event| matches!(event,
+        Event::MortarLaunch { from, delay_ticks, .. }
+        if *from == mortar && *delay_ticks == config::MORTAR_MANUAL_SHELL_DELAY_TICKS)));
+    let unit = game.state.entities.get(mortar).unwrap();
+    assert_eq!(
+        unit.ability_uses_remaining(ability::AbilityKind::Smoke),
+        Some(1)
+    );
+    assert_eq!(unit.attack_cd(), 99);
+    assert!(matches!(unit.order(), Order::Move(_)));
+    assert_eq!(unit.queued_orders().len(), 1);
+    assert_eq!(
+        unit.ability_cooldown_ticks(ability::AbilityKind::MortarFire),
+        0
+    );
+    assert_eq!(game.state.smokes.iter().count(), 0);
+    for _ in 0..config::MORTAR_MANUAL_SHELL_DELAY_TICKS - 1 {
+        game.tick();
+    }
+    assert_eq!(game.state.smokes.iter().count(), 0);
+    game.tick();
+    assert_eq!(game.state.smokes.iter().count(), 1);
+    let cloud = game.state.smokes.iter().next().unwrap();
+    assert_eq!(cloud.radius_tiles, config::SMOKE_PLUS_CLOUD_RADIUS_TILES);
+    assert_eq!(
+        cloud.expires_tick - cloud.spawned_tick,
+        config::SMOKE_PLUS_CLOUD_DURATION_TICKS
+    );
+}

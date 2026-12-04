@@ -882,16 +882,17 @@ export function _drawMortarTargets(state) {
     const duration = Math.max(1, target.durationMs || 1);
     const age = now - target.createdAt;
     const t = clamp01(age / duration);
-    const fade = 1 - smoothstep01(Math.max(0, t - 0.78) / 0.22);
+    const fade = target.tentative ? 1 : 1 - smoothstep01(Math.max(0, t - 0.78) / 0.22);
     const radius = Math.max(20, (target.radiusTiles || 1) * ts);
     const pulse = 1 + Math.sin(t * Math.PI * 5) * 0.035;
 
-    if (finiteNumber(target.fromX) && finiteNumber(target.fromY)) {
+    if (!target.tentative && finiteNumber(target.fromX) && finiteNumber(target.fromY)) {
       dashedLine(g, target.fromX, target.fromY, target.x, target.y, 10, 7,
         1.8, MORTAR_WARNING_COLOR, 0.72 * fade);
     }
     drawDashedCircle(g, target.x, target.y, radius * pulse, 24,
       2.3, MORTAR_WARNING_COLOR, 0.9 * fade);
+    if (target.tentative) continue;
     gfxStrokePaths(g, [
       [[target.x - 14, target.y], [target.x + 14, target.y]],
       [[target.x, target.y - 14], [target.x, target.y + 14]],

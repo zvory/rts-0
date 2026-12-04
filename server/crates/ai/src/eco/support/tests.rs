@@ -150,3 +150,74 @@ fn cars_rotate_without_overlapping_breakthrough() {
         .expires_in = Some(9);
     assert!(casts(&s).is_empty());
 }
+
+#[test]
+fn committed_front_and_assigned_car_survive_front_losses_without_switching_to_three_rear_recruits()
+{
+    use crate::shared_tactics::attack_group::{AttackGroup, AttackGroupView};
+    let (start, mut s, sites) = scene();
+    let f = frame(&start, &s, &sites);
+    let units = f
+        .owned()
+        .iter()
+        .filter(|e| e.kind == EntityKind::Tank)
+        .collect::<Vec<_>>();
+    let initial = units
+        .iter()
+        .copied()
+        .filter(|e| e.id == 1001)
+        .collect::<Vec<_>>();
+    let mut front = AttackGroup::default();
+    front.start(&f, &initial, &BTreeSet::from([1001]), (1300., 1800.));
+    front.refresh(&f, &units, (1300., 1800.));
+    let mut support = CommandSupport::default();
+    support.step_groups(
+        &f,
+        &mut AiActions::for_frame(&f),
+        &[(1, front.view(&f, |_| true).unwrap())],
+        &BTreeSet::new(),
+        false,
+    );
+    let mut replacement = s.entities.iter().find(|e| e.id == 1001).unwrap().clone();
+    replacement.id = 1005;
+    replacement.y = 1800.;
+    s.entities.push(replacement);
+    s.tick += 9;
+    let f = frame(&start, &s, &sites);
+    let units = f
+        .owned()
+        .iter()
+        .filter(|e| e.kind == EntityKind::Tank)
+        .collect::<Vec<_>>();
+    front.refresh(&f, &units, (1300., 1800.));
+    s.entities.retain(|e| e.id != 1001);
+    s.tick += 9;
+    let f = frame(&start, &s, &sites);
+    let units = f
+        .owned()
+        .iter()
+        .filter(|e| e.kind == EntityKind::Tank)
+        .collect::<Vec<_>>();
+    front.refresh(&f, &units, (1300., 1800.));
+    let view = front.view(&f, |_| true).unwrap();
+    assert_eq!(view.members, BTreeSet::from([1005]));
+    let rear = AttackGroupView {
+        epoch: 10,
+        members: BTreeSet::from([1002, 1003, 1004]),
+        anchor: (2300., 600.),
+        target: (2500., 600.),
+    };
+    support.step_groups(
+        &f,
+        &mut AiActions::for_frame(&f),
+        &[(2, rear), (1, view)],
+        &BTreeSet::new(),
+        false,
+    );
+    assert_eq!(support.assigned_group, Some((1, 0)));
+    let goal = support.orders.issued(1000).unwrap().target;
+    assert!(
+        goal.1 > 1500.,
+        "Command Car423/332 case: rear recruits must not steal the persistent front assignment"
+    );
+}

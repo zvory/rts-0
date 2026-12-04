@@ -46,6 +46,23 @@ impl Default for EcoArmy {
 }
 
 impl EcoArmy {
+    pub(super) fn recorded_state(&self, tick: u32, player_id: u32) -> crate::RecordedRuleState {
+        let mut state = self.defense.recorded_state(tick, player_id);
+        if self.support.assigned_to(1) && state.active_nodes.iter().any(|id| id == "shared-target")
+        {
+            state.active_nodes.push("support-group".into());
+        }
+        if self.offense.group_active() {
+            state.active_nodes.push("offense-target".into());
+            if self.offense.group_catching_up() {
+                state.active_nodes.push("offense-arrivals".into());
+            }
+            if self.support.assigned_to(2) {
+                state.active_nodes.push("offense-support".into());
+            }
+        }
+        state
+    }
     pub(crate) fn diagnostics(&self, frame: &AiFrame) -> Vec<String> {
         let mined = frame.lifetime_mined();
         let gathered = u64::from(mined.steel) + u64::from(mined.oil);
@@ -110,12 +127,15 @@ impl ArmyController<&[AiBaseSiteId]> for EcoArmy {
             .copied()
             .collect();
         mobilized.extend(&push);
-        if push.is_empty() {
-            self.support.step(frame, actions, &mobilized);
-        } else {
-            self.support
-                .step_mobilized(frame, actions, &mobilized, true);
+        let mut groups = Vec::new();
+        if let Some(group) = self.defense.attack_group(frame) {
+            groups.push((1, group));
         }
+        if let Some(group) = self.offense.attack_group(frame, &claims) {
+            groups.push((2, group));
+        }
+        self.support
+            .step_groups(frame, actions, &groups, &mobilized, !push.is_empty());
         self.defense
             .step_claimed(frame, actions, &mut self.planner, sites, &mut claims);
         self.offense.step(frame, actions, &claims);

@@ -1163,6 +1163,8 @@ pub enum Event {
         delay_ticks: u32,
     },
     MortarWarning {
+        #[serde(default, skip_serializing_if = "is_false")]
+        tentative: bool,
         x: f32,
         y: f32,
         radius_tiles: f32,

@@ -471,3 +471,41 @@ fn overlapping_sight_matches_all_rays_reference_with_terrain_buildings_and_smoke
         }
     }
 }
+
+#[test]
+fn observation_post_reveals_thirty_tiles_from_footprint_without_revealing_to_enemies() {
+    let map = open_map(100);
+    let mut entities = EntityStore::new();
+    let center = footprint_center(&map, EntityKind::ObservationPost, 40, 40);
+    entities
+        .spawn_building(1, EntityKind::ObservationPost, center.0, center.1, true)
+        .unwrap();
+    let mut fog = Fog::new(map.width, map.height);
+    fog.recompute(&[1, 2], &entities, &map);
+    for (edge, outside) in [
+        ((10, 40), (9, 40)),
+        ((71, 40), (72, 40)),
+        ((40, 10), (40, 9)),
+        ((40, 71), (40, 72)),
+    ] {
+        assert!(fog.is_visible(1, edge.0, edge.1), "30-tile edge {edge:?}");
+        assert!(
+            !fog.is_visible(1, outside.0, outside.1),
+            "beyond range {outside:?}"
+        );
+        assert!(
+            !fog.is_visible(2, edge.0, edge.1),
+            "enemy must not inherit sight"
+        );
+    }
+    assert!(
+        fog.is_visible(1, 10, 10),
+        "uses the ordinary rectangular building sight perimeter"
+    );
+    fog.recompute(&[1, 2], &EntityStore::new(), &map);
+    assert!(
+        !fog.is_visible(1, 10, 40),
+        "removing the source removes current sight"
+    );
+    assert_eq!(fog.explored_tiles_for(1)[(40 * 100 + 10) as usize], 1);
+}

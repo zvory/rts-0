@@ -299,11 +299,16 @@ fn tank_wave_forms_a_rally_line_35_tiles_short_and_new_production_does_not_join_
     assert_eq!(lanes, 5, "each Tank advances in its own lane: {orders:?}");
     let infantry = orders
         .iter()
-        .find_map(|r| match r {
-            AiActionRequest::AttackMove { units, .. } if units.len() > 1 => Some(units),
+        .filter_map(|r| match r {
+            AiActionRequest::FormationMove {
+                units,
+                attack_move: true,
+                ..
+            } => Some(units.iter().copied()),
             _ => None,
         })
-        .unwrap();
+        .flatten()
+        .collect::<BTreeSet<_>>();
     assert_eq!(infantry.len(), 10);
     assert!(!infantry.contains(&2000));
     assert!(off.cohort.is_empty());
@@ -317,7 +322,7 @@ fn tank_wave_forms_a_rally_line_35_tiles_short_and_new_production_does_not_join_
     });
     assert!(orders
         .iter()
-        .any(|r| matches!(r,AiActionRequest::AttackMove{units,..}if units==&[1000])));
+        .any(|r| matches!(r,AiActionRequest::FormationMove{units,attack_move:true,..}if units.contains(&1000))));
 }
 #[test]
 fn armored_wave_launches_on_the_rally_gates_without_waiting_for_infantry() {

@@ -339,8 +339,8 @@ for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
   const ground = infantryGroundAnchor(soldier);
   const foot = projection.project({ ...ground, heightPx: 0 });
   const headY = Math.min(...body.screenClickPolygon.map(p => p.y));
-  assertApprox(headY, foot.y - 46 * camera.zoom / foot.depth, 1e-7,
-    "body click bounds retain authored upright height");
+  assertApprox(headY, foot.y - 50.6 * camera.zoom / foot.depth, 1e-7,
+    "body click bounds include the approved 10% enlargement");
   const renderer = { _mapTiltDegrees: mapTilt, app: { renderer: { screen: { width: 1200, height: 800 } } },
     world: { x: -camera.x * camera.zoom + 600, y: -camera.y * camera.zoom + 400,
       scale: { x: camera.zoom } } };

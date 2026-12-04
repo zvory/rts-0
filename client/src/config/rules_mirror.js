@@ -136,6 +136,7 @@ export const ENTRENCHMENT_TRENCH_RADIUS_TILES = 0.375;
 export const ARTILLERY_UNLOCK_RESEARCH_TICKS = TICK_HZ * 25;
 export const BALLISTIC_TABLES_RESEARCH_TICKS = TICK_HZ * 15;
 export const TANK_UNLOCK_RESEARCH_TICKS = TICK_HZ * 20;
+export const MORTAR_AUTOCAST_RESEARCH_TICKS = TICK_HZ * 40;
 export const SCOUT_PLANE_UNLOCK_RESEARCH_TICKS = TICK_HZ * 20;
 export const ROCKETS_RESEARCH_TICKS = TICK_HZ * 25;
 export const ROCKET_BARRAGE_ROCKETS = 18;
@@ -194,10 +195,10 @@ export const STATS = Object.freeze({
     description: "Build your economy." },
   [KIND.GOLEM]: { armored: false, label: "Golem", icon: "GLM", size: 9, sight: 10,
     rangeTiles: 1, cost: { steel: 0, oil: 0 }, supply: 4, buildTicks: 396 },
-  [KIND.RIFLEMAN]: { armored: false, label: "Rifleman", icon: "RF", size: 9, sight: 11,
+  [KIND.RIFLEMAN]: { armored: false, label: "Rifleman", icon: "RF", size: 9.9, sight: 11,
     rangeTiles: 5, cost: { steel: 35, oil: 0 }, supply: 1, buildTicks: 300,
     description: "Standard infantry." },
-  [KIND.PANZERFAUST]: { armored: false, label: "Panzerfaust", icon: "PF", size: 9, sight: 11,
+  [KIND.PANZERFAUST]: { armored: false, label: "Panzerfaust", icon: "PF", size: 9.9, sight: 11,
     rangeTiles: 5, cost: { steel: 55, oil: 10 }, supply: 1, buildTicks: 300,
     upgradeRequires: UPGRADE.PANZERFAUSTS,
     description: "Rifleman with a one-shot anti-tank bazooka." },
@@ -220,7 +221,7 @@ export const STATS = Object.freeze({
     rangeTiles: DAO_RANGED_RANGE_TILES, cost: { steel: 150, oil: 55 }, supply: 3, buildTicks: 300,
     trainSlots: { [KIND.PORTAL]: 5 }, upgradeRequires: UPGRADE.DAO_OF_MAGIC,
     description: "Ranged magician with shields and fields." },
-  [KIND.MACHINE_GUNNER]: { armored: false, label: "Machine Gunner", icon: "MG", size: 10, sight: 11,
+  [KIND.MACHINE_GUNNER]: { armored: false, label: "Machine Gunner", icon: "MG", size: 11, sight: 11,
     rangeTiles: 6.1, cost: { steel: 75, oil: 10 }, supply: 2, buildTicks: 400, requires: KIND.TRAINING_CENTRE,
     description: "Defensive specialist." },
   [KIND.ANTI_TANK_GUN]: { armored: false, label: "Anti-Tank Gun", icon: "ATG", size: 20, sight: 9, body: ANTI_TANK_GUN_BODY,
@@ -296,6 +297,10 @@ export const STATS = Object.freeze({
   [KIND.BARRACKS]: { label: "Barracks", icon: "BK", footW: 3, footH: 2, sight: 1,
     cost: { steel: 150, oil: 0 }, buildTicks: 200, trains: [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST], requires: KIND.RESOURCE_DEPOT,
     description: "Build infantry." },
+  [KIND.OBSERVATION_POST]: { label: "Observation Post", icon: "OP", footW: 2, footH: 2, sight: 30,
+    cost: { steel: 75, oil: 0 }, buildTicks: TICK_HZ * 15, trains: [],
+    requires: KIND.TRAINING_CENTRE,
+    description: "Reveals a wide area. Fragile, unarmed observation tower." },
   [KIND.TRAINING_CENTRE]: { label: "Training Centre", icon: "TC", footW: 3, footH: 2, sight: 1,
     cost: { steel: 100, oil: 25 }, buildTicks: 560, trains: [],
     researches: [UPGRADE.METHAMPHETAMINES, UPGRADE.PANZERFAUSTS, UPGRADE.ENTRENCHMENT],
@@ -304,7 +309,7 @@ export const STATS = Object.freeze({
   [KIND.ENGINEERING_COMPLEX]: { label: "Engineering Complex", icon: "EC", footW: 3, footH: 3, sight: 1,
     cost: { steel: 100, oil: 100 }, buildTicks: TICK_HZ * 15, trains: [],
     researches: [
-      null,
+      UPGRADE.MORTAR_AUTOCAST,
       UPGRADE.ARTILLERY_UNLOCK,
       UPGRADE.BALLISTIC_TABLES,
       UPGRADE.TANK_UNLOCK,
@@ -456,7 +461,7 @@ export const ABILITIES = Object.freeze({
     icon: "SMK",
     hotkey: "D",
     title: "Hide and deny vision.",
-    carriers: Object.freeze([KIND.SCOUT_CAR]),
+    carriers: Object.freeze([KIND.SCOUT_CAR, KIND.MORTAR_TEAM]),
     targetMode: "worldPoint",
     rangeTiles: SMOKE_ABILITY_RANGE_TILES,
     cooldownTicks: SMOKE_ABILITY_COOLDOWN_TICKS,
@@ -485,6 +490,7 @@ export const ABILITIES = Object.freeze({
     cost: Object.freeze({ steel: 0, oil: 0 }),
     radiusTiles: MORTAR_OUTER_RADIUS_TILES,
     queued: true,
+    autocast: true,
     queuePolicy: "waitUntilReady",
   }),
   [ABILITY.BARRAGE]: Object.freeze({
@@ -786,13 +792,20 @@ export const UPGRADES = Object.freeze({
     requiresUpgrade: UPGRADE.TANK_UNLOCK,
     requiresText: "Requires Tank Production",
   }),
+  [UPGRADE.MORTAR_AUTOCAST]: Object.freeze({
+    upgrade: UPGRADE.MORTAR_AUTOCAST, label: "Mortar Autocast", icon: "MT+",
+    cost: Object.freeze({ steel: 150, oil: 200 }),
+    researchTicks: MORTAR_AUTOCAST_RESEARCH_TICKS,
+    description: "Enable accurate automatic mortar fire with a one-second aim warning",
+    researchedAt: KIND.ENGINEERING_COMPLEX,
+  }),
   [UPGRADE.SMOKE_PLUS]: Object.freeze({
     upgrade: UPGRADE.SMOKE_PLUS,
     label: "Smoke Plus",
     icon: "SMK+",
     cost: Object.freeze({ steel: 150, oil: 150 }),
     researchTicks: SMOKE_PLUS_RESEARCH_TICKS,
-    description: "Increase Scout Car Smoke radius to 4 tiles and double duration",
+    description: "Increase Scout Car and Mortar Smoke radius to 4 tiles and double duration",
     researchedAt: KIND.ENGINEERING_COMPLEX,
   }),
   [UPGRADE.SCOUT_PLANE_UNLOCK]: Object.freeze({
@@ -830,6 +843,7 @@ export const WORKER_BUILDABLE = Object.freeze([
   KIND.PUMP_JACK,
   KIND.BARRACKS,
   KIND.TRAINING_CENTRE,
+  KIND.OBSERVATION_POST,
   KIND.ENGINEERING_COMPLEX,
   KIND.FACTORY,
   KIND.STEELWORKS,

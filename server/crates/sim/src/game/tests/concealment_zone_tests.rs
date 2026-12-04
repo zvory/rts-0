@@ -69,11 +69,15 @@ fn close_contact_fixture(extra_gap_px: f32) -> (Game, u32, u32) {
         + game.state.entities.get(target).unwrap().radius()
         + 2.0 * config::TILE_SIZE as f32
         + extra_gap_px;
+    // Fractional body radii need not land on the fixed coordinate grid. Choose the nearest
+    // representable point inside the intended boundary rather than rounding just outside it.
+    let substeps = rts_rules::math::Coord::SCALE as f32;
+    let spotter_x = ((target_pos.0 - contact_distance) * substeps).ceil() / substeps;
     game.state
         .entities
         .get_mut(spotter)
         .unwrap()
-        .set_position(target_pos.0 - contact_distance, target_pos.1);
+        .set_position(spotter_x, target_pos.1);
     for id in [spotter, target] {
         game.state
             .entities

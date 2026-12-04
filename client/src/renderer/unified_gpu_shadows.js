@@ -1,3 +1,4 @@
+import { OBSERVATION_POST_SHADOW_PARTS } from "./rigs/observation_post_shadow_geometry.js";
 import { TANK_TRAP_SHADOW_PARTS, TANK_TRAP_SCALES, TANK_TRAP_ANGLES, tankTrapVariant } from "./rigs/tank_trap_shadow_geometry.js";
 import {DIRECTIONAL_INFANTRY_VISUAL_SCALE} from './rigs/infantry_visual_scale.js';
 import {experimentalInfantryShadowVolumes} from "./infantry_shadow_pose.js";
@@ -732,6 +733,9 @@ function createUnitGeometry(pixi, instanceBuffer) {
 }
 
 function proxyVolumesFor(entity, viewport) {
+  if (entity?.kind === KIND.OBSERVATION_POST && !entity.underConstruction && entity.state !== "construct") {
+    return OBSERVATION_POST_SHADOW_PARTS.map(part => ({...part, facing: Math.PI * 3 / 4}));
+  }
   if (entity?.kind === KIND.TANK_TRAP && viewport?.experimentalTankTrap) {
     const variant = tankTrapVariant(entity.id), scale = TANK_TRAP_SCALES[variant];
     return TANK_TRAP_SHADOW_PARTS.map(part => ({...part,

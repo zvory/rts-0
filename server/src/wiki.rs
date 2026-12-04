@@ -593,6 +593,7 @@ fn kind_label(kind: EntityKind) -> String {
         EntityKind::Depot => "Supply Depot",
         EntityKind::Barracks => "Barracks",
         EntityKind::TrainingCentre => "Training Centre",
+        EntityKind::ObservationPost => "Observation Post",
         EntityKind::EngineeringComplex => "Engineering Complex",
         EntityKind::Factory => "Vehicle Works",
         EntityKind::Steelworks => "Gun Works",

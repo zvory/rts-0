@@ -17,6 +17,7 @@ use std::collections::{BTreeMap, BTreeSet};
 type Point = (f32, f32);
 #[derive(Default)]
 pub(super) struct EcoOffense {
+    group: crate::shared_tactics::attack_group::AttackGroup,
     activated: bool,
     cleared: BTreeSet<AiBaseSiteId>,
     has_launched: bool,
@@ -128,6 +129,20 @@ impl EcoOffense {
                 .map(|e| e.id),
         );
     }
+    pub(super) fn attack_group(
+        &self,
+        frame: &AiFrame,
+        claims: &Claims,
+    ) -> Option<crate::shared_tactics::attack_group::AttackGroupView> {
+        self.group
+            .view(frame, |id| !claims.outranks(id, Role::Offense))
+    }
+    pub(super) fn group_active(&self) -> bool {
+        self.group.active()
+    }
+    pub(super) fn group_catching_up(&self) -> bool {
+        self.group.catch_up_active()
+    }
     pub(super) fn attacking_ids(&self) -> &BTreeSet<u32> {
         &self.launched
     }
@@ -140,6 +155,7 @@ impl EcoOffense {
             .map(|b| b.position)
     }
     fn reset_stage(&mut self) {
+        self.group = Default::default();
         self.has_launched = false;
         self.line = None;
         self.slots.clear();
@@ -194,8 +210,7 @@ impl EcoOffense {
                 .iter()
                 .any(|e| self.launched.contains(&e.id) && distance(e.position, target) <= 6. * size)
     }
-    /// The Tank wave's rally line has launched: its Tanks already have lane attack-moves, so
-    /// record them, and send the wave's infantry (and other staged units) to the target.
+    /// Transfer the assembled wave into one committed group with a shared target.
     #[allow(clippy::too_many_arguments)]
     fn launch_rally_wave(
         &mut self,
@@ -219,26 +234,27 @@ impl EcoOffense {
             .collect::<BTreeSet<_>>()
             .into_iter()
             .collect::<Vec<_>>();
-        for chunk in followers.chunks(rts_contract::MAX_UNITS_PER_COMMAND) {
-            if UnitGroup::new(chunk.iter().copied())
-                .and_then(|g| actions.attack_move(&g, target.0, target.1, false))
-                .is_ok()
-            {
-                for id in chunk {
-                    self.launched.insert(*id);
-                    self.slots.remove(id);
-                    self.orders.record_move(*id, frame.tick(), ());
-                }
-            }
-        }
-        for id in rally_tanks {
-            self.launched.insert(*id);
-            self.orders.record_move(*id, frame.tick(), ());
-        }
+        self.launched.extend(followers);
+        self.launched.extend(rally_tanks.iter().copied());
+        let initial = units
+            .iter()
+            .copied()
+            .filter(|e| self.launched.contains(&e.id) && !claims.outranks(e.id, Role::Offense))
+            .collect::<Vec<_>>();
+        let assembled = self
+            .rally
+            .as_ref()
+            .map(|r| r.assembled_ids(frame))
+            .unwrap_or_default();
+        self.group.start(frame, &initial, &assembled, target);
+        self.group.refresh(frame, &initial, target);
+        let sent = self.group.order(frame, actions, &initial);
         self.has_launched = true;
-        actions.announce(AiChatTag::Attacking);
+        if sent {
+            actions.announce(AiChatTag::Attacking);
+        }
         self.cohort.clear();
-        // The next wave plans its own line and infantry staging.
+        // Reinforcements now rendezvous with the committed group's front.
         self.rally = None;
         self.line = None;
     }
@@ -287,6 +303,30 @@ impl EcoOffense {
         self.failed.retain(|id, _| alive.contains(id));
         for id in claims.released() {
             self.orders.forget(*id);
+            self.group.forget_order(*id);
+        }
+        if !self.group.active() && !self.launched.is_empty() {
+            let initial = units
+                .iter()
+                .copied()
+                .filter(|e| self.launched.contains(&e.id) && !claims.outranks(e.id, Role::Offense))
+                .collect::<Vec<_>>();
+            self.group.start(frame, &initial, &self.launched, target);
+        }
+        if self.group.active() {
+            let eligible = units
+                .iter()
+                .copied()
+                .filter(|e| !claims.outranks(e.id, Role::Offense))
+                .collect::<Vec<_>>();
+            self.group.refresh(frame, &eligible, target);
+            self.group.order(frame, actions, &eligible);
+            self.launched = self
+                .group
+                .view(frame, |_| true)
+                .map(|g| g.members)
+                .unwrap_or_default();
+            return;
         }
         let mut waiting = units
             .iter()
@@ -316,7 +356,18 @@ impl EcoOffense {
             let rally = self
                 .rally
                 .get_or_insert_with(|| RallyLine::with_standoff(OFFENSE_STANDOFF_TILES));
-            rally_phase = Some(rally.step(frame, actions, &rally_tanks, target, target));
+            rally_phase =
+                Some(rally.assemble_group(frame, actions, &rally_tanks, target, target, true));
+            if let Some((anchor, _)) = rally.anchor() {
+                let staged = waiting
+                    .iter()
+                    .copied()
+                    .filter(|e| {
+                        self.cohort.contains(&e.id) && !claims.outranks(e.id, Role::Offense)
+                    })
+                    .collect::<Vec<_>>();
+                self.group.prepare(frame, &staged, anchor, target);
+            }
         }
         if self.line.is_none() {
             let Some(home) = frame.players().iter().find(|p| p.id == frame.player_id()) else {
@@ -467,6 +518,16 @@ impl EcoOffense {
                 actions.announce(AiChatTag::Attacking);
                 self.cohort.clear();
             }
+        }
+        if self.has_launched && !self.group.active() {
+            let initial = units
+                .iter()
+                .copied()
+                .filter(|e| self.launched.contains(&e.id) && !claims.outranks(e.id, Role::Offense))
+                .collect::<Vec<_>>();
+            self.group.start(frame, &initial, &self.launched, target);
+            self.group.refresh(frame, &initial, target);
+            self.group.order(frame, actions, &initial);
         }
         for e in units {
             if claims.outranks(e.id, Role::Offense) {

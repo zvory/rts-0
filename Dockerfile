@@ -66,6 +66,7 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/extractor-animation-poc/pump-jack-atlas.png \
     && test -s ./client/assets/rigs/barbed-wire-tangled/barbed-wire.png \
     && test -s ./client/assets/rigs/tank-trap-grounded-v2/atlas.png \
+    && test -s ./client/assets/rigs/observation-post/atlas.png \
     && test -s ./client/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png \
     && test -s ./client/assets/rigs/resource-depot-worksite-preview/resource_depot-atlas.png \
     && test -s ./client/assets/rigs/cultivator-nexus/nexus-atlas.png \

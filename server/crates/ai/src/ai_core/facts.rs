@@ -343,6 +343,7 @@ fn is_combat_unit(kind: EntityKind) -> bool {
         | EntityKind::Depot
         | EntityKind::Barracks
         | EntityKind::TrainingCentre
+        | EntityKind::ObservationPost
         | EntityKind::EngineeringComplex
         | EntityKind::Factory
         | EntityKind::Steelworks

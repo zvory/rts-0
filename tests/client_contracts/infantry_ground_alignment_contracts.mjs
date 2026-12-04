@@ -7,16 +7,30 @@ import {frameStripFrameIndex,frameStripSpriteOffset} from '../../client/src/rend
 import {infantryGroundAnchor} from '../../client/src/renderer/rigs/infantry_ground_alignment.js';
 import {experimentalInfantryMuzzle} from '../../client/src/renderer/rigs/infantry_pose_animation.js';
 import {uprightBodyCorners} from '../../client/src/renderer/upright_unit_sprite.js';
+import {selectionProxyForEntity} from '../../client/src/input/selection_projection.js';
+import {frameStripRuntimeColorAdjustment} from '../../client/src/renderer/rigs/frame_strip_color_profile.js';
 import {_ringRadius} from '../../client/src/renderer/entities.js';
 import {tiltScreen} from '../../client/src/camera_tilt.js';
 
 const families=[['rifleman',rifleman],['machine_gunner',mg],...PANZERFAUST_COMBINED_PAGES.map(s=>['panzerfaust',s])];
 for(const [kind,source] of families){
  const strip=scaleDirectionalInfantryStrip(source);
- assert.equal(strip.worldScale,source.worldScale*.7,'latest 70% calibration is retained');
+ assert.equal(strip.worldScale,source.worldScale*(.7*1.1),'approved 10% enlargement retains the base calibration');
  const entity={id:1,kind,x:400,y:300,state:'idle',panzerfaustLoaded:true,setupState:'packed'};
  const ring=_ringRadius.call({_experimentalRiflemanFrameStrip:()=>({strip})},entity);
  const anchor=infantryGroundAnchor(entity);
+ const previousRadius=kind==='machine_gunner'?10:9;
+ assert(Math.abs(ring.rx-(previousRadius+6)*1.1)<1e-9,'entire selection oval grows by 10%');
+ const proxy=selectionProxyForEntity(entity,32,null,true);
+ assert(Math.abs(proxy.footprint.radiusPx-previousRadius*1.1)<1e-9,'marquee footprint follows enlarged physical radius');
+ const bounds=points=>({width:Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x)),height:Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))});
+ const close=(actual,expected)=>assert(Math.abs(actual-expected)<1e-9);
+ for(const [extras,width,height] of [[{},28,52],[{occupiedTrenchId:1},28*.85,(46-15+4)*.85],...(kind==='machine_gunner'?[[{setupState:'deployed',facing:0,weaponFacing:0},58,22]]:[])]){
+  const click=selectionProxyForEntity({...entity,...extras},32,null,true);
+  const box=bounds(click.clickFootprint.points);
+  close(box.width,width*1.1);close(box.height,height*1.1);
+ }
+ assert.equal(frameStripRuntimeColorAdjustment(strip).brightness,kind==='machine_gunner'?85:kind==='panzerfaust'?115:100,'approved role brightness reaches the texture pipeline');
  assert.equal(anchor.y,entity.y+ring.cy+ring.ry,'body ground anchor is the lower edge of the unchanged oval');
  for(const heading of strip.panzerfaustHeadingIndices??Array.from({length:16},(_,i)=>i)){
   entity.facing=entity.weaponFacing=Math.PI/2+heading*Math.PI/8;
@@ -53,7 +67,7 @@ for(const [kind,source] of families){
  assert.equal(frameStripSpriteOffset(strip,frame,trench).y,(strip.anchorY*strip.frameHeight-strip.frameOrigins[frame][1])*strip.worldScale);
  assert.equal(source.frameCount,strip.frameCount,'authored idle frames remain in the assets');
 }
-console.log('Infantry: static idle playback, preserved motion/assets/70% scale, all-frame oval-bottom projection and muzzle alignment passed.');
+console.log('Infantry: static idle playback, preserved motion/assets/77% scale, all-frame oval-bottom projection and muzzle alignment passed.');
 
 for (const setupState of ['deployed','setting_up','tearing_down']) {
  const e={id:1,kind:'machine_gunner',x:400,y:300,setupState};

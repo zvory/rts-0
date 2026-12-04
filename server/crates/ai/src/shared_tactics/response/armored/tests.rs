@@ -297,7 +297,7 @@ fn weak_army_can_form_but_cannot_launch_until_shared_strength_is_ready() {
 }
 
 #[test]
-fn a_large_infantry_launch_keeps_broad_spaced_ranks_instead_of_collapsing() {
+fn a_large_infantry_launch_keeps_compact_spaced_ranks_around_the_same_target() {
     let (start, mut s) = fixture(100, 8, 10);
     for e in s.entities.iter_mut().filter(|e| e.owner == 1) {
         e.x = 40.5 * 32.;
@@ -334,27 +334,16 @@ fn a_large_infantry_launch_keeps_broad_spaced_ranks_instead_of_collapsing() {
             _ => None,
         })
         .collect::<Vec<_>>();
-    assert_eq!(
-        rows.len(),
-        5,
-        "100 infantry use five spaced ranks: {orders:?}"
-    );
+    assert_eq!(rows.iter().map(|(ids, _)| ids.len()).sum::<usize>(), 100);
+    let enemy = (70.5 * 32., 60.5 * 32.);
     for (ids, points) in &rows {
-        assert!(ids.len() <= 24);
+        assert!(ids.len() <= 8);
+        assert!(
+            points.iter().all(|p| distance(*p, enemy) <= 10. * 32.),
+            "compact shared target, not distant flanks"
+        );
         let length: f32 = points.windows(2).map(|p| distance(p[0], p[1])).sum();
-        assert!(
-            length / (ids.len().max(2) - 1) as f32 >= 2. * 32.,
-            "launch preserves splash spacing along each row"
-        );
-        assert!(
-            points
-                .iter()
-                .any(|p| distance(*p, rows[0].1[8]) > 20. * 32.),
-            "launch is broad, not a tiny arc"
-        );
-    }
-    for pair in rows.windows(2) {
-        assert!(distance(pair[0].1[8], pair[1].1[8]) >= 2. * 32. - 0.01);
+        assert!(ids.len() < 2 || length / (ids.len() - 1) as f32 >= 1.25 * 32. - 0.01);
     }
 }
 
@@ -694,4 +683,25 @@ fn prelaunch_counterattack_keeps_tanks_when_last_enemy_tank_is_gone_but_battle_r
         tanks.iter().all(|id| response.responders.contains(id)),
         "remembered non-Tank contact still owns the staged cohort"
     );
+}
+
+#[test]
+fn shared_target_stays_with_known_contact_and_replacement_stays_near_previous_target() {
+    let (start, mut s) = staged_fixture();
+    let mut response = IncidentResponse::with_cohesive_reserve();
+    run(&mut response, &start, &s);
+    assert_eq!(response.armored.target_id, Some(900));
+    // A lower-ID distant contact must not teleport the force's target.
+    let mut distant = s.entities.iter().find(|e| e.id == 900).unwrap().clone();
+    distant.id = 800;
+    distant.x = 55.5 * 32.;
+    s.entities.push(distant);
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert_eq!(response.armored.target_id, Some(900));
+    s.entities.retain(|e| e.id != 900);
+    s.visible_tiles = vec![1; (start.map.width * start.map.height) as usize];
+    s.tick += 9;
+    run(&mut response, &start, &s);
+    assert_eq!(response.armored.target_id, Some(901));
 }

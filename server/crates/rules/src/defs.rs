@@ -258,7 +258,7 @@ pub const UNITS: &[UnitDef] = &[
             cost_oil: 0,
             supply: 1,
             build_ticks: 300,
-            radius: 9.0,
+            radius: 9.9,
         },
         armor_class: ArmorClass::Small,
         weapon: WeaponClass::SmallArms,
@@ -278,7 +278,7 @@ pub const UNITS: &[UnitDef] = &[
             cost_oil: 10,
             supply: 1,
             build_ticks: 300,
-            radius: 9.0,
+            radius: 9.9,
         },
         armor_class: ArmorClass::Small,
         weapon: WeaponClass::SmallArms,
@@ -298,7 +298,7 @@ pub const UNITS: &[UnitDef] = &[
             cost_oil: 10,
             supply: 2,
             build_ticks: 400,
-            radius: 10.0,
+            radius: 11.0,
         },
         armor_class: ArmorClass::Small,
         weapon: WeaponClass::SmallArms,
@@ -625,6 +625,25 @@ pub const BUILDINGS: &[BuildingDef] = &[
         weapon: WeaponClass::None,
         trains: BARRACKS_UNITS,
         build_requires: RESOURCE_DEPOT_REQUIRED,
+    },
+    BuildingDef {
+        kind: EntityKind::ObservationPost,
+        stats: balance::BuildingStats {
+            hp: 100,
+            sight_tiles: 30,
+            cost_steel: 75,
+            cost_oil: 0,
+            foot_w: 2,
+            foot_h: 2,
+            build_ticks: 15 * balance::TICK_HZ,
+            dmg: 0,
+            range_tiles: 0.0,
+            cooldown: 0,
+        },
+        armor_class: ArmorClass::Small,
+        weapon: WeaponClass::None,
+        trains: &[],
+        build_requires: TRAINING_CENTRE_REQUIRED,
     },
     BuildingDef {
         kind: EntityKind::TrainingCentre,
@@ -972,6 +991,7 @@ mod tests {
                 EntityKind::Zamok,
                 EntityKind::Depot,
                 EntityKind::Barracks,
+                EntityKind::ObservationPost,
                 EntityKind::TrainingCentre,
                 EntityKind::TournamentGrounds,
                 EntityKind::ProvenGrounds,
@@ -1098,11 +1118,14 @@ mod tests {
     }
 
     #[test]
-    fn non_obstacle_buildings_grant_only_local_sight() {
+    fn ordinary_buildings_except_observation_posts_grant_only_local_sight() {
         for building in BUILDINGS {
             if matches!(
                 building.kind,
-                EntityKind::HealingSeal | EntityKind::TankTrap | EntityKind::BarbedWire
+                EntityKind::HealingSeal
+                    | EntityKind::TankTrap
+                    | EntityKind::BarbedWire
+                    | EntityKind::ObservationPost
             ) {
                 continue;
             }

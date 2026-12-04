@@ -1243,17 +1243,19 @@ impl Serialize for CompactEvent<'_> {
                 seq.end()
             }
             Event::MortarWarning {
+                tentative,
                 x,
                 y,
                 radius_tiles,
                 delay_ticks,
             } => {
-                let mut seq = serializer.serialize_seq(Some(5))?;
+                let mut seq = serializer.serialize_seq(Some(6))?;
                 seq.serialize_element(&event_code("mortarWarning"))?;
                 seq.serialize_element(x)?;
                 seq.serialize_element(y)?;
                 seq.serialize_element(radius_tiles)?;
                 seq.serialize_element(delay_ticks)?;
+                seq.serialize_element(tentative)?;
                 seq.end()
             }
             Event::MortarLaunch {

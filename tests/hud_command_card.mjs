@@ -74,14 +74,14 @@ function buttonSlots(card) {
 
 {
   const ids = slotIds(engineeringComplexCard());
-  assert.equal(ids[0], null);
+  assert.equal(ids[0], `research:${UPGRADE.MORTAR_AUTOCAST}`);
   assert.equal(ids[1], `research:${UPGRADE.ARTILLERY_UNLOCK}`);
   assert.equal(ids[2], null);
   assert.equal(ids[3], `research:${UPGRADE.TANK_UNLOCK}`);
   assert.equal(ids[4], `research:${UPGRADE.SMOKE_PLUS}`);
   assert.equal(ids[5], `research:${UPGRADE.SCOUT_PLANE_UNLOCK}`);
   assert.deepEqual(slotCommandIds(engineeringComplexCard()).slice(0, 6), [
-    null,
+    kriegsiaCommandId("research", UPGRADE.MORTAR_AUTOCAST),
     kriegsiaCommandId("research", UPGRADE.ARTILLERY_UNLOCK),
     null,
     kriegsiaCommandId("research", UPGRADE.TANK_UNLOCK),
@@ -100,7 +100,7 @@ function buttonSlots(card) {
 
 {
   const ids = slotIds(engineeringComplexCard([UPGRADE.TANK_UNLOCK]));
-  assert.equal(ids[0], null);
+  assert.equal(ids[0], `research:${UPGRADE.MORTAR_AUTOCAST}`);
   assert.equal(ids[1], `research:${UPGRADE.ARTILLERY_UNLOCK}`);
   assert.equal(ids[2], null);
   assert.equal(ids[3], null);
@@ -111,7 +111,7 @@ function buttonSlots(card) {
 {
   const card = engineeringComplexCard([UPGRADE.ARTILLERY_UNLOCK]);
   const ids = slotIds(card);
-  assert.equal(ids[0], null);
+  assert.equal(ids[0], `research:${UPGRADE.MORTAR_AUTOCAST}`);
   assert.equal(ids[1], null);
   assert.equal(ids[2], null);
   assert.equal(ids[3], `research:${UPGRADE.TANK_UNLOCK}`);
@@ -153,6 +153,9 @@ function buttonSlots(card) {
   assert.equal(buildCard.slots[1].hotkey, "W");
   assert.equal(buildCard.slots[2].commandId, kriegsiaCommandId("build", KIND.BARRACKS));
   assert.equal(buildCard.slots[2].hotkey, "E");
+  assert.equal(buildCard.slots[4].commandId, kriegsiaCommandId("build", KIND.OBSERVATION_POST));
+  assert.equal(buildCard.slots[4].label, "Observation Post");
+  assert.equal(buildCard.slots[4].hotkey, "S");
   assert.equal(buildCard.slots[7].commandId, kriegsiaCommandId("build", KIND.TANK_TRAP));
   assert.equal(buildCard.slots[7].label, "Tank Trap");
   assert.equal(buildCard.slots[6].commandId, kriegsiaCommandId("build", KIND.BARBED_WIRE));
@@ -790,6 +793,7 @@ for (const [kind, upgrade] of [
     KIND.PUMP_JACK,
     KIND.BARRACKS,
     KIND.TRAINING_CENTRE,
+    KIND.OBSERVATION_POST,
     KIND.ENGINEERING_COMPLEX,
     KIND.FACTORY,
     KIND.STEELWORKS,

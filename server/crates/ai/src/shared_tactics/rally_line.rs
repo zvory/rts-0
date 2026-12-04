@@ -288,7 +288,31 @@ impl RallyLine {
         // unchecked desired slot inside a building or send an unassigned Tank to the enemy.
     }
 
+    pub(crate) fn assembled_ids(&self, frame: &AiFrame) -> std::collections::BTreeSet<u32> {
+        frame
+            .owned()
+            .iter()
+            .filter(|e| {
+                self.slots
+                    .get(&e.id)
+                    .is_some_and(|p| distance(e.position, *p) <= 1.5 * frame.map().tile_size as f32)
+            })
+            .map(|e| e.id)
+            .collect()
+    }
+    pub(crate) fn assemble_group(
+        &mut self,
+        frame: &AiFrame,
+        actions: &mut AiActions,
+        members: &[u32],
+        enemy: Point,
+        goal: Point,
+        ready: bool,
+    ) -> RallyPhase {
+        self.step_inner(frame, actions, members, enemy, goal, ready, false)
+    }
     /// Orders `members` (living owned Tanks) for one decision and returns the phase.
+    #[cfg(test)]
     pub(crate) fn step(
         &mut self,
         frame: &AiFrame,
@@ -301,6 +325,7 @@ impl RallyLine {
     }
 
     /// Formation and facing progress normally, but one army-level gate authorizes the launch.
+    #[cfg(test)]
     pub(crate) fn step_with_launch_gate(
         &mut self,
         frame: &AiFrame,
@@ -309,6 +334,19 @@ impl RallyLine {
         enemy: Point,
         goal: Point,
         launch_ready: bool,
+    ) -> RallyPhase {
+        self.step_inner(frame, actions, members, enemy, goal, launch_ready, true)
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn step_inner(
+        &mut self,
+        frame: &AiFrame,
+        actions: &mut AiActions,
+        members: &[u32],
+        enemy: Point,
+        goal: Point,
+        launch_ready: bool,
+        advance_orders: bool,
     ) -> RallyPhase {
         let tile = frame.map().tile_size as f32;
         let live: Vec<&AiEntity> = frame
@@ -408,6 +446,9 @@ impl RallyLine {
             self.phase = next;
             self.phase_since = Some(now);
             self.issued.clear();
+        }
+        if self.launched() && !advance_orders {
+            return self.phase;
         }
         // Orders: once per phase, then again for idle Tanks that have not finished it.
         self.issued.retain(|id, _| members.contains(id));

@@ -759,3 +759,26 @@ fn build_wait_state_tracks_unit_block_ticks_and_resets() {
     }
     assert_eq!(worker.update_build_unit_blocked(true), None);
 }
+
+#[test]
+fn observation_post_constructs_in_fifteen_seconds_and_takes_unarmored_damage() {
+    let kind = EntityKind::ObservationPost;
+    let stats = crate::config::building_stats(kind).unwrap();
+    assert_eq!((stats.cost_steel, stats.cost_oil), (75, 0));
+    assert_eq!((stats.foot_w, stats.foot_h), (2, 2));
+    assert_eq!(stats.sight_tiles, 30);
+    assert!(!rts_rules::combat::is_armored(kind));
+    assert_eq!(
+        rts_rules::combat::effective_damage(EntityKind::Rifleman, kind, 20, None),
+        20
+    );
+    let mut entity = Entity::new_building(1, kind, 160.0, 160.0, false).unwrap();
+    assert_eq!(stats.build_ticks, 450);
+    for _ in 0..449 {
+        assert_eq!(entity.advance_construction(), Some(false));
+        assert!(entity.under_construction());
+    }
+    assert_eq!(entity.advance_construction(), Some(true));
+    assert!(!entity.under_construction());
+    assert_eq!(entity.hp, 100);
+}

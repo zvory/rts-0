@@ -275,8 +275,8 @@ fn ready_distant_tanks_form_point_then_advance_through_the_enemy() {
         .collect();
     assert_eq!(advances.len(), 4, "{orders:?}");
     assert!(
-        advances.iter().all(|x| *x > enemy.0),
-        "lanes end past the enemy Tanks"
+        advances.iter().all(|x| (*x - enemy.0).abs() < 0.01),
+        "all Tanks share the same enemy target"
     );
     assert_eq!(response.attacking_ids().len(), 4);
 }

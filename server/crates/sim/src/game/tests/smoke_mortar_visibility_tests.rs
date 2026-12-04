@@ -116,7 +116,7 @@ fn hidden_mortar_launch_is_not_sent_but_impact_reveals_attacker_to_victim() {
 
     assert!(
         enemy_events.iter().any(|event| matches!(event,
-            Event::MortarWarning { x, y, radius_tiles, delay_ticks }
+            Event::MortarWarning { x, y, radius_tiles, delay_ticks, .. }
                 if *x == impact_pos.0 && *y == impact_pos.1
                     && *radius_tiles == config::MORTAR_OUTER_RADIUS_TILES
                     && *delay_ticks == config::MORTAR_MANUAL_SHELL_DELAY_TICKS

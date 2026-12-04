@@ -52,6 +52,18 @@
     "text": "Counterattack Tanks stay assigned · expansion uses spare troops"
   },
   {
+    "id": "shared-target",
+    "parent": "enemy-tanks",
+    "depth": 2,
+    "text": "One stable group · one shared enemy target"
+  },
+  {
+    "id": "support-group",
+    "parent": "shared-target",
+    "depth": 3,
+    "text": "Command Cars stay assigned to this front"
+  },
+  {
     "id": "launched",
     "parent": "enemy-tanks",
     "depth": 2,
@@ -61,7 +73,19 @@
     "id": "continue",
     "parent": "launched",
     "depth": 3,
-    "text": "All Tanks + infantry commit · wounded still pull back"
+    "text": "Group attacks together · infantry keep compact spread"
+  },
+  {
+    "id": "joined-group",
+    "parent": "launched",
+    "depth": 3,
+    "text": "Only troops near the committed front count as joined"
+  },
+  {
+    "id": "catch-up",
+    "parent": "launched",
+    "depth": 3,
+    "text": "Reinforcements catch up to the front before joining"
   },
   {
     "id": "staging",
@@ -187,5 +211,28 @@
     "parent": "peace",
     "depth": 1,
     "text": "Defend posts"
+  },
+  {
+    "id": "offense-group",
+    "depth": 0,
+    "text": "IF offensive group active"
+  },
+  {
+    "id": "offense-target",
+    "parent": "offense-group",
+    "depth": 1,
+    "text": "One group attacks one shared target"
+  },
+  {
+    "id": "offense-arrivals",
+    "parent": "offense-group",
+    "depth": 1,
+    "text": "Reinforcements catch up before joining"
+  },
+  {
+    "id": "offense-support",
+    "parent": "offense-group",
+    "depth": 1,
+    "text": "Command Cars stay with this front"
   }
 ]

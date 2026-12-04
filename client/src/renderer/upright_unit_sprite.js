@@ -63,3 +63,20 @@ export function updateUprightUnitSprite(renderer, instance) {
   ]));
   sprite.visible = false;
 }
+
+// Match MapTiltPresentation's overscanned world coordinates for readability/occlusion queries.
+export function projectRendererWorldPoint(renderer, point, inverse = false) {
+  const zoom = renderer.world?.scale?.x || 1;
+  const worldX = renderer.world?.x || 0, worldY = renderer.world?.y || 0;
+  const w = renderer.app?.renderer?.screen?.width || 0;
+  const h = renderer.app?.renderer?.screen?.height || 0;
+  const tilted = !!renderer._mapTiltDegrees;
+  const state = { viewW: w, viewH: h, mapTilt: renderer._mapTiltDegrees || 0 };
+  if (inverse) {
+    const raw = tiltScreen(state, point, true);
+    return { x: (raw.x + (tilted ? w / 2 : 0) - worldX) / zoom,
+      y: (raw.y + (tilted ? h / 2 : 0) - worldY) / zoom };
+  }
+  return tiltScreen(state, { x: point.x * zoom + worldX - (tilted ? w / 2 : 0),
+    y: point.y * zoom + worldY - (tilted ? h / 2 : 0) });
+}
