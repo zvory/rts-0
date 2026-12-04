@@ -1,3 +1,4 @@
+import { prepareCliffBake } from "./cliff_bake_cache.js";
 import { KIND, WEAPON_KIND, isResource } from "../protocol.js";
 import { PRESENTATION_OUTCOME, immediatePresentationSubmission } from "../presentation/submission.js";
 import { copyGridSnapshotInto } from "../presentation/grid_snapshot.js";
@@ -80,6 +81,12 @@ export class PixiPresentationAdapter {
 
   get _renderFrameCount() {
     return this._renderer._renderFrameCount;
+  }
+
+  prepareFrame(frame) {
+    if (this._staticMapRevision === frame.staticMapRevision || !this._renderer._experimentalGraphicsEnabled) return;
+    const map = this._sources?.staticMap?.();
+    if (map) return prepareCliffBake(materializeStaticMap(map));
   }
 
   render(frame) {

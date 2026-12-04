@@ -332,14 +332,12 @@ try {
     `client sees own Resource Depot + Engineer + at least 6 completed Steel Mines as automatic production advances (${JSON.stringify(own)})`,
   );
 
-  // Assert the initial economy above before the accelerated server can deplete
-  // its starting mines during the experimental renderer's first-scene bake.
-  // A mounted canvas/backend is not a presented scene. The experimental cliff
-  // bake is a known load-time cost; isolate that bounded startup wait from the
-  // unchanged 10s camera-response assertion below.
+  // A mounted canvas/backend is not a presented scene. Bundled cliffs are now
+  // pre-baked: fail a startup regression instead of allowing a five-minute bake.
+  // Keep this cold-asset allowance separate from the 10s camera-response check.
   const firstSceneStartedAt = Date.now();
   await page.waitForFunction(() => window.__rts.match.input.selectionScene?.frameId > 0,
-    { timeout: 300000 }).catch(async error => {
+    { timeout: 30000 }).catch(async error => {
     const startup = await page.evaluate(() => ({
       worker: window.__rtsRenderWorkerStats,
       frameId: window.__rts.match.input.selectionScene?.frameId ?? 0,
