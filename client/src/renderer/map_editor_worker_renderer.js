@@ -1,4 +1,3 @@
-import { prepareCliffBake } from "./cliff_bake_cache.js";
 import { validateMapEditorPresentation } from "../map_editor_presentation.js";
 import {
   defaultMapAuthoringLayerVisibility,
@@ -31,12 +30,6 @@ export class MapEditorWorkerRenderer {
     this.destroyed = false;
   }
 
-  prepareFrame(record) {
-    const update = record.terrainUpdate;
-    if (!this.renderer._experimentalGraphicsEnabled || !update || update.revision <= this.terrainRevision) return;
-    if (update.kind === "replace") return prepareCliffBake(update);
-    // Patches are authored locally and intentionally miss the bundled-map cache.
-  }
 
   present(record) {
     if (this.destroyed) return;

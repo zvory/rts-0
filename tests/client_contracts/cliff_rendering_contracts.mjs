@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import {buildDirectionalHorizonMask,supportsUnifiedGpuShadowPass} from "../../client/src/renderer/unified_gpu_shadows.js";
-import {createCliffTopMaterial} from "../../client/src/renderer/cliff_rock_material.js";
-import {CLIFF_VARIANTS} from "../../client/src/renderer/cliff_variant.js";
-import {rebuildCliffContourCandidate} from "../../client/src/renderer/cliff_contour.js";
+import {rebuildCliffs} from "../../client/src/renderer/cliff_contour.js";
 
 const field={width:129,height:129,step:2,data:new Float32Array(129*129)};
 for(let y=48;y<80;y++)for(let x=48;x<80;x++)field.data[y*129+x]=48;
@@ -19,33 +17,105 @@ assert.deepEqual(zero.data,baseline.data,"zero-height cliffs exactly match exist
 assert(zero.data.every(value=>value===0));
 assert.equal(supportsUnifiedGpuShadowPass({...map,sun:null}),false);
 
-const signatures=CLIFF_VARIANTS.map(preset=>{
-  const top=createCliffTopMaterial(preset),values=[];
-  for(let y=0;y<40;y+=3)for(let x=0;x<40;x+=3){const rgb=top(x,y,.7);assert(rgb.every(v=>Number.isFinite(v)&&v>=8&&v<150),"arid cap is dark textured material, not black placeholder");values.push(...rgb);}
-  assert(values.reduce((a,b)=>a+b,0)/values.length<85,"top remains predominantly dark arid rock");
-  assert(Math.max(...values)-Math.min(...values)>8,"top contains procedural variation");
-  return values.map(v=>v.toFixed(3)).join(",");
-});
-assert.equal(new Set(signatures).size,3,"three candidate treatments must differ");
+import { buildCliffLandform, CLIFF_FIELD_STEP } from "../../client/src/renderer/cliff_field.js";
 
-const images=[],gridPoints=[];
-const savedPixi=globalThis.PIXI,savedCanvas=globalThis.OffscreenCanvas;
-globalThis.OffscreenCanvas=class{constructor(w,h){this.width=w;this.height=h;}getContext(){return{createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:image=>images.push({image,w:this.width,h:this.height})}}};
-class Display{constructor(texture){this.texture=texture;this.position={set:(x,y)=>{this.x=x;this.y=y;}};this.scale={set:v=>this.zoom=v};this.children=[];}addChild(v){this.children.push(v);return v;}destroy(){}}
-class Graphics extends Display{moveTo(x,y){gridPoints.push([x,y]);return this;}lineTo(x,y){gridPoints.push([x,y]);return this;}stroke(){return this;}}
-globalThis.PIXI={Container:Display,Graphics,Sprite:Display,Texture:{from:canvas=>({source:{},canvas})}};
-const rasterMap={width:24,height:16,tileSize:32,terrain:Array(24*16).fill(0),sun:map.sun};
-for(let y=4;y<8;y++){for(let x=4;x<8;x++)rasterMap.terrain[y*24+x]=1;rasterMap.terrain[y*24+13]=1;}
-for(let y=11;y<14;y++)for(let x=2;x<22;x++)rasterMap.terrain[y*24+x]=1;
-const renderer={layers:{terrain:new Display()}};rebuildCliffContourCandidate(renderer,rasterMap);
-assert(rasterMap.visualCliffHeight?.data?.some(v=>v>0));
-assert(gridPoints.every(([x,y])=>x%32===0&&y%32===0),"grid must use actual 32-world-pixel tile boundaries");
-let painted=0,darkColored=0;
-for(const sprite of renderer._cliffContourCandidate.children){const{image,w,h}=images.shift();assert(w<=2048&&h<=2048,"large connected ridges must fit bounded GPU textures");for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(!image.data[i+3])continue;const wx=sprite.x+(x+.5)/4,wy=sprite.y+(y+.5)/4;assert.equal(rasterMap.terrain[Math.floor(wy/32)*24+Math.floor(wx/32)],1,"vertical art or foot blend may not cover walkable ground");painted++;if(image.data[i]>0&&image.data[i]<90&&image.data[i+1]>0&&image.data[i+2]>0)darkColored++;}}
-assert(darkColored>1000);assert(painted>10000);
-rebuildCliffContourCandidate(renderer,{...rasterMap,terrain:Array(24*16).fill(0)});
-assert.equal(renderer._cliffContourCandidate,null,"zero-rock map clears old cliff art");
-console.log(JSON.stringify({shadowEast:east,shadowWest:west,zeroHeightParity:true,variants:3,paintedTexels:painted,footprintClipped:true,gridTileSize:32}));
-
-if(savedPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=savedPixi;
-if(savedCanvas===undefined)delete globalThis.OffscreenCanvas;else globalThis.OffscreenCanvas=savedCanvas;
+const savedPixi=globalThis.PIXI;
+const live={texture:0,geometry:0,shader:0},renders=[];
+class Display {
+ constructor(){this.children=[];this.parent=null;this.position={set:(x,y)=>{this.x=x;this.y=y;}};}
+ addChild(child){child.parent=this;this.children.push(child);return child;}
+ removeChild(child){this.children=this.children.filter(v=>v!==child);child.parent=null;}
+ destroy(options={}){this.parent?.removeChild(this);if(options.children)for(const child of [...this.children])child.destroy(options);}
+}
+class Texture {
+ constructor({source}){this.source=source;this.destroyed=false;live.texture++;}
+ destroy(){assert(!this.destroyed,"texture released exactly once");this.destroyed=true;live.texture--;}
+}
+class Sprite extends Display {
+ constructor(texture){super();this.texture=texture;}
+ destroy(options){super.destroy(options);if(options.texture)this.texture.destroy();}
+}
+class Geometry {
+ constructor(options){this.options=options;live.geometry++;}
+ destroy(){live.geometry--;}
+}
+class Graphics extends Display {moveTo(){return this;}lineTo(){return this;}stroke(){return this;}}
+class Matrix {translate(x,y){this.x=x;this.y=y;return this;}}
+globalThis.PIXI={
+ Container:Display,Graphics,Sprite,Geometry,Matrix,Texture,
+ BufferImageSource:class{constructor(options){Object.assign(this,options);}},
+ UniformGroup:class{constructor(options){this.uniforms=Object.fromEntries(Object.entries(options).map(([k,v])=>[k,v.value]));}},
+ Mesh:class extends Display{constructor(options){super();Object.assign(this,options);}},
+ RenderTexture:{create:options=>new Texture({source:{...options}})},
+ Shader:{from:options=>{live.shader++;return {...options,destroy(){live.shader--;}};}},
+};
+const terrain=Array(24*16).fill(0);
+for(let y=4;y<8;y++){for(let x=4;x<8;x++)terrain[y*24+x]=1;terrain[y*24+13]=1;}
+for(let y=11;y<14;y++)for(let x=2;x<22;x++)terrain[y*24+x]=1;
+const scene={width:24,height:16,tileSize:32,terrain,sun:map.sun};
+const originalTerrain=[...terrain];
+const renderer={layers:{terrain:new Display()},app:{renderer:{render:record=>{
+ const positions=record.container.geometry.options.attributes.aPosition.buffer;
+ const target=record.target.source;
+ assert(target.width<=512&&target.height<=512,"bounded render targets for large connected formations");
+ assert.equal(target.resolution,1,"one texel per world pixel, independent of viewport/DPR");
+ for(let i=0;i<positions.length;i+=6){
+  const x=(positions[i]+positions[i+2]+positions[i+4])/3;
+  const y=(positions[i+1]+positions[i+3]+positions[i+5])/3;
+  assert.equal(scene.terrain[Math.floor(y/32)*24+Math.floor(x/32)],1,"only authoritative ROCK quads are ray marched");
+ }
+ const source=record.container.shader.resources.uHeightField;
+ assert.equal(source.alphaMode,"no-premultiply-alpha","packed height/depth bytes may not be premultiplied");
+ assert.equal(source.resource.length,source.width*source.height*4);
+ renders.push({light:[...record.container.shader.resources.cliffUniforms.uniforms.uSun],positions});
+}}}};
+try {
+ rebuildCliffs(renderer,scene);
+ assert(scene.visualCliffHeight.data.some(v=>v>0));
+ assert.equal(scene.visualCliffHeight.step,CLIFF_FIELD_STEP);
+ assert.deepEqual(scene.terrain,originalTerrain,"visual geometry never changes collision terrain");
+ assert.deepEqual({geometry:live.geometry,shader:live.shader},{geometry:0,shader:0},"temporary GPU resources released after bake");
+ const firstHeight=scene.visualCliffHeight.data.slice(),firstLight=renders[0].light;
+ const count=renders.length;
+ rebuildCliffs(renderer,{...scene,sun:{...scene.sun,azimuthDegrees:270}});
+ assert.equal(renders.length,count*2,"sun changes rebake all cliff chunks");
+ assert.notDeepEqual(renders.at(-1).light,firstLight);
+ assert.equal(live.texture,count,"replacement releases old targets and retains only the new targets");
+ const generated=buildCliffLandform(scene);
+ assert.deepEqual(generated.heightData,firstHeight,"same terrain produces deterministic shadow heights");
+ for(let y=0;y<generated.h;y++)for(let x=0;x<generated.w;x++){
+  const index=y*generated.w+x,height=generated.heightData[index];
+  assert(Number.isFinite(height)&&height>=0&&height<=80);
+  if(!generated.rock(Math.floor(x*CLIFF_FIELD_STEP/32),Math.floor(y*CLIFF_FIELD_STEP/32)))assert.equal(height,0);
+ }
+ rebuildCliffs(renderer,null);
+ assert.deepEqual(live,{texture:0,geometry:0,shader:0},"graphics disable releases all GPU allocations");
+ rebuildCliffs(renderer,{...scene,terrain:Array(24*16).fill(0)});
+ assert.equal(renderer._cliffs,null,"no-rock map clears old cliff art");
+ for(const [owner,key] of [[PIXI.Shader,'from'],[PIXI.RenderTexture,'create']]){
+  const original=owner[key];
+  owner[key]=()=>{throw new Error('injected allocation failure');};
+  try {
+   assert.throws(()=>rebuildCliffs(renderer,scene),/injected allocation failure/);
+   assert.equal(renderer._cliffs,null);
+   assert.equal(scene.visualCliffHeight,null);
+   assert.deepEqual(live,{texture:0,geometry:0,shader:0},'allocation failure releases previously allocated resources');
+  } finally {owner[key]=original;}
+ }
+ const createTarget=PIXI.RenderTexture.create;
+ let allocations=0;
+ PIXI.RenderTexture.create=options=>{
+  if(++allocations===2)throw new Error('injected later chunk failure');
+  return createTarget(options);
+ };
+ try {
+  assert.throws(()=>rebuildCliffs(renderer,scene),/injected later chunk failure/);
+  assert.deepEqual(live,{texture:0,geometry:0,shader:0},'later chunk failure also releases completed chunks');
+ } finally {PIXI.RenderTexture.create=createTarget;}
+ renderer.app.renderer.render=()=>{throw new Error("injected GPU failure");};
+ assert.throws(()=>rebuildCliffs(renderer,scene),/injected GPU failure/);
+ assert.equal(renderer._cliffs,null);
+ assert.equal(scene.visualCliffHeight,null);
+ assert.deepEqual(live,{texture:0,geometry:0,shader:0},"failed generation releases targets and temporary resources");
+} finally {if(savedPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=savedPixi;}
+console.log("Procedural cliff contracts: footprint, bounds, deterministic heights, light invalidation, and GPU cleanup passed");

@@ -1,5 +1,5 @@
 import { buildCliffGroundMap } from "./cliff_ground.js";
-import { rebuildCliffContourCandidate } from "./cliff_contour.js";
+import { rebuildCliffs } from "./cliff_contour.js";
 import { rebuildSandLayer, destroySandLayer } from "./sand.js";
 import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer } from "./grass.js";
@@ -526,7 +526,7 @@ export function buildStaticMap(map, {
   reconcileGrassLayer(this);
   rebuildSandLayer(this);
   reconcileShorelineLayer(this);
-  rebuildCliffContourCandidate(this,this._experimentalGraphicsEnabled ? this._map : null);
+  rebuildCliffs(this,this._experimentalGraphicsEnabled ? this._map : null);
   if (!preserveMapLayers) {
     this._initGroundDecalsForMap?.(map);
     this._initTrenchesForMap?.(map);
