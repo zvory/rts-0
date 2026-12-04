@@ -31,3 +31,8 @@ registration was visually checked beside infantry, not claimed as metrology-grad
 
 Six conservative shadow boxes derive from the source's four legs, plank platform and canvas,
 using that same doubled scale and fixed SW heading. Foot contact patches use model leg centers.
+
+The same generator emits `observation_post_alpha_mask.js`, an eight-source-pixel occupancy grid
+from the union of fixed and team-paint alpha (threshold 64). It is a readability-occlusion lookup,
+not collision geometry. `build-unit-occlusion-bounds.mjs --check` verifies the legacy strip frame
+alpha bounds used alongside experimental strips' existing pose bounds.

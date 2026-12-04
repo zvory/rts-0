@@ -661,3 +661,14 @@ same source model; the unified sun pass uses the fixed SW heading. Four small mo
 contact patches remain when detailed shadows are disabled. HP anchors sit above the tower; ground
 selection and collision remain the 2x2 footprint. `scripts/art/observation-post-pipeline.mjs` rebuilds
 the atlas and coarse shadow geometry; `--check` verifies their exact bytes.
+
+The Observation Post's PNG body shares the world-Y depth layer with units and tree canopies;
+its ground shadows, selection and 2x2 collision remain separate. An already-admitted ordinary unit
+behind its anchor receives the existing white-edge, 85%-team-fill silhouette when its current
+presented frame intersects opaque tower art. A generated eight-source-pixel occupancy grid unions
+fixed and team-paint alpha, preserving transparent lattice openings. A summed-area lookup is built
+once; each frame first rejects disjoint projected bounds, then tests source-alpha occupancy. Queries
+match flat, tilted and experimental upright projection, using current frame bounds/anchors rather
+than full padded textures. Legacy strips use generated per-frame source-alpha bounds (alpha >=64).
+No runtime readback, extra texture, new fog admission, or movement blocker is introduced. Units in
+front remain full-color. `visionOnly` entities keep their existing dedicated above-fog outline pass.

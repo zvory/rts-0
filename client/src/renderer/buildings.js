@@ -184,7 +184,7 @@ export function _drawBuilding(e, colorByOwner, state) {
           atlasTexture: pngAtlasTexture,
           routes: [{
             poolName: "buildingRigs",
-            layerName: "buildings",
+            layerName: e.kind === KIND.OBSERVATION_POST ? "units" : "buildings",
             parts: pngBodyParts,
           }],
           alpha: bodyAlpha,

@@ -317,6 +317,16 @@ try {
   };
   renderer = await Renderer.create(parent);
   renderer._map = { tileSize: 32 };
+  const post = { id: 899, owner: 2, kind: KIND.OBSERVATION_POST, x: 160, y: 177, hp: 100, maxHp: 100 };
+  renderer._buildingPngRigAtlasTextures.set(KIND.OBSERVATION_POST, PIXI.Texture.from("post-atlas-test"));
+  renderer._drawBuilding(post, new Map([[2, 0xff0000]]), { playerId: 2 });
+  const postRig = renderer._liveRigPools.buildingRigs.get(post.id);
+  strictAssert.equal(postRig.container.parent, renderer.layers.units,
+    "only the tall post body joins the shared unit/canopy depth layer");
+  strictAssert.equal(postRig.container.zIndex, 177, "tower sorting uses its ground Y, not roof height");
+  for (const seen of Object.values(renderer._seen)) seen.clear();
+  renderer._sweep();
+  strictAssert.equal(postRig.container.visible, false, "ordinary building pool lifecycle hides an unseen depth-sorted post");
   const trap = {id: 900, owner: 2, kind: KIND.TANK_TRAP, x: 160, y: 160, hp: 72, maxHp: 72};
   const trapColors = new Map([[2, 0xff0000]]);
   const trapState = {playerId: 99, players: [{id: 2, color: "#ff0000"}], spectator: true};
