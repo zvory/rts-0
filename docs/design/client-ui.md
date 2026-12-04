@@ -433,6 +433,8 @@ SVG unit art workflow:
   architecture tests rather than static design previews.
 
 Raster rig workflow:
+- New or regenerated buildings follow [Generated building sprites](building-sprite-generation.md).
+  The older keyed assets described below retain their original rebuild pipelines only.
 - Three Dao Pavilion uses the approved circular-shrine PNG on its 3x3 footprint, with fixed-color
   timber/stone/scrolls and a team-tinted canopy/finial. `scripts/art/pavilion-pipeline.mjs` rebuilds
   the square two-frame atlas from its magenta source without changing the image aspect ratio.

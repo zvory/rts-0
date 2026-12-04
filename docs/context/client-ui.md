@@ -1,9 +1,9 @@
 # Capsule: client UI
 
-Client rendering, input, HUD, and lobby UI.
+Rendering, input, HUD and lobby.
 
 ## Read first
-- Mortar Autocast
+- [Building art](../design/building-sprite-generation.md).
 - Sprites: [workflow](../design/unit-sprite-generation.md), [3D pose guides](../design/unit-pose-guides.md).
 - [Architecture](../design/architecture.md) — client section
 - [docs/design/client-ui.md](../design/client-ui.md) — contracts in §4.1 and Pixi
@@ -70,7 +70,7 @@ Client rendering, input, HUD, and lobby UI.
   `plans/archive/client-arch/*` select `client-architecture`.
 - Verify selector rules with `node tests/select-suites.mjs --verify`.
 
-## Cross-capsule triggers
+## Related capsules
 - Adding/changing a wire field → [protocol.md](protocol.md) and update `server/src/protocol.rs`.
 - Changing a number players see, such as cost, sight, or size → [balance.md](balance.md).
 - Touching sim/lobby behavior behind a UI flow → [server-sim.md](server-sim.md).
