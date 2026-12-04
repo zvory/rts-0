@@ -168,6 +168,16 @@ footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbac
 kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
 the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
 
+Experimental Kriegsia resource depots use the user-approved slab-free warehouse atlas
+in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
+occupy separate frames, so only painted surfaces receive team tint. The body is scaled
+1.32 around its registered ground anchor; the gameplay footprint remains 128×128 world
+pixels. A shared procedural dry-hardpack texture covers the footprint with broken margins
+on native terrain. Model-derived support contacts and sun-projected boxes replace the
+rectangular footprint shadow. The shadow receiver is flat ground; geometry and contacts
+share the body's 1.2 enlargement. Each renderer shares one reference-counted soil texture;
+entity-pool teardown releases it after the last owner. Cultivator depots keep their Nexus art.
+
 Experimental tank traps select the user-approved grounded four-view atlas in
 `client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
 silhouette spans 32 world pixels without changing the one-tile collision/selection footprint.

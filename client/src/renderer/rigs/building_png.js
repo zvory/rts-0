@@ -1,4 +1,5 @@
 import { OBSERVATION_POST_VISUAL_TOP } from "./observation_post_shadow_geometry.js";
+import { RESOURCE_DEPOT_VISUAL_SCALE } from "./resource_depot_visual_scale.js";
 import { tankTrapVariant } from "./tank_trap_shadow_geometry.js";
 import { CULTIVATORS_FACTION_ID, STATS } from "../../config.js";
 import { KIND } from "../../protocol.js";
@@ -119,8 +120,8 @@ const BUILDING_PNG_SPECS = Object.freeze([
     }),
   // The footprint already scales the artwork; preserve the original transparent-padding ratio.
   buildingSpec(KIND.RESOURCE_DEPOT, 384, 384,
-    "/assets/rigs/resource-depot-worksite-preview/resource_depot-atlas.png?v=oil-silo-foundry-worksite-preview-08",
-    { emblem: true, visualScale: 1.1 }),
+    "/assets/rigs/resource-depot-warehouse-v1/atlas.png?v=hardpack-01",
+    { silhouetteShadow: false, omitFootprintShadow: true, visualScale: RESOURCE_DEPOT_VISUAL_SCALE }),
   buildingSpec(KIND.BARRACKS, 384, 256,
     "/assets/rigs/building-emblems-preview/barracks-atlas-m14-team-tint.png?v=building-emblems-preview-04",
     { emblem: true }),

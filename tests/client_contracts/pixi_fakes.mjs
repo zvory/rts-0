@@ -4,6 +4,8 @@ class FakeGraphics {
     this.position = { set: (x = 0, y = 0) => { this.x = x; this.y = y; } };
     this.scale = { set: (x = 1, y = x) => { this.scaleX = x; this.scaleY = y; } };
   }
+  addChild(child) { (this.children ??= []).push(child); return child; }
+  cacheAsTexture(options) { this.cachedTextureOptions = options; }
   clear() { return this; }
   stroke() { return this; }
   fill() { return this; }
