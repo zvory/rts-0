@@ -733,3 +733,23 @@ Military soil is generated once per renderer, shared across entity-owned ground 
 when the last slot is destroyed. It is drawn only for ready, completed rasters and follows normal
 pool visibility. Fixed materials remain separate from team paint. Visible raster envelopes raise
 health-bar clearance without changing placement or selection geometry.
+
+## Vehicle works, gun works and engineering-complex raster grounding
+
+The user-approved A1 sources in `industrial-buildings-v1` use two 1024-square fixed/team-paint
+frames at four pixels per world pixel. `scripts/art/industrial-buildings-pipeline.mjs` preserves
+the exact source-resolution material split, uniform physical scale, ground anchors and decoded
+pixels reviewed in the local candidate previews. Gameplay footprints stay 3x3 tiles. Vehicle
+works retains the turret-free tank and open-hood scout cars; gun works shows the barrel/recoil
+assembly suspended separately above the wheeled carriage; engineering keeps the tall-window
+A1 lab and geodesic dome. Generation prompts, ordered reference copies, hashes, editable models
+and the exact approval statement accompany the sources.
+
+All five military/industrial rasters share one procedural track-free soil texture per renderer.
+Their ground spans are 160/176 world pixels for barracks/training centre, and 256/208/224 for
+vehicle works/gun works/engineering complex, including transparent margins. Completed, ready
+rasters receive the soil with ordinary body opacity; construction and loading keep existing
+fallbacks. Last-reference teardown releases the shared texture. Old weapon emblems and generic
+rectangular/silhouette shadows are suppressed for these loaded sprites. This preserves the
+reviewed appearance; a physical cast-shadow redesign remains separate visual work. Health bars
+follow the registered visible envelope and the same upright projection as the body when tilted.

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-04",
+  "userStatement": "Okay, let's do engineering complex A1. And well, Gunworks A1 is fine, whatever. We'll do that one. And vehicle works A1. And let's let's get it merged",
+  "scope": "Vehicle works A1, gun works A1, engineering complex A1 unchanged source art with the separately rendered procedural soil from the reviewed in-game previews. No other variants approved.",
+  "sources": {
+    "vehicle-a1": "46a20031c8b13672a19dace90d0815ab2ed053719c9428e5e8c6223d5e655e1a",
+    "gun-a1": "df876c604ef14377ddbd68e19d09b1a6312e66c50d4b36bf817c21fda4161998",
+    "engineering-a1": "3e0af859c492d9f2d69d75514f40170db6212688a326b4d362f03d6eadc44a14"
+  }
+}

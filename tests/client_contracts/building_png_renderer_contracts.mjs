@@ -45,16 +45,8 @@ const expectedFootprints = new Map([
   [KIND.STEEL_MINE, [1, 1]],
   [KIND.PUMP_JACK, [1, 1]],
 ]);
-const silhouetteShadowKinds = new Set([
-  KIND.ENGINEERING_COMPLEX,
-  KIND.FACTORY,
-  KIND.STEELWORKS,
-]);
-const emblemKinds = new Set([
-  KIND.ENGINEERING_COMPLEX,
-  KIND.FACTORY,
-  KIND.STEELWORKS,
-]);
+const silhouetteShadowKinds = new Set();
+const emblemKinds = new Set();
 const depotFallback = createBuildingRigDefinitions().get(KIND.RESOURCE_DEPOT);
 const depotFallbackBase = depotFallback.parts.find((part) => part.id === "part.base");
 strictAssert.ok(Math.abs(depotFallbackBase.geometry.width * depotFallbackBase.transform.scaleX - 128) < 0.001,
@@ -174,13 +166,14 @@ for (const [kind, footprint] of expectedFootprints) {
         ? 1.35
         : 1;
     const uniformMilitary = kind === KIND.BARRACKS || kind === KIND.TRAINING_CENTRE;
+    const uniformIndustrial = [KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(kind);
     strictAssert.equal(
       sprite.frame.w / sprite.frame.pixelsPerUnitX,
-      uniformMilitary ? 128 : footprint[0] * 32 * expectedVisualScale,
+      uniformIndustrial ? 256 : uniformMilitary ? 128 : footprint[0] * 32 * expectedVisualScale,
     );
     strictAssert.equal(
       sprite.frame.h / sprite.frame.pixelsPerUnitY,
-      uniformMilitary ? 128 : footprint[1] * 32 * expectedVisualScale,
+      uniformIndustrial ? 256 : uniformMilitary ? 128 : footprint[1] * 32 * expectedVisualScale,
     );
   }
   strictAssert.equal(definition.parts.some((part) => part.id === "part.emblem"), hasEmblem);
@@ -202,7 +195,7 @@ for (const [kind, footprint] of expectedFootprints) {
   });
 }
 
-for (const kind of [KIND.BARRACKS, KIND.TRAINING_CENTRE]) {
+for (const kind of [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX]) {
   const atlas = atlases.get(kind), definition = definitions.get(kind);
   const pixels = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client", atlas.image)));
   strictAssert.equal(atlas.omitFootprintShadow, true);
@@ -211,7 +204,7 @@ for (const kind of [KIND.BARRACKS, KIND.TRAINING_CENTRE]) {
     strictAssert.equal(sprite.frame.pixelsPerUnitX, 4);
     strictAssert.equal(sprite.frame.pixelsPerUnitY, 4, "uniform body scale on the rectangular footprint");
     const bounds = alphaBounds(pixels, sprite.frame);
-    strictAssert.ok(bounds.minX > 0 && bounds.minY > 0 && bounds.maxX < 512 && bounds.maxY < 512,
+    strictAssert.ok(bounds.minX > 0 && bounds.minY > 0 && bounds.maxX < sprite.frame.w && bounds.maxY < sprite.frame.h,
       "both layers preserve transparent margins without clipping");
     const bodyTop = (bounds.minY - sprite.frame.originY) / 4;
     strictAssert.ok(definition.anchors.hp.y <= bodyTop, "health-bar anchor clears the visible body");
@@ -427,15 +420,14 @@ try {
     "loaded building atlas replaces the temporary SVG instance in the shared body pool",
   );
   assert(fallback._destroyed === true, "building atlas promotion destroys the replaced SVG instance");
-  assert(body.parts.size === 3, "emblem building PNG body route draws base, team tint, and emblem sprites");
-  assert(shadow?.parts.size === 1, "perspective building PNG routes its silhouette shadow separately");
+  assert(body.parts.size === 2, "industrial body draws fixed materials and designated team paint");
+  assert(!shadow, "industrial raster does not add an unregistered silhouette shadow");
   assert(body.container.alpha === 0.45, "building PNG preserves scaffold transparency");
-  assert(shadow.container.alpha === 0.45, "building silhouette shadow preserves scaffold transparency");
+
   assert(
     body.parts.get("sprite.base")?.display.tint === 0xffffff
-      && body.parts.get("sprite.tint")?.display.tint === 0xc85050
-      && body.parts.get("sprite.emblem")?.display.tint === 0xc85050,
-    "building PNG applies the owning player's color to both the paint and white-keyed emblem sprites",
+      && body.parts.get("sprite.tint")?.display.tint === 0xc85050,
+    "building PNG applies the owning player's color to the designated paint",
   );
   assert(
     renderer._pools.buildingShadows.get(entity.id)?.visible === false,

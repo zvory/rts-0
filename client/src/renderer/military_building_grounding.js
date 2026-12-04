@@ -5,6 +5,10 @@ import { createWorkerSafeCanvas } from './raster_primitives.js';
 const SIZE = 512;
 const EXTENT = 80;
 const MATERIALS = new WeakMap();
+const GROUND_SPANS = Object.freeze({
+  barracks: 160, training_centre: 176, factory: 256,
+  steelworks: 208, engineering_complex: 224,
+});
 const clamp = value => Math.max(0, Math.min(1, value));
 function smooth(lo, hi, value) {
   const t = clamp((value - lo) / (hi - lo));
@@ -64,7 +68,7 @@ function acquireMaterial(renderer) {
   } };
 }
 export function drawMilitaryBuildingGrounding(renderer, entity, alpha = 1) {
-  const span = entity.kind === 'training_centre' ? 176 : 160;
+  const span = GROUND_SPANS[entity.kind] ?? 160;
   const key = `military-noise-soil-v3|${entity.kind}|${entity.x}|${entity.y}|${alpha}`;
   const slot = renderer._staticSlot('buildingShadows', `militaryYard:${entity.id}`, key);
   slot.position.set(0, 0);
