@@ -1,5 +1,4 @@
 use super::*;
-use crate::game::entity::Entity;
 
 #[test]
 fn haste_preserves_deployed_anti_tank_range_without_granting_it_while_packed() {
@@ -7,7 +6,7 @@ fn haste_preserves_deployed_anti_tank_range_without_granting_it_while_packed() {
 
     for haste in [false, true] {
         for (deployed, distance, should_fire) in
-            [(false, 8.0, true), (false, 12.0, false), (true, 12.0, true)]
+            [(false, 8.0, false), (false, 12.0, false), (true, 12.0, true)]
         {
             let mut entities = EntityStore::new();
             let gun = entities
@@ -61,58 +60,34 @@ fn haste_preserves_deployed_anti_tank_range_without_granting_it_while_packed() {
 }
 
 #[test]
-fn non_deployed_anti_tank_gun_fires_with_packed_range_and_double_reload() {
+fn non_deployed_anti_tank_gun_cannot_fire_even_with_haste() {
     for setup in [
         WeaponSetup::Packed,
         WeaponSetup::SettingUp { ticks: 60 },
         WeaponSetup::TearingDown { ticks: 15 },
         WeaponSetup::TearingDownToRedeploy { ticks: 15 },
     ] {
-        let mut entities = EntityStore::new();
-        let gun = entities
-            .spawn_unit(1, EntityKind::AntiTankGun, 100.0, 100.0)
-            .unwrap();
-        let target = entities
-            .spawn_unit(2, EntityKind::Tank, 220.0, 100.0)
-            .unwrap();
-        let unit = entities.get_mut(gun).unwrap();
-        unit.set_weapon_setup(setup);
-        unit.set_facing(0.0);
-        unit.set_weapon_facing(0.0);
-        unit.set_order(Order::HoldPosition);
-        let profile = effective_attack_profile(unit);
-        assert_eq!(profile.range_tiles, 11.0);
-        assert_eq!(profile.cooldown, 240);
-        assert_eq!(profile.dmg, 100);
-        let hp = entities.get(target).unwrap().hp;
-        let events = run_combat_tick(&mut entities);
-        assert!(entities.get(target).unwrap().hp < hp, "{setup:?}");
-        assert!((239..=242).contains(&entities.get(gun).unwrap().attack_cd()));
-        assert!(events
-            .values()
-            .flatten()
-            .any(|event| matches!(event, Event::Attack { from, .. } if *from == gun)));
+        for haste in [false, true] {
+            let mut entities = EntityStore::new();
+            let gun = entities.spawn_unit(1, EntityKind::AntiTankGun, 100.0, 100.0).unwrap();
+            let target = entities.spawn_unit(2, EntityKind::Tank, 220.0, 100.0).unwrap();
+            let unit = entities.get_mut(gun).unwrap();
+            unit.set_weapon_setup(setup);
+            unit.set_facing(0.0);
+            unit.set_weapon_facing(0.0);
+            unit.set_order(Order::HoldPosition);
+            if haste {
+                unit.receive_shop_item(crate::game::ability::AbilityKind::Haste);
+            }
+            assert_eq!(effective_attack_profile(unit).dmg, 0);
+            let hp = entities.get(target).unwrap().hp;
+            let events = run_combat_tick(&mut entities);
+            assert_eq!(entities.get(target).unwrap().hp, hp, "{setup:?}, haste={haste}");
+            assert_eq!(entities.get(gun).unwrap().attack_cd(), 0);
+            assert!(!events.values().flatten().any(|event|
+                matches!(event, Event::Attack { from, .. } if *from == gun)));
+        }
     }
-}
-
-#[test]
-fn packed_anti_tank_gun_waits_for_alignment() {
-    let mut gun = Entity::new_unit(1, EntityKind::AntiTankGun, 100.0, 100.0).unwrap();
-    gun.set_facing(0.0);
-    gun.set_weapon_facing(0.0);
-    assert!(!rotate_anti_tank_gun_for_combat(
-        &mut gun,
-        std::f32::consts::FRAC_PI_2,
-        |_, _| true
-    ));
-    for _ in 0..30 {
-        rotate_anti_tank_gun_for_combat(&mut gun, std::f32::consts::FRAC_PI_2, |_, _| true);
-    }
-    assert!(rotate_anti_tank_gun_for_combat(
-        &mut gun,
-        std::f32::consts::FRAC_PI_2,
-        |_, _| true
-    ));
 }
 
 #[test]

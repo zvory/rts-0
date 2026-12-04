@@ -182,9 +182,11 @@ pub(super) fn deployed_weapon_ready_to_fire(entities: &mut EntityStore, id: u32)
     let Some(e) = entities.get_mut(id) else {
         return false;
     };
+    if e.kind == EntityKind::AntiTankGun {
+        return matches!(e.weapon_setup(), WeaponSetup::Deployed);
+    }
     if e.shop_item_active(crate::game::ability::AbilityKind::Haste)
         || !requires_weapon_setup(e.kind)
-        || e.kind == EntityKind::AntiTankGun
     {
         return true;
     }
@@ -313,8 +315,7 @@ pub(super) fn effective_attack_profile(e: &Entity) -> EffectiveAttackProfile {
     if matches!(e.weapon_setup(), WeaponSetup::Deployed) {
         profile.range_tiles = config::ANTI_TANK_GUN_DEPLOYED_RANGE_TILES as f32;
     } else {
-        profile.range_tiles = config::ANTI_TANK_GUN_PACKED_RANGE_TILES as f32;
-        profile.cooldown = profile.cooldown.saturating_mul(2);
+        profile.dmg = 0;
     }
     profile
 }

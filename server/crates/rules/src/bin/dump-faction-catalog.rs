@@ -334,10 +334,7 @@ fn print_client_constants(indent: &str) {
         "{indent}    \"antiTankGunDeployedRangeTiles\": {},",
         balance::ANTI_TANK_GUN_DEPLOYED_RANGE_TILES
     );
-    println!(
-        "{indent}    \"antiTankGunPackedRangeTiles\": {},",
-        balance::ANTI_TANK_GUN_PACKED_RANGE_TILES
-    );
+
     println!(
         "{indent}    \"antiTankGunFieldOfFireRad\": {},",
         json_f32(balance::ANTI_TANK_GUN_FIELD_OF_FIRE_RAD)
