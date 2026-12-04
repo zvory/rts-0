@@ -2,6 +2,7 @@
 use super::{rotate_mortar_for_fire, MortarShellStore};
 use crate::config;
 use crate::game::entity::{EntityKind, EntityStore, Order};
+use crate::game::services::dist2;
 use crate::game::{fog::Fog, map::Map, smoke::SmokeCloudStore, teams::TeamRelations};
 use crate::protocol::Event;
 use crate::rules::{faction::AbilityKind, projection};
@@ -14,7 +15,7 @@ fn safe(entities: &EntityStore, teams: &TeamRelations, owner: u32, x: f32, y: f3
         e.hp > 0
             && e.is_targetable()
             && teams.same_team_or_same_owner(owner, e.owner)
-            && (e.pos_x() - x).powi(2) + (e.pos_y() - y).powi(2) <= radius * radius
+            && dist2(e.pos_x(), e.pos_y(), x, y) <= radius * radius
     })
 }
 
@@ -69,7 +70,7 @@ pub(in crate::game) fn advance(
                 {
                     continue;
                 }
-                let distance = (target.pos_x() - ox).powi(2) + (target.pos_y() - oy).powi(2);
+                let distance = dist2(target.pos_x(), target.pos_y(), ox, oy);
                 if distance < min * min
                     || distance > max * max
                     || candidate.is_some_and(|best| {
@@ -119,7 +120,7 @@ pub(in crate::game) fn advance(
                 (x, y, ox, oy, tick)
             }
         };
-        let d = (x - ox).powi(2) + (y - oy).powi(2);
+        let d = dist2(x, y, ox, oy);
         if ox != from_x
             || oy != from_y
             || d < min * min
