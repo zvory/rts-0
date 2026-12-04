@@ -69,6 +69,7 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/observation-post/atlas.png \
     && test -s ./client/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png \
     && test -s ./client/assets/rigs/resource-depot-worksite-preview/resource_depot-atlas.png \
+    && test -s ./client/assets/rigs/resource-depot-warehouse-v1/atlas.png \
     && test -s ./client/assets/rigs/cultivator-nexus/nexus-atlas.png \
     && test -s ./client/assets/rigs/three-dao-pavilion/pavilion-atlas.png \
     && test -s ./client/assets/rigs/technique-library/library-atlas.png \

@@ -45,7 +45,6 @@ const expectedFootprints = new Map([
   [KIND.PUMP_JACK, [1, 1]],
 ]);
 const silhouetteShadowKinds = new Set([
-  KIND.RESOURCE_DEPOT,
   KIND.BARRACKS,
   KIND.TRAINING_CENTRE,
   KIND.ENGINEERING_COMPLEX,
@@ -53,7 +52,6 @@ const silhouetteShadowKinds = new Set([
   KIND.STEELWORKS,
 ]);
 const emblemKinds = new Set([
-  KIND.RESOURCE_DEPOT,
   KIND.BARRACKS,
   KIND.TRAINING_CENTRE,
   KIND.ENGINEERING_COMPLEX,
@@ -69,7 +67,7 @@ strictAssert.equal(depotFallback.anchors.hp.y, -64);
 const definitions = createBuildingPngRigDefinitions();
 const atlases = createBuildingPngRigAtlases();
 // Measure actual alpha coverage, then resolve the same sprite transform used by Pixi.
-// Preserve every edge's proportion of the original 96px depot footprint, including shadows.
+// Preserve the registered ground anchor at the user-approved enlarged body scale.
 const depotAtlas = atlases.get(KIND.RESOURCE_DEPOT);
 const depotPixels = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client", depotAtlas.image.split("?")[0])));
 const depotEntity = { id: 903, kind: KIND.RESOURCE_DEPOT };
@@ -79,7 +77,7 @@ for (const sprite of depotAtlas.sprites) {
   const frame = sprite.frame;
   const bounds = alphaBounds(depotPixels, frame);
   if (sprite.id === "sprite.base") {
-    strictAssert.deepEqual(bounds, { minX: 25, minY: 15, maxX: 359, maxY: 356, count: 88083 });
+    strictAssert.deepEqual(bounds, { minX: 40, minY: 8, maxX: 341, maxY: 318, count: 58208 });
   }
   if (sprite.id === "sprite.shadow") {
     strictAssert.deepEqual(bounds, { minX: 12, minY: 9, maxX: 372, maxY: 376, count: 106187 });
@@ -90,7 +88,7 @@ for (const sprite of depotAtlas.sprites) {
     ["y", [bounds.minY, bounds.maxY], frame.originY, transform.scaleY, transform.pivotY, transform.y, 128],
   ]) {
     for (const edge of edges) {
-      const originalNormalizedEdge = (edge - origin) * (96 * 1.1 / 384) / 96;
+      const originalNormalizedEdge = (edge - origin) * (128 * 1.32 / 384) / 128;
       const renderedNormalizedEdge = ((edge - pivot) * scale + position) / footprint;
       strictAssert.ok(Math.abs(renderedNormalizedEdge - originalNormalizedEdge) < 1e-9,
         `${sprite.id} ${axis} alpha edge preserves original padding/overlap ratio`);
@@ -171,7 +169,7 @@ for (const [kind, footprint] of expectedFootprints) {
         && sprite.frame.y + sprite.frame.h <= atlas.grid.height,
       `${kind}.${sprite.id} frame fits grid`,
     );
-    const expectedVisualScale = kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.RESOURCE_DEPOT || kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
+    const expectedVisualScale = kind === KIND.RESOURCE_DEPOT ? 1.32 : kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
       ? 1.1
       : kind === KIND.TANK_TRAP
         ? 16 / 9
