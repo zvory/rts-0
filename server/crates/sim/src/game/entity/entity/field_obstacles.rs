@@ -1,8 +1,7 @@
 use super::{Entity, EntityKind, NEUTRAL};
 
 impl Entity {
-    /// Wire durability counts crossings; tanks crush a segment in one entry.
-    /// Weapons and healing cannot alter wire durability.
+    /// Each crossing consumes half of maximum HP; tanks crush a segment in one entry.
     pub(in crate::game) fn consume_wire_crossing(&mut self, crushed: bool) -> bool {
         if self.kind != EntityKind::BarbedWire || self.hp == 0 || self.under_construction() {
             return false;
@@ -10,13 +9,12 @@ impl Entity {
         self.hp = if crushed {
             0
         } else {
-            self.hp.saturating_sub(1)
+            self.hp.saturating_sub(self.max_hp.div_ceil(2))
         };
         true
     }
 
-    /// Completed neutral field obstacles persist independently of players. Targetability and
-    /// weapon immunity remain kind-specific; resource nodes are not field obstacles.
+    /// Completed neutral field obstacles persist independently of players. Targetability remains kind-specific; resource nodes are not field obstacles.
     pub fn is_neutral_obstacle(&self) -> bool {
         self.owner == NEUTRAL
             && matches!(self.kind, EntityKind::TankTrap | EntityKind::BarbedWire)

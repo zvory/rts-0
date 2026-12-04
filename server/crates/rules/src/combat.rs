@@ -236,7 +236,7 @@ pub const WEAPON_PROFILES: &[WeaponProfile] = &[
         id: WeaponKind::AntiTankGun,
         range_tiles: 5.0,
         dmg: 100,
-        cooldown: 144,
+        cooldown: 105,
         weapon_class: WeaponClass::AntiTank,
         armor_penetration: FULL_ARMOR_PENETRATION,
         infantry_target_policy: InfantryTargetPolicy::AntiTankGun {
@@ -267,10 +267,10 @@ pub const WEAPON_PROFILES: &[WeaponProfile] = &[
     WeaponProfile {
         id: WeaponKind::ArtilleryGun,
         range_tiles: crate::balance::ARTILLERY_MAX_RANGE_TILES as f32,
-        dmg: 0,
+        dmg: 200,
         cooldown: crate::balance::ARTILLERY_RELOAD_TICKS,
-        weapon_class: WeaponClass::None,
-        armor_penetration: NO_ARMOR_PENETRATION,
+        weapon_class: WeaponClass::AntiTank,
+        armor_penetration: FULL_ARMOR_PENETRATION,
         infantry_target_policy: InfantryTargetPolicy::None,
         facing_damage_policy: FacingDamagePolicy::None,
     },
@@ -375,6 +375,7 @@ pub fn default_weapon_kind(kind: EntityKind) -> Option<WeaponKind> {
         | EntityKind::Depot
         | EntityKind::Barracks
         | EntityKind::TrainingCentre
+        | EntityKind::ObservationPost
         | EntityKind::EngineeringComplex
         | EntityKind::Factory
         | EntityKind::Steelworks
@@ -436,7 +437,10 @@ pub fn weapon_triggers_tank_armor_reaction(profile: &WeaponProfile) -> bool {
     weapon_is_ap(profile)
         && matches!(
             profile.id,
-            WeaponKind::AntiTankGun | WeaponKind::PanzerfaustLoadedShot | WeaponKind::TankCannon
+            WeaponKind::AntiTankGun
+                | WeaponKind::ArtilleryGun
+                | WeaponKind::PanzerfaustLoadedShot
+                | WeaponKind::TankCannon
         )
 }
 
@@ -725,7 +729,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn tank_armor_reaction_policy_has_one_unit_and_three_ap_weapons() {
+    fn tank_armor_reaction_policy_has_one_unit_and_four_ap_weapons() {
         let reacting_units = EntityKind::ALL
             .into_iter()
             .filter(|kind| unit_uses_tank_armor_reaction(*kind))
@@ -742,6 +746,7 @@ mod tests {
             vec![
                 WeaponKind::AntiTankGun,
                 WeaponKind::PanzerfaustLoadedShot,
+                WeaponKind::ArtilleryGun,
                 WeaponKind::TankCannon,
             ]
         );
@@ -845,6 +850,7 @@ mod tests {
             (EntityKind::Depot, None),
             (EntityKind::Barracks, None),
             (EntityKind::TrainingCentre, None),
+            (EntityKind::ObservationPost, None),
             (EntityKind::EngineeringComplex, None),
             (EntityKind::Factory, None),
             (EntityKind::Steelworks, None),

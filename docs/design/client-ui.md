@@ -48,6 +48,7 @@ src/
   camera.js       # Camera: pan/zoom, world<->screen transforms, edge/keyboard/pointer-lock scroll
   auto_spectator.js # spectator/replay battle director: tick-paced combat clustering and camera framing
   spectator_controls_panel.js # floating live-spectator/replay camera and all-unit range controls
+  ai_diagnostics_panel.js # opt-in recorded AI rule tree, independent move/collapse preferences
   match_auto_spectator.js # Match availability, camera-limit, and director-construction wiring
   renderer/       # Pixi app facade plus layers, terrain, entities, units, buildings,
                   # decals, resources, fog overlay, feedback, rig schema/import, and renderer-local palette helpers
@@ -432,6 +433,8 @@ SVG unit art workflow:
   architecture tests rather than static design previews.
 
 Raster rig workflow:
+- New or regenerated buildings follow [Generated building sprites](building-sprite-generation.md).
+  The older keyed assets described below retain their original rebuild pipelines only.
 - Three Dao Pavilion uses the approved circular-shrine PNG on its 3x3 footprint, with fixed-color
   timber/stone/scrolls and a team-tinted canopy/finial. `scripts/art/pavilion-pipeline.mjs` rebuilds
   the square two-frame atlas from its magenta source without changing the image aspect ratio.
@@ -439,6 +442,9 @@ Raster rig workflow:
   retaining neutral steel/wood colors, the one-tile footprint and native footprint shadow.
   `scripts/art/barbed-wire-pipeline.mjs` rebuilds its chroma-keyed runtime texture from the
   checked-in magenta source; the building SVG remains its standard loading fallback.
+- Lab frame-strip previews may declare `suppressRocketRack: true` to hide the legacy overhead
+  loaded-rocket overlay while displaying their own registered static rack. This is scoped to
+  the active Lab override and does not change gameplay, projectile feedback, or normal routing.
 - PNG-backed units are defined by `renderer/rigs/raster_rig_definitions.js`, frame-strip metadata,
   or `renderer/rigs/*_png_atlas.js`, then routed through `png_routing.js`, `png_runtime.js`, and the
   shared rig animation sampler. Raster-native metadata owns anchors, animation bindings, semantic
@@ -461,7 +467,11 @@ Raster rig workflow:
   row; the existing Cultivator default remains two rows for independent attack effects. Atlas
   palette textures are cached by owner color just like strips and remain ordinary batched sprites.
   HUD portraits and animated minimap parts split the same component frames into fixed and paint
-  layers while retaining sampled rig transforms. Mortar tubes receive paint; gunmetal, wood,
+  layers while retaining sampled rig transforms. Anti-Tank Gun paint uses 65% of each owner-color
+  channel; Mortar paint blends each channel 40% toward white. The shared role tint applies to
+  gameplay frame strips, component atlases, HUD portraits and animated minimap parts, preserving
+  source shading and fixed materials. Other unit kinds retain their owner color unchanged.
+  Mortar tubes receive paint; gunmetal, wood,
   skin, tan equipment, tires and tracks stay fixed. The Tank roof gun is packed as fixed artwork
   at its original attachment coordinates. `scripts/art/kriegsia-team-color-pipeline.mjs` reproducibly
   packs all original frame counts, alpha silhouettes and fixed muzzle tips from retained sources.
@@ -1684,6 +1694,14 @@ mode immediately, and a newly dominant fight beyond the current viewport also by
 interval. Nearby reframes pan and zoom with a one-second smooth transition. Backward replay seeks
 clear future combat, command activity, and motion tracking before the rebuilt timeline is evaluated.
 
+Local replay review can opt into the **AI diagnostics** panel with `rtsAiDiagnostics=1` and
+`replayArtifact`. `Match` owns mount/update/destroy; the panel reads controller-authored sidecar
+states at the authoritative replay tick and never infers rules from chat or controls gameplay.
+AI-player tabs show each profile's own sections or No diagnostics. Dragging, keyboard nudges,
+Home reset and collapse use the shared floating-panel/touch helpers, with separate persisted
+preferences. Demo fixtures require `rtsAiDiagnosticsPreview=1` and stay labeled Sample data.
+See [the replay diagnostics contract](protocol.md#local-replay-ai-rule-diagnostics-prototype).
+
 `renderer/index.js` (worker-owned; importing it from a main-thread production area is forbidden)
 ```js
 export class Renderer {
@@ -1861,8 +1879,8 @@ preview data: the first valid sites dispatch as one immediate single-worker buil
 worker, and any remaining valid sites dispatch as queued standard build commands against the
 selected worker set. Line placement only offers vehicle-closing Tank Trap steps: exact diagonal adjacency `(1,1)` or
 one-tile orthogonal gaps `(2,0)` / `(0,2)`. Invalid intermediate sites break the line instead of
-letting dispatch skip ahead across a larger gap. The renderer draws Tank Traps larger than their
-1x1 build footprint so these sparse vehicle-blocking gaps read as closed barrier segments.
+letting dispatch skip ahead across a larger gap. Normal graphics draws Tank Traps larger than their 1x1 build footprint. Experimental graphics
+uses a full-tile visible sprite span with stable per-id views; the placement and collision rules are unchanged.
 
 `command_composer.js` owns command-target arming lifetime for command-card targets. HUD, input, and
 minimap receive `ClientIntent` from `Match`; input and minimap clicks call
@@ -2489,13 +2507,18 @@ selection rings):
 ### 4.2 Rendering & look (PixiJS rigs — neutral PS1 field-command style)
 
 **Experimental Rifleman graphics.** Game settings includes **Use experimental graphics**, a
-localStorage-backed checkbox that defaults off in the lobby, live matches, Lab, spectators, and
-replays. It switches world Rifleman rendering and sets camera elevation to 55 degrees above
+localStorage-backed switch that defaults on in the lobby, live matches, Lab, spectators, and
+replays after the one-time rollout below. It switches world Rifleman rendering and sets camera elevation to 55 degrees above
 the ground (35 degrees of battlefield tilt from vertical) during a match. Disabling restores top-down projection. It does not alter simulation, HUD portraits,
 or minimap icons. The experimental Rifleman stays upright with perspective-scaled body click bounds, muzzle
 origins and health-bar anchors. Other world artwork shares the tilted ground plane. The render-worker presentation preference
 `experimentalGraphicsEnabled` is a boolean and remains independent of detailed-shadow settings.
-Assets load lazily on opt-in; the normal Rifleman remains visible until that load completes.
+The default-on rollout stores `rts.experimentalGraphics.v2` on first normal startup,
+intentionally enabling graphics once for both new browsers and browsers with older v1 choices.
+Later settings choices persist explicitly as `1` or `0`; choosing off is never reset on later
+startups. Storage-unavailable sessions default on. The `rtsExperimentalGraphics=0|1` preview
+URL override does not migrate or overwrite the saved preference.
+Assets load when experimental graphics are enabled; the normal Rifleman remains visible until that load completes.
 Disabling restores normal routing immediately, including when an earlier load finishes later.
 
 `rifleman_sixteen_metadata.js` selects the user-approved sixteen-heading cartoon set under the
@@ -2512,9 +2535,19 @@ loaded launcher handling and other infantry retain their own strips.
 Each frame retains its authored ground origin and muzzle point. HP bars clear the transformed
 visible frame bounds. Upright static Lab frame strips with authored `poseGeometry.frameBounds`
 also publish their visible top and use the upright HP anchor, rather than the legacy unit radius.
-The `mortar-directional-prototype` Lab profile is one unapproved, static NE view for material,
+The `mortar-directional-prototype` Lab profile retains one historical, static NE view for material,
 scale and ground-origin review; it does not select art for ordinary matches or claim directional
 or animation completeness. Its provenance is in `mortar-directional-candidate-v1`.
+Experimental mortar graphics now selects all sixteen user-approved directions
+in `mortar-approved-sixteen-v1`, with the same model-carriage registration and the
+requested 15% increase (8.05 world pixels/metre). N/NE/E/S/W retain their previously
+merged textures exactly; the other eleven fill the remaining 22.5-degree bearings.
+Every gameplay state holds the static assembled art;
+no setup, movement, recoil or loading animation is implied. The existing default
+graphics and server-owned gameplay/effect timing remain unchanged. The family
+uses per-heading texture versions, model-derived snapped shadows and wheel
+contact footprints. `mortar-approved-sixteen` exposes the same family in the Lab;
+`mortar-approved-five` retains the prior partial family for comparison.
 Thirteen animated, model-derived boxes cast the Rifleman's matching pose's detailed
 shadow; the foot oval is disabled. Selection stays at the authoritative ground position.
 Fixed and magenta paint layers are separated before premultiplied area filtering, preserving dark
@@ -2612,7 +2645,9 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   with a grayscale mask extracted from authored white paint and tinted to the owning player at
   runtime; brick, doors, windows, machinery, outlines, and material shading stay fixed. Selected
   perspective buildings supply blurred, offset silhouette shadows instead of rectangular footprint
-  shadows. Supply Depots, Zamok, Tank Traps, and asset load failures retain their non-raster paths.
+  shadows. Supply Depots, Zamok, and asset load failures retain their non-raster paths. Tank Traps
+  retain their procedural path with normal graphics; experimental graphics selects the approved
+  four-view neutral steel atlas once its texture is ready.
   Production progress bars and queue labels remain imperative overlays, while construction and
   deconstruction status uses the shared HP bar layer. Building art carries identity without a
   separate abbreviation stencil.
@@ -2776,8 +2811,9 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   entities and do not use this flag.
 - Buildings: selected structures render from footprint-scaled PNG atlases with fixed-color art,
   broad white-painted team-tint surfaces, and silhouette-derived shadows. They do not overlay
-  abbreviation stencils; their art and silhouette carry the gameplay identity. Tank Traps remain
-  procedural neutral steel hedgehogs. Under construction → translucent with a single HP-layer status bar whose
+  abbreviation stencils; their art and silhouette carry the gameplay identity. Normal Tank Traps remain
+  procedural neutral steel hedgehogs; experimental Tank Traps use the approved grounded four-view
+  sprites, model-projected shadows and translucent ground/contact marks, with no team tint. Under construction → translucent with a single HP-layer status bar whose
   fill reflects authoritative `buildProgress` (including Resource Depot-linked extractor progress)
   rather than the scaffold's independently damageable current HP;
   production → small top-edge progress bar. Completed Tournament Grounds waiting for entrants
@@ -3188,3 +3224,14 @@ including projected observer player rows. Breakthrough occupies utility E on the
 costs 100 oil, and describes a permanent +25% movement aura within three tiles for friendly units.
 Its carried and delivery icon uses the existing bolt shape and a pale cyan color. Inventory stays
 private under existing ability-entry projection; public item radiance includes its carried slot.
+
+### Rocket Truck eighteen-round firing
+
+The normal Rocket Truck uses the user-reviewed sixteen-heading painted truck, uniformly fitted to its 48-world-pixel chassis length. Three paged team-paint atlases contain nineteen ammunition states; `rocketRackCount` selects the page/state and facing selects the direction. This replaces the old rack overlay for normal trucks; static Lab review profiles retain their separately selected art. Server launch order is front rank first, six rails per rank, matching eighteen individual visible slots. The existing MortarLaunch event and public fog-gated rack count are unchanged. Client-only launch snapshots retain visible shooter position/facing so each flying sprite starts at its painted rack slot. Missing shooter context falls back to the already-authorized event origin. Rockets slide along the registered rail angle, follow a curved visual path with red exhaust, and end at the authoritative impact point/time. Mortar impact rendering, impact damage, scatter and decals are unchanged. Flight rendering is cosmetic, not a ballistic simulation or an extra damage source.
+
+### Mortar Autocast indicators
+
+During the automatic one-second ground-point lock, refreshed tentative mortar warnings render
+as only the outer dotted circle at normal opacity, with no inner circle, crosshair, or projectile.
+They expire after three ticks when canceled; launch replaces them with the normal impact warning and shell animation. The Mortar Fire context toggle
+is available after Mortar Autocast research, while manual Fire remains available before research.

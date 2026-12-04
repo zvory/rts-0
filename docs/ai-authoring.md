@@ -26,6 +26,11 @@ explicit stable tie-break when selecting candidates.
 Each `AiEntity` carries its public hull `facing` in radians (`atan2(dy, dx)`, world pixels with y
 growing down) when the snapshot shows one; `point_tanks` turns Tanks' hulls toward a point.
 
+Use `actions.formation_move(&group, &points, attack_move, queued)` to spread a group along a
+world-space polyline with the simulator's native line/formation assignment. The helper rejects
+fewer than two points, non-finite or over-limit geometry before reserving actors; normal per-step action capacity
+and group reservations still apply. The simulator chooses reachable body-sized destinations.
+
 An `AiFrame` contains owned entities, currently visible allies and enemies, remembered contacts,
 recipient-visible economy and production, public player starts and map data, static resource
 locations, and controller-inferred submitted builds. Remembered contacts are stale, resource

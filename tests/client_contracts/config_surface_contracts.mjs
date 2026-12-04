@@ -43,6 +43,7 @@ const EXPECTED_CONFIG_EXPORT_NAMES = Object.freeze([
   "DAO_WAR_RANGE_TILES",
   "DAO_WIND_DASH_RANGE_TILES",
   "DEFAULT_MAP_SUN",
+  "DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER",
   "DISCIPLE_EVOLVED_INSIGHT_CAP",
   "DISCIPLE_INSIGHT_REQUIRED",
   "DISCIPLE_SHIELD_CAPACITY",
@@ -104,6 +105,7 @@ const EXPECTED_CONFIG_EXPORT_NAMES = Object.freeze([
   "REPAIRABLE_UNIT_KINDS",
   "RESOURCE_AMOUNTS",
   "ROCKETS_RESEARCH_TICKS",
+  "ROCKET_BARRAGE_ROCKETS",
   "ROCKET_LAUNCHER_BODY",
   "SCOUT_CAR_BODY",
   "SCOUT_CAR_SMOKE_CHARGES",
@@ -156,6 +158,7 @@ const EXPECTED_CONFIG_EXPORT_NAMES = Object.freeze([
   "researchableUpgradesForFaction",
   "statsForFaction",
   "trainableUnitsForFaction",
+  "unitSelectionPadding",
   "workerBuildCardSlotsForFaction",
   "workerBuildablesForFaction",
 ]);

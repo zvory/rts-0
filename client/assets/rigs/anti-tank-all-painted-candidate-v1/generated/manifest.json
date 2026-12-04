@@ -1,4 +1,25 @@
 {
+  "sswPackedScaleCorrection": {
+    "factor": 0.6597292544498592,
+    "setupInterpolation": "linear to unchanged deployed scale",
+    "approval": "option C, 2026-12-04"
+  },
+  "sswRegistration": {
+    "baseShift": [
+      31,
+      0
+    ],
+    "upperToAssembled": {
+      "dx": -16,
+      "dy": 1,
+      "error": 6518.491905354919
+    },
+    "upperToBase": [
+      -47,
+      1
+    ],
+    "unregisteredError": 57889.86849315069
+  },
   "status": "candidate-user-visual-review-required",
   "headings": [
     "north",
@@ -1447,123 +1468,122 @@
       "heading": "ssw",
       "pair": "nnessw",
       "row": 1,
-      "layersSha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a",
-      "setupSha256": "20f799260d030cabfb015a0b93ab90af30abe10c8157a4ef1b52f4a8064e3452",
+      "layersSha256": "c911f7b3ce3e9342067eb18c02db8144c527935db1bf6cadd5ccad0cbd8e9a77",
+      "setupSha256": "dcc575d17587e48f731d47b3f078b084a6a4c68bb1852dc691f359f0671ec48e",
       "wheelFeatures": [
         {
-          "area": 2969,
+          "area": 2912,
           "center": [
-            283.5,
-            257.5
+            277,
+            258
           ],
           "bounds": [
-            252,
-            210,
-            315,
-            305
+            244,
+            212,
+            310,
+            304
           ],
           "majorAxisDirection": [
             -0.3213117767511811,
             0.9469734643172423
           ],
-          "diameter": 95.9157097510223,
+          "diameter": 93.02390376026167,
           "majorAxisEndpoints": [
             [
-              307,
-              215
+              298,
+              216
             ],
             [
               259,
-              300
+              301
             ]
           ],
           "thinConnectionsRemoved": false
         },
         {
-          "area": 2632,
+          "area": 2545,
           "center": [
-            165,
-            213
+            162.5,
+            213.5
           ],
           "bounds": [
-            127,
-            164,
-            203,
+            124,
+            165,
+            201,
             262
           ],
           "majorAxisDirection": [
             -0.3213117767511811,
             0.9469734643172423
           ],
-          "diameter": 98.04615912672642,
+          "diameter": 97.72484734997528,
           "majorAxisEndpoints": [
             [
-              179,
-              168
+              177,
+              169
             ],
             [
-              145,
-              260
+              144,
+              261
             ]
           ],
           "thinConnectionsRemoved": false
         }
       ],
-      "wheelDiameterSourcePixels": 98.04615912672642,
+      "wheelDiameterSourcePixels": 97.72484734997528,
       "sourceGroundPivot": [
-        224.25,
-        263.36848327490765
+        219.75,
+        263.7763348429744
       ],
       "sourceStatus": "fresh-painted-candidate",
-      "layersPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-layers.png",
-      "setupPath": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-setup.png",
-      "setupWheelDiameterSourcePixels": 66.80403389920633,
+      "layersPath": "client/assets/rigs/anti-tank-ssw-candidate-v2/sources/layers.png",
+      "setupPath": "client/assets/rigs/anti-tank-ssw-candidate-v2/sources/setup.png",
+      "setupWheelDiameterSourcePixels": 37.98070976830749,
       "setupRubberShadeThreshold": 65,
       "setupLandmarkFrames": [
         0,
         1,
         2,
         3,
-        4,
         5,
         6,
         7
       ],
       "setupPivots": [
         [
-          153.5,
-          177.40860984889062
+          154.5,
+          166.8924200794946
         ],
         [
-          153.5,
-          177.40860984889062
+          154.5,
+          166.8924200794946
         ],
         [
-          153.5,
-          177.40860984889062
+          154.5,
+          166.8924200794946
         ],
         [
-          153.5,
-          177.40860984889062
+          154.5,
+          166.8924200794946
         ],
         [
-          153.5,
-          177.40860984889062
+          154.5,
+          166.8924200794946
         ],
         [
-          153.5,
-          177.40860984889062
+          154.5,
+          166.8924200794946
         ],
         [
-          153.5,
-          177.40860984889062
+          154.5,
+          166.8924200794946
         ],
         [
-          153.5,
-          177.40860984889062
+          154.5,
+          166.8924200794946
         ]
       ],
-      "barrelAxisErrorDegrees": 1.2816936709518814,
+      "barrelAxisErrorDegrees": 2.0700171935050378,
       "worldWheelDiameterAfterRequestedScale": 10.92
     },
     {

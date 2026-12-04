@@ -1,0 +1,1347 @@
+{
+  "headings": [
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse",
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw"
+  ],
+  "worldScale": 0.2253242228145753,
+  "worldPerMetre": 7.210375130066409,
+  "gameBodyLengthRatio": 0.8529411764705882,
+  "alphaCoverageErrorMax": 1,
+  "method": "User-requested antenna-excluded alpha-weighted body area against matching live scout body frame; hood center registers ground origin independently. Exact rectangle-area premultiplied material filtering.",
+  "sources": {
+    "client/assets/rigs/kriegsia-command-sixteen-v1/sources/nne-retry.png": "07f4c3478068474379eeeff7e4c5701c85417e68bdd08221667148890aa4bf3d",
+    "client/assets/rigs/kriegsia-command-sixteen-v1/sources/intermediates-seven.png": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42"
+  },
+  "records": [
+    {
+      "bodyMeasurementPolygon": [
+        [
+          195,
+          75
+        ],
+        [
+          460,
+          75
+        ],
+        [
+          460,
+          540
+        ],
+        [
+          195,
+          540
+        ]
+      ],
+      "bodySourceArea": 93328.00392156863,
+      "scoutBodyWorldArea": 767.1451825527221,
+      "bodyWorldArea": 558.1047565111068,
+      "measuredLinearRatio": 0.8529411764705883,
+      "hoodOnlyScale": 0.3552709105680898,
+      "heading": "north",
+      "source": "sources/accepted-eight-fixed.png",
+      "sourceCell": 0,
+      "hoodVertices": [
+        [
+          255,
+          84
+        ],
+        [
+          410,
+          84
+        ],
+        [
+          414,
+          184
+        ],
+        [
+          251,
+          184
+        ]
+      ],
+      "hoodAreaSource": 15900,
+      "scale": 0.3431974019189134,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        332.5,
+        292.1959751205882
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 13432,
+      "registeredHoodWorldArea": 95.08256102834957,
+      "frame": 0,
+      "acceptedEightFrame": 0,
+      "preservedExactly": true
+    },
+    {
+      "heading": "nne",
+      "frame": 1,
+      "source": "client/assets/rigs/kriegsia-command-sixteen-v1/sources/nne-retry.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "sourceSha256": "07f4c3478068474379eeeff7e4c5701c85417e68bdd08221667148890aa4bf3d",
+      "bodyMeasurementPolygon": [
+        [
+          333,
+          801
+        ],
+        [
+          358,
+          728
+        ],
+        [
+          521,
+          434
+        ],
+        [
+          541,
+          383
+        ],
+        [
+          625,
+          283
+        ],
+        [
+          646,
+          256
+        ],
+        [
+          854,
+          331
+        ],
+        [
+          897,
+          378
+        ],
+        [
+          869,
+          514
+        ],
+        [
+          733,
+          806
+        ],
+        [
+          673,
+          902
+        ],
+        [
+          620,
+          911
+        ]
+      ],
+      "sourceBodyArea": 200121.98039244633,
+      "scoutBodyWorldArea": 874.28595336864,
+      "measuredLinearRatio": 0.8529411764705882,
+      "sourceHoodCenter": [
+        694,
+        365
+      ],
+      "sourceGroundOrigin": [
+        627.9256569426834,
+        571.2284521180364
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "scale": 0.2502018713047388,
+      "worldScale": 0.2253242228145753,
+      "clipped": 0,
+      "uncertaintySourcePixels": 6,
+      "status": "user-approved-2026-12-03"
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          88,
+          428
+        ],
+        [
+          108,
+          383
+        ],
+        [
+          307,
+          220
+        ],
+        [
+          307,
+          192
+        ],
+        [
+          337,
+          192
+        ],
+        [
+          410,
+          144
+        ],
+        [
+          528,
+          218
+        ],
+        [
+          551,
+          263
+        ],
+        [
+          472,
+          376
+        ],
+        [
+          330,
+          514
+        ],
+        [
+          234,
+          550
+        ]
+      ],
+      "bodySourceArea": 89082.18823529412,
+      "scoutBodyWorldArea": 1022.2844281612412,
+      "bodyWorldArea": 743.720764778204,
+      "measuredLinearRatio": 0.8529411764705883,
+      "hoodOnlyScale": 0.36815610428252676,
+      "heading": "ne",
+      "source": "sources/accepted-eight-fixed.png",
+      "sourceCell": 0,
+      "hoodVertices": [
+        [
+          329,
+          203
+        ],
+        [
+          415,
+          147
+        ],
+        [
+          521,
+          224
+        ],
+        [
+          422,
+          302
+        ]
+      ],
+      "hoodAreaSource": 14806.5,
+      "scale": 0.40551006070529216,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        346.4201477785057,
+        327.32709641876113
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 3515,
+      "registeredHoodWorldArea": 123.61507638993531,
+      "frame": 2,
+      "acceptedEightFrame": 1,
+      "preservedExactly": true
+    },
+    {
+      "heading": "ene",
+      "frame": 3,
+      "source": "client/assets/rigs/kriegsia-command-sixteen-v1/sources/intermediates-seven.png",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourceSha256": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42",
+      "bodyMeasurementPolygon": [
+        [
+          58,
+          231
+        ],
+        [
+          74,
+          190
+        ],
+        [
+          228,
+          146
+        ],
+        [
+          228,
+          130
+        ],
+        [
+          247,
+          133
+        ],
+        [
+          311,
+          137
+        ],
+        [
+          382,
+          173
+        ],
+        [
+          406,
+          221
+        ],
+        [
+          396,
+          269
+        ],
+        [
+          327,
+          305
+        ],
+        [
+          173,
+          344
+        ],
+        [
+          110,
+          326
+        ]
+      ],
+      "sourceBodyArea": 41965.074509788494,
+      "scoutBodyWorldArea": 973.4197724039606,
+      "measuredLinearRatio": 0.8529411764705882,
+      "sourceHoodCenter": [
+        326,
+        189
+      ],
+      "sourceGroundOrigin": [
+        256.77199582922384,
+        245.28082629515924
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "scale": 0.5765238545088063,
+      "worldScale": 0.2253242228145753,
+      "clipped": 0,
+      "uncertaintySourcePixels": 6,
+      "status": "user-approved-2026-12-03"
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          650,
+          239
+        ],
+        [
+          936,
+          239
+        ],
+        [
+          936,
+          208
+        ],
+        [
+          965,
+          208
+        ],
+        [
+          965,
+          239
+        ],
+        [
+          1130,
+          239
+        ],
+        [
+          1130,
+          515
+        ],
+        [
+          650,
+          515
+        ]
+      ],
+      "bodySourceArea": 98987.66666666669,
+      "scoutBodyWorldArea": 894.4944958179501,
+      "bodyWorldArea": 650.752483549218,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.3439439536747873,
+      "heading": "east",
+      "source": "sources/accepted-eight-fixed.png",
+      "sourceCell": 1,
+      "hoodVertices": [
+        [
+          963,
+          249
+        ],
+        [
+          1093,
+          249
+        ],
+        [
+          1093,
+          380
+        ],
+        [
+          964,
+          380
+        ]
+      ],
+      "hoodAreaSource": 16964.5,
+      "scale": 0.3598400444512757,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        281.1966577826929,
+        367.03745277560495
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 4582,
+      "registeredHoodWorldArea": 111.52591912632927,
+      "frame": 4,
+      "acceptedEightFrame": 2,
+      "preservedExactly": true
+    },
+    {
+      "heading": "ese",
+      "frame": 5,
+      "source": "client/assets/rigs/kriegsia-command-sixteen-v1/sources/intermediates-seven.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourceSha256": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42",
+      "bodyMeasurementPolygon": [
+        [
+          59,
+          236
+        ],
+        [
+          88,
+          193
+        ],
+        [
+          103,
+          146
+        ],
+        [
+          246,
+          179
+        ],
+        [
+          269,
+          161
+        ],
+        [
+          288,
+          165
+        ],
+        [
+          287,
+          196
+        ],
+        [
+          379,
+          230
+        ],
+        [
+          396,
+          271
+        ],
+        [
+          382,
+          310
+        ],
+        [
+          290,
+          345
+        ],
+        [
+          123,
+          298
+        ]
+      ],
+      "sourceBodyArea": 37264.11372546858,
+      "scoutBodyWorldArea": 1144.0726360435908,
+      "measuredLinearRatio": 0.8529411764705882,
+      "sourceHoodCenter": [
+        329,
+        251
+      ],
+      "sourceGroundOrigin": [
+        268.82633099023934,
+        259.0855338625257
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "scale": 0.6632734294133469,
+      "worldScale": 0.2253242228145753,
+      "clipped": 0,
+      "uncertaintySourcePixels": 6,
+      "status": "user-approved-2026-12-03"
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          724,
+          895
+        ],
+        [
+          749,
+          841
+        ],
+        [
+          844,
+          762
+        ],
+        [
+          1038,
+          886
+        ],
+        [
+          1051,
+          873
+        ],
+        [
+          1072,
+          895
+        ],
+        [
+          1072,
+          914
+        ],
+        [
+          1188,
+          1019
+        ],
+        [
+          1188,
+          1062
+        ],
+        [
+          1065,
+          1153
+        ],
+        [
+          1012,
+          1153
+        ],
+        [
+          784,
+          1006
+        ]
+      ],
+      "bodySourceArea": 88764.3568627451,
+      "scoutBodyWorldArea": 1101.2469247439742,
+      "bodyWorldArea": 801.1666641087218,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.3267661387125723,
+      "heading": "se",
+      "source": "sources/accepted-eight-fixed.png",
+      "sourceCell": 3,
+      "hoodVertices": [
+        [
+          934,
+          975
+        ],
+        [
+          1034,
+          916
+        ],
+        [
+          1143,
+          1007
+        ],
+        [
+          1048,
+          1098
+        ]
+      ],
+      "hoodAreaSource": 18795,
+      "scale": 0.42163266360856744,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        340.30064874286427,
+        357.4907617731004
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 8254,
+      "registeredHoodWorldArea": 169.6393460632769,
+      "frame": 6,
+      "acceptedEightFrame": 3,
+      "preservedExactly": true
+    },
+    {
+      "heading": "sse",
+      "frame": 7,
+      "source": "client/assets/rigs/kriegsia-command-sixteen-v1/sources/intermediates-seven.png",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourceSha256": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42",
+      "bodyMeasurementPolygon": [
+        [
+          95,
+          189
+        ],
+        [
+          109,
+          143
+        ],
+        [
+          171,
+          116
+        ],
+        [
+          221,
+          125
+        ],
+        [
+          289,
+          224
+        ],
+        [
+          315,
+          263
+        ],
+        [
+          338,
+          350
+        ],
+        [
+          322,
+          383
+        ],
+        [
+          249,
+          407
+        ],
+        [
+          175,
+          370
+        ],
+        [
+          121,
+          250
+        ]
+      ],
+      "sourceBodyArea": 38546.399999980684,
+      "scoutBodyWorldArea": 882.5786233589477,
+      "measuredLinearRatio": 0.8529411764705882,
+      "sourceHoodCenter": [
+        246,
+        310
+      ],
+      "sourceGroundOrigin": [
+        217.13793382826435,
+        285.92735888069916
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "scale": 0.5727907413074063,
+      "worldScale": 0.2253242228145753,
+      "clipped": 0,
+      "uncertaintySourcePixels": 6,
+      "status": "user-approved-2026-12-03"
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          195,
+          765
+        ],
+        [
+          460,
+          765
+        ],
+        [
+          460,
+          1190
+        ],
+        [
+          195,
+          1190
+        ]
+      ],
+      "bodySourceArea": 87248.83921568628,
+      "scoutBodyWorldArea": 810.1868245683519,
+      "bodyWorldArea": 589.4179234100206,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.32479347260974845,
+      "heading": "south",
+      "source": "sources/accepted-eight-fixed.png",
+      "sourceCell": 2,
+      "hoodVertices": [
+        [
+          250,
+          999
+        ],
+        [
+          410,
+          999
+        ],
+        [
+          414,
+          1115
+        ],
+        [
+          246,
+          1115
+        ]
+      ],
+      "hoodAreaSource": 19024,
+      "scale": 0.36477406958331887,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        330,
+        384.8150750134688
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 16652,
+      "registeredHoodWorldArea": 128.51846140018623,
+      "frame": 8,
+      "acceptedEightFrame": 4,
+      "preservedExactly": true
+    },
+    {
+      "heading": "ssw",
+      "frame": 9,
+      "source": "client/assets/rigs/kriegsia-command-sixteen-v1/sources/intermediates-seven.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourceSha256": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42",
+      "bodyMeasurementPolygon": [
+        [
+          97,
+          306
+        ],
+        [
+          112,
+          263
+        ],
+        [
+          155,
+          212
+        ],
+        [
+          152,
+          185
+        ],
+        [
+          176,
+          164
+        ],
+        [
+          206,
+          103
+        ],
+        [
+          242,
+          86
+        ],
+        [
+          300,
+          104
+        ],
+        [
+          344,
+          153
+        ],
+        [
+          326,
+          231
+        ],
+        [
+          258,
+          355
+        ],
+        [
+          231,
+          377
+        ],
+        [
+          149,
+          354
+        ]
+      ],
+      "sourceBodyArea": 38756.47843135542,
+      "scoutBodyWorldArea": 911.761837501952,
+      "measuredLinearRatio": 0.8529411764705882,
+      "sourceHoodCenter": [
+        174,
+        283
+      ],
+      "sourceGroundOrigin": [
+        202.47368375993665,
+        259.25129239123356
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "scale": 0.5806036344841622,
+      "worldScale": 0.2253242228145753,
+      "clipped": 0,
+      "uncertaintySourcePixels": 6,
+      "status": "user-approved-2026-12-03"
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          728,
+          440
+        ],
+        [
+          753,
+          392
+        ],
+        [
+          842,
+          315
+        ],
+        [
+          842,
+          270
+        ],
+        [
+          865,
+          270
+        ],
+        [
+          1020,
+          154
+        ],
+        [
+          1087,
+          153
+        ],
+        [
+          1174,
+          220
+        ],
+        [
+          1189,
+          271
+        ],
+        [
+          1068,
+          408
+        ],
+        [
+          868,
+          560
+        ]
+      ],
+      "bodySourceArea": 89656.37647058823,
+      "scoutBodyWorldArea": 1148.0830906834217,
+      "bodyWorldArea": 835.2403799868148,
+      "measuredLinearRatio": 0.8529411764705883,
+      "hoodOnlyScale": 0.3482244107791795,
+      "heading": "sw",
+      "source": "sources/accepted-eight-fixed.png",
+      "sourceCell": 1,
+      "hoodVertices": [
+        [
+          761,
+          405
+        ],
+        [
+          858,
+          322
+        ],
+        [
+          958,
+          401
+        ],
+        [
+          859,
+          490
+        ]
+      ],
+      "hoodAreaSource": 16550,
+      "scale": 0.42835838063230197,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        303.3118134917035,
+        390.2185734255771
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 5114,
+      "registeredHoodWorldArea": 154.18009106487247,
+      "frame": 10,
+      "acceptedEightFrame": 5,
+      "preservedExactly": true
+    },
+    {
+      "heading": "wsw",
+      "frame": 11,
+      "source": "client/assets/rigs/kriegsia-command-sixteen-v1/sources/intermediates-seven.png",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourceSha256": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42",
+      "bodyMeasurementPolygon": [
+        [
+          43,
+          234
+        ],
+        [
+          62,
+          199
+        ],
+        [
+          159,
+          167
+        ],
+        [
+          154,
+          141
+        ],
+        [
+          172,
+          128
+        ],
+        [
+          202,
+          152
+        ],
+        [
+          307,
+          135
+        ],
+        [
+          359,
+          177
+        ],
+        [
+          379,
+          218
+        ],
+        [
+          375,
+          264
+        ],
+        [
+          312,
+          291
+        ],
+        [
+          129,
+          330
+        ],
+        [
+          81,
+          300
+        ]
+      ],
+      "sourceBodyArea": 38048.509803899964,
+      "scoutBodyWorldArea": 1085.4237736653895,
+      "measuredLinearRatio": 0.8529411764705882,
+      "sourceHoodCenter": [
+        111,
+        257
+      ],
+      "sourceGroundOrigin": [
+        173.42478494645079,
+        265.38801623453503
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "scale": 0.639354958751152,
+      "worldScale": 0.2253242228145753,
+      "clipped": 0,
+      "uncertaintySourcePixels": 6,
+      "status": "user-approved-2026-12-03"
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          660,
+          849
+        ],
+        [
+          817,
+          849
+        ],
+        [
+          817,
+          813
+        ],
+        [
+          856,
+          813
+        ],
+        [
+          856,
+          840
+        ],
+        [
+          1135,
+          840
+        ],
+        [
+          1135,
+          1130
+        ],
+        [
+          660,
+          1130
+        ]
+      ],
+      "bodySourceArea": 99092.3019607843,
+      "scoutBodyWorldArea": 975.0719571085408,
+      "bodyWorldArea": 709.373283674985,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.3287973283957857,
+      "heading": "west",
+      "source": "sources/accepted-eight-fixed.png",
+      "sourceCell": 3,
+      "hoodVertices": [
+        [
+          691,
+          854
+        ],
+        [
+          826,
+          854
+        ],
+        [
+          826,
+          991
+        ],
+        [
+          690,
+          991
+        ]
+      ],
+      "hoodAreaSource": 18563.5,
+      "scale": 0.3754996820234322,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        246.29670194981472,
+        345.8464589910112
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 12247,
+      "registeredHoodWorldArea": 132.89075630427868,
+      "frame": 12,
+      "acceptedEightFrame": 6,
+      "preservedExactly": true
+    },
+    {
+      "heading": "wnw",
+      "frame": 13,
+      "source": "client/assets/rigs/kriegsia-command-sixteen-v1/sources/intermediates-seven.png",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourceSha256": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42",
+      "bodyMeasurementPolygon": [
+        [
+          30,
+          216
+        ],
+        [
+          54,
+          171
+        ],
+        [
+          83,
+          107
+        ],
+        [
+          168,
+          122
+        ],
+        [
+          188,
+          105
+        ],
+        [
+          208,
+          111
+        ],
+        [
+          209,
+          143
+        ],
+        [
+          338,
+          184
+        ],
+        [
+          383,
+          226
+        ],
+        [
+          363,
+          278
+        ],
+        [
+          292,
+          317
+        ],
+        [
+          118,
+          271
+        ]
+      ],
+      "sourceBodyArea": 39333.05882351193,
+      "scoutBodyWorldArea": 1074.6600790441523,
+      "measuredLinearRatio": 0.8529411764705881,
+      "sourceHoodCenter": [
+        118,
+        163
+      ],
+      "sourceGroundOrigin": [
+        181.78685595334326,
+        214.85729392065772
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "scale": 0.6257025088943218,
+      "worldScale": 0.2253242228145753,
+      "clipped": 0,
+      "uncertaintySourcePixels": 6,
+      "status": "user-approved-2026-12-03"
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          87,
+          879
+        ],
+        [
+          111,
+          807
+        ],
+        [
+          201,
+          744
+        ],
+        [
+          304,
+          791
+        ],
+        [
+          324,
+          788
+        ],
+        [
+          325,
+          825
+        ],
+        [
+          504,
+          942
+        ],
+        [
+          526,
+          987
+        ],
+        [
+          394,
+          1119
+        ],
+        [
+          309,
+          1074
+        ],
+        [
+          143,
+          974
+        ]
+      ],
+      "bodySourceArea": 81660.22352941177,
+      "scoutBodyWorldArea": 1155.2785918017069,
+      "bodyWorldArea": 840.4751692951862,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.36485671929408364,
+      "heading": "nw",
+      "source": "sources/accepted-eight-fixed.png",
+      "sourceCell": 2,
+      "hoodVertices": [
+        [
+          117,
+          812
+        ],
+        [
+          201,
+          749
+        ],
+        [
+          310,
+          827
+        ],
+        [
+          211,
+          906
+        ]
+      ],
+      "hoodAreaSource": 15075.5,
+      "scale": 0.4502453950331963,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        277.59525346451716,
+        294.06396829236
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 5178,
+      "registeredHoodWorldArea": 155.1622426081896,
+      "frame": 14,
+      "acceptedEightFrame": 7,
+      "preservedExactly": true
+    },
+    {
+      "heading": "nnw",
+      "frame": 15,
+      "source": "client/assets/rigs/kriegsia-command-sixteen-v1/sources/intermediates-seven.png",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourceSha256": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42",
+      "bodyMeasurementPolygon": [
+        [
+          73,
+          119
+        ],
+        [
+          80,
+          78
+        ],
+        [
+          153,
+          47
+        ],
+        [
+          211,
+          69
+        ],
+        [
+          251,
+          139
+        ],
+        [
+          263,
+          174
+        ],
+        [
+          333,
+          294
+        ],
+        [
+          311,
+          323
+        ],
+        [
+          235,
+          349
+        ],
+        [
+          165,
+          308
+        ],
+        [
+          111,
+          224
+        ]
+      ],
+      "sourceBodyArea": 39049.68235292336,
+      "scoutBodyWorldArea": 1047.1063344605932,
+      "measuredLinearRatio": 0.8529411764705882,
+      "sourceHoodCenter": [
+        145,
+        97
+      ],
+      "sourceGroundOrigin": [
+        171.67015671516748,
+        180.2417680239863
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "scale": 0.6198660343368022,
+      "worldScale": 0.2253242228145753,
+      "clipped": 0,
+      "uncertaintySourcePixels": 6,
+      "status": "user-approved-2026-12-03"
+    }
+  ]
+}

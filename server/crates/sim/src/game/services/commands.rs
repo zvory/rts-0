@@ -1,4 +1,5 @@
 use super::{dist2, shop_items, standability, tournament};
+mod autocast;
 mod research;
 mod vector_field;
 use crate::config::{self, support_weapon_teardown_ticks};
@@ -692,17 +693,17 @@ pub(in crate::game) fn apply_commands(
                     tick,
                 );
             }
-            SimCommand::SetAutocast {
-                ability,
-                units,
-                enabled,
-            } => {
-                if let Some(units) =
-                    validate_command_units(entities, events, player, units, command_admission)
-                {
-                    shop_items::set_autocast(entities, player, &units, ability, enabled);
-                }
-            }
+            cmd @ SimCommand::SetAutocast { .. } => autocast::apply(
+                &mut command_context!(),
+                player,
+                cmd,
+                command_admission,
+                &|owner| {
+                    players
+                        .iter()
+                        .any(|p| p.id == owner && p.has_upgrade(UpgradeKind::MortarAutocast))
+                },
+            ),
             SimCommand::Gather {
                 units,
                 node,
@@ -1397,7 +1398,7 @@ fn tank_trap_cluster_targets(
     let Some(anchor_entity) = entities.get(anchor).filter(|entity| entity.hp > 0) else {
         return Vec::new();
     };
-    if anchor_entity.kind != EntityKind::TankTrap {
+    if !anchor_entity.is_neutral_obstacle() {
         return vec![anchor];
     }
     if !rules::projection::team_visible_world(
@@ -1416,7 +1417,8 @@ fn tank_trap_cluster_targets(
     let radius_sq = radius * radius;
     let mut targets: Vec<(u32, f32)> = entities
         .iter()
-        .filter(|entity| entity.hp > 0 && entity.kind == EntityKind::TankTrap)
+        .filter(|entity| entity.hp > 0 && entity.is_neutral_obstacle())
+        .filter(|entity| entity.kind == anchor_entity.kind)
         .filter_map(|entity| {
             let dx = entity.pos_x() - center.0;
             let dy = entity.pos_y() - center.1;

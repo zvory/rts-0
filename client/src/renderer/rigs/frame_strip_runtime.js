@@ -8,6 +8,7 @@ import { updateUprightUnitSprite } from "../upright_unit_sprite.js";
 import { sharedFrameTexture } from "./frame_texture_cache.js";
 import { tankEightDirection, updateTankEightParts, destroyTankEightParts } from "./tank_eight_animation.js";
 import { teamPaintTextureFor } from "./team_paint.js";
+import { supportWeaponTeamColor } from "./support_weapon_team_color.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
 import { EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
@@ -23,7 +24,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
   if (!pool) return null;
   const renderContext = options.renderContext || {};
   const sourceTexture = texture;
-  if (strip.teamPaint) texture = teamPaintTextureFor(texture, renderContext.teamColor);
+  if (strip.teamPaint) texture = teamPaintTextureFor(texture, supportWeaponTeamColor(renderContext.teamColor, entity.kind));
   if (typeof options.alpha === "number") renderContext.shotRevealAlpha = options.alpha;
 
   let instance = pool.get(entity.id);
@@ -93,6 +94,7 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
     const count = Math.max(1, Math.trunc(finite(strip.directional.directionCount, strip.frameCount)));
     const turn = (facing - finite(strip.directional.firstFacing, 0)) / (2 * Math.PI);
     const direction = ((Math.round(turn * count) % count) + count) % count;
+    if (strip.rocketRackFrames) return validFrame(strip, direction + count * (Math.max(0, Math.min(18, Math.round(entity.rocketRackCount ?? 18))) - strip.rocketRackOffset));
     // Partial directional support-weapon previews share the authoritative setup clock.
     if (strip.directional.setupFrames > 0) {
       const setup = entity?.setupState || SETUP.PACKED;

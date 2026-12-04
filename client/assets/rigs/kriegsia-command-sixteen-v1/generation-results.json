@@ -1,0 +1,25 @@
+{
+  "generator": "built-in image_gen",
+  "model": "not exposed by tool",
+  "status": "All sixteen rendered views user-approved on 2026-12-03; exact reviewed layer hashes in approval.json",
+  "successfulSources": {
+    "sevenIntermediateCells": "sources/intermediates-seven.png",
+    "nneDefectRetry": "sources/nne-retry.png"
+  },
+  "rejected": {
+    "sources/rejected-duplicate-nne.png": "NNE duplicated SSW; seven other cells retained",
+    "sources/rejected-four-mast-nne.png": "NNE correction added a second antenna pair"
+  },
+  "runtimeScope": "Normal experimental graphics and retained command-sixteen-review Lab profile select the approved full sixteen-view family",
+  "sourceHashes": {
+    "rejected-four-mast-nne.png": "7d8e17ed65ba21fc05707f5918e075dcb839b84c417cd0bfea261564ff5b7de5",
+    "cardinals.png": "365fe6c90e1a8e0e3066f6e863373142d5c771e0025c67b824e8cf948b225c71",
+    "accepted-eight-fixed.png": "c5240fbc0426493b9c202e9de6f1d51cdda125b929d04a063991a61d3ad904e1",
+    "intermediates-seven.png": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42",
+    "nne-retry.png": "07f4c3478068474379eeeff7e4c5701c85417e68bdd08221667148890aa4bf3d",
+    "rejected-duplicate-nne.png": "69b221cd92b185f736347b08a6640539e1a34150e45bde712fe223521fabcd42",
+    "diagonals.png": "6bcb72aaf34ecc0367907414fe498b767090c25adccad0a1720b97ec3ac4c957",
+    "accepted-eight-paint.png": "63d32e3f25e631c6963cfefff2ac0873271974372e43bb9e4cf6fb3ae39e07cc",
+    "accepted-eight-neutral.png": "dbe44d98e9b4d71586e9790f2e53a77e3b2407eb2386943aa9a3a8dd8a568e60"
+  }
+}

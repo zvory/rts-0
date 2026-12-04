@@ -32,7 +32,7 @@ import {
   setupSupportWeaponDescriptor,
   stopDescriptor,
 } from "./hud_unit_commands.js";
-import { abilityButtonDescriptor } from "./hud_ability_descriptor.js";
+import { abilityButtonDescriptor, cardAbility } from "./hud_ability_descriptor.js";
 import {
   constructionCancelDescriptor,
   firstOpenCommandSlot,
@@ -76,9 +76,7 @@ function card(kind, signature, slots, extras = {}) {
 }
 
 function hiddenPlaytestCommand(slot) {
-  return slot.id === `train:${KIND.ARTILLERY}` ||
-    slot.id === `research:${UPGRADE.ARTILLERY_UNLOCK}` ||
-    slot.id === `research:${UPGRADE.BALLISTIC_TABLES}`;
+  return slot.id === `research:${UPGRADE.BALLISTIC_TABLES}`;
 }
 
 function renderedDescriptor(descriptor, slotIndex) {
@@ -188,7 +186,7 @@ export function buildCommandCardContextCatalog() {
     { id: "engineering-complex", card: buildCommandCardDescriptors(ctx([baseEntities[3]], { upgrades: [] })) },
     {
       id: "engineering-complex-artillery",
-      label: "Engineering Complex (Artillery researched)",
+      label: "Engineering Complex (Heavy Guns researched)",
       card: buildCommandCardDescriptors(ctx([baseEntities[3]], {
         upgrades: [UPGRADE.ARTILLERY_UNLOCK],
       })),
@@ -519,6 +517,7 @@ export function selectedAbilityAffordances(ctx, selection) {
   const resources = resourcesOf(ctx);
   return commandCardAbilitiesForFaction(commandFactionId(ctx))
     .map((definition) => {
+      definition = cardAbility(definition, ctx);
       const carriers = (selection || []).filter((e) =>
         isOwn(ctx, e) && e.kind !== KIND.SCOUT_PLANE && abilityCarriedByEntity(definition, e));
       if (carriers.length === 0) return null;
@@ -544,7 +543,7 @@ export function selectedAbilityAffordances(ctx, selection) {
         ? projectedUses.reduce((total, uses) => total + uses, 0)
         : null;
       const autocastEnabledIds = carriers
-        .filter((e) => abilityAutocastEnabled(e, definition.ability))
+        .filter((e) => definition.autocast && abilityAutocastEnabled(e, definition.ability))
         .map((e) => e.id);
       return {
         definition,

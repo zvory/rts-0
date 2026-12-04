@@ -168,6 +168,27 @@ footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbac
 kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
 the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
 
+Experimental Kriegsia resource depots use the user-approved slab-free warehouse atlas
+in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
+occupy separate frames, so only painted surfaces receive team tint. The body is scaled
+1.32 around its registered ground anchor; the gameplay footprint remains 128×128 world
+pixels. A shared procedural dry-hardpack texture covers the footprint with broken margins
+on native terrain. Model-derived support contacts and sun-projected boxes replace the
+rectangular footprint shadow. The shadow receiver is flat ground; geometry and contacts
+share the body's 1.2 enlargement. Each renderer shares one reference-counted soil texture;
+entity-pool teardown releases it after the last owner. Cultivator depots keep their Nexus art.
+
+Experimental tank traps select the user-approved grounded four-view atlas in
+`client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
+silhouette spans 32 world pixels without changing the one-tile collision/selection footprint.
+Bodies use fixed neutral steel colors, with no team tint. The three supporting beam ends
+share the model's ground plane. Fifteen oriented boxes from that same model provide
+sun-projected shadows only while the experimental atlas is ready and enabled. A pooled
+entity-owned ground mark combines a translucent support-triangle imprint with darker
+patches at the three feet; it never blinks and leaves the actual terrain visible. These
+marks follow normal building visibility/removal rather than persistent combat-decal history.
+Normal graphics, pending assets and failed assets retain the existing imperative tank trap.
+
 The same preference selects the user-approved sixteen-direction Tank hull and connected
 turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
 each rounded to 22.5-degree steps; the modeled turret-ring offset follows the hull independently.
@@ -188,6 +209,18 @@ remain fixed-color. Three conservative body-only shadow boxes come from the same
 model; the gun and pole cast no shadow. Both body and contact shadows snap to the body artwork.
 A separate ready-Scout-atlas flag preserves the ordinary proxy during loading and when the
 preference is off. Runtime atlas dimensions are 1920×1920 (32 frames in six columns).
+Command Cars use the user-approved sixteen-heading experimental strip with subtle recessed
+rectangular headlights, packed gold radio cargo and two central rear antennas. Body size follows
+an antenna-excluded body-area registration at the game Command/Scout length ratio (34.8/40.8).
+The original eight accepted cells remain byte-identical; the user approved the eight intermediate
+views in the fixed-anchor Scout comparison on 2026-12-03. Normal experimental graphics and the
+retained `command-sixteen-review` Lab profile select exactly the same sixteen-view family.
+The current and historical eight-view strips derive chassis contacts and five conservative cast
+shadow boxes (including the two antenna masts) from their generation model, snapped to the selected
+sprite heading. The shared frame-strip shadow override resolver accepts texture-ready experimental
+vehicle strips as well as explicit Lab overrides, keeping loading/default fallbacks intact.
+See [the Command Car family](../../client/assets/rigs/kriegsia-command-sixteen-v1/README.md) for
+provenance, size uncertainty, review scope and deterministic rebuild commands.
 The other approved Kriegsia NE/SW pairs are archived authoring references and are not selected
 by this preference. Experimental Tank shadows use three bounding boxes derived from the
 same posed generation model: hull, turret, and barrel. The hull shadow snaps to the hull
@@ -261,7 +294,7 @@ Both click polygons use the presented projection and reject depth-plane gaps. Ho
 entity-target commands share this picker; marquee and viewport admission retain original bodies.
 Simulation collision, placement, formation spacing, visuals and selection rings are unchanged.
 
-With the default-off experimental-graphics preference enabled, standing infantry point-click proxies
+With the experimental-graphics preference enabled (on by default after its one-time rollout), standing infantry point-click proxies
 use an authored upright body box: 22×46 world pixels centered 20 pixels above the foot anchor,
 with a 28×52 near-miss box. The normal ground circle remains the marquee footprint. This is a
 presentation-only preference, sent to the Pixi worker as `experimentalGraphicsEnabled`; it
@@ -365,6 +398,23 @@ Back-to-front layer ids are exact:
 
 Each descriptor is `{id, order, space, visibilityPolicy, depthPolicy}`. Later work may add optional
 namespaced metadata but cannot rename/reorder layers or weaken visibility policy.
+The bundled forest placements are baked from `forestSpans` using the current normalized canopy
+bounds. Regeneration changes saved tree species/root positions, while retaining the forest gameplay
+mask and independent doodads. Classic's legacy generated ids were replaced during the rebake to
+avoid duplicating trees after its map dimensions changed. Map-bake contracts compare saved placements
+to the current generator and pin unchanged gameplay fields. Whole sprites still have leaf gaps and
+small canopy overhang; this is approximate boundary fitting rather than alpha clipping.
+
+Tree sprites use five normalized species (oak, Scots pine, Norway spruce, alder, silver birch),
+with equal alpha-weighted canopy area and retained deterministic size variation. Static tree
+shadows project four upright cutout cards and one horizontal card onto flat ground using the map
+sun. The five shared species textures are rebuilt only when the sun changes, readiness-tracked,
+and released with the renderer. Opaque tree silhouettes share an isolated ground-layer container:
+its combined coverage receives a modest 1.5-screen-pixel blur followed by one 32% opacity filter,
+so overlapping trees do not repeatedly darken the same ground. Both filters are renderer-owned
+and destroyed at teardown. Shadow extents participate in culling. These shadows do not yet
+intersect elevated terrain; canopies retain the existing shared world-Y depth and fog policy.
+
 Within Pixi's fog-gated world, tree canopies and unit body/overlay/effect containers share
 back-to-front world-Y ordering; tree understory and shadows remain below them, while selection, HP and private carried-item rosettes,
 and fog remain above. Any received ordinary unit occupying concealment, or overlapping a foreground
@@ -456,6 +506,22 @@ of angular rasterization error; sub-texel blockers can soften rather than wideni
 `warmth` applies a matching static world tint. Flat maps skip terrain relief while retaining
 atmosphere and directional unit shadows. Players may disable detailed unit shadows, retaining
 lightweight native unit shadows and sunlight.
+
+Experimental graphics attach renderer-owned `visualCliffHeight` data
+`{width,height,step,data}` (world-pixel heights) to the static renderer map. The existing directional
+horizon sweep samples this approximate surface in addition to authored elevation for static cliff
+casting/receiving, using the same authored sun, cache resolution and coverage compositor. This field
+is not serialized and changes neither terrain authority nor fog. Dynamic unit-shadow receivers still
+use the authored elevation texture; cliff receiver projection and the ground-plane volume's
+perspective/height alignment remain prototype limitations.
+
+
+Dry ochre dirt (`DIRT_C`, map character `5`) renders as warm golden sandy soil with
+small pale grit and sparse sage tufts. A separate map-masked material uses the same static
+terrain-lighting field and world sun tint as grass. Broad ground-hugging sand fronts pass each
+fixed point every 20 seconds, retaining 450 world pixels/second travel and 145-pixel softness;
+ground grains and stones remain anchored. Material boundaries feather into adjacent ground,
+and map replacement, editor terrain patches, and teardown rebuild or release the layer.
 
 Scout Plane shadows use the aircraft frame strip's alpha silhouette as a flat plane three tiles
 above the ground. They retain the sprite's scale and facing, offset away from the shared sun by
@@ -620,3 +686,50 @@ The white cork, rope and awning receive player tint; the ochre shell, 愛, timbe
 stay fixed. It has no production or rally overlay.
 
 Machine-gunner prone frames and the final two authored deployment frames retain their original ground registration. Standing, running and the first two deployment frames use oval-bottom alignment; teardown follows the same poses in reverse.
+
+### Observation Post
+
+The approved Observation Post uses a fixed-color PNG layer plus shaded grayscale canvas paint
+multiplied by the owner team color. The 2x2 plot contains a slender tower approximately 5.3 tiles tall.
+Its packed anchor and uniform doubled scale retain the approved SW view. Physical render height is
+presentation only. Six conservative shadow boxes (four legs, platform, canvas) derive from the
+same source model; the unified sun pass uses the fixed SW heading. Four small model-derived foot
+contact patches remain when detailed shadows are disabled. HP anchors sit above the tower; ground
+selection and collision remain the 2x2 footprint. `scripts/art/observation-post-pipeline.mjs` rebuilds
+the atlas and coarse shadow geometry; `--check` verifies their exact bytes.
+
+The Observation Post's PNG body shares the world-Y depth layer with units and tree canopies;
+its ground shadows, selection and 2x2 collision remain separate. An already-admitted ordinary unit
+behind its anchor receives the existing white-edge, 85%-team-fill silhouette when its current
+presented frame intersects opaque tower art. A generated eight-source-pixel occupancy grid unions
+fixed and team-paint alpha, preserving transparent lattice openings. A summed-area lookup is built
+once; each frame first rejects disjoint projected bounds, then tests source-alpha occupancy. Queries
+match flat, tilted and experimental upright projection, using current frame bounds/anchors rather
+than full padded textures. Legacy strips use generated per-frame source-alpha bounds (alpha >=64).
+No runtime readback, extra texture, new fog admission, or movement blocker is introduced. Units in
+front remain full-color. `visionOnly` entities keep their existing dedicated above-fog outline pass.
+
+Experimental cliffs also keep a renderer-only `cliffGroundMap`: its terrain array extends nearest non-ROCK materials beneath the clipped volume, leaving the actual map terrain and collision untouched. Base terrain, animated grass, sand and water share this underlay. Shoreline blue-channel suppression distinguishes cliff/water boundaries from ordinary shores; water depth-distance seeds exclude ROCK. Water meshes stay beneath the cliff art even when their assets finish asynchronously.
+
+The simplified procedural umber-scree appearance was approved in the before/after WebM review. Cliffs retain ROCK code 1 and their existing collision/shot-blocking authority; one-tile formations remain valid. Experimental graphics and the Map Editor use the same 35° volume. The temporary ground-cell review grid and ROCK boundary strokes are absent from the cliff renderer; the editor owns its normal layer-controlled authoring overlays. Flat match graphics retain their existing terrain appearance.
+
+`renderer/cliff_field.js` builds an eight-world-pixel height/depth/plateau field with two smoothing passes. `cliff_contour.js` uploads packed, non-premultiplied field bytes and ray-marches the volume on the GPU (32 samples and four crossing refinements). Only ROCK tile quads are drawn, so faces and dust remain inside the authoritative footprint. Generation renders once into sparse, at-most-512×512 render targets at one texel per world pixel. Ordinary frames draw these sprites; they do not repeat the ray march. Terrain or sun changes rebuild the textures and static shadow input. Temporary field textures, shaders and geometry are released after baking; replacement, failure and renderer teardown release owned targets.
+
+This replaces the offline bundled-map cache and the slow custom-map CPU fallback: no cliff pictures are shipped or downloaded. The approved local Schone Tage prototype measured 15–48 ms for generation plus GPU completion at 1200×800/DPR 1. Whole editor paint-to-preview updates were still approximately 0.67–0.72 seconds at DPR 2 because the broader terrain presentation rebuild remains; the generation measurement is not a claim about total editor latency.
+
+Minimap stone fills use `COLORS.cliffTop`, the same umber base RGB as the procedural cap shader. This applies to the in-game minimap and authoritative editor previews; bundled lobby thumbnails are regenerated through `scripts/map-preview.mjs`. Legacy flat world rock color, map lighting, cast shadows and directional cliff shading remain unchanged.
+
+## Barracks and training-centre raster grounding
+
+The approved `military-buildings-v1` sources use two 512-square fixed/team-paint frames, uniform
+four-pixels-per-world-pixel registration and the existing 3x2 gameplay footprints. Source-resolution
+paint separation precedes alpha-aware downsampling. `scripts/art/military-buildings-pipeline.mjs`
+retains exact source hashes, broad-span calibration and manual anchor uncertainty. The body and
+track-free isotropic-noise soil preserve the approved preview; new physical cast-shadow geometry
+is deferred rather than adding an unreviewed generic shadow. The loaded raster route suppresses
+old emblem/silhouette/rectangular shadows, while missing textures retain the ordinary SVG fallback.
+
+Military soil is generated once per renderer, shared across entity-owned ground slots and freed
+when the last slot is destroyed. It is drawn only for ready, completed rasters and follows normal
+pool visibility. Fixed materials remain separate from team paint. Visible raster envelopes raise
+health-bar clearance without changing placement or selection geometry.

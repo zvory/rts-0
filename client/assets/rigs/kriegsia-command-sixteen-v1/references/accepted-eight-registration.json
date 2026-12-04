@@ -1,0 +1,681 @@
+{
+  "sourceHashes": {
+    "cardinals": "365fe6c90e1a8e0e3066f6e863373142d5c771e0025c67b824e8cf948b225c71",
+    "diagonals": "6bcb72aaf34ecc0367907414fe498b767090c25adccad0a1720b97ec3ac4c957"
+  },
+  "feature": "Source alpha-weighted vehicle body region excluding protruding antennas; matching live Scout body-only frame excludes its gun. Hood-top center sets ground registration independently.",
+  "uncertaintySourcePixels": 8,
+  "cameraElevation": 55,
+  "sizing": {
+    "scoutBody": {
+      "length": 40.8,
+      "width": 21.6,
+      "clearance": 1
+    },
+    "commandBody": {
+      "length": 34.8,
+      "width": 18.4,
+      "clearance": 1
+    },
+    "lengthRatio": 0.8529411764705882,
+    "widthRatio": 0.8518518518518517,
+    "chosenUniformRatio": 0.8529411764705882,
+    "scoutWorldPerMetre": 8.453543255939929,
+    "commandWorldPerMetre": 7.210375130066409,
+    "sourceTexturePixelsPerMetre": 32,
+    "worldScale": 0.2253242228145753,
+    "previousCommandWorldScale": 0.5
+  },
+  "scalePolicy": "Uniform scaling per source view to match live Scout body-only silhouette area times squared game-body length ratio. User explicitly requested excluding antennas and sizing from body. Preserve aspect ratios; masks affect measurements only and complete antennas remain in output. Generated aspect-ratio differences remain.",
+  "filter": "Exact source/output pixel rectangle area overlap on source-resolution premultiplied fixed/paint contributions",
+  "runtimeOrder": [
+    "north",
+    "ne",
+    "east",
+    "se",
+    "south",
+    "sw",
+    "west",
+    "nw"
+  ],
+  "maxAlphaCoverageError": 1,
+  "records": [
+    {
+      "bodyMeasurementPolygon": [
+        [
+          195,
+          75
+        ],
+        [
+          460,
+          75
+        ],
+        [
+          460,
+          540
+        ],
+        [
+          195,
+          540
+        ]
+      ],
+      "bodySourceArea": 93328.00392156863,
+      "scoutBodyWorldArea": 767.1451825527221,
+      "bodyWorldArea": 558.1047565111068,
+      "measuredLinearRatio": 0.8529411764705883,
+      "hoodOnlyScale": 0.3552709105680898,
+      "heading": "north",
+      "source": "sources/cardinals.png",
+      "sourceCell": 0,
+      "hoodVertices": [
+        [
+          255,
+          84
+        ],
+        [
+          410,
+          84
+        ],
+        [
+          414,
+          184
+        ],
+        [
+          251,
+          184
+        ]
+      ],
+      "hoodAreaSource": 15900.0,
+      "scale": 0.3431974019189134,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        332.5,
+        292.1959751205882
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 13432,
+      "registeredHoodWorldArea": 95.08256102834957
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          88,
+          428
+        ],
+        [
+          108,
+          383
+        ],
+        [
+          307,
+          220
+        ],
+        [
+          307,
+          192
+        ],
+        [
+          337,
+          192
+        ],
+        [
+          410,
+          144
+        ],
+        [
+          528,
+          218
+        ],
+        [
+          551,
+          263
+        ],
+        [
+          472,
+          376
+        ],
+        [
+          330,
+          514
+        ],
+        [
+          234,
+          550
+        ]
+      ],
+      "bodySourceArea": 89082.18823529412,
+      "scoutBodyWorldArea": 1022.2844281612412,
+      "bodyWorldArea": 743.720764778204,
+      "measuredLinearRatio": 0.8529411764705883,
+      "hoodOnlyScale": 0.36815610428252676,
+      "heading": "ne",
+      "source": "sources/diagonals.png",
+      "sourceCell": 0,
+      "hoodVertices": [
+        [
+          329,
+          203
+        ],
+        [
+          415,
+          147
+        ],
+        [
+          521,
+          224
+        ],
+        [
+          422,
+          302
+        ]
+      ],
+      "hoodAreaSource": 14806.5,
+      "scale": 0.40551006070529216,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        346.4201477785057,
+        327.32709641876113
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 3515,
+      "registeredHoodWorldArea": 123.61507638993531
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          650,
+          239
+        ],
+        [
+          936,
+          239
+        ],
+        [
+          936,
+          208
+        ],
+        [
+          965,
+          208
+        ],
+        [
+          965,
+          239
+        ],
+        [
+          1130,
+          239
+        ],
+        [
+          1130,
+          515
+        ],
+        [
+          650,
+          515
+        ]
+      ],
+      "bodySourceArea": 98987.66666666669,
+      "scoutBodyWorldArea": 894.4944958179501,
+      "bodyWorldArea": 650.752483549218,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.3439439536747873,
+      "heading": "east",
+      "source": "sources/cardinals.png",
+      "sourceCell": 1,
+      "hoodVertices": [
+        [
+          963,
+          249
+        ],
+        [
+          1093,
+          249
+        ],
+        [
+          1093,
+          380
+        ],
+        [
+          964,
+          380
+        ]
+      ],
+      "hoodAreaSource": 16964.5,
+      "scale": 0.3598400444512757,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        281.1966577826929,
+        367.03745277560495
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 4582,
+      "registeredHoodWorldArea": 111.52591912632927
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          724,
+          895
+        ],
+        [
+          749,
+          841
+        ],
+        [
+          844,
+          762
+        ],
+        [
+          1038,
+          886
+        ],
+        [
+          1051,
+          873
+        ],
+        [
+          1072,
+          895
+        ],
+        [
+          1072,
+          914
+        ],
+        [
+          1188,
+          1019
+        ],
+        [
+          1188,
+          1062
+        ],
+        [
+          1065,
+          1153
+        ],
+        [
+          1012,
+          1153
+        ],
+        [
+          784,
+          1006
+        ]
+      ],
+      "bodySourceArea": 88764.3568627451,
+      "scoutBodyWorldArea": 1101.2469247439742,
+      "bodyWorldArea": 801.1666641087218,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.3267661387125723,
+      "heading": "se",
+      "source": "sources/diagonals.png",
+      "sourceCell": 3,
+      "hoodVertices": [
+        [
+          934,
+          975
+        ],
+        [
+          1034,
+          916
+        ],
+        [
+          1143,
+          1007
+        ],
+        [
+          1048,
+          1098
+        ]
+      ],
+      "hoodAreaSource": 18795.0,
+      "scale": 0.42163266360856744,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        340.30064874286427,
+        357.4907617731004
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 8254,
+      "registeredHoodWorldArea": 169.6393460632769
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          195,
+          765
+        ],
+        [
+          460,
+          765
+        ],
+        [
+          460,
+          1190
+        ],
+        [
+          195,
+          1190
+        ]
+      ],
+      "bodySourceArea": 87248.83921568628,
+      "scoutBodyWorldArea": 810.1868245683519,
+      "bodyWorldArea": 589.4179234100206,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.32479347260974845,
+      "heading": "south",
+      "source": "sources/cardinals.png",
+      "sourceCell": 2,
+      "hoodVertices": [
+        [
+          250,
+          999
+        ],
+        [
+          410,
+          999
+        ],
+        [
+          414,
+          1115
+        ],
+        [
+          246,
+          1115
+        ]
+      ],
+      "hoodAreaSource": 19024.0,
+      "scale": 0.36477406958331887,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        330.0,
+        384.8150750134688
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 16652,
+      "registeredHoodWorldArea": 128.51846140018623
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          728,
+          440
+        ],
+        [
+          753,
+          392
+        ],
+        [
+          842,
+          315
+        ],
+        [
+          842,
+          270
+        ],
+        [
+          865,
+          270
+        ],
+        [
+          1020,
+          154
+        ],
+        [
+          1087,
+          153
+        ],
+        [
+          1174,
+          220
+        ],
+        [
+          1189,
+          271
+        ],
+        [
+          1068,
+          408
+        ],
+        [
+          868,
+          560
+        ]
+      ],
+      "bodySourceArea": 89656.37647058823,
+      "scoutBodyWorldArea": 1148.0830906834217,
+      "bodyWorldArea": 835.2403799868148,
+      "measuredLinearRatio": 0.8529411764705883,
+      "hoodOnlyScale": 0.3482244107791795,
+      "heading": "sw",
+      "source": "sources/diagonals.png",
+      "sourceCell": 1,
+      "hoodVertices": [
+        [
+          761,
+          405
+        ],
+        [
+          858,
+          322
+        ],
+        [
+          958,
+          401
+        ],
+        [
+          859,
+          490
+        ]
+      ],
+      "hoodAreaSource": 16550.0,
+      "scale": 0.42835838063230197,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        303.3118134917035,
+        390.2185734255771
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 5114,
+      "registeredHoodWorldArea": 154.18009106487247
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          660,
+          849
+        ],
+        [
+          817,
+          849
+        ],
+        [
+          817,
+          813
+        ],
+        [
+          856,
+          813
+        ],
+        [
+          856,
+          840
+        ],
+        [
+          1135,
+          840
+        ],
+        [
+          1135,
+          1130
+        ],
+        [
+          660,
+          1130
+        ]
+      ],
+      "bodySourceArea": 99092.3019607843,
+      "scoutBodyWorldArea": 975.0719571085408,
+      "bodyWorldArea": 709.373283674985,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.3287973283957857,
+      "heading": "west",
+      "source": "sources/cardinals.png",
+      "sourceCell": 3,
+      "hoodVertices": [
+        [
+          691,
+          854
+        ],
+        [
+          826,
+          854
+        ],
+        [
+          826,
+          991
+        ],
+        [
+          690,
+          991
+        ]
+      ],
+      "hoodAreaSource": 18563.5,
+      "scale": 0.3754996820234322,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        246.29670194981472,
+        345.8464589910112
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 12247,
+      "registeredHoodWorldArea": 132.89075630427868
+    },
+    {
+      "bodyMeasurementPolygon": [
+        [
+          87,
+          879
+        ],
+        [
+          111,
+          807
+        ],
+        [
+          201,
+          744
+        ],
+        [
+          304,
+          791
+        ],
+        [
+          324,
+          788
+        ],
+        [
+          325,
+          825
+        ],
+        [
+          504,
+          942
+        ],
+        [
+          526,
+          987
+        ],
+        [
+          394,
+          1119
+        ],
+        [
+          309,
+          1074
+        ],
+        [
+          143,
+          974
+        ]
+      ],
+      "bodySourceArea": 81660.22352941177,
+      "scoutBodyWorldArea": 1155.2785918017069,
+      "bodyWorldArea": 840.4751692951862,
+      "measuredLinearRatio": 0.8529411764705882,
+      "hoodOnlyScale": 0.36485671929408364,
+      "heading": "nw",
+      "source": "sources/diagonals.png",
+      "sourceCell": 2,
+      "hoodVertices": [
+        [
+          117,
+          812
+        ],
+        [
+          201,
+          749
+        ],
+        [
+          310,
+          827
+        ],
+        [
+          211,
+          906
+        ]
+      ],
+      "hoodAreaSource": 15075.5,
+      "scale": 0.4502453950331963,
+      "worldScale": 0.2253242228145753,
+      "sourceGroundOrigin": [
+        277.59525346451716,
+        294.06396829236
+      ],
+      "targetGroundOrigin": [
+        200,
+        260
+      ],
+      "clipped": 0,
+      "alphaCoverageError": 1,
+      "removedDetachedPixels": 5178,
+      "registeredHoodWorldArea": 155.1622426081896
+    }
+  ],
+  "status": "Eight static heading candidates for user review"
+}

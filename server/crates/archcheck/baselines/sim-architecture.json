@@ -1,5 +1,5 @@
 {
-  "reason": "Share existing movement rate policy with unit-relative Vector Field push; preserve PlayerState and spatial dependencies inside movement service",
+  "reason": "Shared smoke execution supports mortar flight and launch presentation without weapon reload",
   "line_counts": [
     {
       "path": "ability.rs",
@@ -395,7 +395,7 @@
     },
     {
       "path": "services/ability_orders.rs",
-      "lines": 1048
+      "lines": 1164
     },
     {
       "path": "services/artillery_attack_move.rs",
@@ -535,7 +535,7 @@
     },
     {
       "path": "services/combat/weapons.rs",
-      "lines": 373
+      "lines": 455
     },
     {
       "path": "services/commands.rs",

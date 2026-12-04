@@ -405,10 +405,13 @@ separate two-tile Tank grid destinations. Bounded atomic Move
 route batches reserve each Tank once and retain all queued corners, gathering armor without acquiring fights en route; idle/stalled units retry and released
 responders return to reserve. Armor does not entrench. Supply and standing production remain native.
 Eco targets one Command Car per completed base beyond the second, replaces losses,
-and keeps Tank auto-production enabled. The car follows the greatest Tank concentration within
-a nine-tile clustering radius, prioritizing attacking/mobilized Tanks over idle reserves. It parks
-two tiles toward home from the cluster, uses body-aware queued routes and a two-tile destination
-deadband, and casts ready Breakthrough when it can cover an engaged Tank group with visible enemies
+and keeps Tank auto-production enabled. During assembly a car attaches to the response or offensive
+attack group's stable identity and approaches its staging anchor. It retains that assignment after
+launch and front-line casualties, instead of choosing a larger rear reinforcement cluster. It parks
+two tiles behind the shared front, away from the group's enemy target. Without an attack group it
+follows the greatest Tank concentration within nine tiles, prioritizing mobilized Tanks over idle
+reserves. It uses body-aware queued routes and a two-tile destination deadband, and casts ready
+Breakthrough when it can cover an engaged Tank group with visible enemies
 nearby or while escorting a claim. Cars rotate casts and wait for active Breakthrough to expire. Support commands run before large infantry batches so the action cap cannot starve the car.
 
 At four completed bases Eco queues Tank Plus, then Scout Plane research at an Engineering Complex. After the
@@ -501,11 +504,11 @@ expansion screening and the Engineer route check continue. A cohort with Tanks f
 target site; its infantry take Pressure-geometry posts in three ranks two tiles behind the Tank line's
 last rank. The rally line's own gates launch the wave: when 75% of its Tanks stand in their slots (or
 15 seconds after half do) they point at the target, and when 75% face within 20 degrees (or after 3
-seconds) each Tank attack-moves in its own lane through the target while the wave's infantry, ready or
-not, attack-move to it. Cohort membership is frozen so ongoing production cannot postpone departure.
+seconds) the Tanks and the wave's infantry, ready or not, attack the same target. Cohort membership
+is frozen so ongoing production cannot postpone departure.
 Infantry-only cohorts keep Pressure's straight-axis staging 25 tiles short and the 90% healthy
-purchase-value gate. Later reinforcement cohorts form in batches of at least 20; Tanks outside a
-cohort take infantry-style posts while they wait.
+purchase-value gate. After launch both paths use the shared attack group described below:
+reinforcements rendezvous with its front before joining, rather than forming an independent attack.
 A new target is selected only after the current site's center/resource positions are observable,
 no known enemy Depot or relevant visible enemies remain, and attackers have reached the area.
 Each new target restages the surviving army. Outbound troops yield to shared wounded micro and
@@ -545,8 +548,9 @@ An unpaid Build order remains tracked while the Engineer waits for resources; on
 stuck travel recovery applies. Other profiles retain their existing submitted-build expiry policy.
 Eco reuses the same SDK wounded-unit helper called by Pressure and Rush, with its default
 15-HP threshold, three-tile backward Move, and 45-tick ownership window. Its combat roster
-(Riflemen, Machine Gunners, Panzerfausts and Tanks) is eligible when a visible enemy targets a
-wounded member and another healthy combat member remains. Pullback runs before mobilization;
+(Riflemen, Machine Gunners and Panzerfausts) is eligible when a visible enemy targets a
+wounded member and another healthy infantry member remains. Tanks never use this wounded-unit
+pullback. Pullback runs before mobilization;
 active retreaters are excluded from response recruitment, infantry posts, armor routes and the
 Engineer screen. When the helper releases a unit, response or defensive movement is reissued,
 rather than leaving its retreat order in place. It can retreat again if it remains targeted;
@@ -567,28 +571,97 @@ the same guard's anchor; arrival at a genuinely distinct protected role can star
 Visible irrelevance or observable clear ground releases active commitment immediately; fog,
 concealment and smoke preserve uncertain contacts for up to 30 seconds. Pressure's default
 home-half policy remains unchanged. Eco recruits infantry worth at least 150% of admitted enemy
-purchase value scaled by last observed remaining HP (rounded up to whole resources), then separately recruits two Tanks per admitted enemy Tank. Remembered contacts retain the last observed health discount; hidden health is never queried. Armor concentrates on
-one armored incident (the largest nearby enemy Tank cluster), rather than splitting by each Tank's
-nearest attacker. Recruitment alone does not authorize an attack: each responder counts healthy
-purchase value within 15 tiles of itself against visible enemy combat value
-within 15 tiles of the contact. At 90% of nearby enemy fighting value it stops local pullbacks and attack-moves. Tank support counts within ten tiles and infantry support within fifteen tiles; the two-to-one
-Tank target applies only to recruitment, with no separate local Tank-count veto. A ready Tank still more
-than 12 tiles from the armored incident does not charge: it joins a rally line
-(`shared_tactics/rally_line.rs`) where its ground route to the enemy Tank cluster first comes within 15
-tiles of it, perpendicular to the cluster, in ranks of at most six; every slot must see that rally point over
-open ground, so the line never splits across water. Later recruits take slots on the same line. When 75% stand in their slots (or 15 seconds after half do) the line points at the
-enemy, and when 75% face within 20 degrees (or after 3 seconds) every Tank attack-moves in its own lane
-to seven tiles past the cluster, never waiting for stragglers; it keeps advancing until the incident
-releases. Tanks already within 12 tiles keep the direct response below. Otherwise units use Move to
-rally outside observed weapon ranges plus two tiles (Tanks conservatively use the public 14-tile
-stationary maximum because enemy ramp timers are private); under-fire units retreat first and known-world
-routes must not deepen their initial exposure. A change between gathering and fighting immediately
-replaces the old order. No safe route falls back to Hold Position. This policy uses fog-filtered
-observations, not omniscient combat strength. Retreaters are excluded from recruitment, and responder
+purchase value scaled by last observed remaining HP (rounded up to whole resources), then separately recruits two Tanks per admitted enemy Tank. Remembered contacts retain the last observed health discount; hidden health is never queried. The defensive armored response concentrates on one armored incident (the largest nearby enemy
+Tank cluster) and uses one shared launch decision. Before launch, both arms refresh their staging
+geometry together when the infantry concave leaves its 15–25 tile distance band, or the Tank line
+would enter a known weapon's maximum reach plus a three-tile margin. Visible weapons and the last
+observed positions of remembered Tanks in that cluster both contribute to this envelope. Tanks form a perpendicular
+line three tiles behind the concave's twenty-tile middle (normally 23 tiles from the cluster),
+farther back when the visible firing envelope requires it (rebuild with four tiles of clearance
+after crossing the three-tile replan margin). Slot snapping cannot move Tanks in
+front of that line. Each meaningful staging update rebuilds slots and restarts assembly/facing
+timing, allowing Tanks to back away from approaching enemies; small shifts retain the line. Infantry
+already targeted by a visible enemy or within a visible weapon's reach receive Hold Position so
+that they keep or establish entrenchment; wounded-infantry pullback still has priority.
+Other recruited infantry use the native FormationMove command to spread along a broad concave
+on the friendly side of the enemy, roughly 20 tiles away. The cached line remains until it leaves
+the 15–25 tile distance band, its membership changes, or an idle unit is stranded outside the band;
+travelling reinforcements do not continually reset it. Infantry use ranks of at most 24, with roughly two-tile spacing along each arc and between
+ranks, rather than squeezing a large force onto one line. The front rank maintains the distance
+band; additional ranks stand farther back.
+The army compares the combined health-adjusted value of joined responders against visible enemy
+value within 15 tiles of the armored incident. Joined means within nine tiles of the staging anchor
+and connected to it by a body-aware ground route, the same membership used by Command Car support. At 90% strength it may launch;
+assembly/facing timeouts never override this strength gate. The Tank-ready trigger is literal:
+if there are no friendly Tanks, or they are all lost before launch, staging infantry wait for
+replacement Tanks rather than receiving an infantry-only charge fallback. Exposed infantry
+still hold/fight, and wounded non-Tank pullback still takes priority. When 75% of the Tanks reach their slots
+(or 15 seconds after half do), they point toward the enemy. Once 75% face it (or after three
+seconds), a ready army launches Tanks and staging infantry on the same decision. Infantry launch
+with native attack-formation orders in compact rows around the same enemy target as the Tanks.
+Rows contain at most eight infantry with 1.25-tile spacing; they do not translate the broad staging
+arc through unrelated bases. One target ID is retained while it remains a known contact; replacement
+contacts are chosen near the previous target. The group follows an assembled front Tank, retaining
+nearby surviving front members or its last front anchor after casualties. It never selects a larger
+rear cluster. All initial responding infantry attack on launch, including exposed entrenched units.
+Later reinforcements first attack-move to that front anchor and join only within nine tiles, with a
+known body-aware ground route. Until then they do not count toward group strength or support
+selection. Enemy movement and arriving reinforcements never rebuild a launched force's staging.
+The existing Eco trace includes `defense_army` phase, shared readiness/strength values and cohort
+counts, so replay inspection can explain the decision without omniscient sensors.
+An established counterattack owns its Tank cohort throughout Forming, Pointing, Reforming and
+Advancing, including after its last enemy Tank disappears while non-Tank or remembered contacts
+keep the battle active. Its membership is reserved before expansion/support dependency selection;
+these Tanks are excluded from expansion escort candidates and the initial arrival/readiness wave.
+The ordinary response command claim also outranks expansion orders. The fifty-percent global
+expansion gate does not release individual counterattack ownership: spare troops may expand,
+while the counterattack cohort stays assigned until the response actually clears.
+Tank staging floods body-aware reachability from actual Tanks, never an unchecked centroid.
+If a desired line overlaps a known Depot/building, solid terrain, trees or a public resource tile,
+the entire line searches the nearest body-clear reachable alternative within twelve tiles per axis on its
+original rear side, preserving its spacing and enemy standoff. Existing slots are rechecked when
+new construction appears. Disconnected stragglers cannot repeatedly reset the main formation;
+Tanks without a safe slot receive Hold rather than continuing a stale expansion route. No blocked
+or unreachable desired slot is used as a fallback.
+At launch, every eligible infantry responder joins the attack, including defenders previously
+holding or entrenched under fire. Infantry cannot independently retreat or acquire a new exposure
+hold while the Tank formation remains committed; wounded non-Tank pullback remains the explicit
+exception. Enemy movement, weaker local readiness, losing the last enemy Tank, or handing off
+between protected roles cannot send an advancing force back to formation. Only the response's
+actual clear/death/fog-memory policy ends commitment when the defensive battle clears.
+After launch, previously tracked enemies remain committed targets while alive and visible even
+outside the original defended role/leash; this never acquires unrelated new targets. Hidden
+contacts retain only their last observed positions for the ordinary thirty-second memory and
+release immediately when that ground is observably clear. A later battle
+starts fresh assembly; protected-role changes before launch may also restart staging.
+Eco pauses new-base expansion only when the detected defensive attack value is at least half
+its total current army value. Both sides use Steel+Oil purchase cost discounted by remaining HP,
+rounded up per troop to whole resources. The numerator sums admitted defensive combat contacts
+at their last observed HP (including normal fog memory). The denominator sums **all** living,
+completed owned combat troops, wherever stationed, including sentries and units outside the
+response; it never uses historical army size or only nearby responders. Combat troops are units
+with a positive public weapon range, excluding Workers; buildings, noncombat utility units,
+dead troops and incomplete own troops do not count. A positive attack pauses expansion against
+a zero-value army; zero attack never pauses, including zero versus zero. The exact comparison is
+`attack > 0 AND 2 * attack >= army`.
+This threshold is refreshed from the current observation before expansion support/claim orders
+and again after response recruitment in the same decision. At or above it, prospective cover
+and Tank escorts return to owned-base duties unless recruited by the response; the Engineer
+cannot receive a new Depot build dispatch, and unpaid Depot travel is cancelled. Below it,
+local defense still responds normally while builder readiness, prospective cover and Tank escort
+continue under their usual rules. Smaller attacks do not globally replan expansion forces.
+The selected site remains reserved, and paid construction and normal production continue.
+The recorded rule tree shows the literal half-army test and either Pause expansion or Continue
+expansion; it does not invent a separate harassment classification.
+When there are no admitted enemy Tanks, the existing infantry-only response remains: each
+infantry responder compares nearby healthy purchase value with 90% of the enemy value around
+its contact, attacking if ready and otherwise using safe rear staging positions. Other profiles
+and Eco's strategic offensive rules are unchanged. All decisions use fog-filtered observations.
+Retreaters are excluded from recruitment, and responder
 orders cannot be overwritten by normal frontier/armor maintenance. Released guards get fresh
 assignments; only the initial cover wave controls expansion lead time. Engineer dispatch
 requires the infantry lead and a known terrain route to the actual Depot perimeter with no visible
-in-range ground threats. Unrelated active or remembered combat contacts do not globally block it;
+in-range ground threats, and no active defensive response.
 reinforcement training can continue during response. Defense and construction share the same
 intended tile, including failed-site exclusions, submitted orders, and scaffold positions. Posts
 are allocated around that reservation before assignment, with no shared-slot overflow fallback.
@@ -596,6 +669,43 @@ Expansion candidates follow SDK ground-distance rank, excluding unreachable and 
 sites. Completed owned Depots drive base stages; submitted commands are never treated as proof
 of completed construction. Defensive assignments follow the shared cut/garrison planner and move
 forward when the defended base set changes.
+
+### Army movement controller boundary
+
+Eco, Pressure and Rush enter combat movement through the crate-private
+`shared_tactics::army::ArmyController<Mission>::command_army` interface. It receives the current
+fog-filtered `AiFrame`, a profile-specific mission, and the existing `AiActions` sink. The controller
+owns persistent movement memory and coordinates its executors; its economic host supplies setup
+information and calls it once per decision. Executors keep using the same action budget and issue
+order: buffering a new batch would change acceptance and memory updates. Pressure preserves its
+existing separate overlay sink after the legacy core; the refactor does not merge those budgets.
+
+- **Eco:** `eco/army.rs::EcoArmy` owns target selection, recon, command support, offensive waves,
+  defensive assignments and their planner. The economic strategy retains construction and
+  production. Construction exchanges expansion reservations and builder-readiness information
+  with the army; it does not independently command combat troops. The army runs target observation,
+  claims, recon, support, defense and offense in their previous order.
+- **Pressure:** `pressure.rs::PressureArmy` owns the existing incident response, pullbacks, staging
+  and launched routes. Its mission supplies the target, eligible units and trained-Rifleman count.
+  The legacy host still runs the economic/core decision first; Pressure's existing production
+  configuration stays at the start of the army pass to preserve budget ordering.
+- **Rush:** `rush/staging.rs::RushArmy` owns assembly, staging defense, pullbacks, launch memory
+  and wave flow. Its mission is the current enemy objective. The economic strategy still computes
+  producer rally setup before movement and retains its existing handoff timing.
+
+The interface is shared, while engagement policy remains profile-owned. Eco's defensive armored
+response now coordinates the Tank rally and infantry launch as one force, as described above;
+infantry-only incidents and strategic offensives retain their separate existing rules. Further
+policy changes belong above the infantry and Tank executors rather than in a competing host overlay.
+
+For behavior-preserving refactors, run baseline and changed `ai-matchup` binaries with identical
+profiles, map, seed and tick cap, saving each run with `--save-replay <case> --replay-dir <dir>`.
+Use Classic, Crossroads, The River and Schone Tage as the key Eco-versus-Jeff cases (seed 20261203,
+cap 54000 ticks); include Pressure/Rush cases when changing their controller entry points.
+`node scripts/compare-ai-replays.mjs <before-dir> <after-dir> [case ...]` compares freshly generated
+command streams, initial states, outcomes and final simulation hashes, ignoring only build SHA.
+Replaying the baseline commands alone does not test the changed AI's decisions. This is a focused
+refactor check, not a requirement to preserve these policies during later intentional improvements.
 
 ### Shared decision core
 

@@ -2,13 +2,6 @@ import { DOODAD_TYPE, TREE_DOODAD_GEOMETRY } from "../config.js";
 
 export const MAX_DOODADS = 4096;
 
-const TREE_PRESENTATION = Object.freeze({
-  [DOODAD_TYPE.TREE_OAK]: Object.freeze({ shadowX: 34, shadowY: 9 }),
-  [DOODAD_TYPE.TREE_PINE]: Object.freeze({ shadowX: 34, shadowY: 8 }),
-  [DOODAD_TYPE.TREE_SPRUCE]: Object.freeze({ shadowX: 30, shadowY: 8 }),
-  [DOODAD_TYPE.TREE_ALDER]: Object.freeze({ shadowX: 27, shadowY: 8 }),
-});
-
 const entries = {};
 for (const [typeId, geometry] of Object.entries(TREE_DOODAD_GEOMETRY)) {
   const species = typeId.slice("tree.".length);
@@ -16,7 +9,7 @@ for (const [typeId, geometry] of Object.entries(TREE_DOODAD_GEOMETRY)) {
     typeId,
     image: `/assets/doodads/tree-${species}.png`,
     ...geometry,
-    ...TREE_PRESENTATION[typeId],
+
   });
 }
 
@@ -48,23 +41,7 @@ export function doodadManifestEntry(typeId) {
   return DOODAD_MANIFEST[typeId] || null;
 }
 
-function treeEntry({
-  typeId,
-  image,
-  widthPx,
-  heightPx,
-  anchorY,
-  shadowX,
-  shadowY,
-  shadowOffsetY = 1,
-}) {
-  return Object.freeze({
-    typeId,
-    image,
-    layer: "canopy",
-    widthPx,
-    heightPx,
-    anchorY,
-    shadow: Object.freeze({ radiusX: shadowX, radiusY: shadowY, offsetY: shadowOffsetY }),
-  });
+function treeEntry({ typeId, image, widthPx, heightPx, anchorY }) {
+  return Object.freeze({ typeId, image, layer: "canopy", widthPx, heightPx, anchorY,
+    shadow: Object.freeze({ offsetY: 0 }) });
 }

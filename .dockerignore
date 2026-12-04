@@ -70,39 +70,66 @@ client/assets/rigs/**/*.*
 !client/assets/rigs/building-emblems-preview/training_centre-atlas-mg42-panzerfaust-team-tint.png
 !client/assets/rigs/extractor-animation-poc/pump-jack-atlas.png
 !client/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png
-!client/assets/rigs/buildings-b3-corrected-preview/factory-atlas.png
-!client/assets/rigs/buildings-b4-selected-pass-01/engineering_complex-atlas.png
-!client/assets/rigs/buildings-b4-selected-pass-01/steelworks-atlas.png
-!client/assets/rigs/buildings-b7-team-paint-refined-preview/barracks-atlas.png
-!client/assets/rigs/buildings-b7-team-paint-refined-preview/training_centre-atlas.png
 !client/assets/rigs/resource-depot-worksite-preview/resource_depot-atlas.png
 !client/assets/rigs/cultivator-nexus/nexus-atlas.png
 !client/assets/rigs/command-car-packed-radio-preview/generated/command-car-packed-radio-stars-30-atlas-v4.png
-!client/assets/rigs/machine-gunner-pass-01/machine-gunner-pass-01-strip.png
-!client/assets/rigs/mortar-png-pass-01/generated/mortar-m2-wheeled-pass-01-alpha.png
 !client/assets/rigs/mortar-bulky-white/generated/mortar-bulky-white-atlas.png
-!client/assets/rigs/mortar-directional-candidate-v1/generated/fixed.png
-!client/assets/rigs/mortar-directional-candidate-v1/generated/paint.png
-!client/assets/rigs/mortar-directional-candidate-v1/generated/neutral.png
-!client/assets/rigs/mortar-png-pass-04/generated/mortar-m2-wheeled-baseplate-pass-04-alpha.png
-!client/assets/rigs/rifleman-pass-02/generated/rifleman-pass-02-recoil-strip.png
-!client/assets/rigs/rifleman-experimental/neutral-atlas.png
-!client/assets/rigs/rifleman-experimental/fixed-atlas.png
-!client/assets/rigs/rifleman-experimental/paint-atlas.png
+!client/assets/rigs/mortar-approved-five-v1/generated/north-fixed.png
+!client/assets/rigs/mortar-approved-five-v1/generated/north-paint.png
+!client/assets/rigs/mortar-approved-five-v1/generated/north-neutral.png
+!client/assets/rigs/mortar-approved-five-v1/generated/ne-fixed.png
+!client/assets/rigs/mortar-approved-five-v1/generated/ne-paint.png
+!client/assets/rigs/mortar-approved-five-v1/generated/ne-neutral.png
+!client/assets/rigs/mortar-approved-five-v1/generated/east-fixed.png
+!client/assets/rigs/mortar-approved-five-v1/generated/east-paint.png
+!client/assets/rigs/mortar-approved-five-v1/generated/east-neutral.png
+!client/assets/rigs/mortar-approved-five-v1/generated/south-fixed.png
+!client/assets/rigs/mortar-approved-five-v1/generated/south-paint.png
+!client/assets/rigs/mortar-approved-five-v1/generated/south-neutral.png
+!client/assets/rigs/mortar-approved-five-v1/generated/west-fixed.png
+!client/assets/rigs/mortar-approved-five-v1/generated/west-paint.png
+!client/assets/rigs/mortar-approved-five-v1/generated/west-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/nne-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/nne-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/nne-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/ene-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/ene-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/ene-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/ese-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/ese-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/ese-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/se-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/se-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/se-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/sse-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/sse-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/sse-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/ssw-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/ssw-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/ssw-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/sw-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/sw-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/sw-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/wsw-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/wsw-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/wsw-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/wnw-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/wnw-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/wnw-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/nw-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/nw-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/nw-neutral.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/nnw-fixed.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/nnw-paint.png
+!client/assets/rigs/mortar-approved-sixteen-v1/generated/nnw-neutral.png
 !client/assets/rigs/rifleman-experimental-v3/neutral-atlas.png
 !client/assets/rigs/rifleman-experimental-v3/fixed-atlas.png
 !client/assets/rigs/rifleman-experimental-v3/paint-atlas.png
-!client/assets/rigs/rifleman-pass-02/generated/rifleman-down-rifle-iteration/rifleman-down-rifle-strip.png
-!client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/recoil-pass-01/rifleman-recoil-review-strip.png
-!client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/recoil-pass-01/rifleman-panzerfaust-windup-runtime-strip.png
-!client/assets/rigs/scout-car-white-pass-01/generated/scout-car-white-atlas.png
 !client/assets/rigs/scout-plane-fw189-pass-01/generated/scout-plane-fw189-pass-01-alpha.png
 !client/assets/rigs/warrior-placeholder-pass-01/generated/warrior-runtime-strip.png
-!client/assets/rigs/tank-ps1/tank-atlas.png
 !client/assets/rigs/tank-ps1/generated/tank-tiger-i-pass-11-white-alpha.png
-!client/assets/rigs/rocket-truck-preview/truck.png
-!client/assets/rigs/rocket-truck-preview/rocket.png
 !client/assets/rigs/barbed-wire-tangled/barbed-wire.png
+!client/assets/rigs/tank-trap-grounded-v2/atlas.png
 !client/assets/rigs/three-dao-pavilion/pavilion-atlas.png
 !client/assets/rigs/technique-library/
 !client/assets/rigs/technique-library/library-atlas.png
@@ -149,9 +176,6 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/kriegsia-team-color/generated/rocket_launcher-atlas.png
 
 # Directional infantry candidates explicitly requested behind experimental graphics.
-!client/assets/rigs/infantry-animation-55-v1/generated/rifleman-neutral.png
-!client/assets/rigs/infantry-animation-55-v1/generated/rifleman-fixed.png
-!client/assets/rigs/infantry-animation-55-v1/generated/rifleman-paint.png
 !client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-neutral.png
 !client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-fixed.png
 !client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-paint.png
@@ -160,9 +184,6 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png
 
 # Approved eight-direction tank, selected only by experimental graphics.
-!client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png
-!client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png
-!client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png
 !client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-neutral.png
 !client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-fixed.png
 !client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-paint.png
@@ -173,27 +194,15 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png
 
 # Approved experimental Rifleman runtime layers; sources remain authoring-only.
-!client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png
 !client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/neutral.png
-!client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png
 !client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/fixed.png
-!client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/paint.png
 !client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/paint.png
 
 # Candidate MG animation Lab runtime layers only
-!client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/neutral.png
-!client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/fixed.png
-!client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/paint.png
 
 # Approved experimental ground MG runtime textures only.
-!client/assets/rigs/machine-gunner-joint-eight-v1/generated/neutral.png
-!client/assets/rigs/machine-gunner-joint-eight-v1/generated/fixed.png
-!client/assets/rigs/machine-gunner-joint-eight-v1/generated/paint.png
 
 # Opt-in Panzerfaust cardinal key-pose review textures
-!client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-neutral.png
-!client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-fixed.png
-!client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-paint.png
 
 # Approved full sixteen-direction MG runtime layers.
 !client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/neutral.png
@@ -220,34 +229,10 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/fixed.png
 !client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/paint.png
 !client/assets/rigs/panzerfaust-intermediate-eight-v1/generated/b/neutral.png
-!client/assets/rigs/anti-tank-pair-candidate-v1/generated/fixed.png
-!client/assets/rigs/anti-tank-pair-candidate-v1/generated/paint.png
-!client/assets/rigs/anti-tank-pair-candidate-v1/generated/neutral.png
-!client/assets/rigs/anti-tank-pair-candidate-v2/generated/fixed.png
-!client/assets/rigs/anti-tank-pair-candidate-v2/generated/paint.png
-!client/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png
-!client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-fixed.png
-!client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-paint.png
-!client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-neutral.png
 
 # Opt-in AT cardinal review layers
-!client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/fixed.png
-!client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/paint.png
-!client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png
 
 # Opt-in combined AT16 mixed painted/model reference review
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/fixed.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/fixed.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/fixed.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/fixed.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/paint.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/paint.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/paint.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/paint.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/neutral.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/neutral.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/neutral.png
-!client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/neutral.png
 
 # Fresh painted AT Lab candidates
 !client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p0/fixed.png
@@ -262,3 +247,37 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/fixed.png
 !client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/paint.png
 !client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/neutral.png
+
+# Command Car approved runtime page and explicit sixteen-heading Lab review.
+!client/assets/rigs/kriegsia-command-sixteen-v1/review/command-fixed.png
+!client/assets/rigs/kriegsia-command-sixteen-v1/review/command-paint.png
+!client/assets/rigs/kriegsia-command-sixteen-v1/review/command-neutral.png
+!client/assets/rigs/kriegsia-command-sixteen-v1/sources/accepted-eight-fixed.png
+!client/assets/rigs/kriegsia-command-sixteen-v1/sources/accepted-eight-paint.png
+!client/assets/rigs/kriegsia-command-sixteen-v1/sources/accepted-eight-neutral.png
+
+# Approved static Rocket Truck Lab layers; authoring sources remain excluded.
+
+# Sixteen-heading Rocket Truck equal-area Lab review; authoring inputs stay excluded.
+
+# Live eighteen-round Rocket Truck
+!client/assets/rigs/rocket-truck-gameplay-v1/fixed-0.png
+!client/assets/rigs/rocket-truck-gameplay-v1/paint-0.png
+!client/assets/rigs/rocket-truck-gameplay-v1/neutral-0.png
+!client/assets/rigs/rocket-truck-gameplay-v1/fixed-1.png
+!client/assets/rigs/rocket-truck-gameplay-v1/paint-1.png
+!client/assets/rigs/rocket-truck-gameplay-v1/neutral-1.png
+!client/assets/rigs/rocket-truck-gameplay-v1/fixed-2.png
+!client/assets/rigs/rocket-truck-gameplay-v1/paint-2.png
+!client/assets/rigs/rocket-truck-gameplay-v1/neutral-2.png
+!client/assets/rigs/rocket-truck-gameplay-v1/projectile.png
+
+# Local renderer benchmark recordings are not gameplay assets.
+client/assets/snapshot-streams
+
+# Approved Observation Post runtime atlas; source/reference art remains excluded.
+!client/assets/rigs/observation-post/atlas.png
+!client/assets/rigs/resource-depot-warehouse-v1/atlas.png
+
+!client/assets/rigs/military-buildings-v1/barracks/atlas.png
+!client/assets/rigs/military-buildings-v1/training/atlas.png

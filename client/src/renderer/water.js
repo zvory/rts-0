@@ -32,7 +32,7 @@ export function shoreDistances(map) {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const code = map.terrain[Math.floor(y / SAMPLES_PER_TILE) * map.width + Math.floor(x / SAMPLES_PER_TILE)];
-      distance[y * width + x] = code === TERRAIN.WATER ? 1e5 : 0;
+      distance[y * width + x] = code === TERRAIN.WATER || (map.cliffGroundMap && code === TERRAIN.ROCK) ? 1e5 : 0;
     }
   }
   for (let y = 0; y < height; y++) {
@@ -72,7 +72,7 @@ export class WaterLayer {
     const ts = map.tileSize;
     for (let y = 0; y < map.height; y++) {
       for (let x = 0; x < map.width; x++) {
-        if (map.terrain[y * map.width + x] !== TERRAIN.WATER) continue;
+        if ((map.cliffGroundMap || map).terrain[y * map.width + x] !== TERRAIN.WATER) continue;
         const left = x * ts, top = y * ts, right = left + ts, bottom = top + ts;
         positions.push(left, top, right, top, right, bottom, left, top, right, bottom, left, bottom);
       }
@@ -125,6 +125,8 @@ export class WaterLayer {
       });
       this.mesh = new pixi.Mesh({ geometry: this.geometry, shader: this.shader });
       layer.addChild(this.mesh);
+      // Extended water under cliff margins must stay beneath the cliff artwork.
+      layer.setChildIndex?.(this.mesh, Math.min(1, layer.children.length - 1));
       return true;
     });
   }

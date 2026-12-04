@@ -694,6 +694,15 @@ fn print_upgrades(indent: &str) {
     );
     print_upgrade(
         indent,
+        faction::MORTAR_AUTOCAST_UPGRADE,
+        balance::MORTAR_AUTOCAST_COST_STEEL,
+        balance::MORTAR_AUTOCAST_COST_OIL,
+        balance::MORTAR_AUTOCAST_RESEARCH_TICKS,
+        None,
+        true,
+    );
+    print_upgrade(
+        indent,
         faction::SMOKE_PLUS_UPGRADE,
         balance::SMOKE_PLUS_COST_STEEL,
         balance::SMOKE_PLUS_COST_OIL,

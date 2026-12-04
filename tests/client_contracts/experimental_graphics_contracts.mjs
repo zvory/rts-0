@@ -90,12 +90,43 @@ import { createInspectionPngPixiFactory, FakeContainer } from "../helpers/rig_in
 
 const storage = memoryStorage();
 storage.removeItem = key => storage.data.delete(key);
-assert.equal(readExperimentalGraphicsEnabled(storage), false);
+assert.equal(readExperimentalGraphicsEnabled(storage), true, "first startup enables the new graphics rollout");
+assert.equal(storage.getItem("rts.experimentalGraphics.v2"), "1");
 writeExperimentalGraphicsEnabled(true, storage);
 assert.equal(readExperimentalGraphicsEnabled(storage), true);
 writeExperimentalGraphicsEnabled(false, storage);
 assert.equal(readExperimentalGraphicsEnabled(storage), false);
-assert.equal(readExperimentalGraphicsEnabled({ getItem() { throw Error("unavailable"); } }), false);
+assert.equal(readExperimentalGraphicsEnabled({ getItem() { throw Error("unavailable"); } }), true);
+assert.equal(readExperimentalGraphicsEnabled(null), true, "missing storage uses the enabled default");
+assert.equal(readExperimentalGraphicsEnabled({ getItem() { return null; }, setItem() { throw Error("unavailable"); } }), true);
+for (const previous of [null, "0", "1"]) {
+  const migrated = memoryStorage();
+  if (previous !== null) migrated.setItem("rts.experimentalGraphics.v1", previous);
+  assert.equal(readExperimentalGraphicsEnabled(migrated), true, "each legacy preference receives the one-time flip");
+  writeExperimentalGraphicsEnabled(false, migrated);
+  assert.equal(migrated.getItem("rts.experimentalGraphics.v2"), "0");
+  assert.equal(readExperimentalGraphicsEnabled(migrated), false, "opting out after rollout survives subsequent startups");
+  assert.equal(readExperimentalGraphicsEnabled(migrated), false, "later reads never repeat the flip");
+}
+{
+  const locationDescriptor = Object.getOwnPropertyDescriptor(globalThis, "location");
+  const storageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const previewStorage = memoryStorage();
+  try {
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: previewStorage });
+    Object.defineProperty(globalThis, "location", { configurable: true, value: { search: "?rtsExperimentalGraphics=0" } });
+    assert.equal(readExperimentalGraphicsEnabled(), false, "preview can explicitly disable the enabled default");
+    assert.equal(previewStorage.getItem("rts.experimentalGraphics.v2"), null, "preview does not consume the rollout");
+    writeExperimentalGraphicsEnabled(false);
+    globalThis.location.search = "?rtsExperimentalGraphics=1";
+    assert.equal(readExperimentalGraphicsEnabled(), true, "preview can opt in without overwriting a saved opt out");
+    globalThis.location.search = "";
+    assert.equal(readExperimentalGraphicsEnabled(), false, "leaving preview restores saved opt out");
+  } finally {
+    if (locationDescriptor) Object.defineProperty(globalThis, "location", locationDescriptor); else delete globalThis.location;
+    if (storageDescriptor) Object.defineProperty(globalThis, "localStorage", storageDescriptor); else delete globalThis.localStorage;
+  }
+}
 assert.doesNotThrow(() => writeExperimentalGraphicsEnabled(true, { setItem() { throw Error("unavailable"); } }));
 withFakeSettingsDocument(() => {
   let enabled = false;
@@ -104,8 +135,9 @@ withFakeSettingsDocument(() => {
   } } }).filter(tab => tab.id === "game");
   const root = document.createElement("div"); tab.render(root, {});
   const checkbox = findFakeById(root, "experimental-graphics-toggle");
-  assert.equal(checkbox.type, "checkbox"); assert.equal(checkbox.checked, false);
-  checkbox.listeners.change(); assert.equal(enabled, true); assert.equal(checkbox.checked, true);
+  assert.equal(checkbox.type, "button"); assert.equal(checkbox.getAttribute("role"), "switch");
+  assert.equal(checkbox.getAttribute("aria-checked"), "false");
+  checkbox.listeners.click(); assert.equal(enabled, true); assert.equal(checkbox.getAttribute("aria-checked"), "true");
 });
 
 // Disabled means no experimental image load; a late load cannot switch an opted-out match.
@@ -246,7 +278,7 @@ for (let y = 0; y < neutral.height; y++) for (let x = 0; x < neutral.width; x++)
 for (const [frame, count] of counts.entries()) {
   assert.ok(count.visible > 300 && count.colored > 40 && count.fixed > 40, `complete fixed/paint split in frame ${frame}`);
 }
-console.log("experimental_graphics_contracts: default-off persistence, live routing, 16-direction run/fire, hit areas and material masks passed");
+console.log("experimental_graphics_contracts: one-time default-on persistence, live routing, 16-direction run/fire, hit areas and material masks passed");
 
 // Presentation delay is scoped to opt-in Rifleman shots; other weapons and simulation
 // event times retain their existing behavior with either setting.
@@ -307,8 +339,8 @@ for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
   const ground = infantryGroundAnchor(soldier);
   const foot = projection.project({ ...ground, heightPx: 0 });
   const headY = Math.min(...body.screenClickPolygon.map(p => p.y));
-  assertApprox(headY, foot.y - 46 * camera.zoom / foot.depth, 1e-7,
-    "body click bounds retain authored upright height");
+  assertApprox(headY, foot.y - 50.6 * camera.zoom / foot.depth, 1e-7,
+    "body click bounds include the approved 10% enlargement");
   const renderer = { _mapTiltDegrees: mapTilt, app: { renderer: { screen: { width: 1200, height: 800 } } },
     world: { x: -camera.x * camera.zoom + 600, y: -camera.y * camera.zoom + 400,
       scale: { x: camera.zoom } } };

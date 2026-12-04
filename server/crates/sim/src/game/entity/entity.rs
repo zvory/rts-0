@@ -985,10 +985,7 @@ impl Entity {
         amount: u32,
         attribution: Option<(u32, (f32, f32), u32)>,
     ) -> bool {
-        if self.hp == 0
-            || amount == 0
-            || self.invulnerable
-            || matches!(self.kind, EntityKind::BarbedWire | EntityKind::HealingSeal)
+        if self.hp == 0 || amount == 0 || self.invulnerable || self.kind == EntityKind::HealingSeal
         {
             return false;
         }
@@ -1281,7 +1278,7 @@ impl Entity {
     /// Whether this building can be attacked / can take damage and die. Resource nodes are
     /// indestructible (they only deplete).
     pub fn is_targetable(&self) -> bool {
-        if matches!(self.kind, EntityKind::BarbedWire | EntityKind::HealingSeal) {
+        if self.kind == EntityKind::HealingSeal {
             return false;
         }
         !self.is_node() && self.kind != EntityKind::ScoutPlane
@@ -1414,6 +1411,9 @@ impl Entity {
     }
 
     fn cancel_panzerfaust_windup(&mut self) {
+        if let Some(combat) = self.combat.as_mut() {
+            combat.mortar_aim = None;
+        }
         if matches!(
             self.combat.as_ref().and_then(|combat| combat.panzerfaust),
             Some(PanzerfaustState::Windup { .. })
@@ -1453,9 +1453,7 @@ fn initial_ability_uses(kind: EntityKind) -> BTreeMap<AbilityKind, u16> {
 
 fn initial_combat_state(kind: EntityKind) -> CombatState {
     let mut combat = CombatState::default();
-    if kind == EntityKind::MortarTeam {
-        combat.autocast_enabled = false;
-    }
+
     if kind == EntityKind::Panzerfaust {
         combat.panzerfaust = Some(PanzerfaustState::Loaded);
     }

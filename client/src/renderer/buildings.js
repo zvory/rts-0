@@ -1,3 +1,6 @@
+import { drawMilitaryBuildingGrounding } from './military_building_grounding.js';
+import { drawTankTrapContactPatches } from "./tank_trap_contact_patches.js";
+import { drawResourceDepotGrounding } from "./resource_depot_grounding.js";
 import { JadeSilkPortal } from "./jade_silk_portal.js";
 import { drawTrainingLightning } from "./training_lightning.js";
 import { gfxNoFill, gfxCircle, gfxRect, gfxStrokeLine, gfxFill, gfxStroke } from "./native_graphics.js";
@@ -13,6 +16,8 @@ import {
 import { buildingRigDefinitionFor } from "./rigs/building_routing.js";
 import {
   buildingPngRigAtlasFor,
+  tankTrapAtlasVariant,
+  experimentalTankTrapReady,
   buildingPngRigKey,
   buildingPngRigDefinitionFor,
 } from "./rigs/building_png.js";
@@ -95,13 +100,15 @@ export function _drawBuilding(e, colorByOwner, state) {
     ? null
     : buildingRigDefinitionFor(this._buildingRigDefinitions, e.kind);
   const pngKey = buildingPngRigKey(e.kind, e.factionId);
-  const pngDefinition = e.kind === KIND.TANK_TRAP
+  const useExperimentalTrap = e.kind === KIND.TANK_TRAP && experimentalTankTrapReady(this);
+  const pngDefinition = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
     ? null
     : buildingPngRigDefinitionFor(this._buildingPngRigDefinitions, pngKey);
-  const pngAtlas = e.kind === KIND.TANK_TRAP
+  const basePngAtlas = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
     ? null
     : buildingPngRigAtlasFor(this._buildingPngRigAtlasesByKind, pngKey);
-  const pngAtlasTexture = e.kind === KIND.TANK_TRAP
+  const pngAtlas = useExperimentalTrap && basePngAtlas ? tankTrapAtlasVariant(basePngAtlas, e.id) : basePngAtlas;
+  const pngAtlasTexture = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
     ? null
     : this._buildingPngRigAtlasTextures?.get?.(pngKey) ?? null;
   const usePngRig = !!(pngDefinition && pngAtlas && pngAtlasTexture);
@@ -110,6 +117,25 @@ export function _drawBuilding(e, colorByOwner, state) {
   const pngBodyParts = pngAtlas?.routes?.body;
   const pngShadowParts = pngAtlas?.routes?.shadow;
   const usePngSilhouetteShadow = usePngRig && pngShadowParts.length > 0;
+  if (useExperimentalTrap && usePngRig) drawTankTrapContactPatches(this, e, bodyAlpha);
+  if (usePngRig && [KIND.BARRACKS, KIND.TRAINING_CENTRE].includes(e.kind) && !underConstruction) {
+    drawMilitaryBuildingGrounding(this, e, bodyAlpha);
+  }
+  if (usePngRig && e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators" && !underConstruction) {
+    drawResourceDepotGrounding(this, e, bodyAlpha);
+  }
+  if (e.kind === KIND.OBSERVATION_POST && usePngRig) {
+    const contact = this._slot("buildingShadows", e.id);
+    gfxFill(contact, COLORS.shadow, 0.25 * bodyAlpha);
+    // Model feet: +/-0.31 tiles at doubled scale, SW heading, 32 world pixels per tile.
+    const a = 0.31 * 64, angle = Math.PI * 3 / 4;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      gfxCircle(contact, e.x + a * (sx * Math.cos(angle) - sy * Math.sin(angle)),
+        e.y + a * (sx * Math.sin(angle) + sy * Math.cos(angle)), 2.6);
+    }
+    gfxNoFill(contact);
+  }
+
   if (usePngSilhouetteShadow) {
     renderPngUnitRig(this, e, colorByOwner, state, pngDefinition, {
       atlas: pngAtlas,
@@ -142,7 +168,7 @@ export function _drawBuilding(e, colorByOwner, state) {
   const tint = e.kind !== KIND.TANK_TRAP && !definition
     ? this._tintFor(e.owner, colorByOwner)
     : null;
-  const bodyKey = e.kind === KIND.TANK_TRAP
+  const bodyKey = e.kind === KIND.TANK_TRAP && !usePngRig
     ? `tankTrap|${e.x}|${e.y}|${ts}|${e.id}|${bodyAlpha}`
     : definition
       ? `${usePngRig ? "png" : "rig"}|${e.kind}`
@@ -150,7 +176,7 @@ export function _drawBuilding(e, colorByOwner, state) {
   const g = this._staticSlot?.("buildings", e.id, bodyKey)
     || this._slot("buildings", e.id);
   g.position.set(0, 0);
-  if (e.kind === KIND.TANK_TRAP) {
+  if (e.kind === KIND.TANK_TRAP && !usePngRig) {
     if (g.rtsStaticRedraw !== false) {
       drawTankTrap(g, e.x, e.y, ts, e.id, bodyAlpha);
       g.rtsStaticRenderKey = bodyKey;
@@ -166,7 +192,7 @@ export function _drawBuilding(e, colorByOwner, state) {
           atlasTexture: pngAtlasTexture,
           routes: [{
             poolName: "buildingRigs",
-            layerName: "buildings",
+            layerName: e.kind === KIND.OBSERVATION_POST ? "units" : "buildings",
             parts: pngBodyParts,
           }],
           alpha: bodyAlpha,

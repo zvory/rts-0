@@ -1,0 +1,85 @@
+{
+  "status": "Long painted chassis-axis span equality does not imply camera, width/height or silhouette parity",
+  "records": [
+    {
+      "heading": "north",
+      "widthRelativeError": 0.08307512423268038,
+      "heightRelativeError": -0.002682194600416965
+    },
+    {
+      "heading": "nne",
+      "widthRelativeError": 0.01970317140264699,
+      "heightRelativeError": -0.07128829414967097
+    },
+    {
+      "heading": "ne",
+      "widthRelativeError": -0.01839356769504119,
+      "heightRelativeError": -0.08094513675854498
+    },
+    {
+      "heading": "ene",
+      "widthRelativeError": -0.007773380825565113,
+      "heightRelativeError": -0.00796450868286347
+    },
+    {
+      "heading": "east",
+      "widthRelativeError": 0.012184064377195991,
+      "heightRelativeError": -0.056022408963585235
+    },
+    {
+      "heading": "ese",
+      "widthRelativeError": 0.034395677566681604,
+      "heightRelativeError": -0.09049645340788925
+    },
+    {
+      "heading": "se",
+      "widthRelativeError": 0.058759981968578456,
+      "heightRelativeError": -0.14501303156178624
+    },
+    {
+      "heading": "sse",
+      "widthRelativeError": 0.17733858504663313,
+      "heightRelativeError": 0.022702733200932856
+    },
+    {
+      "heading": "south",
+      "widthRelativeError": 0.22716498316498313,
+      "heightRelativeError": 0.04239901922828748
+    },
+    {
+      "heading": "ssw",
+      "widthRelativeError": -0.01730392827444105,
+      "heightRelativeError": 0.013071944962943505
+    },
+    {
+      "heading": "sw",
+      "widthRelativeError": -0.016484935378246135,
+      "heightRelativeError": -0.15507035027712746
+    },
+    {
+      "heading": "wsw",
+      "widthRelativeError": 0.01722413109123222,
+      "heightRelativeError": -0.05144718573414575
+    },
+    {
+      "heading": "west",
+      "widthRelativeError": 0.013284802851859956,
+      "heightRelativeError": -0.01784464090916471
+    },
+    {
+      "heading": "wnw",
+      "widthRelativeError": 0.0005224636238767566,
+      "heightRelativeError": -0.009498170358522295
+    },
+    {
+      "heading": "nw",
+      "widthRelativeError": -0.022094070263045107,
+      "heightRelativeError": -0.06267475147774448
+    },
+    {
+      "heading": "nnw",
+      "widthRelativeError": 0.004444876706906742,
+      "heightRelativeError": -0.02026981020395857
+    }
+  ]
+}

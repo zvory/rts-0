@@ -332,6 +332,22 @@ try {
     `client sees own Resource Depot + Engineer + at least 6 completed Steel Mines as automatic production advances (${JSON.stringify(own)})`,
   );
 
+  // A mounted canvas/backend is not a presented scene. Bundled cliffs are now
+  // pre-baked: fail a startup regression instead of allowing a five-minute bake.
+  // Keep this cold-asset allowance separate from the 10s camera-response check.
+  const firstSceneStartedAt = Date.now();
+  await page.waitForFunction(() => window.__rts.match.input.selectionScene?.frameId > 0,
+    { timeout: 30000 }).catch(async error => {
+    const startup = await page.evaluate(() => ({
+      worker: window.__rtsRenderWorkerStats,
+      frameId: window.__rts.match.input.selectionScene?.frameId ?? 0,
+    }));
+    throw new Error(`First rendered scene did not become ready: ${JSON.stringify({
+      startup, consoleErrors, pageErrors, responseErrors,
+    })}`, { cause: error });
+  });
+  console.log(`Client first-scene startup: ${Date.now() - firstSceneStartedAt}ms`);
+
   await page.waitForFunction(() => {
     const wasm = window.__rtsPredictionDebug?.wasm;
     return wasm?.ready || wasm?.disabledReason;
@@ -442,13 +458,25 @@ try {
     m.camera.centerOn(worker.x, worker.y);
     m.clientIntent.closeCommandCardMenu();
     s.setSelection([]);
-    const frameId = m.input.selectionScene?.frameId;
+    const frameId = m.input.selectionScene?.frameId ?? 0;
     return { id: worker.id, frameId, camera: m.camera.projectionSnapshot().camera };
   });
+  // Default-on experimental art may not have presented a scene yet on CI.
+  // The captured frame ID uses zero until that first scene exists.
+  // Still require a newer frame at the exact requested camera before interacting.
   await page.waitForFunction(({ frameId, camera }) => {
     const scene = window.__rts.match.input.selectionScene;
     return scene?.frameId > frameId && JSON.stringify(scene.projection.camera) === JSON.stringify(camera);
-  }, { timeout: 3000 }, boxSelectWorker);
+  }, { timeout: 10000 }, boxSelectWorker).catch(async error => {
+    const presented = await page.evaluate(() => ({
+      currentCamera: window.__rts.match.camera.projectionSnapshot().camera,
+      presentedCamera: window.__rts.match.input.selectionScene?.projection.camera,
+      presentedFrameId: window.__rts.match.input.selectionScene?.frameId,
+    }));
+    throw new Error(`Box-select camera presentation did not settle: ${JSON.stringify({
+      requested: boxSelectWorker, presented, consoleErrors, pageErrors, responseErrors,
+    })}`, { cause: error });
+  });
   const drag = await page.evaluate((id) => {
     const scene = window.__rts.match.input.selectionScene;
     const proxy = scene.proxies.find((entity) => entity.id === id);
@@ -1126,8 +1154,8 @@ try {
     const response = await fetch("/maps/1v1.json");
     window.__mapEditor.session.loadAuthoredMap(await response.json());
   });
-  const previewButton = await editorPage.evaluateHandle(() => [...document.querySelectorAll(".map-editor-toolbar button")]
-    .find((button) => button.textContent === "Preview"));
+  // Loading a map can rerender the toolbar while the first terrain frame settles.
+  const previewButton = editorPage.locator(".map-editor-toolbar ::-p-text(Preview)");
   await previewButton.hover();
   await editorPage.waitForFunction(() => {
     const popover = document.querySelector(".map-editor-minimap-preview");
@@ -1149,7 +1177,6 @@ try {
     && window.__mapEditorCopiedPreview?.type === "image/png"
     && window.__mapEditorCopiedPreview?.size > 10_000, { timeout: 15000 });
   ok(true, "MAP EDITOR: clicking Preview copies the 2048 px minimap PNG to the clipboard");
-  await previewButton.dispose();
   await editorPage.evaluate(() => [...document.querySelectorAll(".map-editor-toolbar button")]
     .find((button) => button.textContent === "Map settings")?.click());
   const settingsMode = await editorPage.evaluate(() => ({

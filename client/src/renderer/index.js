@@ -1,3 +1,6 @@
+import { destroySandLayer } from "./sand.js";
+import { experimentalTankTrapReady } from "./rigs/building_png.js";
+import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
@@ -31,7 +34,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 // This module is worker-owned production code; main-thread client modules must not import it.
 
 import { COLORS } from "../config.js";
-import { setExperimentalGraphicsEnabled, _experimentalRiflemanFrameStrip, _experimentalTankFrameStrip } from "./experimental_graphics.js";
+import { setExperimentalGraphicsEnabled, _experimentalRiflemanFrameStrip, _experimentalTankFrameStrip, _experimentalMortarFrameStrip, _experimentalAntiTankFrameStrip } from "./experimental_graphics.js";
 import { KIND, isUnit, isBuilding, isResource } from "../protocol.js";
 import { _drawBuilding } from "./buildings.js";
 import {
@@ -396,6 +399,7 @@ export class Renderer {
   present(nowMs = this.visualNow()) {
     if (this._destroyed) throw new Error("Cannot present a destroyed Pixi renderer.");
     updateTerrainMaterials(this, nowMs);
+    this._sandLayer?.update(nowMs);
     const present = () => presentBattlefield(this);
     if (this._gpuShadowTimer) {
       this._gpuShadowTimer.measure("renderer.present.total", present);
@@ -706,6 +710,7 @@ export class Renderer {
           viewportHeight: camera?.viewH ?? this.app.renderer.screen?.height,
           frameStripShadowOverrides: frameStripShadowOverrides(this, regularEntities, visualFrameStripOverrideMap, state, colorByOwner),
           experimentalInfantry: this._experimentalGraphicsEnabled,
+          experimentalTankTrap: experimentalTankTrapReady(this),
           experimentalTank: Boolean(this._experimentalTankFrameStrip?.()),
           experimentalScout: Boolean(this._experimentalTankFrameStrip?.({kind:KIND.SCOUT_CAR})),
           proneMachineGunnerIds: this._experimentalGraphicsEnabled ? new Set(regularEntities.filter(e=>e.kind===KIND.MACHINE_GUNNER && !(Number(e.occupiedTrenchId)>0) && this._deployedWeaponSetupVisual(e).frameProgress>=.6).map(e=>e.id)) : null,
@@ -829,7 +834,7 @@ export class Renderer {
       this._drawSafely("mortarLaunches", () => this._drawMortarLaunches(feedbackView));
       this._drawSafely("mortarShells", () => this._drawMortarShells(feedbackView));
       this._drawSafely("rocketTruckVisuals", () => this._rocketTruckVisuals.update(
-        regularEntities, feedbackView.liveMortarShells(), colorByOwner, this.visualNow(), this._feedbackGfx,
+        regularEntities.filter(entity => !visualFrameStripOverrideMap.get(entity.kind)?.strip?.suppressRocketRack), feedbackView.liveMortarShells(), colorByOwner, this.visualNow(), this._feedbackGfx, {directionalRacks:true,projectPoint:(anchor,point)=>rocketUprightWorldPoint(this,anchor,point)},
       ));
       this._drawSafely("mortarImpacts", () => this._drawMortarImpacts(feedbackView));
       this._drawSafely("artilleryLaunches", () => this._drawArtilleryLaunches(feedbackView));
@@ -1266,6 +1271,8 @@ export class Renderer {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    this._cliffs?.destroy();
+    this._cliffs = null;
     this.app?.ticker?.stop?.();
     // Per-id pooled display objects across every layer. HP bars are containers
     // whose immutable Graphics children must be released with the pool entry.
@@ -1337,6 +1344,7 @@ export class Renderer {
     this._doodads?.destroy();
     this._doodads = null;
     destroyShorelineLayer(this);
+    destroySandLayer(this);
     destroyGrassLayer(this, { releaseLighting: true });
     this._waterLayer?.destroy();
     this._waterLayer = null;
@@ -1394,6 +1402,8 @@ Object.assign(Renderer.prototype, {
   setExperimentalGraphicsEnabled,
   _experimentalRiflemanFrameStrip,
   _experimentalTankFrameStrip,
+  _experimentalMortarFrameStrip,
+  _experimentalAntiTankFrameStrip,
   buildStaticMap: buildStaticMapWithDoodads,
   replaceStaticDoodads,
   patchStaticDoodads,

@@ -258,7 +258,7 @@ pub const UNITS: &[UnitDef] = &[
             cost_oil: 0,
             supply: 1,
             build_ticks: 300,
-            radius: 9.0,
+            radius: 9.9,
         },
         armor_class: ArmorClass::Small,
         weapon: WeaponClass::SmallArms,
@@ -278,7 +278,7 @@ pub const UNITS: &[UnitDef] = &[
             cost_oil: 10,
             supply: 1,
             build_ticks: 300,
-            radius: 9.0,
+            radius: 9.9,
         },
         armor_class: ArmorClass::Small,
         weapon: WeaponClass::SmallArms,
@@ -298,7 +298,7 @@ pub const UNITS: &[UnitDef] = &[
             cost_oil: 10,
             supply: 2,
             build_ticks: 400,
-            radius: 10.0,
+            radius: 11.0,
         },
         armor_class: ArmorClass::Small,
         weapon: WeaponClass::SmallArms,
@@ -311,7 +311,7 @@ pub const UNITS: &[UnitDef] = &[
             hp: 45,
             dmg: 100,
             range_tiles: 5.0,
-            cooldown: 144,
+            cooldown: 105,
             speed: 1.7556,
             sight_tiles: 9,
             cost_steel: 150,
@@ -352,7 +352,7 @@ pub const UNITS: &[UnitDef] = &[
         kind: EntityKind::Artillery,
         stats: balance::UnitStats {
             hp: 200,
-            dmg: 0,
+            dmg: 200,
             range_tiles: balance::ARTILLERY_MAX_RANGE_TILES as f32,
             cooldown: balance::ARTILLERY_RELOAD_TICKS,
             speed: 1.6,
@@ -364,7 +364,7 @@ pub const UNITS: &[UnitDef] = &[
             radius: balance::ARTILLERY_SELECTION_RADIUS_PX,
         },
         armor_class: ArmorClass::Small,
-        weapon: WeaponClass::None,
+        weapon: WeaponClass::AntiTank,
         trained_at: Some(EntityKind::Steelworks),
         train_requirement: TechRequirement::All(STEELWORKS_REQUIRED),
     },
@@ -627,6 +627,25 @@ pub const BUILDINGS: &[BuildingDef] = &[
         build_requires: RESOURCE_DEPOT_REQUIRED,
     },
     BuildingDef {
+        kind: EntityKind::ObservationPost,
+        stats: balance::BuildingStats {
+            hp: 100,
+            sight_tiles: 30,
+            cost_steel: 75,
+            cost_oil: 0,
+            foot_w: 2,
+            foot_h: 2,
+            build_ticks: 15 * balance::TICK_HZ,
+            dmg: 0,
+            range_tiles: 0.0,
+            cooldown: 0,
+        },
+        armor_class: ArmorClass::Small,
+        weapon: WeaponClass::None,
+        trains: &[],
+        build_requires: TRAINING_CENTRE_REQUIRED,
+    },
+    BuildingDef {
         kind: EntityKind::TrainingCentre,
         stats: balance::BuildingStats {
             hp: 120,
@@ -783,7 +802,7 @@ pub const BUILDINGS: &[BuildingDef] = &[
         stats: balance::BuildingStats {
             hp: 72,
             sight_tiles: 0,
-            cost_steel: 15,
+            cost_steel: 5,
             cost_oil: 0,
             foot_w: 1,
             foot_h: 1,
@@ -800,9 +819,9 @@ pub const BUILDINGS: &[BuildingDef] = &[
     BuildingDef {
         kind: EntityKind::BarbedWire,
         stats: balance::BuildingStats {
-            hp: 2,
+            hp: 72,
             sight_tiles: 0,
-            cost_steel: 4,
+            cost_steel: 2,
             cost_oil: 0,
             foot_w: 1,
             foot_h: 1,
@@ -972,6 +991,7 @@ mod tests {
                 EntityKind::Zamok,
                 EntityKind::Depot,
                 EntityKind::Barracks,
+                EntityKind::ObservationPost,
                 EntityKind::TrainingCentre,
                 EntityKind::TournamentGrounds,
                 EntityKind::ProvenGrounds,
@@ -1059,13 +1079,13 @@ mod tests {
     }
 
     #[test]
-    fn anti_tank_gun_uses_three_supply_and_doubled_cooldown() {
+    fn anti_tank_gun_uses_three_supply_and_three_and_a_half_second_cooldown() {
         let stats = unit_def(EntityKind::AntiTankGun)
             .expect("anti-tank gun def")
             .stats;
 
         assert_eq!(stats.supply, 3);
-        assert_eq!(stats.cooldown, 144);
+        assert_eq!(stats.cooldown, 105);
     }
 
     #[test]
@@ -1098,11 +1118,14 @@ mod tests {
     }
 
     #[test]
-    fn non_obstacle_buildings_grant_only_local_sight() {
+    fn ordinary_buildings_except_observation_posts_grant_only_local_sight() {
         for building in BUILDINGS {
             if matches!(
                 building.kind,
-                EntityKind::HealingSeal | EntityKind::TankTrap | EntityKind::BarbedWire
+                EntityKind::HealingSeal
+                    | EntityKind::TankTrap
+                    | EntityKind::BarbedWire
+                    | EntityKind::ObservationPost
             ) {
                 continue;
             }
@@ -1120,7 +1143,7 @@ mod tests {
 
         assert_eq!(def.stats.hp, 72);
         assert_eq!(def.stats.sight_tiles, 0);
-        assert_eq!((def.stats.cost_steel, def.stats.cost_oil), (15, 0));
+        assert_eq!((def.stats.cost_steel, def.stats.cost_oil), (5, 0));
         assert_eq!((def.stats.foot_w, def.stats.foot_h), (1, 1));
         assert_eq!(def.stats.build_ticks, balance::TICK_HZ * 4);
         assert_eq!(def.armor_class, ArmorClass::Armored);

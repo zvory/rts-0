@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Debug)]
 pub(super) struct ExpansionClaim {
     frontier: Option<AiBaseSiteId>,
+    paused: bool,
     reserved_depot: Option<crate::sdk::AiTile>,
     advance_orders: BTreeMap<u32, u32>,
     screen_units: BTreeSet<u32>,
@@ -22,6 +23,7 @@ impl Default for ExpansionClaim {
     fn default() -> Self {
         Self {
             frontier: None,
+            paused: false,
             reserved_depot: None,
             advance_orders: Default::default(),
             screen_units: Default::default(),
@@ -33,6 +35,14 @@ impl Default for ExpansionClaim {
     }
 }
 impl ExpansionClaim {
+    pub(super) fn pause(&mut self, paused: bool) {
+        self.paused = paused;
+        if paused {
+            self.advance_orders.clear();
+            self.screen_units.clear();
+            self.screen_wave.clear();
+        }
+    }
     pub(super) fn prepare(&mut self, site: AiBaseSiteId) {
         if self.frontier != Some(site) {
             self.frontier = Some(site);
@@ -111,7 +121,8 @@ impl ExpansionClaim {
             && count > 0
     }
     pub(super) fn ready_for_builder(&self, frame: &AiFrame, site: AiBaseSiteId) -> bool {
-        self.screen_ready(frame, site)
+        !self.paused
+            && self.screen_ready(frame, site)
             && (self.claim_ready || self.infantry_confirms_site(frame, site))
             && self.builder_route_clear(frame)
     }
@@ -168,7 +179,7 @@ impl ExpansionClaim {
             && !self.screen_ready(frame, site)
     }
     pub(super) fn expansion_push_ids(&self, frame: &AiFrame) -> BTreeSet<u32> {
-        if self.frontier.is_none() || self.claim_ready {
+        if self.paused || self.frontier.is_none() || self.claim_ready {
             return BTreeSet::new();
         }
         frame
@@ -178,7 +189,11 @@ impl ExpansionClaim {
             .map(|e| e.id)
             .collect()
     }
-    pub(super) fn claim_goal(&mut self, frame: &AiFrame) -> Option<(f32, f32)> {
+    pub(super) fn claim_goal(
+        &mut self,
+        frame: &AiFrame,
+        unavailable: &BTreeSet<u32>,
+    ) -> Option<(f32, f32)> {
         let Some(site) = self.frontier else {
             self.claim_site = None;
             self.claim_ready = true;
@@ -196,10 +211,11 @@ impl ExpansionClaim {
                 .collect();
         }
         self.claim_wave.retain(|id| {
-            frame
-                .owned()
-                .iter()
-                .any(|e| e.id == *id && e.health.current > 0)
+            !unavailable.contains(id)
+                && frame
+                    .owned()
+                    .iter()
+                    .any(|e| e.id == *id && e.health.current > 0)
         });
         let size = frame.map().tile_size as f32;
         let present = frame

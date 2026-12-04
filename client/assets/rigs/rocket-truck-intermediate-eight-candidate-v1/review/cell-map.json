@@ -1,0 +1,141 @@
+{
+  "status": "candidates; source canvas normalized for enlarged review, physical registration pending",
+  "records": [
+    {
+      "heading": "nne",
+      "source": "first-eight-candidate.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "nativeSprite": {
+        "width": 444,
+        "height": 444
+      },
+      "reviewUniformScale": 1.1531531531531531,
+      "clippedPixels": 0,
+      "magentaPixels": 20551
+    },
+    {
+      "heading": "ene",
+      "source": "near-east-west-correction.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "nativeSprite": {
+        "width": 627,
+        "height": 627
+      },
+      "reviewUniformScale": 0.8165869218500797,
+      "clippedPixels": 0,
+      "magentaPixels": 40300
+    },
+    {
+      "heading": "ese",
+      "source": "near-east-west-correction.png",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "nativeSprite": {
+        "width": 627,
+        "height": 627
+      },
+      "reviewUniformScale": 0.8165869218500797,
+      "clippedPixels": 0,
+      "magentaPixels": 41624
+    },
+    {
+      "heading": "sse",
+      "source": "first-eight-candidate.png",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "nativeSprite": {
+        "width": 443,
+        "height": 444
+      },
+      "reviewUniformScale": 1.1531531531531531,
+      "clippedPixels": 0,
+      "magentaPixels": 24696
+    },
+    {
+      "heading": "ssw",
+      "source": "first-eight-candidate.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "nativeSprite": {
+        "width": 444,
+        "height": 443
+      },
+      "reviewUniformScale": 1.1531531531531531,
+      "clippedPixels": 0,
+      "magentaPixels": 22861
+    },
+    {
+      "heading": "wsw",
+      "source": "near-east-west-correction.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "nativeSprite": {
+        "width": 627,
+        "height": 627
+      },
+      "reviewUniformScale": 0.8165869218500797,
+      "clippedPixels": 0,
+      "magentaPixels": 40570
+    },
+    {
+      "heading": "wnw",
+      "source": "near-east-west-correction.png",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "nativeSprite": {
+        "width": 627,
+        "height": 627
+      },
+      "reviewUniformScale": 0.8165869218500797,
+      "clippedPixels": 0,
+      "magentaPixels": 39711
+    },
+    {
+      "heading": "nnw",
+      "source": "nnw-correction.png",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "nativeSprite": {
+        "width": 1254,
+        "height": 1254
+      },
+      "reviewUniformScale": 0.4082934609250399,
+      "clippedPixels": 0,
+      "magentaPixels": 128699
+    }
+  ]
+}

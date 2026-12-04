@@ -56,7 +56,6 @@ COPY docs/wiki ./docs/wiki
 
 RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/vendor/sim-wasm/rts_sim_wasm_bg.wasm \
-    && test -s ./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream \
     && test -s ./client/assets/rigs/anti-tank-gun-noshield-lowdetail/anti-tank-gun-noshield-lowdetail-white-v1-alpha.png \
     && test -s ./client/assets/rigs/artillery-a19-pass-03/generated/artillery-a19-components-pass-03-alpha.png \
     && test -s ./client/assets/rigs/building-emblems-preview/barracks-atlas-m14-team-tint.png \
@@ -66,13 +65,13 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/building-emblems-preview/training_centre-atlas-mg42-panzerfaust-team-tint.png \
     && test -s ./client/assets/rigs/extractor-animation-poc/pump-jack-atlas.png \
     && test -s ./client/assets/rigs/barbed-wire-tangled/barbed-wire.png \
+    && test -s ./client/assets/rigs/tank-trap-grounded-v2/atlas.png \
+    && test -s ./client/assets/rigs/observation-post/atlas.png \
     && test -s ./client/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png \
-    && test -s ./client/assets/rigs/buildings-b3-corrected-preview/factory-atlas.png \
-    && test -s ./client/assets/rigs/buildings-b4-selected-pass-01/engineering_complex-atlas.png \
-    && test -s ./client/assets/rigs/buildings-b4-selected-pass-01/steelworks-atlas.png \
-    && test -s ./client/assets/rigs/buildings-b7-team-paint-refined-preview/barracks-atlas.png \
-    && test -s ./client/assets/rigs/buildings-b7-team-paint-refined-preview/training_centre-atlas.png \
     && test -s ./client/assets/rigs/resource-depot-worksite-preview/resource_depot-atlas.png \
+    && test -s ./client/assets/rigs/resource-depot-warehouse-v1/atlas.png \
+    && test -s ./client/assets/rigs/military-buildings-v1/barracks/atlas.png \
+    && test -s ./client/assets/rigs/military-buildings-v1/training/atlas.png \
     && test -s ./client/assets/rigs/cultivator-nexus/nexus-atlas.png \
     && test -s ./client/assets/rigs/three-dao-pavilion/pavilion-atlas.png \
     && test -s ./client/assets/rigs/technique-library/library-atlas.png \
@@ -80,24 +79,58 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/proven-grounds/proven-atlas.png \
     && test -s ./client/assets/rigs/cultivator-shop/shop-atlas.png \
     && test -s ./client/assets/rigs/command-car-packed-radio-preview/generated/command-car-packed-radio-stars-30-atlas-v4.png \
-    && test -s ./client/assets/rigs/machine-gunner-pass-01/machine-gunner-pass-01-strip.png \
-    && test -s ./client/assets/rigs/mortar-png-pass-01/generated/mortar-m2-wheeled-pass-01-alpha.png \
     && test -s ./client/assets/rigs/mortar-bulky-white/generated/mortar-bulky-white-atlas.png \
-    && test -s ./client/assets/rigs/mortar-directional-candidate-v1/generated/fixed.png \
-    && test -s ./client/assets/rigs/mortar-directional-candidate-v1/generated/paint.png \
-    && test -s ./client/assets/rigs/mortar-directional-candidate-v1/generated/neutral.png \
-    && test -s ./client/assets/rigs/mortar-png-pass-04/generated/mortar-m2-wheeled-baseplate-pass-04-alpha.png \
-    && test -s ./client/assets/rigs/rifleman-pass-02/generated/rifleman-pass-02-recoil-strip.png \
-    && test -s ./client/assets/rigs/rifleman-experimental/neutral-atlas.png \
-    && test -s ./client/assets/rigs/rifleman-experimental/fixed-atlas.png \
-    && test -s ./client/assets/rigs/rifleman-experimental/paint-atlas.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/ne-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/ne-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/ne-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/east-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/east-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/east-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/south-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/south-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/south-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/west-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/west-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/west-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nne-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nne-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nne-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ene-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ene-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ene-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ese-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ese-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ese-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/se-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/se-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/se-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sse-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sse-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sse-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ssw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ssw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/ssw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/sw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wsw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wsw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wsw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wnw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wnw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/wnw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nw-neutral.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nnw-fixed.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nnw-paint.png \
+    && test -s ./client/assets/rigs/mortar-approved-sixteen-v1/generated/nnw-neutral.png \
     && test -s ./client/assets/rigs/rifleman-experimental-v3/neutral-atlas.png \
     && test -s ./client/assets/rigs/rifleman-experimental-v3/fixed-atlas.png \
     && test -s ./client/assets/rigs/rifleman-experimental-v3/paint-atlas.png \
-    && test -s ./client/assets/rigs/rifleman-pass-02/generated/rifleman-down-rifle-iteration/rifleman-down-rifle-strip.png \
-    && test -s ./client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/recoil-pass-01/rifleman-recoil-review-strip.png \
-    && test -s ./client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/recoil-pass-01/rifleman-panzerfaust-windup-runtime-strip.png \
-    && test -s ./client/assets/rigs/scout-car-white-pass-01/generated/scout-car-white-atlas.png \
     && test -s ./client/assets/rigs/scout-plane-fw189-pass-01/generated/scout-plane-fw189-pass-01-alpha.png \
     && test -s ./client/assets/rigs/warrior-placeholder-pass-01/generated/warrior-runtime-strip.png \
     && test -s ./client/assets/rigs/disciple-dao/generated/wind-runtime-strip.png \
@@ -131,30 +164,15 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/kriegsia-team-color/generated/mortar_team-atlas.png \
     && test -s ./client/assets/rigs/kriegsia-team-color/generated/scout_car-atlas.png \
     && test -s ./client/assets/rigs/kriegsia-team-color/generated/rocket_launcher-atlas.png \
-    && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/neutral.png \
-    && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/fixed.png \
-    && test -s ./client/assets/rigs/machine-gunner-c-ne-sw-v1/generated/paint.png \
-    && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/neutral.png \
-    && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/fixed.png \
-    && test -s ./client/assets/rigs/machine-gunner-joint-eight-v1/generated/paint.png \
     && test -s ./client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/machine-gunner-joint-sixteen-v1/generated/paint.png \
-    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/neutral.png \
-    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/fixed.png \
-    && test -s ./client/assets/rigs/rifleman-c-eight-cartoon-v1/generated/paint.png \
     && test -s ./client/assets/rigs/rifleman-c-sixteen-cartoon-v1/generated/paint.png \
-    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-neutral.png \
-    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-fixed.png \
-    && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/rifleman-paint.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/machine_gunner-paint.png \
-    && test -s ./client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-neutral.png \
-    && test -s ./client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-fixed.png \
-    && test -s ./client/assets/rigs/panzerfaust-cardinal-keyposes-v1/generated/panzerfaust-paint.png \
     && test -s ./client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/panzerfaust-cardinal-animations-v1/generated/paint.png \
@@ -182,46 +200,32 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/fixed.png \
     && test -s ./client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/paint.png \
     && test -s ./client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/neutral.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/fixed.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/fixed.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/fixed.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/fixed.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/paint.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/paint.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/paint.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/paint.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p0/neutral.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p1/neutral.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p2/neutral.png \
-    && test -s ./client/assets/rigs/anti-tank-sixteen-review-v1/generated/p3/neutral.png \
-    && test -s ./client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/fixed.png \
-    && test -s ./client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/paint.png \
-    && test -s ./client/assets/rigs/anti-tank-cardinal-candidate-v1/generated/neutral.png \
-    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v1/generated/fixed.png \
-    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v1/generated/paint.png \
-    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v1/generated/neutral.png \
-    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/fixed.png \
-    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/paint.png \
-    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/neutral.png \
-    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-fixed.png \
-    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-paint.png \
-    && test -s ./client/assets/rigs/anti-tank-pair-candidate-v2/generated/model-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-neutral.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-fixed.png \
     && test -s ./client/assets/rigs/infantry-animation-55-v1/generated/panzerfaust-paint.png \
-    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-neutral.png \
-    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-fixed.png \
-    && test -s ./client/assets/rigs/kriegsia-tank-eight-review-v1/review/tank-paint.png \
     && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-neutral.png \
     && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-fixed.png \
     && test -s ./client/assets/rigs/kriegsia-tank-sixteen-candidate-v2/review/tank-paint.png \
     && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-neutral.png \
     && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-fixed.png \
     && test -s ./client/assets/rigs/kriegsia-scout-sixteen-v1/review/scout-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/review/command-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/review/command-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/review/command-neutral.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/sources/accepted-eight-fixed.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/sources/accepted-eight-paint.png \
+    && test -s ./client/assets/rigs/kriegsia-command-sixteen-v1/sources/accepted-eight-neutral.png \
     && test -s ./client/assets/effects/disciple-arrow/arrow.png \
-    && test -s ./client/assets/rigs/rocket-truck-preview/truck.png \
-    && test -s ./client/assets/rigs/rocket-truck-preview/rocket.png \
-    && test -s ./client/assets/rigs/tank-ps1/tank-atlas.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/fixed-0.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/paint-0.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/neutral-0.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/fixed-1.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/paint-1.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/neutral-1.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/fixed-2.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/paint-2.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/neutral-2.png \
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/projectile.png \
     && test -s ./client/assets/rigs/tank-ps1/generated/tank-tiger-i-pass-11-white-alpha.png
 
 ENV RTS_ADDR=0.0.0.0:8080

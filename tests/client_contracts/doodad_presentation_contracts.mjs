@@ -31,13 +31,14 @@ assert.equal(MAX_PRESENTED_DOODADS, 4096, "static-map presentation enforces the 
 assert.deepEqual(assembler.staticMap.doodads, [
   { id: 1, typeId: "tree.oak", x: 32, y: 48 },
   { id: 2, typeId: "wildflower.cluster", x: 40, y: 52, color: "#aabbcc" },
+  { id: 4, typeId: "tree.birch", x: 72, y: 20 },
   { id: 5, typeId: "tree.spruce", x: 80, y: 72 },
 ], "static-map presentation detaches valid doodads and drops duplicates, removed species, and legacy forest data");
 assert(Object.isFrozen(assembler.staticMap.doodads) && Object.isFrozen(assembler.staticMap.doodads[0]),
   "static doodads are immutable presentation records");
 
 const packet = createMapGenerationMessage(assembler.staticMap);
-assert.equal(packet.message.payload.map.doodads.length, 3, "map-generation carries doodads once with static terrain");
+assert.equal(packet.message.payload.map.doodads.length, 4, "map-generation carries doodads once with static terrain");
 assert.notEqual(packet.message.payload.map.doodads, assembler.staticMap.doodads, "worker transfer owns a detached doodad array");
 
 const workerState = createWorkerPresentationState();

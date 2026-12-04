@@ -5,7 +5,7 @@ use crate::game::teams::TeamRelations;
 use crate::protocol::Event;
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn emit_launch(
+pub(crate) fn emit_launch(
     events: &mut HashMap<u32, Vec<Event>>,
     teams: &TeamRelations,
     owner: u32,

@@ -1,16 +1,17 @@
 # Capsule: client UI
 
-Use for changes under `client/src/`: rendering, input, HUD, and lobby UI.
+Rendering, input, HUD and lobby.
 
 ## Read first
+- [Building art](../design/building-sprite-generation.md).
 - Sprites: [workflow](../design/unit-sprite-generation.md), [3D pose guides](../design/unit-pose-guides.md).
 - [Architecture](../design/architecture.md) — client section
-- [docs/design/client-ui.md](../design/client-ui.md) — module contracts in §4.1 and current Pixi
+- [docs/design/client-ui.md](../design/client-ui.md) — contracts in §4.1 and Pixi
   behavior in §4.2, Cultivator items/Cosmic Energy, and Client version guard
-- [client-rendering.md](../design/client-rendering.md) — renderer-neutral contracts and parity ledger
+- [Rendering](../design/client-rendering.md), including [Observation Post](../design/client-rendering.md#observation-post)
 - [Benchmarks](../design/client-stress-tests.md)
 - [Performance lessons](../client-performance-optimization-lessons.md) —
-  measured wins, rejected experiments, live rig counts, and recurring analytical mistakes
+  measured wins, rejected experiments, rig counts and analytical mistakes
 
 
 ## Map
@@ -69,7 +70,7 @@ Use for changes under `client/src/`: rendering, input, HUD, and lobby UI.
   `plans/archive/client-arch/*` select `client-architecture`.
 - Verify selector rules with `node tests/select-suites.mjs --verify`.
 
-## Cross-capsule triggers
+## Related capsules
 - Adding/changing a wire field → [protocol.md](protocol.md) and update `server/src/protocol.rs`.
 - Changing a number players see, such as cost, sight, or size → [balance.md](balance.md).
 - Touching sim/lobby behavior behind a UI flow → [server-sim.md](server-sim.md).

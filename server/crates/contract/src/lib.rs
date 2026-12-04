@@ -374,11 +374,12 @@ pub enum MapDoodadClass {
 
 pub const MAX_MAP_DOODADS: usize = 4_096;
 pub const MAP_TILE_SIZE_PX: u32 = 32;
-pub const MAP_DOODAD_TYPE_IDS: [&str; 7] = [
+pub const MAP_DOODAD_TYPE_IDS: [&str; 8] = [
     "tree.oak",
     "tree.pine",
     "tree.spruce",
     "tree.alder",
+    "tree.birch",
     "wildflower.single",
     "wildflower.cluster",
     "unit.tank_trap",
@@ -386,7 +387,9 @@ pub const MAP_DOODAD_TYPE_IDS: [&str; 7] = [
 
 pub fn classify_map_doodad(type_id: &str) -> Option<MapDoodadClass> {
     match type_id {
-        "tree.oak" | "tree.pine" | "tree.spruce" | "tree.alder" => Some(MapDoodadClass::Tree),
+        "tree.oak" | "tree.pine" | "tree.spruce" | "tree.alder" | "tree.birch" => {
+            Some(MapDoodadClass::Tree)
+        }
         "wildflower.single" | "wildflower.cluster" => Some(MapDoodadClass::Wildflower),
         "unit.tank_trap" => Some(MapDoodadClass::TankTrap),
         _ => None,
@@ -1163,6 +1166,8 @@ pub enum Event {
         delay_ticks: u32,
     },
     MortarWarning {
+        #[serde(default, skip_serializing_if = "is_false")]
+        tentative: bool,
         x: f32,
         y: f32,
         radius_tiles: f32,

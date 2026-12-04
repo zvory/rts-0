@@ -791,7 +791,7 @@ assert(
       JSON.stringify({ c: "move", units: [1], x: 100, y: 200, queued: true }),
     "queued move command builder emits the queued flag only when requested",
   );
-  assert(ANTI_TANK_GUN_DEPLOYED_RANGE_TILES === 20, "client mirrors deployed anti-tank gun range");
+  assert(ANTI_TANK_GUN_DEPLOYED_RANGE_TILES === 22, "client mirrors deployed anti-tank gun range");
   assertApprox(
     ANTI_TANK_GUN_FIELD_OF_FIRE_RAD,
     40 * Math.PI / 180,
@@ -820,7 +820,7 @@ assert(
 {
   const { decodeCompactEvent } = await import("../../client/src/protocol_snapshot_events.js");
   const { VisualEffectBuffers } = await import("../../client/src/state_visual_effects.js");
-  const warning = decodeCompactEvent([EVENT_CODE[EVENT.MORTAR_WARNING], 320, 240, 2, 90], 0);
+  const warning = decodeCompactEvent([EVENT_CODE[EVENT.MORTAR_WARNING], 320, 240, 2, 90, false], 0);
   const buffers = new VisualEffectBuffers();
   buffers.applySnapshotEvents([warning], 1000, () => { throw new Error("warning queried shooter"); });
   const [target] = buffers.liveMortarTargets(1000);
@@ -830,5 +830,22 @@ assert(
   assert(buffers.mortarShells.length === 0 && buffers.mortarLaunches.length === 0 && buffers.weaponRecoilById.size === 0,
     "warning does not create a shell, launch dust, or recoil");
   assert(buffers.liveMortarTargets(4200).length === 0, "expired warning is removed");
-  assertThrows(() => decodeCompactEvent([EVENT_CODE[EVENT.MORTAR_WARNING], Infinity, 240, 2, 90], 0), "nonfinite warning point rejected");
+  assertThrows(() => decodeCompactEvent([EVENT_CODE[EVENT.MORTAR_WARNING], Infinity, 240, 2, 90, false], 0), "nonfinite warning point rejected");
+}
+
+// Tentative aim refreshes never create a projectile and expire promptly on cancellation.
+{
+  const { VisualEffectBuffers } = await import("../../client/src/state_visual_effects.js");
+  const buffers = new VisualEffectBuffers();
+  const aim = { e: EVENT.MORTAR_WARNING, x: 320, y: 240, radiusTiles: 2, delayTicks: 3, tentative: true };
+  buffers.applySnapshotEvents([aim], 1000);
+  buffers.applySnapshotEvents([aim], 1050);
+  assert(buffers.liveMortarTargets(1050).length === 1, "aim refresh replaces its prior marker");
+  assert(buffers.mortarShells.length === 0, "tentative aim has no flying shell");
+  assert(buffers.liveMortarTargets(1151).length === 0, "canceled aim expires without normal impact grace");
+  buffers.applySnapshotEvents([aim], 1200);
+  buffers.addMortarLaunch({ from: 7, fromX: 0, fromY: 240, toX: 320, toY: 240, radiusTiles: 2, delayTicks: 47 }, 1250);
+  assert(buffers.mortarTargets.length === 1 && !buffers.mortarTargets[0].tentative,
+    "launch replaces tentative marker with committed impact marker");
+  assert(buffers.mortarShells.length === 1, "shell appears only at launch");
 }

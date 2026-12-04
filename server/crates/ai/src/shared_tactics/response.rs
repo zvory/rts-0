@@ -5,19 +5,26 @@ use crate::sdk::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+mod armored;
 mod cohesion;
 mod defended;
+#[cfg(test)]
+pub(in crate::shared_tactics) use cohesion::tests::fixture as test_fixture;
 pub(crate) use defended::DefendedArea;
 
 const MEMORY_TICKS: u32 = 30 * 30;
 
 #[derive(Default, Debug)]
 pub(crate) struct IncidentResponse {
+    pub(crate) recorded_rules: Vec<&'static str>,
+    pub(crate) recorded_phase: &'static str,
     include_machine_gunners: bool,
     cohesive: bool,
     /// Eco opt-in: ready Tanks still approaching an armored incident form a rally line.
     rally_tanks: bool,
     rally: super::rally_line::RallyLine,
+    armored: armored::ArmoredFormation,
+    armored_response: bool,
     prepared_defended_tick: Option<u32>,
     fighting: BTreeMap<u32, bool>,
     release_cleared_contacts: bool,
@@ -26,7 +33,7 @@ pub(crate) struct IncidentResponse {
     responders: BTreeSet<u32>,
     orders: crate::order_memory::OrderMemory<Point>,
 }
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Contact {
     position: Point,
     value: u32,
@@ -48,6 +55,20 @@ fn value(book: AiRulebook, entity: &AiEntity) -> u32 {
     book.cost(entity.kind)
         .map_or(0, |cost| cost.steel.saturating_add(cost.oil))
 }
+/// Last observed HP discounts every troop identically, rounded up per troop to whole resources.
+fn observed_value(book: AiRulebook, unit: &AiEntity) -> u32 {
+    let maximum = u64::from(unit.health.maximum);
+    if maximum == 0 {
+        return 0;
+    }
+    let current = u64::from(unit.health.current.min(unit.health.maximum));
+    (u64::from(value(book, unit)) * current).div_ceil(maximum) as u32
+}
+fn combat_troop(kind: EntityKind) -> bool {
+    kind.is_unit()
+        && kind != EntityKind::Worker
+        && rts_rules::combat::attack_profile(kind).range_tiles > 0.
+}
 // The perpendicular bisector of the public starting-base axis splits the map in half.
 fn on_home_half(position: Point, home: Point, enemy: Point) -> bool {
     let mid = ((home.0 + enemy.0) * 0.5, (home.1 + enemy.1) * 0.5);
@@ -55,6 +76,68 @@ fn on_home_half(position: Point, home: Point, enemy: Point) -> bool {
 }
 
 impl IncidentResponse {
+    /// Detected attack value versus the entire current army, not just recruited/local units.
+    pub(crate) fn expansion_values(&self, frame: &AiFrame) -> (u64, u64) {
+        let Some(book) = AiRulebook::for_frame(frame) else {
+            return (0, 0);
+        };
+        let attack = self
+            .contacts
+            .values()
+            .filter(|c| combat_troop(c.kind))
+            .map(|c| u64::from(c.value))
+            .sum();
+        let army = frame
+            .owned()
+            .iter()
+            .filter(|e| {
+                e.health.current > 0
+                    && e.completion == AiCompletion::Complete
+                    && combat_troop(e.kind)
+            })
+            .map(|e| u64::from(observed_value(book, e)))
+            .sum();
+        (attack, army)
+    }
+
+    pub(crate) fn recorded_state(&self, tick: u32, player_id: u32) -> crate::RecordedRuleState {
+        crate::RecordedRuleState {
+            tick,
+            player_id,
+            active_nodes: if self.active() {
+                self.recorded_rules
+                    .iter()
+                    .map(|id| (*id).to_string())
+                    .collect()
+            } else {
+                vec!["posts".into()]
+            },
+            phase: if self.active() {
+                self.recorded_phase
+            } else {
+                "Posts"
+            }
+            .into(),
+            expansion_paused: false,
+            tanks: self.armored.tanks,
+            held_infantry: self.armored.held.len(),
+            staged_infantry: self.armored.infantry.len(),
+            strength_ready: self.armored.ready,
+        }
+    }
+
+    pub(crate) fn diagnostic(&self) -> Option<String> {
+        if !self.cohesive || !self.contacts.values().any(|c| c.kind == EntityKind::Tank) {
+            return None;
+        }
+        Some(format!(
+            "defense_army phase={:?} ready={} friendly_value={:.0} enemy_value={:.0} tanks={} held_infantry={} staged_infantry={}",
+            self.rally.phase(), self.armored.ready, self.armored.friendly_value,
+            self.armored.enemy_value, self.armored.tanks,
+            self.armored.held.len(), self.armored.infantry.len(),
+        ))
+    }
+
     pub(crate) fn recon_target(&self, frame: &AiFrame) -> Option<Point> {
         self.contacts
             .iter()
@@ -72,12 +155,27 @@ impl IncidentResponse {
             .map(|(_, c)| c.position)
     }
     /// Read-only tactical ownership for support vehicles; staging/withdrawal is not an attack.
+    pub(crate) fn attack_group(
+        &self,
+        frame: &AiFrame,
+    ) -> Option<crate::shared_tactics::attack_group::AttackGroupView> {
+        if !self.active() {
+            return None;
+        }
+        self.armored
+            .group
+            .view(frame, |id| self.responders.contains(&id))
+    }
     pub(crate) fn attacking_ids(&self) -> BTreeSet<u32> {
         self.fighting
             .iter()
             .filter(|(id, fighting)| **fighting && self.responders.contains(id))
             .map(|(id, _)| *id)
             .collect()
+    }
+
+    pub(crate) fn active(&self) -> bool {
+        !self.contacts.is_empty()
     }
 
     pub(crate) fn with_cohesive_reserve() -> Self {
@@ -114,6 +212,29 @@ impl IncidentResponse {
     ) -> ResponsePlan {
         self.step_inner(frame, eligible, Some(areas), actions)
     }
+    /// Reserve the same responder cohort before expansion/support selects dependencies.
+    pub(crate) fn reserve_defended(
+        &mut self,
+        frame: &AiFrame,
+        eligible: &BTreeSet<u32>,
+    ) -> BTreeSet<u32> {
+        if self.contacts.is_empty() {
+            return BTreeSet::new();
+        }
+        let Some(book) = AiRulebook::for_frame(frame) else {
+            return BTreeSet::new();
+        };
+        let required = self
+            .contacts
+            .values()
+            .map(|c| u64::from(c.value))
+            .sum::<u64>()
+            .saturating_mul(3)
+            .div_ceil(2);
+        self.recruit_cohesive(frame, eligible, book, required);
+        self.responders.clone()
+    }
+
     /// Refresh the same observations used by troop control before spending support abilities.
     pub(crate) fn prepare_defended(
         &mut self,
@@ -150,6 +271,7 @@ impl IncidentResponse {
             .map(base_position);
         self.contacts
             .retain(|_, contact| frame.tick().saturating_sub(contact.seen) < MEMORY_TICKS);
+        let committed_contacts = self.rally.launched().then(|| self.contacts.clone());
         let previous_contacts = self.contacts.keys().copied().collect::<BTreeSet<_>>();
         let mut changed_incident = false;
         if let Some(areas) = areas {
@@ -193,6 +315,34 @@ impl IncidentResponse {
                 });
             }
         }
+        // Launch commits to the already admitted battle. A visible surviving target cannot
+        // end that commitment by crossing a guard's relevance/leash boundary. This does not
+        // acquire new targets, query hidden positions, or extend ordinary fog memory.
+        if let Some(committed) = committed_contacts {
+            let q = crate::sdk::WorldQueries::new(frame);
+            for (id, contact) in committed {
+                if let Some(enemy) = frame.visible_enemies().iter().find(|e| e.id == id) {
+                    if enemy.health.current > 0 {
+                        self.contacts.insert(
+                            id,
+                            Contact {
+                                position: enemy.position,
+                                value: observed_value(book, enemy),
+                                kind: enemy.kind,
+                                seen: frame.tick(),
+                            },
+                        );
+                    } else {
+                        self.contacts.remove(&id);
+                    }
+                } else if !q
+                    .world_point(contact.position.0, contact.position.1)
+                    .is_some_and(|point| q.ground_position_is_observable(point))
+                {
+                    self.contacts.entry(id).or_insert(contact);
+                }
+            }
+        }
         if areas.is_some()
             && (changed_incident
                 || previous_contacts
@@ -200,6 +350,13 @@ impl IncidentResponse {
                     .any(|id| !self.contacts.contains_key(id)))
         {
             self.orders.clear();
+            if self.cohesive && changed_incident && !self.rally.launched() {
+                // Before launch a different protected role needs fresh staging. After launch,
+                // role/anchor churn cannot revoke commitment while any response remains active.
+                self.rally = Default::default();
+                // Keep the force identity and shared target while its staging geometry refreshes.
+                self.fighting.clear();
+            }
         }
     }
     fn step_inner(
@@ -209,6 +366,8 @@ impl IncidentResponse {
         areas: Option<&[DefendedArea]>,
         actions: &mut AiActions,
     ) -> ResponsePlan {
+        self.recorded_rules.clear();
+        self.recorded_phase = "Posts";
         let Some(book) = AiRulebook::for_frame(frame) else {
             return ResponsePlan::default();
         };
@@ -225,6 +384,8 @@ impl IncidentResponse {
             self.fighting.clear();
             // A later incident plans its own line rather than reusing this one's anchor.
             self.rally = Default::default();
+            self.armored = Default::default();
+            self.armored_response = false;
             return ResponsePlan {
                 active: BTreeSet::new(),
                 released: std::mem::take(&mut self.responders),
@@ -342,3 +503,6 @@ mod tests {
         assert!(!on_home_half(home, enemy, home));
     }
 }
+
+#[cfg(test)]
+mod expansion_value_tests;

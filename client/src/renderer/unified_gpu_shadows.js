@@ -1,3 +1,5 @@
+import { OBSERVATION_POST_SHADOW_PARTS } from "./rigs/observation_post_shadow_geometry.js";
+import { TANK_TRAP_SHADOW_PARTS, TANK_TRAP_SCALES, TANK_TRAP_ANGLES, tankTrapVariant } from "./rigs/tank_trap_shadow_geometry.js";
 import {DIRECTIONAL_INFANTRY_VISUAL_SCALE} from './rigs/infantry_visual_scale.js';
 import {experimentalInfantryShadowVolumes} from "./infantry_shadow_pose.js";
 import {experimentalTankShadowVolumes} from "./tank_shadow_pose.js";
@@ -343,7 +345,7 @@ export class UnifiedGpuShadowLayer {
       let volumes = frameStripShadow?.volumes || (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
         || (viewport?.experimentalInfantry
           ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null)
-        || proxyVolumesFor(entity);
+        || proxyVolumesFor(entity, viewport);
       if (!volumes || entity?.visionOnly) continue;
       if (!frameStripShadow && viewport?.experimentalInfantry && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
         volumes = volumes.map(part => ({...part, center:part.center.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE), size:part.size.map(v=>v*DIRECTIONAL_INFANTRY_VISUAL_SCALE)}));
@@ -618,7 +620,8 @@ export function buildDirectionalHorizonMask(map, samplesPerTile = STATIC_SHADOW_
   const lightHeightAt = (x, y) => {
     const worldX = (x + 0.5) * sampleWorld;
     const worldY = (y + 0.5) * sampleWorld;
-    const elevation = bilinearElevationAtWorld(normalized, worldX, worldY) * normalized.tileSize;
+    const elevation = bilinearElevationAtWorld(normalized, worldX, worldY) * normalized.tileSize
+      + visualCliffHeightAtWorld(normalized, worldX, worldY);
     return elevation - sun.slope * (worldX * sun.directionX + worldY * sun.directionY);
   };
   const write = (x, y, upstream) => {
@@ -730,7 +733,18 @@ function createUnitGeometry(pixi, instanceBuffer) {
   });
 }
 
-function proxyVolumesFor(entity) {
+function proxyVolumesFor(entity, viewport) {
+  if (entity?.kind === KIND.OBSERVATION_POST && !entity.underConstruction && entity.state !== "construct") {
+    return OBSERVATION_POST_SHADOW_PARTS.map(part => ({...part, facing: Math.PI * 3 / 4}));
+  }
+  if (entity?.kind === KIND.TANK_TRAP && viewport?.experimentalTankTrap) {
+    const variant = tankTrapVariant(entity.id), scale = TANK_TRAP_SCALES[variant];
+    return TANK_TRAP_SHADOW_PARTS.map(part => ({...part,
+      center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),
+      facing: TANK_TRAP_ANGLES[variant],
+    }));
+  }
+
   const fixed = PROXIES[entity?.kind];
   if (fixed) {
     return fixed.map((volume) => ({
@@ -806,6 +820,19 @@ function smoothstep(edge0, edge1, value) {
   return amount * amount * (3 - 2 * amount);
 }
 
+
+/** Renderer-owned approximate cliff surface; never changes authoritative terrain elevation. */
+export function visualCliffHeightAtWorld(map, worldX, worldY) {
+  const field=map?.visualCliffHeight;
+  if(!field?.data || !field.width || !field.height || !field.step) return 0;
+  const x=worldX/field.step,y=worldY/field.step;
+  if(x<0||y<0||x>=field.width-1||y>=field.height-1) return 0;
+  const ix=Math.floor(x),iy=Math.floor(y),u=x-ix,v=y-iy,w=field.width;
+  const a=finite(field.data[iy*w+ix],0),b=finite(field.data[iy*w+ix+1],0);
+  const c=finite(field.data[(iy+1)*w+ix],0),d=finite(field.data[(iy+1)*w+ix+1],0);
+  return Math.max(0,(a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v);
+}
+
 function normalizedMap(map) {
   const width = Math.max(1, Math.trunc(Number(map?.width)) || 1);
   const height = Math.max(1, Math.trunc(Number(map?.height)) || 1);
@@ -818,7 +845,8 @@ function normalizedMap(map) {
     minElevation = Math.min(minElevation, value);
     maxElevation = Math.max(maxElevation, value);
   }
-  return { width, height, tileSize, elevation, minElevation, maxElevation, sun: map?.sun ? { ...map.sun } : null };
+  return { width, height, tileSize, elevation, minElevation, maxElevation,
+    visualCliffHeight: map?.visualCliffHeight || null, sun: map?.sun ? { ...map.sun } : null };
 }
 
 function finite(value, fallback) {

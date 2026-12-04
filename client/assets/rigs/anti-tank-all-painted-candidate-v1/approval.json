@@ -1,8 +1,8 @@
 {
   "status": "user-approved",
-  "date": "2026-12-01",
-  "userStatement": "Okay, looks good. Let's get this merged.",
-  "scope": "Calibrated sixteen-direction anti-tank gun artwork shown in the anti-tank-all-painted Lab: original approved NE/SW art at shared scale, fourteen newly painted directions, setup and fixed-leg recoil slots.",
+  "date": "2026-12-04",
+  "userStatement": "Let's do option C and get it merged.",
+  "scope": "Option C: packed SSW at 65.97292544498592 percent linear size, interpolating to unchanged deployed size across setup. Native art, alignment, other fifteen directions and deployed/recoil SSW preserved.",
   "camera": {
     "elevationAboveGround": 55,
     "tiltFromVertical": 35
@@ -148,12 +148,12 @@
     {
       "heading": "ssw",
       "layers": {
-        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-layers.png",
-        "sha256": "c0fbb0f7c64569439d2f83373890f1574cad47bb2e3066d531eca4f2fe2e418a"
+        "path": "client/assets/rigs/anti-tank-ssw-candidate-v2/sources/layers.png",
+        "sha256": "c911f7b3ce3e9342067eb18c02db8144c527935db1bf6cadd5ccad0cbd8e9a77"
       },
       "setup": {
-        "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/sources/nnessw-cartoon-setup.png",
-        "sha256": "20f799260d030cabfb015a0b93ab90af30abe10c8157a4ef1b52f4a8064e3452"
+        "path": "client/assets/rigs/anti-tank-ssw-candidate-v2/sources/setup.png",
+        "sha256": "dcc575d17587e48f731d47b3f078b084a6a4c68bb1852dc691f359f0671ec48e"
       }
     },
     {
@@ -216,15 +216,15 @@
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/fixed.png",
-      "sha256": "b6bc077dc528663e41f3eb900f79fc2c02a2cf044e702f7ab8bb889014eab946"
+      "sha256": "52125def9c2009e2496a0961014cb6ce84af41711836b256786b6df34035636d"
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/neutral.png",
-      "sha256": "cdd41bb12249394e5f6432fff9821b6513d00257327ec3b5e9a190d7cd3ae47b"
+      "sha256": "aa86b960cb9621be8a2298dba03e5a94d9e0d61fcc5296361fd6233b759b3469"
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/paint.png",
-      "sha256": "efee431d3e1b3f4841448001b458f5e1a9c8e1ef3084fdc10c73cb1d4aed21e6"
+      "sha256": "766c1abd27cc3a07ea52eb02fe82a3a9f89df449bf0656e598e6f4277f8c38a0"
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p2/fixed.png",
@@ -250,5 +250,26 @@
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p3/paint.png",
       "sha256": "086693a76e5c426dec9968d047eb22861fedfc77445b4498c729765df7a2d834"
     }
-  ]
+  ],
+  "sswRegistration": {
+    "baseShift": [
+      31,
+      0
+    ],
+    "upperToAssembled": {
+      "dx": -16,
+      "dy": 1,
+      "error": 6518.491905354919
+    },
+    "upperToBase": [
+      -47,
+      1
+    ],
+    "unregisteredError": 57889.86849315069
+  },
+  "sswPackedScaleCorrection": {
+    "factor": 0.6597292544498592,
+    "method": "sqrt(mean(South and Southwest packed bounding-box areas) / SSW packed bounding-box area)",
+    "reviewImageSha256": "8dd3652545fc3fb5d7067470ee2a037a7e0a1b97e776d269756da0cbba18509d"
+  }
 }

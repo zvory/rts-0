@@ -1,10 +1,12 @@
 //! Economic infantry and Tank defense, authored exclusively against the public, fog-filtered SDK.
 use crate::sdk::{
     AiActions, AiBaseSiteId, AiChatTag, AiCompletion, AiEntity, AiFrame, AiRulebook, AiStrategy,
-    DefensePlanner, EntityKind, KnownBuildSiteExclusions, UnitClaims, UpgradeKind, WorldQueries,
+    EntityKind, KnownBuildSiteExclusions, UpgradeKind, WorldQueries,
 };
+use crate::shared_tactics::army::ArmyController;
 use std::collections::BTreeMap;
 mod armor;
+mod army;
 mod construction;
 mod expansion_claim;
 mod infantry_posts;
@@ -24,26 +26,7 @@ fn base_target(frame: &AiFrame) -> usize {
 const SCREEN_LEAD_TICKS: u32 = rts_rules::balance::TICK_HZ * 5;
 pub(crate) const ECO_AI_ID: &str = "eco_ai";
 
-/// Who commands an Eco combat unit this decision. Earlier variants own a unit over later ones;
-/// a unit may hold several claims (a wave member borrowed by a home response keeps its wave
-/// claim). Screen and Escort are the defense's own expansion roles: they are claimed first so the
-/// offensive never takes them, but they yield to every other role for commands.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Role {
-    /// Shared wounded-unit pull-back.
-    Pullback,
-    /// Fixed per-base observation guards.
-    Sentry,
-    /// Home-defense incident response.
-    Response,
-    /// Offensive wave membership (staging and launched attackers).
-    Offense,
-    /// Infantry screening a prospective expansion.
-    Screen,
-    /// Tanks escorting an expansion claim.
-    Escort,
-}
-pub(super) type Claims = UnitClaims<Role>;
+use army::{Claims, Role};
 
 pub(crate) struct EcoStrategy {
     exclusions: KnownBuildSiteExclusions,
@@ -51,13 +34,8 @@ pub(crate) struct EcoStrategy {
     failed_sites: usize,
     unattended: BTreeMap<u32, u32>,
     overflow_works: usize,
-    planner: DefensePlanner,
-    defense: tactics::DefenseAssignments,
     production: production::EcoProduction,
-    offense: offense::EcoOffense,
-    support: support::CommandSupport,
-    recon: recon::Recon,
-    targeting: targeting::Targeting,
+    army: army::EcoArmy,
 }
 impl Default for EcoStrategy {
     fn default() -> Self {
@@ -67,33 +45,20 @@ impl Default for EcoStrategy {
             failed_sites: 0,
             unattended: Default::default(),
             overflow_works: 3,
-            planner: DefensePlanner::with_firing_range_tiles(4.8),
-            defense: Default::default(),
             production: Default::default(),
-            offense: Default::default(),
-            support: Default::default(),
-            recon: Default::default(),
-            targeting: Default::default(),
+            army: Default::default(),
         }
     }
 }
 impl EcoStrategy {
+    pub(crate) fn recorded_state(&self, tick: u32, player_id: u32) -> crate::RecordedRuleState {
+        self.army.recorded_state(tick, player_id)
+    }
     pub(crate) fn diagnostics(&self, frame: &AiFrame) -> Vec<String> {
-        let mined = frame.lifetime_mined();
-        let gathered = u64::from(mined.steel) + u64::from(mined.oil);
-        let lost = frame
-            .observed_enemy_losses()
-            .values()
-            .map(|v| u64::from(v.steel_value) + u64::from(v.oil_value))
-            .sum::<u64>();
-        let mut lines = vec![
-            format!("attack_threshold=15% witnessed_enemy_loss={lost} lifetime_mined={gathered}"),
-            self.offense.diagnostic(frame),
-        ];
-        lines.extend(self.targeting.diagnostics(frame));
-        lines
+        self.army.diagnostics(frame)
     }
 }
+
 fn complete(e: &AiEntity) -> bool {
     e.completion == AiCompletion::Complete
 }
@@ -186,8 +151,8 @@ impl AiStrategy for EcoStrategy {
         }
         let sites = owned_sites(frame);
         let bases = sites.len();
-        self.defense.finish_completed_expansion(&sites);
-        let previous_frontier = self.defense.frontier();
+        self.army.defense.finish_completed_expansion(&sites);
+        let previous_frontier = self.army.defense.frontier();
         let required_structure = next_structure(frame, bases, self.overflow_works);
         // Plan expansion cover alongside the owned-base defenses while the Engineer is home.
         // The prospective site remains selected only through travel and construction.
@@ -218,7 +183,7 @@ impl AiStrategy for EcoStrategy {
             .iter()
             .any(|b| b.kind == EntityKind::ResourceDepot);
         if let Some(site) = unfinished_base {
-            self.defense.prepare_expansion(site);
+            self.army.defense.prepare_expansion(site);
         } else if !depot_travel
             && !frame.owned().iter().any(|e| {
                 e.kind == EntityKind::Worker && e.state == crate::sdk::AiEntityState::Build
@@ -227,56 +192,31 @@ impl AiStrategy for EcoStrategy {
             && required_structure.is_none()
         {
             if let Some((site, _)) = next_base {
-                self.defense.prepare_expansion(site);
+                self.army.defense.prepare_expansion(site);
             }
         }
-        if self.defense.frontier().is_some() && self.defense.frontier() != previous_frontier {
+        self.refresh_depot_reservation(frame, rules);
+        self.army.command_army(frame, sites.as_slice(), actions);
+        if !self.army.defense.expansion_paused()
+            && self.army.defense.frontier().is_some()
+            && self.army.defense.frontier() != previous_frontier
+        {
             actions.announce(AiChatTag::TakingBase);
         }
-        self.refresh_depot_reservation(frame, rules);
-        let scout_sites = self.targeting.update(
-            frame,
-            self.offense.cleared_sites(),
-            self.offense.has_targets(),
-        );
-        self.recon.prioritize(&scout_sites);
-        let was_activated = self.offense.activated();
-        self.offense.observe(frame, &self.targeting.ranked());
-        if !was_activated && self.offense.activated() {
-            actions.announce(AiChatTag::AttackThreshold);
+        // Cancel an unpaid Depot travel order on the first response decision; a paid scaffold
+        // is actual construction and may finish. Do not leave the builder walking to a new base.
+        if self.army.defense.expansion_paused() && unfinished_base.is_none() {
+            for build in frame
+                .submitted_builds()
+                .iter()
+                .filter(|b| b.kind == EntityKind::ResourceDepot)
+            {
+                if let Ok(group) = crate::sdk::UnitGroup::new([build.worker_id]) {
+                    let _ = actions.hold_position(&group, false);
+                    self.last_build = None;
+                }
+            }
         }
-        // A chosen offensive owns the armor; optional expansion escorts cannot hold it home.
-        // Infantry screening and the builder's route check continue independently.
-        let push = if self.offense.has_targets() {
-            Default::default()
-        } else {
-            self.defense.expansion_push_ids(frame)
-        };
-        let mut claims = Claims::default();
-        claims.claim(Role::Screen, self.defense.screen_ids().iter().copied());
-        claims.claim(Role::Escort, push.iter().copied());
-        claims.claim(Role::Sentry, self.defense.prepare_sentries(frame, &sites));
-        self.offense.claim(frame, &mut claims);
-        let incoming = self.defense.prepare_recon(frame, &claims);
-        self.recon.step(frame, actions, incoming);
-        // Give the support vehicle a turn before large infantry batches consume action capacity.
-        // Engagement (who is fighting), not command ownership, picks the car's escort group.
-        let mut mobilized: std::collections::BTreeSet<u32> = self
-            .defense
-            .attacking_ids()
-            .union(self.offense.attacking_ids())
-            .copied()
-            .collect();
-        mobilized.extend(&push);
-        if push.is_empty() {
-            self.support.step(frame, actions, &mobilized);
-        } else {
-            self.support
-                .step_mobilized(frame, actions, &mobilized, true);
-        }
-        self.defense
-            .step_claimed(frame, actions, &mut self.planner, &sites, &mut claims);
-        self.offense.step(frame, actions, &claims);
         // Configure standing orders before travel/construction can return from this decision.
         self.production.step(frame, actions);
         if !frame.owned().iter().any(|e| e.kind == EntityKind::Worker)
@@ -307,7 +247,8 @@ impl AiStrategy for EcoStrategy {
             .or_else(|| next_base.map(|(_, point)| (EntityKind::ResourceDepot, point)));
         let builder_next = next.filter(|(kind, _)| {
             *kind != EntityKind::ResourceDepot
-                || next_base.is_some_and(|(site, _)| self.defense.ready_for_builder(frame, site))
+                || next_base
+                    .is_some_and(|(site, _)| self.army.defense.ready_for_builder(frame, site))
         });
         if self.construct(frame, actions, rules, builder_next) {
             return;

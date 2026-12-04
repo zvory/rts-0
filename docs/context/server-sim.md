@@ -1,8 +1,7 @@
 # Capsule: server simulation
 
-For simulation, rules, and AI.
-
 ## Read
+- Mortar Autocast
 - [docs/design/architecture.md](../design/architecture.md) — tick and networking model
 - [docs/design/server-sim.md](../design/server-sim.md) — Rust server and `Game` API
 - §3.1 `game::Game` public API and replay fingerprint contract; keep the seam stable
@@ -18,7 +17,7 @@ For simulation, rules, and AI.
 - Tournament Grounds; Cosmic Energy and Breakthrough
 - Proving Grounds and Portal Adept production
 - [docs/projection-audit-checklist.md](../projection-audit-checklist.md) — projection checklist
-- [docs/design/ai.md](../design/ai.md) — AI, SDK defense, Eco
+- [docs/design/ai.md](../design/ai.md) §Army movement controller boundary
 - [docs/design/testing.md](../design/testing.md) §9 and §10 — self-play and dev scenarios when
   touching scripted tests or scenario setup
 

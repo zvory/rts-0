@@ -127,7 +127,9 @@ export class VisualEffectBuffers {
       } else if (ev && ev.e === EVENT.MORTAR_LAUNCH) {
         this.addMortarLaunch(ev, now, entityById);
       } else if (ev && ev.e === EVENT.MORTAR_WARNING) {
+        this.mortarTargets = this.mortarTargets.filter(t => !t.tentative || t.x !== ev.x || t.y !== ev.y);
         this.mortarTargets.push({
+          tentative: ev.tentative === true,
           x: ev.x, y: ev.y, radiusTiles: ev.radiusTiles,
           durationMs: Math.max(1, (ev.delayTicks / 30) * 1000),
           createdAt: now,
@@ -180,6 +182,8 @@ export class VisualEffectBuffers {
       from: ev.from,
       owner: shooter?.owner,
       facing: shooter?.facing,
+      shooterX: shooter?.x,
+      shooterY: shooter?.y,
       fromX: ev.fromX,
       fromY: ev.fromY,
       toX: ev.toX,
@@ -190,6 +194,7 @@ export class VisualEffectBuffers {
       createdAt: now,
       rocket: ev.rocket === true,
     });
+    this.mortarTargets = this.mortarTargets.filter(t => !t.tentative || t.x !== ev.toX || t.y !== ev.toY);
     this.mortarTargets.push({
       fromX: ev.fromX,
       fromY: ev.fromY,
@@ -347,7 +352,7 @@ export class VisualEffectBuffers {
   }
 
   liveMortarTargets(now) {
-    this.mortarTargets = this.mortarTargets.filter((f) => now - f.createdAt <= f.durationMs + 120);
+    this.mortarTargets = this.mortarTargets.filter((f) => now - f.createdAt <= f.durationMs + (f.tentative ? 0 : 120));
     return this.mortarTargets;
   }
 

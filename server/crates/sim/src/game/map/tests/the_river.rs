@@ -37,7 +37,8 @@ fn the_river_is_selectable_and_loads_for_a_two_player_match() {
             (93, 39),
         ]
     );
-    assert_eq!(map.doodads.len(), 66);
+    // Saved placements were rebaked for the normalized canopy sizes.
+    assert_eq!(map.doodads.len(), 58);
     assert_eq!(map.concealment_tiles.len(), 154);
     assert_eq!(map.no_vehicle_tiles.len(), 154);
     assert_eq!(map.no_building_tiles.len(), 154);

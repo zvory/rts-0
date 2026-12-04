@@ -1,3 +1,4 @@
+import { TreeCardShadows } from './tree_card_shadows.js';
 import { updateUprightDoodadSprite } from "./upright_doodad_sprite.js";
 import { loadWorkerSafeTexture } from "./raster_primitives.js";
 import {
@@ -6,7 +7,6 @@ import {
   MAX_DOODADS,
   doodadManifestEntry,
 } from "./doodad_manifest.js";
-import { gfxEllipse, gfxFill } from "./native_graphics.js";
 import { applyWorldYDepth } from "./world_y_depth.js";
 import { doodadSizeVariation } from "../config.js";
 
@@ -44,6 +44,9 @@ export class DoodadLayer {
     this.assetIds = new Set();
     this.loadPromises = [];
     this.destroyed = false;
+    this.treeShadows = new TreeCardShadows({pixi, loadTexture, trackAsset});
+    for (const id of this.treeShadows.assetIds) this.assetIds.add(id);
+    this.loadPromises.push(this.treeShadows.ready);
     this._loadTextures();
   }
 
@@ -72,6 +75,7 @@ export class DoodadLayer {
   async ready() {
     await Promise.all(this.loadPromises);
     if (this.destroyed) throw new Error("Doodad assets finished after renderer teardown.");
+    if (this.treeShadows.atlases.size !== 5) throw new Error("Tree shadow atlases did not decode.");
     const missing = DOODAD_TYPE_IDS.filter((typeId) => !this.textures.has(typeId));
     if (missing.length) throw new Error(`Doodad assets failed: ${missing.join(", ")}`);
     return true;
@@ -108,10 +112,14 @@ export class DoodadLayer {
 
   updateVisibility(camera = null, renderer = null) {
     if (this.destroyed) return 0;
+    if (renderer?._map && this.treeShadows.sync(renderer._map.sun)) {
+      for (const instance of this.instances.values()) this.treeShadows.apply(instance, this.understoryLayer);
+      this.treeShadows.finishSync();
+    }
     const projectedExtent = camera?.projectedExtent?.(
       { x: 0, y: 0, heightPx: 0 },
-      MAX_DOODAD_WIDTH_PX,
-      MAX_DOODAD_HEIGHT_PX,
+      Math.max(MAX_DOODAD_WIDTH_PX, this.treeShadows.maxExtent * 2 * MAX_SIZE_VARIATION),
+      Math.max(MAX_DOODAD_HEIGHT_PX, this.treeShadows.maxExtent * 2 * MAX_SIZE_VARIATION),
     );
     const cullMargin = Math.max(
       MIN_CULL_MARGIN_CSS_PX,
@@ -183,21 +191,16 @@ export class DoodadLayer {
     let shadow = null;
     if (manifest.shadow) {
       shadow = new this.pixi.Graphics();
-      gfxEllipse(
-        gfxFill(shadow, 0x11170f, 0.28),
-        0,
-        0,
-        manifest.shadow.radiusX,
-        manifest.shadow.radiusY,
-      );
       this.understoryLayer.addChild(shadow);
     }
     const instance = {
       record,
+      variation: doodadSizeVariation(record.id),
       manifest,
       display,
       shadow,
     };
+    this.treeShadows.apply(instance, this.understoryLayer);
     positionInstance(instance);
     this.instances.set(record.id, instance);
   }
@@ -246,6 +249,7 @@ export class DoodadLayer {
     if (this.destroyed) return;
     this.destroyed = true;
     for (const id of [...this.instances.keys()]) this._remove(id);
+    this.treeShadows.destroy();
     this.records.clear();
     this.canopyBuckets.clear();
     for (const texture of this.textures.values()) destroyTexture(texture);

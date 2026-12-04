@@ -19,6 +19,8 @@ pub(super) struct DefenseAssignments {
     pullback: PullbackMemory,
     response: crate::shared_tactics::response::IncidentResponse,
     responding: BTreeSet<u32>,
+    recorded_pullback: bool,
+    expansion_values: (u64, u64),
 }
 impl Default for DefenseAssignments {
     fn default() -> Self {
@@ -31,10 +33,29 @@ impl Default for DefenseAssignments {
             pullback: Default::default(),
             response: crate::shared_tactics::response::IncidentResponse::with_cohesive_reserve(),
             responding: Default::default(),
+            recorded_pullback: false,
+            expansion_values: (0, 0),
         }
     }
 }
 impl DefenseAssignments {
+    pub(super) fn recorded_state(&self, tick: u32, player_id: u32) -> crate::RecordedRuleState {
+        let mut state = self.response.recorded_state(tick, player_id);
+        state.expansion_paused = self.expansion_paused();
+        if state.expansion_paused {
+            state.active_nodes.push("pause-expansion".into());
+        } else if self.response.active() {
+            state.active_nodes.push("continue-expansion".into());
+        }
+        if self.recorded_pullback {
+            state.active_nodes.push("pull-back".into());
+        }
+        state
+    }
+    pub(super) fn diagnostic(&self) -> Option<String> {
+        self.response.diagnostic()
+    }
+
     #[cfg(test)]
     pub(super) fn assigned_sentry_posts(&self) -> &BTreeMap<u32, (f32, f32)> {
         self.sentries.posts()
@@ -128,14 +149,44 @@ impl DefenseAssignments {
         }
         areas
     }
+    pub(super) fn expansion_paused(&self) -> bool {
+        let (attack, army) = self.expansion_values;
+        attack > 0 && attack.saturating_mul(2) >= army
+    }
+    pub(super) fn pause_expansion(&mut self, frame: &AiFrame) {
+        self.expansion_values = self.response.expansion_values(frame);
+        self.expansion.pause(self.expansion_paused());
+    }
+    pub(super) fn response_ids(&self) -> &BTreeSet<u32> {
+        &self.responding
+    }
     pub(super) fn expansion_push_ids(&self, frame: &AiFrame) -> BTreeSet<u32> {
-        self.expansion.expansion_push_ids(frame)
+        self.expansion
+            .expansion_push_ids(frame)
+            .difference(&self.responding)
+            .copied()
+            .collect()
     }
     pub(super) fn prepare_recon(&mut self, frame: &AiFrame, claims: &Claims) -> Option<(f32, f32)> {
         self.guard_posts
             .retain(|id, _| !claims.holds(*id, Role::Offense));
         let areas = self.defended_areas(frame);
-        self.response.prepare_defended(frame, &areas)
+        let recon = self.response.prepare_defended(frame, &areas);
+        let eligible = frame
+            .owned()
+            .iter()
+            .filter(|e| infantry(e.kind) || e.kind == EntityKind::Tank)
+            .filter(|e| !claims.outranks(e.id, Role::Response))
+            .map(|e| e.id)
+            .collect();
+        self.responding = self.response.reserve_defended(frame, &eligible);
+        recon
+    }
+    pub(super) fn attack_group(
+        &self,
+        frame: &AiFrame,
+    ) -> Option<crate::shared_tactics::attack_group::AttackGroupView> {
+        self.response.attack_group(frame)
     }
     pub(super) fn attacking_ids(&self) -> BTreeSet<u32> {
         self.response.attacking_ids()
@@ -171,9 +222,16 @@ impl DefenseAssignments {
             .collect();
         // Reuse Pressure/Rush's shared wounded-unit policy. It must keep command ownership
         // during combat responses as well as ordinary defensive post maintenance.
-        let pullback = self
-            .pullback
-            .step(frame, &members, PullbackParams::default(), actions);
+        let infantry_members = frame
+            .owned()
+            .iter()
+            .filter(|e| infantry(e.kind))
+            .map(|e| e.id)
+            .collect::<Vec<_>>();
+        let pullback =
+            self.pullback
+                .step(frame, &infantry_members, PullbackParams::default(), actions);
+        self.recorded_pullback = !pullback.active.is_empty();
         for id in pullback.active.iter().chain(&pullback.released) {
             self.posts.release_hold(*id);
             self.expansion.drop_pulled_back(*id);
@@ -199,8 +257,7 @@ impl DefenseAssignments {
         for id in response.active.iter().chain(&response.released) {
             self.posts.release_hold(*id);
         }
-        // Responders are already mobilized. They retain tactical ownership, but a distant
-        // response must not block the Engineer when its own build route is clear.
+        // Preserve tactical ownership while the shared incident pauses prospective expansion.
         self.expansion.note_response(
             &response.active,
             &response.released,
@@ -210,6 +267,10 @@ impl DefenseAssignments {
         claims.claim(Role::Response, response.active.iter().copied());
         claims.release(response.released.iter().copied());
         self.responding = response.active;
+        self.pause_expansion(frame);
+        let frontier = (!self.expansion_paused())
+            .then(|| self.expansion.frontier())
+            .flatten();
         self.expansion.retain_advances(&eligible);
         // Borrowing a defender for combat does not remove its home post or shrink the
         // planner's capacity. Otherwise a fight can replace a broad cut with rear garrisons.
@@ -224,7 +285,7 @@ impl DefenseAssignments {
         self.expansion.ensure_depot_reserved(frame);
         let reservations = self.expansion.reservations();
         planner.reserve_posts(&self.sentries.posts().values().copied().collect::<Vec<_>>());
-        let mut plan = if let Some(site) = self.expansion.frontier() {
+        let mut plan = if let Some(site) = frontier {
             planner.plan_claim(frame, sites, site, infantry.len(), &reservations)
         } else {
             planner.plan(frame, sites, infantry.len())
@@ -252,8 +313,7 @@ impl DefenseAssignments {
         );
         // Armor keeps only reserve and expansion-escort Tanks; Sentries are infantry only.
         let armor_unavailable = claims.ids_owned_at_or_above(Role::Offense);
-        let claim = self.expansion.claim_goal(frame);
-        let frontier = self.expansion.frontier();
+        let claim = frontier.and_then(|_| self.expansion.claim_goal(frame, &armor_unavailable));
         if frontier.is_some() {
             self.armor.step_goal(
                 frame,
@@ -307,7 +367,9 @@ impl DefenseAssignments {
             &resumed,
             &mut self.expansion,
         );
-        self.expansion.refresh_wave(frame);
+        if !self.expansion_paused() {
+            self.expansion.refresh_wave(frame);
+        }
         self.guard_posts.extend(
             assigned
                 .iter()
@@ -328,4 +390,28 @@ pub(super) fn infantry(kind: EntityKind) -> bool {
         kind,
         EntityKind::Rifleman | EntityKind::MachineGunner | EntityKind::Panzerfaust
     )
+}
+
+#[cfg(test)]
+mod threshold_tests {
+    use super::*;
+    #[test]
+    fn expansion_pause_includes_exact_half_but_not_smaller_attacks() {
+        let mut defense = DefenseAssignments::default();
+        for (attack, army, paused) in [
+            (49, 100, false),
+            (50, 100, true),
+            (51, 100, true),
+            (1, 0, true),
+            (0, 0, false),
+            (0, 100, false),
+        ] {
+            defense.expansion_values = (attack, army);
+            assert_eq!(
+                defense.expansion_paused(),
+                paused,
+                "attack={attack}, army={army}"
+            );
+        }
+    }
 }

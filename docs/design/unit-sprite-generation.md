@@ -1,6 +1,7 @@
 # Generated unit sprites
 
-Workflow for new or regenerated raster unit art. Read the
+Workflow for new or regenerated raster unit art. Buildings use
+[Generated building sprites](building-sprite-generation.md). Read the
 [raster handoff](raster-unit-art-handoff.md) for production ownership and rendering contracts.
 The live experimental Rifleman set has sixteen user-approved headings (idle, run and firing),
 selected behind the existing experimental graphics setting. Track heading/state completeness separately
@@ -102,8 +103,8 @@ Support-weapon review families can span atlas pages with explicit
 `supportWeaponHeadingIndices` (north=0, clockwise in 22.5-degree steps). Body and
 model shadows use the same snapshot-aware page selector, honoring `setupFacing`
 during setup/teardown and `weaponFacing` during firing. Each page retains its own
-uniform directional layout and unique image-version cache key. The current
-`anti-tank-sixteen-review` profile displays six accepted painted bearings and ten
+uniform directional layout and unique image-version cache key. The historical
+`anti-tank-sixteen-review` diagnostic profile displays six accepted painted bearings and ten
 clearly labeled flat model references because the remaining painted generation was
 blocked; it does not represent a completed painted sixteen-direction set.
 
@@ -189,7 +190,9 @@ including when the bar becomes visible through selection or damage.
    preserving its connected soft-alpha boundary; a threshold used to locate the body must not
    become a hard final cutout.
 2. Follow the [shared-model size and shadow rules](unit-pose-guides.md#shared-model-size-and-shadows):
-   calibrate using a named physical body feature against the pose model, not the whole outline,
+   calibrate using a broad physical body region or long span against the pose model, never
+   boot size, wheel-hub diameter or another small isolated detail; distinguish scale calibration
+   from foot/sole ground anchoring,
    and derive simplified shadow groups from that same model and its pivots.
    Align using uniform scale and translation, stable body landmarks and ground contact. Keep a
    shared scale across a pose family. Preserve authored head/shoulder motion rather than centering
@@ -287,3 +290,55 @@ Four extra idle-breathing frames complete the page; spent idle holds rifle low-r
 All eight headings now have the core loaded/spent actions. The other eight bearings
 still snap to the closest authored view; no sixteen-heading completeness is implied.
 The older `panzerfaust-rifleman-motion` Lab profile retains the prior family.
+
+### Approved painted anti-tank family
+
+Experimental graphics selects the four-page `anti-tank-all-painted-candidate-v1` family
+for all sixteen anti-tank gun headings. The calibrated Lab was approved on 2026-12-01;
+`approval.json` records the exact native sources and runtime layer hashes. On 2026-12-03,
+the user approved the regenerated SSW view; its native component/setup sources live in
+`anti-tank-ssw-candidate-v2`. Packing applies the reviewed one-time upper-piece registration
+before recoil and preserves every packed pixel of the other fifteen directions. The earlier
+approval remains in `approval-2026-12-01.json`. The normal-art opt-out remains unchanged.
+
+The experimental route uses the same raw pages and one `scaleAntiTankStrip` application
+as the `anti-tank-all-painted` Lab profile. Setup selects `setupFacing`; idle/firing
+selects `weaponFacing`; movement uses the snapshot-aware movement signal and body facing.
+All four page textures must be ready before the family is used. Body, muzzle, HP bounds,
+fixed-leg recoil, ground contacts, and model-derived sloped-trail shadows share that selection.
+
+### Approved static Rocket Truck Lab preview
+
+On 2026-12-03 the user approved the eight-view raised-rack truck with separate magenta rocket
+sources, then approved the resized three-row composition and its corrected far-to-near ordering.
+The exact reviewed loaded-layer hashes are in
+[`rocket-truck-raised-eight-candidate-v2/approval.json`](../../client/assets/rigs/rocket-truck-raised-eight-candidate-v2/approval.json).
+The `rocket-truck-loaded-thick-preview` Lab profile selects that static composition: three rows of
+six short thick props on the 30-degree rails. Source truck and rocket images remain independent;
+source-resolution fixed/paint separation precedes compositing and filtering. Camera-space depth
+sorts the attachment centres, with source rail order mapped to anatomical right for each heading.
+The v4 editable model preserves physical dimensions and the rail/prop attachment convention.
+
+Approval covers the eight headings and static Lab presentation only. Normal-match graphics,
+gameplay rocket counts, firing/depletion and projectile feedback remain unchanged. The remaining
+eight intermediate bearings require their own generation and user review. Historical `candidate`
+asset-directory names and generation prompts are retained as provenance, not current approval state.
+
+### Sixteen-view Rocket Truck equal-area Lab review
+
+On 2026-12-03 the user authorized merging the existing `rocket-truck-model-scale-review`
+Lab profile while requesting an audit of its still-visible size differences. This adds the eight
+intermediate source views and fits every empty truck to the matching v4 model projection with
+one uniform scale and translation. The three rows of six resized props retain camera-depth
+ordering. The approved eight-view profile remains available; normal-match graphics, gameplay
+rocket counts and firing/depletion remain unchanged.
+
+The current scale criterion uses a convex envelope of all sufficiently opaque, pure-magenta
+material pixels. This is not semantic body segmentation: magenta wheel hubs also contribute,
+and the envelope bridges empty regions between selected pixels. It equalizes projected
+**area and centroid**, not width, height, silhouette, camera accuracy or visual correctness.
+The west envelope remains about 7.0 percent wider and 14.6 percent taller than the model;
+WSW, WNW and SE have different extent residuals.
+[`extent-audit.json`](../../client/assets/rigs/rocket-truck-sixteen-review-v2/extent-audit.json)
+records every direction; `integration.json` records the authorized Lab-only scope and hashes.
+The integration request must not be relabeled as approval of exact model-size parity.

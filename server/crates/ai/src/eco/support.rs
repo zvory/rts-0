@@ -1,4 +1,4 @@
-//! Command Cars follow the largest engaged Tank group, otherwise the armor reserve.
+//! Command Cars retain a force assignment through assembly and attack; reserve follows are fallback only.
 use crate::sdk::{
     AbilityKind, AiActions, AiEntity, AiEntityState, AiFrame, EntityKind, UnitGroup, WorldQueries,
 };
@@ -10,11 +10,43 @@ pub(super) struct CommandSupport {
     orders: crate::order_memory::OrderMemory<Point>,
     active_until: u32,
     last_car: Option<u32>,
+    assigned_group: Option<(u8, u32)>,
 }
 fn dist2(a: Point, b: Point) -> f32 {
     (a.0 - b.0) * (a.0 - b.0) + (a.1 - b.1) * (a.1 - b.1)
 }
 impl CommandSupport {
+    pub(super) fn assigned_to(&self, kind: u8) -> bool {
+        self.assigned_group
+            .is_some_and(|(current, _)| current == kind)
+    }
+    pub(super) fn step_groups(
+        &mut self,
+        frame: &AiFrame,
+        actions: &mut AiActions,
+        groups: &[(u8, crate::shared_tactics::attack_group::AttackGroupView)],
+        fallback: &BTreeSet<u32>,
+        expansion: bool,
+    ) {
+        let chosen = self
+            .assigned_group
+            .and_then(|key| groups.iter().find(|(kind, g)| (*kind, g.epoch) == key))
+            .or_else(|| groups.first());
+        if let Some((kind, g)) = chosen {
+            self.assigned_group = Some((*kind, g.epoch));
+            self.step_targeted(
+                frame,
+                actions,
+                &g.members,
+                false,
+                Some((g.anchor, g.target)),
+            );
+        } else {
+            self.assigned_group = None;
+            self.step_targeted(frame, actions, fallback, expansion, None);
+        }
+    }
+    #[cfg(test)]
     pub(super) fn step(
         &mut self,
         frame: &AiFrame,
@@ -23,12 +55,23 @@ impl CommandSupport {
     ) {
         self.step_mobilized(frame, actions, mobilized, false);
     }
+    #[cfg(test)]
     pub(super) fn step_mobilized(
         &mut self,
         frame: &AiFrame,
         actions: &mut AiActions,
         mobilized: &BTreeSet<u32>,
         expansion_push: bool,
+    ) {
+        self.step_targeted(frame, actions, mobilized, expansion_push, None);
+    }
+    fn step_targeted(
+        &mut self,
+        frame: &AiFrame,
+        actions: &mut AiActions,
+        mobilized: &BTreeSet<u32>,
+        expansion_push: bool,
+        pinned: Option<(Point, Point)>,
     ) {
         self.orders.retain_issued(|id, _| {
             frame
@@ -45,13 +88,19 @@ impl CommandSupport {
         let engaged = tanks
             .iter()
             .copied()
-            .filter(|e| mobilized.contains(&e.id) || e.state == AiEntityState::Attack)
+            .filter(|e| {
+                mobilized.contains(&e.id) || pinned.is_none() && e.state == AiEntityState::Attack
+            })
             .collect::<Vec<_>>();
         let attacking = !engaged.is_empty();
-        let candidates = if attacking { &engaged } else { &tanks };
+        let candidates = if attacking || pinned.is_some() {
+            &engaged
+        } else {
+            &tanks
+        };
         let size = frame.map().tile_size as f32;
         let radius = rts_rules::balance::BREAKTHROUGH_RADIUS_TILES * size;
-        let Some(seed) = candidates.iter().max_by(|a, b| {
+        let seed = candidates.iter().max_by(|a, b| {
             let count = |seed: &AiEntity| {
                 candidates
                     .iter()
@@ -59,20 +108,27 @@ impl CommandSupport {
                     .count()
             };
             count(a).cmp(&count(b)).then_with(|| b.id.cmp(&a.id))
-        }) else {
-            return;
-        };
+        });
         let cluster = candidates
             .iter()
-            .filter(|e| dist2(e.position, seed.position) <= radius * radius)
+            .filter(|e| {
+                pinned.map_or_else(
+                    || seed.is_some_and(|s| dist2(e.position, s.position) <= radius * radius),
+                    |(center, _)| dist2(e.position, center) <= radius * radius,
+                )
+            })
             .collect::<Vec<_>>();
-        let center = cluster
-            .iter()
-            .fold((0., 0.), |p, e| (p.0 + e.position.0, p.1 + e.position.1));
-        let center = (
-            center.0 / cluster.len() as f32,
-            center.1 / cluster.len() as f32,
-        );
+        let center = if let Some((p, _)) = pinned {
+            p
+        } else {
+            if cluster.is_empty() {
+                return;
+            }
+            let sum = cluster
+                .iter()
+                .fold((0., 0.), |p, e| (p.0 + e.position.0, p.1 + e.position.1));
+            (sum.0 / cluster.len() as f32, sum.1 / cluster.len() as f32)
+        };
         let home = frame
             .players()
             .iter()
@@ -84,6 +140,9 @@ impl CommandSupport {
                 )
             })
             .unwrap_or(center);
+        let home = pinned.map_or(home, |(_, target)| {
+            (2. * center.0 - target.0, 2. * center.1 - target.1)
+        });
         let length = dist2(center, home).det_sqrt().max(1.);
         // Stay two tiles behind the Tank concentration, with an independently legal parking spot.
         let goal = (

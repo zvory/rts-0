@@ -30,6 +30,7 @@ export class MapEditorWorkerRenderer {
     this.destroyed = false;
   }
 
+
   present(record) {
     if (this.destroyed) return;
     const updateStartedAt = performance.now();

@@ -7,7 +7,7 @@ import { lightenColor } from '../client/src/renderer/shared.js';
 import { RecordingGraphics } from './client_contracts/pixi_fakes.mjs';
 import { PRESENTATION_ENTITY_FIELDS } from '../client/src/presentation/entity_snapshot.js';
 const slots = Array.from({length: ROCKET_COUNT}, (_, i) => rocketRackSlot(i));
-assert.equal(new Set(slots.map(p => `${p.x},${p.y}`)).size, 16);
+assert.equal(new Set(slots.map(p => `${p.x},${p.y}`)).size, 18);
 assert.ok(slots.every(p => p.x < 0 && p.x > -29 && Math.abs(p.y) < 10));
 assert.ok(PRESENTATION_ENTITY_FIELDS.includes('rocketRackCount'));
 const effects = new VisualEffectBuffers();
@@ -19,15 +19,10 @@ assert.equal(shot.facing, Math.PI/4);
 assert.equal(shot.from, 42);
 const start = rocketFlightPose(shot, 1000);
 assert.deepEqual({x:start.x,y:start.y}, {x:100,y:200});
-assert.ok(Math.abs(start.facing-Math.atan2(100, 500))<1e-8);
-const quarter = rocketFlightPose(shot, 1250);
-const middle = rocketFlightPose(shot, 1500);
-assert.deepEqual({x:quarter.x,y:quarter.y}, {x:225,y:225});
-assert.deepEqual({x:middle.x,y:middle.y}, {x:350,y:250});
-assert.equal(quarter.facing, middle.facing);
-assert.equal(middle.x - quarter.x, quarter.x - start.x);
-const end = rocketFlightPose(shot, 2000);
-assert.deepEqual({x:end.x,y:end.y}, {x:600,y:300});
+const middle=rocketFlightPose(shot,1500),end=rocketFlightPose(shot,2000);
+assert.ok(Number.isFinite(middle.x)&&Number.isFinite(middle.y));
+assert.ok(middle.y<250,'flight rises above its straight ground interpolation');
+assert.deepEqual({x:end.x,y:end.y},{x:600,y:300});
 effects.addMortarImpact({x:600,y:300,rocket:true},2000);
 assert.equal(effects.mortarShells.length, 0);
 console.log('Rocket rack slots, presentation field, detached tint identity, launch pose and impact cleanup passed');
@@ -45,7 +40,7 @@ for (const rocket of [false, true]) {
   assert.equal(buffers.mortarTargets.length, 0);
 }
 
-for (const count of [0, 7, 16]) {
+for (const count of [0, 7, 18]) {
   const fields = [42, 1, 27, 100, 200, 150, 150, 1];
   while (fields.length < 44) fields.push(null);
   fields[43] = count;
@@ -70,7 +65,7 @@ const visuals = Object.assign(Object.create(RocketTruckVisuals.prototype), {
 });
 const colors = new Map([[1, 0x0072b2], [2, 0xd55e00]]);
 const entities = [1, 2].map(owner => ({
-  id: owner, owner, kind: KIND.ROCKET_LAUNCHER, x: 100, y: owner * 100, rocketRackCount: 16,
+  id: owner, owner, kind: KIND.ROCKET_LAUNCHER, x: 100, y: owner * 100, rocketRackCount: 18,
 }));
 const shots = [1, 2].map(owner => ({ ...shot, owner, from: owner }));
 const graphics = new RecordingGraphics();

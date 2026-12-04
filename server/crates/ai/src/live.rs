@@ -314,13 +314,14 @@ pub struct AiController {
     /// Jeff's AI V1.1: since when each attack-held unit has had no enemy near (`release_quiet_fights`).
     quiet_since: BTreeMap<u32, u32>,
     last_decision_trace: Option<AiDecisionTraceSnapshot>,
+    last_rule_decision_tick: Option<u32>,
     last_debug_map_layers: Vec<ObserverMapAnalysisLayer>,
     custom_strategy: Option<Box<dyn AiStrategy>>,
     chat: chat::AiChat,
     strategy_initialized: bool,
     /// Jeffs Cult's 200 APM cap (`apm_queue`); other profiles bypass it.
     apm: apm_queue::ApmQueue,
-    pressure_waves: crate::pressure::PressureWaves,
+    pressure_army: crate::pressure::PressureArmy,
     retired_barracks: BTreeSet<u32>,
     rush_strategy: RushStrategy,
     eco_strategy: EcoStrategy,
@@ -343,6 +344,12 @@ impl AiController {
     #[cfg(all(test, not(debug_assertions)))]
     pub(crate) fn decision_memory(&self) -> &AiDecisionMemory {
         &self.memory
+    }
+
+    /// Captured only for an actual invocation at this tick, never a replay AI rerun.
+    pub(crate) fn recorded_rule_state(&self, tick: u32) -> Option<crate::RecordedRuleState> {
+        (self.behavior_profile_id == ECO_AI_ID && self.last_rule_decision_tick == Some(tick))
+            .then(|| self.eco_strategy.recorded_state(tick, self.player))
     }
 
     pub fn new(player: u32) -> Self {
@@ -372,12 +379,13 @@ impl AiController {
             active_attack_units: BTreeMap::new(),
             quiet_since: BTreeMap::new(),
             last_decision_trace: None,
+            last_rule_decision_tick: None,
             last_debug_map_layers: Vec::new(),
             custom_strategy: None,
             chat: Default::default(),
             strategy_initialized: false,
             apm: Default::default(),
-            pressure_waves: Default::default(),
+            pressure_army: Default::default(),
             retired_barracks: BTreeSet::new(),
             rush_strategy: Default::default(),
             eco_strategy: Default::default(),
@@ -641,6 +649,7 @@ impl AiController {
             );
             self.pending_builds.record_commands(tick, &commands);
             if self.behavior_profile_id == ECO_AI_ID {
+                self.last_rule_decision_tick = Some(tick);
                 self.last_decision_trace = Some(AiDecisionTraceSnapshot {
                     player_id: self.player,
                     profile_id: self.profile_id,
@@ -752,7 +761,7 @@ impl AiController {
             decision.commands,
         ));
         if self.behavior_profile_id == PRESSURE_AI_ID {
-            commands.extend(self.pressure_waves.host_step(
+            commands.extend(self.pressure_army.host_step(
                 &frame,
                 &decision.pressure_wave_units,
                 self.opening.trained_riflemen(),

@@ -1,0 +1,1165 @@
+{
+  "status": "user-approved-all-sixteen",
+  "worldPerMetre": 8.05,
+  "worldScale": 0.5,
+  "headingOrder": [
+    "north",
+    "nne",
+    "ne",
+    "ene",
+    "east",
+    "ese",
+    "se",
+    "sse",
+    "south",
+    "ssw",
+    "sw",
+    "wsw",
+    "west",
+    "wnw",
+    "nw",
+    "nnw"
+  ],
+  "firstFacing": -1.5707963267948966,
+  "step": 0.39269908169872414,
+  "modelSha256": "3937b3cee630b6b8cb2ba827f5aa99ce450a7ccfa1c3834d2ae38db050cb2b39",
+  "method": "Uniform carriage-top area scale and common-model ground registration; no silhouette fit, stretching or bitmap rotation.",
+  "records": [
+    {
+      "heading": "north",
+      "index": 0,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-five-v1/sources/cardinals.png",
+      "sourceSha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourceCorners": [
+        [
+          230,
+          275
+        ],
+        [
+          395.5,
+          275
+        ],
+        [
+          395.5,
+          380
+        ],
+        [
+          230,
+          380
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.05065521167749708,
+      "sourcePivot": [
+        312.75,
+        364.1023299700323
+      ],
+      "cornerResidualRmsWorldPixels": 0.04079898117113126,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 62,
+          "y": 64,
+          "width": 36,
+          "height": 62
+        },
+        "scale": 0.10131042335499416,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "nne",
+      "index": 1,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-eight.png",
+      "sourceSha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourceCorners": [
+        [
+          175,
+          193
+        ],
+        [
+          285,
+          225
+        ],
+        [
+          251,
+          293
+        ],
+        [
+          141,
+          261
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.07214031830061707,
+      "sourcePivot": [
+        225.81087346067054,
+        270.7886804636725
+      ],
+      "cornerResidualRmsWorldPixels": 0.1826897955016777,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 60,
+          "y": 64,
+          "width": 37,
+          "height": 59
+        },
+        "scale": 0.14428063660123414,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "ne",
+      "index": 2,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-directional-candidate-v1/sources/mortar-ne.png",
+      "sourceSha256": "2638892fd74c22ec6f7d1ac478d131e6afb12210c03eb92ab27bf331963a77ac",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "sourceCorners": [
+        [
+          460,
+          627.5
+        ],
+        [
+          606.5,
+          513.5
+        ],
+        [
+          796,
+          655.5
+        ],
+        [
+          649.5,
+          769.5
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.03242680266182886,
+      "sourcePivot": [
+        680.6620800198638,
+        716.5464191170172
+      ],
+      "cornerResidualRmsWorldPixels": 0.19554503357949246,
+      "annotationUncertaintySourcePixels": 10,
+      "packed": {
+        "bounds": {
+          "x": 53,
+          "y": 64,
+          "width": 42,
+          "height": 57
+        },
+        "scale": 0.06485360532365772,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "ene",
+      "index": 3,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-eight.png",
+      "sourceSha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10",
+      "sourceCell": {
+        "left": 444,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourceCorners": [
+        [
+          155,
+          206
+        ],
+        [
+          241,
+          177
+        ],
+        [
+          291,
+          259
+        ],
+        [
+          207,
+          290
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.07206885684839467,
+      "sourcePivot": [
+        254.4588519727504,
+        275.67178302772265
+      ],
+      "cornerResidualRmsWorldPixels": 0.3273437816878054,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 50,
+          "y": 67,
+          "width": 46,
+          "height": 48
+        },
+        "scale": 0.14413771369678935,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "east",
+      "index": 4,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-five-v1/sources/cardinals.png",
+      "sourceSha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0",
+      "sourceCell": {
+        "left": 627,
+        "top": 0,
+        "w": 627,
+        "h": 627
+      },
+      "sourceCorners": [
+        [
+          223,
+          230
+        ],
+        [
+          357.5,
+          230
+        ],
+        [
+          357.5,
+          369.5
+        ],
+        [
+          223,
+          369.5
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.048749429442907465,
+      "sourcePivot": [
+        339.78904133028533,
+        378.36324744257274
+      ],
+      "cornerResidualRmsWorldPixels": 0.08493219364548588,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 47,
+          "y": 73,
+          "width": 48,
+          "height": 41
+        },
+        "scale": 0.09749885888581493,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "ese",
+      "index": 5,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-eight.png",
+      "sourceSha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10",
+      "sourceCell": {
+        "left": 887,
+        "top": 0,
+        "w": 444,
+        "h": 444
+      },
+      "sourceCorners": [
+        [
+          208,
+          169
+        ],
+        [
+          302,
+          193
+        ],
+        [
+          265,
+          280
+        ],
+        [
+          174,
+          255
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.07089759341077816,
+      "sourcePivot": [
+        268.72030757570957,
+        288.9827373988212
+      ],
+      "cornerResidualRmsWorldPixels": 0.511595700133048,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 49,
+          "y": 74,
+          "width": 47,
+          "height": 39
+        },
+        "scale": 0.1417951868215563,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "se",
+      "index": 6,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-eight.png",
+      "sourceSha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10",
+      "sourceCell": {
+        "left": 1331,
+        "top": 0,
+        "w": 443,
+        "h": 444
+      },
+      "sourceCorners": [
+        [
+          160,
+          228
+        ],
+        [
+          244,
+          161
+        ],
+        [
+          310,
+          215
+        ],
+        [
+          226,
+          282
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.0705524750862413,
+      "sourcePivot": [
+        259.2041526463545,
+        295.64603795798905
+      ],
+      "cornerResidualRmsWorldPixels": 0.10949307224494959,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 55,
+          "y": 76,
+          "width": 40,
+          "height": 34
+        },
+        "scale": 0.1411049501724826,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "sse",
+      "index": 7,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-eight.png",
+      "sourceSha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10",
+      "sourceCell": {
+        "left": 0,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourceCorners": [
+        [
+          155,
+          196
+        ],
+        [
+          259,
+          166
+        ],
+        [
+          292,
+          245
+        ],
+        [
+          188,
+          276
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.06933819473590577,
+      "sourcePivot": [
+        236.8285917333398,
+        302.379146629984
+      ],
+      "cornerResidualRmsWorldPixels": 0.5204982584152289,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 60,
+          "y": 70,
+          "width": 37,
+          "height": 35
+        },
+        "scale": 0.13867638947181155,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "south",
+      "index": 8,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-five-v1/sources/cardinals.png",
+      "sourceSha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0",
+      "sourceCell": {
+        "left": 0,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourceCorners": [
+        [
+          220,
+          225.5
+        ],
+        [
+          399.5,
+          225.5
+        ],
+        [
+          399.5,
+          333.5
+        ],
+        [
+          220,
+          333.5
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.0479593931230775,
+      "sourcePivot": [
+        309.75,
+        400.65672797455437
+      ],
+      "cornerResidualRmsWorldPixels": 0.09160392557301651,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 63,
+          "y": 69,
+          "width": 35,
+          "height": 31
+        },
+        "scale": 0.095918786246155,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "ssw",
+      "index": 9,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-eight.png",
+      "sourceSha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10",
+      "sourceCell": {
+        "left": 444,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourceCorners": [
+        [
+          185,
+          165
+        ],
+        [
+          290,
+          197
+        ],
+        [
+          256,
+          277
+        ],
+        [
+          151,
+          245
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.068553628253157,
+      "sourcePivot": [
+        207.0188683267229,
+        303.56335673808667
+      ],
+      "cornerResidualRmsWorldPixels": 0.49288521172098565,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 64,
+          "y": 70,
+          "width": 36,
+          "height": 35
+        },
+        "scale": 0.137107256506314,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "sw",
+      "index": 10,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-eight.png",
+      "sourceSha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10",
+      "sourceCell": {
+        "left": 887,
+        "top": 444,
+        "w": 444,
+        "h": 443
+      },
+      "sourceCorners": [
+        [
+          127,
+          233
+        ],
+        [
+          197,
+          168
+        ],
+        [
+          276,
+          232
+        ],
+        [
+          207,
+          293
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.06917801280580034,
+      "sourcePivot": [
+        177.06494752011173,
+        307.119207369541
+      ],
+      "cornerResidualRmsWorldPixels": 0.5184778051285186,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 65,
+          "y": 75,
+          "width": 39,
+          "height": 34
+        },
+        "scale": 0.13835602561160068,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "wsw",
+      "index": 11,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-eight.png",
+      "sourceSha256": "e3155b2d28859bfdb02915bb6e34ca89c9d511f3cfc19c7b07e4624a4e799c10",
+      "sourceCell": {
+        "left": 1331,
+        "top": 444,
+        "w": 443,
+        "h": 443
+      },
+      "sourceCorners": [
+        [
+          143,
+          194
+        ],
+        [
+          236,
+          164
+        ],
+        [
+          273,
+          250
+        ],
+        [
+          180,
+          279
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.0702201119786078,
+      "sourcePivot": [
+        176.22606788644026,
+        287.10727681360703
+      ],
+      "cornerResidualRmsWorldPixels": 0.4745481353258195,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 62,
+          "y": 75,
+          "width": 47,
+          "height": 38
+        },
+        "scale": 0.1404402239572156,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "west",
+      "index": 12,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-five-v1/sources/cardinals.png",
+      "sourceSha256": "207ef73a735b231b8d6bcc5dd298c553dc7c0de890066a581ebee8fe4c2235f0",
+      "sourceCell": {
+        "left": 627,
+        "top": 627,
+        "w": 627,
+        "h": 627
+      },
+      "sourceCorners": [
+        [
+          226.5,
+          219
+        ],
+        [
+          367,
+          219
+        ],
+        [
+          367,
+          363
+        ],
+        [
+          226.5,
+          363
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.04694597627397628,
+      "sourcePivot": [
+        245.30789160915418,
+        372.6332146788036
+      ],
+      "cornerResidualRmsWorldPixels": 0.1130189116447876,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 65,
+          "y": 73,
+          "width": 47,
+          "height": 40
+        },
+        "scale": 0.09389195254795256,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "wnw",
+      "index": 13,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-three.png",
+      "sourceSha256": "d208b31a751744f3f0beae90b246ea9593c7fff016b9d1cea626e447dcb5759b",
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 724,
+        "h": 724
+      },
+      "sourceCorners": [
+        [
+          276,
+          380
+        ],
+        [
+          353,
+          260
+        ],
+        [
+          478,
+          308
+        ],
+        [
+          399,
+          430
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.04866746844190632,
+      "sourcePivot": [
+        330.65481547641934,
+        407.6901909211006
+      ],
+      "cornerResidualRmsWorldPixels": 0.4240273190134926,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 65,
+          "y": 69,
+          "width": 46,
+          "height": 47
+        },
+        "scale": 0.09733493688381264,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "nw",
+      "index": 14,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-three.png",
+      "sourceSha256": "d208b31a751744f3f0beae90b246ea9593c7fff016b9d1cea626e447dcb5759b",
+      "sourceCell": {
+        "left": 724,
+        "top": 0,
+        "w": 724,
+        "h": 724
+      },
+      "sourceCorners": [
+        [
+          273,
+          370
+        ],
+        [
+          401,
+          273
+        ],
+        [
+          495,
+          347
+        ],
+        [
+          366,
+          442
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.04928591728015237,
+      "sourcePivot": [
+        349.1019104279054,
+        407.3754718888919
+      ],
+      "cornerResidualRmsWorldPixels": 0.21071836412218348,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 65,
+          "y": 67,
+          "width": 40,
+          "height": 54
+        },
+        "scale": 0.09857183456030474,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    },
+    {
+      "heading": "nnw",
+      "index": 15,
+      "status": "user-approved-static-art",
+      "sourceFile": "client/assets/rigs/mortar-approved-sixteen-v1/sources/remaining-three.png",
+      "sourceSha256": "d208b31a751744f3f0beae90b246ea9593c7fff016b9d1cea626e447dcb5759b",
+      "sourceCell": {
+        "left": 1448,
+        "top": 0,
+        "w": 724,
+        "h": 724
+      },
+      "sourceCorners": [
+        [
+          264,
+          349
+        ],
+        [
+          426,
+          291
+        ],
+        [
+          477,
+          387
+        ],
+        [
+          315,
+          441
+        ]
+      ],
+      "modelCorners": [
+        [
+          -0.7,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          -0.525,
+          0.83
+        ],
+        [
+          0.10000000000000003,
+          0.525,
+          0.83
+        ],
+        [
+          -0.7,
+          0.525,
+          0.83
+        ]
+      ],
+      "worldPerSourcePixel": 0.04965586297313404,
+      "sourcePivot": [
+        351.8882906503564,
+        407.3715519935287
+      ],
+      "cornerResidualRmsWorldPixels": 0.1798959074643858,
+      "annotationUncertaintySourcePixels": 6,
+      "packed": {
+        "bounds": {
+          "x": 63,
+          "y": 65,
+          "width": 38,
+          "height": 60
+        },
+        "scale": 0.09931172594626808,
+        "clipped": 0
+      },
+      "maxCoverageError": 1
+    }
+  ]
+}

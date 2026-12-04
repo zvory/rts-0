@@ -405,6 +405,7 @@ pub fn run_profile_matchup_result(
     let mut scorecard = ScorecardCollector::default();
     let mut ai_trace_tail = Vec::new();
     let mut chat_log = Vec::new();
+    let mut recorded_rules: Vec<crate::RecordedRuleState> = Vec::new();
 
     while game.tick_count() < options.max_ticks {
         let tick = game.tick_count();
@@ -416,6 +417,30 @@ pub fn run_profile_matchup_result(
         for controller in &mut controllers {
             append_matchup_chat(&mut chat_log, controller.take_chat_messages());
         }
+        if options.save_replay_name.is_some() {
+            for controller in &controllers {
+                if let Some(state) = controller.recorded_rule_state(tick) {
+                    let changed = recorded_rules
+                        .iter()
+                        .rev()
+                        .find(|old| old.player_id == state.player_id)
+                        .is_none_or(|old| {
+                            let mut current = state.clone();
+                            current.tick = old.tick;
+                            current != *old
+                        });
+                    if changed {
+                        if recorded_rules.len() >= 100_000 {
+                            return Err(
+                                "AI diagnostics timeline exceeded 100000 state changes".into()
+                            );
+                        }
+                        recorded_rules.push(state);
+                    }
+                }
+            }
+        }
+
         for controller in report.controllers {
             let AiControllerTickInvocation::Invoked {
                 snapshot,
@@ -538,6 +563,29 @@ pub fn run_profile_matchup_result(
         ),
         None => None,
     };
+
+    if let (Some(name), Some(directory)) = (&options.save_replay_name, &replay_artifact) {
+        let mut profiles = Vec::new();
+        for (player_id, profile) in [(1, profile_a), (2, profile_b)] {
+            if profile == crate::eco::ECO_AI_ID {
+                profiles.push(crate::recorded_diagnostics::eco_profile(player_id)?);
+            }
+        }
+        let sidecar = crate::recorded_diagnostics::RecordedRuleTimeline {
+            schema_version: 1,
+            replay_artifact: name,
+            seed: options.seed,
+            final_tick: game.tick_count(),
+            profiles,
+            timeline: &recorded_rules,
+        };
+        let json = serde_json::to_vec(&sidecar).map_err(|error| error.to_string())?;
+        if json.len() > 16 * 1024 * 1024 {
+            return Err("AI diagnostics sidecar exceeded 16 MiB".into());
+        }
+        fs::write(PathBuf::from(directory).join("ai-diagnostics.json"), json)
+            .map_err(|error| error.to_string())?;
+    }
 
     let alive = objective.alive_player_ids();
     let end_reason = objective.end_reason();

@@ -56,6 +56,14 @@ pub(super) fn advance_moving_units(
     let mut blockers = UnitBlockers::new(entities);
     let wire_tiles = super::barbed_wire::tiles(map, entities);
     for id in entities.ids() {
+        if entities.get(id).is_some_and(|e| {
+            e.kind == EntityKind::MortarTeam
+                && matches!(e.order(), Order::AttackMove(_))
+                && (e.target_id().is_some()
+                    || e.combat.as_ref().is_some_and(|c| c.mortar_aim.is_some()))
+        }) {
+            continue;
+        }
         let barrage_target = entities.get(id).and_then(barrage_maneuver_target);
         if let Some(target) = barrage_target {
             if entities

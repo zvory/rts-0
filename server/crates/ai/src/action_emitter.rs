@@ -3,6 +3,17 @@ use rts_sim::game::command::SimCommand;
 
 pub(crate) fn emit_request(request: AiActionRequest) -> SimCommand {
     match request {
+        AiActionRequest::FormationMove {
+            units,
+            points,
+            attack_move,
+            queued,
+        } => SimCommand::FormationMove {
+            units,
+            points,
+            attack_move,
+            queued,
+        },
         AiActionRequest::Move {
             units,
             x,

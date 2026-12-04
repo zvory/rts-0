@@ -22,6 +22,10 @@ Refresh a capsule's section pointers when the design document's structure change
 
 - For requests to investigate, review, audit, scout, or confirm, inspect and report. Keep the pass
   read-only unless the user also requests a change.
+- Sprite generation and visual-review requests stay local: prepare candidates, focused checks,
+  and a playable Lab link, but do not create a PR, push, arm auto-merge, or merge merely to ask
+  for appearance review. Run the PR delivery workflow only when the user requests integration.
+  This exception overrides the general build/change/fix delivery rules below.
 - A request to build, change, or fix authorizes the complete normal delivery workflow: make the
   in-scope edits, run focused non-destructive validation, commit and push the task branch, open an
   owned PR, arm auto-merge, and wait for the PR to merge.
@@ -146,6 +150,11 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
   shadow boxes. Calibrate generated views against a named, stable body feature rather than
   their whole outlines; review heading changes at a fixed world anchor and camera. Follow
   [shared-model size and shadows](docs/design/unit-pose-guides.md#shared-model-size-and-shadows).
+- Generated building art: follow [the building sprite workflow](docs/design/building-sprite-generation.md).
+  Use an editable model and grid-aligned guide, natural materials with magenta designated paint
+  on transparency, registered model shadows/contact supports, and terrain integration reviewed
+  in actual game screenshots on grass and sand. Replace old background-key/whole-white recipes;
+  preserve exact historical sources and prompts as provenance.
 - Generated sprites: only the user may approve appearance. Agents may reject candidates for
   defects but must never grant visual approval. Keep fresh generations labeled candidates;
   obtain explicit user visual approval before calling them approved, multiplying them into a

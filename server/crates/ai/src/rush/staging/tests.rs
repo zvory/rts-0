@@ -22,18 +22,18 @@ fn frame(start: &StartPayload, snapshot: &Snapshot) -> AiFrame {
 }
 
 fn step(
-    waves: &mut RushWaves,
+    waves: &mut RushArmy,
     start: &StartPayload,
     snapshot: &Snapshot,
     target: Point,
 ) -> Vec<AiActionRequest> {
     let frame = frame(start, snapshot);
     let mut actions = AiActions::for_frame(&frame);
-    waves.step(&frame, target, &mut actions);
+    waves.command_army(&frame, target, &mut actions);
     actions.into_requests()
 }
 
-fn assemble(snapshot: &mut Snapshot, waves: &RushWaves) {
+fn assemble(snapshot: &mut Snapshot, waves: &RushArmy) {
     for entity in &mut snapshot.entities {
         if let Some(slot) = waves.slots.get(&entity.id) {
             entity.x = slot.0;
@@ -59,7 +59,7 @@ fn waves_wait_for_ninety_percent_then_require_five_arrivals_without_retasking_ol
         (enemy.start_tile.0 as f32 + 0.5) * size,
         (enemy.start_tile.1 as f32 + 0.5) * size,
     );
-    let mut waves = RushWaves::default();
+    let mut waves = RushArmy::default();
     let rally = waves.rally(&frame, 2, target).unwrap();
     assert!((distance(rally, target) / size - 20.0).abs() < 0.001);
     let specimen = snapshot
@@ -216,7 +216,7 @@ fn panzerfausts_stage_on_a_parallel_line_three_tiles_behind_front_infantry() {
         (enemy.start_tile.0 as f32 + 0.5) * size,
         (enemy.start_tile.1 as f32 + 0.5) * size,
     );
-    let mut waves = RushWaves::default();
+    let mut waves = RushArmy::default();
     waves.rally(&initial, 2, target).unwrap();
     let specimen = snapshot
         .entities
@@ -266,25 +266,25 @@ fn barracks_rally_and_new_recruits_attack_move_to_staging_before_wave_unlock() {
     let mut actions = AiActions::for_frame(&frame);
     strategy.step(&frame, &mut actions);
     let requests = actions.into_requests();
-    let rally = strategy.waves.plan.unwrap().1.center;
+    let rally = strategy.army.plan.unwrap().1.center;
     assert!(requests.iter().any(|action| matches!(action,
         AiActionRequest::SetRally { building: 900, x, y, kind: rts_sim::game::entity::RallyKind::AttackMove, queued: false }
         if (*x, *y) == rally
     )));
-    for (id, slot) in &strategy.waves.slots {
+    for (id, slot) in &strategy.army.slots {
         assert!(requests.iter().any(|action| matches!(action,
             AiActionRequest::AttackMove { units, x, y, queued: false }
             if units == &vec![*id] && (*x, *y) == *slot
         )));
     }
-    assert!(!strategy.waves.first_wave_launched);
+    assert!(!strategy.army.first_wave_launched);
 }
 
 #[test]
 fn pullback_owns_only_riflemen_approaching_staging_and_resumes_the_slot() {
     let (start, mut snapshot) = fixture();
     let target = (2000.0, 2000.0);
-    let mut waves = RushWaves::default();
+    let mut waves = RushArmy::default();
     waves.rally(&frame(&start, &snapshot), 2, target).unwrap();
     let rifle = snapshot
         .entities
@@ -346,7 +346,7 @@ fn handoff_is_armed_by_the_fifth_successful_wave_and_later_waves_do_not_delay_it
     let (start, mut snapshot) = fixture();
     snapshot.upgrades.push("methamphetamines".into());
     let target = (2000.0, 2000.0);
-    let mut waves = RushWaves::default();
+    let mut waves = RushArmy::default();
     waves.rally(&frame(&start, &snapshot), 2, target).unwrap();
     let specimen = snapshot
         .entities
@@ -391,7 +391,7 @@ fn losing_the_engineer_arms_a_fixed_recovery_delay_and_suspends_new_waves() {
     assert!(!strategy.handoff_due(u32::MAX));
     strategy.observe_engineer(20_010, false);
     strategy.observe_engineer(20_020, false);
-    assert!(strategy.waves.launches_suspended);
+    assert!(strategy.army.launches_suspended);
     assert!(!strategy.handoff_due(20_010 + HANDOFF_DELAY_TICKS - 1));
     assert!(strategy.handoff_due(20_010 + HANDOFF_DELAY_TICKS));
 }
@@ -401,7 +401,7 @@ fn recovery_grace_keeps_a_ready_cohort_from_launching_just_before_handoff() {
     let (start, mut snapshot) = fixture();
     snapshot.upgrades.push("methamphetamines".into());
     let target = (2000.0, 2000.0);
-    let mut waves = RushWaves::default();
+    let mut waves = RushArmy::default();
     waves.rally(&frame(&start, &snapshot), 2, target).unwrap();
     waves.suspend_launches();
     step(&mut waves, &start, &snapshot, target);
@@ -417,7 +417,7 @@ fn recovery_grace_keeps_a_ready_cohort_from_launching_just_before_handoff() {
 fn staging_defense_supports_the_cohort_then_regroups_without_retasking_other_units() {
     let (start, mut snapshot) = fixture();
     let target = (2000.0, 2000.0);
-    let mut waves = RushWaves::default();
+    let mut waves = RushArmy::default();
     waves.rally(&frame(&start, &snapshot), 2, target).unwrap();
     step(&mut waves, &start, &snapshot, target);
     assemble(&mut snapshot, &waves);

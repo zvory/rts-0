@@ -93,6 +93,7 @@ pub mod kinds {
     pub const DEPOT: &str = "depot";
     pub const BARRACKS: &str = "barracks";
     pub const TRAINING_CENTRE: &str = "training_centre";
+    pub const OBSERVATION_POST: &str = "observation_post";
     pub const ENGINEERING_COMPLEX: &str = "engineering_complex";
     pub const FACTORY: &str = "factory";
     pub const STEELWORKS: &str = "steelworks";
@@ -206,6 +207,7 @@ pub mod upgrades {
     pub const ARTILLERY_UNLOCK: &str = "artillery_unlock";
     pub const BALLISTIC_TABLES: &str = "ballistic_tables";
     pub const TANK_PLUS: &str = "tank_plus";
+    pub const MORTAR_AUTOCAST: &str = "mortar_autocast";
     pub const SMOKE_PLUS: &str = "smoke_plus";
     pub const SCOUT_PLANE_UNLOCK: &str = "scout_plane_unlock";
     pub const TECHNIQUE_CHARGE: &str = "technique_charge";
@@ -225,6 +227,7 @@ pub mod upgrades {
         BALLISTIC_TABLES,
         TANK_UNLOCK,
         TANK_PLUS,
+        MORTAR_AUTOCAST,
         SMOKE_PLUS,
         SCOUT_PLANE_UNLOCK,
         TECHNIQUE_CHARGE,
@@ -462,6 +465,7 @@ const KIND_CODES: &[(&str, u8)] = &[
     (kinds::DEPOT, 7),
     (kinds::BARRACKS, 8),
     (kinds::TRAINING_CENTRE, 9),
+    (kinds::OBSERVATION_POST, 42),
     (kinds::FACTORY, 10),
     (kinds::STEEL, 11),
     (kinds::OIL, 12),
@@ -602,6 +606,7 @@ const UPGRADE_CODES: &[(&str, u8)] = &[
     (upgrades::BALLISTIC_TABLES, 7),
     (upgrades::ENTRENCHMENT, 8),
     (upgrades::TANK_PLUS, 13),
+    (upgrades::MORTAR_AUTOCAST, 5),
     (upgrades::SMOKE_PLUS, 9),
     (upgrades::SCOUT_PLANE_UNLOCK, 11),
     (upgrades::DAO_WIND, 14),
@@ -852,6 +857,7 @@ fn kind_vocabulary() -> BTreeMap<&'static str, &'static str> {
         ("DEPOT", kinds::DEPOT),
         ("BARRACKS", kinds::BARRACKS),
         ("TRAINING_CENTRE", kinds::TRAINING_CENTRE),
+        ("OBSERVATION_POST", kinds::OBSERVATION_POST),
         ("ENGINEERING_COMPLEX", kinds::ENGINEERING_COMPLEX),
         ("FACTORY", kinds::FACTORY),
         ("STEELWORKS", kinds::STEELWORKS),
@@ -954,6 +960,7 @@ fn upgrade_vocabulary() -> BTreeMap<&'static str, &'static str> {
         ("ARTILLERY_UNLOCK", upgrades::ARTILLERY_UNLOCK),
         ("BALLISTIC_TABLES", upgrades::BALLISTIC_TABLES),
         ("TANK_PLUS", upgrades::TANK_PLUS),
+        ("MORTAR_AUTOCAST", upgrades::MORTAR_AUTOCAST),
         ("SMOKE_PLUS", upgrades::SMOKE_PLUS),
         ("SCOUT_PLANE_UNLOCK", upgrades::SCOUT_PLANE_UNLOCK),
         ("DAO_WIND", upgrades::DAO_WIND),
@@ -1269,6 +1276,7 @@ fn event_slot_schemas() -> BTreeMap<&'static str, Vec<SlotField>> {
                 field(2, "y"),
                 field(3, "radiusTiles"),
                 field(4, "delayTicks"),
+                field(5, "tentative"),
             ],
         ),
         (

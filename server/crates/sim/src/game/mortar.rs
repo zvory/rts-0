@@ -1,7 +1,10 @@
 use rts_rules::math::{Coord, GameplayMath as _};
+#[path = "mortar_autocast.rs"]
+mod autocast;
 #[path = "mortar_launch.rs"]
 mod launch;
-use launch::emit_launch;
+pub(in crate::game) use autocast::{advance, set_autocast};
+pub(crate) use launch::emit_launch;
 
 use std::collections::HashMap;
 
@@ -227,6 +230,7 @@ impl MortarShellStore {
                         )
                     {
                         player_events.push(Event::MortarWarning {
+                            tentative: false,
                             x: shell.x.to_world(),
                             y: shell.y.to_world(),
                             radius_tiles: config::MORTAR_OUTER_RADIUS_TILES,

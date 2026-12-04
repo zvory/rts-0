@@ -1,19 +1,11 @@
 import { KIND } from "../protocol.js";
 import { loadWorkerSafeTexture } from "./raster_primitives.js";
 import { lightenColor } from "./shared.js";
-import { rocketProjectilePose, drawRocketProjectileTrail } from "./panzerfaust_feedback.js";
-
-export const ROCKET_COUNT = 16;
-export const ROCKET_LENGTH = 8.5;
-
-// Mirrors rules::balance::rocket_rack_slot. Coordinates refer to the enlarged truck.
-export function rocketRackSlot(index) {
-  const column = Math.floor(index / 6);
-  const row = index % 6 + (column === 2 ? 1 : 0);
-  return { x: -3.5 - column * 9.8, y: -7.9 + row * 2.8 };
-}
-
-export const rocketFlightPose = rocketProjectilePose;
+import {rocketFlightPose,rocketRackSlot,drawRocketExhaust} from './rocket_truck_flight.js';
+export {rocketFlightPose,rocketRackSlot};
+import {ROCKET_BARRAGE_ROCKETS} from '../config.js';
+export const ROCKET_COUNT=ROCKET_BARRAGE_ROCKETS;
+export const ROCKET_LENGTH=8.1;
 
 export class RocketTruckVisuals {
   constructor({ pixi, unitLayer, projectileLayer, trackAsset }) {
@@ -25,7 +17,7 @@ export class RocketTruckVisuals {
     this.texture = null;
     this.destroyed = false;
     trackAsset("rocket-truck-projectile", loadWorkerSafeTexture(pixi,
-      "/assets/rigs/rocket-truck-preview/rocket.png").then(texture => {
+      "/assets/rigs/rocket-truck-gameplay-v1/projectile.png").then(texture => {
       if (this.destroyed) { texture.destroy(true); return null; }
       this.texture = texture;
       return texture;
@@ -35,16 +27,16 @@ export class RocketTruckVisuals {
   sprite() {
     const sprite = new this.pixi.Sprite(this.texture);
     // Preserve the generated PNG unchanged; anchor at the painted rocket's centre.
-    sprite.anchor.set(887 / 1774, 479 / 887);
-    sprite.scale.set(ROCKET_LENGTH / 1535);
+    sprite.anchor.set(.5,.5);
+    sprite.scale.set(.5);
     return sprite;
   }
 
-  update(entities, shells, colors, now, graphics) {
+  update(entities, shells, colors, now, graphics, options = {}) {
     if (!this.texture || this.destroyed) return;
     const seen = new Set();
     for (const entity of entities) {
-      if (entity.kind !== KIND.ROCKET_LAUNCHER || entity.visionOnly) continue;
+      if (options.directionalRacks || entity.kind !== KIND.ROCKET_LAUNCHER || entity.visionOnly) continue;
       seen.add(entity.id);
       let rack = this.racks.get(entity.id);
       if (!rack) {
@@ -85,12 +77,12 @@ export class RocketTruckVisuals {
         this.projectileLayer.addChild(sprite);
         this.projectiles.set(key, sprite);
       }
-      const pose = rocketFlightPose(shot, now);
+      const pose = rocketFlightPose(shot, now, options.projectPoint);
       sprite.position.set(pose.x, pose.y);
       sprite.rotation = pose.facing;
       sprite.tint = lightenColor(colors.get(shot.owner) ?? 0x6d89b8, 0.18);
       sprite.alpha = pose.travelFade;
-      drawRocketProjectileTrail(graphics, pose);
+      drawRocketExhaust(graphics, pose);
     }
     for (const [key, sprite] of this.projectiles) {
       if (flying.has(key)) continue;

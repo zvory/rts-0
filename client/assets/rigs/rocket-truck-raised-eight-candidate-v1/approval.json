@@ -1,0 +1,9 @@
+{
+  "scope": "Generated empty-truck and separate rocket source sheets only; loaded composition is a new local review",
+  "userStatement": "Okay, those look good ... could you give me a lab link and some screenshots ... missiles ... loaded in",
+  "date": "2026-12-03",
+  "sha256": {
+    "sources/truck-eight.png": "4beb11afa70c834361de4e6c8596f67305904878bf10eb098a37f31d15fa997c",
+    "sources/rocket-eight.png": "faf49b773208d2d91b743c3db305fda640e2aa63ae7b80172e59161a7a884671"
+  }
+}

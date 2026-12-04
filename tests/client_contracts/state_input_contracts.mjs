@@ -1499,8 +1499,8 @@ function buttonByLabel(card, label) {
   clickTarget(targetedInput, { x: 304, y: 304 });
   lastSent = sentCommands[sentCommands.length - 1];
   assert(
-    lastSent.c === "clearObstacleArea" && lastSent.target === 100,
-    "A-clicking a visible neutral Tank Trap requests an authoritative clear-area order",
+    lastSent.c === "attack" && lastSent.tankTrapCluster === true && lastSent.target === 100,
+    "A-clicking a visible neutral Tank Trap requests a captured attack queue",
   );
 
   targetedInput.clientIntent.beginCommandTarget("attack");
@@ -1508,8 +1508,8 @@ function buttonByLabel(card, label) {
   targetedInput._rememberedEntityAtScreen = () => ({ id: 101, owner: 0, kind: KIND.TANK_TRAP });
   clickTarget(targetedInput, { x: 312, y: 312 }, { shiftKey: true });
   lastSent = sentCommands[sentCommands.length - 1];
-  assert(lastSent.c === "clearObstacleArea" && lastSent.target === 101 && lastSent.queued === true,
-    "A-clicking a remembered Tank Trap requests one queued authoritative clear-area order");
+  assert(lastSent.c === "attack" && lastSent.tankTrapCluster === true && lastSent.target === 101 && lastSent.queued === true,
+    "A-clicking a remembered Tank Trap requests one queued captured attack list");
   targetedInput._rememberedEntityAtScreen = () => null;
 
   targetedInput.clientIntent.beginCommandTarget("attack");

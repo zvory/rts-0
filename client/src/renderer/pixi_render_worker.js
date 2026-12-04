@@ -154,6 +154,7 @@ async function initialize(message) {
   }
   await renderer.waitForDoodadAssets();
   if (surface === "mapEditor") {
+    renderer.setExperimentalGraphicsEnabled(true);
     adapter = new MapEditorWorkerRenderer(renderer);
   } else {
     adapter = new PixiPresentationAdapter(parent, {

@@ -3,9 +3,37 @@ import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { composeTeamPaintRgba, loadTeamPaintTexture, teamPaintTextureFor, destroyTeamPaintTextures } from '../../client/src/renderer/rigs/team_paint.js';
 import { createLiveFrameStrips } from '../../client/src/renderer/rigs/frame_strip_routing.js';
-import { liveUnitIconMarkupFor } from '../../client/src/renderer/rigs/unit_icon_sources.js';
+import { liveUnitIconMarkupFor, mountLiveUnitIcon } from '../../client/src/renderer/rigs/unit_icon_sources.js';
 import { renderFrameStripUnit } from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import { installFakePixi } from './pixi_fakes.mjs';
+import { supportWeaponTeamColor } from '../../client/src/renderer/rigs/support_weapon_team_color.js';
+import { PLAYER_PALETTE } from '../../client/src/config/player_palette_mirror.js';
+
+assert.equal(supportWeaponTeamColor('#009e73', 'anti_tank_gun'), 0x00674b);
+assert.equal(supportWeaponTeamColor('#009e73', 'mortar_team'), 0x66c5ab);
+for (const color of PLAYER_PALETTE) {
+  const owner = Number.parseInt(color.slice(1), 16);
+  const dark = supportWeaponTeamColor(owner, 'anti_tank_gun');
+  const light = supportWeaponTeamColor(color, 'mortar_team');
+  for (const shift of [16, 8, 0]) {
+    assert.ok(((dark >> shift) & 255) <= ((owner >> shift) & 255));
+    assert.ok(((light >> shift) & 255) >= ((owner >> shift) & 255));
+  }
+  assert.notEqual(dark, light, 'every player palette retains distinct support-weapon paint values');
+  assert.equal(supportWeaponTeamColor(color, 'tank'), owner, 'other units keep their owner tint');
+  for (const [kind, tint] of [['anti_tank_gun', dark], ['mortar_team', light]]) {
+    const icon = liveUnitIconMarkupFor(kind, { teamColor: color });
+    const channels = [16, 8, 0].map(shift => ((tint >> shift) & 255) / 255);
+    assert.ok(icon.includes(`values="${channels[0]} 0 0 0 0 0 ${channels[1]}`),
+      `${kind} HUD portrait uses the same role tint as gameplay`);
+    const root = { innerHTML: '', querySelectorAll: () => [], replaceChildren() { this.innerHTML = ''; } };
+    const mounted = mountLiveUnitIcon(root, kind, { teamColor: color, reducedMotion: true });
+    assert.ok(root.innerHTML.includes(`values="${channels[0]} 0 0 0 0 0 ${channels[1]}`),
+      `${kind} animated icon uses the same role tint exactly once`);
+    mounted.destroy();
+    assert.equal(root.innerHTML, '');
+  }
+}
 
 const fixed = new Uint8ClampedArray([180, 120, 80, 255, 0, 0, 0, 0, 30, 40, 50, 90]);
 const paint = new Uint8ClampedArray([0, 0, 0, 0, 210, 210, 210, 255, 180, 180, 180, 80]);
@@ -111,12 +139,14 @@ try {
   assert.equal(created.length, 3, 'neutral and two shared palettes; no per-entity texture');
   assert.deepEqual([...r.source.resource.data.slice(4)], [...pixels.slice(4, 8)], 'gold attack pixels never receive player tint');
   assert.deepEqual([...original.source.resource.data.slice(0, 4)], [...pixels.slice(0, 4)], 'item glow keeps the neutral source');
+  const rolePalettes = new Map(['anti_tank_gun', 'mortar_team'].map(kind =>
+    [kind, teamPaintTextureFor(original, supportWeaponTeamColor(0x009e73, kind))]));
   const restorePixi = installFakePixi();
   try {
     const strip = { frameWidth: 1, frameHeight: 1, frameCount: 1, teamPaint: { baseRow: 2, paintRow: 3 } };
     const renderer = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() }, layers: { units: new PIXI.Container() } };
-    const draw = (id, silhouetteShadow, teamColor) => renderFrameStripUnit(renderer,
-      { id, kind: 'warrior', x: 0, y: 0 }, strip, original,
+    const draw = (id, silhouetteShadow, teamColor, kind = 'warrior') => renderFrameStripUnit(renderer,
+      { id, kind, x: 0, y: 0 }, strip, original,
       { poolName: 'units', layerName: 'units', silhouetteShadow, renderContext: { teamColor } });
     const body = draw(1, false, 0xff0000);
     const shadow = draw(2, true, 0xff0000);
@@ -127,6 +157,14 @@ try {
     const recolored = draw(1, false, 0x0000ff);
     assert.equal(recolored.texture, b);
     assert.equal(body._destroyed, true, 'owner color changes release the prior instance');
+    for (const [id, kind] of [[3, 'anti_tank_gun'], [4, 'mortar_team']]) {
+      const roleBody = draw(id, false, 0x009e73, kind);
+      const expected = rolePalettes.get(kind);
+      assert.equal(roleBody.texture, expected, `${kind} frame strip selects the role palette`);
+      assert.equal(draw(id, false, 0x009e73, kind), roleBody, 'role tint reuses the existing instance');
+      assert.deepEqual([...roleBody.texture.source.resource.data.slice(4)], [...pixels.slice(4, 8)],
+        'role tint preserves fixed material pixels and alpha');
+    }
     for (const instance of renderer._liveRigPools.units.values()) instance.destroy();
   } finally { restorePixi(); }
   const atlas = await loadTeamPaintTexture(pixi, { image: '/component-atlas.png', frameWidth: 1,

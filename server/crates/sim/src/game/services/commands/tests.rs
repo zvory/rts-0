@@ -13,12 +13,12 @@ use crate::game::ScoreState;
 use crate::protocol::terrain;
 
 mod abilities;
-mod artillery_point_fire_queue;
 mod barbed_wire;
 mod build;
 mod command_budget;
 mod construction_cancel;
 mod mortar_setup;
+mod observation_post;
 mod orders;
 mod production;
 mod production_repeat;
