@@ -352,7 +352,7 @@ pub const UNITS: &[UnitDef] = &[
         kind: EntityKind::Artillery,
         stats: balance::UnitStats {
             hp: 200,
-            dmg: 0,
+            dmg: 200,
             range_tiles: balance::ARTILLERY_MAX_RANGE_TILES as f32,
             cooldown: balance::ARTILLERY_RELOAD_TICKS,
             speed: 1.6,
@@ -364,7 +364,7 @@ pub const UNITS: &[UnitDef] = &[
             radius: balance::ARTILLERY_SELECTION_RADIUS_PX,
         },
         armor_class: ArmorClass::Small,
-        weapon: WeaponClass::None,
+        weapon: WeaponClass::AntiTank,
         trained_at: Some(EntityKind::Steelworks),
         train_requirement: TechRequirement::All(STEELWORKS_REQUIRED),
     },

@@ -407,7 +407,7 @@ const DEFAULT_WORKER_BUILDABLES: &[EntityKind] = &[
     EntityKind::BarbedWire,
 ];
 
-const ARTILLERY_ABILITY_CARRIERS: &[EntityKind] = &[EntityKind::Artillery];
+const ARTILLERY_ABILITY_CARRIERS: &[EntityKind] = &[];
 const ROCKET_LAUNCHER_ABILITY_CARRIERS: &[EntityKind] = &[EntityKind::RocketLauncher];
 const SCOUT_PLANE_COMMAND_CAR_CARRIER: EntityKind = EntityKind::CommandCar;
 const SCOUT_PLANE_ABILITY_CARRIERS: &[EntityKind] = &[SCOUT_PLANE_COMMAND_CAR_CARRIER];
@@ -555,7 +555,7 @@ const DEFAULT_ABILITIES: [AbilityCatalogEntry; 9] = [
         upgrade_requirement: None,
         queue_policy: AbilityQueuePolicy::QueueSkipIfNotReady,
         autocast: false,
-        command_card: true,
+        command_card: false,
         protocol_code: 4,
         order_stage_code: 10,
     },

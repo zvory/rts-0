@@ -76,9 +76,7 @@ function card(kind, signature, slots, extras = {}) {
 }
 
 function hiddenPlaytestCommand(slot) {
-  return slot.id === `train:${KIND.ARTILLERY}` ||
-    slot.id === `research:${UPGRADE.ARTILLERY_UNLOCK}` ||
-    slot.id === `research:${UPGRADE.BALLISTIC_TABLES}`;
+  return slot.id === `research:${UPGRADE.BALLISTIC_TABLES}`;
 }
 
 function renderedDescriptor(descriptor, slotIndex) {
@@ -188,7 +186,7 @@ export function buildCommandCardContextCatalog() {
     { id: "engineering-complex", card: buildCommandCardDescriptors(ctx([baseEntities[3]], { upgrades: [] })) },
     {
       id: "engineering-complex-artillery",
-      label: "Engineering Complex (Artillery researched)",
+      label: "Engineering Complex (Heavy Guns researched)",
       card: buildCommandCardDescriptors(ctx([baseEntities[3]], {
         upgrades: [UPGRADE.ARTILLERY_UNLOCK],
       })),

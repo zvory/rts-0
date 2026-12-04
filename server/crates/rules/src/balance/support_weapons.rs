@@ -55,12 +55,12 @@ pub const PANZERFAUST_TRAVEL_TICKS: u32 = TICK_HZ / 2;
 pub const METHAMPHETAMINES_PANZERFAUST_WINDUP_TICKS: u16 =
     (PANZERFAUST_WINDUP_TICKS * 3).div_ceil(4);
 
-pub const ARTILLERY_SETUP_TICKS: u16 = (TICK_HZ as u16) * 6;
-pub const ARTILLERY_RELOAD_TICKS: u32 = TICK_HZ * 6;
+pub const ARTILLERY_SETUP_TICKS: u16 = ANTI_TANK_GUN_SETUP_TICKS;
+pub const ARTILLERY_RELOAD_TICKS: u32 = TICK_HZ * 5;
 pub const ARTILLERY_SHELL_DELAY_TICKS: u32 = TICK_HZ * 5;
-pub const ARTILLERY_MIN_RANGE_TILES: u32 = 10;
+pub const ARTILLERY_MIN_RANGE_TILES: u32 = 0;
 pub const ARTILLERY_MAX_RANGE_TILES: u32 = 35;
-pub const ARTILLERY_FIELD_OF_FIRE_RAD: f32 = 30.0_f32 * std::f32::consts::PI / 180.0;
+pub const ARTILLERY_FIELD_OF_FIRE_RAD: f32 = ANTI_TANK_GUN_FIELD_OF_FIRE_RAD;
 pub const ARTILLERY_AMMO_COST_STEEL: u32 = 0;
 pub const ARTILLERY_INNER_RADIUS_TILES: f32 = 2.0 / 3.0;
 pub const ARTILLERY_OUTER_RADIUS_TILES: f32 = 2.0;
@@ -80,7 +80,7 @@ pub const fn support_weapon_teardown_ticks(kind: EntityKind) -> Option<u16> {
     match kind {
         EntityKind::MachineGunner => Some(MACHINE_GUNNER_SETUP_TICKS),
         EntityKind::AntiTankGun => Some(ANTI_TANK_GUN_TEARDOWN_TICKS),
-        EntityKind::Artillery => Some(ARTILLERY_SETUP_TICKS),
+        EntityKind::Artillery => Some(ANTI_TANK_GUN_TEARDOWN_TICKS),
         _ => None,
     }
 }
@@ -149,7 +149,7 @@ mod tests {
         );
         assert_eq!(
             support_weapon_teardown_ticks(EntityKind::Artillery),
-            Some(ARTILLERY_SETUP_TICKS)
+            Some(ANTI_TANK_GUN_TEARDOWN_TICKS)
         );
         assert_eq!(support_weapon_setup_ticks(EntityKind::Rifleman), None);
         assert_eq!(support_weapon_teardown_ticks(EntityKind::Rifleman), None);

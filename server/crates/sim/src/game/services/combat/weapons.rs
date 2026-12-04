@@ -182,7 +182,8 @@ pub(super) fn deployed_weapon_ready_to_fire(entities: &mut EntityStore, id: u32)
     let Some(e) = entities.get_mut(id) else {
         return false;
     };
-    if e.shop_item_active(crate::game::ability::AbilityKind::Haste)
+    if (e.kind != EntityKind::Artillery
+        && e.shop_item_active(crate::game::ability::AbilityKind::Haste))
         || !requires_weapon_setup(e.kind)
         || e.kind == EntityKind::AntiTankGun
     {
@@ -268,8 +269,10 @@ pub(super) fn moving_fire_miss_chance(_e: &Entity) -> f32 {
 }
 
 fn support_weapon_attack_move_waiting_without_target(e: &Entity) -> bool {
-    matches!(e.kind, EntityKind::MachineGunner | EntityKind::AntiTankGun)
-        && matches!(e.order(), Order::AttackMove(_))
+    matches!(
+        e.kind,
+        EntityKind::MachineGunner | EntityKind::AntiTankGun | EntityKind::Artillery
+    ) && matches!(e.order(), Order::AttackMove(_))
         && e.move_phase() != Some(MovePhase::Arrived)
         && matches!(
             e.weapon_setup(),
@@ -331,7 +334,8 @@ pub(super) fn anti_tank_gun_target_inside_field_of_fire(e: &Entity, target_angle
 
 /// Automatic retention only constrains deployed anti-tank guns to their fixed firing field.
 pub(super) fn auto_retention_target_inside_field_of_fire(e: &Entity, target_angle: f32) -> bool {
-    e.kind != EntityKind::AntiTankGun || anti_tank_gun_target_inside_field_of_fire(e, target_angle)
+    !matches!(e.kind, EntityKind::AntiTankGun | EntityKind::Artillery)
+        || anti_tank_gun_target_inside_field_of_fire(e, target_angle)
 }
 
 fn anti_tank_gun_field_center(e: &Entity) -> Option<f32> {

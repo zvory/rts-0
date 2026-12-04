@@ -884,16 +884,16 @@ function nearPoint(call, point, epsilon = 0.001) {
   _drawSelectedUnitRanges.call({ _feedbackGfx: rangeGfx, _map: { tileSize: 32 } }, feedbackView);
   assert(rangeGfx.calls.some((call) => call[0] === "lineTo"), "lab P2 selected units draw range rings");
   assert(
-    !rangeGfx.calls.some((call) => call[0] === "arc"),
-    "selected artillery use a regular maximum-range circle instead of a field-of-fire wedge",
+    rangeGfx.calls.some((call) => call[0] === "arc"),
+    "selected Big Gun shows its deployed field of fire",
   );
   assert(
     rangeGfx.calls.some((call) => call[0] === "lineStyle" && call[1] === 1 && call[3] === 0.68),
     "selected unit range rings draw at doubled opacity",
   );
   assert(
-    rangeGfx.calls.filter((call) => call[0] === "beginFill").length === 1,
-    "only the mortar annulus is tinted; the regular artillery range indicator remains unfilled",
+    rangeGfx.calls.filter((call) => call[0] === "beginFill").length === 2,
+    "Mortar and Big Gun firing fields are tinted",
   );
   assert(
     rangeGfx.calls.some((call) => call[0] === "lineTo" && call[1] > 446 && Math.abs(call[2] - 96) < 8),
@@ -1006,8 +1006,8 @@ function nearPoint(call, point, epsilon = 0.001) {
   );
   assert(
     disabledRangeGfx.calls.filter((call) => call[0] === "lineStyle" && call[3] === 0.68).length === 1 &&
-      !disabledRangeGfx.calls.some((call) => call[0] === "arc"),
-    "only the selected tank keeps its regular range visible when unit ranges are disabled",
+      disabledRangeGfx.calls.some((call) => call[0] === "arc"),
+    "selected tank range and support-weapon fields remain visible when regular unit ranges are disabled",
   );
 
   const setupGfx = new RecordingGraphics();

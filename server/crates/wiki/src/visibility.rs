@@ -9,8 +9,6 @@ const HIDDEN: &[&str] = &[
     "ekat",
     "golem",
     "zamok",
-    "artillery",
-    "artillery_unlock",
     "ballistic_tables",
     "healing_seal",
     "healingSeal",
