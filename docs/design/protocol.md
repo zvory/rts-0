@@ -2242,7 +2242,7 @@ privacy gates also protect line vertices.
 Engineering Complex research `mortar_autocast` uses compact upgrade code 5.
 Mortar Fire supports `setAutocast` after research; manual fire needs no research.
 `mortarWarning` appends boolean `tentative` at compact slot 5. During the one-second
-aim lock it is true, with a refreshed three-tick lifetime and 40% opacity. At launch
-it is false and uses normal shell flight time. Tentative warnings reveal only landing
+aim lock it is true, with a refreshed three-tick lifetime and a normal-opacity outer dotted
+circle only. At launch it is false and uses normal shell flight time. Tentative warnings reveal only landing
 points currently visible to the receiving team, or the firing team's own aim; they
 never expose an enemy shooter id. Stopping refreshes makes canceled markers expire.

@@ -3230,6 +3230,6 @@ The normal Rocket Truck uses the user-reviewed sixteen-heading painted truck, un
 ### Mortar Autocast indicators
 
 During the automatic one-second ground-point lock, refreshed tentative mortar warnings render
-at 40% normal opacity with no projectile. They expire after three ticks when canceled; launch
-replaces them with the normal impact warning and shell animation. The Mortar Fire context toggle
+as only the outer dotted circle at normal opacity, with no inner circle, crosshair, or projectile.
+They expire after three ticks when canceled; launch replaces them with the normal impact warning and shell animation. The Mortar Fire context toggle
 is available after Mortar Autocast research, while manual Fire remains available before research.

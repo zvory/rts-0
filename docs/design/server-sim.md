@@ -2418,7 +2418,8 @@ throughout aiming, including launch. Launched shells remain committed.
 The locked aim is serialized in entity combat state as `mortar_aim` (ground point, origin,
 start tick), and restored with checkpoints. It is never projected as an enemy shooter id.
 During aiming, `mortarWarning` carries `tentative: true` and a short refreshed three-tick
-lifetime. Its marker uses 40% of normal opacity and expires promptly after cancellation.
+lifetime. Its marker uses the outer dotted circle at normal opacity, omits the inner circle and
+crosshair, and expires promptly after cancellation.
 At launch it is replaced by the normal marker and projectile; no projectile appears early.
 Warnings reveal only landing points currently visible to the receiving team, or the firing
 team's own aim. Compact `mortarWarning` appends boolean `tentative` at slot 5; ordinary
