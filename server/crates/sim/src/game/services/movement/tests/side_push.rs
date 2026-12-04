@@ -79,7 +79,9 @@ fn infantry_side_push_respects_wall_clearance() {
     let mut entities = EntityStore::new();
     let (x, _) = map.tile_center(20, 20);
     let worker_radius = config::unit_stats(EntityKind::Worker).unwrap().radius;
-    let gunner_radius = config::unit_stats(EntityKind::MachineGunner).unwrap().radius;
+    let gunner_radius = config::unit_stats(EntityKind::MachineGunner)
+        .unwrap()
+        .radius;
     let y = 21.0 * config::TILE_SIZE as f32 - worker_radius - 0.1;
     let mover_y = y - (gunner_radius - worker_radius);
     let mover = entities

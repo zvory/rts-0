@@ -57,8 +57,14 @@ fn replay_238_rifleman_corner_map() -> Replay238Layout {
     // repathing toward the adjacent grass tile at (82.5, 10.5).
     // Preserve the replay's contact direction while clearing the rock with the current body.
     let radius_scale = config::unit_stats(EntityKind::Rifleman).map_or(1.0, |s| s.radius / 9.0);
-    let corner = (86.0 * config::TILE_SIZE as f32, 10.0 * config::TILE_SIZE as f32);
-    let start = (corner.0 + 3.293 * radius_scale, corner.1 - 8.640 * radius_scale);
+    let corner = (
+        86.0 * config::TILE_SIZE as f32,
+        10.0 * config::TILE_SIZE as f32,
+    );
+    let start = (
+        corner.0 + 3.293 * radius_scale,
+        corner.1 - 8.640 * radius_scale,
+    );
     let goal = (2640.0, 336.0);
     let start_tile = (86, 9);
     if let Some(slot) = map.starts.get_mut(0) {

@@ -3157,7 +3157,10 @@ fn steering_candidate_rejected_when_body_would_clip_building() {
         .expect("depot spawn");
     let rect = building_rect_for_footprint(EntityKind::Depot, 10, 10).expect("depot rect");
     let radius_scale = config::unit_stats(EntityKind::Rifleman).unwrap().radius / 9.0;
-    let start = (rect.min_x - 5.5 * radius_scale, rect.min_y - 8.5 * radius_scale);
+    let start = (
+        rect.min_x - 5.5 * radius_scale,
+        rect.min_y - 8.5 * radius_scale,
+    );
     let mover = entities
         .spawn_unit(1, EntityKind::Rifleman, start.0, start.1)
         .expect("mover spawn");
