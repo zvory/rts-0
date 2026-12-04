@@ -93,5 +93,5 @@ assertDeepEqual(
   "global Auto-Build derives producer kinds and trainables from the local faction catalog",
 );
 
-assertDeepEqual(gridEntries.map((entry) => entry.slotIndex), [0, 1, 2, 3, 4, 6, 7, 8, 9],
-  "Auto-Build preserves original grid positions and leaves the artillery slot empty");
+assertDeepEqual(gridEntries.map((entry) => entry.slotIndex), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "Auto-Build includes the Big Gun at its original grid position");
