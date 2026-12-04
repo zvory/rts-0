@@ -5,9 +5,11 @@ fn haste_preserves_deployed_anti_tank_range_without_granting_it_while_packed() {
     use crate::game::ability::AbilityKind;
 
     for haste in [false, true] {
-        for (deployed, distance, should_fire) in
-            [(false, 8.0, false), (false, 12.0, false), (true, 12.0, true)]
-        {
+        for (deployed, distance, should_fire) in [
+            (false, 8.0, false),
+            (false, 12.0, false),
+            (true, 12.0, true),
+        ] {
             let mut entities = EntityStore::new();
             let gun = entities
                 .spawn_unit(1, EntityKind::AntiTankGun, 100.0, 100.0)
@@ -69,8 +71,12 @@ fn non_deployed_anti_tank_gun_cannot_fire_even_with_haste() {
     ] {
         for haste in [false, true] {
             let mut entities = EntityStore::new();
-            let gun = entities.spawn_unit(1, EntityKind::AntiTankGun, 100.0, 100.0).unwrap();
-            let target = entities.spawn_unit(2, EntityKind::Tank, 220.0, 100.0).unwrap();
+            let gun = entities
+                .spawn_unit(1, EntityKind::AntiTankGun, 100.0, 100.0)
+                .unwrap();
+            let target = entities
+                .spawn_unit(2, EntityKind::Tank, 220.0, 100.0)
+                .unwrap();
             let unit = entities.get_mut(gun).unwrap();
             unit.set_weapon_setup(setup);
             unit.set_facing(0.0);
@@ -82,10 +88,16 @@ fn non_deployed_anti_tank_gun_cannot_fire_even_with_haste() {
             assert_eq!(effective_attack_profile(unit).dmg, 0);
             let hp = entities.get(target).unwrap().hp;
             let events = run_combat_tick(&mut entities);
-            assert_eq!(entities.get(target).unwrap().hp, hp, "{setup:?}, haste={haste}");
+            assert_eq!(
+                entities.get(target).unwrap().hp,
+                hp,
+                "{setup:?}, haste={haste}"
+            );
             assert_eq!(entities.get(gun).unwrap().attack_cd(), 0);
-            assert!(!events.values().flatten().any(|event|
-                matches!(event, Event::Attack { from, .. } if *from == gun)));
+            assert!(!events
+                .values()
+                .flatten()
+                .any(|event| matches!(event, Event::Attack { from, .. } if *from == gun)));
         }
     }
 }
