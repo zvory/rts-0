@@ -92,6 +92,26 @@ try {
  assert.deepEqual(live,{texture:0,geometry:0,shader:0},"graphics disable releases all GPU allocations");
  rebuildCliffs(renderer,{...scene,terrain:Array(24*16).fill(0)});
  assert.equal(renderer._cliffs,null,"no-rock map clears old cliff art");
+ for(const [owner,key] of [[PIXI.Shader,'from'],[PIXI.RenderTexture,'create']]){
+  const original=owner[key];
+  owner[key]=()=>{throw new Error('injected allocation failure');};
+  try {
+   assert.throws(()=>rebuildCliffs(renderer,scene),/injected allocation failure/);
+   assert.equal(renderer._cliffs,null);
+   assert.equal(scene.visualCliffHeight,null);
+   assert.deepEqual(live,{texture:0,geometry:0,shader:0},'allocation failure releases previously allocated resources');
+  } finally {owner[key]=original;}
+ }
+ const createTarget=PIXI.RenderTexture.create;
+ let allocations=0;
+ PIXI.RenderTexture.create=options=>{
+  if(++allocations===2)throw new Error('injected later chunk failure');
+  return createTarget(options);
+ };
+ try {
+  assert.throws(()=>rebuildCliffs(renderer,scene),/injected later chunk failure/);
+  assert.deepEqual(live,{texture:0,geometry:0,shader:0},'later chunk failure also releases completed chunks');
+ } finally {PIXI.RenderTexture.create=createTarget;}
  renderer.app.renderer.render=()=>{throw new Error("injected GPU failure");};
  assert.throws(()=>rebuildCliffs(renderer,scene),/injected GPU failure/);
  assert.equal(renderer._cliffs,null);

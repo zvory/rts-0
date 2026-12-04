@@ -84,38 +84,44 @@ export function rebuildCliffs(renderer,map){
   pixels[i*4+2]=Math.max(0,Math.min(255,Math.round((field.depthData[i]+.2)/.6*255)));
   pixels[i*4+3]=Math.max(0,Math.min(255,Math.round(field.peakData[i]/80*255)));
  }
- const texture=new PIXI.Texture({source:new PIXI.BufferImageSource({resource:new Uint8Array(pixels.buffer),width:field.w,height:field.h,format:'rgba8unorm',alphaMode:'no-premultiply-alpha',scaleMode:'linear'})});
+ let texture=null,shader=null;
+ let texturePixels=0,rockTiles=0;
  const ts=map.tileSize,chunks=new Map();
+ try {
+ texture=new PIXI.Texture({source:new PIXI.BufferImageSource({resource:new Uint8Array(pixels.buffer),width:field.w,height:field.h,format:'rgba8unorm',alphaMode:'no-premultiply-alpha',scaleMode:'linear'})});
  for(let y=0;y<map.height;y++)for(let x=0;x<map.width;x++)if(map.terrain[y*map.width+x]===1){
   const key=`${Math.floor(x/16)},${Math.floor(y/16)}`;
   if(!chunks.has(key))chunks.set(key,[]);chunks.get(key).push([x,y]);
  }
  const sun=shadowSunModel(map.sun);
  const uniforms=new PIXI.UniformGroup({uFieldSize:{value:new Float32Array([field.w,field.h]),type:'vec2<f32>'},uSun:{value:new Float32Array([sun.directionX,sun.directionY,sun.slope]),type:'vec3<f32>'},uTint:{value:new Float32Array([1,1,1]),type:'vec3<f32>'}});
- const shader=PIXI.Shader.from({gl:{vertex:VERTEX,fragment:FRAGMENT,name:'procedural-cliffs'},resources:{cliffUniforms:uniforms,uHeightField:texture.source}});
+ shader=PIXI.Shader.from({gl:{vertex:VERTEX,fragment:FRAGMENT,name:'procedural-cliffs'},resources:{cliffUniforms:uniforms,uHeightField:texture.source}});
  const container=new PIXI.Container();renderer.layers.terrain.addChild(container);
  renderer._cliffs={destroy(){container.parent?.removeChild(container);container.destroy({children:true,texture:true,textureSource:true});}};
- let texturePixels=0,rockTiles=0;
- try {
  for(const tiles of chunks.values()){
   const minX=Math.min(...tiles.map(t=>t[0]))*ts,minY=Math.min(...tiles.map(t=>t[1]))*ts;
   const width=(Math.max(...tiles.map(t=>t[0]))+1)*ts-minX,height=(Math.max(...tiles.map(t=>t[1]))+1)*ts-minY;
   const positions=new Float32Array(tiles.length*12);let at=0;
   for(const[x,y]of tiles){const l=x*ts,t=y*ts,r=l+ts,b=t+ts;positions.set([l,t,r,t,r,b,l,t,r,b,l,b],at);at+=12;}
   const geometry=new PIXI.Geometry({attributes:{aPosition:{buffer:positions,format:'float32x2'}}});
-  const mesh=new PIXI.Mesh({geometry,shader});
-  const target=PIXI.RenderTexture.create({width,height,resolution:1});target.source.scaleMode='linear';
-  const sprite=new PIXI.Sprite(target);sprite.position.set(minX,minY);container.addChild(sprite);
+  let mesh=null,target=null,sprite=null;
   try {
+   mesh=new PIXI.Mesh({geometry,shader});
+   target=PIXI.RenderTexture.create({width,height,resolution:1});target.source.scaleMode='linear';
+   sprite=new PIXI.Sprite(target);sprite.position.set(minX,minY);container.addChild(sprite);
    renderer.app.renderer.render({container:mesh,target,clear:true,transform:new PIXI.Matrix().translate(-minX,-minY)});
-  } finally {mesh.destroy();geometry.destroy(true);}
+  } finally {
+   mesh?.destroy();geometry.destroy(true);
+   // Once attached, the container owns the target even if rendering throws.
+   if(target&&!sprite?.parent)target.destroy(true);
+  }
   texturePixels+=width*height;rockTiles+=tiles.length;
  }
  } catch(error) {
-  renderer._cliffs.destroy();renderer._cliffs=null;
+  renderer._cliffs?.destroy();renderer._cliffs=null;
   map.visualCliffHeight=null;
   throw error;
- } finally {shader.destroy();texture.destroy(true);}
+ } finally {shader?.destroy();texture?.destroy(true);}
  rebuildCliffReviewGrid(renderer,map);
  const summary={technique:'gpu-baked-raymarch',fieldMs,buildMs:performance.now()-started,fieldSamples:field.w*field.h,rockTiles,texturePixels,chunks:chunks.size,raySteps:32};
  renderer._cliffContourEvidence=summary;
