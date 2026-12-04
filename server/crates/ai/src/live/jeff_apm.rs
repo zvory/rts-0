@@ -77,6 +77,8 @@ pub(super) struct JeffApm {
     observed: Option<u32>,
     /// Own unit -> position at the last observation (for `apmrel`).
     pos: BTreeMap<u32, (f32, f32)>,
+    /// Building -> the last rally sent for it (for `apmrally`).
+    rallies: BTreeMap<u32, String>,
     tile: f32,
     hot: bool,
     /// The units of the last unqueued order dropped as a repeat (`apmsup`), and when: their queued
@@ -169,6 +171,20 @@ impl JeffApm {
 
     fn enqueue(&mut self, tick: u32, mut command: SimCommand) {
         let mut at = tick;
+        // `apmrally`: Jeff sets the same rally again every few seconds; the game keeps it.
+        if param("apmrally", 0.0) > 0.0 {
+            if let SimCommand::SetRally { building, .. } = &command {
+                if self.rallies.get(building) == Some(&format!("{command:?}")) {
+                    let key = econ_key(&command);
+                    self.queue.retain(|q| econ_key(&q.command) != key);
+                    if let Some(log) = self.log.as_mut() {
+                        use std::io::Write as _;
+                        let _ = writeln!(log, "R {tick} SetRally");
+                    }
+                    return;
+                }
+            }
+        }
         // Jeff asks again every decision until the game shows the result (a unit in training, a
         // building placed), so a newer economy order for the same building, site or Tanks takes the
         // waiting one's place instead of piling up behind it.
@@ -375,6 +391,9 @@ impl JeffApm {
             for (id, sig) in intents {
                 self.last_sent.insert(id, (tick, sig));
             }
+            if let SimCommand::SetRally { building, .. } = &q.command {
+                self.rallies.insert(*building, format!("{:?}", q.command));
+            }
             self.sent.push_back(tick);
             if let Some(log) = self.log.as_mut() {
                 use std::io::Write as _;
@@ -562,6 +581,10 @@ impl JeffApm {
         candidates.sort_by(|a, b| dist2(a.2, start).total_cmp(&dist2(b.2, start)));
         let link = param("apmlink", 4.0).max(0.0) * tile;
         let dev = param("apmdev", 1.5).max(0.0) * tile;
+        // `apmown`: also the game's own slot assignment must give every unit its own point.
+        let own = param("apmown", 0.0) > 0.0;
+        let margin = param("apmmargin", 0.25).max(0.0) * tile;
+        let position = |id: u32| owned(id).map(|e| e.position);
         let mut set: Vec<(u32, (f32, f32))> = vec![(lead_unit, start)];
         let mut chosen: BTreeSet<u64> = BTreeSet::new();
         for (seq, unit, point) in candidates {
@@ -575,7 +598,9 @@ impl JeffApm {
             }
             set.push((unit, point));
             let points: Vec<(f32, f32)> = set.iter().map(|(_, p)| *p).collect();
-            if formation_line(&points, gap, dev).is_some() {
+            if formation_line(&points, gap, dev)
+                .is_some_and(|line| !own || own_slots(&set, &line, position, dev, margin))
+            {
                 chosen.insert(seq);
             } else {
                 set.pop();
@@ -874,6 +899,73 @@ fn formation_line(points: &[(f32, f32)], tile: f32, dev: f32) -> Option<Vec<(f32
         }
     }
     Some(sorted)
+}
+
+/// The game's formation slots: evenly spaced along the polyline (one rank).
+fn line_slots(line: &[(f32, f32)]) -> Vec<(f32, f32)> {
+    let n = line.len();
+    if n < 2 {
+        return line.to_vec();
+    }
+    let mut cumulative = vec![0.0f32];
+    for w in line.windows(2) {
+        let last = cumulative.last().copied().unwrap_or(0.0);
+        cumulative.push(last + dist2(w[0], w[1]).sqrt());
+    }
+    let total = cumulative.last().copied().unwrap_or(0.0);
+    (0..n)
+        .map(|i| {
+            let d = total * i as f32 / (n - 1) as f32;
+            let k = cumulative
+                .iter()
+                .skip(1)
+                .position(|c| d <= *c)
+                .map_or(n - 1, |k| k + 1);
+            let (a, b) = (line[k - 1], line[k]);
+            let span = (cumulative[k] - cumulative[k - 1]).max(1e-6);
+            let t = ((d - cumulative[k - 1]) / span).clamp(0.0, 1.0);
+            (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)
+        })
+        .collect()
+}
+
+/// `apmown`: the game hands out formation slots to units by id, each taking the free slot nearest
+/// where it stands. True when that gives every unit a slot within `dev` of its own point, and the
+/// next free slot is at least `margin` farther (units move a little before the game reads it).
+fn own_slots(
+    set: &[(u32, (f32, f32))],
+    line: &[(f32, f32)],
+    position: impl Fn(u32) -> Option<(f32, f32)>,
+    dev: f32,
+    margin: f32,
+) -> bool {
+    let slots = line_slots(line);
+    if slots.len() != set.len() {
+        return false;
+    }
+    let mut free: Vec<usize> = (0..slots.len()).collect();
+    let mut units: Vec<(u32, (f32, f32))> = set.to_vec();
+    units.sort_by_key(|(id, _)| *id);
+    for (id, point) in units {
+        let Some(at) = position(id) else {
+            return false;
+        };
+        let mut ranked: Vec<(f32, usize)> = free
+            .iter()
+            .map(|&i| (dist2(at, slots[i]).sqrt(), i))
+            .collect();
+        ranked.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let Some(&(best_d, best)) = ranked.first() else {
+            return false;
+        };
+        if dist2(slots[best], point) > dev * dev
+            || ranked.get(1).is_some_and(|(d, _)| d - best_d < margin)
+        {
+            return false;
+        }
+        free.retain(|&i| i != best);
+    }
+    true
 }
 
 /// Economy: training, rallies, builds, research, production repeat, and other orders to no unit.
