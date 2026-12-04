@@ -270,7 +270,7 @@ pub struct CombatState {
     /// Whether this support weapon may acquire and fire at targets without a point-fire command.
     pub autocast_enabled: bool,
     /// Locked ground point, origin and start tick; canceled by active-order changes.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(in crate::game) mortar_aim: Option<(f32, f32, f32, f32, u32)>,
     /// Ticks this tank has spent still enough to extend its weapon range.
     pub tank_stationary_range_ticks: u16,

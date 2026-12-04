@@ -574,3 +574,42 @@ fn mortar_autocast_toggle_cancels_aim_and_blocks_automatic_fire() {
         .mortar_aim
         .is_none());
 }
+
+#[test]
+fn mortar_autocast_checkpoint_preserves_locked_point_and_remaining_delay() {
+    let (mut game, mortar, _, point) = autocast_fixture();
+    game.tick();
+    let payload = game.checkpoint_payload_text_for_test().unwrap();
+    let mut restored = Game::restore_checkpoint_payload_text_for_test(
+        &payload,
+        game.state.map.clone(),
+        game.map_metadata().clone(),
+    )
+    .unwrap();
+    assert_eq!(
+        restored
+            .state
+            .entities
+            .get(mortar)
+            .unwrap()
+            .combat
+            .as_ref()
+            .unwrap()
+            .mortar_aim,
+        game.state
+            .entities
+            .get(mortar)
+            .unwrap()
+            .combat
+            .as_ref()
+            .unwrap()
+            .mortar_aim
+    );
+    for _ in 1..config::TICK_HZ {
+        assert_eq!(mortar_launch_count(&restored.tick(), 1, mortar), 0);
+    }
+    assert_eq!(
+        mortar_launch_targets(&restored.tick(), 1, mortar),
+        vec![point]
+    );
+}
