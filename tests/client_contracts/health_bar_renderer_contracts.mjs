@@ -11,6 +11,7 @@ import { installFakePixi } from "./pixi_fakes.mjs";
 import {renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {STRIP as mortarPrototype} from '../../client/src/renderer/rigs/mortar_prototype_metadata.js';
 import {createInspectionPngPixiFactory,FakeContainer} from '../helpers/rig_inspection_pixi.mjs';
+import { uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
 
 const restorePixi = installFakePixi();
 try {
@@ -37,6 +38,21 @@ try {
     kind: KIND.OBSERVATION_POST, owner: 1, x: 100, y: 200, hp: 100, maxHp: 100,
   });
   assert(towerBar.y < 80, "Observation Post health bar clears the tall canvas, not its ground footprint");
+  const tower = { kind: KIND.OBSERVATION_POST, owner: 1, x: 100, y: 200, hp: 100, maxHp: 100 };
+  const flatTop = towerBar.y;
+  const tiltedRenderer = {
+    _map: { tileSize: 32 }, _mapTiltDegrees: 45,
+    app: { renderer: { screen: { width: 800, height: 600 } } },
+    world: { scale: { x: 1 }, x: 400, y: 300 },
+  };
+  _hpBar.call(tiltedRenderer, towerBar, tower);
+  assert(towerBar.y === flatTop,
+    "ordinary graphics keep the tower bar on the same tilted plane as its sprite");
+  tiltedRenderer._experimentalGraphicsEnabled = true;
+  _hpBar.call(tiltedRenderer, towerBar, tower);
+  const uprightTop = uprightWorldPoint(tiltedRenderer, tower, { x: tower.x, y: flatTop });
+  assert(towerBar.y === uprightTop.y && towerBar.y !== flatTop,
+    "experimental graphics prewarp the tower bar with its upright sprite");
   // A static Lab override has no infantry/setup animation flags, but its bar
   // must still clear the authored tube rather than use the legacy body radius.
   const mortar={id:77,kind:KIND.MORTAR_TEAM,x:100,y:120,hp:75,maxHp:75,facing:Math.PI/2,weaponFacing:Math.PI/3};

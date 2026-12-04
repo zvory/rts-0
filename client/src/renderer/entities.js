@@ -356,7 +356,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
     if (dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
-  const barOrigin = experimental || e.kind === KIND.OBSERVATION_POST
+  const barOrigin = experimental || (e.kind === KIND.OBSERVATION_POST && this._experimentalGraphicsEnabled)
     ? uprightWorldPoint(this, bodyAnchor, { x: e.x, y: topY }) : { x: e.x, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
