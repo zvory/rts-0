@@ -49,17 +49,17 @@ Lifecycle status is explicit and separate from catalog existence:
 
 ## Current Entity Identity
 
-Runtime identity is still global `EntityKind`. The current roster has 42 global kinds: 18 units,
-19 buildings, 2 resource nodes, and 1 transient Shop delivery combat body. Server rules own the stable ids in
+Runtime identity is still global `EntityKind`. The current roster has 42 global kinds: 19 units,
+20 buildings, 2 resource nodes, and 1 transient Shop delivery combat body. Server rules own the stable ids in
 `server/crates/rules/src/kind.rs`; protocol mirrors expose the same string ids in
 `server/crates/protocol/src/lib.rs` and `client/src/protocol.js`.
 
 The current production catalog is in `server/crates/rules/src/defs.rs`:
 
-- Units: Worker, Golem, Novice (Warrior), Wind Adept, War Adept, Magic Adept, Rifleman, Panzerfaust, Machine Gunner, Anti-Tank Gun, Mortar Team,
+- Units: Worker, Golem, Sword Disciple (Warrior), Bow Novice, Wind Adept, War Adept, Magic Adept, Rifleman, Panzerfaust, Machine Gunner, Anti-Tank Gun, Mortar Team,
   Artillery, Rocket Truck, Scout Car, Scout Plane, Tank, Command Car, and Ekat.
-- Buildings: Resource Depot, Portal, Three Dao Pavilion, Tournament Grounds, Proving Grounds, Shop, Zamok,
-  Depot, Barracks, Training Centre, Engineering Complex, Factory, Gun
+- Buildings: Resource Depot, Portal, Three Dao Pavilion, Technique Library, Tournament Grounds, Proving Grounds, Shop, Healing Seal, Zamok,
+  Depot, Barracks, Training Centre, Observation Post, Engineering Complex, Factory, Gun
   Works, Tank Trap, Barbed Wire, Steel Mine, and Pump Jack. Tank Trap construction is server-authoritative after
   Training Centre eligibility and is exposed through the mirrored worker build menu; Resource
   Depots place Steel Mines and Pump Jacks directly on nearby matching resource patches.
