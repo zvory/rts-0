@@ -607,6 +607,11 @@ at its starting tick until launch. The client transfers its frozen state, map id
 presentation assembler, camera and renderer to the live match, preserving static-map resources
 and the first prepared scene. Preparation installs no gameplay controls, audio or ordinary rAF
 loop; cancellation and stale completion cannot acknowledge or revive an abandoned countdown.
+A viewport/DPR-only change revokes readiness and re-renders the retained frozen world in the
+same renderer, surface and worker, including initial minimap portraits and the final GPU fence.
+Repeated resizes cancel older upgrades without destroying the retained renderer or acknowledging
+stale dimensions. Countdown identity, recipient role, graphics preferences or backend changes
+still replace the incompatible preparation.
 It admits one in-flight frame plus one latest pending frame. Replacing the pending
 frame settles its exact id as `superseded`; durable decal messages have an independent retained
 lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored

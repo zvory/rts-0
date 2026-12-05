@@ -311,9 +311,25 @@ try {
   }
   await waitForPreparation(host);
   await host.page.evaluate(() => { globalThis.__countdownHoldReady = true; });
+  await host.page.evaluate(() => {
+    const owner = __rts.rendererPreparationSlot.current.preparation;
+    globalThis.__beforeCountdownResize = { owner, world: owner.battlefield,
+      renderer: owner.renderer, surface: owner.countdownSurface, workerCount: __countdownWorkers.length };
+  });
   await host.page.setViewport({ width: 1400, height: 860, deviceScaleFactor: 1 });
   await host.page.waitForFunction(() => __countdownLog.loadReadiness.some(entry => entry.ready === false), { timeout });
   await waitForPreparation(host, 2);
+  const resized = await host.page.evaluate(() => {
+    const before = __beforeCountdownResize, owner = __rts.rendererPreparationSlot.current.preparation;
+    return { sameOwner: before.owner === owner, sameWorld: before.world === owner.battlefield,
+      sameRenderer: before.renderer === owner.renderer, sameSurface: before.surface === owner.countdownSurface,
+      workerCount: __countdownWorkers.length, previousWorkers: before.workerCount,
+      dimensions: owner.battlefield.viewportSize };
+  });
+  assert.ok(resized.sameOwner && resized.sameWorld && resized.sameRenderer && resized.sameSurface,
+    'viewport-only preparation retains the frozen world, renderer and surface');
+  assert.equal(resized.workerCount, resized.previousWorkers, 'viewport resize creates no replacement WebGL context');
+  assert.deepEqual(resized.dimensions, { width: 1400, height: 860 });
   await guest.released;
   await waitForPreparation(guest);
   assert.ok(guest.assetGate.releasedAt - guest.assetGate.heldAt >= 8400, "real asset stayed delayed for eight seconds");
@@ -385,6 +401,14 @@ try {
     rendererError: client.browser?.renderWorker?.lastError,
     rendererErrorCode: client.browser?.renderWorker?.lastErrorCode,
     rendererErrorStack: client.browser?.renderWorker?.lastErrorStack,
+    workerTiming: { update: client.browser?.renderWorker?.workerUpdateMs,
+      present: client.browser?.renderWorker?.workerPresentMs,
+      inFlightAgeMs: client.browser?.renderWorker?.inFlightAgeMs },
+    workers: client.browser?.workers.map(worker => ({ terminated: worker.terminated,
+      messages: worker.messages.slice(-3), presentations: worker.presentations.map(frame => ({
+        frameId: frame.frameId, ready: frame.readiness?.ready,
+        workerUpdateMs: frame.workerUpdateMs, workerPresentMs: frame.workerPresentMs,
+      })) })),
   })), null, 2));
   console.error(error);
   process.exitCode = 1;

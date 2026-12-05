@@ -78,21 +78,26 @@ export class RendererPreparationSlot {
     if (!state) return false;
     state.countdownReady = false;
     state.battlefield = true;
-    state.controller = new AbortController();
+    state.controller?.abort();
+    const controller = new AbortController();
+    state.controller = controller;
     const previous = state.promise;
     state.promise = previous.then(async preparation => {
-      if (!preparation || state.disposition === "discard") return preparation;
-      await upgrade(preparation, state.controller.signal);
+      if (!preparation || state.disposition === "discard" || state.controller !== controller) return preparation;
+      await upgrade(preparation, controller.signal);
+      if (state.controller !== controller || controller.signal.aborted || state.disposition === "discard") return preparation;
       state.countdownReady = true;
       this._acknowledge(state);
       return preparation;
     }).catch(error => {
+      // A superseded upgrade must not clear or destroy the newer owner.
+      if (state.controller !== controller) return state.preparation;
       if (this._current === state) this._current = null;
       this._clearCleanup(state);
       let failure = error;
       try { state.preparation?.destroy(); } catch (destroyError) { failure = destroyError; }
       state.preparation = null;
-      if (!state.controller.signal.aborted && state.disposition !== "discard") this._onFailure(failure);
+      if (!controller.signal.aborted && state.disposition !== "discard") this._onFailure(failure);
       return null;
     });
     this.armCountdown(countdownId, durationMs);
