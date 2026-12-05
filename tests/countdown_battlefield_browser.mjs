@@ -21,8 +21,32 @@ const sessions = [];
 async function openClient(name, { holdAsset = false } = {}) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
+  const hostThrottle = Number(process.env.RTS_COUNTDOWN_HOST_CPU_THROTTLE) || 1;
+  if (name === "countdown-host" && hostThrottle > 1) {
+    const cdp = await page.createCDPSession();
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: hostThrottle });
+  }
   const errors = [], requests = [], held = [];
   let hold = holdAsset;
+  const assetGate = { heldAt: null, releasedAt: null, timer: null };
+  let resolveReleased, releaseTask;
+  const released = new Promise(resolve => { resolveReleased = resolve; });
+  function releaseAssets() {
+    hold = false;
+    clearTimeout(assetGate.timer);
+    assetGate.timer = null;
+    assetGate.releasedAt ??= Date.now();
+    releaseTask ??= Promise.all(held.splice(0).map(request => request.continue().catch(() => {})))
+      .then(() => resolveReleased());
+    return releaseTask;
+  }
+  function holdRequest(request) {
+    held.push(request);
+    if (assetGate.heldAt !== null) return;
+    assetGate.heldAt = Date.now();
+    // This timer must not wait for another browser's preparation, resize or screenshot.
+    assetGate.timer = setTimeout(() => { void releaseAssets(); }, 8500);
+  }
   await page.evaluateOnNewDocument(() => {
     const records = globalThis.__countdownWorkers = [];
     const OriginalWorker = globalThis.Worker;
@@ -46,9 +70,19 @@ async function openClient(name, { holdAsset = false } = {}) {
       terminate() { this.record.terminated = true; return super.terminate(); }
     };
   });
-  page.on("console", message => { if (message.type() === "error") {
-    errors.push(message.text()); console.error(`[${name}] ${message.text()}`);
-  } });
+  page.on("console", message => {
+    if (message.type() !== "error") return;
+    const index = errors.push(message.text()) - 1;
+    void Promise.all(message.args().map(argument => argument.evaluate(value => {
+      if (value && typeof value === "object" && (value.message || value.stack)) {
+        return { name: value.name, message: value.message, stack: value.stack };
+      }
+      return String(value);
+    }).catch(() => message.text()))).then(details => {
+      errors[index] = details.map(value => typeof value === "string" ? value : JSON.stringify(value)).join(" ");
+      console.error(`[${name}] ${errors[index]}`);
+    });
+  });
   page.on("pageerror", error => errors.push(error.message));
   page.on("request", request => { if (request.url().includes("/assets/")) requests.push({ at: Date.now(), url: request.url() }); });
   // Worker fetches have their own CDP network session; page interception alone misses them.
@@ -56,7 +90,7 @@ async function openClient(name, { holdAsset = false } = {}) {
     const client = worker.client;
     client.on("Fetch.requestPaused", event => {
       const request = { continue: () => client.send("Fetch.continueRequest", { requestId: event.requestId }) };
-      if (hold) held.push(request);
+      if (hold) holdRequest(request);
       else void request.continue().catch(() => {});
     });
     void client.send("Fetch.enable", { patterns: [{
@@ -65,7 +99,7 @@ async function openClient(name, { holdAsset = false } = {}) {
   });
   await page.setRequestInterception(true);
   page.on("request", request => {
-    if (hold && request.url().includes("/assets/terrain/resource-depot-dry-hardpack.png")) held.push(request);
+    if (hold && request.url().includes("/assets/terrain/resource-depot-dry-hardpack.png")) holdRequest(request);
     else void request.continue().catch(() => {});
   });
   const url = new URL(baseUrl);
@@ -76,7 +110,7 @@ async function openClient(name, { holdAsset = false } = {}) {
   await page.waitForFunction(() => !!globalThis.__rts?.lobby, { timeout });
   await page.evaluate(() => {
     const app = globalThis.__rts, net = app.net;
-    const log = globalThis.__countdownLog = { countdowns: [], starts: [], snapshots: [], ready: [], loadReadiness: [], lobbies: [], errors: [] };
+    const log = globalThis.__countdownLog = { countdowns: [], starts: [], snapshots: [], ready: [], loadReadiness: [], transmittedReadiness: [], lobbies: [], errors: [] };
     net.on("matchCountdown", message => log.countdowns.push({ at: performance.now(), epoch: Date.now(), message }));
     net.on("start", message => log.starts.push({ at: performance.now(), epoch: Date.now(), message }));
     net.on("snapshot", message => {
@@ -86,9 +120,13 @@ async function openClient(name, { holdAsset = false } = {}) {
     net.on("lobby", message => log.lobbies.push(message));
     net.on("error", message => log.errors.push(message));
     const sendReady = net.matchLoadReady.bind(net);
+    const transmitReady = (countdownId, ready) => {
+      log.transmittedReadiness.push({ countdownId, ready, at: performance.now() });
+      return sendReady(countdownId, ready);
+    };
     net.matchLoadReady = (countdownId, ready = true) => {
       log.loadReadiness.push({ countdownId, ready, at: performance.now() });
-      if (!ready) return sendReady(countdownId, false);
+      if (!ready) return transmitReady(countdownId, false);
       const preparation = app.rendererPreparationSlot.current?.preparation;
       const battlefield = preparation?.battlefield;
       const activeWorker = __countdownWorkers.findLast(record => !record.terminated);
@@ -109,15 +147,15 @@ async function openClient(name, { holdAsset = false } = {}) {
         globalThis.__releaseCountdownReady = () => {
           globalThis.__countdownHoldReady = false;
           delete globalThis.__releaseCountdownReady;
-          return sendReady(countdownId, true);
+          return transmitReady(countdownId, true);
         };
         return true;
       }
-      return sendReady(countdownId, true);
+      return transmitReady(countdownId, true);
     };
   });
-  const session = { name, page, context, errors, requests, held,
-    release: async () => { hold = false; await Promise.all(held.splice(0).map(request => request.continue().catch(() => {}))); },
+  const session = { name, page, context, errors, requests, held, assetGate, released,
+    release: releaseAssets,
     close: async () => { await session.release(); await context.close(); } };
   sessions.push(session);
   return session;
@@ -146,6 +184,16 @@ async function readyAndStart(host, clients) {
   }, { timeout });
   await host.page.evaluate(() => __rts.net.start());
   await Promise.all(clients.map(client => client.page.waitForFunction(() => __countdownLog.countdowns.length > 0, { timeout })));
+}
+
+async function waitForPreparation(client, count = 1) {
+  await client.page.waitForFunction(count => __countdownLog.ready.length >= count
+    || __rtsDebug.events("warmupFailed").length > 0 || !!globalThis.__rtsRenderWorkerStats?.lastError,
+  { timeout }, count);
+  const failures = await client.page.evaluate(() => ({
+    warmup: __rtsDebug.events("warmupFailed"), renderer: globalThis.__rtsRenderWorkerStats?.lastError || "",
+  }));
+  assert.deepEqual(failures, { warmup: [], renderer: "" }, `${client.name} preparation succeeds`);
 }
 
 async function assertCountdownProjection(client) {
@@ -234,6 +282,8 @@ try {
   const room = `client-smoke-countdown-${Date.now()}`;
   const host = await openClient("countdown-host");
   const guest = await openClient("countdown-guest", { holdAsset: true });
+  // Keep the server gate independent from the bounded real-asset delay.
+  await guest.page.evaluate(() => { globalThis.__countdownHoldReady = true; });
   await join(host, room);
   await chooseMap(host);
   await join(guest, room);
@@ -242,19 +292,14 @@ try {
   const deadline = Date.now() + timeout;
   while (guest.held.length === 0 && Date.now() < deadline) await sleep(25);
   assert.ok(guest.held.length > 0, "real renderer asset request is held");
-  const holdUntil = await guest.page.evaluate(() => __countdownLog.countdowns.at(-1).epoch + 8500);
-  await host.page.waitForFunction(() => __countdownLog.ready.length >= 1
-    || __rtsDebug.events("warmupFailed").length > 0, { timeout });
-  assert.deepEqual(await host.page.evaluate(() => __rtsDebug.events("warmupFailed")), [], "host preparation succeeds");
-  await host.page.evaluate(() => { globalThis.__countdownHoldReady = true; });
-  await host.page.setViewport({ width: 1400, height: 860, deviceScaleFactor: 1 });
-  await host.page.waitForFunction(() => __countdownLog.loadReadiness.some(entry => entry.ready === false), { timeout });
-  await host.page.waitForFunction(() => __countdownLog.ready.length >= 2 && !!globalThis.__releaseCountdownReady, { timeout });
-  // Also crosses the former eight-second renderer-slot cleanup deadline.
-  await sleep(Math.max(0, holdUntil - Date.now()));
-  for (const client of [host, guest]) {
+  const checkAt = await guest.page.evaluate(() => __countdownLog.countdowns.at(-1).epoch + 3500);
+  await sleep(Math.max(0, checkAt - Date.now()));
+  assert.equal(guest.assetGate.releasedAt, null, "real asset is still held beyond the countdown");
+  // Check the blocked guest first; another renderer may be busy with expensive preparation.
+  for (const client of [guest, host]) {
     const blocked = await client.page.evaluate(() => ({ starts: __countdownLog.starts.length,
       snapshots: __countdownLog.snapshots.length, gameHidden: document.getElementById("game-screen").hidden,
+      ready: __countdownLog.ready.length,
       preparedTick: __rts.rendererPreparationSlot.current?.preparation?.battlefield?.state?.tick,
       visualTime: __rts.rendererPreparationSlot.current?.preparation?.battlefield?.renderClock?.now?.() }));
     assert.equal(blocked.starts, 0, "slow client blocks GO after three seconds");
@@ -262,13 +307,22 @@ try {
     assert.equal(blocked.gameHidden, true, "world remains hidden while another human loads");
     if (blocked.preparedTick !== undefined) assert.equal(blocked.preparedTick, 0);
     if (blocked.visualTime !== undefined) assert.equal(blocked.visualTime, 0);
+    if (client === guest) assert.equal(blocked.ready, 0, "incomplete starting assets cannot acknowledge readiness");
   }
-  assert.equal(await guest.page.evaluate(() => __countdownLog.ready.length), 0, "incomplete starting assets cannot acknowledge readiness");
+  await waitForPreparation(host);
+  await host.page.evaluate(() => { globalThis.__countdownHoldReady = true; });
+  await host.page.setViewport({ width: 1400, height: 860, deviceScaleFactor: 1 });
+  await host.page.waitForFunction(() => __countdownLog.loadReadiness.some(entry => entry.ready === false), { timeout });
+  await waitForPreparation(host, 2);
+  await guest.released;
+  await waitForPreparation(guest);
+  assert.ok(guest.assetGate.releasedAt - guest.assetGate.heldAt >= 8400, "real asset stayed delayed for eight seconds");
+  assert.equal(await guest.page.evaluate(() => __countdownLog.transmittedReadiness.filter(entry => entry.ready).length), 0,
+    "guest readiness stays withheld after assets finish loading");
   const waitingScreenshot = path.join(output, "countdown-waiting-for-assets.png");
   await host.page.screenshot({ path: waitingScreenshot });
-  evidence.push({ scenario: "slow-asset-countdown", screenshot: waitingScreenshot });
-  await guest.release();
-  await guest.page.waitForFunction(() => __countdownLog.ready.length > 0, { timeout });
+  evidence.push({ scenario: "slow-asset-countdown", screenshot: waitingScreenshot, assetGate: guest.assetGate });
+  await guest.page.evaluate(() => globalThis.__releaseCountdownReady());
   await sleep(250);
   assert.equal(await host.page.evaluate(() => __countdownLog.starts.length), 0,
     "revoked host readiness cannot start the game while the replacement acknowledgment is withheld");
@@ -315,14 +369,23 @@ try {
   console.log(`PASS countdown battlefield browser: two humans, slow assets, solo AI, cancellation/retry\n${output}`);
 } catch (error) {
   const clients = await Promise.all(sessions.map(async session => ({ name: session.name, errors: session.errors,
+    assetGate: { heldAt: session.assetGate.heldAt, releasedAt: session.assetGate.releasedAt },
     browser: await session.page.evaluate(() => ({ log: __countdownLog,
       warmupFailures: __rtsDebug.events("warmupFailed"),
+      renderWorker: globalThis.__rtsRenderWorkerStats,
       slot: __rts.rendererPreparationSlot.current ? { acknowledged: __rts.rendererPreparationSlot.current.acknowledged,
         battlefield: __rts.rendererPreparationSlot.current.battlefield,
         ready: __rts.rendererPreparationSlot.current.preparation?.battlefield?.ready } : null,
       workers: __countdownWorkers.map(worker => ({ ...worker, presentations: worker.presentations.slice(-3) })),
       toast: document.getElementById("toast")?.textContent })).catch(() => null) })));
   fs.writeFileSync(path.join(output, "summary.json"), JSON.stringify({ status: "failed", error: error.stack, evidence, clients }, null, 2));
+  console.error("Countdown failure diagnostics:", JSON.stringify(clients.map(client => ({
+    name: client.name, errors: client.errors, assetGate: client.assetGate,
+    warmupFailures: client.browser?.warmupFailures,
+    rendererError: client.browser?.renderWorker?.lastError,
+    rendererErrorCode: client.browser?.renderWorker?.lastErrorCode,
+    rendererErrorStack: client.browser?.renderWorker?.lastErrorStack,
+  })), null, 2));
   console.error(error);
   process.exitCode = 1;
 } finally {
