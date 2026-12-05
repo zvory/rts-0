@@ -64,7 +64,8 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
     createCanvas: () => surface.ownerDocument.createElement('canvas'),
   });
   const world = { startPayload: start, state, camera, fog, presentationAssembler, renderClock,
-    minimapUnitIcons, viewportSize, ready: false, adopted: false, preferences: battlefieldPreferences(options),
+    minimapUnitIcons, viewportSize, initialRendererAssetsReady: preparation.assetsReady,
+    rendererAssetsPrimed: false, ready: false, adopted: false, preferences: battlefieldPreferences(options),
     destroy() { if (!world.adopted) { fog.destroy?.(); minimapUnitIcons.destroy(); } },
   };
   preparation.battlefield = world;
@@ -82,6 +83,7 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
   void iconsReady.catch(() => {});
   await warmStartingViews(world, renderer, signal);
   await abortable(iconsReady, signal);
+  await abortable(preparation.assetsReady, signal);
   // readPixels fences uploads and shader work already submitted by the final ready presentation.
   await abortable(renderer.readPresentedPixels(world.lastPresentedFrameId, { signal }), signal);
   assertActive(signal);
@@ -100,6 +102,7 @@ export async function resizeCountdownBattlefield(preparation, surface, signal) {
   preparation.renderer.resize(world.viewportSize.width, world.viewportSize.height);
   await warmStartingViews(world, preparation.renderer, signal);
   await abortable(world.initialIconsReady, signal);
+  await abortable(preparation.assetsReady, signal);
   await abortable(preparation.renderer.readPresentedPixels(world.lastPresentedFrameId, { signal }), signal);
   assertActive(signal);
   world.ready = true;
@@ -148,6 +151,12 @@ async function renderUntilReady(world, renderer, signal) {
     if (outcome?.status !== 'presented') throw new Error(outcome?.error?.message || 'Countdown battlefield was not presented.');
     world.lastPresentedFrameId = frame.frameId;
     const readiness = renderer.captureReadiness();
+    // Prime the real scene once while images load, then wait on their explicit
+    // barrier rather than repeatedly presenting the same incomplete hidden view.
+    if (!world.rendererAssetsPrimed) {
+      await abortable(world.initialRendererAssetsReady, signal);
+      world.rendererAssetsPrimed = true;
+    }
     if (readiness.failedAssets?.length) throw new Error(readiness.failedAssets[0].message || 'Countdown asset failed.');
     const ready = readiness.ready && !readiness.renderErrors?.length && !readiness.missingTextureSubjectIds?.length;
     consecutive = ready ? consecutive + 1 : 0;

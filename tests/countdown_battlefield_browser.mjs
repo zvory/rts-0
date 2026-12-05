@@ -28,7 +28,7 @@ async function openClient(name, { holdAsset = false } = {}) {
   }
   const errors = [], requests = [], held = [];
   let hold = holdAsset;
-  const assetGate = { heldAt: null, releasedAt: null, timer: null };
+  const assetGate = { heldAt: null, releasedAt: null, timer: null, delayElapsed: false, firstFrameAt: null, releaseAfterFrame: false };
   let resolveReleased, releaseTask;
   const released = new Promise(resolve => { resolveReleased = resolve; });
   function releaseAssets() {
@@ -36,6 +36,7 @@ async function openClient(name, { holdAsset = false } = {}) {
     clearTimeout(assetGate.timer);
     assetGate.timer = null;
     assetGate.releasedAt ??= Date.now();
+    assetGate.releaseAfterFrame = assetGate.firstFrameAt !== null;
     releaseTask ??= Promise.all(held.splice(0).map(request => request.continue().catch(() => {})))
       .then(() => resolveReleased());
     return releaseTask;
@@ -45,8 +46,15 @@ async function openClient(name, { holdAsset = false } = {}) {
     if (assetGate.heldAt !== null) return;
     assetGate.heldAt = Date.now();
     // This timer must not wait for another browser's preparation, resize or screenshot.
-    assetGate.timer = setTimeout(() => { void releaseAssets(); }, 8500);
+    assetGate.timer = setTimeout(() => {
+      assetGate.delayElapsed = true;
+      if (assetGate.firstFrameAt !== null) void releaseAssets();
+    }, 8500);
   }
+  if (holdAsset) await page.exposeFunction('__countdownSceneFramePosted', () => {
+    assetGate.firstFrameAt ??= Date.now();
+    if (assetGate.delayElapsed) void releaseAssets();
+  });
   await page.evaluateOnNewDocument(() => {
     const records = globalThis.__countdownWorkers = [];
     const OriginalWorker = globalThis.Worker;
@@ -63,6 +71,7 @@ async function openClient(name, { holdAsset = false } = {}) {
         });
       }
       postMessage(message, ...args) {
+        if (message?.type === 'frame') void globalThis.__countdownSceneFramePosted?.();
         this.record.messages.push({ at: performance.now(), type: message?.type, generation: message?.generation,
           frameId: message?.payload?.frame?.frameId, mapRevision: message?.payload?.map?.revision });
         return super.postMessage(message, ...args);
@@ -330,8 +339,12 @@ try {
     'viewport-only preparation retains the frozen world, renderer and surface');
   assert.equal(resized.workerCount, resized.previousWorkers, 'viewport resize creates no replacement WebGL context');
   assert.deepEqual(resized.dimensions, { width: 1400, height: 860 });
-  await guest.released;
+  // The gate requires both its full delay and a real scene packet. A serialized
+  // asset-before-scene implementation fails the unchanged preparation deadline.
   await waitForPreparation(guest);
+  await guest.released;
+  assert.equal(guest.assetGate.releaseAfterFrame, true,
+    'real scene/shader preparation starts before the held asset is released');
   assert.ok(guest.assetGate.releasedAt - guest.assetGate.heldAt >= 8400, "real asset stayed delayed for eight seconds");
   assert.equal(await guest.page.evaluate(() => __countdownLog.transmittedReadiness.filter(entry => entry.ready).length), 0,
     "guest readiness stays withheld after assets finish loading");
@@ -407,6 +420,7 @@ try {
     workers: client.browser?.workers.map(worker => ({ terminated: worker.terminated,
       messages: worker.messages.slice(-3), presentations: worker.presentations.map(frame => ({
         frameId: frame.frameId, ready: frame.readiness?.ready,
+        pendingAssets: frame.readiness?.pendingAssets?.map(asset => asset.id),
         workerUpdateMs: frame.workerUpdateMs, workerPresentMs: frame.workerPresentMs,
       })) })),
   })), null, 2));

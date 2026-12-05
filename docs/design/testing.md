@@ -540,7 +540,11 @@ Browser command-sequence scenarios join the ordinary lobby and wait for the gene
 preparation before issuing Ready/Start. Generic setup and match-start waits each retain their
 30-second budget; the real client/server 20-second frozen-battlefield deadline is unchanged.
 Cold rendering, an eight-second held asset, viewport readiness revocation and same-worker
-re-preparation remain covered by `tests/countdown_battlefield_browser.mjs`.
+re-preparation remain covered by `tests/countdown_battlefield_browser.mjs`. Its real asset gate
+requires both 8.5 seconds of delay and a posted frozen-scene frame before releasing the request.
+This proves image/scene overlap causally instead of relying on close timestamp ordering; a
+serialized initializer fails the existing 20-second preparation deadline. Normal renderer and
+legacy/adoption readiness still require the separate full `ready` response.
 The smoke shard also runs `tests/countdown_battlefield_browser.mjs` against the same server. It
 holds a real worker asset beyond the countdown, checks frozen hidden preparation and readiness
 revocation, verifies renderer/map ownership transfer at launch, and covers solo-AI and canceled

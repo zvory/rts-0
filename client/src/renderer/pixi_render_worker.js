@@ -1,3 +1,4 @@
+import { stageWorkerAssets } from './worker_asset_startup.js';
 import {
   RENDER_WORKER_MESSAGE,
   RENDER_WORKER_RESPONSE,
@@ -109,9 +110,11 @@ async function handleMessage(candidate) {
       );
       if (message.payload.experimentalGraphicsEnabled != null) {
         const enabled = message.payload.experimentalGraphicsEnabled;
-        if (!enabled) await renderer?.ensureGraphicsModeAssets?.(false);
-        renderer?.setExperimentalGraphicsEnabled?.(enabled);
-        if (enabled) await renderer?.ensureGraphicsModeAssets?.(true);
+        if (enabled !== renderer?._experimentalGraphicsEnabled) {
+          if (!enabled) await renderer?.ensureGraphicsModeAssets?.(false);
+          renderer?.setExperimentalGraphicsEnabled?.(enabled);
+          if (enabled) await renderer?.ensureGraphicsModeAssets?.(true);
+        }
       }
       break;
     case RENDER_WORKER_MESSAGE.DESTROY:
@@ -167,38 +170,24 @@ async function initialize(message) {
       visualProfile: () => visualProfile,
       staticMap: () => presentation.staticMap,
     }, { renderer });
-    await renderer.ensureGraphicsModeAssets(message.payload.configuration?.experimentalGraphicsEnabled === true);
-    await waitForRendererAssets();
   }
   const gl = renderer.app.renderer.gl;
-  respond(RENDER_WORKER_RESPONSE.READY, generation, {
-    backend: "webgl",
-    pixiVersion: pixi.VERSION,
+  const info = () => ({
+    backend: "webgl", pixiVersion: pixi.VERSION,
     contextAttributes: gl?.getContextAttributes?.() || null,
-    glVendor: safeGlParameter(gl, gl?.VENDOR),
-    glRenderer: safeGlParameter(gl, gl?.RENDERER),
-    glVersion: safeGlParameter(gl, gl?.VERSION),
-    resolution: renderer.app.renderer.resolution,
-    width: renderer.app.renderer.width,
-    height: renderer.app.renderer.height,
+    glVendor: safeGlParameter(gl, gl?.VENDOR), glRenderer: safeGlParameter(gl, gl?.RENDERER),
+    glVersion: safeGlParameter(gl, gl?.VERSION), resolution: renderer.app.renderer.resolution,
+    width: renderer.app.renderer.width, height: renderer.app.renderer.height,
     assets: surface === "match" ? renderer.captureReadiness({}) : renderer.doodadReadiness(),
   });
-}
-
-async function waitForRendererAssets() {
-  const deadline = performance.now() + 15_000;
-  while (true) {
-    const readiness = renderer.startupAssetReadiness();
-    if (readiness.failedAssets.length > 0) {
-      const first = readiness.failedAssets[0];
-      throw new Error(`Pixi worker asset ${first.id} failed: ${first.message || "unknown error"}`);
-    }
-    if (readiness.ready) return;
-    if (performance.now() >= deadline) {
-      throw new Error(`Pixi worker assets did not become ready: ${readiness.pendingAssets.map((asset) => asset.id).join(", ")}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 16));
-  }
+  if (surface === "mapEditor") { respond(RENDER_WORKER_RESPONSE.READY, generation, info()); return; }
+  await stageWorkerAssets(renderer, {
+    experimentalGraphicsEnabled: message.payload.configuration?.experimentalGraphicsEnabled === true,
+    allowFrozenPreparation: message.payload.configuration?.allowFrozenPreparation === true,
+    coreReady: () => respond(RENDER_WORKER_RESPONSE.CORE_READY, generation, info()),
+    ready: () => { if (!destroyed) respond(RENDER_WORKER_RESPONSE.READY, generation, info()); },
+    failed: error => { if (!destroyed) fatal(error, message); },
+  });
 }
 
 async function presentFrame(message) {

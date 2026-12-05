@@ -228,3 +228,7 @@ function assertThrows(fn, message) {
   try { fn(); } catch { threw = true; }
   assert(threw, message);
 }
+
+assertThrows(() => validateRenderWorkerRequest({...init.message,payload:{...init.message.payload,
+  configuration:{allowFrozenPreparation:'yes'}}}), 'frozen preparation capability must be boolean');
+validateRenderWorkerResponse({version:1,type:RENDER_WORKER_RESPONSE.CORE_READY,generation:1,payload:{backend:'webgl'}});

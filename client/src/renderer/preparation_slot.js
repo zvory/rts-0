@@ -37,10 +37,15 @@ export class RendererPreparationSlot {
       countdownId: null,
       disposition: "owned",
       preparation: null,
+      corePromise: null,
+      assetsPromise: null,
+      assetsReady: false,
+      failed: false,
       promise: null,
     };
+    state.discarded = new Promise(resolve => { state.resolveDiscard = resolve; });
     this._current = state;
-    state.promise = this._disposalBarrier
+    state.corePromise = this._disposalBarrier
       .then(() => createPreparation())
       .then((preparation) => {
         if (!preparation || typeof preparation.destroy !== "function") {
@@ -51,40 +56,51 @@ export class RendererPreparationSlot {
           return null;
         }
         state.preparation = preparation;
-        if (state.disposition === "owned") this._acknowledge(state);
         return preparation;
-      })
-      .catch((error) => {
-        if (this._current === state) this._current = null;
-        this._clearCleanup(state);
-        let failure = error;
-        if (state.preparation) {
-          const preparation = state.preparation;
-          state.preparation = null;
-          try {
-            preparation.destroy();
-          } catch (destroyError) {
-            failure = destroyError;
-          }
-        }
-        if (state.disposition !== "discard") this._onFailure(failure);
-        return null;
       });
+    state.assetsPromise = state.corePromise.then(async preparation => {
+      if (!preparation) return null;
+      await Promise.race([preparation.assetsReady, state.discarded]);
+      if (state.disposition === "discard") return null;
+      state.assetsReady = true;
+      if (state.disposition === "owned") this._acknowledge(state);
+      return preparation;
+    }).catch((error) => {
+      if (state.failed) return null;
+      state.failed = true;
+      state.controller?.abort(error);
+      if (this._current === state) this._current = null;
+      this._clearCleanup(state);
+      let failure = error;
+      if (state.preparation) {
+        const preparation = state.preparation;
+        state.preparation = null;
+        try {
+          preparation.destroy();
+        } catch (destroyError) {
+          failure = destroyError;
+        }
+      }
+      if (state.disposition !== "discard") this._onFailure(failure);
+      return null;
+    });
+    state.promise = state.assetsPromise;
     return state;
   }
 
   prepareCountdown(upgrade, countdownId, durationMs) {
     const state = this._current;
     if (!state) return false;
+    const previous = state.battlefield ? state.promise : state.corePromise;
     state.countdownReady = false;
     state.battlefield = true;
     state.controller?.abort();
     const controller = new AbortController();
     state.controller = controller;
-    const previous = state.promise;
     state.promise = previous.then(async preparation => {
       if (!preparation || state.disposition === "discard" || state.controller !== controller) return preparation;
       await upgrade(preparation, controller.signal);
+      if (await state.assetsPromise !== preparation) return null;
       if (state.controller !== controller || controller.signal.aborted || state.disposition === "discard") return preparation;
       state.countdownReady = true;
       this._acknowledge(state);
@@ -92,6 +108,8 @@ export class RendererPreparationSlot {
     }).catch(error => {
       // A superseded upgrade must not clear or destroy the newer owner.
       if (state.controller !== controller) return state.preparation;
+      if (state.failed) return null;
+      state.failed = true;
       if (this._current === state) this._current = null;
       this._clearCleanup(state);
       let failure = error;
@@ -156,13 +174,13 @@ export class RendererPreparationSlot {
     if (!state) return null;
     this._current = null;
     state.disposition = disposition;
-    if (disposition === "discard") state.controller?.abort();
+    if (disposition === "discard") { state.resolveDiscard(); state.controller?.abort(); }
     this._clearCleanup(state);
     return state;
   }
 
   _acknowledge(state) {
-    if (this._current !== state || !state.preparation
+    if (this._current !== state || !state.preparation || !state.assetsReady
       || state.countdownReady === false || !Number.isInteger(state.countdownId) || state.acknowledged) return;
     state.acknowledged = true;
     this._onCountdownReady(state.countdownId);
@@ -170,8 +188,9 @@ export class RendererPreparationSlot {
 
   _dispose(state) {
     const disposal = this._disposalBarrier.then(async () => {
-      const preparation = await state.promise;
-      if (preparation && state.preparation === preparation) {
+      await state.promise;
+      const preparation = state.preparation;
+      if (preparation) {
         state.preparation = null;
         preparation.destroy();
       }

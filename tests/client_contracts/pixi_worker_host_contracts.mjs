@@ -444,7 +444,7 @@ async function lazyDiagnosticsContracts() {
   }
 }
 
-function createFixture({ surface = "match", gpuShadowTiming = false, experimentalGraphicsEnabled = false } = {}) {
+function createFixture({ surface = "match", gpuShadowTiming = false, experimentalGraphicsEnabled = false, allowFrozenPreparation = false } = {}) {
   const map = { width: 2, height: 2, tileSize: 32, terrain: [0, 1, 2, 3], resources: [] };
   const assembler = new PresentationFrameAssembler({ map });
   const worker = new FakeWorker();
@@ -476,7 +476,7 @@ function createFixture({ surface = "match", gpuShadowTiming = false, experimenta
       weaponRecoil: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.4 : 0.7 }),
     staticMap: () => assembler.staticMap,
     renderIncident: (incident) => incidents.push(incident),
-  }, { surface, gpuShadowTiming, experimentalGraphicsEnabled });
+  }, { surface, gpuShadowTiming, experimentalGraphicsEnabled, allowFrozenPreparation });
   return { adapter, worker, canvas, root, assembler, map, incidents };
 }
 
@@ -553,6 +553,24 @@ try {
     assert(worker.messages.at(-1).payload.experimentalGraphicsEnabled === true,
       "initial shadow preference cannot switch an experimental preparation back to classic");
     adapter.destroy();
+  }
+  for (const early of [false, true]) {
+    const {adapter,worker}=createFixture({allowFrozenPreparation:early});
+    let returned=false;
+    const initialized=adapter._initialize({}, {widthCssPx:640,heightCssPx:480,dpr:1}).then(()=>{returned=true;});
+    worker.emit(response(RENDER_WORKER_RESPONSE.CORE_READY,1,{backend:'webgl',assets:{ready:false}}));
+    await Promise.resolve();await Promise.resolve();
+    assert(returned===early,'ordinary worker construction cannot resolve on CORE_READY');
+    let assets=false;const complete=adapter.whenAssetsReady().then(()=>{assets=true;});
+    await Promise.resolve();assert(!assets,'core readiness cannot resolve the asset promise');
+    worker.emit(response(RENDER_WORKER_RESPONSE.READY,1,{backend:'webgl',assets:{ready:true}}));
+    await initialized;await complete;assert(assets);adapter.destroy();
+  }
+  {
+    const {adapter,worker}=createFixture({allowFrozenPreparation:true});
+    const initialized=adapter._initialize({}, {widthCssPx:640,heightCssPx:480,dpr:1});
+    worker.emit(response(RENDER_WORKER_RESPONSE.CORE_READY,1,{backend:'webgl'}));await initialized;
+    const assets=adapter.whenAssetsReady();adapter.destroy();await assertRejects(assets,'discard rejects pending full readiness');
   }
   await queueAndLifecycleContracts();
   await independentTankRecoilContracts();

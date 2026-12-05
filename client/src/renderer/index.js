@@ -552,7 +552,8 @@ export class Renderer {
     return {
       frame: this._renderFrameCount,
       assets,
-      ready: assets.every((asset) => asset.status === "ready" || asset.status === "idle"),
+      ready: assets.every((asset) => asset.status === "ready" || asset.status === "idle")
+        && !this._preparationSkippedEntityIds?.size,
       failedAssets: assets.filter((asset) => asset.status === "failed"),
       pendingAssets: assets.filter((asset) => asset.status === "pending"),
       renderErrors,
@@ -885,6 +886,10 @@ export class Renderer {
     // once it resolves; do not keep that transient fallback pinned forever.
     this._renderAttemptHadError = false;
     this._missingTextureEntityIds.clear();
+    this._preparationSkippedEntityIds?.clear();
+    this._preparationPendingKinds = this._preparingFrozenAssets
+      ? new Set([...this._assetReadiness.values()].filter(asset => asset.status === "pending" && asset.kind).map(asset => asset.kind))
+      : null;
   }
 
   _drawSafely(label, draw) {
@@ -902,6 +907,10 @@ export class Renderer {
   }
 
   _drawEntitySafely(label, entity, fallbackPool, draw) {
+    if (this._preparingFrozenAssets && this._preparationPendingKinds?.has(entity?.kind)) {
+      (this._preparationSkippedEntityIds ??= new Set()).add(entity.id);
+      return false;
+    }
     const safeLabel = diagnosticSegment(label);
     this._recordRenderDiagnostic(`renderer.redraw.attempt.${safeLabel}`);
     try {

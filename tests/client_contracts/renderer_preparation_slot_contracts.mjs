@@ -160,3 +160,50 @@ import {
     "every start settles the slot; compatible live and replay matches may adopt its renderer",
   );
 }
+
+// Core readiness permits hidden preparation, never legacy acknowledgment or visible adoption.
+{
+ let finishAssets;const assetsReady=new Promise(resolve=>{finishAssets=resolve;});
+ let destroyed=0;const acknowledgements=[];
+ const owner={assetsReady,destroy(){destroyed++;}};
+ const slot=new RendererPreparationSlot({onCountdownReady:id=>acknowledgements.push(id)});
+ const state=slot.warm(async()=>owner);await state.corePromise;slot.armCountdown(30,3000);
+ assertDeepEqual(acknowledgements,[],'legacy countdown cannot acknowledge a core-only owner');
+ let transferred=false;const transfer=slot.settleForStart({reuse:true}).then(value=>{transferred=true;return value;});
+ await Promise.resolve();assert(!transferred,'non-countdown adoption waits for all assets');
+ finishAssets();assert((await transfer)===owner);assert(destroyed===0);owner.destroy();
+}
+{
+ let finishAssets;const assetsReady=new Promise(resolve=>{finishAssets=resolve;});
+ let entered=false,destroyed=0;const acknowledgements=[];
+ const slot=new RendererPreparationSlot({onCountdownReady:id=>acknowledgements.push(id)});
+ const state=slot.warm(async()=>({assetsReady,destroy(){destroyed++;}}));
+ slot.prepareCountdown(async()=>{entered=true;},31,3000);
+ await state.corePromise;await Promise.resolve();assert(entered,'hidden preparation runs while images remain held');
+ assertDeepEqual(acknowledgements,[],'even a finished hidden upgrade waits for full asset readiness');
+ finishAssets();await state.promise;assertDeepEqual(acknowledgements,[31]);slot.discard();assert(destroyed===1);
+}
+{
+ let destroyed=0,failures=0;
+ const slot=new RendererPreparationSlot({onFailure(){failures++;}});
+ const state=slot.warm(async()=>({assetsReady:new Promise(()=>{}),destroy(){destroyed++;}}));
+ await state.corePromise;await slot.settleForStart({reuse:false});
+ assert(destroyed===1,'discard owns and destroys the core owner exactly once');
+ assert((await state.promise)===null,'discard does not wait forever on an abandoned asset fetch');
+ assert(failures===0);
+}
+
+{
+ let rejectAssets,entered;const begun=new Promise(resolve=>{entered=resolve;});
+ const assetsReady=new Promise((_,reject)=>{rejectAssets=reject;});
+ let destroyed=0;const failures=[];
+ const slot=new RendererPreparationSlot({onFailure:error=>failures.push(error.message)});
+ const state=slot.warm(async()=>({assetsReady,destroy(){destroyed++;}}));
+ slot.prepareCountdown(async(_owner,signal)=>{
+  entered();await new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
+ },32,3000);
+ await begun;rejectAssets(new Error('planned initial image failure'));await state.promise;
+ assert(destroyed===1,'asset failure and upgrade cancellation share one destruction owner');
+ assertDeepEqual(failures,['planned initial image failure'],'asset failure is reported once across both readiness stages');
+ assert(slot.current===null);
+}

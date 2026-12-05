@@ -227,7 +227,7 @@ export class ClientLane {
     // Complete generic renderer setup before arming the separate frozen-world
     // countdown; command-sequence scenarios do not measure cold GPU startup.
     await this.page.waitForFunction(() => window.__rts?.lobby?._joined
-      && !!window.__rts.rendererPreparationSlot.current?.preparation, { timeout: 30000 });
+      && window.__rts.rendererPreparationSlot.current?.assetsReady === true, { timeout: 30000 });
     await this.page.evaluate(() => {
       const app = window.__rts;
       app.net.ready(true);

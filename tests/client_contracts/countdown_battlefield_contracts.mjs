@@ -173,3 +173,18 @@ world.destroy();
   releaseAppCountdown(app); assert.equal(destroyed, 1); assert.equal(removed, 1); assert.equal(listeners.size, 0);
 }
 console.log('Countdown battlefield ownership, frozen presentation, readiness barriers and hidden adoption passed');
+
+{
+ const images=deferred(),firstFrame=deferred();let loaded=false,presented=0;
+ const heldRenderer={...renderer,render(frame){presented++;firstFrame.resolve();return renderer.render(frame);},
+  captureReadiness:()=>({ready:loaded,pendingAssets:loaded?[]:[{id:'held-image'}],failedAssets:[],renderErrors:[]})};
+ const owner={renderer:heldRenderer,assetsReady:images.promise,attach(){},mount(){}};
+ const preparing=prepareCountdownBattlefield(owner,{start,snapshot},{options,surface,
+  backendBundle:{createCamera:settings=>new Camera(0,0,settings)}});
+ await firstFrame.promise;await Promise.resolve();await Promise.resolve();
+ assert.equal(presented,1,'the real cold scene is primed once while the startup image is held');
+ assert.equal(owner.battlefield.ready,false);assert.equal(owner.battlefield.state.tick,0);
+ loaded=true;images.resolve();await preparing;
+ assert.equal(presented,3,'two complete ready presentations follow the image barrier');
+ owner.battlefield.destroy();
+}
