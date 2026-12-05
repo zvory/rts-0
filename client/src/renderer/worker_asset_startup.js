@@ -19,6 +19,13 @@ export async function stageWorkerAssets(renderer, {
   })();
   if (allowFrozenPreparation) {
     void complete.catch(failed);
+    // Body atlas aliases do not necessarily equal entity kinds. Resolve all
+    // registered non-grounding assets before admitting scene draws; independent
+    // grounding images can load while the real map/GPU programs are primed.
+    await renderer.ensureGraphicsModeAssets(experimentalGraphicsEnabled, {allowPendingGrounding:true});
+    const coreAssets = [...(renderer._assetReadiness?.values() || [])]
+      .filter(asset => asset.source !== 'grounding');
+    await Promise.all(coreAssets.map(asset => asset.promise));
     coreReady();
   } else {
     await complete;

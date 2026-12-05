@@ -597,13 +597,15 @@ two seconds is notable server-side even when no worker error event arrives; hidd
 does not classify as a worker stall.
 
 The lobby-owned hidden warmer opts into `allowFrozenPreparation`. Its worker may emit
-`coreReady` after renderer/adapter/static-doodad setup, allowing the real frozen map to prime
-its GPU programs while initial image fetches remain in flight. This is distinct from `ready`,
+`coreReady` after renderer/adapter/static-doodad and non-grounding asset setup, allowing the real frozen map to prime
+its GPU programs while independent grounding image fetches remain in flight. Body atlases
+remain a prerequisite because their registry aliases need not equal entity kinds. The core-only
+mode-asset wait excludes grounding explicitly; the ordinary wait remains strict. This is distinct from `ready`,
 which retains its full startup-asset meaning. `whenAssetsReady()` exposes that latter barrier;
 ordinary renderer creation does not resolve on `coreReady`. The slot has one owner, a core
 promise for frozen upgrades and a full-asset promise for legacy readiness and normal adoption.
 Failure or discard rejects/releases both paths without leaking or double-destroying the owner.
-Only while this explicit hidden stage is active, kinds with known tracked pending assets are
+Only while this explicit hidden stage is active, kinds with known tracked pending grounding assets are
 omitted before drawing. Every such frame is recorded as incomplete even if an image resolves
 before its readiness response. Untracked missing textures still report errors. Initial scene
 priming happens once, followed by the explicit asset barrier and two complete ready frames;

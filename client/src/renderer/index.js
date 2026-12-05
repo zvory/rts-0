@@ -888,7 +888,7 @@ export class Renderer {
     this._missingTextureEntityIds.clear();
     this._preparationSkippedEntityIds?.clear();
     this._preparationPendingKinds = this._preparingFrozenAssets
-      ? new Set([...this._assetReadiness.values()].filter(asset => asset.status === "pending" && asset.kind).map(asset => asset.kind))
+      ? new Set([...this._assetReadiness.values()].filter(asset => asset.status === "pending" && asset.source === "grounding" && asset.kind).map(asset => asset.kind))
       : null;
   }
 

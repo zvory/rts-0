@@ -1,4 +1,4 @@
-export async function ensureGraphicsModeAssets(enabled) {
+export async function ensureGraphicsModeAssets(enabled, { allowPendingGrounding = false } = {}) {
   if (enabled) {
     // These two replacements are used unconditionally whenever experimental mode is enabled.
     this._experimentalRiflemanFrameStrip();
@@ -9,7 +9,8 @@ export async function ensureGraphicsModeAssets(enabled) {
     this._loadLivePngRigAtlases(false);
     this._loadLiveFrameStrips();
   }
-  const required = [...this._assetReadiness.values()].filter((asset) => asset.required);
+  const required = [...this._assetReadiness.values()].filter((asset) => asset.required
+    && (!allowPendingGrounding || asset.source !== "grounding"));
   let timeout;
   try {
     await Promise.race([
