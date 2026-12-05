@@ -2255,12 +2255,21 @@ controls and must not infer playable seats from replay lobby occupants or hidden
 `main.js` starts `App`; `app.js` owns the on-demand `Net` and persistent `Audio`, derives the ws url
 from `window.location`, and shows `Lobby`; after the server confirms entry into a live or replay
 lobby it prepares the compatible renderer behind the still-visible lobby. During a normal
-multiplayer `matchCountdown` it sends `matchLoadReady` only
-after renderer initialization and required assets complete. One exclusive renderer-preparation
+live `matchCountdown` with a preparation payload, it applies the recipient's frozen starting
+snapshot to a detached state and renders the actual map and starting army on a hidden surface.
+It prepares starting team-colour palettes, visits admitted starting-unit views, restores the home
+camera, and waits for ready presentations before sending `matchLoadReady`. No `Match` input,
+audio, network-reporting or ordinary frame loop runs during this preparation. The countdown is a
+minimum duration: the lobby remains locked with a loading indication if clients need longer.
+One exclusive renderer-preparation
 slot owns that pre-match resource. Every `start` settles the slot before creating another renderer:
 a compatible live or replay match atomically adopts it, while Lab, failed, or superseded paths
 destroy it and await teardown. Ownership then transfers to `Match`, which remains responsible
-for renderer teardown. This preserves the invariant that `#viewport` never retains an abandoned
+for renderer teardown. Normal live starts adopt the prepared world state, presentation assembler,
+camera and renderer instead of rebuilding the terrain after the countdown. Cancellation, stale
+completion, disconnect and incompatible starts release the hidden preparation without acknowledging
+a later attempt. Countdown modes without an actual-world payload retain renderer-only preparation.
+This preserves the invariant that `#viewport` never retains an abandoned
 preparation alongside the active renderer. Warmup failures are logged to the browser console. On
 `start` App creates `Match` or `ReplayViewer`. A bounded
 `?snapshotStream=<id>` developer launch injects `SnapshotStreamNet` instead: it fetches a same-origin
