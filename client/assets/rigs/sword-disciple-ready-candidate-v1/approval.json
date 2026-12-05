@@ -1,0 +1,37 @@
+{
+  "status": "user-approved",
+  "approvalScope": "Eight generated sword-ready views and their current visible enemy melee-wait behavior, after actual combat preview",
+  "approvalEvidence": "Explicit user approval in parent conversation; integration delegated to this agent on 2026-12-05",
+  "headingOrder": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "sourceClip": "Idle_with_a_sword",
+  "clipTimeSeconds": 0,
+  "sourceReadyFrames": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "sourceAndRuntimeHashes": {
+    "sources/ready-eight.png": "6c3e81e32f2f4aac3d30c091835501d6e7baeb53d54af33802205f76f8090357",
+    "generated/fixed.png": "0c0c01a3cff722d1abd1bada00b3df42996b6b450e66e37331bf15f8d5aa9ffb",
+    "generated/paint.png": "e77b78a404bd5c779de81b774c48e4de88dc5acb615127d97001b67d6cab1bfd",
+    "generated/neutral.png": "8c37d50b26296e78f59c3c645e281fa1e953f5a62261de46eda3e8d92bcb171f",
+    "generated/strip.json": "ed33ea4a7931c3931d17e63c612fb2a19786a020ac769d5f0c6c4d11a0c9e06d",
+    "prompts/ready-eight.txt": "929dd4d473bb1b2bc98ca08e7cdc8b66abf55df1a11bb9cd050f82a721dfeb64",
+    "references/ready-eight-guide.png": "e494269b52d598e3547921a5f560a51d032eb9ab5b5766deb632aed43564afd3"
+  },
+  "prior72Scope": "Existing released lowered idle, four-frame run and four-phase sword feedback retained unchanged"
+}
