@@ -1,0 +1,60 @@
+{
+  "status": "user visually approved for integration",
+  "scope": "Two alternates per species: regular-crown revision-2 oak, spruce, alder and birch; retained pine pair; spatial foreground-first mixture with existing originals.",
+  "appearanceAcceptance": "Uh, those sprites look good.",
+  "mixtureAcceptance": "Okay, that looks good, Marge.",
+  "deliveryAuthorization": "Earlier user requested integration and merge; final message accepted the mixed Classic preview and was interpreted as merge authorization.",
+  "reviewScreenshotSha256": "ad131a9bc358f74501e1c0a45d1815b42930717f3de4c710ac339fa5abc075c5",
+  "sprites": [
+    {
+      "id": "oak-2",
+      "sourceSha256": "cc850d9206e2c1fdcb4a985ca97289409783e5cbec1fe5da5d5923f839687654",
+      "spriteSha256": "1f7139b8ecdd8dc1a3f64258e07e59d09745de8c703ba883265e6d8b2eb86fd3"
+    },
+    {
+      "id": "oak-3",
+      "sourceSha256": "482ad78e0b443d234100b77688c511fe6b9119fdc41cb24ff760466a13fdee07",
+      "spriteSha256": "1580920371cb1cb204689c7c6075b4898c6c9316fc35b39311d76f5f26cb54f8"
+    },
+    {
+      "id": "pine-2",
+      "sourceSha256": "e1918e9f0bba7bd4e9d2c9ecaa331c5945b48c17df16e4e6af6ff776280602ea",
+      "spriteSha256": "81361c310fdd25a877d87b3429a79c38dd7fc13094b8890f7e8c6e5b2bec35b4"
+    },
+    {
+      "id": "pine-3",
+      "sourceSha256": "9f62e1568712eead76c82ba260e7d193c25bccd544a6d13c1bcd1e69712d1c3c",
+      "spriteSha256": "d48ed54d5667bd384f76f324117390ca03f5688c8433a50de08f7075fc21d940"
+    },
+    {
+      "id": "spruce-2",
+      "sourceSha256": "39599ad5e5a9ccae304a32356743491d8ae9cafaf3ab29d2311b7e975b282932",
+      "spriteSha256": "cb2b44e91f03afa9c754d4fa947b35cc2996b57c4a8775e1e8c97d19595f5299"
+    },
+    {
+      "id": "spruce-3",
+      "sourceSha256": "c22490513cd993cfe912637e89d1349cc50c67440c90f03defd7b666b8a5fddf",
+      "spriteSha256": "09da8a60d8a4119ef1cf17a5882b04ae816c058c0039f85a68d4f2bf60ce84df"
+    },
+    {
+      "id": "alder-2",
+      "sourceSha256": "ffe8da47bba8979a0a4290299d2792255e85f10d2a0a1b0b25145ecc956fc07f",
+      "spriteSha256": "9d349092d13e9725c4d70694222a3ebac4165ef238e0d24f7a9cb3dc1d133ab0"
+    },
+    {
+      "id": "alder-3",
+      "sourceSha256": "6fe55fb013cc0b7542252ccc1a8236bba4dcf18f632d234b2a749a417c3e0fff",
+      "spriteSha256": "3c66610349481cc784e063b6123cc8e3f267c0eb4b2d30558de9afb6a1911621"
+    },
+    {
+      "id": "birch-2",
+      "sourceSha256": "116e08dced0f0298ca79f96420cca911135a541b08677e70c5ec663bac196c45",
+      "spriteSha256": "d3cfe902ea536f158a11f81a520f05ce071be54f113d0fdbbcbe3900ef6eafff"
+    },
+    {
+      "id": "birch-3",
+      "sourceSha256": "e572e26055e6aed301247e573adfc0fcf9398bdc949177819bf171ff6c9a180a",
+      "spriteSha256": "68cd5d5549d1f640502bf9d0447c770c1dbf6f723297e1ebec40183d5c891d31"
+    }
+  ]
+}

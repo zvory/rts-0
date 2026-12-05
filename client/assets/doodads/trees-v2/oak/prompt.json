@@ -1,0 +1,15 @@
+{
+  "generator": "built-in image_gen",
+  "status": "candidate awaiting user visual review",
+  "id": "oak",
+  "prompt": "Use case: stylized-concept\nAsset type: single transparent painted RTS tree sprite candidate.\nSubject: English / pedunculate oak: broad, lobed, irregular crown, sturdy brown branches.\nImage 1 is the authoritative SHAPE AND CAMERA guide from this tree's shadow model with the exposed lower trunk shortened by exactly 50 percent. Preserve its crown proportions, branching silhouette and LOW canopy. Image 2 is the user-liked silver birch STYLE reference only. Render the requested species in that same early-3D/painted RTS raster aesthetic, restrained natural summer palette and moderate readable foliage detail. Do not copy Image 2's species or long exposed lower trunk.\nCamera: orthographic, elevation 55 degrees ABOVE horizontal ground, equivalently 35 degrees from vertical/top-down, zero camera roll. Clearly see the crown's upper surface and front, not a ground-level botanical side elevation.\nIMPORTANT: very little bare trunk below the foliage. Keep the canopy itself full size; only shorten the bare stem below it. Foliage begins low near the grounded root, matching Image 1, with an exposed stem approximately half the old style reference's relative bare length for birch. Do not restore a tall naked pole. Natural irregular perimeter, clustered leaves or needles with small transparent gaps, neutral soft daylight with gentle volume shading. Complete single tree, centered with generous padding on genuinely transparent alpha. No ground, grass, cast shadow, scenery, text, guides, watermark, border, halo, extra trees or objects. Keep enough small bark detail to identify the species.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/birch-sprite-prototype/output/short-trunk-trees/guides/oak.png",
+    "/tmp/rts-worktrees/birch-sprite-prototype/output/birch-prototype/raw.png"
+  ],
+  "transparent_background": true,
+  "preservedReferenceCopies": [
+    "guide.png",
+    "../style-reference.png"
+  ]
+}

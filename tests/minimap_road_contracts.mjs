@@ -60,6 +60,10 @@ const renderableCanvas = () => {
 };
 
 export function runMinimapRoadContracts() {
+  assert(minimapTerrainColor(TERRAIN.ROCK, 0, 0) === COLORS.cliffTop,
+    "minimap stone uses the procedural cliff cap palette");
+  assert(terrainColor(TERRAIN.ROCK, 0, 0) === COLORS.rock,
+    "legacy flat terrain retains its existing rock palette");
   globalThis.window = {
     devicePixelRatio: 1,
     addEventListener() {},

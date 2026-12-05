@@ -1,3 +1,6 @@
+import { TREE_VARIANTS, TREE_VARIANT_BY_ID, TREE_SHADOW_MODELS, treeShadowAtlasPath,
+  treeVariantLayout } from './tree_variants.js';
+import { TreeCardShadows } from './tree_card_shadows.js';
 import { updateUprightDoodadSprite } from "./upright_doodad_sprite.js";
 import { loadWorkerSafeTexture } from "./raster_primitives.js";
 import {
@@ -6,7 +9,6 @@ import {
   MAX_DOODADS,
   doodadManifestEntry,
 } from "./doodad_manifest.js";
-import { gfxEllipse, gfxFill } from "./native_graphics.js";
 import { applyWorldYDepth } from "./world_y_depth.js";
 import { doodadSizeVariation } from "../config.js";
 
@@ -14,9 +16,10 @@ const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const MIN_CULL_MARGIN_CSS_PX = 140;
 const CANOPY_BUCKET_PX = 128;
 const MAX_SIZE_VARIATION = 1.08;
-const MAX_DOODAD_WIDTH_PX = Math.max(...Object.values(DOODAD_MANIFEST).map((entry) => entry.widthPx))
+const ALL_DOODAD_GEOMETRY = [...Object.values(DOODAD_MANIFEST), ...TREE_VARIANTS];
+const MAX_DOODAD_WIDTH_PX = Math.max(...ALL_DOODAD_GEOMETRY.map((entry) => entry.widthPx))
   * MAX_SIZE_VARIATION;
-const MAX_DOODAD_HEIGHT_PX = Math.max(...Object.values(DOODAD_MANIFEST).map((entry) => entry.heightPx))
+const MAX_DOODAD_HEIGHT_PX = Math.max(...ALL_DOODAD_GEOMETRY.map((entry) => entry.heightPx))
   * MAX_SIZE_VARIATION;
 
 /** Worker-owned static vegetation sprites shared by live matches and the Map Editor. */
@@ -44,13 +47,22 @@ export class DoodadLayer {
     this.assetIds = new Set();
     this.loadPromises = [];
     this.destroyed = false;
+    this.treeShadows = new TreeCardShadows({pixi, loadTexture, trackAsset,
+      models: TREE_SHADOW_MODELS, atlasPath: treeShadowAtlasPath});
+    for (const id of this.treeShadows.assetIds) this.assetIds.add(id);
+    this.loadPromises.push(this.treeShadows.ready);
     this._loadTextures();
   }
 
   _loadTextures() {
-    for (const typeId of DOODAD_TYPE_IDS) {
-      const entry = DOODAD_MANIFEST[typeId];
-      const assetId = `doodad:${typeId}`;
+    const entries = [
+      ...DOODAD_TYPE_IDS.map(typeId => ({ typeId, key: typeId, ...DOODAD_MANIFEST[typeId] })),
+      ...TREE_VARIANTS.map(entry => ({ typeId: `tree.${entry.species}`, key: entry.id,
+        image: `/assets/doodads/trees-v3/${entry.id}/sprite.png` })),
+    ];
+    for (const entry of entries) {
+      const { typeId, key } = entry;
+      const assetId = `doodad:${key}`;
       this.assetIds.add(assetId);
       const load = Promise.resolve(this.loadTexture(this.pixi, entry.image)).then((texture) => {
         if (!texture) throw new Error(`Doodad texture ${entry.image} did not decode.`);
@@ -59,7 +71,7 @@ export class DoodadLayer {
           destroyTexture(texture);
           return null;
         }
-        this.textures.set(typeId, texture);
+        this.textures.set(key, texture);
         return texture;
       });
       this.loadPromises.push(this.trackAsset(assetId, load, {
@@ -72,7 +84,8 @@ export class DoodadLayer {
   async ready() {
     await Promise.all(this.loadPromises);
     if (this.destroyed) throw new Error("Doodad assets finished after renderer teardown.");
-    const missing = DOODAD_TYPE_IDS.filter((typeId) => !this.textures.has(typeId));
+    if (this.treeShadows.atlases.size !== Object.keys(TREE_SHADOW_MODELS).length) throw new Error("Tree shadow atlases did not decode.");
+    const missing = [...DOODAD_TYPE_IDS, ...TREE_VARIANTS.map(entry => entry.id)].filter((typeId) => !this.textures.has(typeId));
     if (missing.length) throw new Error(`Doodad assets failed: ${missing.join(", ")}`);
     return true;
   }
@@ -108,10 +121,14 @@ export class DoodadLayer {
 
   updateVisibility(camera = null, renderer = null) {
     if (this.destroyed) return 0;
+    if (renderer?._map && this.treeShadows.sync(renderer._map.sun)) {
+      for (const instance of this.instances.values()) this.treeShadows.apply(instance, this.understoryLayer);
+      this.treeShadows.finishSync();
+    }
     const projectedExtent = camera?.projectedExtent?.(
       { x: 0, y: 0, heightPx: 0 },
-      MAX_DOODAD_WIDTH_PX,
-      MAX_DOODAD_HEIGHT_PX,
+      Math.max(MAX_DOODAD_WIDTH_PX, this.treeShadows.maxExtent * 2 * MAX_SIZE_VARIATION),
+      Math.max(MAX_DOODAD_HEIGHT_PX, this.treeShadows.maxExtent * 2 * MAX_SIZE_VARIATION),
     );
     const cullMargin = Math.max(
       MIN_CULL_MARGIN_CSS_PX,
@@ -183,26 +200,26 @@ export class DoodadLayer {
     let shadow = null;
     if (manifest.shadow) {
       shadow = new this.pixi.Graphics();
-      gfxEllipse(
-        gfxFill(shadow, 0x11170f, 0.28),
-        0,
-        0,
-        manifest.shadow.radiusX,
-        manifest.shadow.radiusY,
-      );
       this.understoryLayer.addChild(shadow);
     }
     const instance = {
       record,
+      variation: doodadSizeVariation(record.id),
       manifest,
       display,
       shadow,
     };
+    this.treeShadows.apply(instance, this.understoryLayer);
     positionInstance(instance);
     this.instances.set(record.id, instance);
   }
 
   _rebuildCanopyIndex() {
+    const variants = treeVariantLayout(this.records.values());
+    for (const instance of this.instances.values()) {
+      const key = variants.get(instance.record.id);
+      if (key) this._applyTreeVariant(instance, key);
+    }
     this.canopyBuckets.clear();
     for (const instance of this.instances.values()) {
       if (instance.manifest.layer !== "canopy") continue;
@@ -216,6 +233,25 @@ export class DoodadLayer {
         }
       }
     }
+  }
+
+  _applyTreeVariant(instance, variantId) {
+    if (instance.treeVariantId === variantId) return;
+    const base = doodadManifestEntry(instance.record.typeId);
+    const alternate = TREE_VARIANT_BY_ID.get(variantId);
+    const key = alternate ? variantId : instance.record.typeId;
+    const texture = this.textures.get(key);
+    if (!texture) return;
+    instance.treeVariantId = variantId;
+    instance.treeVariantKey = alternate ? variantId : instance.record.typeId.slice(5);
+    instance.manifest = alternate ? { ...base, widthPx: alternate.widthPx,
+      heightPx: alternate.heightPx, anchorY: alternate.anchorY } : base;
+    instance.display.texture = texture;
+    instance.display.anchor.set(0.5, instance.manifest.anchorY);
+    instance.display.width = instance.manifest.widthPx * instance.variation;
+    instance.display.height = instance.manifest.heightPx * instance.variation;
+    if (instance.uprightMesh) instance.uprightMesh.texture = texture;
+    this.treeShadows.apply(instance, this.understoryLayer);
   }
 
   _remove(id) {
@@ -246,6 +282,7 @@ export class DoodadLayer {
     if (this.destroyed) return;
     this.destroyed = true;
     for (const id of [...this.instances.keys()]) this._remove(id);
+    this.treeShadows.destroy();
     this.records.clear();
     this.canopyBuckets.clear();
     for (const texture of this.textures.values()) destroyTexture(texture);

@@ -1,8 +1,8 @@
 {
   "status": "user-approved",
-  "date": "2026-12-03",
-  "userStatement": "Okay, looks good, merge it. Um, the new SSW candidate.",
-  "scope": "Existing approved sixteen-direction family with the reviewed regenerated SSW component and setup artwork. Other fifteen directions retain exact packed pixels.",
+  "date": "2026-12-04",
+  "userStatement": "Let's do option C and get it merged.",
+  "scope": "Option C: packed SSW at 65.97292544498592 percent linear size, interpolating to unchanged deployed size across setup. Native art, alignment, other fifteen directions and deployed/recoil SSW preserved.",
   "camera": {
     "elevationAboveGround": 55,
     "tiltFromVertical": 35
@@ -216,15 +216,15 @@
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/fixed.png",
-      "sha256": "8f264507b8b2198aedf7a1b7033466c7894fed584352061c46fb98a51bb7afd0"
+      "sha256": "52125def9c2009e2496a0961014cb6ce84af41711836b256786b6df34035636d"
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/neutral.png",
-      "sha256": "34a50ee9e9ce31e9e32e11e8d69cd6bca1dc06187b559f8d464d4da1f36db1e2"
+      "sha256": "aa86b960cb9621be8a2298dba03e5a94d9e0d61fcc5296361fd6233b759b3469"
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p1/paint.png",
-      "sha256": "c96d2fc2dfead67fd81cd06dea0271fe128aa7e7b94b68c0b5e594df7b20dd58"
+      "sha256": "766c1abd27cc3a07ea52eb02fe82a3a9f89df449bf0656e598e6f4277f8c38a0"
     },
     {
       "path": "client/assets/rigs/anti-tank-all-painted-candidate-v1/generated/p2/fixed.png",
@@ -266,5 +266,10 @@
       1
     ],
     "unregisteredError": 57889.86849315069
+  },
+  "sswPackedScaleCorrection": {
+    "factor": 0.6597292544498592,
+    "method": "sqrt(mean(South and Southwest packed bounding-box areas) / SSW packed bounding-box area)",
+    "reviewImageSha256": "8dd3652545fc3fb5d7067470ee2a037a7e0a1b97e776d269756da0cbba18509d"
   }
 }

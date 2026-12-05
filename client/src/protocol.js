@@ -1,3 +1,4 @@
+// MapDoodad tree.birch is mirrored in config/doodads.js and rts-contract.
 // observation_post uses the shared mirrored kind vocabulary (compact code 42).
 // observerAnalysis carries resource/army statistics; AI decision tags use ordinary all-chat.
 // replayResourceHistory also carries players[] with id, lifetimeSteel/lifetimeOil and absolute steel/oil, aliveSteel/aliveOil, lostSteel/lostOil, unitSteel/unitOil values for up to four players.

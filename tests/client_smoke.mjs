@@ -332,6 +332,22 @@ try {
     `client sees own Resource Depot + Engineer + at least 6 completed Steel Mines as automatic production advances (${JSON.stringify(own)})`,
   );
 
+  // A mounted canvas/backend is not a presented scene. Bundled cliffs are now
+  // pre-baked: fail a startup regression instead of allowing a five-minute bake.
+  // Keep this cold-asset allowance separate from the 10s camera-response check.
+  const firstSceneStartedAt = Date.now();
+  await page.waitForFunction(() => window.__rts.match.input.selectionScene?.frameId > 0,
+    { timeout: 30000 }).catch(async error => {
+    const startup = await page.evaluate(() => ({
+      worker: window.__rtsRenderWorkerStats,
+      frameId: window.__rts.match.input.selectionScene?.frameId ?? 0,
+    }));
+    throw new Error(`First rendered scene did not become ready: ${JSON.stringify({
+      startup, consoleErrors, pageErrors, responseErrors,
+    })}`, { cause: error });
+  });
+  console.log(`Client first-scene startup: ${Date.now() - firstSceneStartedAt}ms`);
+
   await page.waitForFunction(() => {
     const wasm = window.__rtsPredictionDebug?.wasm;
     return wasm?.ready || wasm?.disabledReason;
@@ -1138,8 +1154,8 @@ try {
     const response = await fetch("/maps/1v1.json");
     window.__mapEditor.session.loadAuthoredMap(await response.json());
   });
-  const previewButton = await editorPage.evaluateHandle(() => [...document.querySelectorAll(".map-editor-toolbar button")]
-    .find((button) => button.textContent === "Preview"));
+  // Loading a map can rerender the toolbar while the first terrain frame settles.
+  const previewButton = editorPage.locator(".map-editor-toolbar ::-p-text(Preview)");
   await previewButton.hover();
   await editorPage.waitForFunction(() => {
     const popover = document.querySelector(".map-editor-minimap-preview");
@@ -1161,7 +1177,6 @@ try {
     && window.__mapEditorCopiedPreview?.type === "image/png"
     && window.__mapEditorCopiedPreview?.size > 10_000, { timeout: 15000 });
   ok(true, "MAP EDITOR: clicking Preview copies the 2048 px minimap PNG to the clipboard");
-  await previewButton.dispose();
   await editorPage.evaluate(() => [...document.querySelectorAll(".map-editor-toolbar button")]
     .find((button) => button.textContent === "Map settings")?.click());
   const settingsMode = await editorPage.evaluate(() => ({

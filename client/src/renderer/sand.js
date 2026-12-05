@@ -177,5 +177,5 @@ export function destroySandLayer(renderer) {
 export function rebuildSandLayer(renderer) {
   destroySandLayer(renderer);
   if (renderer._map) renderer._sandLayer = new SandLayer(PIXI, renderer.layers.terrain,
-    renderer._map, renderer.world.tint, renderer._grassLightingField);
+    renderer._map.cliffGroundMap || renderer._map, renderer.world.tint, renderer._grassLightingField);
 }

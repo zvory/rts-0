@@ -642,7 +642,7 @@ export class MapEditorPanel {
       field("Cosmetic", groundPalette),
       readout("Ground changes appearance only and never replaces terrain features."),
       field("Features", featurePalette),
-      readout("Stone, water, and roads keep their inherent pathing and movement effects."),
+      readout("Cliffs, water, and roads keep their inherent pathing and movement effects."),
       this.renderRoadTool(),
     );
     return section;
@@ -1444,7 +1444,7 @@ function terrainName(code) {
   if (code === TERRAIN.MUD_B) return "mud-b";
   if (code === TERRAIN.MUD_C) return "mud-c";
   if (code === TERRAIN.FROSTED_GROUND) return "frosted-ground";
-  if (code === TERRAIN.ROCK) return "stone";
+  if (code === TERRAIN.ROCK) return "cliffs";
   if (code === TERRAIN.WATER) return "water";
   if (code === TERRAIN.ROAD_BARE) return "road-bare";
   if (code === TERRAIN.ROAD_HORIZONTAL) return "road-horizontal";

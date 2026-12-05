@@ -21,7 +21,7 @@ fn authored_doodads_are_validated_canonicalized_and_hashed() {
         "baseSites": [{"x": 8, "y": 8, "steelPatches": 12, "oilPatches": 3}],
         "doodads": [
             {"id": 7, "typeId": "wildflower.cluster", "x": 700, "y": 701, "color": "#e05a91"},
-            {"id": 2, "typeId": "tree.alder", "x": 400, "y": 500},
+            {"id": 2, "typeId": "tree.birch", "x": 400, "y": 500},
             {"id": 9, "typeId": "unit.tank_trap", "x": 80, "y": 80}
         ],
         "forestSpans": [],
@@ -78,7 +78,7 @@ fn authored_doodads_reject_unknown_fields_and_invalid_catalog_data() {
             "server catalog",
         ),
         (
-            serde_json::json!({"id": 1, "typeId": "tree.birch", "x": 400, "y": 500}),
+            serde_json::json!({"id": 1, "typeId": "tree.willow", "x": 400, "y": 500}),
             "server catalog",
         ),
         (

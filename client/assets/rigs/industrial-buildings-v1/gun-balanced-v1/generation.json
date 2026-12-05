@@ -1,0 +1,44 @@
+{
+  "tool": "image_gen.imagegen",
+  "model": "not exposed by built-in tool",
+  "exactRequest": {
+    "prompt": "Use case: stylized-concept. Generate one transparent RTS building sprite candidate. Image 1 is authoritative revised editable 3D model geometry/camera; image 2 is previous Gun Works A1 finish and exterior identity; image 3 resource depot, image 4 pavilion and image 5 tank establish game art style ONLY. Do not copy magenta background or grass. Preserve A1 tall pitched roof with raised monitor, twin flues, grid-aligned straight front facade, orthographic elevation45 degrees above ground (45 from vertical), zero roll; no diagonal building rotation. IMPORTANT CHANGE: interior is an active machine workshop, NOT a blank concrete wall. Two huge freestanding hydraulic presses fill side bays, broad crossheads, shiny thick rams, dark open die gaps, heavy beds, hoses and controls. Behind central assembly: readable lathe silhouette and hanging tools; tool drawer carts, dies, steel stock and a few spanners near front. Keep original disassembled AT gun: suspended horizontal barrel/breech/recoil assembly, separate wheeled split-trail base underneath; do not reassemble or substitute tank. Machinery should read at RTS size with large shapes, restrained clutter. Natural grey steel roof/machines, brick, local concrete foundation, wood benches. Shaded magenta ONLY on front fascia, press crossheads, tool cabinets and selected gun paint; no magenta reflections on natural materials. Same hand-painted outlined slightly cartoon RTS rendering, crisp silhouette, moderate material shading, low visual noise. Genuinely transparent background, centered whole structure with margins. No ground rectangle, surrounding soil, tracks, labels, UI, people, ground shadow or glow.\nBalanced workshop: match revised model closely, twin large presses with central lathe and clearly visible tool boards.",
+    "referenced_image_paths": [
+      "/Users/az/Code/rts-0/artifacts/gunworks-machinery-v3/model/guide-east.png",
+      "/Users/az/Code/rts-0/client/assets/rigs/industrial-buildings-v1/gun-a1/source.png",
+      "/Users/az/Code/rts-0/client/assets/rigs/industrial-buildings-v1/references/gun-a1-ref-2.png",
+      "/Users/az/Code/rts-0/client/assets/rigs/industrial-buildings-v1/references/gun-a1-ref-3.png",
+      "/Users/az/Code/rts-0/client/assets/rigs/industrial-buildings-v1/references/gun-a1-ref-5.png"
+    ],
+    "transparent_background": true
+  },
+  "orderedInputs": [
+    {
+      "file": "references/input-1.png",
+      "role": "geometry/camera",
+      "sha256": "3a4d5d5bedf5b73fb9b5eb13484f18cb4b7df98e4e513d01ed762b728c5a4dfa"
+    },
+    {
+      "file": "references/input-2.png",
+      "role": "prior sprite/style",
+      "sha256": "df876c604ef14377ddbd68e19d09b1a6312e66c50d4b36bf817c21fda4161998"
+    },
+    {
+      "file": "references/input-3.png",
+      "role": "prior sprite/style",
+      "sha256": "8e5f3f29265f2d5ae88a28782553badeef7e3e8263fb5f52e447b19f6edfe563"
+    },
+    {
+      "file": "references/input-4.png",
+      "role": "prior sprite/style",
+      "sha256": "a26b1c607ee04176610e02dea09c5c0a089f3a2c1a19c9dd409dd3314c3b33ba"
+    },
+    {
+      "file": "references/input-5.png",
+      "role": "prior sprite/style",
+      "sha256": "c427fefca7ae3837ba7fb3d13182e54acc376c33c8759a2a8b821bb2996b995f"
+    }
+  ],
+  "originalResult": "/Users/az/.codex/generated_images/01a242bf-1393-76e1-82c4-493153548014/exec-911867bd-dc16-4ce0-bd45-5d5fdad0a555.png",
+  "sourceSha256": "cf183b0c3ddc3d1dab28837c4efd944627612fb2d277e6a51878aa651300ea02"
+}

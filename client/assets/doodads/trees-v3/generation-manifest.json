@@ -1,0 +1,162 @@
+[
+  {
+    "id": "oak-2",
+    "species": "oak",
+    "variant": 2,
+    "revision": 2,
+    "rotationDegrees": 0,
+    "prompt": "Use case: stylized-concept\nAsset type: one transparent RTS tree sprite, regular-crown alternate candidate 2, revision 2.\nSubject: English oak: dense rounded-to-oval broadleaf crown with small lobed oak leaves, muted olive green; tiny brown root stump.\nReference image 1 is the ORIGINAL UNROTATED 3D geometry guide. Use it for the orthographic camera, upright axis, overall width/height envelope and grounded root placement. The sparse mesh's individual long bare branches and ragged outline are NOT the desired painted tree. Fill the crown's interior with dense living foliage inside a compact regular species-appropriate envelope. Do not rotate or lean the tree. Reference image 2 supplies the EXISTING game's painted raster style, leaf/needle texture, species palette and soft lighting. Keep that style, but make the crown MUCH more continuous, rounded and foliage-dominant, with FAR less visible wood than the reference.\nMain correction: a healthy full-canopy forest tree designed to combine closely with neighboring tree sprites. It must read as a cohesive mass of foliage, not an exposed branching skeleton. Keep a centered, essentially vertical trunk and balanced crown. No large side-reaching bare limbs, split antler shapes, long diagonal stems, eccentric lobes, tall bare pole, gnarled wood display, or conspicuous internal gaps. Do not draw a hedge or a clipped topiary: retain small natural leaf-edge irregularity only. Keep a compact roughly oval/rounded full crown; a few subtle foliage clusters define volume without breaking its overall regular outline.\nFoliage must hide at least 95% of the trunk/branch structure. Show only a very short grounded root/trunk base, at most 4\u20135% of the complete tree's projected height. Thin occasional bark glimpses are enough to identify the species; no thick exposed wood running through the canopy. Do not reveal a winding trunk.\nThis is alternate 2: slightly taller oval crown, small natural cluster differences. Make differences through leaf-cluster arrangement and subtle crown fullness, NOT rotation, trunk angle, branching extensions or a different size class.\nCamera: same as references, orthographic at 55 degrees above horizontal ground, equivalently 35 degrees from vertical/top-down, zero camera roll. Show crown top and front. Neutral soft upper-left daylight, restrained natural summer colors, moderate readable painted foliage detail consistent with the game.\nOne complete upright tree, centered, grounded root at bottom center, all foliage above the root, generous transparent padding. Genuinely transparent alpha background. No ground patch, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo, extra tree or props. Fresh candidate awaiting user visual review.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/oak/guide.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/oak/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-7dd70920-7abb-41da-9984-6cd08d1123cd.png"
+  },
+  {
+    "id": "oak-3",
+    "species": "oak",
+    "variant": 3,
+    "revision": 2,
+    "rotationDegrees": 0,
+    "prompt": "Use case: stylized-concept\nAsset type: one transparent RTS tree sprite, regular-crown alternate candidate 3, revision 2.\nSubject: English oak: dense rounded-to-oval broadleaf crown with small lobed oak leaves, muted olive green; tiny brown root stump.\nReference image 1 is the ORIGINAL UNROTATED 3D geometry guide. Use it for the orthographic camera, upright axis, overall width/height envelope and grounded root placement. The sparse mesh's individual long bare branches and ragged outline are NOT the desired painted tree. Fill the crown's interior with dense living foliage inside a compact regular species-appropriate envelope. Do not rotate or lean the tree. Reference image 2 supplies the EXISTING game's painted raster style, leaf/needle texture, species palette and soft lighting. Keep that style, but make the crown MUCH more continuous, rounded and foliage-dominant, with FAR less visible wood than the reference.\nMain correction: a healthy full-canopy forest tree designed to combine closely with neighboring tree sprites. It must read as a cohesive mass of foliage, not an exposed branching skeleton. Keep a centered, essentially vertical trunk and balanced crown. No large side-reaching bare limbs, split antler shapes, long diagonal stems, eccentric lobes, tall bare pole, gnarled wood display, or conspicuous internal gaps. Do not draw a hedge or a clipped topiary: retain small natural leaf-edge irregularity only. Keep a compact roughly oval/rounded full crown; a few subtle foliage clusters define volume without breaking its overall regular outline.\nFoliage must hide at least 95% of the trunk/branch structure. Show only a very short grounded root/trunk base, at most 4\u20135% of the complete tree's projected height. Thin occasional bark glimpses are enough to identify the species; no thick exposed wood running through the canopy. Do not reveal a winding trunk.\nThis is alternate 3: slightly broader rounded crown, small natural cluster differences. Make differences through leaf-cluster arrangement and subtle crown fullness, NOT rotation, trunk angle, branching extensions or a different size class.\nCamera: same as references, orthographic at 55 degrees above horizontal ground, equivalently 35 degrees from vertical/top-down, zero camera roll. Show crown top and front. Neutral soft upper-left daylight, restrained natural summer colors, moderate readable painted foliage detail consistent with the game.\nOne complete upright tree, centered, grounded root at bottom center, all foliage above the root, generous transparent padding. Genuinely transparent alpha background. No ground patch, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo, extra tree or props. Fresh candidate awaiting user visual review.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/oak/guide.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/oak/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-d1ef1c83-65fd-4829-92fa-4fa658875eee.png"
+  },
+  {
+    "id": "pine-2",
+    "species": "pine",
+    "variant": 2,
+    "rotationDegrees": 120,
+    "prompt": "Use case: stylized-concept\nAsset type: single transparent painted RTS tree sprite, alternate candidate 2 of 3.\nSubject: Scots pine with reddish orange-brown bark, irregular airy umbrella-like needle clusters; distinct from spruce.\nImage 1 is the PRIMARY geometry and camera reference: an existing short-trunk tree model rotated 120 degrees about its vertical axis. Follow its different branching arrangement, asymmetry, canopy footprint and low trunk. Image 2 is the EXISTING approved same-species tree STYLE reference only. Create a visibly distinct alternate of this same species, not a duplicate of Image 2. Match Image 2's painted early-3D RTS raster style, natural summer palette, leaf/needle rendering, bark character and lighting softness. Let the rotated geometry determine the silhouette and visible branches; change small foliage cluster arrangements to break repetition while preserving species identity and scale.\nCamera: orthographic, 55 degrees above horizontal ground (35 degrees from vertical/top-down), zero roll. Show the crown's upper surface and front. Keep the exposed lower trunk very SHORT, foliage starting low near the grounded root, matching the geometry guide. Do not lengthen the stem or copy the original sprite's exact silhouette.\nOne complete tree only, centered and uncropped with generous transparent padding; genuinely transparent alpha background. Soft neutral daylight from upper left; gentle volume shading. Natural irregular foliage edge with small transparent gaps, coherent roots and connected branches. No ground, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo or other trees. This is a fresh candidate, not visually approved.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/output/tree-variation-candidates/guides/pine-2.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/pine/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-ce63f0f3-5824-427b-b4c0-85094c887445.png",
+    "retainedFrom": "../tree-variation-candidates/pine-2"
+  },
+  {
+    "id": "pine-3",
+    "species": "pine",
+    "variant": 3,
+    "rotationDegrees": 240,
+    "prompt": "Use case: stylized-concept\nAsset type: single transparent painted RTS tree sprite, alternate candidate 3 of 3.\nSubject: Scots pine with reddish orange-brown bark, irregular airy umbrella-like needle clusters; distinct from spruce.\nImage 1 is the PRIMARY geometry and camera reference: an existing short-trunk tree model rotated 240 degrees about its vertical axis. Follow its different branching arrangement, asymmetry, canopy footprint and low trunk. Image 2 is the EXISTING approved same-species tree STYLE reference only. Create a visibly distinct alternate of this same species, not a duplicate of Image 2. Match Image 2's painted early-3D RTS raster style, natural summer palette, leaf/needle rendering, bark character and lighting softness. Let the rotated geometry determine the silhouette and visible branches; change small foliage cluster arrangements to break repetition while preserving species identity and scale.\nCamera: orthographic, 55 degrees above horizontal ground (35 degrees from vertical/top-down), zero roll. Show the crown's upper surface and front. Keep the exposed lower trunk very SHORT, foliage starting low near the grounded root, matching the geometry guide. Do not lengthen the stem or copy the original sprite's exact silhouette.\nOne complete tree only, centered and uncropped with generous transparent padding; genuinely transparent alpha background. Soft neutral daylight from upper left; gentle volume shading. Natural irregular foliage edge with small transparent gaps, coherent roots and connected branches. No ground, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo or other trees. This is a fresh candidate, not visually approved.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/output/tree-variation-candidates/guides/pine-3.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/pine/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-326e1d8a-5069-4b26-986e-fa5521f7d865.png",
+    "retainedFrom": "../tree-variation-candidates/pine-3"
+  },
+  {
+    "id": "spruce-2",
+    "species": "spruce",
+    "variant": 2,
+    "revision": 2,
+    "rotationDegrees": 0,
+    "prompt": "Use case: stylized-concept\nAsset type: one transparent RTS tree sprite, regular-crown alternate candidate 2, revision 2.\nSubject: Norway spruce: regular upright conical crown, dense overlapping dark green needle boughs, straight central axis; tiny grey-brown root stump.\nReference image 1 is the ORIGINAL UNROTATED 3D geometry guide. Use it for the orthographic camera, upright axis, overall width/height envelope and grounded root placement. The sparse mesh's individual long bare branches and ragged outline are NOT the desired painted tree. Fill the crown's interior with dense living foliage inside a compact regular species-appropriate envelope. Do not rotate or lean the tree. Reference image 2 supplies the EXISTING game's painted raster style, leaf/needle texture, species palette and soft lighting. Keep that style, but make the crown MUCH more continuous, rounded and foliage-dominant, with FAR less visible wood than the reference.\nMain correction: a healthy full-canopy forest tree designed to combine closely with neighboring tree sprites. It must read as a cohesive mass of foliage, not an exposed branching skeleton. Keep a centered, essentially vertical trunk and balanced crown. No large side-reaching bare limbs, split antler shapes, long diagonal stems, eccentric lobes, tall bare pole, gnarled wood display, or conspicuous internal gaps. Do not draw a hedge or a clipped topiary: retain small natural leaf-edge irregularity only. Keep the classic triangular/conical spruce silhouette with evenly distributed layered boughs; lower foliage nearly touches the root.\nFoliage must hide at least 95% of the trunk/branch structure. Show only a very short grounded root/trunk base, at most 4\u20135% of the complete tree's projected height. Thin occasional bark glimpses are enough to identify the species; no thick exposed wood running through the canopy. Do not reveal a winding trunk.\nThis is alternate 2: slightly taller oval crown, small natural cluster differences. Make differences through leaf-cluster arrangement and subtle crown fullness, NOT rotation, trunk angle, branching extensions or a different size class.\nCamera: same as references, orthographic at 55 degrees above horizontal ground, equivalently 35 degrees from vertical/top-down, zero camera roll. Show crown top and front. Neutral soft upper-left daylight, restrained natural summer colors, moderate readable painted foliage detail consistent with the game.\nOne complete upright tree, centered, grounded root at bottom center, all foliage above the root, generous transparent padding. Genuinely transparent alpha background. No ground patch, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo, extra tree or props. Fresh candidate awaiting user visual review.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/spruce/guide.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/spruce/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-fa870111-c6ef-4d1f-8e91-7b8f222de0d0.png"
+  },
+  {
+    "id": "spruce-3",
+    "species": "spruce",
+    "variant": 3,
+    "revision": 2,
+    "rotationDegrees": 0,
+    "prompt": "Use case: stylized-concept\nAsset type: one transparent RTS tree sprite, regular-crown alternate candidate 3, revision 2.\nSubject: Norway spruce: regular upright conical crown, dense overlapping dark green needle boughs, straight central axis; tiny grey-brown root stump.\nReference image 1 is the ORIGINAL UNROTATED 3D geometry guide. Use it for the orthographic camera, upright axis, overall width/height envelope and grounded root placement. The sparse mesh's individual long bare branches and ragged outline are NOT the desired painted tree. Fill the crown's interior with dense living foliage inside a compact regular species-appropriate envelope. Do not rotate or lean the tree. Reference image 2 supplies the EXISTING game's painted raster style, leaf/needle texture, species palette and soft lighting. Keep that style, but make the crown MUCH more continuous, rounded and foliage-dominant, with FAR less visible wood than the reference.\nMain correction: a healthy full-canopy forest tree designed to combine closely with neighboring tree sprites. It must read as a cohesive mass of foliage, not an exposed branching skeleton. Keep a centered, essentially vertical trunk and balanced crown. No large side-reaching bare limbs, split antler shapes, long diagonal stems, eccentric lobes, tall bare pole, gnarled wood display, or conspicuous internal gaps. Do not draw a hedge or a clipped topiary: retain small natural leaf-edge irregularity only. Keep the classic triangular/conical spruce silhouette with evenly distributed layered boughs; lower foliage nearly touches the root.\nFoliage must hide at least 95% of the trunk/branch structure. Show only a very short grounded root/trunk base, at most 4\u20135% of the complete tree's projected height. Thin occasional bark glimpses are enough to identify the species; no thick exposed wood running through the canopy. Do not reveal a winding trunk.\nThis is alternate 3: slightly broader rounded crown, small natural cluster differences. Make differences through leaf-cluster arrangement and subtle crown fullness, NOT rotation, trunk angle, branching extensions or a different size class.\nCamera: same as references, orthographic at 55 degrees above horizontal ground, equivalently 35 degrees from vertical/top-down, zero camera roll. Show crown top and front. Neutral soft upper-left daylight, restrained natural summer colors, moderate readable painted foliage detail consistent with the game.\nOne complete upright tree, centered, grounded root at bottom center, all foliage above the root, generous transparent padding. Genuinely transparent alpha background. No ground patch, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo, extra tree or props. Fresh candidate awaiting user visual review.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/spruce/guide.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/spruce/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-19d2c1b7-468c-4b3b-98f4-a7fc93fe9edc.png"
+  },
+  {
+    "id": "alder-2",
+    "species": "alder",
+    "variant": 2,
+    "revision": 2,
+    "rotationDegrees": 0,
+    "prompt": "Use case: stylized-concept\nAsset type: one transparent RTS tree sprite, regular-crown alternate candidate 2, revision 2.\nSubject: black alder: compact full rounded oval crown, dense small rounded leaves, medium/dark natural green; tiny grey-brown root stump.\nReference image 1 is the ORIGINAL UNROTATED 3D geometry guide. Use it for the orthographic camera, upright axis, overall width/height envelope and grounded root placement. The sparse mesh's individual long bare branches and ragged outline are NOT the desired painted tree. Fill the crown's interior with dense living foliage inside a compact regular species-appropriate envelope. Do not rotate or lean the tree. Reference image 2 supplies the EXISTING game's painted raster style, leaf/needle texture, species palette and soft lighting. Keep that style, but make the crown MUCH more continuous, rounded and foliage-dominant, with FAR less visible wood than the reference.\nMain correction: a healthy full-canopy forest tree designed to combine closely with neighboring tree sprites. It must read as a cohesive mass of foliage, not an exposed branching skeleton. Keep a centered, essentially vertical trunk and balanced crown. No large side-reaching bare limbs, split antler shapes, long diagonal stems, eccentric lobes, tall bare pole, gnarled wood display, or conspicuous internal gaps. Do not draw a hedge or a clipped topiary: retain small natural leaf-edge irregularity only. Keep a compact roughly oval/rounded full crown; a few subtle foliage clusters define volume without breaking its overall regular outline.\nFoliage must hide at least 95% of the trunk/branch structure. Show only a very short grounded root/trunk base, at most 4\u20135% of the complete tree's projected height. Thin occasional bark glimpses are enough to identify the species; no thick exposed wood running through the canopy. Do not reveal a winding trunk.\nThis is alternate 2: slightly taller oval crown, small natural cluster differences. Make differences through leaf-cluster arrangement and subtle crown fullness, NOT rotation, trunk angle, branching extensions or a different size class.\nCamera: same as references, orthographic at 55 degrees above horizontal ground, equivalently 35 degrees from vertical/top-down, zero camera roll. Show crown top and front. Neutral soft upper-left daylight, restrained natural summer colors, moderate readable painted foliage detail consistent with the game.\nOne complete upright tree, centered, grounded root at bottom center, all foliage above the root, generous transparent padding. Genuinely transparent alpha background. No ground patch, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo, extra tree or props. Fresh candidate awaiting user visual review.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/alder/guide.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/alder/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-0b9cb792-b2d1-4a2f-91be-16ef0ca84e05.png"
+  },
+  {
+    "id": "alder-3",
+    "species": "alder",
+    "variant": 3,
+    "revision": 2,
+    "rotationDegrees": 0,
+    "prompt": "Use case: stylized-concept\nAsset type: one transparent RTS tree sprite, regular-crown alternate candidate 3, revision 2.\nSubject: black alder: compact full rounded oval crown, dense small rounded leaves, medium/dark natural green; tiny grey-brown root stump.\nReference image 1 is the ORIGINAL UNROTATED 3D geometry guide. Use it for the orthographic camera, upright axis, overall width/height envelope and grounded root placement. The sparse mesh's individual long bare branches and ragged outline are NOT the desired painted tree. Fill the crown's interior with dense living foliage inside a compact regular species-appropriate envelope. Do not rotate or lean the tree. Reference image 2 supplies the EXISTING game's painted raster style, leaf/needle texture, species palette and soft lighting. Keep that style, but make the crown MUCH more continuous, rounded and foliage-dominant, with FAR less visible wood than the reference.\nMain correction: a healthy full-canopy forest tree designed to combine closely with neighboring tree sprites. It must read as a cohesive mass of foliage, not an exposed branching skeleton. Keep a centered, essentially vertical trunk and balanced crown. No large side-reaching bare limbs, split antler shapes, long diagonal stems, eccentric lobes, tall bare pole, gnarled wood display, or conspicuous internal gaps. Do not draw a hedge or a clipped topiary: retain small natural leaf-edge irregularity only. Keep a compact roughly oval/rounded full crown; a few subtle foliage clusters define volume without breaking its overall regular outline.\nFoliage must hide at least 95% of the trunk/branch structure. Show only a very short grounded root/trunk base, at most 4\u20135% of the complete tree's projected height. Thin occasional bark glimpses are enough to identify the species; no thick exposed wood running through the canopy. Do not reveal a winding trunk.\nThis is alternate 3: slightly broader rounded crown, small natural cluster differences. Make differences through leaf-cluster arrangement and subtle crown fullness, NOT rotation, trunk angle, branching extensions or a different size class.\nCamera: same as references, orthographic at 55 degrees above horizontal ground, equivalently 35 degrees from vertical/top-down, zero camera roll. Show crown top and front. Neutral soft upper-left daylight, restrained natural summer colors, moderate readable painted foliage detail consistent with the game.\nOne complete upright tree, centered, grounded root at bottom center, all foliage above the root, generous transparent padding. Genuinely transparent alpha background. No ground patch, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo, extra tree or props. Fresh candidate awaiting user visual review.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/alder/guide.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/alder/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-bf02d645-eb72-459c-8a63-eb94280d5472.png"
+  },
+  {
+    "id": "birch-2",
+    "species": "birch",
+    "variant": 2,
+    "revision": 2,
+    "rotationDegrees": 0,
+    "prompt": "Use case: stylized-concept\nAsset type: one transparent RTS tree sprite, regular-crown alternate candidate 2, revision 2.\nSubject: silver birch: a full soft oval crown of many small light-green leaves, delicate tips and very small white bark base with dark markings; white trunk mostly concealed by leaves.\nReference image 1 is the ORIGINAL UNROTATED 3D geometry guide. Use it for the orthographic camera, upright axis, overall width/height envelope and grounded root placement. The sparse mesh's individual long bare branches and ragged outline are NOT the desired painted tree. Fill the crown's interior with dense living foliage inside a compact regular species-appropriate envelope. Do not rotate or lean the tree. Reference image 2 supplies the EXISTING game's painted raster style, leaf/needle texture, species palette and soft lighting. Keep that style, but make the crown MUCH more continuous, rounded and foliage-dominant, with FAR less visible wood than the reference.\nMain correction: a healthy full-canopy forest tree designed to combine closely with neighboring tree sprites. It must read as a cohesive mass of foliage, not an exposed branching skeleton. Keep a centered, essentially vertical trunk and balanced crown. No large side-reaching bare limbs, split antler shapes, long diagonal stems, eccentric lobes, tall bare pole, gnarled wood display, or conspicuous internal gaps. Do not draw a hedge or a clipped topiary: retain small natural leaf-edge irregularity only. Keep a compact roughly oval/rounded full crown; a few subtle foliage clusters define volume without breaking its overall regular outline.\nFoliage must hide at least 95% of the trunk/branch structure. Show only a very short grounded root/trunk base, at most 4\u20135% of the complete tree's projected height. Thin occasional bark glimpses are enough to identify the species; no thick exposed wood running through the canopy. Do not reveal a winding trunk.\nThis is alternate 2: slightly taller oval crown, small natural cluster differences. Make differences through leaf-cluster arrangement and subtle crown fullness, NOT rotation, trunk angle, branching extensions or a different size class.\nCamera: same as references, orthographic at 55 degrees above horizontal ground, equivalently 35 degrees from vertical/top-down, zero camera roll. Show crown top and front. Neutral soft upper-left daylight, restrained natural summer colors, moderate readable painted foliage detail consistent with the game.\nOne complete upright tree, centered, grounded root at bottom center, all foliage above the root, generous transparent padding. Genuinely transparent alpha background. No ground patch, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo, extra tree or props. Fresh candidate awaiting user visual review.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/birch/guide.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/birch/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-c0e57195-bc30-4cdb-873b-336467525d9f.png"
+  },
+  {
+    "id": "birch-3",
+    "species": "birch",
+    "variant": 3,
+    "revision": 2,
+    "rotationDegrees": 0,
+    "prompt": "Use case: stylized-concept\nAsset type: one transparent RTS tree sprite, regular-crown alternate candidate 3, revision 2.\nSubject: silver birch: a full soft oval crown of many small light-green leaves, delicate tips and very small white bark base with dark markings; white trunk mostly concealed by leaves.\nReference image 1 is the ORIGINAL UNROTATED 3D geometry guide. Use it for the orthographic camera, upright axis, overall width/height envelope and grounded root placement. The sparse mesh's individual long bare branches and ragged outline are NOT the desired painted tree. Fill the crown's interior with dense living foliage inside a compact regular species-appropriate envelope. Do not rotate or lean the tree. Reference image 2 supplies the EXISTING game's painted raster style, leaf/needle texture, species palette and soft lighting. Keep that style, but make the crown MUCH more continuous, rounded and foliage-dominant, with FAR less visible wood than the reference.\nMain correction: a healthy full-canopy forest tree designed to combine closely with neighboring tree sprites. It must read as a cohesive mass of foliage, not an exposed branching skeleton. Keep a centered, essentially vertical trunk and balanced crown. No large side-reaching bare limbs, split antler shapes, long diagonal stems, eccentric lobes, tall bare pole, gnarled wood display, or conspicuous internal gaps. Do not draw a hedge or a clipped topiary: retain small natural leaf-edge irregularity only. Keep a compact roughly oval/rounded full crown; a few subtle foliage clusters define volume without breaking its overall regular outline.\nFoliage must hide at least 95% of the trunk/branch structure. Show only a very short grounded root/trunk base, at most 4\u20135% of the complete tree's projected height. Thin occasional bark glimpses are enough to identify the species; no thick exposed wood running through the canopy. Do not reveal a winding trunk.\nThis is alternate 3: slightly broader rounded crown, small natural cluster differences. Make differences through leaf-cluster arrangement and subtle crown fullness, NOT rotation, trunk angle, branching extensions or a different size class.\nCamera: same as references, orthographic at 55 degrees above horizontal ground, equivalently 35 degrees from vertical/top-down, zero camera roll. Show crown top and front. Neutral soft upper-left daylight, restrained natural summer colors, moderate readable painted foliage detail consistent with the game.\nOne complete upright tree, centered, grounded root at bottom center, all foliage above the root, generous transparent padding. Genuinely transparent alpha background. No ground patch, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo, extra tree or props. Fresh candidate awaiting user visual review.",
+    "referenced_image_paths": [
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/birch/guide.png",
+      "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/birch/source.png"
+    ],
+    "transparent_background": true,
+    "generator": "built-in image_gen",
+    "status": "candidate awaiting user visual approval",
+    "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-27b9938d-52d4-4a08-8f9b-175c0b6d179e.png"
+  }
+]

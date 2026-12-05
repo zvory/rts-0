@@ -1,0 +1,436 @@
+{
+  "errors": [],
+  "captures": [
+    {
+      "id": "oak",
+      "trunkChange": {
+        "rootY": -1.6368507146835327,
+        "crownBase": 2.916066884994507,
+        "exposedBefore": 4.5529175996780396,
+        "exposedAfter": 2.2764587998390198,
+        "ratio": 0.5
+      },
+      "guidePixelsPerUnit": 21.667271762094835,
+      "cards": [
+        {
+          "index": 0,
+          "orientation": "vertical 0deg",
+          "width": 19.822991485595704,
+          "height": 20.56262680053711,
+          "center": [
+            -0.3762321472167969,
+            9.699352264404297,
+            0
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 1,
+          "orientation": "vertical 45deg",
+          "width": 27.12440416475718,
+          "height": 20.56262680053711,
+          "center": [
+            -0.22169923782348638,
+            9.699352264404297,
+            0.2216992378234863
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 2,
+          "orientation": "vertical 90deg",
+          "width": 18.536708755493166,
+          "height": 20.56262680053711,
+          "center": [
+            0,
+            9.699352264404297,
+            0.06716632843017581
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 3,
+          "orientation": "vertical 135deg",
+          "width": 27.124404164757184,
+          "height": 20.56262680053711,
+          "center": [
+            -0.15453290939331052,
+            9.699352264404297,
+            -0.15453290939331055
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 4,
+          "orientation": "horizontal",
+          "width": 19.822991485595704,
+          "height": 18.536708755493166,
+          "center": [
+            -0.3762321472167969,
+            9.699352264404297,
+            0.06716632843017578
+          ],
+          "rootAxisAligned": false
+        }
+      ],
+      "triangles": 10,
+      "sourceBounds": {
+        "min": [
+          -9.726699829101562,
+          0,
+          -8.67656421661377
+        ],
+        "max": [
+          8.974235534667969,
+          19.398704528808594,
+          8.810896873474121
+        ]
+      }
+    },
+    {
+      "id": "pine",
+      "trunkChange": {
+        "rootY": -0.9251686930656433,
+        "crownBase": 6.610742092132568,
+        "exposedBefore": 7.535910785198212,
+        "exposedAfter": 3.767955392599106,
+        "ratio": 0.5
+      },
+      "guidePixelsPerUnit": 30.751728723904098,
+      "cards": [
+        {
+          "index": 0,
+          "orientation": "vertical 0deg",
+          "width": 11.851733379364013,
+          "height": 16.403981590271,
+          "center": [
+            -0.5980381965637207,
+            7.737727165222168,
+            0
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 1,
+          "orientation": "vertical 45deg",
+          "width": 17.505112806118817,
+          "height": 16.403981590271,
+          "center": [
+            -0.7645440101623535,
+            7.737727165222168,
+            0.7645440101623534
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 2,
+          "orientation": "vertical 90deg",
+          "width": 12.904234561920166,
+          "height": 16.403981590271,
+          "center": [
+            -1.1102230246251565e-16,
+            7.737727165222168,
+            0.9310498237609863
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 3,
+          "orientation": "vertical 135deg",
+          "width": 17.50511280611882,
+          "height": 16.403981590271,
+          "center": [
+            0.16650581359863292,
+            7.737727165222168,
+            0.1665058135986328
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 4,
+          "orientation": "horizontal",
+          "width": 11.851733379364013,
+          "height": 12.904234561920166,
+          "center": [
+            -0.5980381965637207,
+            7.737727165222168,
+            0.9310498237609863
+          ],
+          "rootAxisAligned": false
+        }
+      ],
+      "triangles": 10,
+      "sourceBounds": {
+        "min": [
+          -6.188478469848633,
+          0,
+          -5.155853271484375
+        ],
+        "max": [
+          4.992402076721191,
+          15.475454330444336,
+          7.017952919006348
+        ]
+      }
+    },
+    {
+      "id": "spruce",
+      "trunkChange": {
+        "rootY": -1.1390825510025024,
+        "crownBase": -0.13532449305057526,
+        "exposedBefore": 1.0037580579519272,
+        "exposedAfter": 0.5018790289759636,
+        "ratio": 0.5
+      },
+      "guidePixelsPerUnit": 21.485507616389857,
+      "cards": [
+        {
+          "index": 0,
+          "orientation": "vertical 0deg",
+          "width": 16.273605480194092,
+          "height": 26.667466850280764,
+          "center": [
+            -0.09278059005737305,
+            12.578993797302246,
+            0
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 1,
+          "orientation": "vertical 45deg",
+          "width": 22.981090942036527,
+          "height": 26.667466850280764,
+          "center": [
+            0.3140939474105835,
+            12.578993797302246,
+            -0.31409394741058344
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 2,
+          "orientation": "vertical 90deg",
+          "width": 16.226565008163455,
+          "height": 26.667466850280764,
+          "center": [
+            4.163336342344337e-17,
+            12.578993797302246,
+            -0.72096848487854
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 3,
+          "orientation": "vertical 135deg",
+          "width": 22.981090942036527,
+          "height": 26.667466850280764,
+          "center": [
+            -0.4068745374679565,
+            12.578993797302246,
+            -0.40687453746795665
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 4,
+          "orientation": "horizontal",
+          "width": 16.273605480194092,
+          "height": 16.226565008163455,
+          "center": [
+            -0.09278059005737305,
+            12.578993797302246,
+            -0.72096848487854
+          ],
+          "rootAxisAligned": false
+        }
+      ],
+      "triangles": 10,
+      "sourceBounds": {
+        "min": [
+          -7.769009590148926,
+          0,
+          -8.375008583068848
+        ],
+        "max": [
+          7.58344841003418,
+          25.157987594604492,
+          6.933071613311768
+        ]
+      }
+    },
+    {
+      "id": "alder",
+      "trunkChange": {
+        "rootY": -0.8390675783157349,
+        "crownBase": 3.2717368602752686,
+        "exposedBefore": 4.110804438591003,
+        "exposedAfter": 2.0554022192955017,
+        "ratio": 0.5
+      },
+      "guidePixelsPerUnit": 36.0982759616446,
+      "cards": [
+        {
+          "index": 0,
+          "orientation": "vertical 0deg",
+          "width": 11.11301191329956,
+          "height": 15.412427253723145,
+          "center": [
+            -0.06980466842651367,
+            7.270012855529785,
+            0
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 1,
+          "orientation": "vertical 45deg",
+          "width": 14.258724562587824,
+          "height": 15.412427253723145,
+          "center": [
+            0.06408393383026123,
+            7.270012855529785,
+            -0.0640839338302612
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 2,
+          "orientation": "vertical 90deg",
+          "width": 9.051869745254518,
+          "height": 15.412427253723145,
+          "center": [
+            1.3877787807814457e-17,
+            7.270012855529785,
+            -0.19797253608703613
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 3,
+          "orientation": "vertical 135deg",
+          "width": 14.258724562587823,
+          "height": 15.412427253723145,
+          "center": [
+            -0.1338886022567749,
+            7.270012855529785,
+            -0.13388860225677493
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 4,
+          "orientation": "horizontal",
+          "width": 11.11301191329956,
+          "height": 9.051869745254518,
+          "center": [
+            -0.06980466842651367,
+            7.270012855529785,
+            -0.19797253608703613
+          ],
+          "rootAxisAligned": false
+        }
+      ],
+      "triangles": 10,
+      "sourceBounds": {
+        "min": [
+          -5.31179141998291,
+          0,
+          -4.467722415924072
+        ],
+        "max": [
+          5.172182083129883,
+          14.54002571105957,
+          4.07177734375
+        ]
+      }
+    },
+    {
+      "id": "birch",
+      "trunkChange": {
+        "rootY": -0.5591378211975098,
+        "crownBase": 2.8229849338531494,
+        "exposedBefore": 3.382122755050659,
+        "exposedAfter": 1.6910613775253296,
+        "ratio": 0.5
+      },
+      "guidePixelsPerUnit": 40.186419186779496,
+      "cards": [
+        {
+          "index": 0,
+          "orientation": "vertical 0deg",
+          "width": 8.59162603378296,
+          "height": 14.494162788391113,
+          "center": [
+            0.05263090133666992,
+            6.836869239807129,
+            0
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 1,
+          "orientation": "vertical 45deg",
+          "width": 12.12068992867479,
+          "height": 14.494162788391113,
+          "center": [
+            -0.057382881641387926,
+            6.836869239807129,
+            0.05738288164138794
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 2,
+          "orientation": "vertical 90deg",
+          "width": 8.549618048667908,
+          "height": 14.494162788391113,
+          "center": [
+            -6.938893903907228e-18,
+            6.836869239807129,
+            0.1673966646194458
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 3,
+          "orientation": "vertical 135deg",
+          "width": 12.12068992867479,
+          "height": 14.494162788391113,
+          "center": [
+            0.11001378297805786,
+            6.836869239807129,
+            0.11001378297805788
+          ],
+          "rootAxisAligned": true
+        },
+        {
+          "index": 4,
+          "orientation": "horizontal",
+          "width": 8.59162603378296,
+          "height": 8.549618048667908,
+          "center": [
+            0.05263090133666992,
+            6.836869239807129,
+            0.1673966646194458
+          ],
+          "rootAxisAligned": false
+        }
+      ],
+      "triangles": 10,
+      "sourceBounds": {
+        "min": [
+          -4.000022888183594,
+          0,
+          -3.8654420375823975
+        ],
+        "max": [
+          4.105284690856934,
+          13.673738479614258,
+          4.200235366821289
+        ]
+      }
+    }
+  ],
+  "renderer": "Three.js alpha-tested RGBA tree cards. Ten triangles per model, debug overlays excluded. Shadows recomputed for each light; textured models hidden in shadow-only captures."
+}

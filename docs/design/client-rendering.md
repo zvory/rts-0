@@ -168,6 +168,16 @@ footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbac
 kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
 the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
 
+Experimental Kriegsia resource depots use the user-approved slab-free warehouse atlas
+in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
+occupy separate frames, so only painted surfaces receive team tint. The body is scaled
+1.32 around its registered ground anchor; the gameplay footprint remains 128×128 world
+pixels. A shared procedural dry-hardpack texture covers the footprint with broken margins
+on native terrain. Model-derived support contacts and sun-projected boxes replace the
+rectangular footprint shadow. The shadow receiver is flat ground; geometry and contacts
+share the body's 1.2 enlargement. Each renderer shares one reference-counted soil texture;
+entity-pool teardown releases it after the last owner. Cultivator depots keep their Nexus art.
+
 Experimental tank traps select the user-approved grounded four-view atlas in
 `client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
 silhouette spans 32 world pixels without changing the one-tile collision/selection footprint.
@@ -388,6 +398,37 @@ Back-to-front layer ids are exact:
 
 Each descriptor is `{id, order, space, visibilityPolicy, depthPolicy}`. Later work may add optional
 namespaced metadata but cannot rename/reorder layers or weaken visibility policy.
+The bundled forest placements are baked from `forestSpans` using the current normalized canopy
+bounds. Regeneration changes saved tree species/root positions, while retaining the forest gameplay
+mask and independent doodads. Classic's legacy generated ids were replaced during the rebake to
+avoid duplicating trees after its map dimensions changed. Map-bake contracts compare saved placements
+to the current generator and pin unchanged gameplay fields. Whole sprites still have leaf gaps and
+small canopy overhang; this is approximate boundary fitting rather than alpha clipping.
+
+Tree sprites use five normalized species (oak, Scots pine, Norway spruce, alder, silver birch),
+with equal alpha-weighted canopy area and retained deterministic size variation. Static tree
+shadows project four upright cutout cards and one horizontal card onto flat ground using the map
+sun. The fifteen shared species/variant caster textures are rebuilt only when the sun changes, readiness-tracked,
+and released with the renderer. Opaque tree silhouettes share an isolated ground-layer container:
+its combined coverage receives a modest 1.5-screen-pixel blur followed by one 32% opacity filter,
+so overlapping trees do not repeatedly darken the same ground. Both filters are renderer-owned
+and destroyed at teardown. Shadow extents participate in culling. These shadows do not yet
+intersect elevated terrain; canopies retain the existing shared world-Y depth and fog policy.
+
+Each species now has three user-approved painted appearances: the existing original plus two
+alternates. Oak, spruce, alder and birch alternates use the original unrotated model guides with
+fuller crowns and short visible trunk bases; the pine pair retains its reviewed rotated models.
+`tree_variants.js` assigns variants when doodads are replaced/patched, sorting foreground roots
+first and minimizing proximity to the same appearance within each species. Input record order
+does not affect the assignment. This spreads variants through neighboring trees without changing
+saved map doodad types, species, positions, forest boundaries, gameplay or wire vocabulary.
+`DoodadLayer` loads all fifteen sprites and matching caster atlases, tracks readiness, updates
+variant-specific anchors/sizes and canopy indexing on assignment, and releases resources at teardown.
+The root-to-crown normalization/provenance and user approval hashes live in
+`client/assets/doodads/trees-v3/`; all variants retain 6,400 square world pixels of normalized canopy
+coverage. The four upright cards plus top card approximate volume rather than exact painted leaves.
+
+
 Within Pixi's fog-gated world, tree canopies and unit body/overlay/effect containers share
 back-to-front world-Y ordering; tree understory and shadows remain below them, while selection, HP and private carried-item rosettes,
 and fog remain above. Any received ordinary unit occupying concealment, or overlapping a foreground
@@ -479,6 +520,15 @@ of angular rasterization error; sub-texel blockers can soften rather than wideni
 `warmth` applies a matching static world tint. Flat maps skip terrain relief while retaining
 atmosphere and directional unit shadows. Players may disable detailed unit shadows, retaining
 lightweight native unit shadows and sunlight.
+
+Experimental graphics attach renderer-owned `visualCliffHeight` data
+`{width,height,step,data}` (world-pixel heights) to the static renderer map. The existing directional
+horizon sweep samples this approximate surface in addition to authored elevation for static cliff
+casting/receiving, using the same authored sun, cache resolution and coverage compositor. This field
+is not serialized and changes neither terrain authority nor fog. Dynamic unit-shadow receivers still
+use the authored elevation texture; cliff receiver projection and the ground-plane volume's
+perspective/height alignment remain prototype limitations.
+
 
 Dry ochre dirt (`DIRT_C`, map character `5`) renders as warm golden sandy soil with
 small pale grit and sparse sage tufts. A separate map-masked material uses the same static
@@ -672,3 +722,53 @@ match flat, tilted and experimental upright projection, using current frame boun
 than full padded textures. Legacy strips use generated per-frame source-alpha bounds (alpha >=64).
 No runtime readback, extra texture, new fog admission, or movement blocker is introduced. Units in
 front remain full-color. `visionOnly` entities keep their existing dedicated above-fog outline pass.
+
+Experimental cliffs also keep a renderer-only `cliffGroundMap`: its terrain array extends nearest non-ROCK materials beneath the clipped volume, leaving the actual map terrain and collision untouched. Base terrain, animated grass, sand and water share this underlay. Shoreline blue-channel suppression distinguishes cliff/water boundaries from ordinary shores; water depth-distance seeds exclude ROCK. Water meshes stay beneath the cliff art even when their assets finish asynchronously.
+
+The simplified procedural umber-scree appearance was approved in the before/after WebM review. Cliffs retain ROCK code 1 and their existing collision/shot-blocking authority; one-tile formations remain valid. Experimental graphics and the Map Editor use the same 35° volume. The temporary ground-cell review grid and ROCK boundary strokes are absent from the cliff renderer; the editor owns its normal layer-controlled authoring overlays. Flat match graphics retain their existing terrain appearance.
+
+`renderer/cliff_field.js` builds an eight-world-pixel height/depth/plateau field with two smoothing passes. `cliff_contour.js` uploads packed, non-premultiplied field bytes and ray-marches the volume on the GPU (32 samples and four crossing refinements). Only ROCK tile quads are drawn, so faces and dust remain inside the authoritative footprint. Generation renders once into sparse, at-most-512×512 render targets at one texel per world pixel. Ordinary frames draw these sprites; they do not repeat the ray march. Terrain or sun changes rebuild the textures and static shadow input. Temporary field textures, shaders and geometry are released after baking; replacement, failure and renderer teardown release owned targets.
+
+This replaces the offline bundled-map cache and the slow custom-map CPU fallback: no cliff pictures are shipped or downloaded. The approved local Schone Tage prototype measured 15–48 ms for generation plus GPU completion at 1200×800/DPR 1. Whole editor paint-to-preview updates were still approximately 0.67–0.72 seconds at DPR 2 because the broader terrain presentation rebuild remains; the generation measurement is not a claim about total editor latency.
+
+Minimap stone fills use `COLORS.cliffTop`, the same umber base RGB as the procedural cap shader. This applies to the in-game minimap and authoritative editor previews; bundled lobby thumbnails are regenerated through `scripts/map-preview.mjs`. Legacy flat world rock color, map lighting, cast shadows and directional cliff shading remain unchanged.
+
+## Barracks and training-centre raster grounding
+
+The approved `military-buildings-v1` sources use two 512-square fixed/team-paint frames, uniform
+four-pixels-per-world-pixel registration and the existing 3x2 gameplay footprints. Source-resolution
+paint separation precedes alpha-aware downsampling. `scripts/art/military-buildings-pipeline.mjs`
+retains exact source hashes, broad-span calibration and manual anchor uncertainty. The body and
+track-free isotropic-noise soil preserve the approved preview; new physical cast-shadow geometry
+is deferred rather than adding an unreviewed generic shadow. The loaded raster route suppresses
+old emblem/silhouette/rectangular shadows, while missing textures retain the ordinary SVG fallback.
+
+Military soil is generated once per renderer, shared across entity-owned ground slots and freed
+when the last slot is destroyed. It is drawn only for ready, completed rasters and follows normal
+pool visibility. Fixed materials remain separate from team paint. Visible raster envelopes raise
+health-bar clearance without changing placement or selection geometry.
+
+## Vehicle works, gun works and engineering-complex raster grounding
+
+The user-approved A1 sources in `industrial-buildings-v1` use two 1024-square fixed/team-paint
+frames at four pixels per world pixel. `scripts/art/industrial-buildings-pipeline.mjs` preserves
+the exact source-resolution material split, uniform physical scale, ground anchors and decoded
+pixels reviewed in the local candidate previews. Gameplay footprints stay 3x3 tiles. Vehicle
+works retains the turret-free tank and open-hood scout cars; gun works shows the barrel/recoil
+assembly suspended separately above the wheeled carriage; engineering keeps the tall-window
+A1 lab and geodesic dome. Generation prompts, ordered reference copies, hashes, editable models
+and the exact approval statement accompany the sources.
+
+All five military/industrial rasters share one procedural track-free soil texture per renderer.
+Their ground spans are 160/176 world pixels for barracks/training centre, and 256/208/224 for
+vehicle works/gun works/engineering complex, including transparent margins. Completed, ready
+rasters receive the soil with ordinary body opacity; construction and loading keep existing
+fallbacks. Last-reference teardown releases the shared texture. Old weapon emblems and generic
+rectangular/silhouette shadows are suppressed for these loaded sprites. This preserves the
+reviewed appearance; a physical cast-shadow redesign remains separate visual work. Health bars
+follow the registered visible envelope and the same upright projection as the body when tilted.
+
+The selected balanced-workshop Gun Works revision uses `gun-balanced-v1`: larger
+presses and visible lathe/tooling replace the A1 interior. It preserves the reviewed
+118-world-pixel roof span, four-pixels-per-unit packing, 208-world-pixel procedural
+soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.

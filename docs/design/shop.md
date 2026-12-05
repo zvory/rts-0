@@ -10,7 +10,9 @@ UI description describes the Shop’s Regen items and escape treasures.
 
 Approved art: the upper part of a giant gourd recently driven into the earth, surrounded by
 fractured rocks. A covered open service window has no door. The side bears 愛 (love). The cork,
-neck rope and canopy are white team-paint regions. Use the approved tall concept and existing
+neck rope and canopy are team-paint regions in the existing asset. New generations use
+[the building workflow](building-sprite-generation.md): natural fixed materials and designated
+magenta paint on transparency. Use the approved tall concept and existing
 Cultivator camera, painterly outlines, timber and stone styling.
 
 ## Phase 1: rules and balance — complete

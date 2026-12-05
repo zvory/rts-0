@@ -168,7 +168,15 @@ Exit criteria:
 
 ## Phase 5: Visual Design And Animation
 
-Visuals can be rough in the first implementation, but every rough or missing asset must be tracked.
+Read [Generated building sprites](design/building-sprite-generation.md) for model-first art,
+selective team paint, terrain integration, shadows and in-game approval. Visuals can be rough in
+the first implementation, but every rough or missing asset must be tracked.
+
+- [ ] Preserve the editable model, grid-aligned guide, camera, ground anchor and generation provenance.
+- [ ] Separate natural materials from designated team paint on a transparent source.
+- [ ] Register body scale, support contacts and model-derived shadows to the gameplay footprint.
+- [ ] Review terrain integration on both grass and sand in actual in-game screenshots.
+- [ ] Record the user's approval of the exact candidate before integration.
 
 - [ ] Idle, construction, completed, damaged, selected, and destroyed appearances are specified.
 - [ ] Transformation, upgrade, production, research, channeling, aura, or ability states are

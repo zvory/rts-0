@@ -32,6 +32,8 @@ await import("./client_contracts/worker_rehydration_contracts.mjs");
 await import("./client_contracts/worker_safe_rig_asset_contracts.mjs");
 await import("./client_contracts/doodad_presentation_contracts.mjs");
 await import("./client_contracts/doodad_renderer_contracts.mjs");
+await import("./client_contracts/tree_shadow_contracts.mjs");
+await import("./client_contracts/tree_variants_contracts.mjs");
 await import("./client_contracts/tree_unit_depth_contracts.mjs");
 await import("./client_contracts/observation_post_occlusion_contracts.mjs");
 await import("./client_contracts/presentation_coordinator_contracts.mjs");
@@ -173,6 +175,7 @@ await import("./client_contracts/map_editor_terrain_layer_contracts.mjs");
 await import("./client_contracts/map_editor_symmetry_contracts.mjs");
 await import("./client_contracts/map_editor_resource_patch_contracts.mjs");
 await import("./client_contracts/map_editor_forest_overlay_contracts.mjs");
+await import("./client_contracts/forest_map_bake_contracts.mjs");
 await import("./client_contracts/map_editor_doodad_brush_contracts.mjs");
 await import("./client_contracts/map_author_analysis_contracts.mjs");
 await import("./client_contracts/map_preview_contracts.mjs");
@@ -201,3 +204,9 @@ await import("./client_contracts/rocket_truck_loaded_preview_contracts.mjs");
 await import("./client_contracts/rocket_truck_sixteen_review_contracts.mjs");
 
 await import('./client_contracts/rocket_gameplay_flight_contracts.mjs');
+
+await import("./client_contracts/cliff_ground_contracts.mjs");
+await import("./client_contracts/cliff_rendering_contracts.mjs");
+await import('./client_contracts/resource_depot_grounding_contracts.mjs');
+
+await import('./client_contracts/military_building_grounding_contracts.mjs');

@@ -1,0 +1,50 @@
+{
+  "training": {
+    "origin": "/Users/az/.codex/generated_images/01a242bf-1393-76e1-82c4-493153548014/exec-fd7f0116-8485-48e6-a99a-130deaa3e114.png",
+    "tool": "image_gen.imagegen",
+    "model": "not exposed",
+    "savedRawSource": "artifacts/building-sprite-review-v2/training/source.png",
+    "sha256": "1afc535e3c89744d2d0468cf50f239b0595e94ec49b6a648f32415c32e626485",
+    "orderedReferences": [
+      {
+        "original": "/Users/az/Code/rts-0/artifacts/building-sprite-review-v1/training-2/source.png",
+        "copy": "references/training-reference-1.png",
+        "sha256": "14584f81fd36378685c57b8e7996250d927965e026d61c980f98b367e0c7775b"
+      }
+    ]
+  },
+  "barracks": {
+    "origin": "/Users/az/.codex/generated_images/01a242bf-1393-76e1-82c4-493153548014/exec-53f2f919-239f-4c68-840b-654019a9e3a4.png",
+    "tool": "image_gen.imagegen",
+    "model": "not exposed",
+    "savedRawSource": "artifacts/building-sprite-review-v2/barracks/source.png",
+    "sha256": "3e4fe1a7c0a8350e1bc64504af291002a019dce8d96d797e5323f4e7da92a4e1",
+    "orderedReferences": [
+      {
+        "original": "/Users/az/Code/rts-0/artifacts/building-model-review/a/barracks/guide-east.png",
+        "copy": "references/barracks-reference-1.png",
+        "sha256": "a8c26fde95655a5fc40caa762906a8bcbde1d37b5b13c16391a7172cf1e89e67"
+      },
+      {
+        "original": "/Users/az/Code/rts-0/artifacts/building-sprite-review-v1/references/depot-style.png",
+        "copy": "references/barracks-reference-2.png",
+        "sha256": "8e5f3f29265f2d5ae88a28782553badeef7e3e8263fb5f52e447b19f6edfe563"
+      },
+      {
+        "original": "/Users/az/Code/rts-0/artifacts/building-sprite-review-v1/references/nexus-style.png",
+        "copy": "references/barracks-reference-3.png",
+        "sha256": "a26b1c607ee04176610e02dea09c5c0a089f3a2c1a19c9dd409dd3314c3b33ba"
+      },
+      {
+        "original": "/Users/az/Code/rts-0/artifacts/building-sprite-review-v1/references/pavilion-style.png",
+        "copy": "references/barracks-reference-4.png",
+        "sha256": "60657931d4a48d4a23cd3391d3e56f51ad087ec6c9e4f38d14f849edf8c6d7bc"
+      },
+      {
+        "original": "/Users/az/Code/rts-0/artifacts/building-sprite-review-v1/references/tank-style.png",
+        "copy": "references/barracks-reference-5.png",
+        "sha256": "c427fefca7ae3837ba7fb3d13182e54acc376c33c8759a2a8b821bb2996b995f"
+      }
+    ]
+  }
+}

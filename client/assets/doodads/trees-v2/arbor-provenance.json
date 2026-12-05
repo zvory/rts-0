@@ -1,0 +1,179 @@
+{
+  "status": "Unapproved model candidates for visual review only",
+  "method": "Arbor through @threenative/procedural-vegetation",
+  "packageVersion": "0.1.1",
+  "source": "https://github.com/ThreeNativeHQ/threenative-engine",
+  "docs": "https://threenative.com/docs/packages/procedural-vegetation/",
+  "packageTarball": "https://registry.npmjs.org/@threenative/procedural-vegetation/-/procedural-vegetation-0.1.1.tgz",
+  "license": "MIT, copyright (c) 2026 Jo\u00e3o Paulo Furtado, included in Arbor-MIT.txt",
+  "algorithm": "Deterministic recursive branching with per-species crown shapes and procedural alpha-masked leaf atlases. Different implementation from EZ-Tree; no post-generation mesh deformation.",
+  "rendering": "Natural unmodified geometry; per-model orthographic autoframing, uniform proportions; no old sprite fitting. Oblique elevation 28deg plus direct overhead.",
+  "species": [
+    {
+      "id": "oak",
+      "preset": "oak",
+      "label": "English oak",
+      "latin": "Quercus robur",
+      "bounds": {
+        "max": [
+          8.974235665433044,
+          20.038312330399414,
+          8.810897273133346
+        ],
+        "min": [
+          -9.726700140993229,
+          -1.6368506623398413,
+          -8.676564335489891
+        ]
+      },
+      "lod": 0,
+      "path": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models/oak.glb",
+      "triangles": 34402,
+      "generationArguments": {
+        "preset": "oak",
+        "seed": 7,
+        "lods": [
+          0
+        ],
+        "out": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models"
+      },
+      "sha256": "db9bc285678029c19bd71e42f1c92b5bb9507323681321cbaef1e8167ca24c8a"
+    },
+    {
+      "id": "pine",
+      "preset": "scotspine",
+      "label": "Scots pine",
+      "latin": "Pinus sylvestris",
+      "bounds": {
+        "max": [
+          4.992402092581813,
+          18.318240501984757,
+          7.01795301117796
+        ],
+        "min": [
+          -6.188478394034199,
+          -0.9251687181124544,
+          -5.155853343013082
+        ]
+      },
+      "lod": 0,
+      "path": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models/pine.glb",
+      "triangles": 24610,
+      "generationArguments": {
+        "preset": "scotspine",
+        "seed": 7,
+        "lods": [
+          0
+        ],
+        "out": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models"
+      },
+      "sha256": "8efcb7aa55a18b06ef39418e37734a81b885c187fbd0ba58da9f54eb34159b0f"
+    },
+    {
+      "id": "spruce",
+      "preset": "spruce",
+      "label": "Norway spruce",
+      "latin": "Picea abies",
+      "bounds": {
+        "max": [
+          7.583448525051372,
+          24.520783859927125,
+          6.933071716085685
+        ],
+        "min": [
+          -7.769009512827034,
+          -1.1390825855805955,
+          -8.375008567739197
+        ]
+      },
+      "lod": 0,
+      "path": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models/spruce.glb",
+      "triangles": 14472,
+      "generationArguments": {
+        "preset": "spruce",
+        "seed": 7,
+        "lods": [
+          0
+        ],
+        "out": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models"
+      },
+      "sha256": "75eca2833aa1df8bed1dcfd1c92181a06a5f044620f33255de804e3a8adb182f"
+    },
+    {
+      "id": "alder",
+      "preset": "beech",
+      "label": "Alder study",
+      "latin": null,
+      "form": {
+        "height": [
+          12,
+          16
+        ]
+      },
+      "caveat": "No alder preset exists in Arbor. This is a European beech-derived height variant, NOT a botanical alder preset.",
+      "bounds": {
+        "max": [
+          5.1721823157216615,
+          15.756359665411294,
+          4.071777438316638
+        ],
+        "min": [
+          -5.311791640854121,
+          -0.839067584786853,
+          -4.467722323339935
+        ]
+      },
+      "lod": 0,
+      "path": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models/alder.glb",
+      "triangles": 36492,
+      "generationArguments": {
+        "preset": "beech",
+        "seed": 7,
+        "lods": [
+          0
+        ],
+        "out": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models",
+        "form": {
+          "height": [
+            12,
+            16
+          ]
+        }
+      },
+      "sha256": "05b771698a0823fa9c910d88d1d80ae06c5e7318bb06400adf4a9ef8febae5e9"
+    },
+    {
+      "id": "birch",
+      "preset": "birch",
+      "label": "Silver birch",
+      "latin": "Betula pendula",
+      "bounds": {
+        "max": [
+          4.105284650872817,
+          14.805661760168029,
+          4.200235281841332
+        ],
+        "min": [
+          -4.000023120721098,
+          -0.5591378014703923,
+          -3.86544210940583
+        ]
+      },
+      "lod": 0,
+      "path": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models/birch.glb",
+      "triangles": 36956,
+      "generationArguments": {
+        "preset": "birch",
+        "seed": 7,
+        "lods": [
+          0
+        ],
+        "out": "/private/tmp/rts-worktrees/trees-stylized-natural/output/stylized-tree-review/models"
+      },
+      "sha256": "a9d62469f0334e4ebb34f3297ac254ab3291220c5e4aac2c688b7d8f28482239"
+    }
+  ],
+  "licensingNotes": "The npm release includes Arbor-MIT.txt. No separate preset/output restriction is stated in the published package README or bundled notices. Original unlicensed andreglegg/treegen candidate was not used.",
+  "sourcePackageIntegrity": "sha512-Wf8nDgHXNmU4JY1MXWACL0Jh5A2xHDq+tF2EZPtbZFziqppDWO2daNb0+1BPH9yWUXtpCxiSDwzfa4GAfXcwIQ==",
+  "npmUrl": "https://www.npmjs.com/package/@threenative/procedural-vegetation/v/0.1.1"
+}

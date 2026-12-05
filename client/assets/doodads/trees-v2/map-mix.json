@@ -1,0 +1,30 @@
+[
+  {
+    "map": "classic.json",
+    "birches": 11
+  },
+  {
+    "map": "fastest-map-possible.json",
+    "birches": 12
+  },
+  {
+    "map": "crossroads.json",
+    "birches": 45
+  },
+  {
+    "map": "schone-tage.json",
+    "birches": 61
+  },
+  {
+    "map": "the-river.json",
+    "birches": 17
+  },
+  {
+    "map": "afrika-2v2.json",
+    "birches": 28
+  },
+  {
+    "map": "wald-des-todes.json",
+    "birches": 77
+  }
+]

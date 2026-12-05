@@ -32,6 +32,7 @@ export const COLORS = Object.freeze({
   field: 0x746947,
   mud: 0x4b3e32,
   rock: 0x6a6659,
+  cliffTop: 0x31271c,
   water: 0x2f5560,
   road: 0x30312f,
   roadAlt: 0x393a36,

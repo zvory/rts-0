@@ -1691,7 +1691,7 @@ Every base site is a permanent resource location, including unoccupied
 start locations. Each base site carries authoritative `steelPatches` (0–36) and `oilPatches` (0–9)
 counts. Doodads use unique nonzero `u32` ids and integer world-pixel positions, are canonicalized
 by ascending id, and are capped at 4,096 entries. The server allowlist is `tree.oak`, `tree.pine`,
-`tree.spruce`, `tree.alder`, `wildflower.single`, `wildflower.cluster`, and `unit.tank_trap`. Every tree id has the
+`tree.spruce`, `tree.alder`, `tree.birch`, `wildflower.single`, `wildflower.cluster`, and `unit.tank_trap`. Every tree id has the
 same `Tree` semantic class and authoritative 4.5-world-pixel circular trunk; species affects
 presentation only. Tree color
 is forbidden. Wildflower color is optional and, when present, must be canonical lowercase

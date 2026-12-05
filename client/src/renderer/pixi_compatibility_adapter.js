@@ -82,6 +82,7 @@ export class PixiPresentationAdapter {
     return this._renderer._renderFrameCount;
   }
 
+
   render(frame) {
     if (!frame || frame.version !== 2) throw new TypeError("Pixi requires PresentationFrameV2.");
     const identity = { generation: frame.generation, frameId: frame.frameId };

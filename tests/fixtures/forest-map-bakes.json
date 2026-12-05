@@ -1,0 +1,44 @@
+[
+  {
+    "map": "afrika-2v2.json",
+    "gameplayHash": "510c912397691db9ae0bdd1666a23ad71e6d53c19bdb7b7f21d198a0fab8376f",
+    "manualHash": "d507e0754837342be459bfd8b914db080f07a31dc574e27b55f28577268b4475",
+    "trees": 229
+  },
+  {
+    "map": "classic.json",
+    "gameplayHash": "c28c2aebd4b1ac82bed98be87f796395c7d62c52e4cd4ae60aca864a1b445678",
+    "manualHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "trees": 77
+  },
+  {
+    "map": "crossroads.json",
+    "gameplayHash": "f76479f5028138b5f6d7fe18077ea3a78a88d5529f406395431e679e3e49e096",
+    "manualHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "trees": 254
+  },
+  {
+    "map": "fastest-map-possible.json",
+    "gameplayHash": "6e0553e779d40e4aed8276bf6add270267ab2589fddc3e5a1abaad2d61f5385b",
+    "manualHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "trees": 117
+  },
+  {
+    "map": "schone-tage.json",
+    "gameplayHash": "35717324500418ae8fd759e78a9b51591ebcb548466ccf1ae96bde4ead86b4db",
+    "manualHash": "3e762cbac1942278c3d2507d9a7b400a19fae7cd4e5a1adb74ecb73ec4326143",
+    "trees": 508
+  },
+  {
+    "map": "the-river.json",
+    "gameplayHash": "0fc2f979ad45797ddd275932841b15d9619bdbdae5e1fb2ec05991c1b4cd9059",
+    "manualHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "trees": 58
+  },
+  {
+    "map": "wald-des-todes.json",
+    "gameplayHash": "774cfc606076d6ae582c35c45b67050cdd1502c5c51abb3dd0743c0cd0c054b8",
+    "manualHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "trees": 410
+  }
+]

@@ -1271,6 +1271,8 @@ export class Renderer {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    this._cliffs?.destroy();
+    this._cliffs = null;
     this.app?.ticker?.stop?.();
     // Per-id pooled display objects across every layer. HP bars are containers
     // whose immutable Graphics children must be released with the pool entry.

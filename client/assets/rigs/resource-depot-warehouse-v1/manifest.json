@@ -1,0 +1,28 @@
+{
+  "status": "user approved for integration on 2026-12-04",
+  "source": "source.png",
+  "sourceGeneration": "slabless-prototypes source, edit of warehouse-v4 candidate-2",
+  "sourceSize": [
+    1254,
+    1254
+  ],
+  "atlasSize": [
+    768,
+    384
+  ],
+  "frameSize": [
+    384,
+    384
+  ],
+  "frames": [
+    "fixed",
+    "team-paint"
+  ],
+  "method": "Cultivator chroma/purity split at source resolution, then alpha-aware canvas downsample",
+  "sourceGroundAnchor": [
+    627,
+    707
+  ],
+  "uniformScale": 0.32,
+  "paintPixels": 46849
+}

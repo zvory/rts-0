@@ -1,0 +1,42 @@
+[
+  {
+    "species": "oak",
+    "canopyAlphaAreaPixels": 29037.83137254902,
+    "worldCanopyArea": 6400,
+    "widthPx": 120.18433446594034,
+    "heightPx": 150.23041808242542,
+    "modelScale": 7.61009
+  },
+  {
+    "species": "pine",
+    "canopyAlphaAreaPixels": 32088.901960784315,
+    "worldCanopyArea": 6400,
+    "widthPx": 114.3279783873359,
+    "heightPx": 142.90997298416988,
+    "modelScale": 11.1965
+  },
+  {
+    "species": "spruce",
+    "canopyAlphaAreaPixels": 29014.980392156864,
+    "worldCanopyArea": 6400,
+    "widthPx": 120.23165121960533,
+    "heightPx": 150.28956402450666,
+    "modelScale": 6.63879
+  },
+  {
+    "species": "alder",
+    "canopyAlphaAreaPixels": 39786.00392156863,
+    "worldCanopyArea": 6400,
+    "widthPx": 102.67501896706102,
+    "heightPx": 128.3437737088263,
+    "modelScale": 10.67244
+  },
+  {
+    "species": "birch",
+    "canopyAlphaAreaPixels": 22939.49019607843,
+    "worldCanopyArea": 6400,
+    "widthPx": 135.21910943774435,
+    "heightPx": 169.02388679718044,
+    "modelScale": 16.71297
+  }
+]

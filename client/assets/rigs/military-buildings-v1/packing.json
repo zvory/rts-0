@@ -1,0 +1,86 @@
+{
+  "status": "user approved for integration",
+  "method": "Source-resolution chroma/purity separation, then alpha-aware uniform downsampling",
+  "registrations": [
+    {
+      "kind": "barracks",
+      "source": "barracks/source.png",
+      "sourceSha256": "3e4fe1a7c0a8350e1bc64504af291002a019dce8d96d797e5323f4e7da92a4e1",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceGroundAnchor": [
+        627,
+        680
+      ],
+      "structuralSpan": [
+        82,
+        1172
+      ],
+      "landmark": "outer steel roof span across all three huts",
+      "worldSpan": 98,
+      "worldPixelsPerMetre": 10,
+      "worldPerSource": 0.08990825688073395,
+      "uniformPackScale": 0.3596330275229358,
+      "cameraElevationAboveGround": 45,
+      "tiltFromVertical": 45,
+      "pixelsPerUnit": 4,
+      "frameSize": [
+        512,
+        512
+      ],
+      "frameGroundAnchor": [
+        256,
+        256
+      ],
+      "frames": [
+        "fixed",
+        "team-paint"
+      ],
+      "paintPixels": 87455,
+      "atlasSha256": "23b29c949bc8e5cca7a8ee6a3f358b86a1ef155ccfef95bfb137805290126b54",
+      "registrationUncertainty": "User-reviewed manual broad-span and ground registration; approximately +/-6 source pixels"
+    },
+    {
+      "kind": "training",
+      "source": "training/source.png",
+      "sourceSha256": "1afc535e3c89744d2d0468cf50f239b0595e94ec49b6a648f32415c32e626485",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceGroundAnchor": [
+        627,
+        697
+      ],
+      "structuralSpan": [
+        139,
+        1110
+      ],
+      "landmark": "backstop-left to classroom-right structural span",
+      "worldSpan": 110.5,
+      "worldPixelsPerMetre": 10,
+      "worldPerSource": 0.11380020597322348,
+      "uniformPackScale": 0.4552008238928939,
+      "cameraElevationAboveGround": 45,
+      "tiltFromVertical": 45,
+      "pixelsPerUnit": 4,
+      "frameSize": [
+        512,
+        512
+      ],
+      "frameGroundAnchor": [
+        256,
+        256
+      ],
+      "frames": [
+        "fixed",
+        "team-paint"
+      ],
+      "paintPixels": 54210,
+      "atlasSha256": "b8841c45841a4010596550479b8de142a613a7547c3d86a7c263cc54cea7dd9c",
+      "registrationUncertainty": "User-reviewed manual broad-span and ground registration; approximately +/-6 source pixels"
+    }
+  ]
+}

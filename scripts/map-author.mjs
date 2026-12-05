@@ -35,6 +35,7 @@ const DOODAD_TYPES = new Set([
   "tree.pine",
   "tree.spruce",
   "tree.alder",
+  "tree.birch",
   "wildflower.single",
   "wildflower.cluster",
   "unit.tank_trap",

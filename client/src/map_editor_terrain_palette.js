@@ -15,7 +15,7 @@ export const MAP_EDITOR_GROUND_PALETTE = Object.freeze([
 ]);
 
 export const MAP_EDITOR_FEATURE_PALETTE = Object.freeze([
-  [TERRAIN.ROCK, "Stone"],
+  [TERRAIN.ROCK, "Cliffs"],
   [TERRAIN.WATER, "Water"],
   [TERRAIN.ROAD_BARE, "Road — bare"],
   [TERRAIN.ROAD_HORIZONTAL, "Road — horizontal"],

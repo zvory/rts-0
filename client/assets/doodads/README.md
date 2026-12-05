@@ -1,4 +1,22 @@
-# Doodad sprite sources
+# Current tree sprites
+
+The five `tree-*.png` sprites are the user-approved December 4, 2026 ImageGen set, rendered for
+an orthographic camera 55 degrees above ground (35 from vertical). Their shadow models have
+half-length exposed lower trunks, four upright alpha cards and one horizontal card (10 triangles).
+Sprites preserve generated alpha and contain no ground shadow. `trees-v2/` retains raw images,
+exact prompts, shape guides, normalization evidence, generator code, model metadata and Arbor's MIT
+license. The alder shadow proxy is the previously disclosed beech-derived stand-in.
+
+All five have 6,400 square world pixels of alpha-weighted canopy coverage before deterministic
+±8% tree variation. The bottom 40 pixels of each 256×320 packed image are excluded from the canopy
+metric to avoid equalizing bark. Each shadow model receives the corresponding uniform scale.
+Existing maps retain all root positions and ids; some alder trees now use the birch species.
+
+The user approved the unnormalized set and explicitly authorized scaling and integration; the
+normalization changes dimensions only, with no new image generation.
+
+## Historical flower sources
+
 
 These runtime PNG sprites were generated with the built-in OpenAI image-generation tool on
 2026-08-02, using a flat `#ff00ff` chroma-key background. The project-local alpha PNGs were made

@@ -481,7 +481,8 @@ export function productionGridEntries(state, hotkeyProfiles = null, entities = n
       producerKind: kind,
       producerLabel: STATS[kind]?.label || kind,
       commandId: factionCommandId(factionId, "train", unit),
-    }))).map((entry, slotIndex) => ({ ...entry, slotIndex }));
+    }))).map((entry, slotIndex) => ({ ...entry, slotIndex }))
+    .filter((entry) => entry.unit !== KIND.ARTILLERY);
   const profile = hotkeyProfiles?.getActiveProfile?.();
   let hotkeyCodes = base.map((entry) =>
     hotkeyProfiles?.hotkeyCodeForCommand?.(entry.commandId, profile) || "");
