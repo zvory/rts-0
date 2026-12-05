@@ -444,7 +444,7 @@ async function lazyDiagnosticsContracts() {
   }
 }
 
-function createFixture({ surface = "match", gpuShadowTiming = false, experimentalGraphicsEnabled = false } = {}) {
+function createFixture({ surface = "match", gpuShadowTiming = false, experimentalGraphicsEnabled = false, allowFrozenPreparation = false } = {}) {
   const map = { width: 2, height: 2, tileSize: 32, terrain: [0, 1, 2, 3], resources: [] };
   const assembler = new PresentationFrameAssembler({ map });
   const worker = new FakeWorker();
@@ -477,7 +477,7 @@ function createFixture({ surface = "match", gpuShadowTiming = false, experimenta
       weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.6 : 0.2 }),
     staticMap: () => assembler.staticMap,
     renderIncident: (incident) => incidents.push(incident),
-  }, { surface, gpuShadowTiming, experimentalGraphicsEnabled });
+  }, { surface, gpuShadowTiming, experimentalGraphicsEnabled, allowFrozenPreparation });
   return { adapter, worker, canvas, root, assembler, map, incidents };
 }
 
@@ -506,11 +506,17 @@ class FakeWorker {
     this.messages = [];
     this.terminated = 0;
   }
-  addEventListener(type, listener) { this.listeners.set(type, listener); }
-  removeEventListener(type, listener) { if (this.listeners.get(type) === listener) this.listeners.delete(type); }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+    this.listeners.get(type).add(listener);
+  }
+  removeEventListener(type, listener) { this.listeners.get(type)?.delete(listener); }
   postMessage(message) { this.messages.push(message); }
   terminate() { this.terminated += 1; }
-  emit(message) { this.listeners.get("message")?.({ data: message }); }
+  dispatch(type, event) {
+    for (const listener of this.listeners.get(type) || []) listener(event);
+  }
+  emit(message) { this.dispatch("message", { data: message }); }
   frameMessages() { return this.messages.filter((message) => message.type === "frame"); }
   present(frame, extra = {}) {
     this.emit(response(RENDER_WORKER_RESPONSE.PRESENTED, frame.generation, {
@@ -554,6 +560,50 @@ try {
     assert(worker.messages.at(-1).payload.experimentalGraphicsEnabled === true,
       "initial shadow preference cannot switch an experimental preparation back to classic");
     adapter.destroy();
+  }
+  for (const early of [false, true]) {
+    const {adapter,worker}=createFixture({allowFrozenPreparation:early});
+    let returned=false;
+    const initialized=adapter._initialize({}, {widthCssPx:640,heightCssPx:480,dpr:1}).then(()=>{returned=true;});
+    worker.emit(response(RENDER_WORKER_RESPONSE.CORE_READY,1,{backend:'webgl',assets:{ready:false}}));
+    await Promise.resolve();await Promise.resolve();
+    assert(returned===early,'ordinary worker construction cannot resolve on CORE_READY');
+    let assets=false;const complete=adapter.whenAssetsReady().then(()=>{assets=true;});
+    await Promise.resolve();assert(!assets,'core readiness cannot resolve the asset promise');
+    worker.emit(response(RENDER_WORKER_RESPONSE.READY,1,{backend:'webgl',assets:{ready:true}}));
+    await initialized;await complete;assert(assets);adapter.destroy();
+  }
+  {
+    const {adapter,worker}=createFixture({allowFrozenPreparation:true});
+    const initialized=adapter._initialize({}, {widthCssPx:640,heightCssPx:480,dpr:1});
+    worker.emit(response(RENDER_WORKER_RESPONSE.CORE_READY,1,{backend:'webgl'}));await initialized;
+    const assets=adapter.whenAssetsReady();adapter.destroy();await assertRejects(assets,'discard rejects pending full readiness');
+  }
+  for (const allowFrozenPreparation of [false, true]) {
+    for (const failure of ["failed", "error", "messageerror", "destroy"]) {
+      const { adapter, worker } = createFixture({ allowFrozenPreparation });
+      let rejected = false;
+      const initialized = adapter._initialize({}, { widthCssPx: 640, heightCssPx: 480, dpr: 1 })
+        .catch(() => { rejected = true; });
+      const priorConsoleError = console.error;
+      try {
+        console.error = () => {};
+        if (failure === "failed") {
+          worker.emit(response(RENDER_WORKER_RESPONSE.FAILED, 1, { message: "planned startup failure" }));
+        } else if (failure === "destroy") {
+          adapter.destroy();
+        } else {
+          worker.dispatch(failure, { message: "planned startup failure" });
+        }
+      } finally {
+        console.error = priorConsoleError;
+      }
+      await Promise.resolve();
+      assert(rejected, `${failure} settles initialization before removing its listeners and deadline`);
+      await initialized;
+      await assertRejects(adapter.whenAssetsReady(), "startup failure rejects full asset readiness");
+      adapter.destroy();
+    }
   }
   await queueAndLifecycleContracts();
   await independentTankRecoilContracts();

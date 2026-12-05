@@ -77,7 +77,7 @@ let ready=false;
 const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
 assert.equal(route.call(renderer,subject),null);
 ready=true;
-assert.equal(route.call(renderer,subject).strip,LIVE_STRIP);
+assert.equal(route.call(renderer,subject).strip.image,LIVE_STRIP.image);
 assert.equal(route.call(renderer,subject,{occupiedTrench:true}),null);
 for(const kind of [KIND.BOW_NOVICE,KIND.WIND_ADEPT,KIND.WAR_ADEPT,KIND.MAGIC_ADEPT])assert.equal(route.call(renderer,{...subject,kind}),null);
 renderer._experimentalGraphicsEnabled=false;

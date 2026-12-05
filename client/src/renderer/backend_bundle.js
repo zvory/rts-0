@@ -14,6 +14,7 @@ export function createPixiBackendBundle() {
     async createRenderer(canvasParent, sources, options = {}) {
       return PixiWorkerPresentationAdapter.create(canvasParent, sources, {
         experimentalGraphicsEnabled: options.experimentalGraphicsEnabled === true,
+        allowFrozenPreparation: options.allowFrozenPreparation === true,
         gpuShadowTiming: globalThis.__rtsGpuShadowTiming === true,
         gpuCompletePresentations: globalThis.__rtsGpuCompletePresentations === true,
         castShadowsEnabled: globalThis.__rtsCastShadowsEnabled !== false,

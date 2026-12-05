@@ -84,3 +84,27 @@ try {
  for(const [key,value]of globals){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}
 }
 console.log("graphics mode asset readiness and transition contracts passed");
+
+// Core and full readiness share records but preserve different dependency barriers.
+{
+ let bodyReady,groundReady;
+ const body={kind:'tank-eight',source:'visualFrameStrip',required:true,status:'pending',promise:new Promise(resolve=>{bodyReady=resolve;})};
+ const ground={kind:'resource_depot',source:'grounding',required:true,status:'pending',promise:new Promise(resolve=>{groundReady=resolve;})};
+ const renderer=Object.assign(Object.create(Renderer.prototype),{_assetReadiness:new Map([['body',body],['ground',ground]]),
+  _experimentalRiflemanFrameStrip(){},_experimentalTankFrameStrip(){}});
+ let fullReady=false;
+ const full=renderer.ensureGraphicsModeAssets(true).then(()=>{fullReady=true;});
+ const core=renderer.ensureGraphicsModeAssets(true,{allowPendingGrounding:true});
+ body.status='ready';bodyReady();await core;
+ assert.equal(fullReady,false,'ordinary full readiness remains blocked on held grounding');
+ ground.status='ready';groundReady();await full;assert.equal(fullReady,true);
+}
+{
+ let failBody;const failure=new Error('planned body image failure');
+ const renderer=Object.assign(Object.create(Renderer.prototype),{_assetReadiness:new Map([
+  ['body',{kind:'tank-eight',source:'visualFrameStrip',required:true,status:'pending',promise:new Promise((_,reject)=>{failBody=reject;})}],
+  ['ground',{kind:'resource_depot',source:'grounding',required:true,status:'pending',promise:new Promise(()=>{})}],
+ ]),_experimentalRiflemanFrameStrip(){},_experimentalTankFrameStrip(){}});
+ const full=renderer.ensureGraphicsModeAssets(true),core=renderer.ensureGraphicsModeAssets(true,{allowPendingGrounding:true});
+ failBody(failure);await assert.rejects(full,/planned body image failure/);await assert.rejects(core,/planned body image failure/);
+}

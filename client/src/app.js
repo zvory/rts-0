@@ -769,6 +769,7 @@ export class App {
     if (this.rendererPreparationSlot.current) return this.rendererPreparationSlot.current;
     return this.rendererPreparationSlot.warm(
       () => prepareRenderer(dom.viewport, this.rendererBackendBundle, {
+        allowFrozenPreparation: true,
         experimentalGraphicsEnabled: this.experimentalGraphicsEnabled,
       }),
       { compatibilityKey: this.rendererBackendBundle?.id || "pixi" },

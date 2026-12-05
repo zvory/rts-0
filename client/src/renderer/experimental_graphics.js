@@ -1,4 +1,5 @@
-import {STRIPS as SWORD_DISCIPLE_PAGES} from './rigs/sword_disciple_sixteen_metadata.js';
+import {withSwordDiscipleModelShadows} from './rigs/sword_disciple_model_shadow.js';
+import {STRIPS as SWORD_DISCIPLE_SOURCE_PAGES} from './rigs/sword_disciple_sixteen_metadata.js';
 import {STRIPS as ROCKET_GAMEPLAY} from './rigs/rocket_truck_gameplay_metadata.js';
 import {STRIPS as AT_APPROVED_PAGES} from './rigs/anti_tank_all_painted_metadata.js';
 import {scaleAntiTankStrip} from './rigs/anti_tank_visual_scale.js';
@@ -14,6 +15,7 @@ import {SCOUT_SIXTEEN_STRIP} from './rigs/scout_sixteen_metadata.js';
 import {TANK_EIGHT_STRIP} from './rigs/tank_eight_metadata.js';
 import {STRIPS as MORTAR_APPROVED_PAGES} from './rigs/mortar_sixteen_metadata.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
+const SWORD_DISCIPLE_PAGES=SWORD_DISCIPLE_SOURCE_PAGES.map(withSwordDiscipleModelShadows);
 const scaledAntiTankPages=Object.freeze(AT_APPROVED_PAGES.map(strip=>scaleAntiTankStrip(strip)));
 const scaledRifleman=scaleDirectionalInfantryStrip(rifleman);
 const scaledMachineGunner=scaleDirectionalInfantryStrip(machineGunner);

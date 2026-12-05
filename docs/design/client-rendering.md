@@ -494,7 +494,8 @@ versions, safe integer ids, finite bounded dimensions/DPR/timings, and shape-mat
 Its payload lifetimes are explicit:
 
 - initialization: transferred canvas, CSS size, DPR, PresentationFrameV2/StaticMapPresentationV2
-  versions, and immutable configuration including the initial experimental-graphics preference;
+  versions, and immutable configuration including the initial experimental-graphics preference
+  and optional `allowFrozenPreparation` capability;
 - map generation: one static-map payload and transferred terrain/elevation copies per generation;
 - durable update: monotonic ground-decal revision plus its detached records;
 - revisioned data: transferred visible/explored copies only when each revision changes;
@@ -603,6 +604,22 @@ those details with submitted/presented ids, in-flight/pending ids and ages, and 
 report for a new terminal incident. A visible-tab frame that remains unacknowledged for at least
 two seconds is notable server-side even when no worker error event arrives; hidden-tab throttling
 does not classify as a worker stall.
+
+The lobby-owned hidden warmer opts into `allowFrozenPreparation`. Its worker may emit
+`coreReady` after renderer/adapter/static-doodad and non-grounding asset setup, allowing the real frozen map to prime
+its GPU programs while independent grounding image fetches remain in flight. Body atlases
+remain a prerequisite because their registry aliases need not equal entity kinds. The core-only
+mode-asset wait excludes grounding explicitly; the ordinary wait remains strict. This is distinct from `ready`,
+which retains its full startup-asset meaning. `whenAssetsReady()` exposes that latter barrier;
+ordinary renderer creation does not resolve on `coreReady`. The slot has one owner, a core
+promise for frozen upgrades and a full-asset promise for legacy readiness and normal adoption.
+Failure or discard rejects/releases both paths without leaking or double-destroying the owner.
+Only while this explicit hidden stage is active, kinds with known tracked pending grounding assets are
+omitted before drawing. Every such frame is recorded as incomplete even if an image resolves
+before its readiness response. Untracked missing textures still report errors. Initial scene
+priming happens once, followed by the explicit asset barrier and two complete ready frames;
+portraits and the final GPU fence remain mandatory before acknowledgment or visible adoption.
+Same-mode preference messages do not reinsert an initial asset wait into the frame queue.
 
 The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas during
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its

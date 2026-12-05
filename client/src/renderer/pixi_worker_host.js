@@ -66,6 +66,7 @@ export class PixiWorkerPresentationAdapter {
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
     experimentalGraphicsEnabled = false,
+    allowFrozenPreparation = false,
   } = {}) {
     this.id = "pixi";
     this.surface = surface === "mapEditor" ? "mapEditor" : "match";
@@ -74,6 +75,10 @@ export class PixiWorkerPresentationAdapter {
     this._castShadowsEnabled = castShadowsEnabled !== false;
     this._projectedUnitShadowsEnabled = true;
     this._experimentalGraphicsEnabled = experimentalGraphicsEnabled === true;
+    this._allowFrozenPreparation = allowFrozenPreparation === true && this.surface === "match";
+    this._assetsReady = deferred();
+    void this._assetsReady.promise.catch(() => {});
+    this._initializationCleanup = null;
     this._parent = canvasParent;
     this._canvas = canvas;
     this._worker = worker;
@@ -138,6 +143,8 @@ export class PixiWorkerPresentationAdapter {
       get: this._statsGetter,
     });
   }
+
+  whenAssetsReady() { return this._assetsReady.promise; }
 
   render(frame) {
     const identity = { generation: frame?.generation, frameId: frame?.frameId };
@@ -309,6 +316,8 @@ export class PixiWorkerPresentationAdapter {
     if (this._destroyed) return;
     this._destroyed = true;
     const error = new Error("Pixi render worker was destroyed.");
+    this._initializationCleanup?.(error);
+    this._assetsReady.reject(error);
     this._settleJob(this._inFlight, PRESENTATION_OUTCOME.DESTROYED, error);
     this._settleJob(this._pending, PRESENTATION_OUTCOME.DESTROYED, error);
     this._inFlight = null;
@@ -337,34 +346,54 @@ export class PixiWorkerPresentationAdapter {
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => {
         cleanup();
-        reject(new Error("Pixi render worker did not become ready within 20 seconds."));
+        const error = new Error("Pixi render worker did not become ready within 20 seconds.");
+        this._assetsReady.reject(error);
+        reject(error);
       }, READY_TIMEOUT_MS);
       const onMessage = (event) => {
         let message;
         try { message = validateRenderWorkerResponse(event.data); } catch { return; }
-        if (message.type === RENDER_WORKER_RESPONSE.READY) {
-          cleanup();
+        if (message.type === RENDER_WORKER_RESPONSE.CORE_READY && this._allowFrozenPreparation) {
           if (message.payload.backend !== "webgl") {
-            reject(new Error("Pixi render worker did not initialize WebGL."));
+            const error = new Error("Pixi render worker did not initialize WebGL.");
+            cleanup(); this._assetsReady.reject(error); reject(error);
           } else {
             this._lastReadiness = message.payload.assets || this._lastReadiness;
             this._backendInfo = message.payload;
             resolve();
           }
+        } else if (message.type === RENDER_WORKER_RESPONSE.READY) {
+          cleanup();
+          if (message.payload.backend !== "webgl") {
+            const error = new Error("Pixi render worker did not initialize WebGL.");
+            this._assetsReady.reject(error); reject(error);
+          } else {
+            this._lastReadiness = message.payload.assets || this._lastReadiness;
+            this._backendInfo = message.payload;
+            this._assetsReady.resolve();
+            resolve();
+          }
         } else if (message.type === RENDER_WORKER_RESPONSE.FAILED) {
           cleanup();
-          reject(new Error(message.payload.message || "Pixi render worker failed to initialize."));
+          const error = new Error(message.payload.message || "Pixi render worker failed to initialize.");
+          this._assetsReady.reject(error); reject(error);
         }
       };
       const onError = (event) => {
         cleanup();
-        reject(event.error || new Error(event.message || "Pixi render worker failed during startup."));
+        const error = event.error || new Error(event.message || "Pixi render worker failed during startup.");
+        this._assetsReady.reject(error); reject(error);
       };
-      const cleanup = () => {
+      const cleanup = (error) => {
+        // The lifecycle listener runs first and can remove this initializer's
+        // listener during dispatch. Settle it here before releasing its deadline.
+        if (error) reject(error);
         clearTimeout(timeout);
         this._worker.removeEventListener("message", onMessage);
         this._worker.removeEventListener("error", onError);
+        this._initializationCleanup = null;
       };
+      this._initializationCleanup = cleanup;
       this._worker.addEventListener("message", onMessage);
       this._worker.addEventListener("error", onError);
       this._post(createInitializeMessage({
@@ -376,6 +405,7 @@ export class PixiWorkerPresentationAdapter {
           gpuCompletePresentations: this._gpuCompletePresentations,
           castShadowsEnabled: this._castShadowsEnabled,
           experimentalGraphicsEnabled: this._experimentalGraphicsEnabled,
+          allowFrozenPreparation: this._allowFrozenPreparation,
         },
       }));
     });
@@ -524,7 +554,7 @@ export class PixiWorkerPresentationAdapter {
       this._recordCounter("renderWorker.responses.stale");
       return;
     }
-    if (message.type === RENDER_WORKER_RESPONSE.READY) return;
+    if (message.type === RENDER_WORKER_RESPONSE.READY || message.type === RENDER_WORKER_RESPONSE.CORE_READY) return;
     if (message.type === RENDER_WORKER_RESPONSE.RETAINED) {
       this._acceptRetained(message);
       return;
@@ -648,6 +678,8 @@ export class PixiWorkerPresentationAdapter {
   _failFatal(error, details = {}) {
     if (this._fatal || this._destroyed) return;
     this._fatal = error instanceof Error ? error : new Error(String(error));
+    this._initializationCleanup?.(this._fatal);
+    this._assetsReady.reject(this._fatal);
     this._stats.failed += 1;
     this._stats.lastError = this._fatal.message.slice(0, 500);
     this._stats.lastErrorCode = boundedDiagnosticText(details.code || "hostFailure", 80, "hostFailure");

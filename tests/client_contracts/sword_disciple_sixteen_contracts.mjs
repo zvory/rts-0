@@ -13,7 +13,7 @@ for(let page=0;page<2;page++){
 for(let bearing=0;bearing<16;bearing++)for(const wrap of[-Math.PI*2,0,Math.PI*2]){
  const facing=-Math.PI/2+bearing*Math.PI/8+wrap,e={kind:KIND.WARRIOR,state:STATE.MOVE,facing,weaponFacing:facing},entry={directionalPages:pages},page=selectFrameStripPage(entry,e,{frameStripMoving:true}),s=page.strip,slot=bearing%8;assert.equal(page,pages[Math.floor(bearing/8)]);assert.equal(frameStripFrameIndex(s,e,{frameStripMoving:false}),slot);assert.equal(frameStripFrameIndex(s,e,{frameStripMoving:false,swordReadyNearEnemy:true}),72+slot);
  for(let phase=0;phase<4;phase++){assert.equal(frameStripFrameIndex(s,e,{frameStripMoving:true,now:phase*200}),8+slot*4+phase);assert.equal(frameStripFrameIndex(s,e,{frameStripMoving:true,recoilProgress:1,recoilPhase:(phase+.1)/4,recoilWeaponKind:WEAPON_KIND.WARRIOR_SWORD}),40+phase*8+slot);}
- const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>({})};assert.equal(route.call(renderer,e,{frameStripMoving:true}).strip,s);
+ const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>({})};assert.equal(route.call(renderer,e,{frameStripMoving:true}).strip.image,s.image);assert.equal(route.call(renderer,e,{frameStripMoving:true}).strip.shadowVolumesByFrame.length,80);
 }
 // During attacks and rest, weapon-facing selects both page and frame; movement uses body-facing.
 const e={facing:-Math.PI/2,weaponFacing:Math.PI/2,state:STATE.MOVE};assert.equal(selectFrameStripPage({directionalPages:pages},e,{frameStripMoving:true}),pages[0]);assert.equal(selectFrameStripPage({directionalPages:pages},e,{frameStripMoving:false}),pages[1]);assert.equal(selectFrameStripPage({directionalPages:pages},e,{frameStripMoving:true,recoilProgress:1,recoilWeaponKind:WEAPON_KIND.WARRIOR_SWORD}),pages[1]);
@@ -37,7 +37,7 @@ try {
   for(const order of[STATE.IDLE,STATE.ATTACK,STATE.MOVE])for(moving of[true,false]){
    samples=0;renderer._drawUnit({...actor,state:order},new Map(),state);
    const instance=renderer._liveRigPools.liveUnitRigs.get(actor.id);
-   assert.ok(instance.strip===STRIPS[moving?0:1],'page follows actual movement rather than public order');
+   assert.ok(instance.strip.image===STRIPS[moving?0:1].image,'page follows actual movement rather than public order');
    assert.equal(instance._frameIndex,moving?10:0,'pose and atlas page share movement while preserving the unit phase');
    assert.equal(samples,1,'sample movement only once per body draw');
   }

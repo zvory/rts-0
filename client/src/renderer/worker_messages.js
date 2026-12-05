@@ -22,6 +22,7 @@ export const RENDER_WORKER_MESSAGE = Object.freeze({
   DESTROY: "destroy",
 });
 export const RENDER_WORKER_RESPONSE = Object.freeze({
+  CORE_READY: "coreReady",
   READY: "ready",
   RETAINED: "retained",
   PRESENTED: "presented",
@@ -215,6 +216,10 @@ export function validateRenderWorkerRequest(message, { requireCanvas = false } =
       if (payload?.configuration?.experimentalGraphicsEnabled != null
         && typeof payload.configuration.experimentalGraphicsEnabled !== "boolean") {
         throw new TypeError("initialize experimentalGraphicsEnabled must be boolean");
+      }
+      if (payload?.configuration?.allowFrozenPreparation != null
+        && typeof payload.configuration.allowFrozenPreparation !== "boolean") {
+        throw new TypeError("initialize allowFrozenPreparation must be boolean");
       }
       if (requireCanvas && !payload?.canvas) throw new TypeError("initialize requires a transferred canvas");
       break;
