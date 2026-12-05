@@ -1,0 +1,302 @@
+{
+  "ene-idle": {
+    "sourceCrownY": 119,
+    "sourceSoleY": 381,
+    "sourceSpan": 263,
+    "targetSpan": 78.64028197423158,
+    "factor": 0.2990124789894737,
+    "sourcePixelsPerMetre": 209.77877321929026,
+    "worldPixelsPerMetre": 31.3632355098353,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ene-ready": {
+    "sourceCrownY": 144,
+    "sourceSoleY": 382,
+    "sourceSpan": 239,
+    "targetSpan": 69.30780665181075,
+    "factor": 0.28999082281092364,
+    "sourcePixelsPerMetre": 180.89264772384163,
+    "worldPixelsPerMetre": 26.228603876941694,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ene-run3": {
+    "sourceCrownY": 85,
+    "sourceSoleY": 344,
+    "sourceSpan": 260,
+    "targetSpan": 58.32365401662759,
+    "factor": 0.22432174621779843,
+    "sourcePixelsPerMetre": 241.64457855934123,
+    "worldPixelsPerMetre": 27.103066913247698,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ene-run5": {
+    "sourceCrownY": 97,
+    "sourceSoleY": 300,
+    "sourceSpan": 204,
+    "targetSpan": 67.34776967390374,
+    "factor": 0.3301361258524693,
+    "sourcePixelsPerMetre": 182.78259457523663,
+    "worldPixelsPerMetre": 30.171568823165597,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ene-run8": {
+    "sourceCrownY": 111,
+    "sourceSoleY": 350,
+    "sourceSpan": 240,
+    "targetSpan": 59.45357022919402,
+    "factor": 0.24772320928830843,
+    "sourcePixelsPerMetre": 203.682171200018,
+    "worldPixelsPerMetre": 25.228400562239564,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ene-run10": {
+    "sourceCrownY": 97,
+    "sourceSoleY": 345,
+    "sourceSpan": 249,
+    "targetSpan": 74.31859942174083,
+    "factor": 0.2984682707700435,
+    "sourcePixelsPerMetre": 175.7252688029491,
+    "worldPixelsPerMetre": 26.224208555108646,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ene-attack3": {
+    "sourceCrownY": 97,
+    "sourceSoleY": 335,
+    "sourceSpan": 239,
+    "targetSpan": 79.25164240112039,
+    "factor": 0.33159683013021085,
+    "sourcePixelsPerMetre": 179.7628825396453,
+    "worldPixelsPerMetre": 29.804401012607904,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ene-attack4": {
+    "sourceCrownY": 103,
+    "sourceSoleY": 334,
+    "sourceSpan": 232,
+    "targetSpan": 80.03100350146525,
+    "factor": 0.34496122198907436,
+    "sourcePixelsPerMetre": 179.92791954516795,
+    "worldPixelsPerMetre": 31.034077498126496,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ene-attack5": {
+    "sourceCrownY": 95,
+    "sourceSoleY": 327,
+    "sourceSpan": 233,
+    "targetSpan": 67.4677504014928,
+    "factor": 0.2895611605214283,
+    "sourcePixelsPerMetre": 184.18616479645883,
+    "worldPixelsPerMetre": 26.66657981522683,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ene-attack6": {
+    "sourceCrownY": 91,
+    "sourceSoleY": 337,
+    "sourceSpan": 247,
+    "targetSpan": 83.33392297070127,
+    "factor": 0.33738430352510634,
+    "sourcePixelsPerMetre": 180.70109062722275,
+    "worldPixelsPerMetre": 30.482855803746336,
+    "adjacent": [
+      "ne",
+      "e"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-idle": {
+    "sourceCrownY": 66,
+    "sourceSoleY": 374,
+    "sourceSpan": 309,
+    "targetSpan": 81.3407566413628,
+    "factor": 0.2632386946322421,
+    "sourcePixelsPerMetre": 238.1008371376742,
+    "worldPixelsPerMetre": 31.338676779482714,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-ready": {
+    "sourceCrownY": 107,
+    "sourceSoleY": 356,
+    "sourceSpan": 250,
+    "targetSpan": 63.23643312932611,
+    "factor": 0.25294573251730446,
+    "sourcePixelsPerMetre": 219.99535173361076,
+    "worldPixelsPerMetre": 27.82344269733011,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-run3": {
+    "sourceCrownY": 87,
+    "sourceSoleY": 307,
+    "sourceSpan": 221,
+    "targetSpan": 51.41754929447757,
+    "factor": 0.23265859409265868,
+    "sourcePixelsPerMetre": 282.3555430252448,
+    "worldPixelsPerMetre": 32.846221837261325,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-run5": {
+    "sourceCrownY": 87,
+    "sourceSoleY": 352,
+    "sourceSpan": 266,
+    "targetSpan": 66.79573377683604,
+    "factor": 0.25111178111592497,
+    "sourcePixelsPerMetre": 243.4826533485891,
+    "worldPixelsPerMetre": 30.570681376597772,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-run8": {
+    "sourceCrownY": 57,
+    "sourceSoleY": 299,
+    "sourceSpan": 243,
+    "targetSpan": 46.077452640312686,
+    "factor": 0.18961914666795343,
+    "sourcePixelsPerMetre": 390.57063577350857,
+    "worldPixelsPerMetre": 37.02983533446637,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-run10": {
+    "sourceCrownY": 72,
+    "sourceSoleY": 315,
+    "sourceSpan": 244,
+    "targetSpan": 66.92828088408207,
+    "factor": 0.2742962331314839,
+    "sourcePixelsPerMetre": 222.12476986025848,
+    "worldPixelsPerMetre": 30.463993828933333,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-attack3": {
+    "sourceCrownY": 88,
+    "sourceSoleY": 326,
+    "sourceSpan": 239,
+    "targetSpan": 74.9118181357628,
+    "factor": 0.3134385696057021,
+    "sourcePixelsPerMetre": 195.86412081700186,
+    "worldPixelsPerMetre": 30.69568493297974,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-attack4": {
+    "sourceCrownY": 83,
+    "sourceSoleY": 341,
+    "sourceSpan": 259,
+    "targetSpan": 81.1902247961849,
+    "factor": 0.31347577141384136,
+    "sourcePixelsPerMetre": 200.186349578052,
+    "worldPixelsPerMetre": 31.376785180250383,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-attack5": {
+    "sourceCrownY": 118,
+    "sourceSoleY": 349,
+    "sourceSpan": 232,
+    "targetSpan": 62.785417365364204,
+    "factor": 0.2706267989886388,
+    "sourcePixelsPerMetre": 216.74072926785044,
+    "worldPixelsPerMetre": 29.32792488611077,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  },
+  "ssw-attack6": {
+    "sourceCrownY": 105,
+    "sourceSoleY": 346,
+    "sourceSpan": 242,
+    "targetSpan": 64.0698700184108,
+    "factor": 0.2647515290016975,
+    "sourcePixelsPerMetre": 235.65932262361338,
+    "worldPixelsPerMetre": 31.195582994052984,
+    "adjacent": [
+      "s",
+      "sw"
+    ],
+    "method": "Explicit localized hair-crown and brown-sole landmarks; head-weighted and foot-weighted model mesh vertices; equal-angle same-phase adjacent interpolation; weapon and raised arms excluded",
+    "uncertaintyNativeAtlasPixels": 2
+  }
+}

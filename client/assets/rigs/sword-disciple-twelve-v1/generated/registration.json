@@ -1,0 +1,1449 @@
+{
+  "cropOffset": [
+    16,
+    0
+  ],
+  "losslessVisiblePixelCrop": true,
+  "sourceMapping": [
+    {
+      "frame": 0,
+      "heading": "n",
+      "bearing": 0,
+      "state": "idle",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 0,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 1,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "idle",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 1,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 2,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "idle",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 1,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 3,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "idle",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 2,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 4,
+      "heading": "e",
+      "bearing": 4,
+      "state": "idle",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 2,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 5,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "idle",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 4,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 6,
+      "heading": "se",
+      "bearing": 6,
+      "state": "idle",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 3,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 7,
+      "heading": "s",
+      "bearing": 8,
+      "state": "idle",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 4,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 8,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "idle",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 6,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 9,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "idle",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 5,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 10,
+      "heading": "w",
+      "bearing": 12,
+      "state": "idle",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 6,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 11,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "idle",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 7,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 12,
+      "heading": "n",
+      "bearing": 0,
+      "state": "run3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 8,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 13,
+      "heading": "n",
+      "bearing": 0,
+      "state": "run5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 9,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 14,
+      "heading": "n",
+      "bearing": 0,
+      "state": "run8",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 10,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 15,
+      "heading": "n",
+      "bearing": 0,
+      "state": "run10",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 11,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 16,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "run3",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 21,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 17,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "run5",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 31,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 18,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "run8",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 41,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 19,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "run10",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 51,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 20,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "run3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 12,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 21,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "run5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 13,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 22,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "run8",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 14,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 23,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "run10",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 15,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 24,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "run3",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 22,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 25,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "run5",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 32,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 26,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "run8",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 42,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 27,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "run10",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 52,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 28,
+      "heading": "e",
+      "bearing": 4,
+      "state": "run3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 16,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 29,
+      "heading": "e",
+      "bearing": 4,
+      "state": "run5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 17,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 30,
+      "heading": "e",
+      "bearing": 4,
+      "state": "run8",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 18,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 31,
+      "heading": "e",
+      "bearing": 4,
+      "state": "run10",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 19,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 32,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "run3",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 24,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 33,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "run5",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 34,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 34,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "run8",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 44,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 35,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "run10",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 54,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 36,
+      "heading": "se",
+      "bearing": 6,
+      "state": "run3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 20,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 37,
+      "heading": "se",
+      "bearing": 6,
+      "state": "run5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 21,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 38,
+      "heading": "se",
+      "bearing": 6,
+      "state": "run8",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 22,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 39,
+      "heading": "se",
+      "bearing": 6,
+      "state": "run10",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 23,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 40,
+      "heading": "s",
+      "bearing": 8,
+      "state": "run3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 24,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 41,
+      "heading": "s",
+      "bearing": 8,
+      "state": "run5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 25,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 42,
+      "heading": "s",
+      "bearing": 8,
+      "state": "run8",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 26,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 43,
+      "heading": "s",
+      "bearing": 8,
+      "state": "run10",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 27,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 44,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "run3",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 26,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 45,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "run5",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 36,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 46,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "run8",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 46,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 47,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "run10",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 56,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 48,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "run3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 28,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 49,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "run5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 29,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 50,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "run8",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 30,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 51,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "run10",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 31,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 52,
+      "heading": "w",
+      "bearing": 12,
+      "state": "run3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 32,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 53,
+      "heading": "w",
+      "bearing": 12,
+      "state": "run5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 33,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 54,
+      "heading": "w",
+      "bearing": 12,
+      "state": "run8",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 34,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 55,
+      "heading": "w",
+      "bearing": 12,
+      "state": "run10",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 35,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 56,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "run3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 36,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 57,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "run5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 37,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 58,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "run8",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 38,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 59,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "run10",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 39,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 60,
+      "heading": "n",
+      "bearing": 0,
+      "state": "attack3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 40,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 61,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "attack3",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 61,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 62,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "attack3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 41,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 63,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "attack3",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 62,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 64,
+      "heading": "e",
+      "bearing": 4,
+      "state": "attack3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 42,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 65,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "attack3",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 64,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 66,
+      "heading": "se",
+      "bearing": 6,
+      "state": "attack3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 43,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 67,
+      "heading": "s",
+      "bearing": 8,
+      "state": "attack3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 44,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 68,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "attack3",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 66,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 69,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "attack3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 45,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 70,
+      "heading": "w",
+      "bearing": 12,
+      "state": "attack3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 46,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 71,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "attack3",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 47,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 72,
+      "heading": "n",
+      "bearing": 0,
+      "state": "attack4",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 48,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 73,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "attack4",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 71,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 74,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "attack4",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 49,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 75,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "attack4",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 72,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 76,
+      "heading": "e",
+      "bearing": 4,
+      "state": "attack4",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 50,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 77,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "attack4",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 74,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 78,
+      "heading": "se",
+      "bearing": 6,
+      "state": "attack4",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 51,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 79,
+      "heading": "s",
+      "bearing": 8,
+      "state": "attack4",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 52,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 80,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "attack4",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 76,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 81,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "attack4",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 53,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 82,
+      "heading": "w",
+      "bearing": 12,
+      "state": "attack4",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 54,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 83,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "attack4",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 55,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 84,
+      "heading": "n",
+      "bearing": 0,
+      "state": "attack5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 56,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 85,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "attack5",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 81,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 86,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "attack5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 57,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 87,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "attack5",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 82,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 88,
+      "heading": "e",
+      "bearing": 4,
+      "state": "attack5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 58,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 89,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "attack5",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 84,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 90,
+      "heading": "se",
+      "bearing": 6,
+      "state": "attack5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 59,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 91,
+      "heading": "s",
+      "bearing": 8,
+      "state": "attack5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 60,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 92,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "attack5",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 86,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 93,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "attack5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 61,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 94,
+      "heading": "w",
+      "bearing": 12,
+      "state": "attack5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 62,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 95,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "attack5",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 63,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 96,
+      "heading": "n",
+      "bearing": 0,
+      "state": "attack6",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 64,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 97,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "attack6",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 91,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 98,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "attack6",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 65,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 99,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "attack6",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 92,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 100,
+      "heading": "e",
+      "bearing": 4,
+      "state": "attack6",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 66,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 101,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "attack6",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 94,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 102,
+      "heading": "se",
+      "bearing": 6,
+      "state": "attack6",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 67,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 103,
+      "heading": "s",
+      "bearing": 8,
+      "state": "attack6",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 68,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 104,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "attack6",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 96,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 105,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "attack6",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 69,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 106,
+      "heading": "w",
+      "bearing": 12,
+      "state": "attack6",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 70,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 107,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "attack6",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 71,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 108,
+      "heading": "n",
+      "bearing": 0,
+      "state": "ready",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 72,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 109,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "ready",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 11,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 110,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "ready",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 73,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 111,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "ready",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 12,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 112,
+      "heading": "e",
+      "bearing": 4,
+      "state": "ready",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 74,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 113,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "ready",
+      "source": "sword-disciple-intermediate-candidate-v2",
+      "sourceFrame": 14,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 114,
+      "heading": "se",
+      "bearing": 6,
+      "state": "ready",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 75,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 115,
+      "heading": "s",
+      "bearing": 8,
+      "state": "ready",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 76,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 116,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "ready",
+      "source": "sword-disciple-intermediate-ene-ssw-candidate-v1",
+      "sourceFrame": 16,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 117,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "ready",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 77,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 118,
+      "heading": "w",
+      "bearing": 12,
+      "state": "ready",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 78,
+      "cropOffset": [
+        16,
+        0
+      ]
+    },
+    {
+      "frame": 119,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "ready",
+      "source": "sword-disciple-ready-motion-v1",
+      "sourceFrame": 79,
+      "cropOffset": [
+        16,
+        0
+      ]
+    }
+  ]
+}

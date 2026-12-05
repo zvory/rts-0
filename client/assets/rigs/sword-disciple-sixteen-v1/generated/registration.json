@@ -1,0 +1,1445 @@
+{
+  "status": "user-approved sixteen bearings; visible RGBA and world registration preserved",
+  "sourceMapping": [
+    {
+      "page": 0,
+      "frame": 0,
+      "heading": "n",
+      "bearing": 0,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 0
+    },
+    {
+      "page": 0,
+      "frame": 1,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 1
+    },
+    {
+      "page": 0,
+      "frame": 2,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 2
+    },
+    {
+      "page": 0,
+      "frame": 3,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 3
+    },
+    {
+      "page": 0,
+      "frame": 4,
+      "heading": "e",
+      "bearing": 4,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 4
+    },
+    {
+      "page": 0,
+      "frame": 5,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 5
+    },
+    {
+      "page": 0,
+      "frame": 6,
+      "heading": "se",
+      "bearing": 6,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 6
+    },
+    {
+      "page": 0,
+      "frame": 7,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "idle",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 4
+    },
+    {
+      "page": 0,
+      "frame": 8,
+      "heading": "n",
+      "bearing": 0,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 12
+    },
+    {
+      "page": 0,
+      "frame": 9,
+      "heading": "n",
+      "bearing": 0,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 13
+    },
+    {
+      "page": 0,
+      "frame": 10,
+      "heading": "n",
+      "bearing": 0,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 14
+    },
+    {
+      "page": 0,
+      "frame": 11,
+      "heading": "n",
+      "bearing": 0,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 15
+    },
+    {
+      "page": 0,
+      "frame": 12,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 16
+    },
+    {
+      "page": 0,
+      "frame": 13,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 17
+    },
+    {
+      "page": 0,
+      "frame": 14,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 18
+    },
+    {
+      "page": 0,
+      "frame": 15,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 19
+    },
+    {
+      "page": 0,
+      "frame": 16,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 20
+    },
+    {
+      "page": 0,
+      "frame": 17,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 21
+    },
+    {
+      "page": 0,
+      "frame": 18,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 22
+    },
+    {
+      "page": 0,
+      "frame": 19,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 23
+    },
+    {
+      "page": 0,
+      "frame": 20,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 24
+    },
+    {
+      "page": 0,
+      "frame": 21,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 25
+    },
+    {
+      "page": 0,
+      "frame": 22,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 26
+    },
+    {
+      "page": 0,
+      "frame": 23,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 27
+    },
+    {
+      "page": 0,
+      "frame": 24,
+      "heading": "e",
+      "bearing": 4,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 28
+    },
+    {
+      "page": 0,
+      "frame": 25,
+      "heading": "e",
+      "bearing": 4,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 29
+    },
+    {
+      "page": 0,
+      "frame": 26,
+      "heading": "e",
+      "bearing": 4,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 30
+    },
+    {
+      "page": 0,
+      "frame": 27,
+      "heading": "e",
+      "bearing": 4,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 31
+    },
+    {
+      "page": 0,
+      "frame": 28,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 32
+    },
+    {
+      "page": 0,
+      "frame": 29,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 33
+    },
+    {
+      "page": 0,
+      "frame": 30,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 34
+    },
+    {
+      "page": 0,
+      "frame": 31,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 35
+    },
+    {
+      "page": 0,
+      "frame": 32,
+      "heading": "se",
+      "bearing": 6,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 36
+    },
+    {
+      "page": 0,
+      "frame": 33,
+      "heading": "se",
+      "bearing": 6,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 37
+    },
+    {
+      "page": 0,
+      "frame": 34,
+      "heading": "se",
+      "bearing": 6,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 38
+    },
+    {
+      "page": 0,
+      "frame": 35,
+      "heading": "se",
+      "bearing": 6,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 39
+    },
+    {
+      "page": 0,
+      "frame": 36,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "run3",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 28
+    },
+    {
+      "page": 0,
+      "frame": 37,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "run5",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 40
+    },
+    {
+      "page": 0,
+      "frame": 38,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "run8",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 52
+    },
+    {
+      "page": 0,
+      "frame": 39,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "run10",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 64
+    },
+    {
+      "page": 0,
+      "frame": 40,
+      "heading": "n",
+      "bearing": 0,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 60
+    },
+    {
+      "page": 0,
+      "frame": 41,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 61
+    },
+    {
+      "page": 0,
+      "frame": 42,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 62
+    },
+    {
+      "page": 0,
+      "frame": 43,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 63
+    },
+    {
+      "page": 0,
+      "frame": 44,
+      "heading": "e",
+      "bearing": 4,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 64
+    },
+    {
+      "page": 0,
+      "frame": 45,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 65
+    },
+    {
+      "page": 0,
+      "frame": 46,
+      "heading": "se",
+      "bearing": 6,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 66
+    },
+    {
+      "page": 0,
+      "frame": 47,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "attack3",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 76
+    },
+    {
+      "page": 0,
+      "frame": 48,
+      "heading": "n",
+      "bearing": 0,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 72
+    },
+    {
+      "page": 0,
+      "frame": 49,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 73
+    },
+    {
+      "page": 0,
+      "frame": 50,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 74
+    },
+    {
+      "page": 0,
+      "frame": 51,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 75
+    },
+    {
+      "page": 0,
+      "frame": 52,
+      "heading": "e",
+      "bearing": 4,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 76
+    },
+    {
+      "page": 0,
+      "frame": 53,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 77
+    },
+    {
+      "page": 0,
+      "frame": 54,
+      "heading": "se",
+      "bearing": 6,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 78
+    },
+    {
+      "page": 0,
+      "frame": 55,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "attack4",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 88
+    },
+    {
+      "page": 0,
+      "frame": 56,
+      "heading": "n",
+      "bearing": 0,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 84
+    },
+    {
+      "page": 0,
+      "frame": 57,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 85
+    },
+    {
+      "page": 0,
+      "frame": 58,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 86
+    },
+    {
+      "page": 0,
+      "frame": 59,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 87
+    },
+    {
+      "page": 0,
+      "frame": 60,
+      "heading": "e",
+      "bearing": 4,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 88
+    },
+    {
+      "page": 0,
+      "frame": 61,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 89
+    },
+    {
+      "page": 0,
+      "frame": 62,
+      "heading": "se",
+      "bearing": 6,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 90
+    },
+    {
+      "page": 0,
+      "frame": 63,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "attack5",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 100
+    },
+    {
+      "page": 0,
+      "frame": 64,
+      "heading": "n",
+      "bearing": 0,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 96
+    },
+    {
+      "page": 0,
+      "frame": 65,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 97
+    },
+    {
+      "page": 0,
+      "frame": 66,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 98
+    },
+    {
+      "page": 0,
+      "frame": 67,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 99
+    },
+    {
+      "page": 0,
+      "frame": 68,
+      "heading": "e",
+      "bearing": 4,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 100
+    },
+    {
+      "page": 0,
+      "frame": 69,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 101
+    },
+    {
+      "page": 0,
+      "frame": 70,
+      "heading": "se",
+      "bearing": 6,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 102
+    },
+    {
+      "page": 0,
+      "frame": 71,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "attack6",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 112
+    },
+    {
+      "page": 0,
+      "frame": 72,
+      "heading": "n",
+      "bearing": 0,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 108
+    },
+    {
+      "page": 0,
+      "frame": 73,
+      "heading": "nne",
+      "bearing": 1,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 109
+    },
+    {
+      "page": 0,
+      "frame": 74,
+      "heading": "ne",
+      "bearing": 2,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 110
+    },
+    {
+      "page": 0,
+      "frame": 75,
+      "heading": "ene",
+      "bearing": 3,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 111
+    },
+    {
+      "page": 0,
+      "frame": 76,
+      "heading": "e",
+      "bearing": 4,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 112
+    },
+    {
+      "page": 0,
+      "frame": 77,
+      "heading": "ese",
+      "bearing": 5,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 113
+    },
+    {
+      "page": 0,
+      "frame": 78,
+      "heading": "se",
+      "bearing": 6,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 114
+    },
+    {
+      "page": 0,
+      "frame": 79,
+      "heading": "sse",
+      "bearing": 7,
+      "state": "ready",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 16
+    },
+    {
+      "page": 1,
+      "frame": 0,
+      "heading": "s",
+      "bearing": 8,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 7
+    },
+    {
+      "page": 1,
+      "frame": 1,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 8
+    },
+    {
+      "page": 1,
+      "frame": 2,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 9
+    },
+    {
+      "page": 1,
+      "frame": 3,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "idle",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 7
+    },
+    {
+      "page": 1,
+      "frame": 4,
+      "heading": "w",
+      "bearing": 12,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 10
+    },
+    {
+      "page": 1,
+      "frame": 5,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "idle",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 1
+    },
+    {
+      "page": 1,
+      "frame": 6,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "idle",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 11
+    },
+    {
+      "page": 1,
+      "frame": 7,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "idle",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 11
+    },
+    {
+      "page": 1,
+      "frame": 8,
+      "heading": "s",
+      "bearing": 8,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 40
+    },
+    {
+      "page": 1,
+      "frame": 9,
+      "heading": "s",
+      "bearing": 8,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 41
+    },
+    {
+      "page": 1,
+      "frame": 10,
+      "heading": "s",
+      "bearing": 8,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 42
+    },
+    {
+      "page": 1,
+      "frame": 11,
+      "heading": "s",
+      "bearing": 8,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 43
+    },
+    {
+      "page": 1,
+      "frame": 12,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 44
+    },
+    {
+      "page": 1,
+      "frame": 13,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 45
+    },
+    {
+      "page": 1,
+      "frame": 14,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 46
+    },
+    {
+      "page": 1,
+      "frame": 15,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 47
+    },
+    {
+      "page": 1,
+      "frame": 16,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 48
+    },
+    {
+      "page": 1,
+      "frame": 17,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 49
+    },
+    {
+      "page": 1,
+      "frame": 18,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 50
+    },
+    {
+      "page": 1,
+      "frame": 19,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 51
+    },
+    {
+      "page": 1,
+      "frame": 20,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "run3",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 31
+    },
+    {
+      "page": 1,
+      "frame": 21,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "run5",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 43
+    },
+    {
+      "page": 1,
+      "frame": 22,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "run8",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 55
+    },
+    {
+      "page": 1,
+      "frame": 23,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "run10",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 67
+    },
+    {
+      "page": 1,
+      "frame": 24,
+      "heading": "w",
+      "bearing": 12,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 52
+    },
+    {
+      "page": 1,
+      "frame": 25,
+      "heading": "w",
+      "bearing": 12,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 53
+    },
+    {
+      "page": 1,
+      "frame": 26,
+      "heading": "w",
+      "bearing": 12,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 54
+    },
+    {
+      "page": 1,
+      "frame": 27,
+      "heading": "w",
+      "bearing": 12,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 55
+    },
+    {
+      "page": 1,
+      "frame": 28,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "run3",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 7
+    },
+    {
+      "page": 1,
+      "frame": 29,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "run5",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 10
+    },
+    {
+      "page": 1,
+      "frame": 30,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "run8",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 13
+    },
+    {
+      "page": 1,
+      "frame": 31,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "run10",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 16
+    },
+    {
+      "page": 1,
+      "frame": 32,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "run3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 56
+    },
+    {
+      "page": 1,
+      "frame": 33,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "run5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 57
+    },
+    {
+      "page": 1,
+      "frame": 34,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "run8",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 58
+    },
+    {
+      "page": 1,
+      "frame": 35,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "run10",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 59
+    },
+    {
+      "page": 1,
+      "frame": 36,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "run3",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 35
+    },
+    {
+      "page": 1,
+      "frame": 37,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "run5",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 47
+    },
+    {
+      "page": 1,
+      "frame": 38,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "run8",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 59
+    },
+    {
+      "page": 1,
+      "frame": 39,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "run10",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 71
+    },
+    {
+      "page": 1,
+      "frame": 40,
+      "heading": "s",
+      "bearing": 8,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 67
+    },
+    {
+      "page": 1,
+      "frame": 41,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 68
+    },
+    {
+      "page": 1,
+      "frame": 42,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 69
+    },
+    {
+      "page": 1,
+      "frame": 43,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "attack3",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 79
+    },
+    {
+      "page": 1,
+      "frame": 44,
+      "heading": "w",
+      "bearing": 12,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 70
+    },
+    {
+      "page": 1,
+      "frame": 45,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "attack3",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 19
+    },
+    {
+      "page": 1,
+      "frame": 46,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "attack3",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 71
+    },
+    {
+      "page": 1,
+      "frame": 47,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "attack3",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 83
+    },
+    {
+      "page": 1,
+      "frame": 48,
+      "heading": "s",
+      "bearing": 8,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 79
+    },
+    {
+      "page": 1,
+      "frame": 49,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 80
+    },
+    {
+      "page": 1,
+      "frame": 50,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 81
+    },
+    {
+      "page": 1,
+      "frame": 51,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "attack4",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 91
+    },
+    {
+      "page": 1,
+      "frame": 52,
+      "heading": "w",
+      "bearing": 12,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 82
+    },
+    {
+      "page": 1,
+      "frame": 53,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "attack4",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 22
+    },
+    {
+      "page": 1,
+      "frame": 54,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "attack4",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 83
+    },
+    {
+      "page": 1,
+      "frame": 55,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "attack4",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 95
+    },
+    {
+      "page": 1,
+      "frame": 56,
+      "heading": "s",
+      "bearing": 8,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 91
+    },
+    {
+      "page": 1,
+      "frame": 57,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 92
+    },
+    {
+      "page": 1,
+      "frame": 58,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 93
+    },
+    {
+      "page": 1,
+      "frame": 59,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "attack5",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 103
+    },
+    {
+      "page": 1,
+      "frame": 60,
+      "heading": "w",
+      "bearing": 12,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 94
+    },
+    {
+      "page": 1,
+      "frame": 61,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "attack5",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 25
+    },
+    {
+      "page": 1,
+      "frame": 62,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "attack5",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 95
+    },
+    {
+      "page": 1,
+      "frame": 63,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "attack5",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 107
+    },
+    {
+      "page": 1,
+      "frame": 64,
+      "heading": "s",
+      "bearing": 8,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 103
+    },
+    {
+      "page": 1,
+      "frame": 65,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 104
+    },
+    {
+      "page": 1,
+      "frame": 66,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 105
+    },
+    {
+      "page": 1,
+      "frame": 67,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "attack6",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 115
+    },
+    {
+      "page": 1,
+      "frame": 68,
+      "heading": "w",
+      "bearing": 12,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 106
+    },
+    {
+      "page": 1,
+      "frame": 69,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "attack6",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 28
+    },
+    {
+      "page": 1,
+      "frame": 70,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "attack6",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 107
+    },
+    {
+      "page": 1,
+      "frame": 71,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "attack6",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 119
+    },
+    {
+      "page": 1,
+      "frame": 72,
+      "heading": "s",
+      "bearing": 8,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 115
+    },
+    {
+      "page": 1,
+      "frame": 73,
+      "heading": "ssw",
+      "bearing": 9,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 116
+    },
+    {
+      "page": 1,
+      "frame": 74,
+      "heading": "sw",
+      "bearing": 10,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 117
+    },
+    {
+      "page": 1,
+      "frame": 75,
+      "heading": "wsw",
+      "bearing": 11,
+      "state": "ready",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 19
+    },
+    {
+      "page": 1,
+      "frame": 76,
+      "heading": "w",
+      "bearing": 12,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 118
+    },
+    {
+      "page": 1,
+      "frame": 77,
+      "heading": "wnw",
+      "bearing": 13,
+      "state": "ready",
+      "source": "sword-disciple-wnw-candidate-v2",
+      "sourceFrame": 4
+    },
+    {
+      "page": 1,
+      "frame": 78,
+      "heading": "nw",
+      "bearing": 14,
+      "state": "ready",
+      "source": "sword-disciple-twelve-v1",
+      "sourceFrame": 119
+    },
+    {
+      "page": 1,
+      "frame": 79,
+      "heading": "nnw",
+      "bearing": 15,
+      "state": "ready",
+      "source": "sword-disciple-final-four-candidate-v1",
+      "sourceFrame": 23
+    }
+  ]
+}

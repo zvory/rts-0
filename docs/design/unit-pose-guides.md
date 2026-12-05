@@ -148,6 +148,34 @@ preserving ground anchors and attachment pivots. Do not stretch artwork to conce
 proportions, or force every heading into equal screen bounds. Foreshortening and camera depth
 can legitimately change those bounds; report remaining generated shape differences.
 
+For humanoids, verify the estimator against named **body** landmarks: crown of the head
+(excluding topknot, plume and loose hair), pelvis, and the corresponding visible sole. Mark
+these on both the generated source and the matching posed model. Use a long crown-to-sole
+span for scale and the pelvis as an independent registration check. Exclude the sword, bow,
+scabbard, cloak fringe and detached/soft-alpha pixels from body endpoints. A saturation mask
+that removes steel interiors can still retain a dark blade outline; never trust its extrema
+without inspecting an overlay showing the selected pixels, endpoints and landmark labels.
+Reject or correct an estimator that selects equipment or fringe instead of the named body
+feature before using its result to pack a sheet.
+
+For an intermediate heading, compare it numerically with both approved adjacent views at
+**the same animation phase**. Let `h` be the measured body span in artwork and `m` the same
+span in the matching model projection, using consistent units. For angular fraction `t`
+between neighbors A and B, compute `rExpected = (1-t)*(hA/mA) + t*(hB/mB)`, then
+`hExpected = rExpected*mIntermediate`. Report `100*(hIntermediate/hExpected-1)` and
+annotation uncertainty for each phase. This corrects the comparison for model foreshortening
+and crouching; averaging uncorrected sprite heights does not. Measure in the final atlas or
+include every packing/world-scale factor. Record the camera, heading, clip/time, source hash,
+landmark coordinates and any occlusion that makes a measurement uncertain.
+
+Use numeric thresholds as investigation gates, not appearance approval. Declare the tolerated
+scale residual and landmark uncertainty before judging the result; flag residuals beyond that
+uncertainty, inspect their overlays, and report unresolved ambiguity rather than silently
+accepting it. Compare every generated phase and adjacent heading at the same world anchor,
+camera, zoom and render scale, including fixed-anchor turn/phase review. A correct family
+median can hide a bad individual phase. Keep one uniform family scale after verified calibration;
+do not independently resize each frame to erase real motion. Only the user grants visual approval.
+
 Before directional review, compare all headings at one world anchor with identical camera,
 zoom and viewport. Include a turn-in-place review and independently aimed movable parts
 when applicable; verify size, pivots and shadows together. Add reproducible registration

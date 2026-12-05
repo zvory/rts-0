@@ -1,0 +1,1008 @@
+{
+  "scope": "Production integration verification; artwork approval recorded separately",
+  "visualProfileId": null,
+  "visualUnitOverrides": {
+    "rules": 0,
+    "activeOverrides": 0,
+    "errors": 0,
+    "candidateCount": 0
+  },
+  "renderErrors": [],
+  "frameErrors": [],
+  "missingTextureSubjectCount": 0,
+  "clips": [
+    {
+      "heading": "n",
+      "before": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1392,
+          "y": 2000,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1392,
+          "y": 1994,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 1392,
+              "y": 1872,
+              "target": null
+            }
+          ],
+          "alias": "runner"
+        }
+      ],
+      "after": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1392,
+          "y": 1872,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "capture": {
+        "sessionId": "lab_2532b9bc35164d4fa740e372c05e0d0d",
+        "authoritative": {
+          "startTick": 567,
+          "endTick": 665
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1000,
+          "height": 700,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_689872a00cb391ca670deb8268a35a68",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/C5XTX_G_7Kv7mPecr9x_4YLk/sword-motion-production-n.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 496796,
+          "expiresAt": 1796577129090,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/0s2qIimtQt9AefqUtinNomCF/sword-motion-production-n-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1028987,
+            "expiresAt": 1796577129092,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "ne",
+      "before": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1392,
+          "y": 1872,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1396.242919921875,
+          "y": 1867.7578125,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 1488,
+              "y": 1776,
+              "target": null
+            }
+          ],
+          "alias": "runner"
+        }
+      ],
+      "after": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1488,
+          "y": 1776,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "capture": {
+        "sessionId": "lab_2532b9bc35164d4fa740e372c05e0d0d",
+        "authoritative": {
+          "startTick": 668,
+          "endTick": 766
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1000,
+          "height": 700,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_e9241c98f44970a0aa2a35df4a5c13be",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/0wQAx_twmuvWDnOcvRK33Bwj/sword-motion-production-ne.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 535915,
+          "expiresAt": 1796577142890,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/ufKioJv5DxvxYVTCZImBKkRb/sword-motion-production-ne-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1058524,
+            "expiresAt": 1796577142891,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "e",
+      "before": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1488,
+          "y": 1776,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1494,
+          "y": 1776,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 1616,
+              "y": 1776,
+              "target": null
+            }
+          ],
+          "alias": "runner"
+        }
+      ],
+      "after": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1616,
+          "y": 1776,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "capture": {
+        "sessionId": "lab_2532b9bc35164d4fa740e372c05e0d0d",
+        "authoritative": {
+          "startTick": 769,
+          "endTick": 867
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1000,
+          "height": 700,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_fc8d6e49fedae2e401bca664e824100e",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/y7MotGmfpVKCmiW0PZZVDKYc/sword-motion-production-e.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 634430,
+          "expiresAt": 1796577156725,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/k_qNAq7itVPgkWjjctbayqgL/sword-motion-production-e-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1115921,
+            "expiresAt": 1796577156726,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "se",
+      "before": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1616,
+          "y": 1776,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1620.242919921875,
+          "y": 1780.242919921875,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 1712,
+              "y": 1872,
+              "target": null
+            }
+          ],
+          "alias": "runner"
+        }
+      ],
+      "after": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1712,
+          "y": 1872,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "capture": {
+        "sessionId": "lab_2532b9bc35164d4fa740e372c05e0d0d",
+        "authoritative": {
+          "startTick": 870,
+          "endTick": 968
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1000,
+          "height": 700,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_e0202ab653455e0aeb1793dbadc7d245",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/0P3S0j4jNfiDNYcL6yvByp57/sword-motion-production-se.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 696358,
+          "expiresAt": 1796577170759,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/toNbF7blLKGsJvp0RmdXawnU/sword-motion-production-se-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1150696,
+            "expiresAt": 1796577170760,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "s",
+      "before": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1712,
+          "y": 1872,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1712,
+          "y": 1878,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 1712,
+              "y": 2000,
+              "target": null
+            }
+          ],
+          "alias": "runner"
+        }
+      ],
+      "after": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1712,
+          "y": 2000,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "capture": {
+        "sessionId": "lab_2532b9bc35164d4fa740e372c05e0d0d",
+        "authoritative": {
+          "startTick": 971,
+          "endTick": 1069
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1000,
+          "height": 700,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_78a1014d4e399b2db58391d4baba1c6d",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/2uvlprvFMGx01fRvTQkxn-LH/sword-motion-production-s.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 646356,
+          "expiresAt": 1796577184618,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/1ioetuARkj33girh0yTpNrMb/sword-motion-production-s-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1112635,
+            "expiresAt": 1796577184619,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "sw",
+      "before": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1712,
+          "y": 2000,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1707.7578125,
+          "y": 2004.242919921875,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 1616,
+              "y": 2096,
+              "target": null
+            }
+          ],
+          "alias": "runner"
+        }
+      ],
+      "after": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1616,
+          "y": 2096,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "capture": {
+        "sessionId": "lab_2532b9bc35164d4fa740e372c05e0d0d",
+        "authoritative": {
+          "startTick": 1072,
+          "endTick": 1170
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1000,
+          "height": 700,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_6b6cff17eb504b9dd37fa30eb7887287",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/bqm1xg16iGdZyvkQwnhh_xN6/sword-motion-production-sw.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 552618,
+          "expiresAt": 1796577198421,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/1bDZ3awWjZPy50sjxLr85_xz/sword-motion-production-sw-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1064643,
+            "expiresAt": 1796577198422,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "w",
+      "before": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1616,
+          "y": 2096,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1610,
+          "y": 2096,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 1488,
+              "y": 2096,
+              "target": null
+            }
+          ],
+          "alias": "runner"
+        }
+      ],
+      "after": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1488,
+          "y": 2096,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "capture": {
+        "sessionId": "lab_2532b9bc35164d4fa740e372c05e0d0d",
+        "authoritative": {
+          "startTick": 1173,
+          "endTick": 1271
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1000,
+          "height": 700,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_48e08e17c07fa50f3e6d5980d281444d",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/4ObTeJmveOiza1y3Yqh-7bD7/sword-motion-production-w.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 514874,
+          "expiresAt": 1796577212684,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/YlPGuUd140SM2RLkb14jMhpk/sword-motion-production-w-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1048817,
+            "expiresAt": 1796577212686,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "nw",
+      "before": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1488,
+          "y": 2096,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1483.7578125,
+          "y": 2091.757080078125,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 1392,
+              "y": 2000,
+              "target": null
+            }
+          ],
+          "alias": "runner"
+        }
+      ],
+      "after": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 1392,
+          "y": 2000,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "runner"
+        }
+      ],
+      "capture": {
+        "sessionId": "lab_2532b9bc35164d4fa740e372c05e0d0d",
+        "authoritative": {
+          "startTick": 1274,
+          "endTick": 1372
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1000,
+          "height": 700,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_379d2d75d999590b39ea969707bebbdc",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/oiZVDqfLzTLkZV5-utNUUhcn/sword-motion-production-nw.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 563040,
+          "expiresAt": 1796577226697,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/BCVWgkUsyMeoaJ3hMTeSONW8/sword-motion-production-nw-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1075796,
+            "expiresAt": 1796577226699,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    }
+  ],
+  "idle": {
+    "available": true,
+    "url": "http://olympus.tail6943f.ts.net:8091/p/M-81uKxE7zJq1njt0kiB1ATD/sword-motion-production-idle-2026-12-05T17-13-47-669Z.png",
+    "mimeType": "image/png",
+    "bytes": 397239,
+    "expiresAt": 1796577227908,
+    "availability": "available for at least 24 hours after publication",
+    "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+  },
+  "webm": {
+    "artifactId": "media_74b61553b36fd0ceeedfc6775b2ae907",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 4535015,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T17:14:31.212Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/mz4ld7gRoukyydmMTlbTLxii/video.webm",
+      "expiresAt": 1796577271346,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  },
+  "cleanup": "Owned session/browser/server shut down in finally."
+}

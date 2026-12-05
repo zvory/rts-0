@@ -1,0 +1,205 @@
+{
+  "modelFrame": 0,
+  "sourcePixelsPerMetre": 240.9793375006506,
+  "factor": 0.2303102024249285,
+  "worldPixelsPerMetre": 27.75,
+  "worldScale": 0.5,
+  "scaleMethod": "Median matching crown-to-lowest-sole projected body span across eight model/generated views, excluding steel blade; one uniform scale per pose family, no per-heading fitting",
+  "annotationUncertainty": "Clothing/topknot and saturated-pixel body segmentation can shift outline; candidates require visual review",
+  "pelvisLandmarks": [
+    [
+      214,
+      255
+    ],
+    [
+      218,
+      267
+    ],
+    [
+      217,
+      266
+    ],
+    [
+      236,
+      266
+    ],
+    [
+      241,
+      271
+    ],
+    [
+      241,
+      251
+    ],
+    [
+      213,
+      257
+    ],
+    [
+      211,
+      262
+    ]
+  ],
+  "views": [
+    {
+      "heading": "n",
+      "sourceBodyBounds": {
+        "left": 104,
+        "top": 68,
+        "right": 403,
+        "bottom": 377
+      },
+      "modelBodyBounds": {
+        "left": 324,
+        "top": 286,
+        "right": 581,
+        "bottom": 599
+      },
+      "ratio": 0.9872611464968153,
+      "sourcePelvis": [
+        214,
+        255
+      ]
+    },
+    {
+      "heading": "ne",
+      "sourceBodyBounds": {
+        "left": 135,
+        "top": 74,
+        "right": 417,
+        "bottom": 377
+      },
+      "modelBodyBounds": {
+        "left": 389,
+        "top": 304,
+        "right": 551,
+        "bottom": 633
+      },
+      "ratio": 0.9212121212121213,
+      "sourcePelvis": [
+        218,
+        267
+      ]
+    },
+    {
+      "heading": "e",
+      "sourceBodyBounds": {
+        "left": 135,
+        "top": 95,
+        "right": 329,
+        "bottom": 392
+      },
+      "modelBodyBounds": {
+        "left": 390,
+        "top": 332,
+        "right": 566,
+        "bottom": 653
+      },
+      "ratio": 0.9254658385093167,
+      "sourcePelvis": [
+        217,
+        266
+      ]
+    },
+    {
+      "heading": "se",
+      "sourceBodyBounds": {
+        "left": 79,
+        "top": 116,
+        "right": 361,
+        "bottom": 415
+      },
+      "modelBodyBounds": {
+        "left": 325,
+        "top": 360,
+        "right": 613,
+        "bottom": 634
+      },
+      "ratio": 1.0909090909090908,
+      "sourcePelvis": [
+        236,
+        266
+      ]
+    },
+    {
+      "heading": "s",
+      "sourceBodyBounds": {
+        "left": 79,
+        "top": 105,
+        "right": 388,
+        "bottom": 369
+      },
+      "modelBodyBounds": {
+        "left": 314,
+        "top": 360,
+        "right": 571,
+        "bottom": 632
+      },
+      "ratio": 0.9706959706959707,
+      "sourcePelvis": [
+        241,
+        271
+      ]
+    },
+    {
+      "heading": "sw",
+      "sourceBodyBounds": {
+        "left": 25,
+        "top": 92,
+        "right": 339,
+        "bottom": 394
+      },
+      "modelBodyBounds": {
+        "left": 344,
+        "top": 333,
+        "right": 506,
+        "bottom": 661
+      },
+      "ratio": 0.9209726443768997,
+      "sourcePelvis": [
+        241,
+        251
+      ]
+    },
+    {
+      "heading": "w",
+      "sourceBodyBounds": {
+        "left": 106,
+        "top": 43,
+        "right": 290,
+        "bottom": 394
+      },
+      "modelBodyBounds": {
+        "left": 329,
+        "top": 327,
+        "right": 505,
+        "bottom": 644
+      },
+      "ratio": 1.1069182389937107,
+      "sourcePelvis": [
+        213,
+        257
+      ]
+    },
+    {
+      "heading": "nw",
+      "sourceBodyBounds": {
+        "left": 73,
+        "top": 28,
+        "right": 344,
+        "bottom": 376
+      },
+      "modelBodyBounds": {
+        "left": 282,
+        "top": 296,
+        "right": 570,
+        "bottom": 595
+      },
+      "ratio": 1.1633333333333333,
+      "sourcePelvis": [
+        211,
+        262
+      ]
+    }
+  ]
+}

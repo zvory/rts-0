@@ -1,0 +1,27 @@
+{
+  "status": "user-approved",
+  "approvalEvidence": "User approved the ready8 artwork and current live visible enemy melee-wait behavior in the actual combat preview, then explicitly requested sub-agent integration.",
+  "scope": "Append8 held ready views to approved72 idle/run/attack cells; normal run and actual sword feedback keep priority.",
+  "headingOrder": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "readySourceClip": "Idle_with_a_sword",
+  "readyModelTimeSeconds": 0,
+  "worldScale": 0.5,
+  "sourceAndRuntimeHashes": {
+    "generated/fixed.png": "859690b8976cd290d0f914026e9bc5feb567c0d6d8d8ca3b126961aa790c7ad0",
+    "generated/paint.png": "da649f796fc8804fbbfcff647564e6a54c366f1f9ad968935e75451a23ffb443",
+    "generated/neutral.png": "091ccee395dbc78c0e0e773aed79f08d1617bbecb8b49cddd52793b278d5a5be",
+    "generated/strip.json": "fa3fb33e32b9da5d82a5383626ff8ea5a8b4d0595a8fc5b7a9be61aea0016e57",
+    "../sword-disciple-ready-candidate-v1/sources/ready-eight.png": "6c3e81e32f2f4aac3d30c091835501d6e7baeb53d54af33802205f76f8090357",
+    "../sword-disciple-ready-candidate-v1/prompts/ready-eight.txt": "929dd4d473bb1b2bc98ca08e7cdc8b66abf55df1a11bb9cd050f82a721dfeb64",
+    "../sword-disciple-ready-candidate-v1/references/ready-eight-guide.png": "e494269b52d598e3547921a5f560a51d032eb9ab5b5766deb632aed43564afd3"
+  }
+}

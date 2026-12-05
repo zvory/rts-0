@@ -1,0 +1,85 @@
+{
+  "status": "Twenty candidates, awaiting user appearance review",
+  "date": "2026-12-05",
+  "jobs": [
+    {
+      "heading": "ene",
+      "generator": "OpenAI built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "prompt": {
+        "path": "prompts/ene-ten.txt",
+        "sha256": "c2c77d662a5aec7e5e85c3df420265379b831a9c90fd3de1e5d1b6b418d8e67e"
+      },
+      "references": [
+        {
+          "path": "references/ene-ten-pose-guide.png",
+          "sha256": "0f3bff7ee4bb6774e5c65797935b1de7d49440beb001a1eb700c8e4206d44e06"
+        },
+        {
+          "path": "references/ene-adjacent-art.png",
+          "sha256": "2549fc7692020d067b100c52c712b2587d2301836547228f2f96aaf458c7503b"
+        },
+        {
+          "path": "references/style-reference-sheet.png",
+          "sha256": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c"
+        }
+      ],
+      "output": {
+        "path": "sources/ene-ten.png",
+        "sha256": "3adbf327ace7e95c75d5f6cba54e89a3d9babe195e5f7039305d7d584f334304",
+        "originalGeneratorPath": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-15a1af18-5726-41a9-ba2d-6db8daa548af.png"
+      }
+    },
+    {
+      "heading": "ssw",
+      "generator": "OpenAI built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "prompt": {
+        "path": "prompts/ssw-ten.txt",
+        "sha256": "e76b71af528662555e0bf5ea20c430f0d27231029c3641cd943ea093f53e2d7e"
+      },
+      "references": [
+        {
+          "path": "references/ssw-ten-pose-guide.png",
+          "sha256": "66a8de28839d17cdc5314fea2fbe379951b776d030ebed453c3c8464b6360cc2"
+        },
+        {
+          "path": "references/ssw-adjacent-art.png",
+          "sha256": "c71002524524f01f7012f7f05b1b3e6502624e01f7c3682f20336a4445d1ea3a"
+        },
+        {
+          "path": "references/style-reference-sheet.png",
+          "sha256": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c"
+        }
+      ],
+      "output": {
+        "path": "sources/ssw-ten.png",
+        "sha256": "58823236d9e8b886af0ebc3c47e564a823eefdc8ada21dbb127b828c23fb6d86",
+        "originalGeneratorPath": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-2d5ec98d-ff1d-4eeb-96cc-4f2f506f6584.png"
+      }
+    }
+  ],
+  "processing": [
+    "Unmodified generated alpha sheets retained",
+    "Exact unequal row crop bands recorded in authoring/source-crops.mjs; extraction rejects border clipping",
+    "Manually localized hair-crown region, largest connected hair component rejects isolated fringe; named brown sole and pelvis landmarks",
+    "Model crown/sole derive from head-weighted/foot-weighted skinned mesh vertices, weapon and raised arms excluded",
+    "Per matching phase, equal-angle interpolation of two adjacent approved body/model ratios defines target source scale",
+    "Uniform rescale of each complete pose; no limb distortion or weapon-specific scaling",
+    "Area-integration downsampling and existing team material split",
+    "Original80 cells retained pixel-exact, including pivots and contact orientation",
+    "Decoded atlas body measurements independently checked within2 nativepixels; all20 actual errors below1 pixel",
+    "Actual fixed-anchor selected-unit game preview; does not establish visual approval"
+  ],
+  "swordAttachmentVerification": "references/sword-attachment-verification.json",
+  "measurementEvidence": [
+    "references/body-landmark-measurements.json",
+    "references/body-scale-overrides.json",
+    "review/named-body-overlays.png",
+    "review/packed-landmark-check.json"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "status": "Fresh WNW candidates awaiting user appearance review",
+  "generator": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "promptFile": "prompts/wnw-ten-pose.txt",
+  "sourceFile": "sources/wnw-ten.png",
+  "originalOutput": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-e4263169-577e-4840-808c-f0798dd4b323.png",
+  "sourceSha256": "c178327a62fdd07fdba175fe160efcce86685e4ed9832f0c3f7eda87a21a38d8",
+  "references": [
+    {
+      "path": "references/wnw-ten-pose-guide.png",
+      "sha256": "d0ea569ef1ed3170d1b5adf1dcbf45e0b944883771fbd7e14954e97493de4a71"
+    },
+    {
+      "path": "references/geometry-brackets.png",
+      "sha256": "ed7bebd5715ef0dcd1a283d51155406b2f655d79ebb257c270cc013b53306118"
+    },
+    {
+      "path": "references/wnw-adjacent-art.png",
+      "sha256": "77fe92a2e1b332dc965fc7c490315ff04d08228319d15bff78136582a2e62a84"
+    },
+    {
+      "path": "references/style-reference-sheet.png",
+      "sha256": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c"
+    }
+  ],
+  "processing": [
+    "Model poses rendered with actual right-hand dao and explicit heading arrows; arrows excluded from sprite output",
+    "Source cells separated using source-crops.mjs; named hair crown and shoe sole measured",
+    "Same-phase W/NW model-normalized body scale interpolated; uniform scaling per pose, no anisotropic scaling",
+    "Area-filtered downsampling and fixed/team-paint material separation; W/NW original cells retained exactly",
+    "Transparent horizontal gutters removed without discarding visible pixels",
+    "Review-only labels derive from actual selected atlas cells; holds retain heading"
+  ],
+  "limitations": "Crown-to-sole fit checks scale but does not prove body proportions or appearance consistency."
+}

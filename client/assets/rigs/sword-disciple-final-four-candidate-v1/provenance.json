@@ -1,0 +1,149 @@
+{
+  "status": "Forty local candidates awaiting user appearance review",
+  "date": "2026-12-05",
+  "jobs": [
+    {
+      "heading": "sse",
+      "generator": "OpenAI built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "prompt": {
+        "path": "prompts/sse-ten.txt",
+        "sha256": "9e4a34231d0692ba3100be75087160ceeeda329a2899954947925afc026cdc80"
+      },
+      "references": [
+        {
+          "path": "references/sse-ten-pose-guide.png",
+          "sha256": "15a5d58494c143d670ff4088a8d1605bd4ab8e3552833aaead91db44bda73de6"
+        },
+        {
+          "path": "references/sse-adjacent-art.png",
+          "sha256": "a72fece10c6b9cd22008e9f2c3c3142b284dfda08e0903af0c02f6c7cf876a4f"
+        },
+        {
+          "path": "references/style-reference-sheet.png",
+          "sha256": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c"
+        }
+      ],
+      "output": {
+        "path": "sources/sse-ten.png",
+        "sha256": "82b2e41c97a4fdce2de69a7480d14c7328239f63e5776c219d8421854e08d073",
+        "originalGeneratorPath": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-5cfae13a-03e8-4e47-8c45-da2b18daa020.png"
+      }
+    },
+    {
+      "heading": "wsw",
+      "generator": "OpenAI built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "prompt": {
+        "path": "prompts/wsw-ten.txt",
+        "sha256": "29831039b0df01ba4ed787318171231e3cc07deb55ff0f20bca04611c3d33f94"
+      },
+      "references": [
+        {
+          "path": "references/wsw-ten-pose-guide.png",
+          "sha256": "af83a63bb728a403911c7ec5f9bc5f005cbf0192d64f727c919151cf5e998185"
+        },
+        {
+          "path": "references/wsw-adjacent-art.png",
+          "sha256": "67700346e530add2ba491e8ba55102a0a7908ef7238ab4903a97f5708bf4b3ab"
+        },
+        {
+          "path": "references/style-reference-sheet.png",
+          "sha256": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c"
+        }
+      ],
+      "output": {
+        "path": "sources/wsw-ten.png",
+        "sha256": "5672f5dac0c1c5d9f427275dbcb0dcfac61dbd4a432edf3956838baf9055816c",
+        "originalGeneratorPath": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-6f3d15c0-458b-4e24-b0f6-52ef720e1403.png"
+      }
+    },
+    {
+      "heading": "wnw",
+      "generator": "OpenAI built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "prompt": {
+        "path": "prompts/wnw-ten.txt",
+        "sha256": "d64dfd4b90a291440643b805e9edacb1613aa544e1fc8a9835d7b4f0bfb4b647"
+      },
+      "references": [
+        {
+          "path": "references/wnw-ten-pose-guide.png",
+          "sha256": "16264ad85aabc7f3485358695423af654d84170c8e33642ec70960c10ebc990e"
+        },
+        {
+          "path": "references/wnw-adjacent-art.png",
+          "sha256": "77fe92a2e1b332dc965fc7c490315ff04d08228319d15bff78136582a2e62a84"
+        },
+        {
+          "path": "references/style-reference-sheet.png",
+          "sha256": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c"
+        }
+      ],
+      "output": {
+        "path": "sources/wnw-ten.png",
+        "sha256": "2671b696bbde1d76b4e16b15c2be9773b3a8326ad36792b63b16a5ba15e0ccd1",
+        "originalGeneratorPath": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-99cd177e-1ac7-4189-990a-e4e1a8ed22ee.png"
+      }
+    },
+    {
+      "heading": "nnw",
+      "generator": "OpenAI built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "prompt": {
+        "path": "prompts/nnw-ten.txt",
+        "sha256": "5d07cc43e9bab6ce9b219a202a3a9bf2722d70f8d6bd4e72dda66a71ba3f04a0"
+      },
+      "references": [
+        {
+          "path": "references/nnw-ten-pose-guide.png",
+          "sha256": "7f1b6fc0c8762d9a868b11d4deb6a7768f05965b1ce18ce73898d123dc569646"
+        },
+        {
+          "path": "references/nnw-adjacent-art.png",
+          "sha256": "f93a4590455c0ce59de675946f5268f5ba6d6459c4b3df41974c599c43859bc6"
+        },
+        {
+          "path": "references/style-reference-sheet.png",
+          "sha256": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c"
+        }
+      ],
+      "output": {
+        "path": "sources/nnw-ten.png",
+        "sha256": "1a59664dd0b651a1c3a24ecb0762a4381dcfe7f6986e92f19f4e3b8172c170cf",
+        "originalGeneratorPath": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-2d20ae44-0cd3-4f48-9bc4-a7ab97109269.png"
+      }
+    }
+  ],
+  "swordAttachment": "references/sword-attachment-verification.json",
+  "processing": [
+    "Unmodified generated alpha sheets retained",
+    "Explicit unequal crop bands; source border clipping rejected",
+    "Annotated head localization, largest connected hair component excludes isolated fringe; named sole uses large shoe components then a localized connected opaque outline",
+    "Three ambiguous soles have explicit reviewed anatomical regions, including original W attack6 whose sword hand lies below its boots; regions and reasons recorded in landmark-annotations.json",
+    "Model spans use head-weighted and foot-weighted skinned vertices; equipment and raised hands excluded",
+    "Equal-angle interpolation of two adjacent same-phase body/model ratios defines each target span",
+    "Uniform rescale of complete source pose only, no per-limb deformation",
+    "Existing area integration and magenta material separation",
+    "120pose review atlas retains original80 exact, adds40 candidates; only transparent horizontal padding cropped16px each side to160x192 cells,1920x1920 texture",
+    "Final decoded atlas independently checked using localized head/sole regions; largest connected hair component prevents decoded blade-fringe contamination",
+    "All40 body checks pass2-native-pixel investigation threshold, maximum1.3555551pixel; this is not appearance approval"
+  ],
+  "evidence": [
+    "references/landmark-annotations.json",
+    "references/body-landmark-measurements.json",
+    "references/body-scale-overrides.json",
+    "review/named-body-overlays-sse-wsw.png",
+    "review/named-body-overlays-wnw-nnw.png",
+    "review/packed-landmark-check.json",
+    "generated/registration.json"
+  ]
+}

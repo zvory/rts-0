@@ -1,0 +1,18 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import{fileURLToPath}from'node:url';import{PNG}from'pngjs';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),rigs=path.dirname(root),check=process.argv.includes('--check'),names=['sword-disciple-twelve-v1','sword-disciple-final-four-candidate-v1','sword-disciple-wnw-candidate-v2'],headings=['n','nne','ne','ene','e','ese','se','sse','s','ssw','sw','wsw','w','wnw','nw','nnw'],states=['idle','ready','run3','run5','run8','run10','attack3','attack4','attack5','attack6'];
+const sources=names.map(name=>({name,strip:JSON.parse(fs.readFileSync(`${rigs}/${name}/generated/strip.json`)),layers:Object.fromEntries(['fixed','paint','neutral'].map(l=>[l,PNG.sync.read(fs.readFileSync(`${rigs}/${name}/generated/${l}.png`))]))})),priorMap=JSON.parse(fs.readFileSync(`${rigs}/${names[0]}/generated/registration.json`)).sourceMapping;
+const products={},strips=[],mapping=[];
+for(let page=0;page<2;page++){
+ const bearings=Array.from({length:8},(_,i)=>page*8+i),width=1280,height=1920,layers=Object.fromEntries(['fixed','paint','neutral'].map(l=>[l,new PNG({width,height})])),url=`/assets/rigs/sword-disciple-sixteen-v1/generated/page-${page}-`;
+ const strip={...sources[0].strip,image:url+'neutral.png',imageVersion:'sword-disciple-sixteen-1-'+page,frameColumns:8,frameCount:80,directional:{...sources[0].strip.directional,storedDirections:bearings,runStart:8,firingStart:40,readyStart:72},frameDirections:[],frameOrigins:[],poseGeometry:{frameBounds:[]},groundContactShadow:false,teamPaint:{baseImage:url+'fixed.png',paintImage:url+'paint.png'}};
+ for(const key of ['groundContactPoints','groundContactPointsByFrame','groundContactFacingByFrame'])delete strip[key];
+ for(let frame=0;frame<80;frame++){
+  const slot=frame<8?frame:frame<40?Math.floor((frame-8)/4):frame<72?(frame-40)%8:frame-72,state=frame<8?'idle':frame<40?states[2+(frame-8)%4]:frame<72?states[6+Math.floor((frame-40)/8)]:'ready',bearing=bearings[slot],heading=headings[bearing],source=[7,11,15].includes(bearing)?1:bearing===13?2:0,s=sources[source],old=source===0?priorMap.find(m=>m.bearing===bearing&&m.state===state).frame:states.indexOf(state)*s.strip.frameColumns+(source===1?['n','ne','e','se','sse','s','sw','wsw','w','wnw','nw','nnw'].indexOf(heading):1);
+  const sx=old%s.strip.frameColumns*160,sy=Math.floor(old/s.strip.frameColumns)*192,dx=frame%8*160,dy=Math.floor(frame/8)*192;
+  for(const[l,dest]of Object.entries(layers))PNG.bitblt(s.layers[l],dest,sx,sy,160,192,dx,dy);
+  strip.frameDirections.push(bearing);strip.frameOrigins.push(s.strip.frameOrigins[old]);strip.poseGeometry.frameBounds.push(s.strip.poseGeometry.frameBounds[old]);mapping.push({page,frame,heading,bearing,state,source:s.name,sourceFrame:old});
+ }
+ for(const[l,png]of Object.entries(layers))products[`generated/page-${page}-${l}.png`]=PNG.sync.write(png);strips.push(strip);
+}
+products['generated/strips.json']=Buffer.from(JSON.stringify(strips,null,2)+'\n');products['generated/registration.json']=Buffer.from(JSON.stringify({status:'user-approved sixteen bearings; visible RGBA and world registration preserved',sourceMapping:mapping},null,2)+'\n');products['../../../src/renderer/rigs/sword_disciple_sixteen_metadata.js']=Buffer.from('export const STRIPS = '+JSON.stringify(strips)+';\n');
+for(const[file,data]of Object.entries(products)){const p=path.resolve(root,file);if(check)assert.deepEqual(fs.readFileSync(p),data,file);else{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,data);}}console.log(`${check?'Verified':'Built'}160 approved cells,16 headings,two1280x1920 pages; no resampling or world-registration changes`);

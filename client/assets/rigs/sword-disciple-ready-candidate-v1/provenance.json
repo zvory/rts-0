@@ -1,0 +1,18 @@
+{
+  "status": "user-approved",
+  "generator": "built-in image_gen",
+  "sourceClip": "Idle_with_a_sword",
+  "clipTimeSeconds": 0,
+  "poseSelection": "User explicitly reselected original first generated guard as near-enemy waiting stance",
+  "rawOutput": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-aee65b3e-8b2c-418d-ab4f-3f0ed49d74ea.png",
+  "sha256": "6c3e81e32f2f4aac3d30c091835501d6e7baeb53d54af33802205f76f8090357",
+  "prompt": "prompts/ready-eight.txt",
+  "references": [
+    "references/ready-eight-guide.png",
+    "../sword-disciple-eight-candidate-v1/sources/eight-view-candidate.png",
+    "../sword-disciple-cardinal-candidate-v1/sources/cardinal-eight.png",
+    "../sword-disciple-lowered-idle-candidate-v2/sources/lowered-idle-four.png",
+    "../sword-disciple-eight-candidate-v1/references/style-reference-sheet.png"
+  ],
+  "approvalRecord": "approval.json"
+}

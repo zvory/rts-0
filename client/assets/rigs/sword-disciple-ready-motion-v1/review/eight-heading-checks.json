@@ -1,0 +1,1411 @@
+{
+  "actors": [
+    {
+      "heading": "n",
+      "alias": "n-disciple",
+      "x": 1200,
+      "y": 1744,
+      "dx": 1.959434878635765e-15,
+      "dy": -32
+    },
+    {
+      "heading": "ne",
+      "alias": "ne-disciple",
+      "x": 1360,
+      "y": 1744,
+      "dx": 22.627416997969522,
+      "dy": -22.62741699796952
+    },
+    {
+      "heading": "e",
+      "alias": "e-disciple",
+      "x": 1520,
+      "y": 1744,
+      "dx": 32,
+      "dy": 0
+    },
+    {
+      "heading": "se",
+      "alias": "se-disciple",
+      "x": 1680,
+      "y": 1744,
+      "dx": 22.627416997969522,
+      "dy": 22.62741699796952
+    },
+    {
+      "heading": "s",
+      "alias": "s-disciple",
+      "x": 1200,
+      "y": 1968,
+      "dx": 1.959434878635765e-15,
+      "dy": 32
+    },
+    {
+      "heading": "sw",
+      "alias": "sw-disciple",
+      "x": 1360,
+      "y": 1968,
+      "dx": -22.62741699796952,
+      "dy": 22.627416997969522
+    },
+    {
+      "heading": "w",
+      "alias": "w-disciple",
+      "x": 1520,
+      "y": 1968,
+      "dx": -32,
+      "dy": 3.91886975727153e-15
+    },
+    {
+      "heading": "nw",
+      "alias": "nw-disciple",
+      "x": 1680,
+      "y": 1968,
+      "dx": -22.627416997969526,
+      "dy": -22.62741699796952
+    }
+  ],
+  "after": {
+    "sessionId": "lab_d78b956e67334906be68e78335cfa629",
+    "entities": [
+      {
+        "id": 2,
+        "kind": "worker",
+        "owner": 1,
+        "x": 832,
+        "y": 304,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": null
+      },
+      {
+        "id": 30,
+        "kind": "worker",
+        "owner": 2,
+        "x": 4256,
+        "y": 3728,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": null
+      },
+      {
+        "id": 211,
+        "kind": "warrior",
+        "owner": 1,
+        "x": 1200,
+        "y": 1744,
+        "hp": 58,
+        "maxHp": 58,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 219,
+        "weaponFacing": -1.5707963705062866,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1200,
+            "y": 1712,
+            "target": null
+          }
+        ],
+        "alias": "n-disciple"
+      },
+      {
+        "id": 212,
+        "kind": "warrior",
+        "owner": 1,
+        "x": 1360,
+        "y": 1744,
+        "hp": 58,
+        "maxHp": 58,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 220,
+        "weaponFacing": -0.7853981852531433,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1382.62744140625,
+            "y": 1721.37255859375,
+            "target": null
+          }
+        ],
+        "alias": "ne-disciple"
+      },
+      {
+        "id": 213,
+        "kind": "warrior",
+        "owner": 1,
+        "x": 1520,
+        "y": 1744,
+        "hp": 58,
+        "maxHp": 58,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 221,
+        "weaponFacing": 0,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1552,
+            "y": 1744,
+            "target": null
+          }
+        ],
+        "alias": "e-disciple"
+      },
+      {
+        "id": 214,
+        "kind": "warrior",
+        "owner": 1,
+        "x": 1680,
+        "y": 1744,
+        "hp": 58,
+        "maxHp": 58,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 222,
+        "weaponFacing": 0.7853981852531433,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1702.62744140625,
+            "y": 1766.62744140625,
+            "target": null
+          }
+        ],
+        "alias": "se-disciple"
+      },
+      {
+        "id": 215,
+        "kind": "warrior",
+        "owner": 1,
+        "x": 1200,
+        "y": 1968,
+        "hp": 58,
+        "maxHp": 58,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 223,
+        "weaponFacing": 1.5707963705062866,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1200,
+            "y": 2000,
+            "target": null
+          }
+        ],
+        "alias": "s-disciple"
+      },
+      {
+        "id": 216,
+        "kind": "warrior",
+        "owner": 1,
+        "x": 1360,
+        "y": 1968,
+        "hp": 58,
+        "maxHp": 58,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 224,
+        "weaponFacing": 2.356194496154785,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1337.37255859375,
+            "y": 1990.62744140625,
+            "target": null
+          }
+        ],
+        "alias": "sw-disciple"
+      },
+      {
+        "id": 217,
+        "kind": "warrior",
+        "owner": 1,
+        "x": 1520,
+        "y": 1968,
+        "hp": 58,
+        "maxHp": 58,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 225,
+        "weaponFacing": -3.141592566167013,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1488,
+            "y": 1968,
+            "target": null
+          }
+        ],
+        "alias": "w-disciple"
+      },
+      {
+        "id": 218,
+        "kind": "warrior",
+        "owner": 1,
+        "x": 1680,
+        "y": 1968,
+        "hp": 58,
+        "maxHp": 58,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 226,
+        "weaponFacing": -2.356194496154785,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1657.37255859375,
+            "y": 1945.37255859375,
+            "target": null
+          }
+        ],
+        "alias": "nw-disciple"
+      },
+      {
+        "id": 219,
+        "kind": "worker",
+        "owner": 2,
+        "x": 1200,
+        "y": 1712,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "engaging",
+        "targetId": 211,
+        "weaponFacing": 1.5707963705062866,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "n-target"
+      },
+      {
+        "id": 220,
+        "kind": "worker",
+        "owner": 2,
+        "x": 1382.62744140625,
+        "y": 1721.37255859375,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "engaging",
+        "targetId": 212,
+        "weaponFacing": 2.356194496154785,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "ne-target"
+      },
+      {
+        "id": 221,
+        "kind": "worker",
+        "owner": 2,
+        "x": 1552,
+        "y": 1744,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "engaging",
+        "targetId": 213,
+        "weaponFacing": -3.141592566167013,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "e-target"
+      },
+      {
+        "id": 222,
+        "kind": "worker",
+        "owner": 2,
+        "x": 1702.62744140625,
+        "y": 1766.62744140625,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "engaging",
+        "targetId": 214,
+        "weaponFacing": -2.356194496154785,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "se-target"
+      },
+      {
+        "id": 223,
+        "kind": "worker",
+        "owner": 2,
+        "x": 1200,
+        "y": 2000,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "engaging",
+        "targetId": 215,
+        "weaponFacing": -1.5707963705062866,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "s-target"
+      },
+      {
+        "id": 224,
+        "kind": "worker",
+        "owner": 2,
+        "x": 1337.37255859375,
+        "y": 1990.62744140625,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "engaging",
+        "targetId": 216,
+        "weaponFacing": -0.7853981852531433,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "sw-target"
+      },
+      {
+        "id": 225,
+        "kind": "worker",
+        "owner": 2,
+        "x": 1488,
+        "y": 1968,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "engaging",
+        "targetId": 217,
+        "weaponFacing": 0,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "w-target"
+      },
+      {
+        "id": 226,
+        "kind": "worker",
+        "owner": 2,
+        "x": 1657.37255859375,
+        "y": 1945.37255859375,
+        "hp": 40,
+        "maxHp": 40,
+        "state": "idle",
+        "activity": "engaging",
+        "targetId": 218,
+        "weaponFacing": 0.7853981852531433,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "nw-target"
+      }
+    ],
+    "players": [
+      {
+        "id": 1,
+        "teamId": 1,
+        "factionId": "cultivators",
+        "name": "Lab Alpha",
+        "color": "#0072b2"
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "factionId": "kriegsia",
+        "name": "Lab Bravo",
+        "color": "#d55e00"
+      }
+    ],
+    "room": {
+      "tick": 167,
+      "roomTime": {
+        "currentTick": 167,
+        "durationTicks": 167,
+        "speed": 0,
+        "paused": true
+      },
+      "map": {
+        "name": "",
+        "width": 155,
+        "height": 126,
+        "tileSize": 32
+      }
+    },
+    "camera": {
+      "version": 1,
+      "focus": {
+        "x": 1440,
+        "y": 1824
+      },
+      "framingScale": 2,
+      "boundsPolicy": "mapOverscroll"
+    },
+    "cameraViewport": {
+      "widthCssPx": 1300,
+      "heightCssPx": 900
+    },
+    "cameraWorldBounds": {
+      "minX": 1072.061063889041,
+      "minY": 1513.0358053244881,
+      "maxX": 1807.938936110959,
+      "maxY": 2069.96935026707
+    },
+    "selection": [
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218
+    ],
+    "truncated": false,
+    "totalMatching": 18
+  },
+  "combat": {
+    "sessionId": "lab_d78b956e67334906be68e78335cfa629",
+    "authoritative": {
+      "startTick": 43,
+      "endTick": 132
+    },
+    "mapping": {
+      "simulationHz": 30,
+      "outputFps": 30,
+      "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+    },
+    "probe": {
+      "codec": "h264",
+      "codecTag": "avc1",
+      "pixelFormat": "yuv420p",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "width": 1300,
+      "height": 900,
+      "frameRate": "30/1",
+      "frameCount": 90,
+      "durationSeconds": 3
+    },
+    "artifactId": "media_90c0f5b49a336b4a5b8687da1d58a523",
+    "losslessSource": true,
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/mGqMkbxep1mv0g-kpxLQb6et/ready-eight-production-combat.mp4",
+      "mimeType": "video/mp4",
+      "bytes": 1034558,
+      "expiresAt": 1796580339390,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+      "poster": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/aJNNHQr7OHXbLlhi7dBaYzB9/ready-eight-production-combat-contact-sheet.png",
+        "mimeType": "image/png",
+        "bytes": 1234787,
+        "expiresAt": 1796580339392,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+      }
+    },
+    "frameSummary": {
+      "count": 90,
+      "uniqueHashes": 90,
+      "detailsInManifest": true,
+      "representativeFrames": 6,
+      "localPathsWithheld": true
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "ready": {
+    "sessionId": "lab_d78b956e67334906be68e78335cfa629",
+    "presentation": "clean",
+    "image": {
+      "mimeType": "image/png",
+      "bytes": 652624,
+      "width": 1300,
+      "height": 900
+    },
+    "readiness": {
+      "frame": 255,
+      "assets": [
+        {
+          "id": "resource-depot-dirt-yard",
+          "kind": "resource_depot",
+          "source": "grounding",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:oak",
+          "kind": "tree.oak",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:pine",
+          "kind": "tree.pine",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:spruce",
+          "kind": "tree.spruce",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:alder",
+          "kind": "tree.alder",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:birch",
+          "kind": "tree.birch",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:oak-2",
+          "kind": "tree.oak-2",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:oak-3",
+          "kind": "tree.oak-3",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:pine-2",
+          "kind": "tree.pine-2",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:pine-3",
+          "kind": "tree.pine-3",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:spruce-2",
+          "kind": "tree.spruce-2",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:spruce-3",
+          "kind": "tree.spruce-3",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:alder-2",
+          "kind": "tree.alder-2",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:alder-3",
+          "kind": "tree.alder-3",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:birch-2",
+          "kind": "tree.birch-2",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "tree-shadow:birch-3",
+          "kind": "tree.birch-3",
+          "source": "doodad-shadow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.oak",
+          "kind": "tree.oak",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.pine",
+          "kind": "tree.pine",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.spruce",
+          "kind": "tree.spruce",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.alder",
+          "kind": "tree.alder",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:tree.birch",
+          "kind": "tree.birch",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.single",
+          "kind": "wildflower.single",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:wildflower.cluster",
+          "kind": "wildflower.cluster",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:oak-2",
+          "kind": "tree.oak",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:oak-3",
+          "kind": "tree.oak",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:pine-2",
+          "kind": "tree.pine",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:pine-3",
+          "kind": "tree.pine",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:spruce-2",
+          "kind": "tree.spruce",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:spruce-3",
+          "kind": "tree.spruce",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:alder-2",
+          "kind": "tree.alder",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:alder-3",
+          "kind": "tree.alder",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:birch-2",
+          "kind": "tree.birch",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "doodad:birch-3",
+          "kind": "tree.birch",
+          "source": "doodad",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "disciple-arrow",
+          "kind": "warrior",
+          "source": "discipleArrow",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "rocket-truck-projectile",
+          "kind": "rocket_launcher",
+          "source": "rocketProjectile",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "throw-sword",
+          "kind": "warrior",
+          "source": "throwSword",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:rocket_launcher",
+          "kind": "rocket_launcher",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:anti_tank_gun",
+          "kind": "anti_tank_gun",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:artillery",
+          "kind": "artillery",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:command_car",
+          "kind": "command_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:mortar_team",
+          "kind": "mortar_team",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-png:scout_car",
+          "kind": "scout_car",
+          "source": "livePngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:machine_gunner",
+          "kind": "machine_gunner",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman.panzerfaustLoaded",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:rifleman",
+          "kind": "rifleman",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:scout_plane",
+          "kind": "scout_plane",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:warrior",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:bow_novice",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:wind_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:magic_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "live-frame-strip:war_adept:master",
+          "kind": "warrior",
+          "source": "liveFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:rifleman:rifleman-sixteen-cartoon-2-lossless-padding",
+          "kind": "rifleman",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:tank-eight:candidate-sixteen-v2-model-registration",
+          "kind": "tank-eight",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:observation_post",
+          "kind": "observation_post",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:shop",
+          "kind": "shop",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:portal",
+          "kind": "portal",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:proven_grounds",
+          "kind": "proven_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:tournament_grounds",
+          "kind": "tournament_grounds",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:three_dao_pavilion",
+          "kind": "three_dao_pavilion",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:technique_library",
+          "kind": "technique_library",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barbed_wire",
+          "kind": "barbed_wire",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:tank_trap",
+          "kind": "tank_trap",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:barracks",
+          "kind": "barracks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:training_centre",
+          "kind": "training_centre",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:engineering_complex",
+          "kind": "engineering_complex",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:factory",
+          "kind": "factory",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steelworks",
+          "kind": "steelworks",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:steel_mine",
+          "kind": "steel_mine",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:pump_jack",
+          "kind": "pump_jack",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "building-png:resource_depot.cultivators",
+          "kind": "resource_depot",
+          "source": "buildingPngAtlas",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "pixel-water",
+          "kind": null,
+          "source": "asset",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:scout-sixteen:scout-sixteen-size-review-2",
+          "kind": "scout-sixteen",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "visual-frame-strip:sword-disciple-ready-motion:sword-disciple-ready-motion-1",
+          "kind": "sword-disciple-ready-motion",
+          "source": "visualFrameStrip",
+          "status": "ready",
+          "message": null
+        },
+        {
+          "id": "ground-decals",
+          "kind": null,
+          "source": "groundDecalAtlas",
+          "status": "ready",
+          "message": null
+        }
+      ],
+      "ready": true,
+      "failedAssets": [],
+      "pendingAssets": [],
+      "renderErrors": [],
+      "missingTextureSubjectIds": [],
+      "groundDecals": {
+        "totalStamped": 0,
+        "pendingDecals": 0,
+        "textureUpdateCount": 0,
+        "textureWidth": 1240,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 2,
+        "assetStatus": "ready",
+        "perspectiveTransition": null,
+        "tankTreads": {
+          "tileCount": 0,
+          "tileTextureSize": 256,
+          "totalSegments": 0,
+          "textureUpdateCount": 0
+        }
+      },
+      "trenches": {
+        "visibleTrenches": 0,
+        "totalStamped": 0,
+        "textureUpdateCount": 1,
+        "textureWidth": 1240,
+        "textureHeight": 1008,
+        "downsample": 4,
+        "layerChildCount": 1
+      },
+      "visualSamples": {
+        "visibleSamples": 0,
+        "invalidSamples": 0,
+        "totalRendered": 0,
+        "sampleDisplayObjects": 0,
+        "labelDisplayObjects": 0,
+        "layerChildCount": 0
+      },
+      "visualUnitOverrides": {
+        "rules": 0,
+        "activeOverrides": 0,
+        "errors": 0,
+        "candidateCount": 0
+      },
+      "snapshotTick": 167,
+      "roomTime": {
+        "currentTick": 167,
+        "durationTicks": 167,
+        "speed": 0,
+        "paused": true
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 1300,
+        "height": 900,
+        "devicePixelRatio": 1
+      },
+      "camera": {
+        "version": 1,
+        "focus": {
+          "x": 1440,
+          "y": 1824
+        },
+        "framingScale": 2,
+        "boundsPolicy": "mapOverscroll"
+      },
+      "cameraViewport": {
+        "widthCssPx": 1300,
+        "heightCssPx": 900
+      },
+      "cameraWorldBounds": {
+        "minX": 1072.061063889041,
+        "minY": 1513.0358053244881,
+        "maxX": 1807.938936110959,
+        "maxY": 2069.96935026707
+      },
+      "selection": [
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218
+      ],
+      "visualProfileId": null,
+      "subjects": {
+        "count": 8,
+        "details": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1200,
+            "y": 1744,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 219,
+            "weaponFacing": -1.5707963705062866,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1200,
+                "y": 1712,
+                "target": null
+              }
+            ]
+          },
+          {
+            "id": 212,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1360,
+            "y": 1744,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 220,
+            "weaponFacing": -0.7853981852531433,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1382.62744140625,
+                "y": 1721.37255859375,
+                "target": null
+              }
+            ]
+          },
+          {
+            "id": 213,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1520,
+            "y": 1744,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 221,
+            "weaponFacing": 0,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1552,
+                "y": 1744,
+                "target": null
+              }
+            ]
+          },
+          {
+            "id": 214,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1680,
+            "y": 1744,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 222,
+            "weaponFacing": 0.7853981852531433,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1702.62744140625,
+                "y": 1766.62744140625,
+                "target": null
+              }
+            ]
+          },
+          {
+            "id": 215,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1200,
+            "y": 1968,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 223,
+            "weaponFacing": 1.5707963705062866,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1200,
+                "y": 2000,
+                "target": null
+              }
+            ]
+          },
+          {
+            "id": 216,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1360,
+            "y": 1968,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 224,
+            "weaponFacing": 2.356194496154785,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1337.37255859375,
+                "y": 1990.62744140625,
+                "target": null
+              }
+            ]
+          },
+          {
+            "id": 217,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1520,
+            "y": 1968,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 225,
+            "weaponFacing": 3.1415927410125732,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1488,
+                "y": 1968,
+                "target": null
+              }
+            ]
+          },
+          {
+            "id": 218,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1680,
+            "y": 1968,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 226,
+            "weaponFacing": -2.356194496154785,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1657.37255859375,
+                "y": 1945.37255859375,
+                "target": null
+              }
+            ]
+          }
+        ],
+        "truncated": false
+      },
+      "fonts": {
+        "status": "ready",
+        "supported": true
+      },
+      "frameErrors": [],
+      "missingTextureSubjectCount": 0,
+      "missingTextureSubjectsTruncated": false
+    },
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/v9KFv-iNiKVTw4XQTo_C_v2s/ready-eight-production-between-strikes-2026-12-05T18-05-40-665Z.png",
+      "mimeType": "image/png",
+      "bytes": 652624,
+      "expiresAt": 1796580340940,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  }
+}

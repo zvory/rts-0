@@ -1,0 +1,15 @@
+{
+  "status": "candidates-awaiting-user-appearance-review",
+  "generator": "built-in image_gen",
+  "rawOutput": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-69f4b641-9c37-4cf5-85db-cf0eff85b038.png",
+  "sha256": "b2bcc2efdbecf9f65c5c4cad82fdd1b6a40c07cce13ea275ff55c11e1f5ab184",
+  "selectedModelFrame": 5,
+  "sourceClip": "Run_jog_forwards",
+  "clipTimeSeconds": 0.3,
+  "prompt": "prompts/run-eight.txt",
+  "references": [
+    "references/run-eight-guide.png",
+    "../sword-disciple-cardinal-candidate-v1/sources/cardinal-eight.png"
+  ],
+  "generationNote": "Earlier larger-reference attempts were rejected by input violence classifier. Final peaceful locomotion request used only authoritative mannequin and approved character reference and succeeded."
+}

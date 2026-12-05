@@ -1,0 +1,653 @@
+{
+  "profileFree": true,
+  "normalMovementAndAttack": true,
+  "forcedTimeline": false,
+  "clips": [
+    {
+      "heading": "ne",
+      "before": {
+        "sessionId": "lab_bd5ae942a7e04b0093280cb512292a70",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1392,
+            "y": 2000,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "disciple"
+          },
+          {
+            "id": 213,
+            "kind": "worker",
+            "owner": 2,
+            "x": 1520,
+            "y": 1872,
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "ne-target"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "cultivators",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 27,
+          "roomTime": {
+            "currentTick": 27,
+            "durationTicks": 27,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1520,
+            "y": 1968
+          },
+          "framingScale": 3,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 1200,
+          "heightCssPx": 850
+        },
+        "cameraWorldBounds": {
+          "minX": 1293.576039316333,
+          "minY": 1772.2077292783815,
+          "maxX": 1746.423960683667,
+          "maxY": 2122.8695909088956
+        },
+        "selection": [
+          211
+        ],
+        "truncated": false,
+        "totalMatching": 2
+      },
+      "after": {
+        "sessionId": "lab_bd5ae942a7e04b0093280cb512292a70",
+        "entities": [
+          {
+            "id": 2,
+            "kind": "worker",
+            "owner": 1,
+            "x": 832,
+            "y": 304,
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": null
+          },
+          {
+            "id": 30,
+            "kind": "worker",
+            "owner": 2,
+            "x": 4256,
+            "y": 3728,
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": null
+          },
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1489.586181640625,
+            "y": 1902.41748046875,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 213,
+            "weaponFacing": -0.7854583859443665,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1520,
+                "y": 1872,
+                "target": null
+              }
+            ],
+            "alias": "disciple"
+          },
+          {
+            "id": 213,
+            "kind": "worker",
+            "owner": 2,
+            "x": 1520,
+            "y": 1872,
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "activity": "engaging",
+            "targetId": 211,
+            "weaponFacing": 2.3561344146728516,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "ne-target"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "cultivators",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 237,
+          "roomTime": {
+            "currentTick": 237,
+            "durationTicks": 237,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1520,
+            "y": 1968
+          },
+          "framingScale": 3,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 1200,
+          "heightCssPx": 850
+        },
+        "cameraWorldBounds": {
+          "minX": 1293.576039316333,
+          "minY": 1772.2077292783815,
+          "maxX": 1746.423960683667,
+          "maxY": 2122.8695909088956
+        },
+        "selection": [
+          211
+        ],
+        "truncated": false,
+        "totalMatching": 4
+      },
+      "capture": {
+        "sessionId": "lab_bd5ae942a7e04b0093280cb512292a70",
+        "authoritative": {
+          "startTick": 28,
+          "endTick": 237
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1200,
+          "height": 850,
+          "frameRate": "30/1",
+          "frameCount": 210,
+          "durationSeconds": 7
+        },
+        "artifactId": "media_8d88592567ca8e7f746cca6f6edec6b0",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/HAEwy8ctSbd73Rs9w8V-VJzm/ready-production-run-attack-ne.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 1867805,
+          "expiresAt": 1796580371462,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/w2xuOZ6z_azlFX5h7GcF6Htl/ready-production-run-attack-ne-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1079701,
+            "expiresAt": 1796580371463,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 210,
+          "uniqueHashes": 210,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "se",
+      "before": {
+        "sessionId": "lab_bd5ae942a7e04b0093280cb512292a70",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1489.586181640625,
+            "y": 1902.41748046875,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 213,
+            "weaponFacing": -0.7854583859443665,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1520,
+                "y": 1872,
+                "target": null
+              }
+            ],
+            "alias": "disciple"
+          },
+          {
+            "id": 215,
+            "kind": "worker",
+            "owner": 2,
+            "x": 1648,
+            "y": 2000,
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "se-target"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "cultivators",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 238,
+          "roomTime": {
+            "currentTick": 238,
+            "durationTicks": 238,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1520,
+            "y": 1968
+          },
+          "framingScale": 3,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 1200,
+          "heightCssPx": 850
+        },
+        "cameraWorldBounds": {
+          "minX": 1293.576039316333,
+          "minY": 1772.2077292783815,
+          "maxX": 1746.423960683667,
+          "maxY": 2122.8695909088956
+        },
+        "selection": [
+          211
+        ],
+        "truncated": false,
+        "totalMatching": 2
+      },
+      "after": {
+        "sessionId": "lab_bd5ae942a7e04b0093280cb512292a70",
+        "entities": [
+          {
+            "id": 2,
+            "kind": "worker",
+            "owner": 1,
+            "x": 832,
+            "y": 304,
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": null
+          },
+          {
+            "id": 30,
+            "kind": "worker",
+            "owner": 2,
+            "x": 4256,
+            "y": 3728,
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": null
+          },
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1608.58154296875,
+            "y": 1979.968994140625,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "attack",
+            "activity": "engaging",
+            "targetId": 215,
+            "weaponFacing": 0.470156729221344,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "attack",
+                "x": 1648,
+                "y": 2000,
+                "target": null
+              }
+            ],
+            "alias": "disciple"
+          },
+          {
+            "id": 213,
+            "kind": "worker",
+            "owner": 2,
+            "x": 1520,
+            "y": 1872,
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "ne-target"
+          },
+          {
+            "id": 215,
+            "kind": "worker",
+            "owner": 2,
+            "x": 1648,
+            "y": 2000,
+            "hp": 40,
+            "maxHp": 40,
+            "state": "idle",
+            "activity": "engaging",
+            "targetId": 211,
+            "weaponFacing": -2.671435832977295,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "se-target"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "cultivators",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 448,
+          "roomTime": {
+            "currentTick": 448,
+            "durationTicks": 448,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1520,
+            "y": 1968
+          },
+          "framingScale": 3,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 1200,
+          "heightCssPx": 850
+        },
+        "cameraWorldBounds": {
+          "minX": 1293.576039316333,
+          "minY": 1772.2077292783815,
+          "maxX": 1746.423960683667,
+          "maxY": 2122.8695909088956
+        },
+        "selection": [
+          211
+        ],
+        "truncated": false,
+        "totalMatching": 5
+      },
+      "capture": {
+        "sessionId": "lab_bd5ae942a7e04b0093280cb512292a70",
+        "authoritative": {
+          "startTick": 239,
+          "endTick": 448
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 1200,
+          "height": 850,
+          "frameRate": "30/1",
+          "frameCount": 210,
+          "durationSeconds": 7
+        },
+        "artifactId": "media_cfd2af4a65513e4e3598c5e36fb5d8f8",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/7VaWtoEwV6a7ZheBiBBbJY-Z/ready-production-run-attack-se.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 1893639,
+          "expiresAt": 1796580399551,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/hqHZLiNl1NBb18FlAaNl5KxK/ready-production-run-attack-se-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1099142,
+            "expiresAt": 1796580399551,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 210,
+          "uniqueHashes": 210,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    }
+  ],
+  "joined": {
+    "artifactId": "media_5cf4b0f9be2624aec737f0507d4439f3",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 2977496,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T18:06:53.722Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 768,
+      "fps": 30,
+      "frames": 420,
+      "duration": 14,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "compare",
+      "layout": "concat",
+      "artifacts": [
+        "media_8d88592567ca8e7f746cca6f6edec6b0",
+        "media_cfd2af4a65513e4e3598c5e36fb5d8f8"
+      ],
+      "labels": [
+        "NE / normal run strike and ready wait",
+        "SE / normal run strike and ready wait"
+      ],
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "concatenated full clips",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_5cf4b0f9be2624aec737f0507d4439f3\"}'"
+  },
+  "published": {
+    "artifactId": "media_5cf4b0f9be2624aec737f0507d4439f3",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 2977496,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T18:06:53.722Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/q9sdiTWWbocQDoJrTnfnioGy/video.webm",
+      "expiresAt": 1796580413853,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  }
+}

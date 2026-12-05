@@ -1,0 +1,24 @@
+{
+  "status": "user-approved",
+  "scope": "Running model frame 8 in all eight headings, approved as part of the moving 3/5/8/10 cycle at 5fps. No new idle or attack art.",
+  "approvalEvidence": "User approved the moving four-frame run preview and explicitly requested sub-agent integration.",
+  "modelFrame": 8,
+  "headingOrder": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "sourceAndRuntimeHashes": {
+    "sources/run-eight.png": "807c4d5c77528e8958e29b717d0dbd70ba16611c5ee78a58620e06328912521e",
+    "prompts/run-eight.txt": "d4286374fe9710d203339d84befa9466fb016c39149ff104685ea57eecaf8b3c",
+    "generated/fixed.png": "7e0f3724f58c9647109b1d5dbf7c0ee94cb9f1ca5a2ba84aca8907552854c70e",
+    "generated/paint.png": "6613159f7b43cefb2c3e8bf578db37832e2be235173618de8453c718fb18dd6e",
+    "generated/neutral.png": "96ed836056574267a0ae931d253b5d09cc56c7b24eba29526f9ea5ecbfcebaef",
+    "generated/strip.json": "7b46333fa3d9c6876253352800d71afae91427430d143c9e23569e4a91972f71"
+  }
+}

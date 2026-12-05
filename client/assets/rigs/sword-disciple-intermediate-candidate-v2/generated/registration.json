@@ -1,0 +1,1155 @@
+{
+  "status": "unapproved intermediate candidates; original80 approved cells exact",
+  "calibration": {
+    "nne/idle": {
+      "sourcePixelsPerMetre": 138.32612884745586,
+      "factor": 0.461098848527042,
+      "worldPixelsPerMetre": 31.891009366382576,
+      "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+      "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+    },
+    "nne/ready": {
+      "sourcePixelsPerMetre": 125.69558101472995,
+      "factor": 0.4346301020408163,
+      "worldPixelsPerMetre": 27.315541601255887,
+      "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+      "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+    },
+    "nne/run": {
+      "sourcePixelsPerMetre": 137.92286030743074,
+      "factor": 0.3868383373865436,
+      "worldPixelsPerMetre": 26.676924984461508,
+      "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+      "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+    },
+    "nne/attack": {
+      "sourcePixelsPerMetre": 120.98982984228886,
+      "factor": 0.4937638115563398,
+      "worldPixelsPerMetre": 29.870199771240767,
+      "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+      "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+    },
+    "ese/idle": {
+      "sourcePixelsPerMetre": 197.70787152761403,
+      "factor": 0.3226073814863596,
+      "worldPixelsPerMetre": 31.891009366382576,
+      "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+      "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+    },
+    "ese/ready": {
+      "sourcePixelsPerMetre": 193.64966830404617,
+      "factor": 0.2821129707112971,
+      "worldPixelsPerMetre": 27.315541601255887,
+      "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+      "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+    },
+    "ese/run": {
+      "sourcePixelsPerMetre": 179.13522277848654,
+      "factor": 0.2978412014196608,
+      "worldPixelsPerMetre": 26.676924984461508,
+      "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+      "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+    },
+    "ese/attack": {
+      "sourcePixelsPerMetre": 188.0633753143713,
+      "factor": 0.3176609982811275,
+      "worldPixelsPerMetre": 29.870199771240767,
+      "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+      "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+    }
+  },
+  "registration": [
+    {
+      "frame": 0,
+      "heading": "n",
+      "state": "idle",
+      "retainedApprovedFrame": 0,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 1,
+      "heading": "nne",
+      "state": "idle",
+      "sourcePelvis": [
+        190,
+        218
+      ],
+      "pivot": [
+        190,
+        296.75034776393716
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 138.32612884745586,
+        "factor": 0.461098848527042,
+        "worldPixelsPerMetre": 31.891009366382576,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 2,
+      "heading": "ne",
+      "state": "idle",
+      "retainedApprovedFrame": 1,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 3,
+      "heading": "e",
+      "state": "idle",
+      "retainedApprovedFrame": 2,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 4,
+      "heading": "ese",
+      "state": "idle",
+      "sourcePelvis": [
+        204,
+        278
+      ],
+      "pivot": [
+        204,
+        390.5569244812549
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 197.70787152761403,
+        "factor": 0.3226073814863596,
+        "worldPixelsPerMetre": 31.891009366382576,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 5,
+      "heading": "se",
+      "state": "idle",
+      "retainedApprovedFrame": 3,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 6,
+      "heading": "s",
+      "state": "idle",
+      "retainedApprovedFrame": 4,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 7,
+      "heading": "sw",
+      "state": "idle",
+      "retainedApprovedFrame": 5,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 8,
+      "heading": "w",
+      "state": "idle",
+      "retainedApprovedFrame": 6,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 9,
+      "heading": "nw",
+      "state": "idle",
+      "retainedApprovedFrame": 7,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 10,
+      "heading": "n",
+      "state": "ready",
+      "retainedApprovedFrame": 72,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 11,
+      "heading": "nne",
+      "state": "ready",
+      "sourcePelvis": [
+        198,
+        217
+      ],
+      "pivot": [
+        198,
+        272.8572809704196
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 125.69558101472995,
+        "factor": 0.4346301020408163,
+        "worldPixelsPerMetre": 27.315541601255887,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 12,
+      "heading": "ne",
+      "state": "ready",
+      "retainedApprovedFrame": 73,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 13,
+      "heading": "e",
+      "state": "ready",
+      "retainedApprovedFrame": 74,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 14,
+      "heading": "ese",
+      "state": "ready",
+      "sourcePelvis": [
+        198,
+        269
+      ],
+      "pivot": [
+        198,
+        355.05508519046566
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 193.64966830404617,
+        "factor": 0.2821129707112971,
+        "worldPixelsPerMetre": 27.315541601255887,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 15,
+      "heading": "se",
+      "state": "ready",
+      "retainedApprovedFrame": 75,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 16,
+      "heading": "s",
+      "state": "ready",
+      "retainedApprovedFrame": 76,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 17,
+      "heading": "sw",
+      "state": "ready",
+      "retainedApprovedFrame": 77,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 18,
+      "heading": "w",
+      "state": "ready",
+      "retainedApprovedFrame": 78,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 19,
+      "heading": "nw",
+      "state": "ready",
+      "retainedApprovedFrame": 79,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 20,
+      "heading": "n",
+      "state": "run3",
+      "retainedApprovedFrame": 8,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 21,
+      "heading": "nne",
+      "state": "run3",
+      "sourcePelvis": [
+        194,
+        190
+      ],
+      "pivot": [
+        194,
+        245.7947500254984
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourceCrownY": 114,
+        "sourceSoleY": 289,
+        "sourceSpan": 176,
+        "targetSpan": 73.85639993861788,
+        "sourcePixelsPerMetre": 124.2773290966062,
+        "factor": 0.41963863601487433,
+        "worldPixelsPerMetre": 26.07578443483574,
+        "adjacent": [
+          "n",
+          "ne"
+        ],
+        "uncertaintyNativeAtlasPixels": 2,
+        "method": "Explicit named crown/sole landmarks, no weapon extrema; equal-angle interpolation of adjacent same-phase model-normalized body scale"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 22,
+      "heading": "ne",
+      "state": "run3",
+      "retainedApprovedFrame": 12,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 23,
+      "heading": "e",
+      "state": "run3",
+      "retainedApprovedFrame": 16,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 24,
+      "heading": "ese",
+      "state": "run3",
+      "sourcePelvis": [
+        180,
+        190
+      ],
+      "pivot": [
+        180,
+        270.4233969971967
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 179.13522277848654,
+        "factor": 0.2978412014196608,
+        "worldPixelsPerMetre": 26.676924984461508,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 25,
+      "heading": "se",
+      "state": "run3",
+      "retainedApprovedFrame": 20,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 26,
+      "heading": "s",
+      "state": "run3",
+      "retainedApprovedFrame": 24,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 27,
+      "heading": "sw",
+      "state": "run3",
+      "retainedApprovedFrame": 28,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 28,
+      "heading": "w",
+      "state": "run3",
+      "retainedApprovedFrame": 32,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 29,
+      "heading": "nw",
+      "state": "run3",
+      "retainedApprovedFrame": 36,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 30,
+      "heading": "n",
+      "state": "run5",
+      "retainedApprovedFrame": 9,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 31,
+      "heading": "nne",
+      "state": "run5",
+      "sourcePelvis": [
+        188,
+        197
+      ],
+      "pivot": [
+        188,
+        259.6895474619747
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourceCrownY": 104,
+        "sourceSoleY": 301,
+        "sourceSpan": 198,
+        "targetSpan": 89.95443977304213,
+        "sourcePixelsPerMetre": 115.65842795078674,
+        "factor": 0.45431535238910165,
+        "worldPixelsPerMetre": 26.272699725615603,
+        "adjacent": [
+          "n",
+          "ne"
+        ],
+        "uncertaintyNativeAtlasPixels": 2,
+        "method": "Explicit named crown/sole landmarks, no weapon extrema; equal-angle interpolation of adjacent same-phase model-normalized body scale"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 32,
+      "heading": "ne",
+      "state": "run5",
+      "retainedApprovedFrame": 13,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 33,
+      "heading": "e",
+      "state": "run5",
+      "retainedApprovedFrame": 17,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 34,
+      "heading": "ese",
+      "state": "run5",
+      "sourcePelvis": [
+        177,
+        147
+      ],
+      "pivot": [
+        177,
+        244.09544085504712
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 179.13522277848654,
+        "factor": 0.2978412014196608,
+        "worldPixelsPerMetre": 26.676924984461508,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 35,
+      "heading": "se",
+      "state": "run5",
+      "retainedApprovedFrame": 21,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 36,
+      "heading": "s",
+      "state": "run5",
+      "retainedApprovedFrame": 25,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 37,
+      "heading": "sw",
+      "state": "run5",
+      "retainedApprovedFrame": 29,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 38,
+      "heading": "w",
+      "state": "run5",
+      "retainedApprovedFrame": 33,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 39,
+      "heading": "nw",
+      "state": "run5",
+      "retainedApprovedFrame": 37,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 40,
+      "heading": "n",
+      "state": "run8",
+      "retainedApprovedFrame": 10,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 41,
+      "heading": "nne",
+      "state": "run8",
+      "sourcePelvis": [
+        195,
+        195
+      ],
+      "pivot": [
+        195,
+        243.29913601941098
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourceCrownY": 116,
+        "sourceSoleY": 270,
+        "sourceSpan": 155,
+        "targetSpan": 65.37631504922643,
+        "sourcePixelsPerMetre": 115.47774259638666,
+        "factor": 0.4217826777369447,
+        "worldPixelsPerMetre": 24.353255745660803,
+        "adjacent": [
+          "n",
+          "ne"
+        ],
+        "uncertaintyNativeAtlasPixels": 2,
+        "method": "Explicit named crown/sole landmarks, no weapon extrema; equal-angle interpolation of adjacent same-phase model-normalized body scale"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 42,
+      "heading": "ne",
+      "state": "run8",
+      "retainedApprovedFrame": 14,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 43,
+      "heading": "e",
+      "state": "run8",
+      "retainedApprovedFrame": 18,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 44,
+      "heading": "ese",
+      "state": "run8",
+      "sourcePelvis": [
+        180,
+        215
+      ],
+      "pivot": [
+        180,
+        289.9241914183066
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 179.13522277848654,
+        "factor": 0.2978412014196608,
+        "worldPixelsPerMetre": 26.676924984461508,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 45,
+      "heading": "se",
+      "state": "run8",
+      "retainedApprovedFrame": 22,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 46,
+      "heading": "s",
+      "state": "run8",
+      "retainedApprovedFrame": 26,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 47,
+      "heading": "sw",
+      "state": "run8",
+      "retainedApprovedFrame": 30,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 48,
+      "heading": "w",
+      "state": "run8",
+      "retainedApprovedFrame": 34,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 49,
+      "heading": "nw",
+      "state": "run8",
+      "retainedApprovedFrame": 38,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 50,
+      "heading": "n",
+      "state": "run10",
+      "retainedApprovedFrame": 11,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 51,
+      "heading": "nne",
+      "state": "run10",
+      "sourcePelvis": [
+        198,
+        196
+      ],
+      "pivot": [
+        198,
+        258.92866496491666
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourceCrownY": 100,
+        "sourceSoleY": 308,
+        "sourceSpan": 209,
+        "targetSpan": 88.25788352724265,
+        "sourcePixelsPerMetre": 115.19514967790828,
+        "factor": 0.4222865240537926,
+        "worldPixelsPerMetre": 24.322679672670123,
+        "adjacent": [
+          "n",
+          "ne"
+        ],
+        "uncertaintyNativeAtlasPixels": 2,
+        "method": "Explicit named crown/sole landmarks, no weapon extrema; equal-angle interpolation of adjacent same-phase model-normalized body scale"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 52,
+      "heading": "ne",
+      "state": "run10",
+      "retainedApprovedFrame": 15,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 53,
+      "heading": "e",
+      "state": "run10",
+      "retainedApprovedFrame": 19,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 54,
+      "heading": "ese",
+      "state": "run10",
+      "sourcePelvis": [
+        184,
+        184
+      ],
+      "pivot": [
+        184,
+        281.85776961236877
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 179.13522277848654,
+        "factor": 0.2978412014196608,
+        "worldPixelsPerMetre": 26.676924984461508,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 55,
+      "heading": "se",
+      "state": "run10",
+      "retainedApprovedFrame": 23,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 56,
+      "heading": "s",
+      "state": "run10",
+      "retainedApprovedFrame": 27,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 57,
+      "heading": "sw",
+      "state": "run10",
+      "retainedApprovedFrame": 31,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 58,
+      "heading": "w",
+      "state": "run10",
+      "retainedApprovedFrame": 35,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 59,
+      "heading": "nw",
+      "state": "run10",
+      "retainedApprovedFrame": 39,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 60,
+      "heading": "n",
+      "state": "attack3",
+      "retainedApprovedFrame": 40,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 61,
+      "heading": "nne",
+      "state": "attack3",
+      "sourcePelvis": [
+        188,
+        195
+      ],
+      "pivot": [
+        188,
+        252.2390802060776
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 120.98982984228886,
+        "factor": 0.4937638115563398,
+        "worldPixelsPerMetre": 29.870199771240767,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 62,
+      "heading": "ne",
+      "state": "attack3",
+      "retainedApprovedFrame": 44,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 63,
+      "heading": "e",
+      "state": "attack3",
+      "retainedApprovedFrame": 48,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 64,
+      "heading": "ese",
+      "state": "attack3",
+      "sourcePelvis": [
+        185,
+        225
+      ],
+      "pivot": [
+        185,
+        313.9709047237828
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 188.0633753143713,
+        "factor": 0.3176609982811275,
+        "worldPixelsPerMetre": 29.870199771240767,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 65,
+      "heading": "se",
+      "state": "attack3",
+      "retainedApprovedFrame": 52,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 66,
+      "heading": "s",
+      "state": "attack3",
+      "retainedApprovedFrame": 56,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 67,
+      "heading": "sw",
+      "state": "attack3",
+      "retainedApprovedFrame": 60,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 68,
+      "heading": "w",
+      "state": "attack3",
+      "retainedApprovedFrame": 64,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 69,
+      "heading": "nw",
+      "state": "attack3",
+      "retainedApprovedFrame": 68,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 70,
+      "heading": "n",
+      "state": "attack4",
+      "retainedApprovedFrame": 41,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 71,
+      "heading": "nne",
+      "state": "attack4",
+      "sourcePelvis": [
+        194,
+        197
+      ],
+      "pivot": [
+        194,
+        255.0315368591818
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 120.98982984228886,
+        "factor": 0.4937638115563398,
+        "worldPixelsPerMetre": 29.870199771240767,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 72,
+      "heading": "ne",
+      "state": "attack4",
+      "retainedApprovedFrame": 45,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 73,
+      "heading": "e",
+      "state": "attack4",
+      "retainedApprovedFrame": 49,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 74,
+      "heading": "ese",
+      "state": "attack4",
+      "sourcePelvis": [
+        192,
+        194
+      ],
+      "pivot": [
+        192,
+        284.20267828001784
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 188.0633753143713,
+        "factor": 0.3176609982811275,
+        "worldPixelsPerMetre": 29.870199771240767,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 75,
+      "heading": "se",
+      "state": "attack4",
+      "retainedApprovedFrame": 53,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 76,
+      "heading": "s",
+      "state": "attack4",
+      "retainedApprovedFrame": 57,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 77,
+      "heading": "sw",
+      "state": "attack4",
+      "retainedApprovedFrame": 61,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 78,
+      "heading": "w",
+      "state": "attack4",
+      "retainedApprovedFrame": 65,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 79,
+      "heading": "nw",
+      "state": "attack4",
+      "retainedApprovedFrame": 69,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 80,
+      "heading": "n",
+      "state": "attack5",
+      "retainedApprovedFrame": 42,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 81,
+      "heading": "nne",
+      "state": "attack5",
+      "sourcePelvis": [
+        180,
+        263
+      ],
+      "pivot": [
+        180,
+        310.10822741450033
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 120.98982984228886,
+        "factor": 0.4937638115563398,
+        "worldPixelsPerMetre": 29.870199771240767,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 82,
+      "heading": "ne",
+      "state": "attack5",
+      "retainedApprovedFrame": 46,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 83,
+      "heading": "e",
+      "state": "attack5",
+      "retainedApprovedFrame": 50,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 84,
+      "heading": "ese",
+      "state": "attack5",
+      "sourcePelvis": [
+        196,
+        247
+      ],
+      "pivot": [
+        196,
+        320.2237764463025
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 188.0633753143713,
+        "factor": 0.3176609982811275,
+        "worldPixelsPerMetre": 29.870199771240767,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 85,
+      "heading": "se",
+      "state": "attack5",
+      "retainedApprovedFrame": 54,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 86,
+      "heading": "s",
+      "state": "attack5",
+      "retainedApprovedFrame": 58,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 87,
+      "heading": "sw",
+      "state": "attack5",
+      "retainedApprovedFrame": 62,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 88,
+      "heading": "w",
+      "state": "attack5",
+      "retainedApprovedFrame": 66,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 89,
+      "heading": "nw",
+      "state": "attack5",
+      "retainedApprovedFrame": 70,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 90,
+      "heading": "n",
+      "state": "attack6",
+      "retainedApprovedFrame": 43,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 91,
+      "heading": "nne",
+      "state": "attack6",
+      "sourcePelvis": [
+        189,
+        272
+      ],
+      "pivot": [
+        189,
+        310.5619193064776
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 120.98982984228886,
+        "factor": 0.4937638115563398,
+        "worldPixelsPerMetre": 29.870199771240767,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 92,
+      "heading": "ne",
+      "state": "attack6",
+      "retainedApprovedFrame": 47,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 93,
+      "heading": "e",
+      "state": "attack6",
+      "retainedApprovedFrame": 51,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 94,
+      "heading": "ese",
+      "state": "attack6",
+      "sourcePelvis": [
+        194,
+        225
+      ],
+      "pivot": [
+        194,
+        284.93962230403775
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "calibration": {
+        "sourcePixelsPerMetre": 188.0633753143713,
+        "factor": 0.3176609982811275,
+        "worldPixelsPerMetre": 29.870199771240767,
+        "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+        "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+      },
+      "clipped": 0
+    },
+    {
+      "frame": 95,
+      "heading": "se",
+      "state": "attack6",
+      "retainedApprovedFrame": 55,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 96,
+      "heading": "s",
+      "state": "attack6",
+      "retainedApprovedFrame": 59,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 97,
+      "heading": "sw",
+      "state": "attack6",
+      "retainedApprovedFrame": 63,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 98,
+      "heading": "w",
+      "state": "attack6",
+      "retainedApprovedFrame": 67,
+      "pixelsUnchanged": true
+    },
+    {
+      "frame": 99,
+      "heading": "nw",
+      "state": "attack6",
+      "retainedApprovedFrame": 71,
+      "pixelsUnchanged": true
+    }
+  ]
+}

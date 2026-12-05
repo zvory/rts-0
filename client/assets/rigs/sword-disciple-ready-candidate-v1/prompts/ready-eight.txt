@@ -1,0 +1,21 @@
+Use case: stylized-concept. Asset: eight-direction sword-ready waiting stance candidates for an illustrated RTS unit.
+Create ONE transparent sheet with EXACTLY EIGHT complete images of the SAME Sword Disciple, FOUR columns by TWO rows. All images show the same stationary alert guard pose, rotated through eight bearings.
+
+REFERENCE PRIORITY:
+IMAGE 1 is the authoritative rigged human + attached dao POSE/CAMERA reference, original Idle_with_a_sword at 0.0 seconds. Match each model cell's crouched ready stance, bent knees and elbows, torso/head lean, right-hand grip, sword angle and physical occlusion exactly. Do not substitute a running gait, sword stroke or relaxed sword-down pose. The model supplies normal adult anatomy and all foreshortening. Wide empty margins are deliberate; preserve consistent body scale rather than filling cells.
+IMAGE 2 is the original earlier character sheet. Its TOP ROW contains the four diagonal ready poses the user selected for this request (NE SE SW NW); use those as pose/art continuity references. Ignore its BOTTOM RUNNING ROW for posing.
+IMAGE 3 is the user-approved current cardinal idle/run character art, establishing exact costume, proportions, face/hair/topknot, materials and painted game style. Its movement and relaxed poses do not override image1. IMAGE 4 is approved relaxed diagonal idle art, additional current character continuity. IMAGE 5 is the game's original sword/bow disciple, Rifleman and tank style board, supporting painted RTS contour/shading style only, not camera or equipment.
+
+ORDER, exactly matching image1:
+TOP: N NORTH, NE NORTHEAST, E EAST, SE SOUTHEAST.
+BOTTOM: S SOUTH, SW SOUTHWEST, W WEST, NW NORTHWEST.
+True back/front/profile views in their proper cells. Same physical pose rotated through headings, never mirror or invent independent gestures.
+
+CHARACTER:
+Ordinary normal-proportioned adult Chinese-inspired male cultivation Sword Disciple, normal small head, compact black topknot, natural warm skin. Same simple shaded MAGENTA wrapped martial tunic, brown sash, dark brown loose trousers, practical brown shoes as the approved current artwork. Same design and body dimensions in all eight views. Clear painted shaded RTS illustration, dark readable contours, simple cloth volumes, restrained game detail, not photorealistic or chibi.
+One practical steel Chinese single-edged gently curved broad dao with plain brass disc guard and dark grip, firmly attached to ANATOMICAL RIGHT HAND as in the model. Empty left hand. No extra equipment or effects. This is a held stationary ready stance between actions, not an action effect or swing.
+
+CAMERA:
+Fixed ORTHOGRAPHIC 55 degrees above horizontal ground, equivalent35 degrees from vertical/top-down, zero roll. Match mannequin crown/shoulder visibility, body scale, blade angles and foreshortening in each view.
+
+Genuine alpha transparency. One whole figure and full visible sword per equal cell, clear margins and gutters, no clipping. No floor, terrain, cast shadow, scene, labels, text, border, watermark, glow, motion blur, trails or particles. Preserve natural steel/brass/leather/skin/hair colors; magenta is tunic cloth only. Output only EIGHT new ready-stance CANDIDATES.

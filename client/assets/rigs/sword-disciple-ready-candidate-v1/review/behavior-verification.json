@@ -1,0 +1,42 @@
+{
+  "status": "local-candidates-for-user-review",
+  "normalAuthoritativeMovementAndAttack": true,
+  "forcedPoseTimeline": false,
+  "readyCondition": "Stopped in melee reach of current live visible enemy unit, outside sword-strike feedback window",
+  "readyHeadingFrames": "72..79 N NE E SE S SW W NW",
+  "prior72PixelsRetainedExactly": true,
+  "selectionOvalBottomAlignmentRetained": true,
+  "checks": [
+    "eight-ready-headings",
+    "running-and-strike-priority",
+    "hidden/dead/friendly/far-target exclusions",
+    "all80 lower-bound anchors",
+    "actual ready pose at4.2s inspected in first real engagement"
+  ],
+  "engagements": [
+    {
+      "heading": "ne",
+      "actorId": 211,
+      "targetId": 213,
+      "actualTravelWorldPixels": 138.00511209829816
+    },
+    {
+      "heading": "se",
+      "actorId": 211,
+      "targetId": 215,
+      "actualTravelWorldPixels": 142.03567611839654
+    },
+    {
+      "heading": "sw",
+      "actorId": 211,
+      "targetId": 216,
+      "actualTravelWorldPixels": 128.94082505403912
+    },
+    {
+      "heading": "nw",
+      "actorId": 211,
+      "targetId": 217,
+      "actualTravelWorldPixels": 128.86183471108313
+    }
+  ]
+}

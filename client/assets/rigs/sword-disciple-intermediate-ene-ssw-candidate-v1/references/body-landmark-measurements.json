@@ -1,0 +1,1565 @@
+{
+  "status": "measured candidates, not visual approval",
+  "measurements": {
+    "ne-idle": {
+      "headROI": {
+        "cx": 91,
+        "cy": 70,
+        "rx": 6,
+        "yMin": 62,
+        "yMax": 88
+      },
+      "crown": 69,
+      "sole": 145,
+      "span": 77,
+      "uncertaintyPixels": 2,
+      "modelSpan": 214.05680885111252,
+      "modelLandmarks": {
+        "crown": {
+          "x": 323.54537343978666,
+          "y": 206.40665826823243
+        },
+        "sole": {
+          "x": 337.4116866962515,
+          "y": 420.46346711934495
+        },
+        "spanPixels": 214.05680885111252
+      },
+      "pixelsPerModelPixel": 0.3597175927889192
+    },
+    "ne-ready": {
+      "headROI": {
+        "cx": 100,
+        "cy": 79,
+        "rx": 6,
+        "yMin": 71,
+        "yMax": 97
+      },
+      "crown": 75,
+      "sole": 144,
+      "span": 70,
+      "uncertaintyPixels": 2,
+      "modelSpan": 235.24461982113107,
+      "modelLandmarks": {
+        "crown": {
+          "x": 353.37617085703164,
+          "y": 217.1703643400286
+        },
+        "sole": {
+          "x": 339.0808919366949,
+          "y": 452.4149841611597
+        },
+        "spanPixels": 235.24461982113107
+      },
+      "pixelsPerModelPixel": 0.2975625969819191
+    },
+    "ne-run3": {
+      "headROI": {
+        "cx": 105,
+        "cy": 80,
+        "rx": 6,
+        "yMin": 72,
+        "yMax": 98
+      },
+      "crown": 81,
+      "sole": 147,
+      "span": 67,
+      "uncertaintyPixels": 2,
+      "modelSpan": 222.38825895296353,
+      "modelLandmarks": {
+        "crown": {
+          "x": 366.15943215415166,
+          "y": 204.3761931047628
+        },
+        "sole": {
+          "x": 275.5315692091727,
+          "y": 426.7644520577263
+        },
+        "spanPixels": 222.38825895296353
+      },
+      "pixelsPerModelPixel": 0.3012748978540765
+    },
+    "ne-run5": {
+      "headROI": {
+        "cx": 109,
+        "cy": 68,
+        "rx": 6,
+        "yMin": 60,
+        "yMax": 86
+      },
+      "crown": 68,
+      "sole": 149,
+      "span": 82,
+      "uncertaintyPixels": 2,
+      "modelSpan": 255.78607334219043,
+      "modelLandmarks": {
+        "crown": {
+          "x": 374.87061913415005,
+          "y": 194.39708912356195
+        },
+        "sole": {
+          "x": 209.5529095269743,
+          "y": 450.1831624657524
+        },
+        "spanPixels": 255.78607334219043
+      },
+      "pixelsPerModelPixel": 0.32058039332853144
+    },
+    "ne-run8": {
+      "headROI": {
+        "cx": 104,
+        "cy": 85,
+        "rx": 6,
+        "yMin": 77,
+        "yMax": 103
+      },
+      "crown": 86,
+      "sole": 147,
+      "span": 62,
+      "uncertaintyPixels": 2,
+      "modelSpan": 224.1915345082242,
+      "modelLandmarks": {
+        "crown": {
+          "x": 365.05151619273,
+          "y": 211.7099238146119
+        },
+        "sole": {
+          "x": 326.07545726148487,
+          "y": 435.9014583228361
+        },
+        "spanPixels": 224.1915345082242
+      },
+      "pixelsPerModelPixel": 0.2765492467679488
+    },
+    "ne-run10": {
+      "headROI": {
+        "cx": 109,
+        "cy": 68,
+        "rx": 6,
+        "yMin": 60,
+        "yMax": 86
+      },
+      "crown": 67,
+      "sole": 149,
+      "span": 83,
+      "uncertaintyPixels": 2,
+      "modelSpan": 293.5853801561125,
+      "modelLandmarks": {
+        "crown": {
+          "x": 362.83513857415744,
+          "y": 184.5093143510476
+        },
+        "sole": {
+          "x": 254.1123137605333,
+          "y": 478.09469450716006
+        },
+        "spanPixels": 293.5853801561125
+      },
+      "pixelsPerModelPixel": 0.2827116253400125
+    },
+    "ne-attack3": {
+      "headROI": {
+        "cx": 101,
+        "cy": 78,
+        "rx": 6,
+        "yMin": 70,
+        "yMax": 96
+      },
+      "crown": 70,
+      "sole": 151,
+      "span": 82,
+      "uncertaintyPixels": 2,
+      "modelSpan": 234.69696317123697,
+      "modelLandmarks": {
+        "crown": {
+          "x": 343.4450817573068,
+          "y": 215.039032894534
+        },
+        "sole": {
+          "x": 331.5455595222709,
+          "y": 449.73599606577096
+        },
+        "spanPixels": 234.69696317123697
+      },
+      "pixelsPerModelPixel": 0.34938671081215517
+    },
+    "ne-attack4": {
+      "headROI": {
+        "cx": 96,
+        "cy": 77,
+        "rx": 6,
+        "yMin": 69,
+        "yMax": 95
+      },
+      "crown": 73,
+      "sole": 152,
+      "span": 80,
+      "uncertaintyPixels": 2,
+      "modelSpan": 225.79140504002055,
+      "modelLandmarks": {
+        "crown": {
+          "x": 323.9052393955493,
+          "y": 214.0083889680684
+        },
+        "sole": {
+          "x": 319.3430269985518,
+          "y": 439.79979400808895
+        },
+        "spanPixels": 225.79140504002055
+      },
+      "pixelsPerModelPixel": 0.3543093236246984
+    },
+    "ne-attack5": {
+      "headROI": {
+        "cx": 96,
+        "cy": 87,
+        "rx": 6,
+        "yMin": 79,
+        "yMax": 105
+      },
+      "crown": 84,
+      "sole": 159,
+      "span": 76,
+      "uncertaintyPixels": 2,
+      "modelSpan": 253.60334733866353,
+      "modelLandmarks": {
+        "crown": {
+          "x": 317.36980329884494,
+          "y": 199.6351800876181
+        },
+        "sole": {
+          "x": 242.73580866424743,
+          "y": 453.2385274262816
+        },
+        "spanPixels": 253.60334733866353
+      },
+      "pixelsPerModelPixel": 0.2996805870172885
+    },
+    "ne-attack6": {
+      "headROI": {
+        "cx": 83,
+        "cy": 76,
+        "rx": 6,
+        "yMin": 68,
+        "yMax": 94
+      },
+      "crown": 77,
+      "sole": 165,
+      "span": 89,
+      "uncertaintyPixels": 2,
+      "modelSpan": 268.0799983974774,
+      "modelLandmarks": {
+        "crown": {
+          "x": 281.8823202085553,
+          "y": 216.88846993207235
+        },
+        "sole": {
+          "x": 226.2485893409358,
+          "y": 484.96846832954975
+        },
+        "spanPixels": 268.0799983974774
+      },
+      "pixelsPerModelPixel": 0.3319904525963227
+    },
+    "e-idle": {
+      "headROI": {
+        "cx": 91,
+        "cy": 59,
+        "rx": 6,
+        "yMin": 51,
+        "yMax": 77
+      },
+      "crown": 57,
+      "sole": 137,
+      "span": 81,
+      "uncertaintyPixels": 2,
+      "modelSpan": 228.94548426810647,
+      "modelLandmarks": {
+        "crown": {
+          "x": 326.00432300867254,
+          "y": 209.93626652096057
+        },
+        "sole": {
+          "x": 343.81602593554425,
+          "y": 438.88175078906704
+        },
+        "spanPixels": 228.94548426810647
+      },
+      "pixelsPerModelPixel": 0.35379601505983405
+    },
+    "e-ready": {
+      "headROI": {
+        "cx": 104,
+        "cy": 82,
+        "rx": 6,
+        "yMin": 74,
+        "yMax": 100
+      },
+      "crown": 81,
+      "sole": 147,
+      "span": 67,
+      "uncertaintyPixels": 2,
+      "modelSpan": 223.97678787159438,
+      "modelLandmarks": {
+        "crown": {
+          "x": 360.56600739197825,
+          "y": 243.13086152849277
+        },
+        "sole": {
+          "x": 322.0091093641838,
+          "y": 467.10764940008715
+        },
+        "spanPixels": 223.97678787159438
+      },
+      "pixelsPerModelPixel": 0.2991381412185044
+    },
+    "e-run3": {
+      "headROI": {
+        "cx": 110,
+        "cy": 85,
+        "rx": 6,
+        "yMin": 77,
+        "yMax": 103
+      },
+      "crown": 85,
+      "sole": 140,
+      "span": 56,
+      "uncertaintyPixels": 2,
+      "modelSpan": 177.59743213965345,
+      "modelLandmarks": {
+        "crown": {
+          "x": 384.31905325405194,
+          "y": 242.23583088661616
+        },
+        "sole": {
+          "x": 352.0748704067615,
+          "y": 419.8332630262696
+        },
+        "spanPixels": 177.59743213965345
+      },
+      "pixelsPerModelPixel": 0.31531987442230863
+    },
+    "e-run5": {
+      "headROI": {
+        "cx": 117,
+        "cy": 79,
+        "rx": 6,
+        "yMin": 71,
+        "yMax": 97
+      },
+      "crown": 77,
+      "sole": 136,
+      "span": 60,
+      "uncertaintyPixels": 2,
+      "modelSpan": 164.01383518655558,
+      "modelLandmarks": {
+        "crown": {
+          "x": 387.04099015022257,
+          "y": 236.13640513420341
+        },
+        "sole": {
+          "x": 410.42973737653335,
+          "y": 400.150240320759
+        },
+        "spanPixels": 164.01383518655558
+      },
+      "pixelsPerModelPixel": 0.365822797398486
+    },
+    "e-run8": {
+      "headROI": {
+        "cx": 106,
+        "cy": 87,
+        "rx": 6,
+        "yMin": 79,
+        "yMax": 105
+      },
+      "crown": 89,
+      "sole": 143,
+      "span": 55,
+      "uncertaintyPixels": 2,
+      "modelSpan": 184.9380618413988,
+      "modelLandmarks": {
+        "crown": {
+          "x": 380.7635358584699,
+          "y": 247.98730952449483
+        },
+        "sole": {
+          "x": 304.7491063242577,
+          "y": 432.9253713658936
+        },
+        "spanPixels": 184.9380618413988
+      },
+      "pixelsPerModelPixel": 0.29739686602300125
+    },
+    "e-run10": {
+      "headROI": {
+        "cx": 110,
+        "cy": 78,
+        "rx": 6,
+        "yMin": 70,
+        "yMax": 96
+      },
+      "crown": 78,
+      "sole": 137,
+      "span": 60,
+      "uncertaintyPixels": 2,
+      "modelSpan": 191.15030217028055,
+      "modelLandmarks": {
+        "crown": {
+          "x": 384.59961616793555,
+          "y": 221.33678960379035
+        },
+        "sole": {
+          "x": 191.6975462265428,
+          "y": 412.4870917740709
+        },
+        "spanPixels": 191.15030217028055
+      },
+      "pixelsPerModelPixel": 0.3138891192887092
+    },
+    "e-attack3": {
+      "headROI": {
+        "cx": 99,
+        "cy": 80,
+        "rx": 6,
+        "yMin": 72,
+        "yMax": 98
+      },
+      "crown": 80,
+      "sole": 154,
+      "span": 75,
+      "uncertaintyPixels": 2,
+      "modelSpan": 228.19698576222993,
+      "modelLandmarks": {
+        "crown": {
+          "x": 347.8188127791675,
+          "y": 232.65251880487108
+        },
+        "sole": {
+          "x": 318.879142162451,
+          "y": 460.849504567101
+        },
+        "spanPixels": 228.19698576222993
+      },
+      "pixelsPerModelPixel": 0.3286634122246747
+    },
+    "e-attack4": {
+      "headROI": {
+        "cx": 93,
+        "cy": 80,
+        "rx": 6,
+        "yMin": 72,
+        "yMax": 98
+      },
+      "crown": 78,
+      "sole": 156,
+      "span": 79,
+      "uncertaintyPixels": 2,
+      "modelSpan": 224.61307872998944,
+      "modelLandmarks": {
+        "crown": {
+          "x": 333.5597857263727,
+          "y": 220.5205650250825
+        },
+        "sole": {
+          "x": 314.75409185309127,
+          "y": 445.13364375507194
+        },
+        "spanPixels": 224.61307872998944
+      },
+      "pixelsPerModelPixel": 0.35171593945767965
+    },
+    "e-attack5": {
+      "headROI": {
+        "cx": 98,
+        "cy": 90,
+        "rx": 6,
+        "yMin": 82,
+        "yMax": 108
+      },
+      "crown": 88,
+      "sole": 147,
+      "span": 60,
+      "uncertaintyPixels": 2,
+      "modelSpan": 195.44985965517805,
+      "modelLandmarks": {
+        "crown": {
+          "x": 362.8937947125547,
+          "y": 211.97401439371043
+        },
+        "sole": {
+          "x": 386.31731773382035,
+          "y": 407.4238740488885
+        },
+        "spanPixels": 195.44985965517805
+      },
+      "pixelsPerModelPixel": 0.30698410377912194
+    },
+    "e-attack6": {
+      "headROI": {
+        "cx": 102,
+        "cy": 85,
+        "rx": 6,
+        "yMin": 77,
+        "yMax": 103
+      },
+      "crown": 86,
+      "sole": 157,
+      "span": 72,
+      "uncertaintyPixels": 2,
+      "modelSpan": 199.17314544543478,
+      "modelLandmarks": {
+        "crown": {
+          "x": 338.17807614936265,
+          "y": 210.16148183227904
+        },
+        "sole": {
+          "x": 386.29231254423314,
+          "y": 409.3346272777138
+        },
+        "spanPixels": 199.17314544543478
+      },
+      "pixelsPerModelPixel": 0.36149451693890644
+    },
+    "s-idle": {
+      "headROI": {
+        "cx": 96,
+        "cy": 61,
+        "rx": 6,
+        "yMin": 53,
+        "yMax": 79
+      },
+      "crown": 57,
+      "sole": 137,
+      "span": 81,
+      "uncertaintyPixels": 2,
+      "modelSpan": 220.977867501058,
+      "modelLandmarks": {
+        "crown": {
+          "x": 320.03257549122736,
+          "y": 211.83877376013012
+        },
+        "sole": {
+          "x": 348.69127645738445,
+          "y": 432.8166412611881
+        },
+        "spanPixels": 220.977867501058
+      },
+      "pixelsPerModelPixel": 0.36655254626172995
+    },
+    "s-ready": {
+      "headROI": {
+        "cx": 100,
+        "cy": 86,
+        "rx": 6,
+        "yMin": 78,
+        "yMax": 104
+      },
+      "crown": 82,
+      "sole": 141,
+      "span": 60,
+      "uncertaintyPixels": 2,
+      "modelSpan": 181.83474096186575,
+      "modelLandmarks": {
+        "crown": {
+          "x": 313.6993465017175,
+          "y": 270.35207308944535
+        },
+        "sole": {
+          "x": 372.9177760145223,
+          "y": 452.1868140513111
+        },
+        "spanPixels": 181.83474096186575
+      },
+      "pixelsPerModelPixel": 0.3299699478912182
+    },
+    "s-run3": {
+      "headROI": {
+        "cx": 97,
+        "cy": 86,
+        "rx": 6,
+        "yMin": 78,
+        "yMax": 104
+      },
+      "crown": 86,
+      "sole": 139,
+      "span": 54,
+      "uncertaintyPixels": 2,
+      "modelSpan": 140.78247108305027,
+      "modelLandmarks": {
+        "crown": {
+          "x": 318.3859043096895,
+          "y": 291.1841511166531
+        },
+        "sole": {
+          "x": 304.4397304142103,
+          "y": 431.96662219970335
+        },
+        "spanPixels": 140.78247108305027
+      },
+      "pixelsPerModelPixel": 0.38357047993669874
+    },
+    "s-run5": {
+      "headROI": {
+        "cx": 96,
+        "cy": 91,
+        "rx": 6,
+        "yMin": 83,
+        "yMax": 109
+      },
+      "crown": 83,
+      "sole": 148,
+      "span": 66,
+      "uncertaintyPixels": 2,
+      "modelSpan": 197.0365316279544,
+      "modelLandmarks": {
+        "crown": {
+          "x": 308.7760208595025,
+          "y": 279.4450220900439
+        },
+        "sole": {
+          "x": 304.9421744038641,
+          "y": 476.4815537179983
+        },
+        "spanPixels": 197.0365316279544
+      },
+      "pixelsPerModelPixel": 0.33496326521125336
+    },
+    "s-run8": {
+      "headROI": {
+        "cx": 96,
+        "cy": 90,
+        "rx": 6,
+        "yMin": 82,
+        "yMax": 108
+      },
+      "crown": 89,
+      "sole": 142,
+      "span": 54,
+      "uncertaintyPixels": 2,
+      "modelSpan": 109.39130356462795,
+      "modelLandmarks": {
+        "crown": {
+          "x": 316.38399859508894,
+          "y": 292.38519560213047
+        },
+        "sole": {
+          "x": 298.70806412413464,
+          "y": 401.7764991667584
+        },
+        "spanPixels": 109.39130356462795
+      },
+      "pixelsPerModelPixel": 0.49364070305732316
+    },
+    "s-run10": {
+      "headROI": {
+        "cx": 95,
+        "cy": 88,
+        "rx": 6,
+        "yMin": 80,
+        "yMax": 106
+      },
+      "crown": 86,
+      "sole": 151,
+      "span": 66,
+      "uncertaintyPixels": 2,
+      "modelSpan": 190.74085748663862,
+      "modelLandmarks": {
+        "crown": {
+          "x": 323.3552083385555,
+          "y": 274.588659009263
+        },
+        "sole": {
+          "x": 340.35030512827745,
+          "y": 465.3295164959016
+        },
+        "spanPixels": 190.74085748663862
+      },
+      "pixelsPerModelPixel": 0.34601920568918115
+    },
+    "s-attack3": {
+      "headROI": {
+        "cx": 99,
+        "cy": 80,
+        "rx": 6,
+        "yMin": 72,
+        "yMax": 98
+      },
+      "crown": 78,
+      "sole": 147,
+      "span": 70,
+      "uncertaintyPixels": 2,
+      "modelSpan": 196.18175485538563,
+      "modelLandmarks": {
+        "crown": {
+          "x": 317.8586227318963,
+          "y": 253.49218404036918
+        },
+        "sole": {
+          "x": 380.57368388683653,
+          "y": 449.6739388957548
+        },
+        "spanPixels": 196.18175485538563
+      },
+      "pixelsPerModelPixel": 0.3568119780129408
+    },
+    "s-attack4": {
+      "headROI": {
+        "cx": 98,
+        "cy": 76,
+        "rx": 6,
+        "yMin": 68,
+        "yMax": 94
+      },
+      "crown": 75,
+      "sole": 151,
+      "span": 77,
+      "uncertaintyPixels": 2,
+      "modelSpan": 212.00394861093247,
+      "modelLandmarks": {
+        "crown": {
+          "x": 328.6789330926657,
+          "y": 237.09899477977257
+        },
+        "sole": {
+          "x": 382.61876666893266,
+          "y": 449.10294339070504
+        },
+        "spanPixels": 212.00394861093247
+      },
+      "pixelsPerModelPixel": 0.363200782365189
+    },
+    "s-attack5": {
+      "headROI": {
+        "cx": 103,
+        "cy": 104,
+        "rx": 6,
+        "yMin": 96,
+        "yMax": 122
+      },
+      "crown": 99,
+      "sole": 164,
+      "span": 66,
+      "uncertaintyPixels": 2,
+      "modelSpan": 200.45077693500434,
+      "modelLandmarks": {
+        "crown": {
+          "x": 366.36544140030094,
+          "y": 285.2820631981426
+        },
+        "sole": {
+          "x": 337.00133416784115,
+          "y": 485.73284013314696
+        },
+        "spanPixels": 200.45077693500434
+      },
+      "pixelsPerModelPixel": 0.3292578906860527
+    },
+    "s-attack6": {
+      "headROI": {
+        "cx": 114,
+        "cy": 87,
+        "rx": 6,
+        "yMin": 79,
+        "yMax": 105
+      },
+      "crown": 87,
+      "sole": 157,
+      "span": 71,
+      "uncertaintyPixels": 2,
+      "modelSpan": 201.90911149442996,
+      "modelLandmarks": {
+        "crown": {
+          "x": 389.4547433691185,
+          "y": 285.08227177333566
+        },
+        "sole": {
+          "x": 336.6251811803403,
+          "y": 486.9913832677656
+        },
+        "spanPixels": 201.90911149442996
+      },
+      "pixelsPerModelPixel": 0.3516433680208566
+    },
+    "sw-idle": {
+      "headROI": {
+        "cx": 102,
+        "cy": 66,
+        "rx": 6,
+        "yMin": 58,
+        "yMax": 84
+      },
+      "crown": 63,
+      "sole": 142,
+      "span": 80,
+      "uncertaintyPixels": 2,
+      "modelSpan": 230.94531515478707,
+      "modelLandmarks": {
+        "crown": {
+          "x": 318.7077909916279,
+          "y": 211.13616475767458
+        },
+        "sole": {
+          "x": 320.48758064785403,
+          "y": 442.08147991246165
+        },
+        "spanPixels": 230.94531515478707
+      },
+      "pixelsPerModelPixel": 0.34640235047150186
+    },
+    "sw-ready": {
+      "headROI": {
+        "cx": 94,
+        "cy": 92,
+        "rx": 6,
+        "yMin": 84,
+        "yMax": 110
+      },
+      "crown": 87,
+      "sole": 151,
+      "span": 65,
+      "uncertaintyPixels": 2,
+      "modelSpan": 214.5119842566384,
+      "modelLandmarks": {
+        "crown": {
+          "x": 289.0318127458961,
+          "y": 257.8357656141197
+        },
+        "sole": {
+          "x": 324.27850282126775,
+          "y": 472.3477498707581
+        },
+        "spanPixels": 214.5119842566384
+      },
+      "pixelsPerModelPixel": 0.30301337347304164
+    },
+    "sw-run3": {
+      "headROI": {
+        "cx": 91,
+        "cy": 86,
+        "rx": 6,
+        "yMin": 78,
+        "yMax": 104
+      },
+      "crown": 86,
+      "sole": 135,
+      "span": 50,
+      "uncertaintyPixels": 2,
+      "modelSpan": 137.48309867093144,
+      "modelLandmarks": {
+        "crown": {
+          "x": 277.4576133412072,
+          "y": 275.70155713554874
+        },
+        "sole": {
+          "x": 279.870100410888,
+          "y": 413.1846558064802
+        },
+        "spanPixels": 137.48309867093144
+      },
+      "pixelsPerModelPixel": 0.36368106686099655
+    },
+    "sw-run5": {
+      "headROI": {
+        "cx": 89,
+        "cy": 78,
+        "rx": 6,
+        "yMin": 70,
+        "yMax": 96
+      },
+      "crown": 76,
+      "sole": 140,
+      "span": 65,
+      "uncertaintyPixels": 2,
+      "modelSpan": 180.2952612303764,
+      "modelLandmarks": {
+        "crown": {
+          "x": 268.7356549277324,
+          "y": 257.7427171023851
+        },
+        "sole": {
+          "x": 222.2792301212113,
+          "y": 438.0379783327615
+        },
+        "spanPixels": 180.2952612303764
+      },
+      "pixelsPerModelPixel": 0.3605197361063459
+    },
+    "sw-run8": {
+      "headROI": {
+        "cx": 91,
+        "cy": 87,
+        "rx": 6,
+        "yMin": 79,
+        "yMax": 105
+      },
+      "crown": 88,
+      "sole": 132,
+      "span": 45,
+      "uncertaintyPixels": 2,
+      "modelSpan": 129.01818137563748,
+      "modelLandmarks": {
+        "crown": {
+          "x": 278.55414557894136,
+          "y": 276.59591929511686
+        },
+        "sole": {
+          "x": 347.4777720720891,
+          "y": 405.61410067075434
+        },
+        "spanPixels": 129.01818137563748
+      },
+      "pixelsPerModelPixel": 0.3487880508017869
+    },
+    "sw-run10": {
+      "headROI": {
+        "cx": 93,
+        "cy": 78,
+        "rx": 6,
+        "yMin": 70,
+        "yMax": 96
+      },
+      "crown": 76,
+      "sole": 141,
+      "span": 66,
+      "uncertaintyPixels": 2,
+      "modelSpan": 190.1816400506063,
+      "modelLandmarks": {
+        "crown": {
+          "x": 280.7709041653862,
+          "y": 261.9165941620377
+        },
+        "sole": {
+          "x": 267.43142949439476,
+          "y": 452.098234212644
+        },
+        "spanPixels": 190.1816400506063
+      },
+      "pixelsPerModelPixel": 0.34703665391905214
+    },
+    "sw-attack3": {
+      "headROI": {
+        "cx": 104,
+        "cy": 80,
+        "rx": 6,
+        "yMin": 72,
+        "yMax": 98
+      },
+      "crown": 78,
+      "sole": 155,
+      "span": 78,
+      "uncertaintyPixels": 2,
+      "modelSpan": 228.39416510855742,
+      "modelLandmarks": {
+        "crown": {
+          "x": 299.6637213370811,
+          "y": 246.61071200971335
+        },
+        "sole": {
+          "x": 331.8616689690258,
+          "y": 475.00487711827077
+        },
+        "spanPixels": 228.39416510855742
+      },
+      "pixelsPerModelPixel": 0.34151485421234834
+    },
+    "sw-attack4": {
+      "headROI": {
+        "cx": 96,
+        "cy": 74,
+        "rx": 6,
+        "yMin": 66,
+        "yMax": 92
+      },
+      "crown": 72,
+      "sole": 154,
+      "span": 83,
+      "uncertaintyPixels": 2,
+      "modelSpan": 236.72278884392628,
+      "modelLandmarks": {
+        "crown": {
+          "x": 318.61969655091053,
+          "y": 239.11421132703052
+        },
+        "sole": {
+          "x": 333.8025275332572,
+          "y": 475.8370001709568
+        },
+        "spanPixels": 236.72278884392628
+      },
+      "pixelsPerModelPixel": 0.35062108048550716
+    },
+    "sw-attack5": {
+      "headROI": {
+        "cx": 98,
+        "cy": 98,
+        "rx": 6,
+        "yMin": 90,
+        "yMax": 116
+      },
+      "crown": 96,
+      "sole": 153,
+      "span": 58,
+      "uncertaintyPixels": 2,
+      "modelSpan": 171.62180212014619,
+      "modelLandmarks": {
+        "crown": {
+          "x": 323.61050397965494,
+          "y": 302.39538349706527
+        },
+        "sole": {
+          "x": 269.63912827317364,
+          "y": 474.01718561721145
+        },
+        "spanPixels": 171.62180212014619
+      },
+      "pixelsPerModelPixel": 0.3379524004729674
+    },
+    "sw-attack6": {
+      "headROI": {
+        "cx": 84,
+        "cy": 93,
+        "rx": 6,
+        "yMin": 85,
+        "yMax": 111
+      },
+      "crown": 94,
+      "sole": 148,
+      "span": 55,
+      "uncertaintyPixels": 2,
+      "modelSpan": 153.60719471965535,
+      "modelLandmarks": {
+        "crown": {
+          "x": 358.8837987868352,
+          "y": 321.73894127680364
+        },
+        "sole": {
+          "x": 269.6028877206113,
+          "y": 475.346135996459
+        },
+        "spanPixels": 153.60719471965535
+      },
+      "pixelsPerModelPixel": 0.3580561450938488
+    },
+    "ene-idle": {
+      "headROI": {
+        "cx": 188,
+        "cy": 121,
+        "rx": 12,
+        "yMin": 81,
+        "yMax": 139
+      },
+      "crown": 119,
+      "sole": 381,
+      "span": 263,
+      "uncertaintyPixels": 3,
+      "modelSpan": 220.43106426892797,
+      "modelLandmarks": {
+        "crown": {
+          "x": 325.5675534602442,
+          "y": 208.02656766107708
+        },
+        "sole": {
+          "x": 358.2812936211918,
+          "y": 428.45763193000505
+        },
+        "spanPixels": 220.43106426892797
+      },
+      "pixelsPerModelPixel": 1.1931167726847134
+    },
+    "ene-ready": {
+      "headROI": {
+        "cx": 192,
+        "cy": 151,
+        "rx": 12,
+        "yMin": 111,
+        "yMax": 169
+      },
+      "crown": 144,
+      "sole": 382,
+      "span": 239,
+      "uncertaintyPixels": 3,
+      "modelSpan": 232.3034050899103,
+      "modelLandmarks": {
+        "crown": {
+          "x": 362.53813693188954,
+          "y": 229.50233965827073
+        },
+        "sole": {
+          "x": 350.52999595313133,
+          "y": 461.80574474818104
+        },
+        "spanPixels": 232.3034050899103
+      },
+      "pixelsPerModelPixel": 1.0288269339293492
+    },
+    "ene-run3": {
+      "headROI": {
+        "cx": 242,
+        "cy": 85,
+        "rx": 12,
+        "yMin": 45,
+        "yMax": 103
+      },
+      "crown": 85,
+      "sole": 344,
+      "span": 260,
+      "uncertaintyPixels": 3,
+      "modelSpan": 189.17985243794556,
+      "modelLandmarks": {
+        "crown": {
+          "x": 379.5575350423617,
+          "y": 221.96906635927718
+        },
+        "sole": {
+          "x": 268.6320258175909,
+          "y": 411.14891879722273
+        },
+        "spanPixels": 189.17985243794556
+      },
+      "pixelsPerModelPixel": 1.3743535405562533
+    },
+    "ene-run5": {
+      "headROI": {
+        "cx": 247,
+        "cy": 104,
+        "rx": 12,
+        "yMin": 64,
+        "yMax": 122
+      },
+      "crown": 97,
+      "sole": 300,
+      "span": 204,
+      "uncertaintyPixels": 3,
+      "modelSpan": 196.2338479300221,
+      "modelLandmarks": {
+        "crown": {
+          "x": 385.74506246594916,
+          "y": 214.41820667628932
+        },
+        "sole": {
+          "x": 186.68025696221468,
+          "y": 410.6520546063114
+        },
+        "spanPixels": 196.2338479300221
+      },
+      "pixelsPerModelPixel": 1.0395760066466584
+    },
+    "ene-run8": {
+      "headROI": {
+        "cx": 223,
+        "cy": 115,
+        "rx": 12,
+        "yMin": 75,
+        "yMax": 133
+      },
+      "crown": 111,
+      "sole": 350,
+      "span": 240,
+      "uncertaintyPixels": 3,
+      "modelSpan": 207.17474656318115,
+      "modelLandmarks": {
+        "crown": {
+          "x": 377.03365367561247,
+          "y": 228.71155177993012
+        },
+        "sole": {
+          "x": 316.33590426754535,
+          "y": 435.88629834311126
+        },
+        "spanPixels": 207.17474656318115
+      },
+      "pixelsPerModelPixel": 1.1584423487001023
+    },
+    "ene-run10": {
+      "headROI": {
+        "cx": 219,
+        "cy": 100,
+        "rx": 12,
+        "yMin": 60,
+        "yMax": 118
+      },
+      "crown": 97,
+      "sole": 345,
+      "span": 249,
+      "uncertaintyPixels": 3,
+      "modelSpan": 249.1401497260651,
+      "modelLandmarks": {
+        "crown": {
+          "x": 377.910245715306,
+          "y": 201.29290782956645
+        },
+        "sole": {
+          "x": 215.41863974833632,
+          "y": 450.43305755563154
+        },
+        "spanPixels": 249.1401497260651
+      },
+      "pixelsPerModelPixel": 0.9994374663167731
+    },
+    "ene-attack3": {
+      "headROI": {
+        "cx": 193,
+        "cy": 105,
+        "rx": 12,
+        "yMin": 65,
+        "yMax": 123
+      },
+      "crown": 97,
+      "sole": 335,
+      "span": 239,
+      "uncertaintyPixels": 3,
+      "modelSpan": 233.7633744424987,
+      "modelLandmarks": {
+        "crown": {
+          "x": 348.81756684955064,
+          "y": 223.24394376379487
+        },
+        "sole": {
+          "x": 344.70130955278626,
+          "y": 457.0073182062936
+        },
+        "spanPixels": 233.7633744424987
+      },
+      "pixelsPerModelPixel": 1.0224013944442327
+    },
+    "ene-attack4": {
+      "headROI": {
+        "cx": 178,
+        "cy": 111,
+        "rx": 12,
+        "yMin": 71,
+        "yMax": 129
+      },
+      "crown": 103,
+      "sole": 334,
+      "span": 232,
+      "uncertaintyPixels": 3,
+      "modelSpan": 226.7086113946247,
+      "modelLandmarks": {
+        "crown": {
+          "x": 328.46948406087097,
+          "y": 216.67285771763346
+        },
+        "sole": {
+          "x": 335.9994389966849,
+          "y": 443.3814691122582
+        },
+        "spanPixels": 226.7086113946247
+      },
+      "pixelsPerModelPixel": 1.023340042413143
+    },
+    "ene-attack5": {
+      "headROI": {
+        "cx": 190,
+        "cy": 96,
+        "rx": 12,
+        "yMin": 56,
+        "yMax": 114
+      },
+      "crown": 95,
+      "sole": 327,
+      "span": 233,
+      "uncertaintyPixels": 3,
+      "modelSpan": 222.42187958202496,
+      "modelLandmarks": {
+        "crown": {
+          "x": 339.1243477510254,
+          "y": 202.07538498564375
+        },
+        "sole": {
+          "x": 220.87192468629178,
+          "y": 424.4972645676687
+        },
+        "spanPixels": 222.42187958202496
+      },
+      "pixelsPerModelPixel": 1.0475588122798596
+    },
+    "ene-attack6": {
+      "headROI": {
+        "cx": 198,
+        "cy": 100,
+        "rx": 12,
+        "yMin": 60,
+        "yMax": 118
+      },
+      "crown": 91,
+      "sole": 337,
+      "span": 247,
+      "uncertaintyPixels": 3,
+      "modelSpan": 240.33375381315423,
+      "modelLandmarks": {
+        "crown": {
+          "x": 309.1797209017105,
+          "y": 209.21056489619488
+        },
+        "sole": {
+          "x": 194.40562463012228,
+          "y": 449.5443187093491
+        },
+        "spanPixels": 240.33375381315423
+      },
+      "pixelsPerModelPixel": 1.0277374529423295
+    },
+    "ssw-idle": {
+      "headROI": {
+        "cx": 216,
+        "cy": 66,
+        "rx": 12,
+        "yMin": 26,
+        "yMax": 84
+      },
+      "crown": 66,
+      "sole": 374,
+      "span": 309,
+      "uncertaintyPixels": 3,
+      "modelSpan": 228.1792495263506,
+      "modelLandmarks": {
+        "crown": {
+          "x": 318.8499033654644,
+          "y": 211.63332939617436
+        },
+        "sole": {
+          "x": 334.00759923627794,
+          "y": 439.81257892252495
+        },
+        "spanPixels": 228.1792495263506
+      },
+      "pixelsPerModelPixel": 1.3541985112205221
+    },
+    "ssw-ready": {
+      "headROI": {
+        "cx": 175,
+        "cy": 109,
+        "rx": 12,
+        "yMin": 69,
+        "yMax": 127
+      },
+      "crown": 107,
+      "sole": 356,
+      "span": 250,
+      "uncertaintyPixels": 3,
+      "modelSpan": 199.80442136463734,
+      "modelLandmarks": {
+        "crown": {
+          "x": 299.7599903297114,
+          "y": 266.22090639335767
+        },
+        "sole": {
+          "x": 353.5276281920003,
+          "y": 466.025327757995
+        },
+        "spanPixels": 199.80442136463734
+      },
+      "pixelsPerModelPixel": 1.251223562984911
+    },
+    "ssw-run3": {
+      "headROI": {
+        "cx": 206,
+        "cy": 90,
+        "rx": 12,
+        "yMin": 50,
+        "yMax": 108
+      },
+      "crown": 87,
+      "sole": 307,
+      "span": 221,
+      "uncertaintyPixels": 3,
+      "modelSpan": 137.61777948757577,
+      "modelLandmarks": {
+        "crown": {
+          "x": 294.1961963100375,
+          "y": 286.81582463968647
+        },
+        "sole": {
+          "x": 291.09231061863363,
+          "y": 424.43360412726224
+        },
+        "spanPixels": 137.61777948757577
+      },
+      "pixelsPerModelPixel": 1.60589715095608
+    },
+    "ssw-run5": {
+      "headROI": {
+        "cx": 165,
+        "cy": 91,
+        "rx": 12,
+        "yMin": 51,
+        "yMax": 109
+      },
+      "crown": 87,
+      "sole": 352,
+      "span": 266,
+      "uncertaintyPixels": 3,
+      "modelSpan": 192.08444678098783,
+      "modelLandmarks": {
+        "crown": {
+          "x": 284.2774682837471,
+          "y": 271.89503329523177
+        },
+        "sole": {
+          "x": 258.86610111298,
+          "y": 463.9794800762196
+        },
+        "spanPixels": 192.08444678098783
+      },
+      "pixelsPerModelPixel": 1.3848075909201005
+    },
+    "ssw-run8": {
+      "headROI": {
+        "cx": 213,
+        "cy": 70,
+        "rx": 12,
+        "yMin": 30,
+        "yMax": 88
+      },
+      "crown": 57,
+      "sole": 299,
+      "span": 243,
+      "uncertaintyPixels": 3,
+      "modelSpan": 109.39192763598095,
+      "modelLandmarks": {
+        "crown": {
+          "x": 293.7087602989277,
+          "y": 287.6117556699523
+        },
+        "sole": {
+          "x": 308.69261673069207,
+          "y": 397.00368330593324
+        },
+        "spanPixels": 109.39192763598095
+      },
+      "pixelsPerModelPixel": 2.22137049096183
+    },
+    "ssw-run10": {
+      "headROI": {
+        "cx": 172,
+        "cy": 103,
+        "rx": 12,
+        "yMin": 63,
+        "yMax": 121
+      },
+      "crown": 72,
+      "sole": 315,
+      "span": 244,
+      "uncertaintyPixels": 3,
+      "modelSpan": 193.13964367003524,
+      "modelLandmarks": {
+        "crown": {
+          "x": 298.68116105033675,
+          "y": 271.76098207345194
+        },
+        "sole": {
+          "x": 299.65347475586066,
+          "y": 464.9006257434872
+        },
+        "spanPixels": 193.13964367003524
+      },
+      "pixelsPerModelPixel": 1.26333462858022
+    },
+    "ssw-attack3": {
+      "headROI": {
+        "cx": 220,
+        "cy": 117,
+        "rx": 12,
+        "yMin": 77,
+        "yMax": 135
+      },
+      "crown": 88,
+      "sole": 326,
+      "span": 239,
+      "uncertaintyPixels": 3,
+      "modelSpan": 214.5465838597343,
+      "modelLandmarks": {
+        "crown": {
+          "x": 309.988846076543,
+          "y": 251.55659172584387
+        },
+        "sole": {
+          "x": 361.7748320600203,
+          "y": 466.1031755855782
+        },
+        "spanPixels": 214.5465838597343
+      },
+      "pixelsPerModelPixel": 1.1139771871466981
+    },
+    "ssw-attack4": {
+      "headROI": {
+        "cx": 186,
+        "cy": 102,
+        "rx": 12,
+        "yMin": 62,
+        "yMax": 120
+      },
+      "crown": 83,
+      "sole": 341,
+      "span": 259,
+      "uncertaintyPixels": 3,
+      "modelSpan": 227.48035335299545,
+      "modelLandmarks": {
+        "crown": {
+          "x": 322.85791497419353,
+          "y": 238.77643546823145
+        },
+        "sole": {
+          "x": 363.9396161940781,
+          "y": 466.2567888212269
+        },
+        "spanPixels": 227.48035335299545
+      },
+      "pixelsPerModelPixel": 1.1385598632251708
+    },
+    "ssw-attack5": {
+      "headROI": {
+        "cx": 210,
+        "cy": 118,
+        "rx": 12,
+        "yMin": 78,
+        "yMax": 136
+      },
+      "crown": 118,
+      "sole": 349,
+      "span": 232,
+      "uncertaintyPixels": 3,
+      "modelSpan": 188.20278463121065,
+      "modelLandmarks": {
+        "crown": {
+          "x": 347.1713787813552,
+          "y": 297.3115815591624
+        },
+        "sole": {
+          "x": 300.404301656744,
+          "y": 485.51436619037304
+        },
+        "spanPixels": 188.20278463121065
+      },
+      "pixelsPerModelPixel": 1.2327128977108994
+    },
+    "ssw-attack6": {
+      "headROI": {
+        "cx": 181,
+        "cy": 114,
+        "rx": 12,
+        "yMin": 74,
+        "yMax": 132
+      },
+      "crown": 105,
+      "sole": 346,
+      "span": 242,
+      "uncertaintyPixels": 3,
+      "modelSpan": 180.55492172235853,
+      "modelLandmarks": {
+        "crown": {
+          "x": 377.1992861216043,
+          "y": 306.1685601960972
+        },
+        "sole": {
+          "x": 300.19442440415264,
+          "y": 486.7234819184557
+        },
+        "spanPixels": 180.55492172235853
+      },
+      "pixelsPerModelPixel": 1.3403123974218012
+    }
+  }
+}
