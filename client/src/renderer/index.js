@@ -4,6 +4,7 @@ import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprit
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
+import { preloadResourceDepotDirtYard, destroyResourceDepotDirtYard } from "./resource_depot_dirt_yard.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
 import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer, updateTerrainMaterials } from "./grass.js";
@@ -224,6 +225,9 @@ export class Renderer {
     this._concealmentUnitOutlineFilter = createUnitOutlineFilter(PIXI);
     this.layers.concealmentUnitOutlines.filters = [this._concealmentUnitOutlineFilter];
     this._assetReadiness = new Map();
+    this._trackVisualAsset("resource-depot-dirt-yard", preloadResourceDepotDirtYard(this), {
+      kind: KIND.RESOURCE_DEPOT, source: "grounding",
+    });
     this._doodads = new DoodadLayer({
       pixi: PIXI,
       understoryLayer: this.layers.doodadUnderstory,
@@ -1343,6 +1347,7 @@ export class Renderer {
     this._gpuShadowTimer = null;
     this._doodads?.destroy();
     this._doodads = null;
+    destroyResourceDepotDirtYard(this);
     destroyShorelineLayer(this);
     destroySandLayer(this);
     destroyGrassLayer(this, { releaseLighting: true });
