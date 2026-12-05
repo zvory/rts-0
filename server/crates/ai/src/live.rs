@@ -32,6 +32,7 @@ use rts_sim::game::Game;
 use rts_sim::protocol::{Snapshot, StartPayload};
 
 mod chat;
+mod dedupe;
 mod factions;
 mod mirror;
 mod opening;
@@ -312,6 +313,8 @@ pub struct AiController {
     active_attack_units: BTreeMap<u32, u32>,
     /// Jeff's AI V1.1: since when each attack-held unit has had no enemy near (`release_quiet_fights`).
     quiet_since: BTreeMap<u32, u32>,
+    /// Jeff's AI V1.1 (`dedupe`): the unit orders last sent, to drop repeated holds.
+    order_dedupe: dedupe::OrderDedupe,
     last_decision_trace: Option<AiDecisionTraceSnapshot>,
     last_rule_decision_tick: Option<u32>,
     last_debug_map_layers: Vec<ObserverMapAnalysisLayer>,
@@ -375,6 +378,7 @@ impl AiController {
             held_stage_units: BTreeSet::new(),
             active_attack_units: BTreeMap::new(),
             quiet_since: BTreeMap::new(),
+            order_dedupe: dedupe::OrderDedupe::default(),
             last_decision_trace: None,
             last_rule_decision_tick: None,
             last_debug_map_layers: Vec::new(),
@@ -452,6 +456,25 @@ impl AiController {
     }
 
     pub fn think(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
+        let snapshot = context.snapshot;
+        let tile_size = context.start.map.tile_size.max(1) as f32;
+        let commands = self.think_undeduped(context);
+        if crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id)
+            && !crate::ai_core::profiles::jeff_v1_1_feature_off("dedupe")
+            && !commands.is_empty()
+        {
+            return self.order_dedupe.filter(
+                self.player,
+                snapshot.tick,
+                tile_size,
+                snapshot,
+                commands,
+            );
+        }
+        commands
+    }
+
+    fn think_undeduped(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
         self.select_for_match(context.match_seed);
         if self.mirror.is_none() {
             let on = crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id)
