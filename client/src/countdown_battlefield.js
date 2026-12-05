@@ -12,7 +12,7 @@ import { createMinimapAnimation } from './renderer/rigs/minimap_animation.js';
 import { createMinimapUnitIconLoader } from './minimap_icon_image.js';
 import { liveUnitIconMarkupFor } from './renderer/rigs/unit_icon_sources.js';
 import { CAMERA, STATS } from './config.js';
-import { isUnit } from './protocol.js';
+import { isUnit, isResource } from './protocol.js';
 
 export function battlefieldPreferences(options) {
   return JSON.stringify([options.experimentalGraphicsEnabled === true,
@@ -82,12 +82,12 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
   void iconsReady.catch(() => {});
   // Each focused view covers a whole starting cluster; only admitted snapshot entities participate.
   const home = camera.snapshot();
-  let uncovered = entities.filter(entity => isUnit(entity.kind));
+  let uncovered = entities.filter(entity => !isResource(entity.kind));
   while (uncovered.length) {
     assertActive(signal);
     camera.focusAt(uncovered[0]);
     await renderUntilReady(world, renderer, signal);
-    const next = uncovered.filter(entity => !camera.containsProjected(entity, 0));
+    const next = uncovered.filter(entity => !camera.containsProjected({ x: entity.x, y: entity.y, heightPx: 0 }, 0));
     // A clamped edge focus must still make progress for unusually large entity bounds.
     uncovered = next.length < uncovered.length ? next : next.slice(1);
   }

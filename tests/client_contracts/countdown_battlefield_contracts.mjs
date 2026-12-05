@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Camera } from '../../client/src/camera.js';
 import { prepareCountdownBattlefield, battlefieldMatches, abortable } from '../../client/src/countdown_battlefield.js';
-import { claimCountdownBattlefield, createMatchBehindCountdown } from '../../client/src/countdown_preparation.js';
+import { claimCountdownBattlefield, createMatchBehindCountdown, prepareAppCountdown, releaseAppCountdown } from '../../client/src/countdown_preparation.js';
 import { RendererPreparationSlot } from '../../client/src/renderer/preparation_slot.js';
 import { msg } from '../../client/src/protocol.js';
 
@@ -87,5 +87,42 @@ world.destroy();
   assert.equal(gameScreen.style.visibility, 'hidden'); assert(gameScreen.inert); assert.equal(lobbyScreen.hidden, false);
   const match = {}; gate.resolve(match); assert.equal(await creating, match);
   assert.equal(gameScreen.style.visibility, ''); assert.equal(gameScreen.inert, false); assert.equal(lobbyScreen.hidden, true);
+}
+{
+  let cameras = 0, destroyed = 0;
+  const acknowledged = [], failures = [];
+  const slot = new RendererPreparationSlot({
+    onCountdownReady: id => acknowledged.push(id), onFailure: error => failures.push(error),
+    setTimer() { return 1; }, clearTimer() {},
+  });
+  const backendBundle = { createCamera(settings) { cameras++; return new Camera(0, 0, settings); } };
+  const owner = { renderer, backendBundle, attach() {}, mount() {}, destroy() { destroyed++; } };
+  const doc = {
+    defaultView: { addEventListener() {}, removeEventListener() {} },
+    createElement(tag) {
+      assert.equal(tag, 'div', 'a building-only starting roster needs no minimap portrait');
+      return { clientWidth: 640, clientHeight: 480, ownerDocument: doc, style: {}, setAttribute() {}, remove() {} };
+    },
+  };
+  const app = {
+    rendererBackendBundle: null, rendererPreparationSlot: slot,
+    net: { matchLoadReady() {} },
+    warmMatchRenderer: () => slot.warm(async () => owner, { compatibilityKey: 'pixi' }),
+  };
+  const framesBefore = frames.length;
+  prepareAppCountdown(app, {
+    countdownId: 24, durationMs: 3000,
+    preparation: { start, snapshot: { ...snapshot, entities: [
+      { id: 1, kind: 'resource_depot', owner: 1, x: 48, y: 48, hp: 100 },
+    ] } },
+  }, {
+    app: { clientWidth: 640, clientHeight: 480, appendChild() {} }, viewport: { ownerDocument: doc },
+  });
+  await slot.current.promise;
+  assert.deepEqual(failures, []);
+  assert.equal(cameras, 1, 'default App null backend uses the renderer preparation resolved backend');
+  assert.deepEqual(acknowledged, [24]);
+  assert.equal(frames.length - framesBefore, 4, 'admitted starting buildings receive a warm cluster pass before the final home pass');
+  releaseAppCountdown(app); assert.equal(destroyed, 1);
 }
 console.log('Countdown battlefield ownership, frozen presentation, readiness barriers and hidden adoption passed');

@@ -55,7 +55,7 @@ export function prepareAppCountdown(app, payload, dom) {
     const timeout = setTimeout(() => controller.abort(new Error('Battlefield preparation exceeded 20 seconds.')), Math.max(0, deadline - performance.now()));
     try {
       await abortable(prepareCountdownBattlefield(preparation, payload.preparation, {
-        backendBundle: app.rendererBackendBundle, options, surface, signal: controller.signal,
+        backendBundle: preparation.backendBundle || app.rendererBackendBundle, options, surface, signal: controller.signal,
       }), controller.signal);
     } finally {
       clearTimeout(timeout);
