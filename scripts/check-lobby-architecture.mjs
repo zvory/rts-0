@@ -58,7 +58,9 @@ const roomTaskChildLineBudgets = new Map(Object.entries({
 // Replay takeover wires frozen snapshot delivery and setup; projection stays in replay_branch.rs.
 // Lobby broadcasts expose one authoritative countdown flag for safe client version recovery.
 // Preferred-color negotiation is isolated in colors.rs; no simulation authority changes.
-const roomTaskTotalLineBudget = 6900;
+// Server-status occupancy shares the lobby-browser query arm (RoomEvent::Query, which shrank
+// room_task.rs); the room answers it in summary.rs and aggregation lives in room_queries.rs.
+const roomTaskTotalLineBudget = 6910;
 
 const lobbyRustFiles = listRustFiles(lobbySrc);
 

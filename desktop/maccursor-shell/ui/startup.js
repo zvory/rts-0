@@ -1,4 +1,8 @@
 export const LAST_PROFILE_KEY = "rts.desktop.lastProfile";
+export const SERVER_STATUS_PATH = "api/server-status";
+export const SERVER_STATUS_REFRESH_MS = 30_000;
+const SERVER_STATUS_TIMEOUT_MS = 5_000;
+const SERVER_STATUS_UNAVAILABLE = "Server info unavailable";
 
 function profileHasRequiredShape(profile) {
   return (
@@ -122,6 +126,126 @@ export function formatStartupFailure(failure) {
   return failure.url ? `${failure.message} (${failure.url})` : failure.message;
 }
 
+export function serverStatusUrl(profile) {
+  return new URL(SERVER_STATUS_PATH, profile.url).href;
+}
+
+function nonNegativeInteger(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function positiveTimestamp(value) {
+  return Number.isSafeInteger(value) && value > 0 ? value : null;
+}
+
+/** Validate a `/api/server-status` body; returns null when it is not the expected shape. */
+export function parseServerStatus(value) {
+  if (!value || typeof value !== "object") return null;
+  const version = typeof value.version === "string" ? value.version.trim() : "";
+  const inLobby = nonNegativeInteger(value.players?.inLobby);
+  const inGame = nonNegativeInteger(value.players?.inGame);
+  if (!version || inLobby === null || inGame === null) return null;
+  return {
+    version,
+    deployedAtUnixMs: positiveTimestamp(value.deployedAtUnixMs),
+    startedAtUnixMs: positiveTimestamp(value.startedAtUnixMs),
+    players: { inLobby, inGame },
+  };
+}
+
+export function formatServerTime(unixMs, { locale, timeZone } = {}) {
+  return new Date(unixMs).toLocaleString(locale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+    ...(timeZone ? { timeZone } : {}),
+  });
+}
+
+/** "Updated <deploy time> · Version <build>"; falls back to the process start time. */
+export function formatBuildLine(status, timeOptions) {
+  const parts = [];
+  if (status.deployedAtUnixMs) {
+    parts.push(`Updated ${formatServerTime(status.deployedAtUnixMs, timeOptions)}`);
+  } else if (status.startedAtUnixMs) {
+    parts.push(`Running since ${formatServerTime(status.startedAtUnixMs, timeOptions)}`);
+  }
+  parts.push(`Version ${status.version}`);
+  return parts.join(" · ");
+}
+
+export function formatPlayersLine(players) {
+  const inGame =
+    players.inGame === 1 ? "1 player in a game" : `${players.inGame} players in games`;
+  const inLobby = players.inLobby === 1 ? "1 in a lobby" : `${players.inLobby} in lobbies`;
+  return `${inGame} · ${inLobby}`;
+}
+
+export async function fetchServerStatus(root, profile, timeoutMs = SERVER_STATUS_TIMEOUT_MS) {
+  if (typeof root?.fetch !== "function") throw new Error("Network access is unavailable.");
+  const controller =
+    typeof root.AbortController === "function" ? new root.AbortController() : null;
+  const timer = controller ? root.setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const response = await root.fetch(serverStatusUrl(profile), {
+      cache: "no-store",
+      credentials: "omit",
+      signal: controller?.signal,
+    });
+    if (!response.ok) throw new Error(`Server status returned HTTP ${response.status}.`);
+    const status = parseServerStatus(await response.json());
+    if (!status) throw new Error("Server status response was not recognized.");
+    return status;
+  } finally {
+    if (timer !== null) root.clearTimeout(timer);
+  }
+}
+
+function renderServerStatus(button, status, timeOptions) {
+  const build = button.querySelector(".profile-build");
+  const players = button.querySelector(".profile-players");
+  if (!build || !players) return;
+  if (status) {
+    build.textContent = formatBuildLine(status, timeOptions);
+    players.textContent = formatPlayersLine(status.players);
+    players.hidden = false;
+    button.dataset.serverStatus = "ok";
+  } else {
+    build.textContent = SERVER_STATUS_UNAVAILABLE;
+    players.textContent = "";
+    players.hidden = true;
+    button.dataset.serverStatus = "unavailable";
+  }
+}
+
+/** Fetch every channel's status once; each button renders as soon as its own server answers. */
+export async function refreshServerStatuses(list, root, profiles, timeOptions) {
+  await Promise.all(
+    profiles.map(async (profile) => {
+      const button = Array.from(list.querySelectorAll(".profile-option")).find(
+        (candidate) => candidate.dataset.profileId === profile.id,
+      );
+      if (!button) return;
+      let status = null;
+      try {
+        status = await fetchServerStatus(root, profile);
+      } catch {}
+      renderServerStatus(button, status, timeOptions);
+    }),
+  );
+}
+
+function startServerStatusPolling(list, root, profiles) {
+  const refresh = () => void refreshServerStatuses(list, root, profiles);
+  refresh();
+  if (typeof root?.setInterval === "function") {
+    root.setInterval(refresh, SERVER_STATUS_REFRESH_MS);
+  }
+}
+
 function createProfileButton(doc, root, profile, selectedId, statusEl) {
   const button = doc.createElement("button");
   button.type = "button";
@@ -141,11 +265,23 @@ function createProfileButton(doc, root, profile, selectedId, statusEl) {
   url.className = "profile-url";
   url.textContent = parseProfileUrl(profile.url)?.hostname || profile.url;
 
+  const build = doc.createElement("p");
+  build.className = "profile-build";
+  build.textContent = "Checking server...";
+
+  const players = doc.createElement("p");
+  players.className = "profile-players";
+  players.hidden = true;
+
+  const details = doc.createElement("span");
+  details.className = "profile-details";
+  details.append(url, build, players);
+
   const action = doc.createElement("span");
   action.className = "profile-action";
   action.textContent = "Open";
 
-  button.append(title, summary, url, action);
+  button.append(title, summary, details, action);
   button.addEventListener("click", () => {
     storeLastProfileId(root?.localStorage, profile.id);
     setStatus(statusEl, `Opening ${profile.label}...`);
@@ -234,6 +370,7 @@ export function initStartup(doc = document, root = globalThis) {
   for (const profile of profiles) {
     list.append(createProfileButton(doc, root, profile, selectedId, status));
   }
+  startServerStatusPolling(list, root, profiles);
   if (invalidProfiles.length > 0) {
     const message = "One release channel has an invalid URL and was hidden.";
     setStatus(status, message, "error");
