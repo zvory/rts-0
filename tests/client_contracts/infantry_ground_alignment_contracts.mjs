@@ -78,10 +78,12 @@ for (const setupState of ['deployed','setting_up','tearing_down']) {
 }
 
 // Sword Disciples use their unchanged legacy oval, including its offset centre.
-const {STRIP:sword}=await import('../../client/src/renderer/rigs/sword_disciple_cardinal_candidate_metadata.js');
+const {_experimentalRiflemanFrameStrip:swordRoute}=await import('../../client/src/renderer/experimental_graphics.js');
 const {WARRIOR_PNG_FRAME_STRIP:classicSword}=await import('../../client/src/renderer/rigs/warrior_png_strip.js');
 const {infantryFrameAlignmentY,infantryGroundShadowAlignmentY,isDirectionalInfantryStrip}=await import('../../client/src/renderer/rigs/infantry_ground_alignment.js');
 const swordsman={id:1,kind:'warrior',x:400,y:300,state:'idle'};
+const {strip:sword}=swordRoute.call({_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>({})},swordsman);
+assert(sword.frameCount>=48,'grounding covers the active production attack family as well as idle/run');
 const swordRing=_ringRadius.call({_experimentalRiflemanFrameStrip:()=>({strip:sword})},swordsman);
 const swordGround=infantryGroundAnchor(swordsman);
 assert(Math.abs(swordGround.y-swordsman.y-swordRing.cy-swordRing.ry)<1e-9,'Sword Disciple uses bottom of its unchanged selection oval');
