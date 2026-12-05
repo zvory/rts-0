@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { TERRAIN } from "../../client/src/protocol.js";
 import { shorelineField, reconcileShorelineLayer, destroyShorelineLayer } from "../../client/src/renderer/shoreline.js";
 import { getVisualProfile, resolveVisualProfileLaunch } from "../../client/src/visual_profiles.js";
 import { installFakePixi } from "./pixi_fakes.mjs";
+
+const SAMPLES = 8;
+const RANGE = 128;
 
 assert.equal(resolveVisualProfileLaunch(null).profile,null);
 for(let i=1;i<=3;i++) assert.equal(getVisualProfile(`shoreline-study-${i}`).shorelineTechnique,i);
@@ -45,4 +49,73 @@ try {
  reconcileShorelineLayer(renderer);
  destroyShorelineLayer(renderer);
 } finally { restore(); }
-console.log("shoreline study contracts passed");
+// Exhaust all grass/rock/water 2x2 maps, including all-water, all-cliff, no-water,
+// no-walkable-land and equal-distance banks, with experimental cliffs both on and off.
+for (let encoded = 0; encoded < 3 ** 4; encoded++) {
+ const terrain = Array.from({length:4}, (_, index) => Math.floor(encoded / 3 ** index) % 3);
+ for (const experimental of [false,true]) {
+  const candidate = {width:2,height:2,tileSize:32,terrain,
+   ...(experimental ? {cliffGroundMap:{}} : {})};
+  assert.deepEqual(shorelineField(candidate),originalShorelineField(candidate),
+   `shoreline RGBA parity for terrain ${terrain}, experimental=${experimental}`);
+ }
+}
+// Larger deterministic fields exercise longer diagonals and clamped distance channels.
+let seed = 192837;
+for (let sample = 0; sample < 12; sample++) {
+ const width = 5 + sample, height = 4 + sample % 5;
+ const terrain = Array.from({length:width*height}, () => {
+  seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+  return sample % 2 ? (seed % 2 ? TERRAIN.GRASS : TERRAIN.WATER) : seed % 3;
+ });
+ for (const experimental of [false,true]) {
+  const candidate = {width,height,tileSize:32,terrain,
+   ...(experimental ? {cliffGroundMap:{}} : {})};
+  assert.deepEqual(shorelineField(candidate),originalShorelineField(candidate),
+   `shoreline RGBA parity for deterministic field ${sample}, experimental=${experimental}`);
+ }
+}
+console.log("shoreline study contracts passed (186 exact RGBA parity comparisons)");
+
+// Frozen pre-shortcut field builder: preserve every RGBA byte, including cliff/water ties.
+function distanceTo(mask, width, height, target) {
+ const d=Float32Array.from(mask, value => value===target ? 0 : 1e6);
+ for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
+  const i=y*width+x;
+  if(x) d[i]=Math.min(d[i],d[i-1]+1);
+  if(y) d[i]=Math.min(d[i],d[i-width]+1);
+  if(x&&y) d[i]=Math.min(d[i],d[i-width-1]+Math.SQRT2);
+  if(x+1<width&&y) d[i]=Math.min(d[i],d[i-width+1]+Math.SQRT2);
+ }
+ for(let y=height-1;y>=0;y--) for(let x=width-1;x>=0;x--) {
+  const i=y*width+x;
+  if(x+1<width) d[i]=Math.min(d[i],d[i+1]+1);
+  if(y+1<height) d[i]=Math.min(d[i],d[i+width]+1);
+  if(x&&y+1<height) d[i]=Math.min(d[i],d[i+width-1]+Math.SQRT2);
+  if(x+1<width&&y+1<height) d[i]=Math.min(d[i],d[i+width+1]+Math.SQRT2);
+ }
+ return d;
+}
+
+function originalShorelineField(map) {
+ const width=map.width*SAMPLES, height=map.height*SAMPLES;
+ const mask=new Uint8Array(width*height);
+ for(let y=0;y<height;y++) for(let x=0;x<width;x++)
+  mask[y*width+x]=Number(map.terrain[Math.floor(y/SAMPLES)*map.width+Math.floor(x/SAMPLES)]===TERRAIN.WATER);
+ const toLand=distanceTo(mask,width,height,0), toWater=distanceTo(mask,width,height,1);
+ const cliff=new Uint8Array(mask.length),walkLand=new Uint8Array(mask.length);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++) {
+  const i=y*width+x,code=map.terrain[Math.floor(y/SAMPLES)*map.width+Math.floor(x/SAMPLES)];
+  cliff[i]=Number(!!map.cliffGroundMap&&code===TERRAIN.ROCK);walkLand[i]=Number(code!==TERRAIN.WATER&&(!map.cliffGroundMap||code!==TERRAIN.ROCK));
+ }
+ const toCliff=distanceTo(cliff,width,height,1),toWalkLand=distanceTo(walkLand,width,height,1);
+ const pixels=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<mask.length;i++) {
+  const signed=(mask[i] ? toLand[i]-.5 : .5-toWater[i])*map.tileSize/SAMPLES;
+  pixels[i*4]=Math.round((Math.max(-RANGE,Math.min(RANGE,signed))+RANGE)/256*255);
+  pixels[i*4+1]=mask[i]*255;
+  pixels[i*4+2]=(cliff[i] || (mask[i] && toCliff[i]<toWalkLand[i]))?255:0;
+  pixels[i*4+3]=255;
+ }
+ return {width,height,pixels};
+}
