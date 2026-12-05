@@ -463,7 +463,7 @@ export function selectSuites(files) {
 
     if (normalized.startsWith("tests/") && normalized !== "tests/select-suites.mjs") {
       addAll(suites, ["node-server-integration", "node-regression", "node-ai-integration"]);
-      if (normalized.includes("client") || normalized.includes("minimap")) {
+      if (normalized.includes("client") || normalized.includes("minimap") || normalized === "tests/countdown_battlefield_browser.mjs") {
         addAll(suites, ["node-minimap-input-contracts", "client-smoke"]);
       }
     }
@@ -549,6 +549,7 @@ function verify() {
     [["server/crates/ai/src/ai_core/profiles.rs"], ["nextest-ai", "node-ai-integration", "node-team-integration", "full-ai"]],
     [["server/src/lobby/room_task.rs"], ["nextest-server", "node-server-integration", "node-regression", "node-ai-integration", "node-team-integration", "client-smoke"]],
     [["client/src/match.js"], ["client-architecture", "js-protocol-contracts", "node-minimap-input-contracts", "client-smoke"]],
+    [["tests/countdown_battlefield_browser.mjs"], ["node-minimap-input-contracts", "client-smoke"]],
     [["client/src/config.js"], ["nextest-rules", "nextest-sim", "nextest-server", "faction-assumptions", "faction-catalog-parity", "js-protocol-contracts", "client-architecture", "client-smoke"]],
     [["client/src/config/rules_mirror.js"], ["nextest-rules", "nextest-sim", "js-protocol-contracts", "client-architecture", "client-smoke"]],
     [["client/src/config/factions.js"], ["nextest-rules", "nextest-sim", "faction-assumptions", "faction-catalog-parity", "js-protocol-contracts", "client-architecture", "client-smoke"]],
