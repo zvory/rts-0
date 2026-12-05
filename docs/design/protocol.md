@@ -82,7 +82,7 @@ It has no research requirement, cost, or cooldown.
 | `setPreferredColor` | `color: string \| null` | Save the sender’s palette preference in a normal lobby. Only the eight `PLAYER_PALETTE` hex strings or null are accepted. Spectators may save a preference but do not reserve colors. Active humans with the same preference compete by a server-generated random priority fixed for their connection; retransmitting or changing the preference cannot reroll it. Reserve preferred winners first, then assign remaining humans the first free palette colors in join order, with AIs using the remaining palette order. Lobby and match start share the resolved colors. Countdown, in-game, and post-match replay requests save the preference for the next lobby without recoloring the starting match, running match, or replay. The client also persists preferences locally and resends them after joining. |
 | `setName`  | `name: string` | Update the sender's display name while still in the lobby. The server trims and bounds the value with the same rules as `join`, broadcasts the updated roster, and ignores the request during countdown or after match start. |
 | `ready`    | `ready: bool` | Toggle ready state in the lobby. |
-| `matchLoadReady` | `countdownId: u32` | Confirm preparation for the exact active countdown. When `matchCountdown.preparation` is present, this means the actual frozen starting battlefield has been rendered with its starting assets and team colours ready. A renderer-only acknowledgment is insufficient. Stale ids, spectators, and requests outside countdown are ignored. |
+| `matchLoadReady` | `countdownId: u32`, `ready?: bool` (default `true`) | Confirm preparation for the exact active countdown. When `matchCountdown.preparation` is present, this means the actual frozen starting battlefield has been rendered with its starting assets and team colours ready. A renderer-only acknowledgment is insufficient. `ready: false` revokes a previous acknowledgment when settings or viewport changes invalidate preparation; the client acknowledges again only after the replacement is ready. Stale ids, spectators, requests outside countdown, and acknowledgments at or beyond the preparation deadline are ignored. |
 | `start`    | — | Host asks to start the match (only honored from the room host). In a persisted replay staging lobby, host `start` begins replay playback immediately when at least one spectator is present and deploy drain is not blocking new sessions; ready/team/map/AI checks do not apply. |
 | `setTeamPreset` | `preset: string` | Deprecated compatibility command. The server ignores it; lobby teams are host-managed slots. |
 | `setTeam` | `id: u32`, `teamId: u32` | Host assigns an active human or AI lobby seat to team `1..=4` (lobby phase only, host-only). Unknown ids, spectators, team id `0`, and team ids outside the supported range are ignored. |
@@ -546,6 +546,9 @@ launch bookkeeping and match-history timing begin at promotion. Preparation is d
 cancellation, active-player departure, timeout, drain, or reset. A canceled countdown cannot be
 acknowledged or adopted by a later attempt. Preparation remains hidden and command-free on the
 client; it is not an early `start` message and does not change lobby or gameplay authority.
+Viewport and display-setting changes invalidate the client's prepared scene and revoke its
+readiness before rebuilding. Readiness updates are scoped to the same nonzero countdown id;
+they cannot pause a match that has already begun.
 
 ### 2.3 `start` payload
 Sent when a live match begins and when replay playback is rebuilt, including after replay seeks. Carries static match metadata and recipient-scoped capabilities for that start.

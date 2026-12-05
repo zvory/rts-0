@@ -26,7 +26,7 @@ const allowedLabMutationFiles = new Set([
 ]);
 const roomTaskRootBudget = {
   file: "room_task.rs",
-  maxLines: 565,
+  maxLines: 575,
 };
 const roomTaskChildLineBudgets = new Map(Object.entries({
   "room_task/branch.rs": 340,
@@ -59,7 +59,8 @@ const roomTaskChildLineBudgets = new Map(Object.entries({
 // Replay takeover wires frozen snapshot delivery and setup; projection stays in replay_branch.rs.
 // Lobby broadcasts expose one authoritative countdown flag for safe client version recovery.
 // Preferred-color negotiation is isolated in colors.rs; no simulation authority changes.
-const roomTaskTotalLineBudget = 6900;
+// Frozen countdown preparation owns one pending world and readiness deadlines in the room actor.
+const roomTaskTotalLineBudget = 7075;
 
 const lobbyRustFiles = listRustFiles(lobbySrc);
 
