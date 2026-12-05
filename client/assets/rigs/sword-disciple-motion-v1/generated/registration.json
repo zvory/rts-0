@@ -1,0 +1,304 @@
+{
+  "modelRunFrames": [
+    3,
+    5,
+    8,
+    10
+  ],
+  "runFramesPerSecond": 5,
+  "runLayout": "direction-major",
+  "idleAndAttackSource": "../../sword-disciple-attack-sequence-review-v1/generated",
+  "runSource": "../../sword-disciple-run-cycle-review-v1/generated-moving",
+  "sourceMapping": [
+    {
+      "family": "attack",
+      "frame": 0
+    },
+    {
+      "family": "attack",
+      "frame": 1
+    },
+    {
+      "family": "attack",
+      "frame": 2
+    },
+    {
+      "family": "attack",
+      "frame": 3
+    },
+    {
+      "family": "attack",
+      "frame": 4
+    },
+    {
+      "family": "attack",
+      "frame": 5
+    },
+    {
+      "family": "attack",
+      "frame": 6
+    },
+    {
+      "family": "attack",
+      "frame": 7
+    },
+    {
+      "family": "run",
+      "frame": 8
+    },
+    {
+      "family": "run",
+      "frame": 9
+    },
+    {
+      "family": "run",
+      "frame": 10
+    },
+    {
+      "family": "run",
+      "frame": 11
+    },
+    {
+      "family": "run",
+      "frame": 12
+    },
+    {
+      "family": "run",
+      "frame": 13
+    },
+    {
+      "family": "run",
+      "frame": 14
+    },
+    {
+      "family": "run",
+      "frame": 15
+    },
+    {
+      "family": "run",
+      "frame": 16
+    },
+    {
+      "family": "run",
+      "frame": 17
+    },
+    {
+      "family": "run",
+      "frame": 18
+    },
+    {
+      "family": "run",
+      "frame": 19
+    },
+    {
+      "family": "run",
+      "frame": 20
+    },
+    {
+      "family": "run",
+      "frame": 21
+    },
+    {
+      "family": "run",
+      "frame": 22
+    },
+    {
+      "family": "run",
+      "frame": 23
+    },
+    {
+      "family": "run",
+      "frame": 24
+    },
+    {
+      "family": "run",
+      "frame": 25
+    },
+    {
+      "family": "run",
+      "frame": 26
+    },
+    {
+      "family": "run",
+      "frame": 27
+    },
+    {
+      "family": "run",
+      "frame": 28
+    },
+    {
+      "family": "run",
+      "frame": 29
+    },
+    {
+      "family": "run",
+      "frame": 30
+    },
+    {
+      "family": "run",
+      "frame": 31
+    },
+    {
+      "family": "run",
+      "frame": 32
+    },
+    {
+      "family": "run",
+      "frame": 33
+    },
+    {
+      "family": "run",
+      "frame": 34
+    },
+    {
+      "family": "run",
+      "frame": 35
+    },
+    {
+      "family": "run",
+      "frame": 36
+    },
+    {
+      "family": "run",
+      "frame": 37
+    },
+    {
+      "family": "run",
+      "frame": 38
+    },
+    {
+      "family": "run",
+      "frame": 39
+    },
+    {
+      "family": "attack",
+      "frame": 16
+    },
+    {
+      "family": "attack",
+      "frame": 17
+    },
+    {
+      "family": "attack",
+      "frame": 18
+    },
+    {
+      "family": "attack",
+      "frame": 19
+    },
+    {
+      "family": "attack",
+      "frame": 20
+    },
+    {
+      "family": "attack",
+      "frame": 21
+    },
+    {
+      "family": "attack",
+      "frame": 22
+    },
+    {
+      "family": "attack",
+      "frame": 23
+    },
+    {
+      "family": "attack",
+      "frame": 24
+    },
+    {
+      "family": "attack",
+      "frame": 25
+    },
+    {
+      "family": "attack",
+      "frame": 26
+    },
+    {
+      "family": "attack",
+      "frame": 27
+    },
+    {
+      "family": "attack",
+      "frame": 28
+    },
+    {
+      "family": "attack",
+      "frame": 29
+    },
+    {
+      "family": "attack",
+      "frame": 30
+    },
+    {
+      "family": "attack",
+      "frame": 31
+    },
+    {
+      "family": "attack",
+      "frame": 32
+    },
+    {
+      "family": "attack",
+      "frame": 33
+    },
+    {
+      "family": "attack",
+      "frame": 34
+    },
+    {
+      "family": "attack",
+      "frame": 35
+    },
+    {
+      "family": "attack",
+      "frame": 36
+    },
+    {
+      "family": "attack",
+      "frame": 37
+    },
+    {
+      "family": "attack",
+      "frame": 38
+    },
+    {
+      "family": "attack",
+      "frame": 39
+    },
+    {
+      "family": "attack",
+      "frame": 40
+    },
+    {
+      "family": "attack",
+      "frame": 41
+    },
+    {
+      "family": "attack",
+      "frame": 42
+    },
+    {
+      "family": "attack",
+      "frame": 43
+    },
+    {
+      "family": "attack",
+      "frame": 44
+    },
+    {
+      "family": "attack",
+      "frame": 45
+    },
+    {
+      "family": "attack",
+      "frame": 46
+    },
+    {
+      "family": "attack",
+      "frame": 47
+    }
+  ],
+  "retainedSourcePixelsOriginsBoundsScaleAndContactsExactly": true,
+  "shadowFacing": "Preserve horizontal idle footprint and attack registration; run headings match approved ordinary movement preview."
+}
