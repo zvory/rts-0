@@ -72,7 +72,7 @@ assert.equal(route.call(renderer,subject,recoil),null,'normal graphics remains u
 for(let d=0;d<8;d++) {
   const facing=-Math.PI/2+d*Math.PI/4;
   const entity={...subject,state:STATE.ATTACK,facing:facing+Math.PI/2,weaponFacing:facing};
-  for(const[elapsed,phase]of [[0,0],[179,0],[180,1],[359,1],[360,2],[539,2],[540,3],[719,3]]) {
+  for(const[elapsed,phase]of [[0,0],[100,0],[180,1],[300,1],[360,2],[480,2],[540,3],[719,3]]) {
     const cycle=sampleWeaponRecoilCycle(KIND.WARRIOR,elapsed,WEAPON_KIND.WARRIOR_SWORD);
     const context={now:elapsed,frameStripMoving:true,recoilProgress:cycle.progress,recoilPhase:cycle.phase,recoilWeaponKind:WEAPON_KIND.WARRIOR_SWORD};
     assert.equal(frameStripFrameIndex(STRIP,entity,context),16+phase*8+d,

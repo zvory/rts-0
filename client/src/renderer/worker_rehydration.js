@@ -102,6 +102,7 @@ export function compatibilityState(record) {
   const previousById = new Map();
   const recoilById = new Map();
   const coaxRecoilById = new Map();
+  const coaxRecoilPhaseById = new Map();
   const recoilPhaseById = new Map();
   const recoilKindById = new Map();
   for (const pose of record?.poses || []) {
@@ -109,6 +110,7 @@ export function compatibilityState(record) {
     if (pose.previous) previousById.set(pose.id, pose.previous);
     if (pose.recoil) recoilById.set(pose.id, pose.recoil);
     if (pose.coaxRecoil) coaxRecoilById.set(pose.id, pose.coaxRecoil);
+    if (Number.isFinite(pose.coaxRecoilPhase)) coaxRecoilPhaseById.set(pose.id, pose.coaxRecoilPhase);
     if (pose.recoilPhase) recoilPhaseById.set(pose.id, pose.recoilPhase);
     if (pose.recoilKind) recoilKindById.set(pose.id, pose.recoilKind);
   }
@@ -118,7 +120,8 @@ export function compatibilityState(record) {
     _prevById: previousById,
     weaponRecoil: (id, kind, now, weaponKind) =>
       (weaponKind === WEAPON_KIND.TANK_COAX ? coaxRecoilById : recoilById).get(id) || 0,
-    weaponRecoilPhase: (id) => recoilPhaseById.get(id) || 0,
+    weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === WEAPON_KIND.TANK_COAX
+      ? coaxRecoilPhaseById.get(id) : recoilPhaseById.get(id) || 0,
     weaponRecoilKind: (id) => recoilKindById.get(id),
   };
 }

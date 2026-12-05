@@ -445,7 +445,8 @@ function buildStateFacade(frame, entities, rememberedBuildings, trenches, feedba
     _prevById: legacy.previousById,
     weaponRecoil: (id, kind, now, weaponKind) =>
       (weaponKind === WEAPON_KIND.TANK_COAX ? legacy.coaxRecoilById : legacy.recoilById).get(id) ?? 0,
-    weaponRecoilPhase: (id) => legacy.recoilPhaseById.get(id) ?? 0,
+    weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === WEAPON_KIND.TANK_COAX
+      ? legacy.coaxRecoilPhaseById.get(id) : legacy.recoilPhaseById.get(id) ?? 0,
     weaponRecoilKind: (id) => legacy.recoilKindById.get(id),
     isFeedbackOwner: feedback.isFeedbackOwner,
     isOwnOwner: (owner) => relationship(owner) === "own" || feedback.isFeedbackOwner(owner),
@@ -459,6 +460,7 @@ function snapshotLegacyState(state, entities, now, profiler) {
   const previousById = new Map();
   const recoilById = new Map();
   const coaxRecoilById = new Map();
+  const coaxRecoilPhaseById = new Map();
   const recoilPhaseById = new Map();
   const recoilKindById = new Map();
   for (const entity of entities) {
@@ -475,6 +477,9 @@ function snapshotLegacyState(state, entities, now, profiler) {
       }
       if (typeof state?.weaponRecoilPhase === "function") {
         recoilPhaseById.set(entity.id, finiteNumber(state.weaponRecoilPhase(entity.id, entity.kind, now), 0));
+        if (entity.kind === KIND.TANK) {
+          coaxRecoilPhaseById.set(entity.id, state.weaponRecoilPhase(entity.id, entity.kind, now, WEAPON_KIND.TANK_COAX));
+        }
       }
       if (recoil > 0 && typeof state?.weaponRecoilKind === "function") {
         const weaponKind = state.weaponRecoilKind(entity.id);
@@ -490,6 +495,7 @@ function snapshotLegacyState(state, entities, now, profiler) {
     previousById,
     recoilById,
     coaxRecoilById,
+    coaxRecoilPhaseById,
     recoilPhaseById,
     recoilKindById,
   };
@@ -500,6 +506,7 @@ function materializeLegacySnapshot(record) {
   const previousById = new Map();
   const recoilById = new Map();
   const coaxRecoilById = new Map();
+  const coaxRecoilPhaseById = new Map();
   const recoilPhaseById = new Map();
   const recoilKindById = new Map();
   for (const pose of record?.poses || []) {
@@ -507,6 +514,7 @@ function materializeLegacySnapshot(record) {
     copyPose(previousById, pose.id, pose.previous);
     if (Number.isFinite(pose.recoil)) recoilById.set(pose.id, pose.recoil);
     if (Number.isFinite(pose.coaxRecoil)) coaxRecoilById.set(pose.id, pose.coaxRecoil);
+    if (Number.isFinite(pose.coaxRecoilPhase)) coaxRecoilPhaseById.set(pose.id, pose.coaxRecoilPhase);
     if (Number.isFinite(pose.recoilPhase)) recoilPhaseById.set(pose.id, pose.recoilPhase);
     if (pose.recoilKind) recoilKindById.set(pose.id, pose.recoilKind);
   }
@@ -516,6 +524,7 @@ function materializeLegacySnapshot(record) {
     previousById,
     recoilById,
     coaxRecoilById,
+    coaxRecoilPhaseById,
     recoilPhaseById,
     recoilKindById,
   };

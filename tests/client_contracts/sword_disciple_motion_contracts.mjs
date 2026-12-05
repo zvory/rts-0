@@ -1,3 +1,4 @@
+// Neutral-id samples below verify authored phase order; formation timing is covered in frame_strip_runtime_contracts.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -55,7 +56,7 @@ for(const layer of ['fixed','paint','neutral']) {
 }
 const subject={id:1,kind:KIND.WARRIOR,state:STATE.IDLE,x:100,y:200};
 for(let d=0;d<8;d++) {
-  const facing=-Math.PI/2+d*Math.PI/4,entity={...subject,facing,weaponFacing:facing};
+  const facing=-Math.PI/2+d*Math.PI/4,entity={...subject,id:undefined,facing,weaponFacing:facing};
   assert.equal(frameStripFrameIndex(STRIP,entity,{frameStripMoving:false}),d);
   assert.equal(STRIP.groundContactFacingByFrame[d],0,'idle contact stays horizontal');
   for(const state of [STATE.IDLE,STATE.MOVE,STATE.ATTACK])for(let phase=0;phase<4;phase++)for(const loop of [0,1,100]) {

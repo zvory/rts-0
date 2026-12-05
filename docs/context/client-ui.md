@@ -4,7 +4,7 @@ Rendering, input, HUD and lobby.
 
 ## Read first
 - [Building art](../design/building-sprite-generation.md).
-- Sprites: [workflow](../design/unit-sprite-generation.md), [3D pose guides](../design/unit-pose-guides.md).
+- Sprites: [cardinal seed](../design/unit-sprite-generation.md), [models](../design/unit-pose-guides.md).
 - [Architecture](../design/architecture.md) — client section
 - [docs/design/client-ui.md](../design/client-ui.md) — contracts in §4.1 and Pixi
   behavior in §4.2, Cultivator items/Cosmic Energy, and Client version guard

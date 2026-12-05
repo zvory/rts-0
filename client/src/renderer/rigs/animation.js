@@ -1,3 +1,4 @@
+import { unitRecoilProgress } from "./unit_animation_timing.js";
 import { HARVEST_TICKS, STATS, TICK_HZ, EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
 import { ABILITY, KIND, SETUP, STATE, WEAPON_KIND } from "../../protocol.js";
 import { angleLerp, clamp01, hexToInt, polar, recoilVector, smoothstep01, tankBodyVisual, weaponRecoilOffset } from "../shared.js";
@@ -45,20 +46,26 @@ export function createRigRenderContext(entity, {
 } = {}) {
   const facing = finite(entity.facing, 0);
   const weaponFacing = finite(entity.weaponFacing, facing);
-  const recoilProgress = typeof state.weaponRecoil === "function"
+  const rawRecoilProgress = typeof state.weaponRecoil === "function"
     ? clamp01(state.weaponRecoil(entity.id, entity.kind, now))
     : clamp01(entity.recoilProgress ?? 0);
   const recoilPhase = typeof state.weaponRecoilPhase === "function"
     ? clamp01(state.weaponRecoilPhase(entity.id, entity.kind, now))
-    : clamp01(entity.recoilPhase ?? (recoilProgress > 0 ? 1 - recoilProgress : 0));
+    : clamp01(entity.recoilPhase ?? (rawRecoilProgress > 0 ? 1 - rawRecoilProgress : 0));
+  // Keep event phase raw for shot reconstruction; vary only the drawn recovery.
+  const recoilProgress = unitRecoilProgress(entity, rawRecoilProgress, recoilPhase);
   const recoilWeaponKind = typeof state.weaponRecoilKind === "function"
     ? state.weaponRecoilKind(entity.id)
     : undefined;
   const recoilPx = weaponRecoilOffset(entity.kind, recoilProgress);
   const commanderFacing = finite(entity.commanderFacing, weaponFacing);
-  const commanderRecoil = entity.kind === KIND.TANK
-    ? weaponRecoilOffset(KIND.SCOUT_CAR, state.weaponRecoil?.(entity.id, entity.kind, now, WEAPON_KIND.TANK_COAX) ?? 0)
-    : 0;
+  const coaxProgress = entity.kind === KIND.TANK
+    ? clamp01(state.weaponRecoil?.(entity.id, entity.kind, now, WEAPON_KIND.TANK_COAX) ?? 0) : 0;
+  const coaxPhase = entity.kind === KIND.TANK
+    ? state.weaponRecoilPhase?.(entity.id, entity.kind, now, WEAPON_KIND.TANK_COAX)
+      ?? (coaxProgress > 0 ? 1 - coaxProgress : 0) : 0;
+  const commanderRecoil = weaponRecoilOffset(KIND.SCOUT_CAR,
+    unitRecoilProgress(entity, coaxProgress, coaxPhase));
   const setup = setupVisual ?? defaultSetupVisual(entity);
   const deploy = clamp01(setup.prongFactor);
   const weaponVisualFacing = visualWeaponFacing(entity.kind, facing, weaponFacing, deploy);

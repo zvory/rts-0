@@ -1,3 +1,4 @@
+import { unitLoopFrame, unitFiringPhase } from "./unit_animation_timing.js";
 import {WEAPON_KIND} from '../../protocol.js';
 const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
 // Facing, page selection and animation share one snapshot-aware rule.
@@ -35,9 +36,9 @@ export function panzerfaustCardinalFrame(instance,entity,context={}){
  instance.poseDirection=direction;
  const base=loaded?direction*15:60+direction*9;let pose=0;
  if(winding)pose=9+Math.min(3,Math.floor(clamp(entity.panzerfaustWindupProgress)*4));
- else if(launcherShot)pose=clamp(context.recoilPhase)<.35?13:14;
- else if(moving&&!context.occupiedTrench)pose=1+Math.floor(now/180)%4;
- else if(firing&&context.recoilWeaponKind===WEAPON_KIND.RIFLEMAN_RIFLE)pose=clamp(context.recoilPhase)<.3?7:clamp(context.recoilPhase)<.85?8:6;
+ else if(launcherShot)pose=unitFiringPhase(entity, context.recoilPhase)<.35?13:14;
+ else if(moving&&!context.occupiedTrench)pose=1+unitLoopFrame(entity, now, 180, 4);
+ else if(firing&&context.recoilWeaponKind===WEAPON_KIND.RIFLEMAN_RIFLE)pose=unitFiringPhase(entity, context.recoilPhase)<.3?7:unitFiringPhase(entity, context.recoilPhase)<.85?8:6;
  else if(context.occupiedTrench)pose=6;
  else if(entity.targetId!=null){
   if(instance.cardinalRifleTarget!==entity.targetId){instance.cardinalRifleTarget=entity.targetId;instance.cardinalRifleReadyAt=now;}

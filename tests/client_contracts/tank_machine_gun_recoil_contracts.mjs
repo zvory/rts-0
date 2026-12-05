@@ -3,6 +3,8 @@ import { KIND, WEAPON_KIND } from "../../client/src/protocol.js";
 import { createLiveRigDefinitions } from "../../client/src/renderer/rigs/live_routing.js";
 import { createRigRenderContext, sampleRigAnimation, transformedRigAnchorPoint } from "../../client/src/renderer/rigs/animation.js";
 
+import { compatibilityState } from "../../client/src/renderer/worker_rehydration.js";
+
 const fixedNow = 1000;
 {
   const definition = createLiveRigDefinitions().get(KIND.TANK);
@@ -25,4 +27,23 @@ const fixedNow = 1000;
     assert.ok(Math.abs(firingMuzzle.y - muzzle.y + Math.sin(commanderFacing) * recoilPx) < 0.0001);
   }
 
+}
+
+// Worker rendering and host muzzle anchors must use the same independent clocks,
+// including overlapping shots and a coax burst with no active cannon shot.
+for (const cannonPhase of [0, 0.2, 0.9]) {
+  const entity = { id: 8, kind: KIND.TANK, facing: 0, weaponFacing: 0, commanderFacing: 0 };
+  const state = {
+    weaponRecoil: (id, kind, now, weapon) => weapon === WEAPON_KIND.TANK_COAX ? 0.4 : 0,
+    weaponRecoilPhase: (id, kind, now, weapon) => weapon === WEAPON_KIND.TANK_COAX ? 0.6 : cannonPhase,
+  };
+  const host = createRigRenderContext(entity, { now: fixedNow, state });
+  const worker = createRigRenderContext(entity, { now: fixedNow, state: compatibilityState({ poses: [{
+    id: 8, recoil: 0, recoilPhase: cannonPhase, coaxRecoil: 0.4, coaxRecoilPhase: 0.6,
+  }] }) });
+  assert.equal(worker.commanderMountX, host.commanderMountX, "worker coax recovery matches host anchors");
+  const independent = createRigRenderContext(entity, { now: fixedNow, state: {
+    ...state, weaponRecoilPhase: (id, kind, now, weapon) => weapon === WEAPON_KIND.TANK_COAX ? 0.6 : 0,
+  } });
+  assert.equal(worker.commanderMountX, independent.commanderMountX, "cannon phase cannot alter coax recovery");
 }

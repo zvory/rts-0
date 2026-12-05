@@ -329,7 +329,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     if (Number.isFinite(instance?.visualTopY)) topY = instance.visualTopY - 8;
     else if (isDirectionalInfantryStrip(experimental.strip) && experimental.strip.poseGeometry?.frameBounds) {
       const strip = experimental.strip, frame = frameStripFrameIndex(strip, e, context);
-      const bounds = strip.poseGeometry.frameBounds[frame], offset = frameStripSpriteOffset(strip, frame, context);
+      const bounds = strip.poseGeometry.frameBounds[frame], offset = frameStripSpriteOffset(strip, frame, context, e);
       topY = bodyAnchor.y + ((bounds.y - strip.anchorY * strip.frameHeight) * strip.worldScale + offset.y
         + (context.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) : 0)) * scale - 8;
     }

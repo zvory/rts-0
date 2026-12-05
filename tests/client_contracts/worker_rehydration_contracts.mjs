@@ -59,8 +59,12 @@ function frame(frameId, revision) {
   };
 }
 
-const recoilState = compatibilityState({ poses: [{ id: 5, recoil: 0.7, coaxRecoil: 0.4 }] });
+const recoilState = compatibilityState({ poses: [{ id: 5, recoil: 0.7, coaxRecoil: 0.4, recoilPhase: 0.2, coaxRecoilPhase: 0.6 }] });
 assert(recoilState.weaponRecoil(5, KIND.TANK, 0) === 0.7,
   "worker retains cannon recoil alongside machine gun recoil");
 assert(recoilState.weaponRecoil(5, KIND.TANK, 0, WEAPON_KIND.TANK_COAX) === 0.4,
   "worker retains the independent machine gun sample");
+
+assert(recoilState.weaponRecoilPhase(5, KIND.TANK, 0) === 0.2, "worker retains cannon phase");
+assert(recoilState.weaponRecoilPhase(5, KIND.TANK, 0, WEAPON_KIND.TANK_COAX) === 0.6,
+  "worker retains independent coax phase");

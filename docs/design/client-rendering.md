@@ -152,6 +152,15 @@ Classic/trench warrior artwork retains its original anchor.
 Stationary Rifleman, Panzerfaust and packed MG hold their first authored idle pose per
 heading. Idle/breathing source frames remain in their atlases for authoring, but are
 not played. Locomotion, deployment, launcher handling and firing/recovery still animate.
+All looping unit locomotion clips use a stable hashed entity-id phase, including
+classic strips and each experimental infantry family. Both poses and frame-change
+instants are staggered without changing loop cadence; turns and rig recreation keep
+the same phase. Firing clips vary handling/recovery timing per entity without
+rotating or wrapping one-shot sequences. Recoil recovery uses the same individual
+phase; Rifleman shot reconstruction retains the raw event clock. Attack trails and
+body lunges follow the body clip, including its existing hold deadline. Server
+shots, damage, projectiles, windup and deployment clocks remain authoritative.
+
 Occupied experimental Riflemen use the approved shallow trench presentation: lower the body
 15 local pixels and clip it at ground-local Y=4 after upright prewarping. Keep all sixteen
 headings, hold the rifle-level aimed pose even without a target, and retain recoil/bolt-cycle
@@ -719,9 +728,10 @@ MG tracers/flashes follow its barrel rather than the cannon. Cannon recoil carri
 roof assembly. MG bursts reuse the Scout Car’s 160 ms recoil envelope and 6.5-world-pixel
 backward translation along `commanderFacing`, without kicking the hull or cannon. Separate
 client recoil records keep overlapping cannon and MG shots independent. The frame’s
-`pixiCompatibility.poses[].coaxRecoil` carries the sampled MG envelope across the worker
-boundary alongside the existing cannon recoil; the worker facade selects it for explicit
-`weaponRecoil(id, kind, now, WEAPON_KIND.TANK_COAX)` reads. Muzzle anchors use the same
+`pixiCompatibility.poses[].coaxRecoil` and `coaxRecoilPhase` carry the sampled MG envelope
+and its independent phase across the worker boundary alongside the existing cannon recoil.
+The worker facade selects these for explicit `WEAPON_KIND.TANK_COAX` reads through
+`weaponRecoil` and `weaponRecoilPhase`. Muzzle anchors use the same
 combined cannon/body and independent MG transforms.
 
 ### Cultivator Shop sprite

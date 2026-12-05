@@ -66,7 +66,7 @@ export function createMinimapAnimation() {
         context.frameStripMoving = frameStripMovementVisual(entity, state, motion, now).moving;
         const frame = frameStripFrameIndex(strip, entity, context);
         const rotation = frameStripVisualFacing(strip, entity, context, frame);
-        const offset = frameStripSpriteOffset(strip, frame, context);
+        const offset = frameStripSpriteOffset(strip, frame, context, entity);
         const reference = frameStripSpriteOffset(strip, strip.idleFrame || 0);
         const width = strip.iconVisibleBounds?.w || strip.frameWidth;
         const height = strip.iconVisibleBounds?.h || strip.frameHeight;
