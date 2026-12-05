@@ -12,6 +12,7 @@ const AREA_BY_FILE = new Map(Object.entries({
   "app.js": "app-shell",
   "countdown_battlefield.js": "app-shell",
   "countdown_preparation.js": "app-shell",
+  "match_startup.js": "app-shell",
   "lobby_settings_context.js": "app-shell",
   "beta_badge.js": "app-shell",
   "version_guard.js": "app-shell",
