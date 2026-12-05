@@ -1,11 +1,8 @@
 //! Lobby & room orchestration. See `docs/design/server-sim.md` §3.2.
 //!
-//! Concurrency model: there is exactly **one tokio task per room** and that task is the
-//! sole owner/writer of its [`Game`]. There are no locks around the simulation. Everything
-//! else — connections, the lobby registry — talks to a room only by sending it
-//! [`RoomEvent`]s over an `mpsc` channel. A room task multiplexes (via `tokio::select!`)
-//! between its fixed-rate tick and that event stream, so a slow or disconnected client can
-//! never stall the simulation.
+//! One Tokio task owns each room's [`Game`] without locks. Connections and the registry send
+//! [`RoomEvent`]s over mpsc; the task multiplexes messages with its fixed-rate ticker.
+//! Countdown owns a frozen Game until client readiness permits GO; only `InGame` advances it.
 //!
 //! Lifecycle:
 //! 1. A connection joins a room (creating it if needed). The room task is spawned lazily.
@@ -22,8 +19,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
-use std::sync::Arc;
-use std::sync::Mutex as StdMutex;
+use std::sync::{Arc, Mutex as StdMutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use futures_util::stream::{FuturesUnordered, StreamExt};
