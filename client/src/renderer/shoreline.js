@@ -91,18 +91,20 @@ export function shorelineField(map) {
   }
  }
  const toLand=distanceTo(rounded,width,height,0), toWater=distanceTo(rounded,width,height,1);
- const cliff=new Uint8Array(mask.length),walkLand=new Uint8Array(mask.length);
- for(let y=0;y<height;y++)for(let x=0;x<width;x++) {
+ // Without experimental rock cliffs, blue is always zero: neither proximity field is used.
+ const hasCliffs=!!map.cliffGroundMap&&map.terrain.some(code=>code===TERRAIN.ROCK);
+ const cliff=hasCliffs?new Uint8Array(mask.length):null,walkLand=hasCliffs?new Uint8Array(mask.length):null;
+ if(hasCliffs) for(let y=0;y<height;y++)for(let x=0;x<width;x++) {
   const i=y*width+x,code=map.terrain[Math.floor(y/SAMPLES)*map.width+Math.floor(x/SAMPLES)];
   cliff[i]=Number(!!map.cliffGroundMap&&code===TERRAIN.ROCK);walkLand[i]=Number(code!==TERRAIN.WATER&&(!map.cliffGroundMap||code!==TERRAIN.ROCK));
  }
- const toCliff=distanceTo(cliff,width,height,1),toWalkLand=distanceTo(walkLand,width,height,1);
+ const toCliff=hasCliffs?distanceTo(cliff,width,height,1):null,toWalkLand=hasCliffs?distanceTo(walkLand,width,height,1):null;
  const pixels=new Uint8ClampedArray(width*height*4);
  for(let i=0;i<mask.length;i++) {
   const signed=(rounded[i] ? toLand[i]-.5 : .5-toWater[i])*map.tileSize/SAMPLES;
   pixels[i*4]=Math.round((Math.max(-RANGE,Math.min(RANGE,signed))+RANGE)/256*255);
   pixels[i*4+1]=mask[i]*255;
-  pixels[i*4+2]=(cliff[i] || (mask[i] && toCliff[i]<toWalkLand[i]))?255:0;
+  pixels[i*4+2]=(hasCliffs && (cliff[i] || (mask[i] && toCliff[i]<toWalkLand[i])))?255:0;
   pixels[i*4+3]=255;
  }
  return {width,height,pixels};

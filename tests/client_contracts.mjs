@@ -30,6 +30,7 @@ await import("./client_contracts/pixi_worker_host_contracts.mjs");
 await import("./client_contracts/renderer_preparation_slot_contracts.mjs");
 await import("./client_contracts/worker_rehydration_contracts.mjs");
 await import("./client_contracts/worker_safe_rig_asset_contracts.mjs");
+await import("./client_contracts/graphics_mode_assets_contracts.mjs");
 await import("./client_contracts/doodad_presentation_contracts.mjs");
 await import("./client_contracts/doodad_renderer_contracts.mjs");
 await import("./client_contracts/tree_shadow_contracts.mjs");

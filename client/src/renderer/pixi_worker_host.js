@@ -65,6 +65,7 @@ export class PixiWorkerPresentationAdapter {
     gpuShadowTiming = false,
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
+    experimentalGraphicsEnabled = false,
   } = {}) {
     this.id = "pixi";
     this.surface = surface === "mapEditor" ? "mapEditor" : "match";
@@ -72,7 +73,7 @@ export class PixiWorkerPresentationAdapter {
     this._gpuCompletePresentations = gpuCompletePresentations === true && this.surface === "match";
     this._castShadowsEnabled = castShadowsEnabled !== false;
     this._projectedUnitShadowsEnabled = true;
-    this._experimentalGraphicsEnabled = false;
+    this._experimentalGraphicsEnabled = experimentalGraphicsEnabled === true;
     this._parent = canvasParent;
     this._canvas = canvas;
     this._worker = worker;
@@ -369,6 +370,7 @@ export class PixiWorkerPresentationAdapter {
           gpuShadowTiming: this._gpuShadowTimingEnabled,
           gpuCompletePresentations: this._gpuCompletePresentations,
           castShadowsEnabled: this._castShadowsEnabled,
+          experimentalGraphicsEnabled: this._experimentalGraphicsEnabled,
         },
       }));
     });

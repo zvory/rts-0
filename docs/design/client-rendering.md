@@ -172,11 +172,13 @@ Experimental Kriegsia resource depots use the user-approved slab-free warehouse 
 in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
 occupy separate frames, so only painted surfaces receive team tint. The body is scaled
 1.32 around its registered ground anchor; the gameplay footprint remains 128×128 world
-pixels. A shared procedural dry-hardpack texture covers the footprint with broken margins
+pixels. A shared lossless bake of the procedural dry-hardpack texture covers the footprint with broken margins
 on native terrain. Model-derived support contacts and sun-projected boxes replace the
 rectangular footprint shadow. The shadow receiver is flat ground; geometry and contacts
-share the body's 1.2 enlargement. Each renderer shares one reference-counted soil texture;
-entity-pool teardown releases it after the last owner. Cultivator depots keep their Nexus art.
+share the body's 1.2 enlargement. Each renderer loads one soil texture before match readiness,
+reuses it across entity-pool churn, and releases it during renderer teardown. The fixed-seed source
+and reproducible PNG bake live in `scripts/art/resource-depot-dirt-pixels.mjs` and
+`scripts/art/bake-resource-depot-dirt.mjs`. Cultivator depots keep their Nexus art.
 
 Experimental tank traps select the user-approved grounded four-view atlas in
 `client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
@@ -424,6 +426,9 @@ does not affect the assignment. This spreads variants through neighboring trees 
 saved map doodad types, species, positions, forest boundaries, gameplay or wire vocabulary.
 `DoodadLayer` loads all fifteen sprites and matching caster atlases, tracks readiness, updates
 variant-specific anchors/sizes and canopy indexing on assignment, and releases resources at teardown.
+Byte-identical oak, spruce, alder and birch card inputs share the original atlas URL and one
+decode per renderer. Each variant retains its own model scale and generated shadow texture;
+readiness remains tracked per model, and shared input textures are released once at teardown.
 The root-to-crown normalization/provenance and user approval hashes live in
 `client/assets/doodads/trees-v3/`; all variants retain 6,400 square world pixels of normalized canopy
 coverage. The four upright cards plus top card approximate volume rather than exact painted leaves.
@@ -474,7 +479,7 @@ versions, safe integer ids, finite bounded dimensions/DPR/timings, and shape-mat
 Its payload lifetimes are explicit:
 
 - initialization: transferred canvas, CSS size, DPR, PresentationFrameV2/StaticMapPresentationV2
-  versions, and immutable configuration;
+  versions, and immutable configuration including the initial experimental-graphics preference;
 - map generation: one static-map payload and transferred terrain/elevation copies per generation;
 - durable update: monotonic ground-decal revision plus its detached records;
 - revisioned data: transferred visible/explored copies only when each revision changes;
@@ -486,7 +491,16 @@ Its payload lifetimes are explicit:
   presentation-preference payload currently carries the configurable detailed-unit-shadow boolean so
   disabling it stops worker-side model projection instead of merely hiding the result.
 
-Responses are `ready` after all renderer assets are ready, `retained`, `presented` with frame id and worker
+Match renderer preparation uses the initial graphics preference to start the experimental Rifleman
+and Tank replacements concurrently with other assets and await them before `ready`. Experimental
+startup omits the classic Tank atlas. The classic Rifleman sheet remains necessary as the unloaded
+Panzerfaust fallback while its directional pages load; HUD/minimap icons also retain their existing
+sources. Returning to ordinary graphics loads the skipped Tank atlas once before accepting a frame
+in that mode. Preference messages and frames share the worker's serial queue, and mode-asset waits
+fail after fifteen seconds instead of blocking the queue indefinitely. Other roster assets retain
+their existing loading policy; this does not introduce timed background streaming.
+
+Responses are `ready` after startup assets are ready, `retained`, `presented` with frame id and worker
 update/present timings, `superseded`, bounded `failed`, and `destroyed`. The message builder never
 transfers an assembler-owned buffer: it transfers copies so retained Phase 2 source records remain
 usable and unchanged. Dynamic frame packets borrow the assembler's already detached, immutable
