@@ -16,6 +16,16 @@ for(const code of [0,2]) {
  const uniform=shorelineField({...map,terrain:[code,code,code]});
  assert.equal(uniform.pixels[0],code===2?255:0,"uniform maps saturate without artificial banks");
 }
+// Rounded artwork changes corner silhouettes while preserving authoritative water bits.
+for (const terrain of [[2, 0, 0, 0], [0, 2, 2, 2]]) {
+ const corner = shorelineField({width:2,height:2,tileSize:32,terrain});
+ const sample = (x,y,c=0)=>corner.pixels[(y*corner.width+x)*4+c];
+ const waterCorner = terrain[0]===2;
+ assert.equal(sample(7,7)>128,!waterCorner,"convex and concave corners curve away from the square vertex");
+ assert.equal(sample(7,4)>128,waterCorner,"straight banks retain their position");
+ for(let y=0;y<corner.height;y++)for(let x=0;x<corner.width;x++)
+  assert.equal(sample(x,y,1),terrain[Math.floor(y/8)*2+Math.floor(x/8)]===2?255:0,"visual rounding preserves water classification");
+}
 const restore=installFakePixi();
 try {
  const layer=new PIXI.Container();
