@@ -88,12 +88,12 @@ export const OIL_LOAD = 2;
 export const HARVEST_TICKS = 40;
 export const ANTI_TANK_GUN_DEPLOYED_RANGE_TILES = 22;
 export const ANTI_TANK_GUN_FIELD_OF_FIRE_RAD = 40 * Math.PI / 180;
-export const ARTILLERY_MIN_RANGE_TILES = 0;
+export const ARTILLERY_MIN_RANGE_TILES = 10;
 export const ARTILLERY_MAX_RANGE_TILES = 35;
-export const ARTILLERY_FIELD_OF_FIRE_RAD = ANTI_TANK_GUN_FIELD_OF_FIRE_RAD;
+export const ARTILLERY_FIELD_OF_FIRE_RAD = 30 * Math.PI / 180;
 export const ANTI_TANK_GUN_SETUP_TICKS = 120;
 export const ANTI_TANK_GUN_TEARDOWN_TICKS = 30;
-export const ARTILLERY_SETUP_TICKS = ANTI_TANK_GUN_SETUP_TICKS;
+export const ARTILLERY_SETUP_TICKS = TICK_HZ * 6;
 export const ARTILLERY_SHELL_DELAY_TICKS = TICK_HZ * 5;
 export const ARTILLERY_OUTER_RADIUS_TILES = 2;
 export const ARTILLERY_BLANKET_RADIUS_TILES = 15;
@@ -233,7 +233,7 @@ export const STATS = Object.freeze({
     cost: { steel: 150, oil: 40 }, supply: 3, buildTicks: 460,
     requires: KIND.STEELWORKS,
     description: "Manual fire, infantry killer." },
-  [KIND.ARTILLERY]: { armored: false, label: "Big Gun", icon: "BG", size: 13.5, sight: 7, body: ARTILLERY_BODY,
+  [KIND.ARTILLERY]: { armored: false, label: "Artillery", icon: "AR", size: 13.5, sight: 7, body: ARTILLERY_BODY,
     rangeTiles: ARTILLERY_MAX_RANGE_TILES, minRangeTiles: ARTILLERY_MIN_RANGE_TILES,
     cost: { steel: 150, oil: 50 }, supply: 4, buildTicks: TICK_HZ * 20,
     requires: KIND.STEELWORKS, upgradeRequires: UPGRADE.ARTILLERY_UNLOCK,
@@ -520,17 +520,16 @@ export const ABILITIES = Object.freeze({
     hotkey: "X",
     commandCardPriority: -1,
     title: "Click a target, then click again to set the fire radius",
-    carriers: Object.freeze([]),
+    carriers: Object.freeze([KIND.ARTILLERY]),
     targetMode: "worldPoint",
     rangeTiles: ARTILLERY_MAX_RANGE_TILES,
     minRangeTiles: ARTILLERY_MIN_RANGE_TILES,
-    cooldownTicks: TICK_HZ * 5,
+    cooldownTicks: TICK_HZ * 6,
     cost: ARTILLERY_AMMO_COST,
     radiusTiles: ARTILLERY_OUTER_RADIUS_TILES,
     delayTicks: ARTILLERY_SHELL_DELAY_TICKS,
     queued: true,
     queuePolicy: "skipIfNotReady",
-    commandCard: false,
   }),
   [ABILITY.BLANKET_FIRE]: Object.freeze({
     ability: ABILITY.BLANKET_FIRE,
@@ -539,11 +538,11 @@ export const ABILITIES = Object.freeze({
     hotkey: "C",
     commandCardPriority: -1,
     title: "Target blanket artillery fire",
-    carriers: Object.freeze([]),
+    carriers: Object.freeze([KIND.ARTILLERY]),
     targetMode: "worldPoint",
     rangeTiles: ARTILLERY_MAX_RANGE_TILES,
     minRangeTiles: ARTILLERY_MIN_RANGE_TILES,
-    cooldownTicks: TICK_HZ * 5,
+    cooldownTicks: TICK_HZ * 6,
     cost: ARTILLERY_AMMO_COST,
     radiusTiles: ARTILLERY_BLANKET_RADIUS_TILES,
     queued: true,
@@ -754,11 +753,11 @@ export const UPGRADES = Object.freeze({
   }),
   [UPGRADE.ARTILLERY_UNLOCK]: Object.freeze({
     upgrade: UPGRADE.ARTILLERY_UNLOCK,
-    label: "Heavy Guns",
+    label: "Artillery",
     icon: "ART",
     cost: Object.freeze({ steel: 200, oil: 100 }),
     researchTicks: ARTILLERY_UNLOCK_RESEARCH_TICKS,
-    description: "Unlock Big Gun training",
+    description: "Unlock Artillery training",
     researchedAt: KIND.ENGINEERING_COMPLEX,
   }),
   [UPGRADE.BALLISTIC_TABLES]: Object.freeze({

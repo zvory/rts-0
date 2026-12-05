@@ -24,11 +24,7 @@ fn unit_reload_has_all_four_offsets_across_units_and_repeated_attacks() {
 #[test]
 fn excluded_attackers_and_zero_reload_are_unchanged_and_arithmetic_is_bounded() {
     for tick in 0..128 {
-        for kind in [
-            EntityKind::Ekat,
-            EntityKind::Artillery,
-            EntityKind::ResourceDepot,
-        ] {
+        for kind in [EntityKind::Ekat, EntityKind::ResourceDepot] {
             assert_eq!(randomized_attack_reload(kind, 1, "attack", tick, 32), 32);
         }
         assert_eq!(

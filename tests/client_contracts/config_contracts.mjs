@@ -271,7 +271,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
     "Artillery training requires Artillery research",
   );
   assert(
-    ABILITIES[ABILITY.POINT_FIRE].carriers.length === 0 &&
+    ABILITIES[ABILITY.POINT_FIRE].carriers.includes(KIND.ARTILLERY) &&
       ABILITIES[ABILITY.POINT_FIRE].rangeTiles === ARTILLERY_MAX_RANGE_TILES &&
       ABILITIES[ABILITY.POINT_FIRE].minRangeTiles === ARTILLERY_MIN_RANGE_TILES &&
       ABILITIES[ABILITY.POINT_FIRE].delayTicks === ARTILLERY_SHELL_DELAY_TICKS &&
@@ -281,7 +281,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
     "Artillery Fire exposes its carrier, range band, four-tile base and one-tile upgraded minimum radii, and 5-second delay",
   );
   assert(
-    ABILITIES[ABILITY.BLANKET_FIRE].carriers.length === 0 &&
+    ABILITIES[ABILITY.BLANKET_FIRE].carriers.includes(KIND.ARTILLERY) &&
       ABILITIES[ABILITY.BLANKET_FIRE].rangeTiles === ARTILLERY_MAX_RANGE_TILES &&
       ABILITIES[ABILITY.BLANKET_FIRE].minRangeTiles === ARTILLERY_MIN_RANGE_TILES &&
       ABILITIES[ABILITY.BLANKET_FIRE].radiusTiles === ARTILLERY_BLANKET_RADIUS_TILES &&
@@ -423,7 +423,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
   );
   assert(!UPGRADES[UPGRADE.ANTI_TANK_GUN_UNLOCK], "retired AT Guns research should have no live client definition");
   assert(
-    UPGRADES[UPGRADE.ARTILLERY_UNLOCK].label === "Heavy Guns" &&
+    UPGRADES[UPGRADE.ARTILLERY_UNLOCK].label === "Artillery" &&
       UPGRADES[UPGRADE.ARTILLERY_UNLOCK].cost.steel === 200 &&
       UPGRADES[UPGRADE.ARTILLERY_UNLOCK].cost.oil === 100 &&
       UPGRADES[UPGRADE.ARTILLERY_UNLOCK].researchTicks === ARTILLERY_UNLOCK_RESEARCH_TICKS &&
@@ -1079,7 +1079,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
     renderCommandCard(gunWorksHud);
     const mortarButton = renderedButtons.find((button) => button.innerHTML.includes("Mortar Team"));
     const antiTankGunButton = renderedButtons.find((button) => button.innerHTML.includes("Anti-Tank Gun"));
-    const artilleryButton = renderedButtons.find((button) => button.innerHTML.includes("Big Gun"));
+    const artilleryButton = renderedButtons.find((button) => button.innerHTML.includes("Artillery"));
     const artilleryResearchButton = renderedButtons.find((button) => button.innerHTML.includes("ART"));
     const separateArtilleryResearchButton = renderedButtons.find((button) => button.innerHTML.includes("AR+"));
     assert(mortarButton?.dataset.hotkey === "Q", "Mortar Team training should occupy the top-left Q slot");
@@ -1088,7 +1088,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
       "Mortar Team tooltip should show the requested concise description",
     );
     assert(antiTankGunButton?.dataset.hotkey === "W", "Anti-Tank Gun training should occupy the top-middle W slot");
-    assert(artilleryButton?.dataset.hotkey === "E", "Big Gun training occupies E");
+    assert(!artilleryButton, "Artillery training is hidden for playtests");
     assert(!artilleryResearchButton, "Artillery research should stay out of Gun Works");
     assert(!separateArtilleryResearchButton, "Separate Artillery research should not appear in Gun Works");
 
@@ -1121,7 +1121,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
     const engineeringSmokePlusButton = renderedButtons.find((button) => button.innerHTML.includes("SMK+"));
     const engineeringScoutPlaneButton = renderedButtons.find((button) => button.innerHTML.includes("SP+"));
     assert(!engineeringAtGunsResearchButton, "AT Guns research should no longer appear in Engineering Complex");
-    assert(engineeringArtilleryResearchButton?.dataset.hotkey === "W", "Heavy Guns research occupies W");
+    assert(!engineeringArtilleryResearchButton, "Artillery research is hidden for playtests");
     assert(!engineeringArtilleryFireControlButton, "Artillery Fire Control is hidden for playtests");
     assert(engineeringTankResearchButton?.dataset.hotkey === "A", "Tank Production research should appear in Engineering Complex");
     assert(engineeringSmokePlusButton?.dataset.hotkey === "S", "Smoke Plus research should appear in Engineering Complex");
@@ -1135,7 +1135,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
     renderCommandCard(engineeringHud);
     const unlockedArtilleryResearchButton = renderedButtons.find((button) => button.innerHTML.includes("ART"));
     const atGunsUnlockedArtilleryFireControlButton = renderedButtons.find((button) => button.innerHTML.includes("AFC"));
-    assert(unlockedArtilleryResearchButton, "Heavy Guns research remains visible");
+    assert(!unlockedArtilleryResearchButton, "Artillery research stays hidden");
     assert(!atGunsUnlockedArtilleryFireControlButton, "Artillery Fire Control stays hidden");
 
     renderedButtons.length = 0;
