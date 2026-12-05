@@ -16,7 +16,7 @@ import { SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
 import { applyWorldYDepth } from "../world_y_depth.js";
-import { infantryFrameAlignmentY, infantryGroundAnchor, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
+import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGroundAnchor, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
 
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
   if (!strip || !texture || !options.poolName || !options.layerName) return null;
@@ -59,6 +59,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
   instance.update(entity, renderContext, {
     alpha: options.alpha,
     shadowOffset: options.shadowOffset,
+    mapTiltDegrees: renderer._mapTiltDegrees || 0,
     diagnostics: (label, amount = 1) => renderer._recordRenderDiagnostic?.(label, amount),
   });
   updateUprightUnitSprite(renderer, instance);
@@ -363,7 +364,7 @@ class FrameStripUnitInstance {
         this._contactFrame=frameIndex;
       }
       const kick=supportRecoilGroundOffset(this.strip,frameIndex,renderContext);
-      setPoint(this.groundShadow.position,kick.x,kick.y);
+      setPoint(this.groundShadow.position,kick.x,kick.y + infantryGroundShadowAlignmentY(this.strip,frameIndex,renderContext,options.mapTiltDegrees));
       const contactFacing = this.strip.groundContactFacingByFrame?.[frameIndex];
       this.groundShadow.rotation=Number.isFinite(contactFacing)?contactFacing:
         this.strip.directional.firstFacing+this.strip.frameDirections[frameIndex]*Math.PI*2/this.strip.directional.directionCount;
