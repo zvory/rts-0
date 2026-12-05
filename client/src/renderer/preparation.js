@@ -13,6 +13,7 @@ export async function prepareRenderer(canvasParent, backendBundle, options = {})
   return {
     backendBundle: resolvedBackendBundle,
     renderer,
+    mount(parent) { renderer.mount?.(parent); },
     attach(match) {
       source.match = match;
     },

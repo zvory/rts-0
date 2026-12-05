@@ -25,7 +25,7 @@ import {
   usablePredictionAdapter,
 } from "./prediction_runtime_startup.js";
 import { createPixiBackendBundle } from "./renderer/backend_bundle.js";
-import { prepareRenderer } from "./renderer/preparation.js";
+import { createMatchWithPreparedRenderer } from "./match_startup.js";
 import { liveUnitIconMarkupFor } from "./renderer/rigs/unit_icon_sources.js";
 import { LivePauseOverlay } from "./live_pause_overlay.js";
 import { MatchObserverDiagnostics } from "./match_observer_diagnostics.js";
@@ -53,7 +53,6 @@ import { createMatchCommandIssuer } from "./match_command_issuer.js";
 import { MatchCombatAudio, worldCombatBedAllowed } from "./match_combat_audio.js";
 import { MatchNoticePresenter } from "./match_notice_presenter.js";
 import { applyRoomTimeState as applyRoomTimeStateModel } from "./match_room_time.js";
-import { createMatchStartupInbox } from "./match_startup_inbox.js";
 import { recordPointerLockDiagnostic } from "./match_pointer_lock_diagnostics.js";
 import {
   applyLivePauseState as applyLivePauseStateModel,
@@ -115,42 +114,8 @@ function desktopCursorAggressiveLockEnabled(root = globalThis) {
 }
 
 export class Match {
-  static async create(net, payload, toast, devWatch, audio, statusBadge, diagnostics = null, options = {}) {
-    const backendBundle = options.rendererBackendBundle || createPixiBackendBundle();
-    const startupInbox = createMatchStartupInbox(net, diagnostics);
-    let match = null;
-    let renderer = null;
-    let rendererPreparation = null;
-    try {
-      // Own snapshots throughout countdown preparation/disposal.
-      if (options.rendererPreparation) {
-        rendererPreparation = await options.rendererPreparation;
-      }
-      if (!rendererPreparation) {
-        rendererPreparation = await prepareRenderer(dom.viewport, backendBundle, options);
-      }
-      renderer = rendererPreparation.renderer;
-      if (options.isStartCurrent?.() === false) {
-        rendererPreparation.destroy();
-        renderer = null;
-        return null;
-      }
-      match = new this(net, payload, toast, devWatch, audio, statusBadge, diagnostics, {
-        ...options,
-        rendererBackendBundle: backendBundle,
-        rendererInstance: renderer,
-      });
-      rendererPreparation.attach(match);
-      renderer?.setRenderClock?.(match.renderClock);
-    } catch (error) {
-      rendererPreparation?.destroy?.();
-      throw error;
-    } finally {
-      startupInbox.stop();
-    }
-
-    startupInbox.flush(match);
-    return match;
+  static create(...args) {
+    return createMatchWithPreparedRenderer(this, ...args);
   }
 
   /**
@@ -178,7 +143,8 @@ export class Match {
     this.visualProfile = options.visualProfile || null;
     this.visualProfileError = options.visualProfileError || null;
     Object.assign(this, createMatchRenderClock());
-    if (options.renderClock) this.renderClock = options.renderClock;
+    if (options.renderClock || options.preparedBattlefield) this.renderClock = options.renderClock || options.preparedBattlefield.renderClock;
+    this.presentationAssembler = options.preparedBattlefield?.presentationAssembler;
     if (typeof window !== "undefined") {
       window.__rtsVisualProfile = this.visualProfile || this.visualProfileError
         ? { profile: this.visualProfile, error: this.visualProfileError }
@@ -248,7 +214,7 @@ export class Match {
     this.desktopCursorAutoLockFailures = 0;
     this.onDesktopCursorAutoLockSignal = this.handleDesktopCursorAutoLockSignal.bind(this);
 
-    this.state = this._timeInit("match.state", () => new GameState(payload, { renderClock: this.renderClock }));
+    this.state = this._timeInit("match.state", () => options.preparedBattlefield?.state || new GameState(payload, { renderClock: this.renderClock }));
     this.groundDecalSync = new GroundDecalSync({
       net: this.net, state: this.state, labClient: this.labClient,
       resetPresentation: (action) => action === "complete"
@@ -273,7 +239,7 @@ export class Match {
       }),
     );
     this.rendererBackendBundle = options.rendererBackendBundle || createPixiBackendBundle();
-    this.camera = this._timeInit("match.camera", () => this.rendererBackendBundle.createCamera({
+    this.camera = this._timeInit("match.camera", () => options.preparedBattlefield?.camera || this.rendererBackendBundle.createCamera({
       minZoom: autoSpectatorCameraMinZoom(this, payload),
       maxZoom: options.cameraMaxZoom,
       maxVisibleWorldPx: !this.labMetadata && !this.replayViewer && !payload?.spectator
@@ -293,7 +259,7 @@ export class Match {
     this.renderer.setExperimentalGraphicsEnabled?.(this.state.experimentalGraphicsEnabled);
     this.fog = this._timeInit(
       "match.fog",
-      () => new Fog(this.state.map.width, this.state.map.height, this.state.map.terrain),
+      () => options.preparedBattlefield?.fog || new Fog(this.state.map.width, this.state.map.height, this.state.map.terrain),
     );
     this.fog.setRevealAll(!!this.devWatch?.noFog);
     this.hud = this._timeInit(
@@ -316,7 +282,8 @@ export class Match {
         createFormationGesture,
         clientIntent: this.clientIntent,
         controlPolicy: this.controlPolicy,
-        unitAnimation: createMinimapAnimation(),
+        unitIcons: options.preparedBattlefield?.minimapUnitIcons,
+        unitAnimation: options.preparedBattlefield ? null : createMinimapAnimation(),
         loadUnitIcon: createMinimapUnitIconLoader(liveUnitIconMarkupFor, dom.minimap),
         artilleryIconMarkup: liveUnitIconMarkupFor(KIND.ARTILLERY),
       }),
@@ -362,7 +329,7 @@ export class Match {
     // Size the camera to the map and the current viewport, then restore a carried view or center on home.
     this._timeInit("match.bounds", () => {
       this.applyBounds();
-      if (!initializeCameraView(this.camera, options.initialCamera)) this.centerOnHome();
+      if (!options.preparedBattlefield && !initializeCameraView(this.camera, options.initialCamera)) this.centerOnHome();
     });
 
     // --- Render loop state. ---

@@ -51,7 +51,10 @@ fn match_load_ready_deserializes_countdown_generation() {
         serde_json::from_str(r#"{"t":"matchLoadReady","countdownId":17}"#).unwrap();
     assert!(matches!(
         msg,
-        ClientMessage::MatchLoadReady { countdown_id: 17 }
+        ClientMessage::MatchLoadReady {
+            countdown_id: 17,
+            ready: true
+        }
     ));
 }
 

@@ -87,6 +87,7 @@ fn empty_live_room_clears_lifecycle_bookkeeping_and_drain_tracking() {
     assert_eq!(ack_rx.try_recv(), Ok(true));
     task.on_ready(1, true);
     task.on_start_request(1);
+    complete_test_countdown(&mut task);
 
     assert!(matches!(task.phase, Phase::InGame(_)));
     assert_eq!(drain.active_matches(), 1);
@@ -132,6 +133,7 @@ fn shutdown_finalize_active_match_marks_drain_finished_before_leave_cleanup() {
     assert_eq!(ack_rx.try_recv(), Ok(true));
     task.on_ready(1, true);
     task.on_start_request(1);
+    complete_test_countdown(&mut task);
 
     assert!(matches!(task.phase, Phase::InGame(_)));
     assert_eq!(drain.active_matches(), 1);
@@ -179,6 +181,7 @@ fn shutdown_finalize_noneligible_active_match_skips_match_history() {
     assert_eq!(ack_rx.try_recv(), Ok(true));
     task.on_ready(1, true);
     task.on_start_request(1);
+    complete_test_countdown(&mut task);
 
     let result = task.finalize_for_shutdown();
 

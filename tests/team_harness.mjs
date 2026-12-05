@@ -197,13 +197,6 @@ export async function startMatch(host, participants, { timeoutMs = 6000 } = {}) 
   return { countdowns, starts };
 }
 
-export async function startMatchDirect(host, participants, { timeoutMs = 3000 } = {}) {
-  host.send({ t: "start" });
-  return Promise.all(participants.map((client) =>
-    client.waitFor((msg) => msg.t === "start", timeoutMs, `${client.tag} start`)
-  ));
-}
-
 export async function waitForGameOver(clients, { timeoutMs = 4000 } = {}) {
   return Promise.all(clients.map((client) =>
     client.waitFor((msg) => msg.t === "gameOver", timeoutMs, `${client.tag} gameOver`)

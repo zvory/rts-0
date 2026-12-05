@@ -25,6 +25,9 @@ impl RoomTask {
 
     pub(super) fn on_drain_started(&mut self, notice: DrainNotice) {
         self.broadcast_shutdown_warning(notice);
+        if self.new_live_session_blocked_by_drain() {
+            self.clear_match_preparation();
+        }
         if matches!(self.phase, Phase::Lobby) {
             self.broadcast_lobby();
         }
@@ -79,24 +82,38 @@ impl RoomTask {
     }
 
     pub(super) fn start_match_countdown(&mut self) {
+        self.clear_match_preparation();
+        if matches!(self.phase, Phase::Lobby) {
+            let Some(prepared) = self.build_live_match() else {
+                return;
+            };
+            self.prepared_match = Some(prepared);
+        }
         let duration = match_countdown_duration();
         self.match_countdown_id = self.match_countdown_id.wrapping_add(1).max(1);
         self.match_load_ready.clear();
-        self.match_countdown_deadline = Some(TokioInstant::now() + duration);
+        let started_at = TokioInstant::now();
+        self.match_countdown_deadline = Some(started_at + duration);
+        self.match_countdown_timeout = Some(
+            started_at
+                + if self.prepared_match.is_some() {
+                    std::time::Duration::from_secs(20)
+                } else {
+                    duration
+                },
+        );
         if matches!(self.phase, Phase::BranchStaging(_)) {
             self.broadcast_branch_staging();
         } else {
             self.broadcast_lobby();
         }
-        let msg = ServerMessage::MatchCountdown {
-            countdown_id: self.match_countdown_id,
-            duration_ms: duration.as_millis() as u32,
-            words: MATCH_COUNTDOWN_WORDS
+        self.broadcast_match_preparation(
+            duration.as_millis() as u32,
+            MATCH_COUNTDOWN_WORDS
                 .iter()
                 .map(|word| (*word).to_string())
                 .collect(),
-        };
-        self.broadcast(&msg);
+        );
         crate::log_info!(room = %self.room, "match countdown started");
     }
 
@@ -107,15 +124,21 @@ impl RoomTask {
         if TokioInstant::now() < deadline {
             return true;
         }
-        self.match_countdown_deadline = None;
         let failed_names: Vec<_> = self
             .players
             .iter()
             .filter(|(id, player)| !player.spectator && !self.match_load_ready.contains(id))
             .map(|(_, player)| player.name.clone())
             .collect();
+        if !failed_names.is_empty()
+            && self
+                .match_countdown_timeout
+                .is_some_and(|timeout| TokioInstant::now() < timeout)
+        {
+            return true;
+        }
         if !failed_names.is_empty() {
-            self.match_load_ready.clear();
+            self.clear_match_preparation();
             self.broadcast_lobby();
             let subject = if failed_names.len() == 1 {
                 failed_names[0].clone()
@@ -133,6 +156,8 @@ impl RoomTask {
             );
             return true;
         }
+        self.match_countdown_deadline = None;
+        self.match_countdown_timeout = None;
         self.match_load_ready.clear();
         if self.can_start_now() {
             if matches!(self.phase, Phase::BranchStaging(_)) {
@@ -141,6 +166,7 @@ impl RoomTask {
                 self.start_match();
             }
         } else {
+            self.clear_match_preparation();
             crate::log_debug!(room = %self.room, "match countdown aborted; start preconditions changed");
             if matches!(self.phase, Phase::BranchStaging(_)) {
                 self.broadcast_branch_staging();
@@ -272,6 +298,7 @@ impl RoomTask {
     }
 
     pub(super) fn finalize_for_shutdown(&mut self) -> ShutdownFinalizeResult {
+        self.clear_match_preparation();
         let game = match std::mem::replace(&mut self.phase, Phase::Lobby) {
             Phase::InGame(game) => game,
             Phase::Lobby => {
@@ -372,8 +399,7 @@ impl RoomTask {
     }
 
     pub(super) fn prepare_live_match_launch(&mut self) {
-        self.match_countdown_deadline = None;
-        self.match_load_ready.clear();
+        self.clear_match_preparation();
         self.reset_match_net_status();
         self.reset_live_pause_state();
         self.reset_room_time_state();
@@ -400,6 +426,7 @@ impl RoomTask {
     }
 
     pub(super) fn reset_after_live_match_for_room_phase(&mut self) {
+        self.clear_match_preparation();
         self.match_player_count = 0;
         self.match_human_count = 0;
         self.outcome_sent.clear();
@@ -430,8 +457,7 @@ impl RoomTask {
     pub(super) fn reset_empty_room_state(&mut self) {
         self.phase = Phase::Lobby;
         self.created_at_unix_ms = current_unix_ms();
-        self.match_countdown_deadline = None;
-        self.match_load_ready.clear();
+        self.clear_match_preparation();
         self.match_player_count = 0;
         self.match_human_count = 0;
         self.outcome_sent.clear();

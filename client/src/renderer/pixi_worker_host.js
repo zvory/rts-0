@@ -200,6 +200,11 @@ export class PixiWorkerPresentationAdapter {
     if (!this._inFlight) this._flushResize();
   }
 
+  mount(parent) {
+    this._parent = parent;
+    parent.appendChild(this._canvas);
+  }
+
   setRenderClock() {}
 
   setProjectedUnitShadowsEnabled(enabled) {

@@ -272,9 +272,9 @@ export class Net {
   }
 
   /** Confirm that renderer warmup completed for the active server countdown. */
-  matchLoadReady(countdownId) {
+  matchLoadReady(countdownId, ready = true) {
     if (!Number.isInteger(countdownId) || countdownId <= 0 || countdownId > 0xffffffff) return false;
-    return this._send(msg.matchLoadReady(countdownId));
+    return this._send(msg.matchLoadReady(countdownId, ready));
   }
 
   /** Ask the server to start the match (only honored from the room host). */

@@ -1,6 +1,8 @@
 use super::support::*;
 
-fn two_player_countdown_task(room: &str) -> (RoomTask, ConnectionWriter, ConnectionWriter) {
+pub(super) fn two_player_countdown_task(
+    room: &str,
+) -> (RoomTask, ConnectionWriter, ConnectionWriter) {
     let mut task = summary_task(room);
     let host_writer = {
         let player = task.players.get_mut(&1).unwrap();
@@ -32,7 +34,7 @@ fn lobby_broadcast_preserves_authoritative_countdown_state() {
             _ => None,
         })
         .collect();
-    assert_eq!(countdown_states, vec![true, true]);
+    assert_eq!(countdown_states, vec![true, false]);
 
     task.match_countdown_deadline = None;
     task.broadcast_lobby();
@@ -66,6 +68,7 @@ fn countdown_returns_to_lobby_when_a_player_did_not_load() {
     let countdown_id = task.match_countdown_id;
 
     task.on_match_load_ready(1, countdown_id);
+    task.match_countdown_timeout = Some(TokioInstant::now());
     task.match_countdown_deadline = Some(TokioInstant::now());
     task.on_tick(TokioInstant::now());
 
@@ -618,7 +621,7 @@ fn selecting_two_player_map_trims_excess_active_seats() {
 }
 
 #[test]
-fn one_active_human_with_ai_start_skips_match_countdown() {
+fn one_active_human_with_ai_prepares_before_start() {
     let drain = DrainHandle::default();
     let host_id = 99;
     let mut task = RoomTask::new(
@@ -639,12 +642,19 @@ fn one_active_human_with_ai_start_skips_match_countdown() {
     task.on_start_request(host_id);
 
     let messages: Vec<_> = std::iter::from_fn(|| writer.reliable_rx.try_recv().ok()).collect();
-    assert!(messages
-        .iter()
-        .any(|msg| matches!(msg, ServerMessage::Start(_))));
+    assert!(messages.iter().any(|msg| matches!(
+        msg,
+        ServerMessage::MatchCountdown {
+            preparation: Some(_),
+            ..
+        }
+    )));
     assert!(!messages
         .iter()
-        .any(|msg| matches!(msg, ServerMessage::MatchCountdown { .. })));
+        .any(|msg| matches!(msg, ServerMessage::Start(_))));
+    assert_eq!(drain.active_matches(), 0);
+    complete_test_countdown(&mut task);
+    assert!(matches!(task.phase, Phase::InGame(_)));
     assert_eq!(drain.active_matches(), 1);
 }
 
