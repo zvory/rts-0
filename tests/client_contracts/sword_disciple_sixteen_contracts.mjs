@@ -38,7 +38,7 @@ try {
    samples=0;renderer._drawUnit({...actor,state:order},new Map(),state);
    const instance=renderer._liveRigPools.liveUnitRigs.get(actor.id);
    assert.ok(instance.strip.image===STRIPS[moving?0:1].image,'page follows actual movement rather than public order');
-   assert.equal(instance._frameIndex,moving?8:0,'pose and atlas page share the same movement sample');
+   assert.equal(instance._frameIndex,moving?10:0,'pose and atlas page share movement while preserving the unit phase');
    assert.equal(samples,1,'sample movement only once per body draw');
   }
  }finally{renderer.destroy();}
@@ -52,6 +52,6 @@ for(const state of[STATE.IDLE,STATE.ATTACK,STATE.MOVE])for(const moving of[true,
  const actor={id:77,kind:KIND.WARRIOR,state,facing:-Math.PI/2,weaponFacing:Math.PI/2};
  const renderer={_rigRenderContextFor:()=>({now:0}),_frameStripMovementVisual:()=>({moving}),_experimentalRiflemanFrameStrip:(entity,context={})=>selectFrameStripPage({directionalPages:shadowPages},entity,context)};
  const result=frameStripShadowOverrides(renderer,[actor],new Map(),{},new Map()).get(actor.id);
- assert.equal(result.volumes[0].id,moving?'page-0-frame-8':'page-1-frame-0','shadow page and pose follow the same current movement');
+ assert.equal(result.volumes[0].id,moving?'page-0-frame-9':'page-1-frame-0','shadow page and pose follow the same current movement');
  assert.equal(result.facing,moving?-Math.PI/2:Math.PI/2,'model shadow keeps the body selected bearing');
 }

@@ -14,13 +14,74 @@ defects, but must never visually approve it. Automated checks, agent reviews and
 merged PRs establish technical evidence only; none grants visual approval.
 
 Label fresh generations **candidates** and keep them authoring-only until the user explicitly
-approves their appearance. Obtain that approval before treating a new sprite as approved,
-multiplying it into a directional batch, or selecting it for live rendering. Record which exact
-candidate and scope the user approved alongside the art's provenance. Approval of a reference
+approves their appearance. A first request may produce the declared four-cardinal/two-pose
+seed as one candidate sheet. Obtain user approval of that seed before expanding to additional
+headings or animation phases, treating it as approved, or selecting it for live rendering. Record
+which exact candidate and scope the user approved alongside the art's provenance. Approval of a reference
 does not approve subsequent generations; silence or a request to generate more art is not approval.
 
 This gate concerns generated sprite appearance. Routine code and documentation PRs retain the
 normal authorized delivery workflow and do not need an additional visual-approval permission step.
+
+## Cardinal seed and incremental expansion
+
+This is the default for new or regenerated directional families. Establish **N, E, S and W in
+two key poses** before developing the full animation set. Usually the poses are a relaxed idle
+and one representative running frame; for a stationary unit, use a user-selected contrasting
+second state. The seed is **eight cells: four directions times two poses**, not eight headings
+of one pose. Historical NE/SW opposing-pair experiments remain provenance for their existing
+families; completing all animation frames in NE/SW is not the starting recipe for new work.
+
+1. **Prepare the model and loadout.** Choose a rigged model with suitable proportions and
+   usable animations. Attach the actual weapon/equipment to the intended hand or pivot before
+   rendering guides. Keep the attachment transform and physical model scale in provenance.
+   Use the same model for pose guides, attachment positions and simplified shadow geometry.
+2. **Let the user choose model poses.** Play the actual model animation before generating its
+   sprite frames. Show numbered model stills when selecting an idle or particular stride/attack
+   phase. Record the clip, sample time, frame-number convention and chosen frame. Identify
+   duplicate poses at loop boundaries. Do not choose an attack's recovery frame when the user
+   intended its windup or strike. This model-only review can be repeated when adding a state.
+3. **Generate the eight-cell seed.** Render matching N/E/S/W model guides for both selected
+   poses at the fixed 55-degree elevation/35-degree-from-vertical camera. Declare the exact
+   cell order. Feed the guide sheet as the primary pose/camera reference and approved existing
+   art as secondary character/style references. Include relevant same-faction units and scale
+   references, such as the existing Sword/Bow Disciple, Rifleman and tank when applicable.
+   Preserve handedness, loadout, character identity and one physical scale across the sheet.
+4. **Review the processed seed in game.** Show a labeled contact sheet, the actual game-size
+   treatment and a playable Lab when requested. Compare with an existing unit facing the same
+   direction. Check all four directions in both poses for anatomy, equipment, camera, size,
+   team materials and selection-circle registration. Use the landmark estimator checks below;
+   a correct average height does not excuse one oversized phase. Obtain user approval of the
+   seed before expanding it. A small material/packing experiment is not a substitute for this
+   four-direction seed review.
+5. **Check grounding and shadows early.** At a fixed world anchor and camera, verify the visible
+   sprite bottom against the selection-circle bottom. Show idle, running and combat-ready
+   side by side with the real shadows once those states exist. Review multiple run phases,
+   especially airborne ones, and a planted weapon pose. Use the same light and flat terrain
+   for direct comparisons. Resolve or explicitly record user-accepted coarse differences
+   before multiplying a faulty registration or shadow model across the remaining set.
+6. **Expand from the approved seed.** Keep the approved N/E/S/W seed as the canonical character
+   and scale reference throughout later requests. Add diagonals and then intermediate bearings
+   in coherent batches. Supply the matching posed-model guides and both adjacent approved
+   views at the same phase for intermediate headings. Review a fixed-anchor sequence that
+   includes each neighbor and the new heading, with active direction/frame labels. Keep each
+   new batch a candidate until the user approves it.
+7. **Add only the chosen animation phases.** Play the model clip again when a new action or
+   motion decision is needed; let the user select the useful phases. Generate those phases
+   coherently across the established headings, retaining the seed and matching approved pose
+   references. Expand one reviewed batch at a time instead of completing every action in only
+   one or two diagonal headings first. Record playback order, holds, timings and precedence.
+8. **Verify ordinary gameplay and completeness.** Provide a labeled turn-in-place/phase review
+   with a pause before heading changes, then real movement, stopping, readying and attacks
+   against targets from several directions. Check the normal page/frame route, shadows and
+   selection alignment together. Keep a heading-by-state/phase checklist: four cardinal
+   directions, eight headings and sixteen headings are distinct completion stages. Preserve
+   raw generations, exact prompts, references, model/clip samples, calibration, packing scripts,
+   user approvals and representative review evidence.
+
+The order of later pose and heading batches can follow the user's review choices. The constant
+is the approved four-cardinal/two-pose foundation, followed by small explicit expansions.
+Do not silently replace that foundation with the newest adjacent sheet.
 
 ## Geometry-guided generation
 
@@ -37,11 +98,11 @@ without changing camera or scale. Preserve its model, PNGs and metadata with the
 actual generation inputs. Its prompt scaffold is a starting point; record the exact
 prompt actually sent to the built-in image generator.
 
-Render one heading/state in-game and obtain user visual approval before multiplying
-that sprite into a directional batch. Technical projection checks and rendered
-geometry guides do not approve the resulting sprite's appearance.
+Start with the [four-cardinal/two-pose seed](#cardinal-seed-and-incremental-expansion)
+and obtain user visual approval before expanding it. Technical projection checks and
+rendered geometry guides do not approve the resulting sprites' appearance.
 
-After the approved prototype, generate related directional variants together in one
+After the approved seed, generate related directional variants together in one
 coherent multi-view sheet, normally eight views per image-generation request, rather
 than generating every new direction independently. Supply a matching guide sheet
 with an explicit cell order, one fixed camera and one physical model scale. Keep the
@@ -73,8 +134,8 @@ explicitly requested experiment, followed by comparison with the rest of its she
 - Declare which states are in scope, including transitions. Track omitted death, portrait,
   minimap, deployment, or ability art explicitly rather than implying that idle/run/fire is a
   complete presentation set.
-- Prototype one heading through the entire in-game sequence before multiplying it into the full
-  heading set. Respect requested contact-sheet review stages and prototype-only scope.
+- Establish the four-cardinal/two-pose seed before filling animation sequences. Respect
+  requested model-playback, contact-sheet and in-game review stages and prototype-only scope.
 
 ## Author distinct states and transitions
 
@@ -120,7 +181,8 @@ blocked; it does not represent a completed painted sixteen-direction set.
 
 Remain raised between repeated shots. Do not replay low-ready → raise → lower on every cooldown.
 Keep the planted foot locations consistent through aim, recoil and bolt motion. Running feet move
-as part of the gait; do not register every run frame on whichever boot happens to be lowest.
+as part of the gait. Keep the authoritative ground point fixed; apply the declared render-only
+lower-edge alignment separately from scale, and make the shadow follow that final placement.
 
 Frame count should buy visible articulation. Start planning around six to eight distinct running
 poses and six to eight weapon-handling key poses, with reusable idle/aim holds and any necessary
@@ -173,12 +235,26 @@ consumed by the project in the project, rather than referencing only a generator
 
 ## Register and pack without breaking the matte
 
-The authoritative world position is the projected ground point at the feet. Place the standing
-stance's foot-contact center at the sprite anchor, with the body extending upward from it.
-Movement, orders, collision and selection refer to this ground point, not the torso center.
-For running, carry that ground reference through the gait using body registration; raised boots
-must not redefine the unit position. A renderer-owned contact shadow and selection ring should
-make this correspondence visible during review.
+The authoritative world position is the simulation's ground reference. Movement, orders,
+collision and selection keep that position; do not move it to compensate for artwork. Record the
+sprite's anchor, physical scale and renderer-owned ground offset separately.
+
+For upright infantry using the Rifleman/Sword Disciple convention, **the bottom of the visible,
+processed sprite is locked to the bottom of the selection circle/oval** in every heading and pose.
+Use the actual selection geometry, padding, scale and active camera projection, not a guessed
+constant or the transparent texture rectangle. Apply a render-only frame offset; keep the circle
+and authoritative world anchor still. Preserve internal gait/head/shoulder motion and avoid
+per-frame resizing. Verify the lower edge at normal game scale through running, stopping and
+attacking, including selection/deselection and heading changes. Other unit families must document
+their own approved ground-anchor convention explicitly.
+
+Shadow placement must include the same final sprite registration and render-time corrections.
+A raw model can have raised feet during a stride while the displayed sprite is grounded by its
+frame offset; retaining that raw height in the proxy can make the shadow look detached. Include
+simplified support geometry down to the intended foot/sole level, and inspect scale, vertical
+placement and the shared ground anchor before adding arbitrary shadow offsets. Do not add small
+per-foot ellipses to hide a mismatch; the Sword Disciple's separate foot-contact circles are disabled.
+The selection circle remains the grounding reference.
 
 Health bars belong above the visible sprite. Derive their clearance from the transformed visible
 bounds (or a conservative envelope across the active pose family), including scale, anchor and
@@ -253,10 +329,13 @@ Verify renderer-owned contact shadows, selection/hit bounds, HP bars, muzzle/tra
 asset readiness at the new scale and camera angle. The unit must remain grounded and selectable.
 Retain raw art, manifests, prompts, processing scripts, checks and representative in-game evidence.
 Do not scale generation to the remaining headings until the user has explicitly visually approved
-the candidate and the reference pose/state plan, mask pipeline and one-heading in-game sequence
+the seed and the reference pose/state plan, mask pipeline and seed in-game review
 have passed their review stage. Technical review cannot substitute for that user approval.
 
 ### Approved opposing-pair MG baseline
+
+This is historical provenance for the existing family. New families follow the
+[four-cardinal/two-pose seed](#cardinal-seed-and-incremental-expansion).
 
 The experimental ground machine gunner uses `machine-gunner-joint-sixteen-v1`
 for all sixteen headings (160 cells). The user approved the full set in the
