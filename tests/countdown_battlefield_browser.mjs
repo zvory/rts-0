@@ -239,6 +239,7 @@ try {
   const deadline = Date.now() + timeout;
   while (guest.held.length === 0 && Date.now() < deadline) await sleep(25);
   assert.ok(guest.held.length > 0, "real renderer asset request is held");
+  const holdUntil = await guest.page.evaluate(() => __countdownLog.countdowns.at(-1).epoch + 8500);
   await host.page.waitForFunction(() => __countdownLog.ready.length >= 1
     || __rtsDebug.events("warmupFailed").length > 0, { timeout });
   assert.deepEqual(await host.page.evaluate(() => __rtsDebug.events("warmupFailed")), [], "host preparation succeeds");
@@ -247,7 +248,7 @@ try {
   await host.page.waitForFunction(() => __countdownLog.loadReadiness.some(entry => entry.ready === false), { timeout });
   await host.page.waitForFunction(() => __countdownLog.ready.length >= 2 && !!globalThis.__releaseCountdownReady, { timeout });
   // Also crosses the former eight-second renderer-slot cleanup deadline.
-  await sleep(8500);
+  await sleep(Math.max(0, holdUntil - Date.now()));
   for (const client of [host, guest]) {
     const blocked = await client.page.evaluate(() => ({ starts: __countdownLog.starts.length,
       snapshots: __countdownLog.snapshots.length, gameHidden: document.getElementById("game-screen").hidden,
