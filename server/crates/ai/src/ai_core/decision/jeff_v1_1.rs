@@ -23,6 +23,7 @@ pub(super) mod nat_guns;
 pub(super) mod natclear;
 pub(super) mod natsiege;
 pub(super) mod natural;
+pub(super) mod order_keep;
 pub(super) mod paid_pump;
 pub(super) mod pf_hold;
 pub(super) mod counter;
@@ -85,6 +86,7 @@ pub(super) struct V1_1Memory {
     pub(super) later_intel: later_intel::LaterIntelMemory,
     pub(super) pf_hold: pf_hold::PfHoldMemory,
     pub(super) counter: counter::CounterMemory,
+    pub(super) order_keep: order_keep::OrderKeepMemory,
     /// Enemy fighters seen dying and Jeff's fighters lost so far (`AiDecisionMemory::note_losses`).
     pub(super) kills: u32,
     pub(super) deaths: u32,

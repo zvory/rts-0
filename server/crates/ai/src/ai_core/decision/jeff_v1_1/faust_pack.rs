@@ -206,6 +206,15 @@ const SCREEN_WAIT_TICKS: u32 = config::TICK_HZ * 5;
 /// A screen Rifleman is sent again once its Tank has moved this far.
 const SCREEN_RESEND_TILES: f32 = 3.0;
 
+/// `pfidle` (testing, off): an idle Panzerfaust within `IDLE_SLOT_TILES` of the slot it was sent
+/// to in the last `REORDER_TICKS` is not sent again. In 262 games (2026-12-04) 40 Panzerfaust
+/// Moves a minute repeated the last one, 87% to idle Panzerfausts 1.5-3 tiles from their slot,
+/// every 0.3 s, each with a queued Hold.
+fn idle_stop() -> bool {
+    !super::off("pfidle")
+}
+const IDLE_SLOT_TILES: f32 = 3.0;
+
 /// `pfdef`: the Panzerfausts guard Jeff's bases instead of following his Tanks.
 fn guard() -> bool {
     !super::off("pfdef")
@@ -1469,7 +1478,14 @@ fn send(
     if let Some((when, sent_to)) = pack.sent.get(&unit.id) {
         let near = (RESEND_TILES * ts) as i32;
         let same = (sent_to.0 - place.0).abs() <= near && (sent_to.1 - place.1).abs() <= near;
-        if same && tick.saturating_sub(*when) < REORDER_TICKS && unit.state != AiEntityState::Idle {
+        // `pfidle`: an idle Panzerfaust that stopped short of its slot (blocked there) counts as
+        // arrived; without it, it got a Move and a queued Hold every decision.
+        let stopped_short = idle_stop()
+            && dist2(unit.x, unit.y, at.0, at.1) <= squared(IDLE_SLOT_TILES * ts);
+        if same
+            && tick.saturating_sub(*when) < REORDER_TICKS
+            && (unit.state != AiEntityState::Idle || stopped_short)
+        {
             return;
         }
     }

@@ -79,6 +79,8 @@ pub(super) struct JeffApm {
     pos: BTreeMap<u32, (f32, f32)>,
     /// Building -> the last rally sent for it (for `apmrally`).
     rallies: BTreeMap<u32, String>,
+    /// Own Tanks at the last observation (for `apmtsup`).
+    tanks: BTreeSet<u32>,
     tile: f32,
     hot: bool,
     /// The units of the last unqueued order dropped as a repeat (`apmsup`), and when: their queued
@@ -212,6 +214,13 @@ impl JeffApm {
             }
         }
         if let Some(units) = replacing_units(&command).map(<[u32]>::to_vec) {
+            // `apmtsup`: orders to Tanks get their own repeat distance (0: never dropped).
+            let tank_sup = param("apmtsup", -1.0);
+            let sup = if tank_sup >= 0.0 && units.iter().any(|id| self.tanks.contains(id)) {
+                tank_sup
+            } else {
+                sup
+            };
             let repeat = sup > 0.0
                 && self.same_recent(&command, tick, sup, param("apmref", 10.0) * TICK_HZ as f32);
             self.queue.retain_mut(|queued| match units_mut(&mut queued.command) {
@@ -268,8 +277,12 @@ impl JeffApm {
         self.observed = Some(tick);
         self.tile = frame.map().tile_size as f32;
         let mut seen = BTreeSet::new();
+        self.tanks.clear();
         for unit in frame.owned().iter().filter(|e| e.kind.is_unit()) {
             seen.insert(unit.id);
+            if unit.kind == EntityKind::Tank {
+                self.tanks.insert(unit.id);
+            }
             self.pos.insert(unit.id, unit.position);
             let hp = unit.health.current;
             let entry = self.hp.entry(unit.id).or_insert((hp, None));
@@ -319,6 +332,7 @@ impl JeffApm {
         let fight_floor = param("apmfloor", 0.0) > 0.0;
         let group = param("apmgroup", 0.0) > 0.0;
         let tank_first = param("apmtank", 0.0) > 0.0;
+        let forget = param("apmforget", 0.0) > 0.0;
         let has_tank = |command: &SimCommand, view: &View<'_>| {
             command_units(command).iter().any(|id| {
                 view.frame
@@ -340,7 +354,8 @@ impl JeffApm {
                     continue;
                 }
                 let aged = (tick.saturating_sub(q.at) / AGING_TICKS) as usize;
-                let base = if repeats && self.is_repeat(&q.command, tick) {
+                let tank_free = param("apmtsup", -1.0) == 0.0 && has_tank(&q.command, view);
+                let base = if repeats && !tank_free && self.is_repeat(&q.command, tick) {
                     4
                 } else {
                     self.tier(&q.command, view)
@@ -386,6 +401,15 @@ impl JeffApm {
             if intents.is_empty() {
                 if let (Some(sig), Some(units)) = (sig(&q.command), replacing_units(&q.command)) {
                     intents.extend(units.iter().map(|id| (*id, sig)));
+                }
+            }
+            if intents.is_empty() && forget {
+                // `apmforget`: an order the repeat test cannot compare (a Tank aim, a formation move,
+                // a stop) still replaces the unit's order, so its last one is no longer the same.
+                if let Some(units) = order_changing_units(&q.command) {
+                    for id in units {
+                        self.last_sent.remove(id);
+                    }
                 }
             }
             for (id, sig) in intents {
@@ -820,6 +844,74 @@ fn replacing_units(command: &SimCommand) -> Option<&[u32]> {
             units,
             queued: false,
         } => Some(units),
+        _ => None,
+    }
+}
+
+/// `apmforget`: the units whose current order this command replaces, for orders the repeat test
+/// does not record. In 72 capped games vs Pressure (2026-12-04) Jeff's Hold right after a Tank aim
+/// (`PointTanks`) was dropped as a repeat of the Hold before it 2 times in 3, leaving the Tank in
+/// its aim order, which does not turn the hull to an attacker (Tank-time aiming 4.0% -> 7.3%).
+fn order_changing_units(command: &SimCommand) -> Option<&[u32]> {
+    match command {
+        SimCommand::FormationMove {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::ClearObstacleArea {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::AttackTankTrapCluster {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::Repair {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::Deconstruct {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::SetupAntiTankGuns {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::UseAbility {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::ArtilleryFire {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::Gather {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::Build {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::PointTanks {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::TearDownAntiTankGuns { units, .. }
+        | SimCommand::VectorField { units, .. }
+        | SimCommand::Stop { units } => Some(units),
         _ => None,
     }
 }

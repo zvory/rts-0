@@ -65,6 +65,8 @@ pub(super) fn issue_expansion_containment_wave(
         .containment
         .active_riflemen
         .retain(|rifleman| owned.contains(rifleman));
+    // Jeff's AI V1.1 (`pushown`) lets go of units another squad took.
+    jeff_v1_1::order_keep::drop_taken_push_units(memory);
     if live_jeff {
         drop_stuck_push_tanks(observation, memory);
     }
@@ -259,12 +261,19 @@ pub(super) fn issue_expansion_containment_wave(
             },
             _ => assembly_shape,
         };
+        // Jeff's AI V1.1 (`asmkeep`) holds the slots' centre while the Tanks' centre walks.
+        let slot_center = jeff_v1_1::order_keep::assembly_center(
+            observation,
+            memory,
+            assembly_started,
+            formation_center,
+        );
         let formation = containment_formation(
             observation,
             &tanks,
             scout,
             &riflemen,
-            formation_center,
+            slot_center,
             own_base,
             (enemy_base.x, enemy_base.y),
             policy,
@@ -374,7 +383,7 @@ pub(super) fn issue_expansion_containment_wave(
         };
         if !assembly_ready {
             if formation_command_due(memory, observation.tick) {
-                issue_containment_formation(actions, observation, &formation, false);
+                send_formation(actions, observation, memory, &formation, false);
                 if river_opening_guard && assembled {
                     hold_containment_tanks(actions, observation, memory, tanks.iter().copied());
                 }
@@ -909,6 +918,8 @@ pub(super) fn issue_expansion_containment_wave(
             } else {
                 rifle_screen_points(tank_anchor, objective, observation.map, riflemen.len())
             };
+            let keep = jeff_v1_1::order_keep::march_on(memory);
+            let mut screened = Vec::new();
             for (rifleman, screen_point) in riflemen.iter().zip(screen_points) {
                 if let Some(target) = rifle_sector_target(
                     observation,
@@ -918,14 +929,20 @@ pub(super) fn issue_expansion_containment_wave(
                     objective,
                 ) {
                     actions::attack_units(actions, [*rifleman], target);
-                } else {
+                } else if !(keep
+                    && jeff_v1_1::order_keep::walking(observation, memory, *rifleman, screen_point))
+                {
                     actions::attack_move_units(
                         actions,
                         [*rifleman],
                         screen_point.0,
                         screen_point.1,
                     );
+                    screened.push((*rifleman, screen_point));
                 }
+            }
+            if keep {
+                jeff_v1_1::order_keep::note_march(observation, memory, screened);
             }
             note_formation_command(memory, observation.tick);
         }
@@ -1013,7 +1030,7 @@ pub(super) fn issue_expansion_containment_wave(
             } else {
                 let reissued = formation_command_due(memory, observation.tick);
                 if reissued {
-                    issue_containment_formation(actions, observation, &formation, true);
+                    send_formation(actions, observation, memory, &formation, true);
                     note_formation_command(memory, observation.tick);
                 }
                 // Jeff's AI V1.1 (`tankpause`) stops Tanks that reach the back of its Riflemen.
@@ -1098,7 +1115,7 @@ pub(super) fn issue_expansion_containment_wave(
                 policy,
                 shape,
             )?;
-            issue_containment_formation(actions, observation, &formation, true);
+            send_formation(actions, observation, memory, &formation, true);
             note_formation_command(memory, observation.tick);
             jeff_v1_1::tank_pause::pace(
                 actions,
@@ -1193,4 +1210,37 @@ pub(super) fn natural_is_gone(
                 && dist2(unit.x, unit.y, natural.0, natural.1)
                     <= squared(OWN_DEPOT_TILES * tile_size)
         })
+}
+
+/// Sends `formation`. Jeff's AI V1.1 (`marchkeep`, `jeff_v1_1::order_keep`) leaves out units still
+/// walking to the slot they were last sent.
+fn send_formation(
+    actions: &mut AiActionContext<'_>,
+    observation: &AiObservation,
+    memory: &mut AiDecisionMemory,
+    formation: &ContainmentFormation,
+    tanks_attack_move: bool,
+) {
+    let keep = jeff_v1_1::order_keep::march_on(memory);
+    let yielded = jeff_v1_1::order_keep::home_held(memory);
+    if !keep && yielded.is_empty() {
+        issue_containment_formation(actions, observation, formation, tanks_attack_move);
+        return;
+    }
+    let mut send = formation.clone();
+    // `asmyield`: units home defense holds this decision are left to it.
+    send.tanks.retain(|(id, _)| !yielded.contains(id));
+    send.riflemen.retain(|(id, _)| !yielded.contains(id));
+    if !keep {
+        issue_containment_formation(actions, observation, &send, tanks_attack_move);
+        return;
+    }
+    let walking = |(id, point): &(u32, (f32, f32))| {
+        jeff_v1_1::order_keep::walking(observation, memory, *id, *point)
+    };
+    send.tanks.retain(|slot| !walking(slot));
+    send.riflemen.retain(|slot| !walking(slot));
+    issue_containment_formation(actions, observation, &send, tanks_attack_move);
+    let sent: Vec<(u32, (f32, f32))> = send.tanks.iter().chain(&send.riflemen).copied().collect();
+    jeff_v1_1::order_keep::note_march(observation, memory, sent);
 }

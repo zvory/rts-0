@@ -372,6 +372,19 @@ pub(in crate::ai_core::decision) fn support(
         if previous.contains_key(id) && tick.saturating_sub(last) < REORDER_TICKS {
             continue;
         }
+        // `natkeep` (testing, off): a supporter still walking to the same seat is left walking for
+        // `WALK_KEEP_TICKS`; re-sent every 3 s, a third of the support's orders repeated the last.
+        let same_seat = previous_seats.get(id).is_some_and(|seat| {
+            dist2(seat.0 as f32, seat.1 as f32, post.0, post.1) <= squared(ts)
+        });
+        if !super::off("natkeep")
+            && previous.contains_key(id)
+            && same_seat
+            && unit.state == AiEntityState::Move
+            && tick.saturating_sub(last) < WALK_KEEP_TICKS
+        {
+            continue;
+        }
         actions::attack_move_units(actions, [*id], post.0, post.1);
         memory.jeff_v1_1.natural.support.insert(*id, tick);
         sent.push(*id);
@@ -380,6 +393,9 @@ pub(in crate::ai_core::decision) fn support(
         intents.push(AiIntent::Assemble { units: sent });
     }
 }
+
+/// `natkeep`: a supporter walking to the same seat is sent again after this long.
+const WALK_KEEP_TICKS: u32 = config::TICK_HZ * 8;
 
 /// A supporter whose last post moved no further than this keeps it (`natseat`).
 const KEEP_SEAT_TILES: f32 = 1.5;
@@ -486,6 +502,12 @@ pub(in crate::ai_core::decision) fn clear_site(
         let room = rts_rules::balance::unit_placement_radius(unit.kind) + SITE_CLEAR_TILES * ts;
         let grown = (rect.0 - room, rect.1 - room, rect.2 + room, rect.3 + room);
         if unit.x <= grown.0 || unit.x >= grown.2 || unit.y <= grown.1 || unit.y >= grown.3 {
+            continue;
+        }
+        // `sitepass`: a unit walking to a point off the site only crosses it.
+        if super::order_keep::walking_to(memory, unit, observation.tick).is_some_and(|to| {
+            to.0 <= grown.0 || to.0 >= grown.2 || to.1 <= grown.1 || to.1 >= grown.3
+        }) {
             continue;
         }
         // Out over the nearest edge, a quarter tile past the room kept.

@@ -149,7 +149,7 @@ impl AiReservations {
     }
 }
 
-fn command_trace_label(command: &Command) -> String {
+pub(crate) fn command_trace_label(command: &Command) -> String {
     match command {
         Command::Move {
             units,

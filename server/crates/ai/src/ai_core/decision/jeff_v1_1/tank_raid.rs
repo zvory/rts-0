@@ -490,6 +490,8 @@ fn launch(
             && !memory.later_bases.guards.contains(&unit.id)
             && memory.jeff_v1_1.scout.unit != Some(unit.id)
             && !memory.jeff_v1_1.home_guard.holds(unit.id)
+            // `convoyown`: Tanks driving out to join the push are the push's.
+            && (super::off("convoyown") || !memory.jeff_v1_1.push.convoy_holds(unit.id))
     };
     // The scout's Scout Car goes with the raid (`raidcar`): Jeff keeps one, and without it the raid
     // had no smoke and parked within its Tanks' 9 tiles of sight.

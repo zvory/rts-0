@@ -73,7 +73,15 @@ pub(super) struct ExpansionSecurity {
     due_since: Option<u32>,
     /// `natmove`: whether a natural was given up, so the next is searched for.
     moved: bool,
+    /// Jeff's AI V1.1 (`ngwalk`): each guard's last attack-move to its post, and when.
+    walk_sent: BTreeMap<u32, (u32, (i32, i32))>,
 }
+
+/// Jeff's AI V1.1 (`ngwalk`, testing, off): a guard walking to its post is sent there again only
+/// after this long or once its post moved a tile. Without it the walk was re-sent every decision:
+/// in 10 traced games (2026-12-04) 99% of the guards' attack-moves repeated the last one 9 ticks
+/// later.
+const WALK_RESEND_TICKS: u32 = config::TICK_HZ * 3;
 
 /// `natmove` (testing): a natural due this long, still without its Depot and held by enemies seen
 /// within `NATMOVE_RECENT_TICKS`, is given up for another site (`nmt` seconds in `JEFF_V11_LINE`).
@@ -1203,13 +1211,32 @@ pub(super) fn update_and_stage(
                     < squared(GUARD_TANK_CLEAR_TILES * ts)
         });
     if !contested && !shelled {
+        let walk = is_jeff_v1_1(profile_id) && !jeff_v1_1::off("ngwalk");
+        let tick = observation.tick;
         for (id, point, close, footprint_clear, state) in assignments {
             if arrived || (close && footprint_clear) {
                 actions::hold_position_units(actions, [id]);
+                security.walk_sent.remove(&id);
             } else if state != AiEntityState::Attack {
+                let at = (point.0.round() as i32, point.1.round() as i32);
+                let walking = walk
+                    && state == AiEntityState::Move
+                    && security.walk_sent.get(&id).is_some_and(|(when, to)| {
+                        tick.saturating_sub(*when) < WALK_RESEND_TICKS
+                            && dist2(to.0 as f32, to.1 as f32, point.0, point.1) <= squared(ts)
+                    });
+                if walking {
+                    continue;
+                }
                 actions::attack_move_units(actions, [id], point.0, point.1);
+                if walk {
+                    security.walk_sent.insert(id, (tick, at));
+                }
             }
         }
+        security
+            .walk_sent
+            .retain(|id, _| security.riflemen.contains(id));
     }
     let near_since = if near && !contested {
         Some(*security.near_since.get_or_insert(observation.tick))

@@ -1219,6 +1219,7 @@ where
         // Jeff's AI V1.1 keeps Tanks parked in front of its main, and holds a Tank line in front of
         // its bases and the ones it is taking. Tanks the home defense took stay with it a while.
         jeff_v1_1::front_line::note_yielded(observation, memory, &local_defense_assigned);
+        jeff_v1_1::order_keep::note_home_held(memory, &local_defense_assigned);
         // The forward base's Tank is staged there below (`tug`): taken too, it got both orders
         // every decision.
         let tug = is_jeff_v1_1(profile.id) && !jeff_v1_1::off("tug");

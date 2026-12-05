@@ -301,11 +301,51 @@ fn spread(center: (f32, f32), facing: (f32, f32), count: usize, ts: f32) -> Vec<
         .collect()
 }
 
+/// `keepseat` (testing, off): a unit whose last place is still among `points` (within
+/// `SAME_POST_TILES`) keeps it before the others are dealt. Dealt afresh, two units walking past
+/// each other swapped places, each swap counted as a new post and both were re-ordered on the next
+/// decision: in 10 traced games (2026-12-04) the station Riflemen got ~40 orders a minute within
+/// one decision of their last, half of them back and forth between two posts.
+fn keep_seat() -> bool {
+    !super::off("keepseat")
+}
+
 /// Each Tank's place among `points`: one standing on a place keeps it, and the other places, in
-/// order, take the nearest Tank left.
-fn seat(units: &[&AiEntitySummary], points: &[(f32, f32)], ts: f32) -> Vec<(u32, (f32, f32))> {
+/// order, take the nearest Tank left. With `keepseat`, `last` (a unit's last place) goes first.
+fn seat(
+    units: &[&AiEntitySummary],
+    points: &[(f32, f32)],
+    ts: f32,
+    last: impl Fn(u32) -> Option<(f32, f32)>,
+) -> Vec<(u32, (f32, f32))> {
     let mut seated = Vec::new();
     let mut taken = BTreeSet::new();
+    let mut left: Vec<(f32, f32)> = points.to_vec();
+    if keep_seat() {
+        for unit in units {
+            let Some(at) = last(unit.id) else {
+                continue;
+            };
+            let Some(index) = left
+                .iter()
+                .enumerate()
+                .filter(|(_, point)| {
+                    dist2(point.0, point.1, at.0, at.1) <= squared(SAME_POST_TILES * ts)
+                })
+                .min_by(|a, b| {
+                    dist2(a.1 .0, a.1 .1, at.0, at.1)
+                        .total_cmp(&dist2(b.1 .0, b.1 .1, at.0, at.1))
+                        .then(a.0.cmp(&b.0))
+                })
+                .map(|(index, _)| index)
+            else {
+                continue;
+            };
+            taken.insert(unit.id);
+            seated.push((unit.id, left.remove(index)));
+        }
+    }
+    let points = &left;
     let mut open = Vec::new();
     for point in points {
         match units.iter().find(|unit| {
@@ -798,7 +838,13 @@ pub(in crate::ai_core::decision) fn station(
         };
         let points = clear_points(observation, map_analysis, raw);
         let points = &points[..points.len().min(members.len())];
-        for (id, point) in seat(&members, points, ts) {
+        let kept = |id: u32| {
+            memo.posts
+                .get(&id)
+                .filter(|post| station_of(post.anchor) == Some(index))
+                .map(|post| (post.at.0 as f32, post.at.1 as f32))
+        };
+        for (id, point) in seat(&members, points, ts, kept) {
             let Some(unit) = members.iter().find(|unit| unit.id == id) else {
                 continue;
             };
@@ -1074,7 +1120,13 @@ pub(in crate::ai_core::decision) fn place_riflemen(
         let wanted = line.rifle_points(members.len(), SPARE_POINTS, ts);
         let points = clear_points(observation, map_analysis, wanted);
         let points = &points[..points.len().min(members.len())];
-        for (id, point) in seat(&members, points, ts) {
+        let kept = |id: u32| {
+            previous
+                .get(&id)
+                .filter(|place| place.post == RiflePost::Base(*depot))
+                .map(|place| (place.at.0 as f32, place.at.1 as f32))
+        };
+        for (id, point) in seat(&members, points, ts, kept) {
             let Some(unit) = members.iter().find(|unit| unit.id == id) else {
                 continue;
             };
