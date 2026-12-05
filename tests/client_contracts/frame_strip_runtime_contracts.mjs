@@ -49,7 +49,7 @@ for (let direction=0;direction<2;direction++) {
 
 // Sample the real sword clock: the Yari clip must finish in 400 ms even though
 // sword feedback remains active for 720 ms. Minimap and worker use this same context.
-const war = { id: 91, kind: KIND.WAR_ADEPT, dao: "war", state: STATE.ATTACK,
+const war = { kind: KIND.WAR_ADEPT, dao: "war", state: STATE.ATTACK,
   x: 100, y: 100, facing: 0, weaponFacing: 0 };
 const warMinimap = createMinimapAnimation();
 for (const [elapsed, expectedFrame, expectedStep] of [
@@ -79,7 +79,7 @@ assert(
     WARRIOR_PNG_FRAME_STRIP,
     { id: 6, kind: KIND.WARRIOR, state: STATE.ATTACK },
     { recoilProgress: 1, recoilPhase: 0.2, recoilWeaponKind: WEAPON_KIND.WARRIOR_SWORD },
-  ) === 7,
+  ) === 8,
   "Novice sword attack selects the intermediate early-swing pose",
 );
 assert(
@@ -504,7 +504,7 @@ function frameStripMovementFor(entity, previous, current, motion = new Map(), ti
   state.weaponRecoil = () => 1;
   state.weaponRecoilPhase = () => 0.2;
   state.weaponRecoilKind = () => WEAPON_KIND.WARRIOR_SWORD;
-  assert(sample(3100).part === "frame:7", "stationary disciple still shows its sword attack");
+  assert(sample(3100).part === "frame:8", "stationary disciple still shows its sword attack");
   delete state.weaponRecoil; delete state.weaponRecoilPhase; delete state.weaponRecoilKind;
   disciple.state = STATE.MOVE;
   state.tick++; state._curById.set(6, { x: 112, y: 100 }); disciple.x = 112;
@@ -577,3 +577,60 @@ function frameStripMovementFor(entity, previous, current, motion = new Map(), ti
   assert(a.destroyed && c.destroyed, "destroying the source releases its shared frame textures");
   assert(sharedFrameTexture(factory, source, 0, 32, 32, 32) !== a, "a released source rebuilds fresh textures");
 }
+
+// Every locomotion selector must spread both poses and frame boundaries across
+// a formation, and remain deterministic when a unit turns or its rig is rebuilt.
+const animationFamilies = [
+  { directional: { directionCount: 8, runStart: 8, runFrames: 6 }, fps: 1000 / 90, frameCount: 64 },
+  { movementFrames: [1, 2, 3, 4, 5, 6], fps: 1000 / 90, frameCount: 7 },
+  { infantryAnimation: 'machine_gunner', directional: { directionCount: 16 }, frameCount: 256 },
+  { infantryAnimation: 'panzerfaust', directional: { directionCount: 16 }, frameCount: 256 },
+  { panzerfaustCardinalAnimation: true, directional: { directionCount: 4 }, frameCount: 96 },
+  { riflemanEightAnimation: true, directional: { directionCount: 8, firstFacing: 0, runStart: 32 }, fps: 10, frameCount: 160 },
+  { mgHumanAnimation: true, directional: { directionCount: 8, firstFacing: 0, runStart: 32, runFrames: 8 }, fps: 10, frameCount: 200 },
+];
+for (const strip of animationFamilies) {
+  const poses = new Set(), changes = new Set();
+  for (let id = 1; id <= 60; id++) {
+    const unit = { id, state: STATE.MOVE, setupState: SETUP.PACKED, facing: Math.PI / 2, x: 0, y: 0 };
+    const sample = now => frameStripFrameIndex(strip, unit, { now, frameStripMoving: true }, { strip });
+    const first = sample(0); poses.add(first);
+    for (let now = 1; now <= 180; now++) {
+      if (sample(now) !== first) { changes.add(now); break; }
+    }
+    assert(sample(173) === sample(173), 'sprite recreation is deterministic');
+  }
+  assert(poses.size >= 4, 'every running family spreads formation poses');
+  assert(changes.size > 20, 'every running family spreads frame-change times');
+}
+
+// One-shot playback never rotates or wraps: all poses appear in order, release
+// and completion remain shared event boundaries, but recovery is individual.
+const timing = await import('../../client/src/renderer/rigs/unit_animation_timing.js');
+const { createRigRenderContext } = await import('../../client/src/renderer/rigs/animation.js');
+const { goldenAttackTrailFrame } = await import('../../client/src/renderer/rigs/golden_attack_strip.js');
+const trajectories = new Set();
+for (let id = 1; id <= 60; id++) {
+  const unit = { id, kind: KIND.WARRIOR };
+  let previous = -1;
+  const seen = new Set(), trajectory = [];
+  for (let step = 0; step <= 100; step++) {
+    const phase = step / 100, p = timing.unitFiringPhase(unit, phase);
+    assert(p >= previous && p >= 0 && p <= 1, 'firing remains monotonic and bounded'); previous = p;
+    if (step === 0 || step === 100) assert(p === phase, 'release/completion stay on event boundaries');
+    const context = { recoilProgress: 1, recoilPhase: phase, recoilWeaponKind: WEAPON_KIND.WARRIOR_SWORD };
+    const strip = { frameCount: 9, firingFrames: [1,2,3,4,5,6,7,8], firingWeaponKinds: [WEAPON_KIND.WARRIOR_SWORD], attackTrail: { frameCount: 8 } };
+    const frame = frameStripFrameIndex(strip, unit, context);
+    seen.add(frame); trajectory.push(frame);
+    if (step < 100) assert(goldenAttackTrailFrame(strip, context, unit) === frame - 1, 'gold trail follows body timing');
+    const rig = createRigRenderContext(unit, { now: step, state: {
+      weaponRecoil: () => 1 - phase, weaponRecoilPhase: () => phase,
+    } });
+    assert(rig.recoilPhase === phase, 'shot reconstruction retains raw event phase');
+    assert(Math.abs(rig.recoilProgress - (1 - p)) < 1e-10, 'all procedural recoil uses individual recovery');
+  }
+  assert(seen.size === 8, 'one-shot clips preserve every pose');
+  trajectories.add(trajectory.join(','));
+}
+assert(trajectories.size > 20, 'simultaneous firing varies across a formation');
+console.log('All unit run families and firing recovery timing contracts passed');
