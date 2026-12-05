@@ -2257,7 +2257,7 @@ from `window.location`, and shows `Lobby`; after the server confirms entry into 
 lobby it prepares the compatible renderer behind the still-visible lobby. During a normal
 live `matchCountdown` with a preparation payload, it applies the recipient's frozen starting
 snapshot to a detached state and renders the actual map and starting army on a hidden surface.
-It prepares starting team-colour palettes, visits admitted starting-unit views, restores the home
+It prepares starting team-colour palettes, visits admitted starting-unit and building views, restores the home
 camera, and waits for ready presentations before sending `matchLoadReady`. No `Match` input,
 audio, network-reporting or ordinary frame loop runs during this preparation. The countdown is a
 minimum duration: the lobby remains locked with a loading indication if clients need longer.
