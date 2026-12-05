@@ -505,11 +505,17 @@ class FakeWorker {
     this.messages = [];
     this.terminated = 0;
   }
-  addEventListener(type, listener) { this.listeners.set(type, listener); }
-  removeEventListener(type, listener) { if (this.listeners.get(type) === listener) this.listeners.delete(type); }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+    this.listeners.get(type).add(listener);
+  }
+  removeEventListener(type, listener) { this.listeners.get(type)?.delete(listener); }
   postMessage(message) { this.messages.push(message); }
   terminate() { this.terminated += 1; }
-  emit(message) { this.listeners.get("message")?.({ data: message }); }
+  dispatch(type, event) {
+    for (const listener of this.listeners.get(type) || []) listener(event);
+  }
+  emit(message) { this.dispatch("message", { data: message }); }
   frameMessages() { return this.messages.filter((message) => message.type === "frame"); }
   present(frame, extra = {}) {
     this.emit(response(RENDER_WORKER_RESPONSE.PRESENTED, frame.generation, {
@@ -571,6 +577,32 @@ try {
     const initialized=adapter._initialize({}, {widthCssPx:640,heightCssPx:480,dpr:1});
     worker.emit(response(RENDER_WORKER_RESPONSE.CORE_READY,1,{backend:'webgl'}));await initialized;
     const assets=adapter.whenAssetsReady();adapter.destroy();await assertRejects(assets,'discard rejects pending full readiness');
+  }
+  for (const allowFrozenPreparation of [false, true]) {
+    for (const failure of ["failed", "error", "messageerror", "destroy"]) {
+      const { adapter, worker } = createFixture({ allowFrozenPreparation });
+      let rejected = false;
+      const initialized = adapter._initialize({}, { widthCssPx: 640, heightCssPx: 480, dpr: 1 })
+        .catch(() => { rejected = true; });
+      const priorConsoleError = console.error;
+      try {
+        console.error = () => {};
+        if (failure === "failed") {
+          worker.emit(response(RENDER_WORKER_RESPONSE.FAILED, 1, { message: "planned startup failure" }));
+        } else if (failure === "destroy") {
+          adapter.destroy();
+        } else {
+          worker.dispatch(failure, { message: "planned startup failure" });
+        }
+      } finally {
+        console.error = priorConsoleError;
+      }
+      await Promise.resolve();
+      assert(rejected, `${failure} settles initialization before removing its listeners and deadline`);
+      await initialized;
+      await assertRejects(adapter.whenAssetsReady(), "startup failure rejects full asset readiness");
+      adapter.destroy();
+    }
   }
   await queueAndLifecycleContracts();
   await independentTankRecoilContracts();

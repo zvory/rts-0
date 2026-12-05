@@ -316,7 +316,7 @@ export class PixiWorkerPresentationAdapter {
     if (this._destroyed) return;
     this._destroyed = true;
     const error = new Error("Pixi render worker was destroyed.");
-    this._initializationCleanup?.();
+    this._initializationCleanup?.(error);
     this._assetsReady.reject(error);
     this._settleJob(this._inFlight, PRESENTATION_OUTCOME.DESTROYED, error);
     this._settleJob(this._pending, PRESENTATION_OUTCOME.DESTROYED, error);
@@ -384,7 +384,10 @@ export class PixiWorkerPresentationAdapter {
         const error = event.error || new Error(event.message || "Pixi render worker failed during startup.");
         this._assetsReady.reject(error); reject(error);
       };
-      const cleanup = () => {
+      const cleanup = (error) => {
+        // The lifecycle listener runs first and can remove this initializer's
+        // listener during dispatch. Settle it here before releasing its deadline.
+        if (error) reject(error);
         clearTimeout(timeout);
         this._worker.removeEventListener("message", onMessage);
         this._worker.removeEventListener("error", onError);
@@ -675,7 +678,7 @@ export class PixiWorkerPresentationAdapter {
   _failFatal(error, details = {}) {
     if (this._fatal || this._destroyed) return;
     this._fatal = error instanceof Error ? error : new Error(String(error));
-    this._initializationCleanup?.();
+    this._initializationCleanup?.(this._fatal);
     this._assetsReady.reject(this._fatal);
     this._stats.failed += 1;
     this._stats.lastError = this._fatal.message.slice(0, 500);
