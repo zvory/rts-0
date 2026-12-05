@@ -1,3 +1,4 @@
+import { beginPreparationAssetFrame, skipPendingPreparationEntity } from './frozen_preparation_frame.js';
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
 import { ensureGraphicsModeAssets } from "./graphics_mode_assets.js";
 import { destroySandLayer } from "./sand.js";
@@ -881,15 +882,7 @@ export class Renderer {
   }
 
   _beginRenderFrame() {
-    // Capture readiness is a property of the current rendered frame. A texture can
-    // legitimately be unavailable while an atlas is loading, then render normally
-    // once it resolves; do not keep that transient fallback pinned forever.
-    this._renderAttemptHadError = false;
-    this._missingTextureEntityIds.clear();
-    this._preparationSkippedEntityIds?.clear();
-    this._preparationPendingKinds = this._preparingFrozenAssets
-      ? new Set([...this._assetReadiness.values()].filter(asset => asset.status === "pending" && asset.source === "grounding" && asset.kind).map(asset => asset.kind))
-      : null;
+    beginPreparationAssetFrame(this);
   }
 
   _drawSafely(label, draw) {
@@ -907,10 +900,7 @@ export class Renderer {
   }
 
   _drawEntitySafely(label, entity, fallbackPool, draw) {
-    if (this._preparingFrozenAssets && this._preparationPendingKinds?.has(entity?.kind)) {
-      (this._preparationSkippedEntityIds ??= new Set()).add(entity.id);
-      return false;
-    }
+    if (this._preparingFrozenAssets && skipPendingPreparationEntity(this, entity)) return false;
     const safeLabel = diagnosticSegment(label);
     this._recordRenderDiagnostic(`renderer.redraw.attempt.${safeLabel}`);
     try {
