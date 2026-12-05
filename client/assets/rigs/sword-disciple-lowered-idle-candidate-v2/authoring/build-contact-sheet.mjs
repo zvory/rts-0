@@ -1,0 +1,3 @@
+import fs from 'node:fs';import path from 'node:path';import {PNG}from'pngjs';
+import{composeTeamPaintRgba}from'../../../../src/renderer/rigs/team_paint.js';import{applyColorAdjustmentToRgba}from'../../../../src/renderer/rigs/color_adjustment.js';
+const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),fixed=PNG.sync.read(fs.readFileSync(root+'/generated/fixed.png')),paint=PNG.sync.read(fs.readFileSync(root+'/generated/paint.png')),blue=new PNG({width:fixed.width,height:fixed.height});blue.data.set(composeTeamPaintRgba(fixed.data,paint.data,0x0072b2));applyColorAdjustmentToRgba(blue.data,{brightness:90,saturation:90,hue:100});fs.writeFileSync(root+'/review/blue-runtime-atlas.png',PNG.sync.write(blue));

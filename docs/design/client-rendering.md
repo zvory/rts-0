@@ -772,3 +772,27 @@ The selected balanced-workshop Gun Works revision uses `gun-balanced-v1`: larger
 presses and visible lathe/tooling replace the A1 interior. It preserves the reviewed
 118-world-pixel roof span, four-pixels-per-unit packing, 208-world-pixel procedural
 soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.
+
+### Experimental Sword Disciple diagonal family
+
+Experimental Graphics selects the user-approved `sword-disciple-lowered-idle-candidate-v2`
+idle/run family for `warrior` (Sword Disciple). The fixed heading order is NE, SE, SW, NW;
+other bearings snap to the nearest diagonal. The first four cells are the relaxed
+sword-lowered waiting poses, and the next four retain one running pose per direction.
+This is not a complete running gait. The 55-degree oblique art uses the shared upright
+billboard path, frame-specific ground origins/visible bounds, normal team paint, and
+nearest-neighbor runtime sampling. Its reviewed world scale is 0.5.
+
+The experimental routing returns no override during sword-recoil feedback or trench
+occupation, preserving the existing melee/trench presentation until that additional
+art is authored and reviewed. Missing textures and the Experimental Graphics opt-out
+likewise retain the original production strip. Bow Disciples and evolved Adepts are
+unaffected. `approval.json` beside the sprites records exact approved hashes and scope;
+historical `candidate` directory names are retained as source provenance.
+
+Point clicks include the upright body while collision, marquee and formation footprints
+remain the authoritative ground circle. HP and Dao bars follow the current visible
+frame bounds. Item body glow and rim filters share the upright body's prewarp; ground
+rays remain on the terrain. The existing selection ring and projected-shadow proxy are
+retained from the reviewed comparison. This pass does not claim new model-derived
+moving shadows or a new death/corpse animation.

@@ -1,0 +1,45 @@
+[
+  {
+    "label": "Existing sword disciple",
+    "source": "client/assets/rigs/cultivator-team-color/source/novice-idle.png",
+    "copiedReference": "references/style-1.png",
+    "sourceSha256": "c49efb61f5a2b17720e9995dac71244b05f23c42d9032e7774233e61969f642e",
+    "contactSheetCrop": null
+  },
+  {
+    "label": "Existing bow disciple",
+    "source": "client/assets/rigs/disciple-dao/generated/wind-runtime-strip.png",
+    "copiedReference": "references/style-2.png",
+    "sourceSha256": "242eeb91f9af22ebf55d2c737f7a2bf8d1a3cf0d5cf63da7b11c12fc472ce742",
+    "contactSheetCrop": [
+      0,
+      0,
+      256,
+      256
+    ]
+  },
+  {
+    "label": "Rifleman style",
+    "source": "client/assets/rigs/rifleman-c-eight-cartoon-v1/sources/idle-ne.png",
+    "copiedReference": "references/style-3.png",
+    "sourceSha256": "56bbcf95f0dad9385654b30cc39b7f02a74197383c9b42712877663ee8fb7f34",
+    "contactSheetCrop": [
+      0,
+      0,
+      640,
+      640
+    ]
+  },
+  {
+    "label": "Tank style (hull)",
+    "source": "client/assets/rigs/kriegsia-tank-eight-review-v1/sources/hull-eight.png",
+    "copiedReference": "references/style-4.png",
+    "sourceSha256": "1a5c26322f8bedec18b55729ddacefdab1d177fda723d29ce4894056a2571cdc",
+    "contactSheetCrop": [
+      448,
+      0,
+      896,
+      448
+    ]
+  }
+]

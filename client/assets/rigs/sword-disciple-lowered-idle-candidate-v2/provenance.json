@@ -1,0 +1,28 @@
+{
+  "status": "new-idle-art-candidates-await-user-review",
+  "selectedModelPose": "Sword lowered, model candidate 1",
+  "generator": "image_gen.imagegen built-in",
+  "modelIdentifier": "not exposed by tool",
+  "transparent_background": true,
+  "exactPrompt": "prompts/lowered-idle-four.txt",
+  "references": [
+    "references/lowered-idle-guide-four.png",
+    "../sword-disciple-eight-candidate-v1/sources/eight-view-candidate.png",
+    "../sword-disciple-eight-candidate-v1/references/style-reference-sheet.png"
+  ],
+  "rawOutput": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-0d91d622-2a71-4e63-baf8-9a7037725894.png",
+  "runningRetainedFrom": "../sword-disciple-eight-candidate-v1",
+  "runningPixelsExactlyUnchanged": true,
+  "runningFrameOriginsAndBoundsExactlyUnchanged": true,
+  "idleScale": 0.18,
+  "worldScale": 0.5,
+  "scaleBasis": "One shared idle scale for the new 640px source cells, checked against the shared adult model head-to-sole span and existing infantry presentation; no per-heading rescaling.",
+  "hashes": {
+    "sources/lowered-idle-four.png": "4cdb11e186e4e1f421aa29f31f4deb9ee75fedffda313ecaa752fd204a382e92",
+    "references/lowered-idle-guide-four.png": "d4d1183f739d4df85ccbc6a45af1b2bcf1fcbcba7cf7a61483889b6d255c0578",
+    "prompts/lowered-idle-four.txt": "365478fa87ee67fec23b32864fd2a86a24f7d21bf2d847d103310fe8a1193ac1",
+    "generated/fixed.png": "e150a03f7d6f52702f8d0898d2273fd86bf6abe583584976d8e2bd17225bc43e",
+    "generated/paint.png": "5ae3df536ca34290553027f456e83f1bb4e6dba7803b7d58163b1bedb8101a7b",
+    "generated/neutral.png": "e1d1530bb375024ab4c1605f5ee909b246c5c15dffcc2beb3337cf510278c038"
+  }
+}

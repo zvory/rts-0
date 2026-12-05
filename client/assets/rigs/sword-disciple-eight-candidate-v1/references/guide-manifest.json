@@ -1,0 +1,282 @@
+{
+  "status": "candidates-not-user-approved",
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "positionTargetMetres": [
+      0,
+      0.85,
+      0
+    ],
+    "verticalSpanMetres": 2.7
+  },
+  "modelHeightMetres": 1.8,
+  "cellSize": 768,
+  "columns": 4,
+  "rows": 2,
+  "headingOrder": [
+    "ne",
+    "se",
+    "sw",
+    "nw"
+  ],
+  "stateOrder": [
+    "standing",
+    "running"
+  ],
+  "sameRunPhaseAcrossHeadings": true,
+  "rootMotion": "Horizontal pelvis translation removed per pose; vertical animation and limb poses preserved",
+  "sword": {
+    "parentBone": "hand_r",
+    "gripPositionLocal": [
+      -0.029363468076963335,
+      0.10567314963494592,
+      0.015585099273931483
+    ],
+    "quaternionLocal": [
+      0.42265094999900016,
+      0.5647275466204892,
+      0.44702540525444817,
+      0.5501066008908293
+    ],
+    "bladeLengthMetres": 0.81,
+    "handleLengthMetres": 0.2,
+    "style": "Chinese single-edged dao, gently curved broad steel blade, plain brass disc guard, brown grip",
+    "method": "Fixed rigid hand attachment: palm-center grip, blade axis from little-finger knuckle toward index knuckle; same local transform in both poses"
+  },
+  "cells": [
+    {
+      "state": "standing",
+      "heading": "ne",
+      "time": 0,
+      "yawDegrees": 135,
+      "file": "references/guide-standing-ne.png",
+      "rootOffset": [
+        0,
+        0,
+        -1.0356402185198638e-15
+      ],
+      "pelvisWorld": [
+        2.6897529961222117e-24,
+        0.7747623005821751,
+        6.189692568746727e-25
+      ],
+      "gripWorld": [
+        0.24832404033816732,
+        0.8492563815294722,
+        0.4549026694759961
+      ],
+      "bounds": {
+        "left": 316,
+        "top": 217,
+        "right": 711,
+        "bottom": 598
+      },
+      "sha256": "3769aff33269056f7b109531b6a61ea130d7a63f47d3b6ad9106ada1742e5df5"
+    },
+    {
+      "state": "standing",
+      "heading": "se",
+      "time": 0,
+      "yawDegrees": 45,
+      "file": "references/guide-standing-se.png",
+      "rootOffset": [
+        0,
+        0,
+        -1.0356402185198638e-15
+      ],
+      "pelvisWorld": [
+        2.6897530947298248e-24,
+        0.7747623005821751,
+        -6.189692568746727e-25
+      ],
+      "gripWorld": [
+        -0.45490266947599595,
+        0.8492563815294722,
+        0.2483240403381673
+      ],
+      "bounds": {
+        "left": 242,
+        "top": 283,
+        "right": 575,
+        "bottom": 634
+      },
+      "sha256": "6fddb6f3eb4f3649c107323758ad8e23f959e53fac6aadd0a9cb5a4e680745b6"
+    },
+    {
+      "state": "standing",
+      "heading": "sw",
+      "time": 0,
+      "yawDegrees": -45,
+      "file": "references/guide-standing-sw.png",
+      "rootOffset": [
+        0,
+        0,
+        -1.0356402185198638e-15
+      ],
+      "pelvisWorld": [
+        -2.6897530947298248e-24,
+        0.7747623005821751,
+        -6.189692568746727e-25
+      ],
+      "gripWorld": [
+        -0.2483240403381673,
+        0.8492563815294722,
+        -0.454902669475996
+      ],
+      "bounds": {
+        "left": 56,
+        "top": 251,
+        "right": 451,
+        "bottom": 630
+      },
+      "sha256": "67dc94e5e57ac8435e3535223309f94500920b257dc543d82ecc36a4b8ab218a"
+    },
+    {
+      "state": "standing",
+      "heading": "nw",
+      "time": 0,
+      "yawDegrees": -135,
+      "file": "references/guide-standing-nw.png",
+      "rootOffset": [
+        0,
+        0,
+        -1.0356402185198638e-15
+      ],
+      "pelvisWorld": [
+        -2.6897529961222117e-24,
+        0.7747623005821751,
+        6.189692568746727e-25
+      ],
+      "gripWorld": [
+        0.4549026694759961,
+        0.8492563815294722,
+        -0.24832404033816743
+      ],
+      "bounds": {
+        "left": 192,
+        "top": 97,
+        "right": 525,
+        "bottom": 554
+      },
+      "sha256": "12f9179f5b8bd0f03fdece4f40742b346dd752e5f23c14f0fc4fdf7aa40d2eb4"
+    },
+    {
+      "state": "running",
+      "heading": "ne",
+      "time": 0.15,
+      "yawDegrees": 135,
+      "file": "references/guide-running-ne.png",
+      "rootOffset": [
+        0.010637235299341305,
+        0,
+        -0.9069522477256884
+      ],
+      "pelvisWorld": [
+        0,
+        0.7827266553887645,
+        0
+      ],
+      "gripWorld": [
+        0.49444334291505326,
+        1.012381985789981,
+        0.08518758802271721
+      ],
+      "bounds": {
+        "left": 274,
+        "top": 118,
+        "right": 537,
+        "bottom": 556
+      },
+      "sha256": "975bf63214d19577d9d3d3b5568aa385b533e81733267eb7af31b6695538da28"
+    },
+    {
+      "state": "running",
+      "heading": "se",
+      "time": 0.15,
+      "yawDegrees": 45,
+      "file": "references/guide-running-se.png",
+      "rootOffset": [
+        0.010637235299341305,
+        0,
+        -0.9069522477256884
+      ],
+      "pelvisWorld": [
+        0,
+        0.7827266553887645,
+        0
+      ],
+      "gripWorld": [
+        -0.085187588022717,
+        1.012381985789981,
+        0.49444334291505326
+      ],
+      "bounds": {
+        "left": 296,
+        "top": 280,
+        "right": 572,
+        "bottom": 566
+      },
+      "sha256": "d9723c5c6f3cf58d45e60727be58ac70cd83e3b3710dd7603a4ee0cc8934a9e7"
+    },
+    {
+      "state": "running",
+      "heading": "sw",
+      "time": 0.15,
+      "yawDegrees": -45,
+      "file": "references/guide-running-sw.png",
+      "rootOffset": [
+        0.010637235299341305,
+        0,
+        -0.9069522477256884
+      ],
+      "pelvisWorld": [
+        0,
+        0.7827266553887645,
+        0
+      ],
+      "gripWorld": [
+        -0.49444334291505326,
+        1.012381985789981,
+        -0.08518758802271718
+      ],
+      "bounds": {
+        "left": 230,
+        "top": 261,
+        "right": 493,
+        "bottom": 534
+      },
+      "sha256": "d69318ea2ad45954bb606602a5114dad5143f81fded4937c83d281c15304bc1a"
+    },
+    {
+      "state": "running",
+      "heading": "nw",
+      "time": 0.15,
+      "yawDegrees": -135,
+      "file": "references/guide-running-nw.png",
+      "rootOffset": [
+        0.010637235299341305,
+        0,
+        -0.9069522477256884
+      ],
+      "pelvisWorld": [
+        0,
+        0.7827266553887645,
+        0
+      ],
+      "gripWorld": [
+        0.085187588022717,
+        1.012381985789981,
+        -0.49444334291505326
+      ],
+      "bounds": {
+        "left": 195,
+        "top": 188,
+        "right": 471,
+        "bottom": 597
+      },
+      "sha256": "fc973fbb58a70b16229063474569be6707fe15e1d41d49058e774f76f4480453"
+    }
+  ]
+}
