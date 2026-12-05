@@ -1,0 +1,12 @@
+{
+  "status": "user-approved",
+  "approvalEvidence": "User visually approved corrected NNE/ESE and ENE/SSW views and explicitly requested sub-agent merge.",
+  "scope": "Approved base80 plus40 poses for NNE,ENE,ESE,SSW; remaining four intermediate bearings excluded.",
+  "worldScale": 0.5,
+  "sourceAndRuntimeHashes": {
+    "generated/fixed.png": "871d93600477dc5581ece9344f73c0a9f9290311c8be229d2b29bfd01443496c",
+    "generated/paint.png": "770f2ec57a2bfc458d31fc2e3b5b76d6f104b25f856fa84dcf4a77cb699c08ec",
+    "generated/neutral.png": "a36f2e8b7bf580205a859c6029734a317670dc8d01faf7eb2d2bb4aae8223f49",
+    "generated/strip.json": "993bc11aeeefcca46716a25230db949e7ba0729e3257552f5118b9259cff1abf"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": "user-approved",
+  "evidence": "User approved final four candidate directions, rejected initial WNW, then approved regenerated WNW: That looks good. Let us have a sub-agent merge that.",
+  "sourceAndRuntimeHashes": {
+    "generated/page-0-paint.png": "6a22b5005683214542f5c5953a169c320278aff075d9af372e1645d5b0964c72",
+    "generated/page-0-neutral.png": "1dd2804f17516e442b05c66bb43941d81195ec37b9a71487dd6e9ca979cdedf8",
+    "generated/registration.json": "b998f770f43a52377ab4b4213a96e8729c8d75bcb84baa9f4594195d9ef2022b",
+    "generated/page-1-paint.png": "16d98fcc8ca2c7f33753e84694241eb03d5910ad237c6dfcef0c6459c57a7067",
+    "generated/page-1-neutral.png": "9764b2cc184a995dc617a21c2756ff4a1b4cf0ec75e4571ac5ad389b3fafc3c8",
+    "generated/page-0-fixed.png": "db0af6b203db2247715d7d0625243f82ae8f9d9dcb37f300719467ebe0960587",
+    "generated/strips.json": "ac537dc2b22dddf19f0d8146557f73b4ba95a357c57b8dd26e8622f0328f38b4",
+    "generated/page-1-fixed.png": "682274cb5cc54099b3a2ee17f160d25d6b2a4c132fee25102d2d8ee56753df16"
+  }
+}

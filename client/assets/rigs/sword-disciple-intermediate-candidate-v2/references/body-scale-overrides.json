@@ -1,0 +1,62 @@
+{
+  "nne-run3": {
+    "sourceCrownY": 114,
+    "sourceSoleY": 289,
+    "sourceSpan": 176,
+    "targetSpan": 73.85639993861788,
+    "sourcePixelsPerMetre": 124.2773290966062,
+    "factor": 0.41963863601487433,
+    "worldPixelsPerMetre": 26.07578443483574,
+    "adjacent": [
+      "n",
+      "ne"
+    ],
+    "uncertaintyNativeAtlasPixels": 2,
+    "method": "Explicit named crown/sole landmarks, no weapon extrema; equal-angle interpolation of adjacent same-phase model-normalized body scale"
+  },
+  "nne-run5": {
+    "sourceCrownY": 104,
+    "sourceSoleY": 301,
+    "sourceSpan": 198,
+    "targetSpan": 89.95443977304213,
+    "sourcePixelsPerMetre": 115.65842795078674,
+    "factor": 0.45431535238910165,
+    "worldPixelsPerMetre": 26.272699725615603,
+    "adjacent": [
+      "n",
+      "ne"
+    ],
+    "uncertaintyNativeAtlasPixels": 2,
+    "method": "Explicit named crown/sole landmarks, no weapon extrema; equal-angle interpolation of adjacent same-phase model-normalized body scale"
+  },
+  "nne-run8": {
+    "sourceCrownY": 116,
+    "sourceSoleY": 270,
+    "sourceSpan": 155,
+    "targetSpan": 65.37631504922643,
+    "sourcePixelsPerMetre": 115.47774259638666,
+    "factor": 0.4217826777369447,
+    "worldPixelsPerMetre": 24.353255745660803,
+    "adjacent": [
+      "n",
+      "ne"
+    ],
+    "uncertaintyNativeAtlasPixels": 2,
+    "method": "Explicit named crown/sole landmarks, no weapon extrema; equal-angle interpolation of adjacent same-phase model-normalized body scale"
+  },
+  "nne-run10": {
+    "sourceCrownY": 100,
+    "sourceSoleY": 308,
+    "sourceSpan": 209,
+    "targetSpan": 88.25788352724265,
+    "sourcePixelsPerMetre": 115.19514967790828,
+    "factor": 0.4222865240537926,
+    "worldPixelsPerMetre": 24.322679672670123,
+    "adjacent": [
+      "n",
+      "ne"
+    ],
+    "uncertaintyNativeAtlasPixels": 2,
+    "method": "Explicit named crown/sole landmarks, no weapon extrema; equal-angle interpolation of adjacent same-phase model-normalized body scale"
+  }
+}

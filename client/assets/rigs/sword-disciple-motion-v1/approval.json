@@ -1,0 +1,33 @@
+{
+  "status": "user-approved",
+  "scope": "Running cycle model snapshots 3/5/8/10 in all eight headings, at 5fps, as approved in the moving preview. Previously approved idle and 3/4/5/6 attack pixels/registration retained exactly.",
+  "approvalEvidence": "User explicitly approved the moving four-frame run preview and requested sub-agent integration.",
+  "modelRunFrames": [
+    3,
+    5,
+    8,
+    10
+  ],
+  "runFramesPerSecond": 5,
+  "headingOrder": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "worldScale": 0.5,
+  "sourceAndRuntimeHashes": {
+    "generated/fixed.png": "7ea419ec6816aa3f2680a40aa6ff311103b4e6e899392d128eb1d52450c27e6e",
+    "generated/paint.png": "5ca863be03578df8a94237a9c82c24be88c496eb670cf776a91683a577343285",
+    "generated/neutral.png": "020f4666ea4df7db1f5f51ed2fbbaddca776c9322e1812c7f625b2a26460f651",
+    "generated/strip.json": "4740a9fdaae806685ef4f446fd966e3189e6e014f82071e4b3fe22e6b03d9b6c",
+    "../sword-disciple-run-frame-3-candidate-v1/sources/run-eight.png": "614b8e02d40f5ef979b44feaee61a7d0631e3524b6d4e0dac59268cb2ef07626",
+    "../sword-disciple-run-frame-5-candidate-v1/sources/run-eight.png": "b2bcc2efdbecf9f65c5c4cad82fdd1b6a40c07cce13ea275ff55c11e1f5ab184",
+    "../sword-disciple-run-frame-8-candidate-v1/sources/run-eight.png": "807c4d5c77528e8958e29b717d0dbd70ba16611c5ee78a58620e06328912521e",
+    "../sword-disciple-run-frame-10-candidate-v1/sources/run-eight.png": "f9c403fe2eec7ed333acf9fba0bff8b3faa46882fcefdd5042d33879cee49aa0"
+  }
+}

@@ -81,9 +81,15 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/tournament-grounds/tournament-atlas.png \
     && test -s ./client/assets/rigs/proven-grounds/proven-atlas.png \
     && test -s ./client/assets/rigs/cultivator-shop/shop-atlas.png \
-    && test -s ./client/assets/rigs/sword-disciple-attack-sequence-review-v1/generated/neutral.png \
-    && test -s ./client/assets/rigs/sword-disciple-attack-sequence-review-v1/generated/fixed.png \
-    && test -s ./client/assets/rigs/sword-disciple-attack-sequence-review-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/sword-disciple-twelve-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/sword-disciple-twelve-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/sword-disciple-twelve-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-neutral.png \
+    && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-fixed.png \
+    && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-paint.png \
+    && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-1-neutral.png \
+    && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-1-fixed.png \
+    && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-1-paint.png \
     && test -s ./client/assets/rigs/command-car-packed-radio-preview/generated/command-car-packed-radio-stars-30-atlas-v4.png \
     && test -s ./client/assets/rigs/mortar-bulky-white/generated/mortar-bulky-white-atlas.png \
     && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-fixed.png \

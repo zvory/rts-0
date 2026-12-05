@@ -1,0 +1,2567 @@
+{
+  "status": "candidate-review-only",
+  "normalAuthoritativeMoveCommands": true,
+  "forcedReviewFrames": false,
+  "modelFrames": [
+    3,
+    5,
+    8,
+    10
+  ],
+  "animationFps": 5,
+  "route": [
+    [
+      "n",
+      1392,
+      1872
+    ],
+    [
+      "ne",
+      1488,
+      1776
+    ],
+    [
+      "e",
+      1616,
+      1776
+    ],
+    [
+      "se",
+      1712,
+      1872
+    ],
+    [
+      "s",
+      1712,
+      2000
+    ],
+    [
+      "sw",
+      1616,
+      2096
+    ],
+    [
+      "w",
+      1488,
+      2096
+    ],
+    [
+      "nw",
+      1392,
+      2000
+    ]
+  ],
+  "clips": [
+    {
+      "heading": "n",
+      "destination": {
+        "x": 1392,
+        "y": 1872
+      },
+      "before": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1392,
+            "y": 2000,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 26,
+          "roomTime": {
+            "currentTick": 26,
+            "durationTicks": 26,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "moving": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1392,
+            "y": 1994,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "move",
+            "activity": "move",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "move",
+                "x": 1392,
+                "y": 1872,
+                "target": null
+              }
+            ],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 29,
+          "roomTime": {
+            "currentTick": 29,
+            "durationTicks": 29,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "after": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1392,
+            "y": 1872,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 127,
+          "roomTime": {
+            "currentTick": 127,
+            "durationTicks": 127,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "capture": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "authoritative": {
+          "startTick": 29,
+          "endTick": 127
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 960,
+          "height": 672,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_3292b3ddff94bf5214aeac8394f17bcc",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/vEhiC_wYDKUn1k47PgOy_9NE/sword-disciple-moving-n.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 461673,
+          "expiresAt": 1796575569251,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/dj-TTYmCpLdN3XXxEEGCrI9I/sword-disciple-moving-n-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1024600,
+            "expiresAt": 1796575569253,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "ne",
+      "destination": {
+        "x": 1488,
+        "y": 1776
+      },
+      "before": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1392,
+            "y": 1872,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 127,
+          "roomTime": {
+            "currentTick": 127,
+            "durationTicks": 127,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "moving": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1396.242919921875,
+            "y": 1867.7578125,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "move",
+            "activity": "move",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "move",
+                "x": 1488,
+                "y": 1776,
+                "target": null
+              }
+            ],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 130,
+          "roomTime": {
+            "currentTick": 130,
+            "durationTicks": 130,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "after": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1488,
+            "y": 1776,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 228,
+          "roomTime": {
+            "currentTick": 228,
+            "durationTicks": 228,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "capture": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "authoritative": {
+          "startTick": 130,
+          "endTick": 228
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 960,
+          "height": 672,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_0ccf859d4e64f0b28261436f9fb8c409",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/ITv3yD4SywjWObP2RwlSAe5R/sword-disciple-moving-ne.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 495129,
+          "expiresAt": 1796575583435,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/UA-KZPsdXLqBuIxoexDFvcxj/sword-disciple-moving-ne-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1054531,
+            "expiresAt": 1796575583436,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "e",
+      "destination": {
+        "x": 1616,
+        "y": 1776
+      },
+      "before": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1488,
+            "y": 1776,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 228,
+          "roomTime": {
+            "currentTick": 228,
+            "durationTicks": 228,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "moving": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1494,
+            "y": 1776,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "move",
+            "activity": "move",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "move",
+                "x": 1616,
+                "y": 1776,
+                "target": null
+              }
+            ],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 231,
+          "roomTime": {
+            "currentTick": 231,
+            "durationTicks": 231,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "after": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1616,
+            "y": 1776,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 329,
+          "roomTime": {
+            "currentTick": 329,
+            "durationTicks": 329,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "capture": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "authoritative": {
+          "startTick": 231,
+          "endTick": 329
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 960,
+          "height": 672,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_96542765aaf8e54edf53e41c5e38e098",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/LxMETkXJNrWuRB0hr2l_XIB7/sword-disciple-moving-e.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 587366,
+          "expiresAt": 1796575597651,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/ySfYlR6x5A_PpjdsVD-S79Kq/sword-disciple-moving-e-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1112192,
+            "expiresAt": 1796575597652,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "se",
+      "destination": {
+        "x": 1712,
+        "y": 1872
+      },
+      "before": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1616,
+            "y": 1776,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 329,
+          "roomTime": {
+            "currentTick": 329,
+            "durationTicks": 329,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "moving": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1620.242919921875,
+            "y": 1780.242919921875,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "move",
+            "activity": "move",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "move",
+                "x": 1712,
+                "y": 1872,
+                "target": null
+              }
+            ],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 332,
+          "roomTime": {
+            "currentTick": 332,
+            "durationTicks": 332,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "after": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1712,
+            "y": 1872,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 430,
+          "roomTime": {
+            "currentTick": 430,
+            "durationTicks": 430,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "capture": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "authoritative": {
+          "startTick": 332,
+          "endTick": 430
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 960,
+          "height": 672,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_d3bc23adc72734ad64a821ef89600941",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/1tkgtWR-15UuGiu4qwBurYLM/sword-disciple-moving-se.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 640660,
+          "expiresAt": 1796575611629,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/k7ASRGIeVTwv5ocwlcECHZlt/sword-disciple-moving-se-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1144565,
+            "expiresAt": 1796575611630,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "s",
+      "destination": {
+        "x": 1712,
+        "y": 2000
+      },
+      "before": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1712,
+            "y": 1872,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 430,
+          "roomTime": {
+            "currentTick": 430,
+            "durationTicks": 430,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "moving": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1712,
+            "y": 1878,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "move",
+            "activity": "move",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "move",
+                "x": 1712,
+                "y": 2000,
+                "target": null
+              }
+            ],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 433,
+          "roomTime": {
+            "currentTick": 433,
+            "durationTicks": 433,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "after": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1712,
+            "y": 2000,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 531,
+          "roomTime": {
+            "currentTick": 531,
+            "durationTicks": 531,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "capture": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "authoritative": {
+          "startTick": 433,
+          "endTick": 531
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 960,
+          "height": 672,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_c3dd6d6be8920a1d1c1beaf878f5d769",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/eMwsCH0kOSIlKHOhnFYe6gWU/sword-disciple-moving-s.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 590267,
+          "expiresAt": 1796575625499,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/IFsp7mEadty0xU7PT9ODEaCY/sword-disciple-moving-s-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1103396,
+            "expiresAt": 1796575625500,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "sw",
+      "destination": {
+        "x": 1616,
+        "y": 2096
+      },
+      "before": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1712,
+            "y": 2000,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 531,
+          "roomTime": {
+            "currentTick": 531,
+            "durationTicks": 531,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "moving": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1707.7578125,
+            "y": 2004.242919921875,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "move",
+            "activity": "move",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "move",
+                "x": 1616,
+                "y": 2096,
+                "target": null
+              }
+            ],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 534,
+          "roomTime": {
+            "currentTick": 534,
+            "durationTicks": 534,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "after": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1616,
+            "y": 2096,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 632,
+          "roomTime": {
+            "currentTick": 632,
+            "durationTicks": 632,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "capture": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "authoritative": {
+          "startTick": 534,
+          "endTick": 632
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 960,
+          "height": 672,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_5af9d972556ead5396b109d28fb70ade",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/16ynaj-cUBICi2BP34Vi1YI-/sword-disciple-moving-sw.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 502709,
+          "expiresAt": 1796575639265,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/upIRuUZL4Z08kcl9x6FnRQy0/sword-disciple-moving-sw-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1051292,
+            "expiresAt": 1796575639266,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "w",
+      "destination": {
+        "x": 1488,
+        "y": 2096
+      },
+      "before": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1616,
+            "y": 2096,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 632,
+          "roomTime": {
+            "currentTick": 632,
+            "durationTicks": 632,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "moving": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1610,
+            "y": 2096,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "move",
+            "activity": "move",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "move",
+                "x": 1488,
+                "y": 2096,
+                "target": null
+              }
+            ],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 635,
+          "roomTime": {
+            "currentTick": 635,
+            "durationTicks": 635,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "after": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1488,
+            "y": 2096,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 733,
+          "roomTime": {
+            "currentTick": 733,
+            "durationTicks": 733,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "capture": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "authoritative": {
+          "startTick": 635,
+          "endTick": 733
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 960,
+          "height": 672,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_b9780f3a8043a78dbb2c4ac38fbf4c55",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/wNNprnnU1mWYfuEmzFgOoX6S/sword-disciple-moving-w.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 470251,
+          "expiresAt": 1796575653562,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/IX0XOD8tFvZjXs2XJ9T2cdUu/sword-disciple-moving-w-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1042086,
+            "expiresAt": 1796575653563,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    },
+    {
+      "heading": "nw",
+      "destination": {
+        "x": 1392,
+        "y": 2000
+      },
+      "before": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1488,
+            "y": 2096,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 733,
+          "roomTime": {
+            "currentTick": 733,
+            "durationTicks": 733,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "moving": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1483.7578125,
+            "y": 2091.757080078125,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "move",
+            "activity": "move",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [
+              {
+                "kind": "move",
+                "x": 1392,
+                "y": 2000,
+                "target": null
+              }
+            ],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 736,
+          "roomTime": {
+            "currentTick": 736,
+            "durationTicks": 736,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "after": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "entities": [
+          {
+            "id": 211,
+            "kind": "warrior",
+            "owner": 1,
+            "x": 1392,
+            "y": 2000,
+            "hp": 58,
+            "maxHp": 58,
+            "state": "idle",
+            "activity": "idle",
+            "targetId": null,
+            "weaponFacing": null,
+            "commanderFacing": null,
+            "setupState": null,
+            "orderPlan": [],
+            "alias": "runner"
+          }
+        ],
+        "players": [
+          {
+            "id": 1,
+            "teamId": 1,
+            "factionId": "kriegsia",
+            "name": "Lab Alpha",
+            "color": "#0072b2"
+          },
+          {
+            "id": 2,
+            "teamId": 2,
+            "factionId": "kriegsia",
+            "name": "Lab Bravo",
+            "color": "#d55e00"
+          }
+        ],
+        "room": {
+          "tick": 834,
+          "roomTime": {
+            "currentTick": 834,
+            "durationTicks": 834,
+            "speed": 0,
+            "paused": true
+          },
+          "map": {
+            "name": "",
+            "width": 155,
+            "height": 126,
+            "tileSize": 32
+          }
+        },
+        "camera": {
+          "version": 1,
+          "focus": {
+            "x": 1552,
+            "y": 1936
+          },
+          "framingScale": 1.8,
+          "boundsPolicy": "mapOverscroll"
+        },
+        "cameraViewport": {
+          "widthCssPx": 960,
+          "heightCssPx": 672
+        },
+        "cameraWorldBounds": {
+          "minX": 1250.1013857551104,
+          "minY": 1678.0148903432791,
+          "maxX": 1853.8986142448894,
+          "maxY": 2140.06346096231
+        },
+        "selection": [],
+        "truncated": false,
+        "totalMatching": 1
+      },
+      "capture": {
+        "sessionId": "lab_5c66b6e9767143839d3f47af29fdc4af",
+        "authoritative": {
+          "startTick": 736,
+          "endTick": 834
+        },
+        "mapping": {
+          "simulationHz": 30,
+          "outputFps": 30,
+          "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+        },
+        "probe": {
+          "codec": "h264",
+          "codecTag": "avc1",
+          "pixelFormat": "yuv420p",
+          "container": "mov,mp4,m4a,3gp,3g2,mj2",
+          "width": 960,
+          "height": 672,
+          "frameRate": "30/1",
+          "frameCount": 99,
+          "durationSeconds": 3.3
+        },
+        "artifactId": "media_b3215f92308ff262df5d70740fce57f1",
+        "losslessSource": true,
+        "preview": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/1IHlTTd9qMOt2fvIlO0yAR8u/sword-disciple-moving-nw.mp4",
+          "mimeType": "video/mp4",
+          "bytes": 513789,
+          "expiresAt": 1796575667309,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+          "poster": {
+            "available": true,
+            "url": "http://olympus.tail6943f.ts.net:8091/p/opwG8SRef1ufU_YdwOeoLgQq/sword-disciple-moving-nw-contact-sheet.png",
+            "mimeType": "image/png",
+            "bytes": 1064757,
+            "expiresAt": 1796575667310,
+            "availability": "available for at least 24 hours after publication",
+            "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+          }
+        },
+        "frameSummary": {
+          "count": 99,
+          "uniqueHashes": 99,
+          "detailsInManifest": true,
+          "representativeFrames": 6,
+          "localPathsWithheld": true
+        },
+        "manifest": {
+          "available": true,
+          "localPathWithheld": true
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "artifactId": "media_44f07303c45981ed8049fc90fbc04dcb",
+      "name": "concat",
+      "format": "webm",
+      "bytes": 3006805,
+      "losslessSource": false,
+      "createdAt": "2026-12-05T16:48:34.339Z",
+      "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+      "probe": {
+        "width": 960,
+        "height": 720,
+        "fps": 30,
+        "frames": 396,
+        "duration": 13.2,
+        "codec": "vp9"
+      },
+      "processing": {
+        "operation": "compare",
+        "layout": "concat",
+        "artifacts": [
+          "media_3292b3ddff94bf5214aeac8394f17bcc",
+          "media_0ccf859d4e64f0b28261436f9fb8c409",
+          "media_96542765aaf8e54edf53e41c5e38e098",
+          "media_d3bc23adc72734ad64a821ef89600941"
+        ],
+        "labels": [
+          "RUN N / 3-5-8-10 / stop before next turn",
+          "RUN NE / 3-5-8-10 / stop before next turn",
+          "RUN E / 3-5-8-10 / stop before next turn",
+          "RUN SE / 3-5-8-10 / stop before next turn"
+        ],
+        "speed": 1,
+        "format": "webm",
+        "preset": "quality",
+        "durationPolicy": "concatenated full clips",
+        "differenceSource": null
+      },
+      "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_44f07303c45981ed8049fc90fbc04dcb\"}'"
+    },
+    {
+      "artifactId": "media_5fff3543913fbe26e4dfc3a982673390",
+      "name": "concat",
+      "format": "webm",
+      "bytes": 2811255,
+      "losslessSource": false,
+      "createdAt": "2026-12-05T16:48:46.026Z",
+      "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+      "probe": {
+        "width": 960,
+        "height": 720,
+        "fps": 30,
+        "frames": 396,
+        "duration": 13.2,
+        "codec": "vp9"
+      },
+      "processing": {
+        "operation": "compare",
+        "layout": "concat",
+        "artifacts": [
+          "media_c3dd6d6be8920a1d1c1beaf878f5d769",
+          "media_5af9d972556ead5396b109d28fb70ade",
+          "media_b9780f3a8043a78dbb2c4ac38fbf4c55",
+          "media_b3215f92308ff262df5d70740fce57f1"
+        ],
+        "labels": [
+          "RUN S / 3-5-8-10 / stop before next turn",
+          "RUN SW / 3-5-8-10 / stop before next turn",
+          "RUN W / 3-5-8-10 / stop before next turn",
+          "RUN NW / 3-5-8-10 / stop before next turn"
+        ],
+        "speed": 1,
+        "format": "webm",
+        "preset": "quality",
+        "durationPolicy": "concatenated full clips",
+        "differenceSource": null
+      },
+      "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_5fff3543913fbe26e4dfc3a982673390\"}'"
+    }
+  ],
+  "joined": {
+    "artifactId": "media_60c1e33c6cadf3404eefda9d07b6e00b",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 5514520,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T16:49:03.366Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 768,
+      "fps": 30,
+      "frames": 792,
+      "duration": 26.4,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "compare",
+      "layout": "concat",
+      "artifacts": [
+        "media_44f07303c45981ed8049fc90fbc04dcb",
+        "media_5fff3543913fbe26e4dfc3a982673390"
+      ],
+      "labels": [
+        "N / NE / E / SE",
+        "S / SW / W / NW"
+      ],
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "concatenated full clips",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_60c1e33c6cadf3404eefda9d07b6e00b\"}'"
+  },
+  "repeated": {
+    "artifactId": "media_14a3bd868484835728e9e463113a1a53",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 14395198,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T16:49:57.736Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 768,
+      "fps": 30,
+      "frames": 2376,
+      "duration": 79.2,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "compare",
+      "layout": "concat",
+      "artifacts": [
+        "media_60c1e33c6cadf3404eefda9d07b6e00b",
+        "media_60c1e33c6cadf3404eefda9d07b6e00b",
+        "media_60c1e33c6cadf3404eefda9d07b6e00b"
+      ],
+      "labels": [
+        "MOVING RUN / FULL ROUTE 1 OF 3",
+        "MOVING RUN / FULL ROUTE 2 OF 3",
+        "MOVING RUN / FULL ROUTE 3 OF 3"
+      ],
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "concatenated full clips",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_14a3bd868484835728e9e463113a1a53\"}'"
+  },
+  "published": {
+    "artifactId": "media_14a3bd868484835728e9e463113a1a53",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 14395198,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T16:49:57.736Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/YWxh2Lp-SHxJzTO8CPIWlrch/video.webm",
+      "expiresAt": 1796575797867,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  }
+}
