@@ -479,7 +479,7 @@ versions, safe integer ids, finite bounded dimensions/DPR/timings, and shape-mat
 Its payload lifetimes are explicit:
 
 - initialization: transferred canvas, CSS size, DPR, PresentationFrameV2/StaticMapPresentationV2
-  versions, and immutable configuration;
+  versions, and immutable configuration including the initial experimental-graphics preference;
 - map generation: one static-map payload and transferred terrain/elevation copies per generation;
 - durable update: monotonic ground-decal revision plus its detached records;
 - revisioned data: transferred visible/explored copies only when each revision changes;
@@ -491,7 +491,16 @@ Its payload lifetimes are explicit:
   presentation-preference payload currently carries the configurable detailed-unit-shadow boolean so
   disabling it stops worker-side model projection instead of merely hiding the result.
 
-Responses are `ready` after all renderer assets are ready, `retained`, `presented` with frame id and worker
+Match renderer preparation uses the initial graphics preference to start the experimental Rifleman
+and Tank replacements concurrently with other assets and await them before `ready`. Experimental
+startup omits the classic Tank atlas. The classic Rifleman sheet remains necessary as the unloaded
+Panzerfaust fallback while its directional pages load; HUD/minimap icons also retain their existing
+sources. Returning to ordinary graphics loads the skipped Tank atlas once before accepting a frame
+in that mode. Preference messages and frames share the worker's serial queue, and mode-asset waits
+fail after fifteen seconds instead of blocking the queue indefinitely. Other roster assets retain
+their existing loading policy; this does not introduce timed background streaming.
+
+Responses are `ready` after startup assets are ready, `retained`, `presented` with frame id and worker
 update/present timings, `superseded`, bounded `failed`, and `destroyed`. The message builder never
 transfers an assembler-owned buffer: it transfers copies so retained Phase 2 source records remain
 usable and unchanged. Dynamic frame packets borrow the assembler's already detached, immutable
