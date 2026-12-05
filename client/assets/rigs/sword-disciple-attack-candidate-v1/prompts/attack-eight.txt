@@ -1,0 +1,23 @@
+Use case: stylized-concept. Asset: eight new sword-attack pose candidates for an RTS unit.
+Create ONE transparent 4-column by 2-row sheet with EXACTLY EIGHT images of the SAME Sword Disciple performing the SAME sword strike, rotated through eight directions.
+
+REFERENCE PRIORITY:
+IMAGE 1 is the AUTHORITATIVE rigged-human ATTACK POSE / SWORD ATTACHMENT / CAMERA reference. It shows the same instant (0.5 seconds) of the same sword-attack clip at eight bearings. Copy the physical pose, planted/lunging legs, torso twist, extended right sword arm, empty left counterbalance arm, head orientation, sword grip and blade angle, and occlusion from each matching cell. The wide empty cell margins in this reference deliberately accommodate the outstretched weapon; do not inflate the body to fill each cell.
+IMAGE 2 is the USER-APPROVED cardinal character art, four idle views above four run views. Use this for the EXACT character identity, adult proportions, clothing, topknot, footwear, materials and painted RTS illustration style. Its poses do not override image 1.
+IMAGE 3 is the USER-APPROVED relaxed diagonal idle art. Use it as additional costume/character continuity, not for posing.
+IMAGE 4 is the established game's sword/bow disciple, Rifleman and tank style board. Supporting painted style only: clear dark contours, chunky shaded cloth volumes, restrained readable RTS detail. Do not copy their cameras, add any of their weapons, or introduce a tank/rifle/bow.
+
+LAYOUT, matching image 1 exactly:
+TOP row: NORTH, NORTHEAST, EAST, SOUTHEAST.
+BOTTOM row: SOUTH, SOUTHWEST, WEST, NORTHWEST.
+North/up and its diagonals show appropriate backs; south/down and its diagonals show appropriate fronts; east/right and west/left show their true profiles. The torso and head may twist within the strike, exactly as the model does. Do not replace this with eight copies of a front-facing slash or mirror finished artwork.
+
+CHARACTER AND WEAPON:
+Normal adult human male Chinese-inspired cultivation sword disciple, same small normal head, black compact topknot, warm natural skin, simple wrapped shaded MAGENTA martial tunic, plain brown sash, dark brown loose trousers and practical brown shoes from the approved art. Same costume, proportions and sword design in all eight cells. This is the ordinary disciple, not an armored samurai or ornate hero.
+ONE Chinese single-edged broad gently curved steel dao, plain brass disc guard and dark grip, held firmly by the ANATOMICAL RIGHT hand. Empty left hand. The hand attachment and sword orientation come from the 3D model; match the approved sword's materials and practical design. No extra swords, shields, scabbards, magical effects, tassels, jewelry or armor.
+
+The subject is at the active EXTENDED STRIKE phase, not waiting or running. Keep the same physical attack moment and body size in every view. Follow the mannequin's body mechanics; do not invent a separate gesture for each heading.
+
+CAMERA: fixed ORTHOGRAPHIC 55 degrees ABOVE HORIZONTAL GROUND, equivalently 35 degrees FROM VERTICAL / TOP DOWN, zero roll. The camera stays fixed while the model rotates. Visible crown/shoulder tops and all foreshortening must follow image 1. Preserve normal human proportions, not chibi; preserve the existing illustrated game style, not a photorealistic render.
+
+True alpha transparency outside the eight isolated figures. All eight equal cells must contain exactly one complete figure and its whole physically visible sword, with ample clear gutters and no clipping. Magenta is team cloth, not the background; skin, hair, dark trousers, shoes, leather, steel and brass retain their natural colors. No ground, floor, cast shadow, scenery, background, text, labels, grid, border, watermark, glow, sparks, motion blur, slash trail, blood or particles. Do not alter or reproduce idle/run artwork: output only the EIGHT new attack CANDIDATES.

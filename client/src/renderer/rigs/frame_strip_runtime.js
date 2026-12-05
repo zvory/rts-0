@@ -111,7 +111,9 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
     if (firing) {
       const phase = Math.min(strip.directional.firingFrames - 1,
         Math.floor(clamp01(finite(renderContext.recoilPhase, 0)) * strip.directional.firingFrames));
-      return validFrame(strip, strip.directional.firingStart + direction * strip.directional.firingFrames + phase);
+      const offset = strip.directional.firingLayout === 'phase-major'
+        ? phase * count + direction : direction * strip.directional.firingFrames + phase;
+      return validFrame(strip, strip.directional.firingStart + offset);
     }
     const poses = Math.max(0, Math.trunc(finite(strip.directional.runFrames, 0)));
     if (moving && poses > 0) {
@@ -362,7 +364,9 @@ class FrameStripUnitInstance {
       }
       const kick=supportRecoilGroundOffset(this.strip,frameIndex,renderContext);
       setPoint(this.groundShadow.position,kick.x,kick.y);
-      this.groundShadow.rotation=this.strip.directional.firstFacing+this.strip.frameDirections[frameIndex]*Math.PI*2/this.strip.directional.directionCount;
+      const contactFacing = this.strip.groundContactFacingByFrame?.[frameIndex];
+      this.groundShadow.rotation=Number.isFinite(contactFacing)?contactFacing:
+        this.strip.directional.firstFacing+this.strip.frameDirections[frameIndex]*Math.PI*2/this.strip.directional.directionCount;
     }
     this.container.rotation = frameStripVisualFacing(this.strip, entity, renderContext, frameIndex);
     if (frameIndex !== this._frameIndex) {

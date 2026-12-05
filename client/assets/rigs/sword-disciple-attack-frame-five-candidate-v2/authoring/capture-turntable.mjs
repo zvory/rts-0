@@ -1,0 +1,13 @@
+import fs from 'node:fs';import{runCli}from'../../../../../scripts/interact/cli.ts';process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS='1';let sid;
+const command=async(namespace,name,input={})=>{const r=await runCli([namespace,name,JSON.stringify(input)]);if(!r.ok)throw Error(JSON.stringify(r.error));return r.result;};
+try{
+ ({sessionId:sid}=await command('lab','open',{visualProfile:'sword-disciple-attack-five-turntable',viewport:{width:960,height:672,deviceScaleFactor:1}}));await command('lab','catalog',{sessionId:sid,categories:['players','units']});await command('lab','time',{sessionId:sid,control:{action:'pause'}});await command('lab','spawn',{sessionId:sid,spawns:[{owner:1,kind:'warrior',x:2000,y:1904,alias:'turntable'}]});
+ const before=await command('lab','inspect',{sessionId:sid,refs:['turntable']});
+ await command('lab','camera',{sessionId:sid,camera:{action:'set',snapshot:{version:1,focus:{x:2000,y:1890},framingScale:4,boundsPolicy:'mapOverscroll'}}});
+ const idle=await command('lab','capture-fixed',{sessionId:sid,name:'sword-disciple-idle-turntable',fps:30,frameCount:120,visualStartMs:1000000,viewport:{width:960,height:672,deviceScaleFactor:1}});
+ const run=await command('lab','capture-fixed',{sessionId:sid,name:'sword-disciple-run-pose-turntable',fps:30,frameCount:120,visualStartMs:1004000,viewport:{width:960,height:672,deviceScaleFactor:1}});
+ const attack=await command('lab','capture-fixed',{sessionId:sid,name:'sword-disciple-attack-frame-five-turntable',fps:30,frameCount:120,visualStartMs:1008000,viewport:{width:960,height:672,deviceScaleFactor:1}});
+ const after=await command('lab','inspect',{sessionId:sid,refs:['turntable']});if(before.entities[0].x!==after.entities[0].x||before.entities[0].y!==after.entities[0].y)throw Error('Turntable entity moved');
+ const combined=await command('media','compare',{artifacts:[idle.artifactId,run.artifactId,attack.artifactId],layout:'concat',format:'webm',preset:'quality',labels:['IDLE - N NE E SE S SW W NW - 0.5s per view','RUN POSE - N NE E SE S SW W NW - 0.5s per view','ATTACK FRAME FIVE - N NE E SE S SW W NW - 0.5s per view']});const published=await command('media','publish',{artifactId:combined.artifactId});
+ fs.writeFileSync('client/assets/rigs/sword-disciple-attack-frame-five-candidate-v2/review/turntable-capture.json',JSON.stringify({status:'cardinal-candidates-for-user-review',before:before.entities,after:after.entities,headingOrder:['n','ne','e','se','s','sw','w','nw'],holdMs:500,oneRunFramePerHeading:true,worldPositionUnchanged:true,idle,run,attack,combined,published},null,2));console.log(JSON.stringify({published}));
+}finally{if(sid)await command('lab','close',{sessionId:sid});await command('lab','shutdown');}

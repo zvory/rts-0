@@ -789,25 +789,34 @@ soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.
 
 ### Experimental Sword Disciple eight-heading family
 
-Experimental Graphics selects the user-approved `sword-disciple-cardinal-candidate-v1`
-idle/run family for `warrior` (Sword Disciple). The fixed heading order is N, NE, E, SE, S, SW, W, NW.
+Experimental Graphics selects the user-approved `sword-disciple-attack-sequence-review-v1`
+family for `warrior` (Sword Disciple). Heading order is N, NE, E, SE, S, SW, W, NW.
 The first eight cells are relaxed sword-lowered waiting poses; the next eight hold
-one running pose per direction. The previously approved diagonal cells, origins and
-visible bounds are retained exactly.
-This is not a complete running gait. The 55-degree oblique art uses the shared upright
-billboard path, frame-specific ground origins/visible bounds, normal team paint, and
-nearest-neighbor runtime sampling. Its reviewed world scale is 0.5.
+one running pose per direction. Those sixteen cells preserve the approved cardinal
+and diagonal source pixels, scale and world offsets exactly, with transparent padding
+in the larger atlas. This is not a complete running gait. The 55-degree oblique art
+uses the shared upright billboard path, frame-specific ground origins/visible bounds,
+normal team paint, nearest-neighbor sampling and the reviewed 0.5 world scale.
 
-The experimental routing returns no override during sword-recoil feedback or trench
-occupation, preserving the existing melee/trench presentation until that additional
-art is authored and reviewed. Missing textures and the Experimental Graphics opt-out
-likewise retain the original production strip. Bow Disciples and evolved Adepts are
-unaffected. `approval.json` beside the sprites records exact approved hashes and scope;
-historical `candidate` directory names are retained as source provenance.
+On real `warrior_sword` feedback, the remaining four phase-major rows play the approved
+model snapshots 3 → 4 → 5 → 6 once per strike, using the existing 720ms sword-feedback
+clock (180ms per pose). Attack art follows weapon facing even during movement; after
+feedback expires the unit returns to its matching idle/run pose. An attack order by
+itself does not create a strike, and render time never loops the attack. Other strip
+families retain their existing direction-major firing layout. No forced-frame review
+hook or visual profile is part of production routing. Combat rules and damage timing
+are unchanged.
+
+Occupied trenches, missing textures and Experimental Graphics opt-out retain the
+original production strip. Bow Disciples and evolved Adepts are unaffected. Approval
+records beside the source families retain exact hashes and scope; historical
+`candidate`/`review` directory names remain source provenance.
 
 Point clicks include the upright body while collision, marquee and formation footprints
 remain the authoritative ground circle. HP and Dao bars follow the current visible
 frame bounds. Item body glow and rim filters share the upright body's prewarp; ground
-rays remain on the terrain. The existing selection ring and projected-shadow proxy are
-retained from the reviewed comparison. This pass does not claim new model-derived
-moving shadows or a new death/corpse animation.
+rays remain on terrain. Attack contact pairs retain shared-model foot dimensions and
+spacing; one rigid translation registers each pair to a detected planted boot sole,
+without changing body pixels, pivots or size. Contact orientation is separate from body
+heading so the idle/run ellipse remains unchanged. The existing selection ring and
+projected-shadow proxy are retained; this pass adds no new cast-shadow or corpse model.
