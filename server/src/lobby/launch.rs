@@ -55,7 +55,7 @@ impl LaunchRecipient {
         }
     }
 
-    fn start_payload_recipient(&self) -> StartPayloadRecipient {
+    pub(super) fn start_payload_recipient(&self) -> StartPayloadRecipient {
         StartPayloadRecipient {
             payload_player_id: self.payload_player_id,
             role: self.role,

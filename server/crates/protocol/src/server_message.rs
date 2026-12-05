@@ -77,6 +77,8 @@ pub enum ServerMessage {
         countdown_id: u32,
         duration_ms: u32,
         words: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        preparation: Option<MatchPreparation>,
     },
     /// Match start (flattened: carries StartPayload's fields alongside `"t":"start"`).
     Start(StartPayload),
