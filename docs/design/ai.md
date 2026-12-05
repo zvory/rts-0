@@ -41,8 +41,8 @@ pays on arrival), a third Nexus 30 s after the natural and one more every 40 s u
 the army can hold it (no armed enemy near our buildings, one Adept per base, and at least 0.8x the
 enemy power seen), and enough Portals to
 spend the extractors' income. Dao of War comes when the first enemy Tank is seen (or by 3:45);
-then the War Adept share follows the Tanks seen in the last minute (25% to 70%, never under 35% once
-Dao of War is done), and War Adepts
+then the War Adept share follows the Tanks seen in the last minute (35% to 70%; 35% with no Tanks
+seen), and War Adepts
 throw their swords at Tanks first (`war.rs`) once Throw Sword is researched (Throw Sword and Charge follow Dao of War when money is spare). It builds no Tournament Grounds (a third of its
 Adepts would come out Wind; Magic and War are what beat Kriegsia). Spare Oil after
 6:00 buys a Shop, then Vitality and Armor for the strongest Adepts. A second Serf comes at 5:00.
@@ -53,7 +53,10 @@ while the Serf walks to a paid site as long as the bank still covers it. Army
 (`army.rs`, `intel.rs`): it waits at home on Novices, attacks once four Adepts are out, and after
 the first Tank only with a 1.3x edge over the enemy army seen in the last minute (or 200 supply);
 it reinforces the main body, retreats from fights the enemy wins by half again or from two Tanks
-without War Adepts, and comes home for a real base attack (any 2 power at the main Nexus). From
+without War Adepts, and comes home for a real base attack (any 2 power at the main Nexus). Enemy
+units seen only by their own fire (`AiFrame::revealed_enemies`, e.g. a machine gun shooting from
+forest) are remembered for 15 s and count in fights; they, and building hits with no known attacker
+near, pull the army home only while the main Nexus is losing HP. From
 three Nexuses on, each Nexus away from the staging point keeps three guards of the army's Adept
 mix (twice that at the guarded Nexus nearest the enemy, at most 30% of the army); guards fight raids
 they outnumber by 1.2x, fall back toward the army from bigger ones, and join every attack. Buildings
@@ -65,6 +68,11 @@ the Shield survives the full drain: a Tank's cannon pierces Shields, its coaxial
 count, and a new Shield's centre stays 3 tiles from every healthy one, so Shields are never
 stacked (overlapping Shields add no armor; each hit drains only one). Vector Field goes on a clump
 of three or more enemies with no own unit in or beside it, pushing away from the army; enemies in a trench are immune and do not count.
+APM cap (`server/crates/ai/src/live/apm_queue.rs`, applied in `AiController::think` for
+`jeffs_cult` only): at most 200 APM on the game's 10 s meter (33 commands in any 10 s). Commands
+over the cap wait and go out by priority (fight now, joining a fight, other army orders, economy,
+with the last slots kept for fights while one is close); newer orders replace or merge older
+waiting ones for the same units, and a point or self cast waiting more than 1 s is dropped.
 
 Every AI profile plays Kriegsia unless `PROFILE_FACTION_LOCKS` in
 `server/crates/ai/src/live/factions.rs` locks it to another faction; only `jeffs_cult` is locked
