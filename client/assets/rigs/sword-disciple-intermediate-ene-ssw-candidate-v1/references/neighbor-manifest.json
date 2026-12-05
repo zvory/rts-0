@@ -1,0 +1,777 @@
+{
+  "status": "exact-adjacent-approved-frame-crops",
+  "stateOrder": [
+    "idle",
+    "ready",
+    "run3",
+    "run5",
+    "run8",
+    "run10",
+    "attack3",
+    "attack4",
+    "attack5",
+    "attack6"
+  ],
+  "manifest": [
+    {
+      "heading": "ne",
+      "state": "idle",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-lowered-idle-candidate-v2/sources/lowered-idle-four.png",
+      "sourceSha256": "4cdb11e186e4e1f421aa29f31f4deb9ee75fedffda313ecaa752fd204a382e92",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-lowered-idle-candidate-v2/sources/lowered-idle-four.png",
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      },
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 627,
+        "height": 627
+      },
+      "cropSha256": "919213ba33372c8df587eb04d1a102018557024951188cfb3b3b74671363b9a0"
+    },
+    {
+      "heading": "ne",
+      "state": "ready",
+      "source": "/tmp/rts-worktrees/sword-disciple-ready-candidates/client/assets/rigs/sword-disciple-ready-candidate-v1/sources/ready-eight.png",
+      "sourceSha256": "6c3e81e32f2f4aac3d30c091835501d6e7baeb53d54af33802205f76f8090357",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-ready-candidates/client/assets/rigs/sword-disciple-ready-candidate-v1/sources/ready-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "931e95d411f162361a72fc6848f8f40e79239d1b0341b0cd2dfc261fb908e701"
+    },
+    {
+      "heading": "ne",
+      "state": "run3",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-3-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "614b8e02d40f5ef979b44feaee61a7d0631e3524b6d4e0dac59268cb2ef07626",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-3-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "9e74f92ed97711c46bba6402280d22d56f4ecfe5a4135cc4b97dd306ca0666d5"
+    },
+    {
+      "heading": "ne",
+      "state": "run5",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-5-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "b2bcc2efdbecf9f65c5c4cad82fdd1b6a40c07cce13ea275ff55c11e1f5ab184",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-5-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "2118940d60bb164ca3f29d5282786f3d1e0afb815db2bab12ffbc6e9441e29da"
+    },
+    {
+      "heading": "ne",
+      "state": "run8",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-8-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "807c4d5c77528e8958e29b717d0dbd70ba16611c5ee78a58620e06328912521e",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-8-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "5057614b2e523455bfe82881855760fe13fba764d5c6efdbe4e6eff19388753e"
+    },
+    {
+      "heading": "ne",
+      "state": "run10",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-10-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "f9c403fe2eec7ed333acf9fba0bff8b3faa46882fcefdd5042d33879cee49aa0",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-10-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "a033717707537e2e46a9d77564ae13692fb5a3add418e1fb1bf132cfbf76759d"
+    },
+    {
+      "heading": "ne",
+      "state": "attack3",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-three-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "0dedbff6beb1222dfe236d42ca185edfe6eaae7a4384f8d5016ff8f6267adb8f",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-three-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "b6947acf116b5271e6235e6e26b0d8550ef59aacdb4aa9081fbbf0a53ce80177"
+    },
+    {
+      "heading": "ne",
+      "state": "attack4",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-four-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "ee2bc3d69d077f1d743cb1442de40033af5a238b21412951868b13940a6e8d51",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-four-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "425f8ac759c16cfd1280f36575d4540a61619f84da1e9b33e07dc95b9dcb8967"
+    },
+    {
+      "heading": "ne",
+      "state": "attack5",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png",
+      "sourceSha256": "ed40583035ecc81c8954c426e11334acbfd684c939f1e7ea568a1b12539a890a",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "efaff8479530e722f310643d7cd7e2242cb343af7df8748f9bf8a204bf21ccf1"
+    },
+    {
+      "heading": "ne",
+      "state": "attack6",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "2add69d02e7570fe0191b38d94fffa6a0e8d2c84f88fae29b1b8c71cf1c3aa10",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "5e4e356fcd9357f65417c1f5c65c352576ecbde7fb5c3bebef865d9684539c7c"
+    },
+    {
+      "heading": "e",
+      "state": "idle",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-cardinal-candidate-v1/sources/cardinal-eight.png",
+      "sourceSha256": "510b4965e78ba66fe422d29a6df4e9f731282b2fcb765cf74ba916f51ca97de6",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-cardinal-candidate-v1/sources/cardinal-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 1
+      },
+      "crop": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "cropSha256": "f3b1b73c092e56f04a0786a3412210cfaba35a03e868fce45f401b106d2505f4"
+    },
+    {
+      "heading": "e",
+      "state": "ready",
+      "source": "/tmp/rts-worktrees/sword-disciple-ready-candidates/client/assets/rigs/sword-disciple-ready-candidate-v1/sources/ready-eight.png",
+      "sourceSha256": "6c3e81e32f2f4aac3d30c091835501d6e7baeb53d54af33802205f76f8090357",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-ready-candidates/client/assets/rigs/sword-disciple-ready-candidate-v1/sources/ready-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "51ffc0127fe71df719735858716f267879d82b1c649184bebab7c5dab02a22cb"
+    },
+    {
+      "heading": "e",
+      "state": "run3",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-3-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "614b8e02d40f5ef979b44feaee61a7d0631e3524b6d4e0dac59268cb2ef07626",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-3-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "3558cca6bb9f84d9ac0fb0224b5fe524e838a5a720ebe88741773b5d795edc78"
+    },
+    {
+      "heading": "e",
+      "state": "run5",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-5-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "b2bcc2efdbecf9f65c5c4cad82fdd1b6a40c07cce13ea275ff55c11e1f5ab184",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-5-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "724c79768f97b8663d9670367e60ed55bdc58a03695f2466b6c1ac433c1140e6"
+    },
+    {
+      "heading": "e",
+      "state": "run8",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-8-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "807c4d5c77528e8958e29b717d0dbd70ba16611c5ee78a58620e06328912521e",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-8-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "4aa5b9222cd05ca9d5a59fe32a2a18283fb61e0cde3ef710e81b1e5d22109066"
+    },
+    {
+      "heading": "e",
+      "state": "run10",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-10-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "f9c403fe2eec7ed333acf9fba0bff8b3faa46882fcefdd5042d33879cee49aa0",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-10-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "7afe1d5b302aea2308f0d8d5f13cd33dbd2fc8e9f2f891ca34fc2987dd3c30ce"
+    },
+    {
+      "heading": "e",
+      "state": "attack3",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-three-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "0dedbff6beb1222dfe236d42ca185edfe6eaae7a4384f8d5016ff8f6267adb8f",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-three-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "99c5a118b99ea392e227a5e74722b25b45ccc20148dc3832ceb009ecf6c76b55"
+    },
+    {
+      "heading": "e",
+      "state": "attack4",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-four-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "ee2bc3d69d077f1d743cb1442de40033af5a238b21412951868b13940a6e8d51",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-four-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "137e83342322c60be1f479de505e7fe7232a1474b762849b5bec13056fbe5df6"
+    },
+    {
+      "heading": "e",
+      "state": "attack5",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png",
+      "sourceSha256": "ed40583035ecc81c8954c426e11334acbfd684c939f1e7ea568a1b12539a890a",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "962740325007631756ac55dd7fec186bb6662229ac37b8f7b2dab7b38a7bb504"
+    },
+    {
+      "heading": "e",
+      "state": "attack6",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "2add69d02e7570fe0191b38d94fffa6a0e8d2c84f88fae29b1b8c71cf1c3aa10",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "8f49356c13a4d8634aa47bcd11be59048f28144ca9bcb2981587889a1300d467"
+    },
+    {
+      "heading": "s",
+      "state": "idle",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-cardinal-candidate-v1/sources/cardinal-eight.png",
+      "sourceSha256": "510b4965e78ba66fe422d29a6df4e9f731282b2fcb765cf74ba916f51ca97de6",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-cardinal-candidate-v1/sources/cardinal-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "cropSha256": "5a219ee9c7bd9ddc979ea5d7a5f1b56fac0b15f989b8d57ea437134bdb57d28a"
+    },
+    {
+      "heading": "s",
+      "state": "ready",
+      "source": "/tmp/rts-worktrees/sword-disciple-ready-candidates/client/assets/rigs/sword-disciple-ready-candidate-v1/sources/ready-eight.png",
+      "sourceSha256": "6c3e81e32f2f4aac3d30c091835501d6e7baeb53d54af33802205f76f8090357",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-ready-candidates/client/assets/rigs/sword-disciple-ready-candidate-v1/sources/ready-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 4
+      },
+      "crop": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "cropSha256": "4dc61c0bfc43dbb32641374d011b52317a94b97ea06d628c41e0d11b853b4ffb"
+    },
+    {
+      "heading": "s",
+      "state": "run3",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-3-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "614b8e02d40f5ef979b44feaee61a7d0631e3524b6d4e0dac59268cb2ef07626",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-3-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 4
+      },
+      "crop": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "cropSha256": "11f942779ee0535a2c24f6668f73ab41a671087a4b0f94b34a59fe6efbdd042d"
+    },
+    {
+      "heading": "s",
+      "state": "run5",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-5-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "b2bcc2efdbecf9f65c5c4cad82fdd1b6a40c07cce13ea275ff55c11e1f5ab184",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-5-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 4
+      },
+      "crop": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "cropSha256": "db6f96350a7fd1e949f274d7a312a844a77ad9e8093a92168dacf2a281ec4089"
+    },
+    {
+      "heading": "s",
+      "state": "run8",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-8-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "807c4d5c77528e8958e29b717d0dbd70ba16611c5ee78a58620e06328912521e",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-8-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 4
+      },
+      "crop": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "cropSha256": "1d6d39ffa85dca104d1f7e5901c4d0a2b2d1b5bdb4015673255711071f01c5fe"
+    },
+    {
+      "heading": "s",
+      "state": "run10",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-10-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "f9c403fe2eec7ed333acf9fba0bff8b3faa46882fcefdd5042d33879cee49aa0",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-10-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 4
+      },
+      "crop": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "cropSha256": "2b49c2bd83706860c398a2a2e369479da7094acc27b6e386665e75beb664bbe6"
+    },
+    {
+      "heading": "s",
+      "state": "attack3",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-three-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "0dedbff6beb1222dfe236d42ca185edfe6eaae7a4384f8d5016ff8f6267adb8f",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-three-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 4
+      },
+      "crop": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "cropSha256": "4b4344520e9d283cf2d4546a5b03ae3ddcc747be8bac132caae2463340a776a8"
+    },
+    {
+      "heading": "s",
+      "state": "attack4",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-four-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "ee2bc3d69d077f1d743cb1442de40033af5a238b21412951868b13940a6e8d51",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-four-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 4
+      },
+      "crop": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "cropSha256": "0589afa7a226289c6dd98ab87a31e5cb8adcde4015cad84088eef75ddf47280f"
+    },
+    {
+      "heading": "s",
+      "state": "attack5",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png",
+      "sourceSha256": "ed40583035ecc81c8954c426e11334acbfd684c939f1e7ea568a1b12539a890a",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 4
+      },
+      "crop": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "cropSha256": "d45338de7808d2173567fbb2a45cb2263548dc6d90151a95b17aa2e9bd2445a4"
+    },
+    {
+      "heading": "s",
+      "state": "attack6",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "2add69d02e7570fe0191b38d94fffa6a0e8d2c84f88fae29b1b8c71cf1c3aa10",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 4
+      },
+      "crop": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "cropSha256": "7ed96b2e67a0236c9044e9c1e2bd2bad2a1f435ac60c13858dff89a2fd20ae3d"
+    },
+    {
+      "heading": "sw",
+      "state": "idle",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-lowered-idle-candidate-v2/sources/lowered-idle-four.png",
+      "sourceSha256": "4cdb11e186e4e1f421aa29f31f4deb9ee75fedffda313ecaa752fd204a382e92",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-lowered-idle-candidate-v2/sources/lowered-idle-four.png",
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      },
+      "crop": {
+        "x": 0,
+        "y": 627,
+        "width": 627,
+        "height": 627
+      },
+      "cropSha256": "dd72b8075e0900b19ac4b52eefa85f787bb8e14280eac96d49fa9251000b361a"
+    },
+    {
+      "heading": "sw",
+      "state": "ready",
+      "source": "/tmp/rts-worktrees/sword-disciple-ready-candidates/client/assets/rigs/sword-disciple-ready-candidate-v1/sources/ready-eight.png",
+      "sourceSha256": "6c3e81e32f2f4aac3d30c091835501d6e7baeb53d54af33802205f76f8090357",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-ready-candidates/client/assets/rigs/sword-disciple-ready-candidate-v1/sources/ready-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 5
+      },
+      "crop": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "cropSha256": "3839c486cf8f517d0ab683364c86391d9546556a4b17cc3f65ba54157b97fca7"
+    },
+    {
+      "heading": "sw",
+      "state": "run3",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-3-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "614b8e02d40f5ef979b44feaee61a7d0631e3524b6d4e0dac59268cb2ef07626",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-3-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 5
+      },
+      "crop": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "cropSha256": "334c4a4365c174354fe49797c6c0f8eb4c0ef1935177fc9009463efea55e95fe"
+    },
+    {
+      "heading": "sw",
+      "state": "run5",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-5-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "b2bcc2efdbecf9f65c5c4cad82fdd1b6a40c07cce13ea275ff55c11e1f5ab184",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-5-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 5
+      },
+      "crop": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "cropSha256": "4ea1a3cb054062d017ec01e792e4286e22b38e8fab84a5e19a67cf36392cc33a"
+    },
+    {
+      "heading": "sw",
+      "state": "run8",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-8-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "807c4d5c77528e8958e29b717d0dbd70ba16611c5ee78a58620e06328912521e",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-8-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 5
+      },
+      "crop": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "cropSha256": "5c85b384f30f4637cbc0990a97f4a002042e5471ef9206e826c349473338d20d"
+    },
+    {
+      "heading": "sw",
+      "state": "run10",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-10-candidate-v1/sources/run-eight.png",
+      "sourceSha256": "f9c403fe2eec7ed333acf9fba0bff8b3faa46882fcefdd5042d33879cee49aa0",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-run-frame-10-candidate-v1/sources/run-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 5
+      },
+      "crop": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "cropSha256": "ab9661ed043ce1b44cce99048b94ae79f89f48f8fc0c2805792ec8c60b728ba5"
+    },
+    {
+      "heading": "sw",
+      "state": "attack3",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-three-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "0dedbff6beb1222dfe236d42ca185edfe6eaae7a4384f8d5016ff8f6267adb8f",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-three-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 5
+      },
+      "crop": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "cropSha256": "6c5f935ecde3b66bf7d20d9820ab45b1c443de2ebc6e1aa5f1c191ea3e56000c"
+    },
+    {
+      "heading": "sw",
+      "state": "attack4",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-four-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "ee2bc3d69d077f1d743cb1442de40033af5a238b21412951868b13940a6e8d51",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-four-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 5
+      },
+      "crop": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "cropSha256": "d596242b3d980af968a6ff4f49a98afb488755f2bf968bd59eb917b7847a25de"
+    },
+    {
+      "heading": "sw",
+      "state": "attack5",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png",
+      "sourceSha256": "ed40583035ecc81c8954c426e11334acbfd684c939f1e7ea568a1b12539a890a",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 5
+      },
+      "crop": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "cropSha256": "602e43ca33cad75110e51333798c68d36cc3028ff85409eaeec572d35d17a027"
+    },
+    {
+      "heading": "sw",
+      "state": "attack6",
+      "source": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-candidate-v1/sources/attack-eight.png",
+      "sourceSha256": "2add69d02e7570fe0191b38d94fffa6a0e8d2c84f88fae29b1b8c71cf1c3aa10",
+      "sourceLayout": {
+        "file": "/tmp/rts-worktrees/sword-disciple-eight-candidates/client/assets/rigs/sword-disciple-attack-candidate-v1/sources/attack-eight.png",
+        "columns": 4,
+        "rows": 2,
+        "index": 5
+      },
+      "crop": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "cropSha256": "0a3410b9f26735155554b5c7ffd7b2d81029c6120289578bb870fb19bea6e01f"
+    }
+  ]
+}

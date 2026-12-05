@@ -5,7 +5,7 @@ import {PNG} from 'pngjs';
 import {KIND,STATE,WEAPON_KIND} from '../../client/src/protocol.js';
 import {_experimentalRiflemanFrameStrip as route} from '../../client/src/renderer/experimental_graphics.js';
 import {STRIP} from '../../client/src/renderer/rigs/sword_disciple_attack_sequence_metadata.js';
-import {STRIP as LIVE} from '../../client/src/renderer/rigs/sword_disciple_ready_motion_metadata.js';
+import {STRIP as LIVE} from '../../client/src/renderer/rigs/sword_disciple_twelve_metadata.js';
 import {STRIP as BEFORE} from '../../client/src/renderer/rigs/sword_disciple_cardinal_candidate_metadata.js';
 import {frameStripFrameIndex,frameStripSpriteOffset,frameStripVisualFacing,renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {sampleWeaponRecoilCycle} from '../../client/src/weapon_recoil_cycle.js';

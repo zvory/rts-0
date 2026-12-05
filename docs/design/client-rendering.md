@@ -801,11 +801,15 @@ presses and visible lathe/tooling replace the A1 interior. It preserves the revi
 118-world-pixel roof span, four-pixels-per-unit packing, 208-world-pixel procedural
 soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.
 
-### Experimental Sword Disciple eight-heading family
+### Experimental Sword Disciple directional family
 
-Experimental Graphics selects the user-approved `sword-disciple-ready-motion-v1`
-family for `warrior` (Sword Disciple). Heading order is N, NE, E, SE, S, SW, W, NW.
-The first eight cells preserve the relaxed sword-lowered waiting poses. The next 32
+Experimental Graphics selects the user-approved `sword-disciple-twelve-v1`
+family for `warrior` (Sword Disciple). Stored headings are N, NNE, NE, ENE, E, ESE, SE, S,
+SSW, SW, W and NW, selected by nearest available bearing. The four ungenerated intermediate
+headings use neighboring approved artwork. A lossless padding crop from192px to160×192px cells
+preserves all visible material pixels, world scale, registered origins and contacts; the
+120-cell atlas is1920×1920. The first twelve cells preserve the relaxed sword-lowered waiting
+poses. The next48
 cells are four running phases per heading in direction-major order: approved model
 snapshots 3 → 5 → 8 → 10, looping at five frames per second during actual movement
 or automatic pursuit. The approved idle and attack pixels, scale, world offsets and
@@ -813,7 +817,7 @@ contacts remain exact. The 55-degree oblique art uses the shared upright billboa
 path, frame-specific ground origins/visible bounds, normal team paint,
 nearest-neighbor sampling and the reviewed 0.5 world scale.
 
-On real `warrior_sword` feedback, four phase-major rows (cells40..71) play the approved
+On real `warrior_sword` feedback, four phase-major rows (cells60..107) play the approved
 model snapshots 3 → 4 → 5 → 6 once per strike, using the existing 720ms sword-feedback
 clock (180ms per pose). Attack art follows weapon facing even during movement; after
 feedback expires the unit returns to its matching run, ready or relaxed idle pose. An attack order by
@@ -822,7 +826,7 @@ families retain their existing direction-major firing layout. No forced-frame re
 hook or visual profile is part of production routing. Combat rules and damage timing
 are unchanged.
 
-The final eight cells (72..79) hold the approved raised-sword ready stance while stopped
+The final twelve cells (108..119) hold the approved raised-sword ready stance while stopped
 between strikes, within melee reach plus an eight-world-pixel visual tolerance of the
 current server-authored live visible enemy unit target. Running and sword feedback keep
 priority; untargeted nearby units do not create a new combat decision. Missing, dead,

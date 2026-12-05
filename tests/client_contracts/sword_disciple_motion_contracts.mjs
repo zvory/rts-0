@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import {PNG} from 'pngjs';
 import {KIND,STATE,WEAPON_KIND} from '../../client/src/protocol.js';
 import {STRIP} from '../../client/src/renderer/rigs/sword_disciple_motion_metadata.js';
-import {STRIP as LIVE_STRIP} from '../../client/src/renderer/rigs/sword_disciple_ready_motion_metadata.js';
+import {STRIP as LIVE_STRIP} from '../../client/src/renderer/rigs/sword_disciple_twelve_metadata.js';
 import {STRIP as ATTACK} from '../../client/src/renderer/rigs/sword_disciple_attack_sequence_metadata.js';
 import {_experimentalRiflemanFrameStrip as route} from '../../client/src/renderer/experimental_graphics.js';
 import {frameStripFrameIndex,frameStripVisualFacing} from '../../client/src/renderer/rigs/frame_strip_runtime.js';

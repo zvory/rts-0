@@ -116,6 +116,7 @@ await import("./client_contracts/sword_disciple_attack_sequence_contracts.mjs");
 await import("./client_contracts/sword_disciple_motion_contracts.mjs");
 await import("./client_contracts/sword_disciple_ready_pose_contracts.mjs");
 await import("./client_contracts/sword_disciple_ready_contracts.mjs");
+await import("./client_contracts/sword_disciple_twelve_contracts.mjs");
 await import("./client_contracts/native_graphics_contracts.mjs");
 await import("./client_contracts/lobby_contracts.mjs");
 await import("./client_contracts/chat_overlay_contracts.mjs");

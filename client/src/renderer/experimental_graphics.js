@@ -1,4 +1,4 @@
-import {STRIP as swordDisciple} from './rigs/sword_disciple_ready_motion_metadata.js';
+import {STRIP as swordDisciple} from './rigs/sword_disciple_twelve_metadata.js';
 import {STRIPS as ROCKET_GAMEPLAY} from './rigs/rocket_truck_gameplay_metadata.js';
 import {STRIPS as AT_APPROVED_PAGES} from './rigs/anti_tank_all_painted_metadata.js';
 import {scaleAntiTankStrip} from './rigs/anti_tank_visual_scale.js';
@@ -64,7 +64,7 @@ export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){
   // Occupied-trench art remains unchanged. Actual sword feedback selects the
   // approved four-pose strike inside this family; an attack order alone does not.
   if(context?.occupiedTrench===true||Number(entity.occupiedTrenchId)>0)return null;
-  key='sword-disciple-ready-motion';strip=swordDisciple;
+  key='sword-disciple-twelve';strip=swordDisciple;
  }
  else if(entity?.kind===KIND.PANZERFAUST){
   const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
