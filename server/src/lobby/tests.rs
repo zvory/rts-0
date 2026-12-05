@@ -105,6 +105,7 @@ async fn start_two_player_match(lobby: &Lobby, room: &str) -> RoomHandle {
             .send(RoomEvent::MatchLoadReady {
                 player_id,
                 countdown_id: 1,
+                ready: true,
             })
             .await
             .expect("room task should accept renderer readiness");
@@ -495,7 +496,7 @@ fn draining_join_sends_warning_and_start_is_blocked() {
 }
 
 #[test]
-fn one_player_start_skips_match_countdown() {
+fn one_player_start_prepares_before_countdown() {
     let drain = test_drain();
     let mut task = RoomTask::new(
         "r".to_string(),
@@ -510,13 +511,17 @@ fn one_player_start_skips_match_countdown() {
     task.on_start_request(1);
 
     let messages: Vec<_> = std::iter::from_fn(|| writer.reliable_rx.try_recv().ok()).collect();
-    assert!(messages
-        .iter()
-        .any(|msg| matches!(msg, ServerMessage::Start(_))));
+    assert!(messages.iter().any(|msg| matches!(
+        msg,
+        ServerMessage::MatchCountdown {
+            preparation: Some(_),
+            ..
+        }
+    )));
     assert!(!messages
         .iter()
-        .any(|msg| matches!(msg, ServerMessage::MatchCountdown { .. })));
-    assert_eq!(drain.active_matches(), 1);
+        .any(|msg| matches!(msg, ServerMessage::Start(_))));
+    assert_eq!(drain.active_matches(), 0);
 }
 
 #[test]
@@ -641,7 +646,7 @@ async fn draining_rejects_new_map_editor_lab_rooms() {
 async fn shutdown_finalization_acks_rooms_and_clears_active_match_count() {
     let lobby = Lobby::new();
     let handle = lobby.get_or_create("shutdown-finalize-room").await;
-    let _writer = join_room_handle(&handle, 1, "Player 1", false).await;
+    let mut writer = join_room_handle(&handle, 1, "Player 1", false).await;
     handle
         .event_tx
         .send(RoomEvent::Ready {
@@ -655,6 +660,22 @@ async fn shutdown_finalization_acks_rooms_and_clears_active_match_count() {
         .send(RoomEvent::StartRequest { player_id: 1 })
         .await
         .expect("room task should accept start");
+    let countdown_id = loop {
+        if let Some(ServerMessage::MatchCountdown { countdown_id, .. }) =
+            writer.reliable_rx.recv().await
+        {
+            break countdown_id;
+        }
+    };
+    handle
+        .event_tx
+        .send(RoomEvent::MatchLoadReady {
+            player_id: 1,
+            countdown_id,
+            ready: true,
+        })
+        .await
+        .expect("prepared single-player client acknowledges its battlefield");
     wait_for_active_match_count(&lobby, 1).await;
 
     let summary = lobby

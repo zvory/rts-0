@@ -20,6 +20,14 @@ fn is_false(value: &bool) -> bool {
     !*value
 }
 
+/// Recipient-scoped, frozen tick-zero world prepared before a live match begins.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct MatchPreparation {
+    pub start: StartPayload,
+    pub snapshot: Snapshot,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct StartPayload {

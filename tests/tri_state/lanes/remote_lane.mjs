@@ -42,6 +42,8 @@ export class RemoteLane {
     this.send({ t: "ready", ready: true });
     await this.waitFor((message) => message.t === "lobby" && message.canStart, 3000, "canStart");
     this.send({ t: "start" });
+    const countdown = await this.waitFor((message) => message.t === "matchCountdown", 6000, "countdown");
+    this.send({ t: "matchLoadReady", countdownId: countdown.countdownId, ready: true });
     this.startInfo = await this.waitFor((message) => message.t === "start", 6000, "start");
     await this.waitFor((message) => message.t === "snapshot" && message.entities?.length > 0, 3000, "initial snapshot");
     this.capture("initial");

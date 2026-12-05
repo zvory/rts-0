@@ -583,6 +583,8 @@ export class Lobby {
    */
   _renderLobby(m) {
     if (!m) return;
+    if (m.countdownActive === false && this._countdownActive) this._clearCountdown();
+    if (m.countdownActive === true) this._countdownActive = true;
     this._hostId = m.hostId;
     this._canStart = !!m.canStart;
     this._roomKind = normalizeLobbyKind(m.kind);
@@ -726,7 +728,7 @@ export class Lobby {
   }
 
   _handleServerError(message) {
-    if (this._countdownActive) this._clearCountdown();
+    if (message.endsWith("failed to load the game.")) this._clearCountdown();
     this.setStatus(message, true);
     if (!this._browserActionPending) return;
     this._browserActionPending = false;
@@ -970,7 +972,9 @@ export class Lobby {
         this._countdownTimers.push(window.setTimeout(() => showWord(word, index), delay));
       }
     });
-    this._countdownTimers.push(window.setTimeout(() => this._clearCountdown(), durationMs + 1000));
+    this._countdownTimers.push(window.setTimeout(() => {
+      if (this._countdownEl) this._countdownEl.textContent = "Loading…";
+    }, durationMs));
   }
 
   _playCountdownWord(word, index, total) {

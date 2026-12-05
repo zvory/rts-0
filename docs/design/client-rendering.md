@@ -143,6 +143,12 @@ world-Y sorting, collision, marquee footprints and command coordinates retain th
 authoritative entity anchor. Muzzle and HP projection, body click proxies and model
 shadow ground positions follow the translated body anchor. Trench sinking/clipping
 retains its existing anchor and is not re-registered to the oval.
+Upright directional Sword Disciple artwork uses the same per-frame visible-lower-bound
+alignment, including idle, running and sword poses. Its existing oval radius and centre
+remain unchanged. Its body click proxy, HP/item overlays and model contact shadows follow
+the translated body; contact Y translation compensates for ground-plane tilt. Authored
+sprite pixels, horizontal origins, physical scale and game positions remain unchanged.
+Classic/trench warrior artwork retains its original anchor.
 Stationary Rifleman, Panzerfaust and packed MG hold their first authored idle pose per
 heading. Idle/breathing source frames remain in their atlases for authoring, but are
 not played. Locomotion, deployment, launcher handling and firing/recovery still animate.
@@ -593,7 +599,15 @@ The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its
 canvas and worker. Every match start must either transfer that preparation to one compatible live
 or replay match or await its destruction before constructing another renderer; Lab starts cannot
-strand a prewarmed surface. It admits one in-flight frame plus one latest pending frame. Replacing the pending
+strand a prewarmed surface. A normal countdown can upgrade that preparation to a frozen battlefield
+using only its server-projected starting snapshot. A bounded hidden camera tour prepares admitted
+starting units and team colours, then restores the initial home view and waits for ready
+presentations before acknowledging the countdown. The server holds the same authoritative world
+at its starting tick until launch. The client transfers its frozen state, map identity,
+presentation assembler, camera and renderer to the live match, preserving static-map resources
+and the first prepared scene. Preparation installs no gameplay controls, audio or ordinary rAF
+loop; cancellation and stale completion cannot acknowledge or revive an abandoned countdown.
+It admits one in-flight frame plus one latest pending frame. Replacing the pending
 frame settles its exact id as `superseded`; durable decal messages have an independent retained
 lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
 `SelectionSceneV1`. Fixed capture cancels ordinary pending work, waits for its exact frame, and

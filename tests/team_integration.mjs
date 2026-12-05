@@ -12,7 +12,6 @@ import {
   setTeam,
   sleep,
   startMatch,
-  startMatchDirect,
   uniqueRoom,
   waitForGameOver,
 } from "./team_harness.mjs";
@@ -75,7 +74,8 @@ async function soloStartsWithoutForcedAi() {
   const room = uniqueRoom("team-solo");
   const A = await joinNamed("solo-A", room, "Alpha");
   await readyPlayers([A]);
-  const [start] = await startMatchDirect(A, [A]);
+  const { starts: [start], countdowns: [countdown] } = await startMatch(A, [A]);
+  ok(countdown.preparation?.snapshot?.tick === 0, "solo countdown carries a frozen starting world");
   assertStartProtocol(ok, start, { playerId: A.playerId, expectedPlayers: 1, spectator: false });
   ok(start.players[0]?.id === A.playerId && start.players[0]?.teamId === 1,
     `solo starts only the host on Team 1 (${JSON.stringify(start.players)})`);

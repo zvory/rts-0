@@ -32,6 +32,7 @@ mod live;
 mod lobby;
 mod match_history;
 mod observer;
+mod preparation;
 mod replay;
 mod replay_artifact;
 mod summary;
@@ -131,8 +132,12 @@ pub(super) struct RoomTask {
     /// for replay start state.
     replay_start: Option<ReplayStartComposition>,
     /// Pre-match countdown deadline. While set, lobby membership/settings are frozen. At the
-    /// deadline the match starts only if every active human finished renderer warmup.
+    /// minimum deadline, wait for active clients to present the frozen game (bounded separately).
     match_countdown_deadline: Option<TokioInstant>,
+    /// Absolute loading limit; an unready client aborts without ever ticking the prepared game.
+    match_countdown_timeout: Option<TokioInstant>,
+    /// Room-owned tick-zero state; stays outside the active phase until GO.
+    prepared_match: Option<types::PreparedLiveMatch>,
     /// Monotonic nonzero identity for rejecting readiness from an earlier countdown attempt.
     match_countdown_id: u32,
     /// Active human connections whose renderer warmup completed for `match_countdown_id`.
@@ -193,6 +198,8 @@ impl RoomTask {
             match_participants: Vec::new(),
             replay_start: None,
             match_countdown_deadline: None,
+            match_countdown_timeout: None,
+            prepared_match: None,
             match_countdown_id: 0,
             match_load_ready: HashSet::new(),
             drain,
@@ -394,7 +401,8 @@ impl RoomTask {
             RoomEvent::MatchLoadReady {
                 player_id,
                 countdown_id,
-            } => self.on_match_load_ready(player_id, countdown_id),
+                ready,
+            } => self.on_match_load_ready_state(player_id, countdown_id, ready),
             RoomEvent::StartRequest { player_id } => self.on_start_request(player_id),
             RoomEvent::SetTeamPreset { player_id, preset } => {
                 self.on_set_team_preset(player_id, preset)

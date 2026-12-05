@@ -1035,6 +1035,12 @@ split into focused room-local modules:
 - `room_task/lifecycle.rs` owns start/end/reset/drain bookkeeping around the room actor:
   countdown completion, match launch setup, game-over handling, match-history persistence gates,
   post-match replay transition, empty-room disposal, drain warnings, and slow-tick logging.
+- `room_task/preparation.rs` owns normal live-world construction and frozen countdown preparation.
+  The room retains one prepared `Game`, its launch inputs and run identity while remaining in
+  lobby authority. It sends recipient-projected starting snapshots and performs no simulation or
+  AI ticks during preparation. After the minimum countdown and all active-human acknowledgments,
+  live launch consumes the same world; a bounded load deadline, cancellation, drain and reset
+  discard it. Match timing and live replay bookkeeping begin only when that world is promoted.
 - `room_task/helpers.rs` contains small shared room-task helpers such as countdown duration,
   server-build metadata, and automated match-history room classification.
 
