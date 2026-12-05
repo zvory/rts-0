@@ -17,4 +17,30 @@ for(let bearing=0;bearing<16;bearing++)for(const wrap of[-Math.PI*2,0,Math.PI*2]
 }
 // During attacks and rest, weapon-facing selects both page and frame; movement uses body-facing.
 const e={facing:-Math.PI/2,weaponFacing:Math.PI/2,state:STATE.MOVE};assert.equal(selectFrameStripPage({directionalPages:pages},e,{frameStripMoving:true}),pages[0]);assert.equal(selectFrameStripPage({directionalPages:pages},e,{frameStripMoving:false}),pages[1]);assert.equal(selectFrameStripPage({directionalPages:pages},e,{frameStripMoving:true,recoilProgress:1,recoilWeaponKind:WEAPON_KIND.WARRIOR_SWORD}),pages[1]);
-console.log('Sword Disciple16-bearing contracts passed (160 exact RGBA cells, origin/bounds, page+pose priority, no foot circles)');
+
+// Exercise the body draw seam: page routing must use the movement sample that
+// also selects the pose, including pursuit under idle/attack orders and stopping.
+const {Renderer}=await import('../../client/src/renderer/index.js');
+const {installFakePixi}=await import('./pixi_fakes.mjs');
+const restore=installFakePixi();
+try {
+ const parent={clientWidth:640,clientHeight:480,appendChild(view){view.parentNode=this;},removeChild(view){view.parentNode=null;}};
+ const renderer=await Renderer.create(parent);
+ try {
+  renderer._map={tileSize:32};renderer._experimentalGraphicsEnabled=true;
+  renderer._visualFrameStripTextureFor=(_key,strip)=>PIXI.Texture.from(strip.image);
+  const actor={id:1,kind:KIND.WARRIOR,owner:1,hp:58,x:100,y:200,facing:-Math.PI/2,weaponFacing:Math.PI/2};
+  const state={playerId:1,selection:new Set(),resources:{}};
+  let moving=false,samples=0;
+  renderer._frameStripMovementVisual=()=>{samples++;return{moving,activity:Number(moving)};};
+  renderer._rigRenderContextFor=()=>({now:0});
+  for(const order of[STATE.IDLE,STATE.ATTACK,STATE.MOVE])for(moving of[true,false]){
+   samples=0;renderer._drawUnit({...actor,state:order},new Map(),state);
+   const instance=renderer._liveRigPools.liveUnitRigs.get(actor.id);
+   assert.ok(instance.strip===STRIPS[moving?0:1],'page follows actual movement rather than public order');
+   assert.equal(instance._frameIndex,moving?8:0,'pose and atlas page share the same movement sample');
+   assert.equal(samples,1,'sample movement only once per body draw');
+  }
+ }finally{renderer.destroy();}
+}finally{restore();}
+console.log('Sword Disciple16-bearing contracts passed (160 exact RGBA cells, origin/bounds, page+pose priority, current movement draw routing, no foot circles)');

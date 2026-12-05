@@ -81,9 +81,6 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/tournament-grounds/tournament-atlas.png \
     && test -s ./client/assets/rigs/proven-grounds/proven-atlas.png \
     && test -s ./client/assets/rigs/cultivator-shop/shop-atlas.png \
-    && test -s ./client/assets/rigs/sword-disciple-twelve-v1/generated/neutral.png \
-    && test -s ./client/assets/rigs/sword-disciple-twelve-v1/generated/fixed.png \
-    && test -s ./client/assets/rigs/sword-disciple-twelve-v1/generated/paint.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-neutral.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-fixed.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-paint.png \
