@@ -535,7 +535,7 @@
     },
     {
       "path": "services/combat/weapons.rs",
-      "lines": 455
+      "lines": 373
     },
     {
       "path": "services/commands.rs",

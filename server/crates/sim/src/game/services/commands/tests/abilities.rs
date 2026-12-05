@@ -48,58 +48,61 @@ fn fixture_faction_point_fire_does_not_spend_steel() {
 }
 
 #[test]
-fn big_gun_rejects_retired_barrage_commands() {
-    for ability in [AbilityKind::PointFire, AbilityKind::BlanketFire] {
-        for queued in [false, true] {
-            let map = flat_map(64);
-            let mut players = vec![player_state(1), player_state(2)];
-            let mut entities = EntityStore::new();
-            let artillery = entities
-                .spawn_unit(1, EntityKind::Artillery, 320.0, 320.0)
-                .expect("artillery should spawn");
-            {
-                let gun = entities.get_mut(artillery).expect("artillery should exist");
-                gun.set_weapon_setup(WeaponSetup::Deployed);
-                gun.set_emplacement_facing(Some(0.0));
-                gun.set_weapon_facing(0.0);
-            }
-            let steel_before = players[0].steel;
-
-            apply_with_players(
-                &map,
-                &mut entities,
-                &mut players,
-                vec![(
-                    1,
-                    SimCommand::UseAbility {
-                        target_id: None,
-                        ability,
-                        units: vec![artillery],
-                        x: Some(960.0),
-                        y: Some(320.0),
-                        queued,
-                    },
-                )],
-            );
-
-            let gun = entities.get(artillery).expect("artillery should exist");
-            assert_eq!(
-                players[0].steel,
-                steel_before - config::ARTILLERY_AMMO_COST_STEEL,
-                "Blanket Fire should spend the same artillery ammunition as Point Fire"
-            );
-            assert_eq!(
-                gun.ability_cooldown_ticks(AbilityKind::BlanketFire),
-                0,
-                "Blanket Fire uses the artillery weapon reload, not an ability cooldown"
-            );
-            assert_eq!(gun.attack_cd(), 0, "retired barrage does not start reload");
-            assert!(
-                matches!(gun.order(), Order::Idle),
-                "retired barrage cannot change orders"
-            );
-        }
+fn blanket_fire_command_starts_runtime_order() {
+    let map = flat_map(64);
+    let mut players = vec![player_state(1), player_state(2)];
+    let mut entities = EntityStore::new();
+    let artillery = entities
+        .spawn_unit(1, EntityKind::Artillery, 320.0, 320.0)
+        .expect("artillery should spawn");
+    {
+        let gun = entities.get_mut(artillery).expect("artillery should exist");
+        gun.set_weapon_setup(WeaponSetup::Deployed);
+        gun.set_emplacement_facing(Some(0.0));
+        gun.set_weapon_facing(0.0);
     }
+    let steel_before = players[0].steel;
+
+    apply_with_players(
+        &map,
+        &mut entities,
+        &mut players,
+        vec![(
+            1,
+            SimCommand::UseAbility {
+                target_id: None,
+                ability: AbilityKind::BlanketFire,
+                units: vec![artillery],
+                x: Some(960.0),
+                y: Some(320.0),
+                queued: false,
+            },
+        )],
+    );
+
+    let gun = entities.get(artillery).expect("artillery should exist");
+    assert_eq!(
+        players[0].steel,
+        steel_before - config::ARTILLERY_AMMO_COST_STEEL,
+        "Blanket Fire should spend the same artillery ammunition as Point Fire"
+    );
+    assert_eq!(
+        gun.ability_cooldown_ticks(AbilityKind::BlanketFire),
+        0,
+        "Blanket Fire uses the artillery weapon reload, not an ability cooldown"
+    );
+    {
+        let actual = gun.attack_cd();
+        let base: u32 = config::ARTILLERY_RELOAD_TICKS;
+        assert!(
+            (base.saturating_sub(1)..=base.saturating_add(2)).contains(&actual),
+            "reload {actual} outside jitter range around {base}"
+        );
+    };
+    assert!(
+        matches!(gun.order(), Order::ArtilleryBlanketFire { .. }),
+        "Blanket Fire must replace the current order with its own runtime order"
+    );
 }
 
 #[test]

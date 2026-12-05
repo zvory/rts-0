@@ -6,7 +6,6 @@ Use when tuning costs, supply, sight, sizes, unit/building stats, or any number 
 - Mortar Autocast
 - [docs/design/vector-field.md](../design/vector-field.md) — Magic Dao field ranks, displacement, placement, and particles
 - [docs/design/balance.md](../design/balance.md) — balance definitions & constants
-  - [Big Gun](../design/balance.md#big-gun-formerly-artillery) — direct fire and Heavy Guns unlock
   - Final source-of-truth map and guardrails
   - [Observation Post](../design/balance.md#observation-post)
   - Client mirror boundary inventory
