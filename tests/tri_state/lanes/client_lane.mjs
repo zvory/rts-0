@@ -222,9 +222,17 @@ export class ClientLane {
     await this.page.evaluate((room) => {
       const app = window.__rts;
       app.net.join("Client", room);
+    }, this.room);
+    // Product Ready/Start controls exist only after the join acknowledgement.
+    // Complete generic renderer setup before arming the separate frozen-world
+    // countdown; command-sequence scenarios do not measure cold GPU startup.
+    await this.page.waitForFunction(() => window.__rts?.lobby?._joined
+      && !!window.__rts.rendererPreparationSlot.current?.preparation, { timeout: 30000 });
+    await this.page.evaluate(() => {
+      const app = window.__rts;
       app.net.ready(true);
       app.net.start();
-    }, this.room);
+    });
     await this.waitForMatch();
     await this.page.evaluate((prediction) => {
       window.__rts.setPredictionEnabled(prediction === "enabled");
@@ -256,10 +264,24 @@ export class ClientLane {
   async waitForMatch() {
     // Match startup includes asynchronous renderer/asset warmup. Keep its setup
     // budget separate from the snapshot and command deadlines below.
-    await this.page.waitForFunction(() => {
-      const app = window.__rts;
-      return !!app?.match?.state && document.getElementById("game-screen")?.hidden === false;
-    }, { timeout: 30000 });
+    try {
+      await this.page.waitForFunction(() => {
+        const app = window.__rts;
+        return !!app?.match?.state && document.getElementById("game-screen")?.hidden === false;
+      }, { timeout: 30000 });
+    } catch (error) {
+      const diagnostics = await this.page.evaluate(() => {
+        const app = window.__rts, worker = globalThis.__rtsRenderWorkerStats;
+        return { slotPresent: !!app?.rendererPreparationSlot?.current,
+          battlefieldReady: app?.rendererPreparationSlot?.current?.preparation?.battlefield?.ready,
+          toast: document.getElementById("toast")?.textContent,
+          worker: worker ? { lastError: worker.lastError, inFlightAgeMs: worker.inFlightAgeMs,
+            lastPresentedFrameId: worker.lastPresentedFrameId,
+            update: worker.workerUpdateMs, present: worker.workerPresentMs } : null };
+      }).catch(() => null);
+      console.error('Match startup diagnostics:', JSON.stringify(diagnostics));
+      throw error;
+    }
   }
 
   async selectOwn(kind, index = 0) {

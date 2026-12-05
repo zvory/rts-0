@@ -1,0 +1,12 @@
+{
+  "swordNode": "RightHand_ChineseDao",
+  "parentBone": "hand_r",
+  "parts": [
+    "DaoBlade",
+    "DaoGrip",
+    "DaoDiscGuard",
+    null
+  ],
+  "skinJoints": 66,
+  "model": "client/assets/rigs/sword-disciple-eight-candidate-v1/references/sword-attached-mannequin.glb"
+}

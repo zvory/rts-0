@@ -1,0 +1,97 @@
+{
+  "status": "NNE four run frames corrected from named landmarks; other candidate views retained",
+  "date": "2026-12-05",
+  "jobs": [
+    {
+      "heading": "nne",
+      "generator": "OpenAI built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "prompt": "prompts/nne-ten.txt",
+      "promptSha256": "3c35c2c2ee305d5d512f915c75eaeb59b74689e4ac04bfcee28647aa7d406e90",
+      "references": [
+        {
+          "path": "references/nne-ten-pose-guide.png",
+          "sha256": "563438baa5c8e23d90febd44f7c9214d81ea17da38e22f9d6d781888823bbc72"
+        },
+        {
+          "path": "references/nne-adjacent-art.png",
+          "sha256": "32ccf8659bc2a8672ba870568b4d3ff89e1f9a420203d02c0175364ac8f25c18"
+        },
+        {
+          "path": "references/style-reference-sheet.png",
+          "sha256": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c"
+        }
+      ],
+      "output": {
+        "path": "sources/nne-ten.png",
+        "sha256": "0b7545fd75c30c495e6a2bb2e90ee0642ab585dec4883eb3916bfea7775c46bd",
+        "originalGeneratorPath": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-19047132-b12f-494c-9465-4f6accb53c06.png"
+      }
+    },
+    {
+      "heading": "ese",
+      "generator": "OpenAI built-in image_gen.imagegen",
+      "settings": {
+        "transparent_background": true
+      },
+      "prompt": "prompts/ese-ten.txt",
+      "promptSha256": "97d6f287eb790f8ce4df17e667a32a792bc8704c6b4523be4571268d053822b5",
+      "references": [
+        {
+          "path": "references/ese-ten-pose-guide.png",
+          "sha256": "f9b3ee592f2b8a2d9f4be2eb4307ec92ea00c0992bedc80c74ae9489654d34fe"
+        },
+        {
+          "path": "references/ese-adjacent-art.png",
+          "sha256": "001dd7508069a11279771ee7b7796c619e99ff0b9971db8de8f8b78a93c0fb2d"
+        },
+        {
+          "path": "references/style-reference-sheet.png",
+          "sha256": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c"
+        }
+      ],
+      "output": {
+        "path": "sources/ese-ten.png",
+        "sha256": "f8c6c5ef44a028180745430f51e9755c75c8a8cf5c4c0af9fda2027c1b7bccff",
+        "originalGeneratorPath": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-4144e9ae-11a4-4b16-9e70-65846437adbc.png"
+      }
+    }
+  ],
+  "processing": [
+    "Source outputs retained unchanged with alpha",
+    "Unequal source row crops avoid cutting hands/feet; exact crop bands in authoring/source-crops.mjs",
+    "Named mannequin crown-to-lowest-sole dimensions calibrate independent source magnification per idle/ready/run/attack family; target scale measured from corresponding approved neighboring frames; all four motion phases share each family scale",
+    "Named pelvis registration + model pelvis height projection; annotation-board and pelvis-landmarks.json",
+    "Area integration downsampling and existing magenta material separation",
+    "Original 80 frames retained pixel-exact in 100-cell local review atlas",
+    "Only NNE/ESE generated; 6 other in-between directions remain ungenerated"
+  ],
+  "sourceMannequin": "../sword-disciple-eight-candidate-v1/references/sword-attached-mannequin.glb",
+  "scaleCorrection": {
+    "source": "references/body-scale-overrides.json",
+    "before": "references/nne-size-before.json",
+    "after": "review/nne-size-after.json",
+    "changedFrames": [
+      "nne-run3",
+      "nne-run5",
+      "nne-run8",
+      "nne-run10"
+    ],
+    "expectedNativeBodyHeights": [
+      73.8564,
+      89.9544,
+      65.3763,
+      88.2579
+    ],
+    "measuredNativeBodyHeights": [
+      74,
+      90,
+      66,
+      88
+    ],
+    "allErrorsBelowOneNativePixel": true,
+    "clip": "http://olympus.tail6943f.ts.net:8091/p/rcf0vRwgdOIY9Nq7cAqYMppL/video.webm"
+  }
+}

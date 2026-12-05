@@ -78,27 +78,50 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
   const iconRequests = entities.filter(entity => isUnit(entity.kind)).map(entity => ({
     kind: entity.kind, color: state.players.find(player => player.id === entity.owner)?.color || '#ffffff',
   }));
-  const iconsReady = minimapUnitIcons.prepare(iconRequests);
+  const iconsReady = world.initialIconsReady = minimapUnitIcons.prepare(iconRequests);
   void iconsReady.catch(() => {});
-  // Each focused view covers a whole starting cluster; only admitted snapshot entities participate.
-  const home = camera.snapshot();
-  let uncovered = entities.filter(entity => !isResource(entity.kind));
-  while (uncovered.length) {
-    assertActive(signal);
-    camera.focusAt(uncovered[0]);
-    await renderUntilReady(world, renderer, signal);
-    const next = uncovered.filter(entity => !camera.containsProjected({ x: entity.x, y: entity.y, heightPx: 0 }, 0));
-    // A clamped edge focus must still make progress for unusually large entity bounds.
-    uncovered = next.length < uncovered.length ? next : next.slice(1);
-  }
-  camera.restore(home);
-  await renderUntilReady(world, renderer, signal);
+  await warmStartingViews(world, renderer, signal);
   await abortable(iconsReady, signal);
   // readPixels fences uploads and shader work already submitted by the final ready presentation.
   await abortable(renderer.readPresentedPixels(world.lastPresentedFrameId, { signal }), signal);
   assertActive(signal);
   world.ready = true;
   return world;
+}
+
+// A viewport-only invalidation keeps the frozen world and its GPU context. The
+// new dimensions still require ready presentations and a completed upload fence.
+export async function resizeCountdownBattlefield(preparation, surface, signal) {
+  const world = preparation.battlefield;
+  assertActive(signal);
+  world.ready = false;
+  world.viewportSize = { width: surface.clientWidth, height: surface.clientHeight };
+  world.camera.resize(world.viewportSize.width, world.viewportSize.height);
+  preparation.renderer.resize(world.viewportSize.width, world.viewportSize.height);
+  await warmStartingViews(world, preparation.renderer, signal);
+  await abortable(world.initialIconsReady, signal);
+  await abortable(preparation.renderer.readPresentedPixels(world.lastPresentedFrameId, { signal }), signal);
+  assertActive(signal);
+  world.ready = true;
+  return world;
+}
+
+async function warmStartingViews(world, renderer, signal) {
+  const entities = world.state.entitiesInterpolated(1);
+  // Each focused view covers a whole starting cluster; only admitted snapshot entities participate.
+  const home = world.camera.snapshot();
+  let uncovered = entities.filter(entity => !isResource(entity.kind));
+  try {
+    while (uncovered.length) {
+      assertActive(signal);
+      world.camera.focusAt(uncovered[0]);
+      await renderUntilReady(world, renderer, signal);
+      const next = uncovered.filter(entity => !world.camera.containsProjected({ x: entity.x, y: entity.y, heightPx: 0 }, 0));
+      // A clamped edge focus must still make progress for unusually large entity bounds.
+      uncovered = next.length < uncovered.length ? next : next.slice(1);
+    }
+  } finally { world.camera.restore(home); }
+  await renderUntilReady(world, renderer, signal);
 }
 
 async function renderUntilReady(world, renderer, signal) {

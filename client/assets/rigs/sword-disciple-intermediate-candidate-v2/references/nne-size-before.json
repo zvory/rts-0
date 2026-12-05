@@ -1,0 +1,405 @@
+{
+  "method": "Read-only decoded alpha atlas measurements; manually localized head ROIs, opaque dark crown pixels and lowest opaque body pixel; model-normalized to corresponding posed body height. Native atlas pixels, common worldScale0.5; uncertainties approximately1-2 native pixels.",
+  "rows": [
+    {
+      "heading": "n",
+      "phase": "run3",
+      "crown": 78,
+      "bottom": 154,
+      "height": 77,
+      "modelBodyHeight": 263,
+      "effectivePixelsPerMetre": 51.47704007019596
+    },
+    {
+      "heading": "nne",
+      "phase": "run3",
+      "crown": 91,
+      "bottom": 158,
+      "height": 68,
+      "modelBodyHeight": 249,
+      "effectivePixelsPerMetre": 48.016240787325124
+    },
+    {
+      "heading": "ne",
+      "phase": "run3",
+      "crown": 81,
+      "bottom": 147,
+      "height": 67,
+      "modelBodyHeight": 223,
+      "effectivePixelsPerMetre": 52.82609766914699
+    },
+    {
+      "heading": "n",
+      "phase": "run5",
+      "crown": 64,
+      "bottom": 153,
+      "height": 90,
+      "modelBodyHeight": 323,
+      "effectivePixelsPerMetre": 48.99125642159698
+    },
+    {
+      "heading": "nne",
+      "phase": "run5",
+      "crown": 80,
+      "bottom": 155,
+      "height": 76,
+      "modelBodyHeight": 301,
+      "effectivePixelsPerMetre": 44.39414406191814
+    },
+    {
+      "heading": "ne",
+      "phase": "run5",
+      "crown": 68,
+      "bottom": 149,
+      "height": 82,
+      "modelBodyHeight": 257,
+      "effectivePixelsPerMetre": 56.09954248086543
+    },
+    {
+      "heading": "n",
+      "phase": "run8",
+      "crown": 85,
+      "bottom": 150,
+      "height": 66,
+      "modelBodyHeight": 237,
+      "effectivePixelsPerMetre": 48.96369453331478
+    },
+    {
+      "heading": "nne",
+      "phase": "run8",
+      "crown": 91,
+      "bottom": 150,
+      "height": 60,
+      "modelBodyHeight": 236,
+      "effectivePixelsPerMetre": 44.701061650214186
+    },
+    {
+      "heading": "ne",
+      "phase": "run8",
+      "crown": 86,
+      "bottom": 147,
+      "height": 62,
+      "modelBodyHeight": 225,
+      "effectivePixelsPerMetre": 48.44932844932845
+    },
+    {
+      "heading": "n",
+      "phase": "run10",
+      "crown": 69,
+      "bottom": 155,
+      "height": 87,
+      "modelBodyHeight": 321,
+      "effectivePixelsPerMetre": 47.6532812981411
+    },
+    {
+      "heading": "nne",
+      "phase": "run10",
+      "crown": 78,
+      "bottom": 158,
+      "height": 81,
+      "modelBodyHeight": 319,
+      "effectivePixelsPerMetre": 44.64501016225154
+    },
+    {
+      "heading": "ne",
+      "phase": "run10",
+      "crown": 67,
+      "bottom": 149,
+      "height": 83,
+      "modelBodyHeight": 294,
+      "effectivePixelsPerMetre": 49.637437392539425
+    }
+  ],
+  "comparisons": [
+    {
+      "phase": "run3",
+      "N": 77,
+      "NNE": 68,
+      "NE": 67,
+      "modelCorrectedExpectedNNEHeight": 73.85639993861788,
+      "smallByPercent": 7.929441380144631,
+      "neighborPPM": 52.15156886967148,
+      "currentNnePPM": 48.016240787325124
+    },
+    {
+      "phase": "run5",
+      "N": 90,
+      "NNE": 76,
+      "NE": 82,
+      "modelCorrectedExpectedNNEHeight": 89.95443977304213,
+      "smallByPercent": 15.51278603729801,
+      "neighborPPM": 52.545399451231205,
+      "currentNnePPM": 44.39414406191814
+    },
+    {
+      "phase": "run8",
+      "N": 66,
+      "NNE": 60,
+      "NE": 62,
+      "modelCorrectedExpectedNNEHeight": 65.37631504922643,
+      "smallByPercent": 8.223643448209383,
+      "neighborPPM": 48.70651149132161,
+      "currentNnePPM": 44.701061650214186
+    },
+    {
+      "phase": "run10",
+      "N": 87,
+      "NNE": 81,
+      "NE": 83,
+      "modelCorrectedExpectedNNEHeight": 88.25788352724265,
+      "smallByPercent": 8.223496006452901,
+      "neighborPPM": 48.64535934534027,
+      "currentNnePPM": 44.64501016225154
+    }
+  ],
+  "source": [
+    {
+      "phase": "run3",
+      "crown": 114,
+      "bottom": 289,
+      "actualBodyHeight": 176,
+      "calibrationMaskTop": 77,
+      "weaponContaminationPixels": 37,
+      "headToSolePPM": 124.2773290966062,
+      "topPoints": [
+        {
+          "x": 204,
+          "y": 77,
+          "rgba": [
+            15,
+            7,
+            11,
+            68
+          ]
+        },
+        {
+          "x": 203,
+          "y": 77,
+          "rgba": [
+            40,
+            30,
+            35,
+            51
+          ]
+        },
+        {
+          "x": 205,
+          "y": 77,
+          "rgba": [
+            0,
+            0,
+            0,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "run5",
+      "crown": 104,
+      "bottom": 301,
+      "actualBodyHeight": 198,
+      "calibrationMaskTop": 102,
+      "weaponContaminationPixels": 2,
+      "headToSolePPM": 115.65842795078674,
+      "topPoints": [
+        {
+          "x": 254,
+          "y": 102,
+          "rgba": [
+            163,
+            162,
+            163,
+            234
+          ]
+        },
+        {
+          "x": 255,
+          "y": 102,
+          "rgba": [
+            93,
+            92,
+            92,
+            246
+          ]
+        },
+        {
+          "x": 253,
+          "y": 102,
+          "rgba": [
+            169,
+            170,
+            170,
+            235
+          ]
+        },
+        {
+          "x": 256,
+          "y": 102,
+          "rgba": [
+            35,
+            33,
+            33,
+            130
+          ]
+        },
+        {
+          "x": 252,
+          "y": 102,
+          "rgba": [
+            191,
+            191,
+            193,
+            242
+          ]
+        },
+        {
+          "x": 251,
+          "y": 102,
+          "rgba": [
+            115,
+            114,
+            115,
+            219
+          ]
+        },
+        {
+          "x": 250,
+          "y": 102,
+          "rgba": [
+            19,
+            16,
+            14,
+            91
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "run8",
+      "crown": 116,
+      "bottom": 270,
+      "actualBodyHeight": 155,
+      "calibrationMaskTop": 83,
+      "weaponContaminationPixels": 33,
+      "headToSolePPM": 115.47774259638666,
+      "topPoints": [
+        {
+          "x": 210,
+          "y": 83,
+          "rgba": [
+            36,
+            33,
+            38,
+            113
+          ]
+        },
+        {
+          "x": 211,
+          "y": 83,
+          "rgba": [
+            167,
+            167,
+            166,
+            241
+          ]
+        },
+        {
+          "x": 212,
+          "y": 83,
+          "rgba": [
+            197,
+            195,
+            194,
+            249
+          ]
+        },
+        {
+          "x": 213,
+          "y": 83,
+          "rgba": [
+            98,
+            95,
+            96,
+            252
+          ]
+        },
+        {
+          "x": 214,
+          "y": 83,
+          "rgba": [
+            48,
+            42,
+            45,
+            190
+          ]
+        },
+        {
+          "x": 215,
+          "y": 83,
+          "rgba": [
+            45,
+            35,
+            40,
+            51
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "run10",
+      "crown": 100,
+      "bottom": 308,
+      "actualBodyHeight": 209,
+      "calibrationMaskTop": 65,
+      "weaponContaminationPixels": 35,
+      "headToSolePPM": 115.19514967790828,
+      "topPoints": [
+        {
+          "x": 185,
+          "y": 65,
+          "rgba": [
+            32,
+            24,
+            26,
+            124
+          ]
+        },
+        {
+          "x": 186,
+          "y": 65,
+          "rgba": [
+            16,
+            5,
+            5,
+            95
+          ]
+        },
+        {
+          "x": 184,
+          "y": 65,
+          "rgba": [
+            37,
+            37,
+            37,
+            27
+          ]
+        }
+      ]
+    }
+  ],
+  "actualPackingCalibration": {
+    "sourcePixelsPerMetre": 137.92286030743074,
+    "factor": 0.3868383373865436,
+    "worldPixelsPerMetre": 26.676924984461508,
+    "method": "Median corresponding model crown-to-lowest-sole body span, saturated pixels exclude steel blade; one uniform source magnification per pose family and independent source sheet, calibrated to matching neighboring art with posed-model body dimensions",
+    "uncertainty": "Topknot/clothing and material segmentation differ from mannequin surface; visual candidates"
+  },
+  "allRunTargetNeighbors": [
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "meanShortfallPercent": 9.972341718026232
+}

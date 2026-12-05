@@ -536,6 +536,11 @@ changed-file mapping selects the skipped behavior.
 
 Browser smoke and tri-state setup allow 60 seconds for Chrome launch and 30 seconds for match
 readiness on shared runners. These are setup budgets, not retries or relaxed gameplay deadlines.
+Browser command-sequence scenarios join the ordinary lobby and wait for the generic renderer
+preparation before issuing Ready/Start. Generic setup and match-start waits each retain their
+30-second budget; the real client/server 20-second frozen-battlefield deadline is unchanged.
+Cold rendering, an eight-second held asset, viewport readiness revocation and same-worker
+re-preparation remain covered by `tests/countdown_battlefield_browser.mjs`.
 The smoke shard also runs `tests/countdown_battlefield_browser.mjs` against the same server. It
 holds a real worker asset beyond the countdown, checks frozen hidden preparation and readiness
 revocation, verifies renderer/map ownership transfer at launch, and covers solo-AI and canceled

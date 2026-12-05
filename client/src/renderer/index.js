@@ -1,3 +1,4 @@
+import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
 import { ensureGraphicsModeAssets } from "./graphics_mode_assets.js";
 import { destroySandLayer } from "./sand.js";
 import { experimentalTankTrapReady } from "./rigs/building_png.js";
@@ -654,6 +655,7 @@ export class Renderer {
         ? frameViews.interpolatedEntities
         : state.entitiesInterpolated(alpha) || [];
       regularEntities = entities.filter((e) => !e.shotReveal && !e.aboveFogReveal);
+      updateSwordDiscipleReadyTargets(this._swordReadyTargets ??= new Map(), regularEntities, this._experimentalGraphicsEnabled);
       shotReveals = entities.filter((e) => e.shotReveal || e.aboveFogReveal);
       selection = state.selection || new Set();
       colorByOwner = this._ownerColors(state);
@@ -1315,6 +1317,7 @@ export class Renderer {
     this._missingTextureEntityIds?.clear?.();
     this._tankMotion.clear();
     this._unitRenderContexts.clear();
+    this._swordReadyTargets?.clear();
     if (this._liveRigPools) {
       for (const pool of Object.values(this._liveRigPools)) {
         for (const instance of pool.values()) instance.destroy();

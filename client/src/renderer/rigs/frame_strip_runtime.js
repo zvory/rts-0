@@ -92,9 +92,20 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
     const facing = deploying && Number.isFinite(entity?.setupFacing) ? entity.setupFacing
       : (firing || !moving) && Number.isFinite(entity?.weaponFacing)
         ? entity.weaponFacing : finite(entity?.facing, 0);
-    const count = Math.max(1, Math.trunc(finite(strip.directional.directionCount, strip.frameCount)));
+    const bearingCount = Math.max(1, Math.trunc(finite(strip.directional.directionCount, strip.frameCount)));
     const turn = (facing - finite(strip.directional.firstFacing, 0)) / (2 * Math.PI);
-    const direction = ((Math.round(turn * count) % count) + count) % count;
+    const stored = strip.directional.storedDirections;
+    const count = stored?.length || bearingCount;
+    let direction = ((Math.round(turn * bearingCount) % bearingCount) + bearingCount) % bearingCount;
+    if (stored?.length) {
+      const bearing = ((turn * bearingCount) % bearingCount + bearingCount) % bearingCount;
+      let closest = Infinity;
+      for (let i = 0; i < stored.length; i++) {
+        const delta = Math.abs(bearing - stored[i]);
+        const distance = Math.min(delta, bearingCount - delta);
+        if (distance < closest) { closest = distance; direction = i; }
+      }
+    }
     if (strip.rocketRackFrames) return validFrame(strip, direction + count * (Math.max(0, Math.min(18, Math.round(entity.rocketRackCount ?? 18))) - strip.rocketRackOffset));
     // Partial directional support-weapon previews share the authoritative setup clock.
     if (strip.directional.setupFrames > 0) {
@@ -120,6 +131,9 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
     if (moving && poses > 0) {
       const phase = Math.floor(Math.max(0, finite(now, 0)) * finite(strip.fps, 10) / 1000) % poses;
       return validFrame(strip, finite(strip.directional.runStart, count) + direction * poses + phase);
+    }
+    if (Number.isInteger(strip.directional.readyStart) && renderContext.swordReadyNearEnemy === true) {
+      return validFrame(strip, strip.directional.readyStart + direction);
     }
     return direction;
   }
