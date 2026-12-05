@@ -2,21 +2,23 @@ import { TREE_ART } from './tree_art.js';
 import { createWorkerSafeCanvas } from './raster_primitives.js';
 import { shadowSunModel } from './unified_gpu_shadows.js';
 
-// Shared per-species shadow textures. The five alpha-cutout planes are invisible casters;
+// Shared per-tree-variant shadow textures. The five alpha-cutout planes are invisible casters;
 // regeneration depends only on sun changes, never on unit or camera movement.
 export class TreeCardShadows {
-  constructor({ pixi, loadTexture, trackAsset }) {
+  constructor({ pixi, loadTexture, trackAsset, models = TREE_ART, atlasPath = species => `/assets/doodads/trees-v2/${species}/cards.png` }) {
     this.pixi = pixi;
+    this.models = models;
     this.atlases = new Map();
     this.shadows = new Map();
     this.destroyed = false;
     this.maxExtent = 0;
     this.assetIds = [];
-    this.ready = Promise.all(Object.keys(TREE_ART).map(async species => {
+    this.ready = Promise.all(Object.keys(this.models).map(async species => {
       const id = `tree-shadow:${species}`;
       this.assetIds.push(id);
       return trackAsset(id, Promise.resolve(loadTexture(pixi,
-        `/assets/doodads/trees-v2/${species}/cards.png`)).then(texture => {
+        atlasPath(species))).then(texture => {
+        if (!texture) throw new Error(`Tree shadow atlas ${species} did not decode.`);
         if (this.destroyed) releaseTexture(texture);
         else this.atlases.set(species, texture);
         return texture;
@@ -25,14 +27,14 @@ export class TreeCardShadows {
   }
 
   sync(sun) {
-    if (this.destroyed || this.atlases.size !== Object.keys(TREE_ART).length) return false;
+    if (this.destroyed || this.atlases.size !== Object.keys(this.models).length) return false;
     const light = shadowSunModel(sun);
     const key = `${light.directionX}:${light.directionY}:${light.slope}`;
     if (key === this.sunKey) return false;
     const next = new Map();
     try {
       for (const [species, atlas] of this.atlases) {
-        next.set(species, renderTreeCardShadow(this.pixi, TREE_ART[species],
+        next.set(species, renderTreeCardShadow(this.pixi, this.models[species],
           atlas.source.resource, light));
       }
     } catch (error) {
@@ -49,7 +51,7 @@ export class TreeCardShadows {
   }
 
   apply(instance, parent) {
-    const entry = this.shadows.get(instance.record.typeId.slice(5));
+    const entry = this.shadows.get(instance.treeVariantKey || instance.record.typeId.slice(5));
     if (!entry) return;
     if (!instance.cardShadow) {
       instance.shadow?.parent?.removeChild(instance.shadow);

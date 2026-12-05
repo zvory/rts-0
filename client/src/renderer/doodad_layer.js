@@ -1,3 +1,5 @@
+import { TREE_VARIANTS, TREE_VARIANT_BY_ID, TREE_SHADOW_MODELS, treeShadowAtlasPath,
+  treeVariantLayout } from './tree_variants.js';
 import { TreeCardShadows } from './tree_card_shadows.js';
 import { updateUprightDoodadSprite } from "./upright_doodad_sprite.js";
 import { loadWorkerSafeTexture } from "./raster_primitives.js";
@@ -14,9 +16,10 @@ const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const MIN_CULL_MARGIN_CSS_PX = 140;
 const CANOPY_BUCKET_PX = 128;
 const MAX_SIZE_VARIATION = 1.08;
-const MAX_DOODAD_WIDTH_PX = Math.max(...Object.values(DOODAD_MANIFEST).map((entry) => entry.widthPx))
+const ALL_DOODAD_GEOMETRY = [...Object.values(DOODAD_MANIFEST), ...TREE_VARIANTS];
+const MAX_DOODAD_WIDTH_PX = Math.max(...ALL_DOODAD_GEOMETRY.map((entry) => entry.widthPx))
   * MAX_SIZE_VARIATION;
-const MAX_DOODAD_HEIGHT_PX = Math.max(...Object.values(DOODAD_MANIFEST).map((entry) => entry.heightPx))
+const MAX_DOODAD_HEIGHT_PX = Math.max(...ALL_DOODAD_GEOMETRY.map((entry) => entry.heightPx))
   * MAX_SIZE_VARIATION;
 
 /** Worker-owned static vegetation sprites shared by live matches and the Map Editor. */
@@ -44,16 +47,22 @@ export class DoodadLayer {
     this.assetIds = new Set();
     this.loadPromises = [];
     this.destroyed = false;
-    this.treeShadows = new TreeCardShadows({pixi, loadTexture, trackAsset});
+    this.treeShadows = new TreeCardShadows({pixi, loadTexture, trackAsset,
+      models: TREE_SHADOW_MODELS, atlasPath: treeShadowAtlasPath});
     for (const id of this.treeShadows.assetIds) this.assetIds.add(id);
     this.loadPromises.push(this.treeShadows.ready);
     this._loadTextures();
   }
 
   _loadTextures() {
-    for (const typeId of DOODAD_TYPE_IDS) {
-      const entry = DOODAD_MANIFEST[typeId];
-      const assetId = `doodad:${typeId}`;
+    const entries = [
+      ...DOODAD_TYPE_IDS.map(typeId => ({ typeId, key: typeId, ...DOODAD_MANIFEST[typeId] })),
+      ...TREE_VARIANTS.map(entry => ({ typeId: `tree.${entry.species}`, key: entry.id,
+        image: `/assets/doodads/trees-v3/${entry.id}/sprite.png` })),
+    ];
+    for (const entry of entries) {
+      const { typeId, key } = entry;
+      const assetId = `doodad:${key}`;
       this.assetIds.add(assetId);
       const load = Promise.resolve(this.loadTexture(this.pixi, entry.image)).then((texture) => {
         if (!texture) throw new Error(`Doodad texture ${entry.image} did not decode.`);
@@ -62,7 +71,7 @@ export class DoodadLayer {
           destroyTexture(texture);
           return null;
         }
-        this.textures.set(typeId, texture);
+        this.textures.set(key, texture);
         return texture;
       });
       this.loadPromises.push(this.trackAsset(assetId, load, {
@@ -75,8 +84,8 @@ export class DoodadLayer {
   async ready() {
     await Promise.all(this.loadPromises);
     if (this.destroyed) throw new Error("Doodad assets finished after renderer teardown.");
-    if (this.treeShadows.atlases.size !== 5) throw new Error("Tree shadow atlases did not decode.");
-    const missing = DOODAD_TYPE_IDS.filter((typeId) => !this.textures.has(typeId));
+    if (this.treeShadows.atlases.size !== Object.keys(TREE_SHADOW_MODELS).length) throw new Error("Tree shadow atlases did not decode.");
+    const missing = [...DOODAD_TYPE_IDS, ...TREE_VARIANTS.map(entry => entry.id)].filter((typeId) => !this.textures.has(typeId));
     if (missing.length) throw new Error(`Doodad assets failed: ${missing.join(", ")}`);
     return true;
   }
@@ -206,6 +215,11 @@ export class DoodadLayer {
   }
 
   _rebuildCanopyIndex() {
+    const variants = treeVariantLayout(this.records.values());
+    for (const instance of this.instances.values()) {
+      const key = variants.get(instance.record.id);
+      if (key) this._applyTreeVariant(instance, key);
+    }
     this.canopyBuckets.clear();
     for (const instance of this.instances.values()) {
       if (instance.manifest.layer !== "canopy") continue;
@@ -219,6 +233,25 @@ export class DoodadLayer {
         }
       }
     }
+  }
+
+  _applyTreeVariant(instance, variantId) {
+    if (instance.treeVariantId === variantId) return;
+    const base = doodadManifestEntry(instance.record.typeId);
+    const alternate = TREE_VARIANT_BY_ID.get(variantId);
+    const key = alternate ? variantId : instance.record.typeId;
+    const texture = this.textures.get(key);
+    if (!texture) return;
+    instance.treeVariantId = variantId;
+    instance.treeVariantKey = alternate ? variantId : instance.record.typeId.slice(5);
+    instance.manifest = alternate ? { ...base, widthPx: alternate.widthPx,
+      heightPx: alternate.heightPx, anchorY: alternate.anchorY } : base;
+    instance.display.texture = texture;
+    instance.display.anchor.set(0.5, instance.manifest.anchorY);
+    instance.display.width = instance.manifest.widthPx * instance.variation;
+    instance.display.height = instance.manifest.heightPx * instance.variation;
+    if (instance.uprightMesh) instance.uprightMesh.texture = texture;
+    this.treeShadows.apply(instance, this.understoryLayer);
   }
 
   _remove(id) {

@@ -51,7 +51,7 @@ try {
   }
   assert.equal(DOODAD_TYPE_IDS.filter((typeId) => typeId.startsWith("tree.")).length, 5,
     "renderer catalog exposes the five accepted tree species");
-  assert.equal(readiness.size, DOODAD_TYPE_IDS.length + 5, "every allowlisted doodad asset is readiness-tracked");
+  assert.equal(readiness.size, DOODAD_TYPE_IDS.length + 25, "every allowlisted doodad asset is readiness-tracked");
   assert([...readiness.values()].every((status) => status === "ready"), "doodad readiness requires every texture");
 
   layer.replace([

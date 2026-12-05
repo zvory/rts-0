@@ -12,6 +12,7 @@
 desktop
 hooks
 node_modules
+output
 patch-notes
 plans
 target
@@ -286,3 +287,8 @@ client/assets/snapshot-streams
 !client/assets/rigs/industrial-buildings-v1/vehicle-a1/atlas.png
 !client/assets/rigs/industrial-buildings-v1/gun-balanced-v1/atlas.png
 !client/assets/rigs/industrial-buildings-v1/engineering-a1/atlas.png
+
+# Approved tree variants: deploy packed sprites and caster masks, retain authoring locally.
+client/assets/doodads/trees-v3/**/*.*
+!client/assets/doodads/trees-v3/*/sprite.png
+!client/assets/doodads/trees-v3/*/cards.png
