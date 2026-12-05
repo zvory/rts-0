@@ -789,14 +789,15 @@ soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.
 
 ### Experimental Sword Disciple eight-heading family
 
-Experimental Graphics selects the user-approved `sword-disciple-attack-sequence-review-v1`
+Experimental Graphics selects the user-approved `sword-disciple-motion-v1`
 family for `warrior` (Sword Disciple). Heading order is N, NE, E, SE, S, SW, W, NW.
-The first eight cells are relaxed sword-lowered waiting poses; the next eight hold
-one running pose per direction. Those sixteen cells preserve the approved cardinal
-and diagonal source pixels, scale and world offsets exactly, with transparent padding
-in the larger atlas. This is not a complete running gait. The 55-degree oblique art
-uses the shared upright billboard path, frame-specific ground origins/visible bounds,
-normal team paint, nearest-neighbor sampling and the reviewed 0.5 world scale.
+The first eight cells preserve the relaxed sword-lowered waiting poses. The next 32
+cells are four running phases per heading in direction-major order: approved model
+snapshots 3 → 5 → 8 → 10, looping at five frames per second during actual movement
+or automatic pursuit. The approved idle and attack pixels, scale, world offsets and
+contacts remain exact. The 55-degree oblique art uses the shared upright billboard
+path, frame-specific ground origins/visible bounds, normal team paint,
+nearest-neighbor sampling and the reviewed 0.5 world scale.
 
 On real `warrior_sword` feedback, the remaining four phase-major rows play the approved
 model snapshots 3 → 4 → 5 → 6 once per strike, using the existing 720ms sword-feedback

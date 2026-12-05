@@ -6,7 +6,7 @@ import {KIND,STATE} from '../../client/src/protocol.js';
 import {_experimentalRiflemanFrameStrip as route} from '../../client/src/renderer/experimental_graphics.js';
 import {STRIP as DIAGONAL} from '../../client/src/renderer/rigs/sword_disciple_lowered_candidate_metadata.js';
 import {STRIP} from '../../client/src/renderer/rigs/sword_disciple_cardinal_candidate_metadata.js';
-import {STRIP as LIVE_STRIP} from '../../client/src/renderer/rigs/sword_disciple_attack_sequence_metadata.js';
+import {STRIP as LIVE_STRIP} from '../../client/src/renderer/rigs/sword_disciple_motion_metadata.js';
 import {WARRIOR_PNG_FRAME_STRIP} from '../../client/src/renderer/rigs/warrior_png_strip.js';
 import {frameStripFrameIndex,frameStripVisualFacing,renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {selectionProxyForEntity} from '../../client/src/input/selection_projection.js';
