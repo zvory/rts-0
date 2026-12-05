@@ -358,6 +358,10 @@ pub struct AiFrame {
     owned: Vec<AiEntity>,
     visible_allies: Vec<AiEntity>,
     visible_enemies: Vec<AiEntity>,
+    /// Enemy units shown only because they fired: a firing reveal of a unit concealed in forest
+    /// (or firing from fog). The snapshot marks them `vision_only`; a player sees them on screen
+    /// but they are not ordinary contacts, so they stay out of `visible_enemies`.
+    revealed_enemies: Vec<AiEntity>,
     visible_tiles: Vec<u8>,
     remembered_contacts: Vec<AiRememberedContact>,
     resources: Vec<AiResource>,
@@ -454,6 +458,12 @@ impl AiFrame {
     pub fn visible_enemies(&self) -> &[AiEntity] {
         &self.visible_enemies
     }
+    /// Enemy units seen only by their own fire this tick (see the field), sorted by id. Their
+    /// position is current; units in range return their fire and units that close to 2 tiles
+    /// detect them.
+    pub fn revealed_enemies(&self) -> &[AiEntity] {
+        &self.revealed_enemies
+    }
     pub fn remembered_contacts(&self) -> &[AiRememberedContact] {
         &self.remembered_contacts
     }
@@ -530,6 +540,16 @@ impl AiFrame {
             .filter(gameplay_entity)
             .collect::<Vec<_>>();
         visible_enemies.sort_by_key(|entity| entity.id);
+        let mut revealed_enemies = snapshot
+            .entities
+            .iter()
+            .filter(|entity| entity.owner != NEUTRAL && entity.owner != player_id)
+            .filter(|entity| entity.vision_only)
+            .filter(|entity| is_enemy(&players, player_id, team_id, entity.owner))
+            .filter_map(|entity| normalize_entity(entity, false, false, false))
+            .filter(|entity| entity.kind.is_unit())
+            .collect::<Vec<_>>();
+        revealed_enemies.sort_by_key(|entity| entity.id);
         let mut tank_traps = snapshot
             .entities
             .iter()
@@ -736,6 +756,7 @@ impl AiFrame {
             owned,
             visible_allies,
             visible_enemies,
+            revealed_enemies,
             remembered_contacts,
             resources: resources.into_values().collect(),
             submitted_builds,
@@ -1099,6 +1120,53 @@ mod tests {
         );
         assert_eq!(projected, direct);
     }
+    #[test]
+    fn units_seen_only_by_their_fire_are_revealed_not_visible() {
+        let game = Game::new_without_ai_controllers(&players(), 41);
+        let start = game.start_payload();
+        let fogged = game.snapshot_for(1);
+        let full = game.snapshot_full_for(1);
+        let mut shooter = full
+            .entities
+            .iter()
+            .find(|entity| {
+                entity.owner == 2
+                    && rts_sim::protocol::kind_from_wire(&entity.kind).is_some_and(|k| k.is_unit())
+                    && !fogged.entities.iter().any(|seen| seen.id == entity.id)
+            })
+            .expect("an enemy starting unit is hidden from player one")
+            .clone();
+        shooter.vision_only = true;
+        let mut revealed = fogged.clone();
+        revealed.entities.push(shooter.clone());
+        let frame = AiFrame::from_host(&start, &revealed, 1, [], Some(&[1, 2])).unwrap();
+        assert!(frame.visible_enemies().is_empty());
+        assert_eq!(
+            frame
+                .revealed_enemies()
+                .iter()
+                .map(|e| e.id)
+                .collect::<Vec<_>>(),
+            vec![shooter.id]
+        );
+        // A building shown vision-only is not a shooter.
+        let mut building = full
+            .entities
+            .iter()
+            .find(|entity| {
+                entity.owner == 2
+                    && rts_sim::protocol::kind_from_wire(&entity.kind)
+                        .is_some_and(|k| k.is_building())
+            })
+            .expect("enemy starting building")
+            .clone();
+        building.vision_only = true;
+        let mut ghost = fogged.clone();
+        ghost.entities.push(building);
+        let frame = AiFrame::from_host(&start, &ghost, 1, [], Some(&[1, 2])).unwrap();
+        assert!(frame.revealed_enemies().is_empty());
+    }
+
     fn base_test_frame() -> AiFrame {
         use super::super::{AiBaseSite, AiBaseSiteId};
         let game = Game::new_without_ai_controllers(&players(), 41);
