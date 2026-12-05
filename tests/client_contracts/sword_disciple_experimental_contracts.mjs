@@ -4,7 +4,8 @@ import crypto from 'node:crypto';
 import {PNG} from 'pngjs';
 import {KIND,STATE} from '../../client/src/protocol.js';
 import {_experimentalRiflemanFrameStrip as route} from '../../client/src/renderer/experimental_graphics.js';
-import {STRIP} from '../../client/src/renderer/rigs/sword_disciple_lowered_candidate_metadata.js';
+import {STRIP as DIAGONAL} from '../../client/src/renderer/rigs/sword_disciple_lowered_candidate_metadata.js';
+import {STRIP} from '../../client/src/renderer/rigs/sword_disciple_cardinal_candidate_metadata.js';
 import {WARRIOR_PNG_FRAME_STRIP} from '../../client/src/renderer/rigs/warrior_png_strip.js';
 import {frameStripFrameIndex,frameStripVisualFacing,renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {selectionProxyForEntity} from '../../client/src/input/selection_projection.js';
@@ -12,8 +13,13 @@ import {updateUprightUnitSprite} from '../../client/src/renderer/upright_unit_sp
 import {destroyItemRadiance} from '../../client/src/renderer/item_radiance.js';
 import {createInspectionPngPixiFactory,FakeContainer} from '../helpers/rig_inspection_pixi.mjs';
 
-const asset = new URL('../../client/assets/rigs/sword-disciple-lowered-idle-candidate-v2/',import.meta.url);
+const asset = new URL('../../client/assets/rigs/sword-disciple-cardinal-candidate-v1/',import.meta.url);
+const diagonal = new URL('../../client/assets/rigs/sword-disciple-lowered-idle-candidate-v2/',import.meta.url);
 const previous = new URL('../../client/assets/rigs/sword-disciple-eight-candidate-v1/',import.meta.url);
+const diagonalApproval=JSON.parse(fs.readFileSync(new URL('approval.json',diagonal)));
+for(const [file,hash] of Object.entries(diagonalApproval.sourceAndRuntimeHashes)) {
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(new URL(file,diagonal))).digest('hex'),hash);
+}
 const approval=JSON.parse(fs.readFileSync(new URL('approval.json',asset)));
 assert.equal(approval.status,'user-approved');
 for(const [file,hash] of Object.entries(approval.sourceAndRuntimeHashes)) {
@@ -28,8 +34,20 @@ for(const name of ['fixed','paint','neutral']) {
   const prior=PNG.sync.read(fs.readFileSync(new URL(`generated/${name}.png`,previous)));
   assert.equal(current.width,STRIP.frameWidth*STRIP.frameColumns);
   assert.equal(current.height,STRIP.frameHeight*2);
-  assert.deepEqual(current.data.subarray(128*512*4),prior.data.subarray(128*512*4),
-    'all four running poses retain the previously reviewed decoded pixels');
+  const oldDiagonal=PNG.sync.read(fs.readFileSync(new URL(`generated/${name}.png`,diagonal)));
+  assert.deepEqual(oldDiagonal.data.subarray(128*512*4),prior.data.subarray(128*512*4),
+    'all four original diagonal running poses remain preserved');
+  for(let row=0;row<2;row++) for(let d=0;d<4;d++) {
+    const oldFrame=row*4+d,newFrame=row*8+d*2+1;
+    assert.deepEqual(STRIP.frameOrigins[newFrame],DIAGONAL.frameOrigins[oldFrame]);
+    assert.deepEqual(STRIP.poseGeometry.frameBounds[newFrame],DIAGONAL.poseGeometry.frameBounds[oldFrame]);
+    for(let y=0;y<128;y++) {
+      const a=((row*128+y)*current.width+(d*2+1)*128)*4;
+      const b=((row*128+y)*oldDiagonal.width+d*128)*4;
+      assert.deepEqual(current.data.subarray(a,a+128*4),oldDiagonal.data.subarray(b,b+128*4),
+        `retained diagonal ${name} frame ${oldFrame} row ${y} is pixel-identical`);
+    }
+  }
 }
 
 const entity={id:1,kind:KIND.WARRIOR,state:STATE.IDLE,x:100,y:200,facing:0,weaponFacing:0};
@@ -54,26 +72,21 @@ assert.equal(route.call(renderer,{...entity,state:STATE.ATTACK},{}).strip,STRIP,
 renderer._experimentalGraphicsEnabled=false;
 assert.equal(route.call(renderer,entity),null,'cached experimental art respects an immediate opt-out');
 
-for(let direction=0;direction<4;direction++) {
-  const facing=-Math.PI/4+direction*Math.PI/2;
+for(let direction=0;direction<8;direction++) {
+  const facing=-Math.PI/2+direction*Math.PI/4;
   for(const wrap of [-Math.PI*2,0,Math.PI*2]) for(const offset of [-.01,0,.01]) {
     const subject={...entity,facing:facing+offset+wrap,weaponFacing:facing+offset+wrap};
     assert.equal(frameStripFrameIndex(STRIP,subject,{frameStripMoving:false}),direction);
     for(const state of [STATE.IDLE,STATE.MOVE,STATE.ATTACK]) for(const now of [0,299,1000,12345]) {
       const context={frameStripMoving:true,now};
-      assert.equal(frameStripFrameIndex(STRIP,{...subject,state},context),4+direction,
+      assert.equal(frameStripFrameIndex(STRIP,{...subject,state},context),8+direction,
         'movement, including automatic pursuit, holds one approved pose at every render time');
       assert.equal(frameStripVisualFacing(STRIP,subject,context),0,'pre-rendered headings never rotate as a flat bitmap');
     }
   }
 }
-for(let cardinal=0;cardinal<4;cardinal++) {
-  const facing=cardinal*Math.PI/2;
-  assert.equal(frameStripFrameIndex(STRIP,{...entity,facing,weaponFacing:facing}),((cardinal+1)%4),
-    'cardinal bearings snap deterministically to the nearest available diagonal');
-}
-assert.equal(frameStripFrameIndex(STRIP,{...entity,facing:Math.PI/4,weaponFacing:-Math.PI/4},{frameStripMoving:true}),5);
-assert.equal(frameStripFrameIndex(STRIP,{...entity,facing:Math.PI/4,weaponFacing:-Math.PI/4},{frameStripMoving:false}),0);
+assert.equal(frameStripFrameIndex(STRIP,{...entity,facing:Math.PI/4,weaponFacing:-Math.PI/4},{frameStripMoving:true}),11);
+assert.equal(frameStripFrameIndex(STRIP,{...entity,facing:Math.PI/4,weaponFacing:-Math.PI/4},{frameStripMoving:false}),1);
 
 const normalProxy=selectionProxyForEntity(entity,32,null,false);
 const experimentalProxy=selectionProxyForEntity(entity,32,null,true);
@@ -89,7 +102,7 @@ const texture={source:{}};
 const options={poolName:'units',layerName:'units',renderContext:{now:0,frameStripMoving:false,teamColor:0x4488ff}};
 const instance=renderFrameStripUnit(harness,entity,STRIP,texture,options);
 assert.equal(instance.groundAnchor.y,entity.y,'the approved anchor does not inherit Rifleman grounding offsets');
-assert.equal(instance.visualTopY,entity.y+(STRIP.poseGeometry.frameBounds[1].y-106)*.5,
+assert.equal(instance.visualTopY,entity.y+(STRIP.poseGeometry.frameBounds[2].y-106)*.5,
   'visible frame bounds expose the correct upright HP/Dao anchor');
 const restored=renderFrameStripUnit(harness,entity,WARRIOR_PNG_FRAME_STRIP,texture,options);
 assert.notEqual(restored,instance);

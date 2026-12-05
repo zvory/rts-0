@@ -1,0 +1,30 @@
+import fs from 'node:fs';import path from 'node:path';import {PNG} from 'pngjs';
+import {extractCell,materialMask,standingLandmarks} from '../../../../../scripts/art/infantry-static-review-pixels.mjs';
+import {composeTeamPaintRgba} from '../../../../src/renderer/rigs/team_paint.js';
+const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),out=root+'/generated';fs.mkdirSync(out,{recursive:true});
+const raw=PNG.sync.read(fs.readFileSync(root+'/sources/cardinal-eight.png')),size=128,width=1024,height=256,factor=.225;
+const fixed=new PNG({width,height}),paint=new PNG({width,height}),origins=[],bounds=[],registration=[];
+// Running anchors use the source pelvis/sash landmark and the posed model's pelvis height,
+// rather than treating whichever raised boot is lowest as the entity's ground position.
+const runPelves=[[215,280],[233,252],[219,289],[239,248]],sourcePixelsPerMetre=250;
+const model=JSON.parse(fs.readFileSync(root+'/references/guide-manifest.json'));
+for(let frame=0;frame<8;frame++){
+ const col=frame%4,row=Math.floor(frame/4),cell=extractCell(raw,{column:col,row,columns:4,rows:2});let pivot,method;
+ if(!row){const feet=standingLandmarks(cell,'rifleman');pivot=[feet.pivot.x,feet.pivot.y];method='Mean planted sole contacts in stationary guard';}
+ else{pivot=[runPelves[col][0],runPelves[col][1]+model.poses[frame].pelvisWorld[1]*Math.cos(55*Math.PI/180)*sourcePixelsPerMetre];method='Source pelvis/sash landmark plus shared-model pelvis-to-ground projection';}
+ // A single family scale; padding may move the atlas origin without changing its world anchor.
+ const lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];for(const p of cell.body){const x=p%cell.w,y=Math.floor(p/cell.w);lo[0]=Math.min(lo[0],(x-pivot[0])*factor);lo[1]=Math.min(lo[1],(y-pivot[1])*factor);hi[0]=Math.max(hi[0],(x+1-pivot[0])*factor);hi[1]=Math.max(hi[1],(y+1-pivot[1])*factor);}
+ const origin=lo.map((v,a)=>Math.max(3-v,Math.min(size-3-hi[a],a===0?64:106)));const targetFrame=row*8+col*2;origins[targetFrame]=origin;
+ const sums=new Float64Array(size*size*6);let clipped=0;
+ for(const p of cell.body){const i=p*4,r=cell.rgba[i]/255,g=cell.rgba[i+1]/255,b=cell.rgba[i+2]/255,a=cell.rgba[i+3]/255,m=materialMask(r*255,g*255,b*255),pa=a*m,fa=a-pa,layers=[(r-(r-g)*m)*fa,g*fa,(b-(b-g)*m)*fa,fa,Math.max(r,g,b)*pa,pa],x0=(p%cell.w-pivot[0])*factor+origin[0],y0=(Math.floor(p/cell.w)-pivot[1])*factor+origin[1],x1=x0+factor,y1=y0+factor;
+  if(x0<0||y0<0||x1>size||y1>size)clipped++;
+  for(let y=Math.max(0,Math.floor(y0));y<Math.min(size,Math.ceil(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<Math.min(size,Math.ceil(x1));x++){const area=Math.max(0,Math.min(x1,x+1)-Math.max(x0,x))*Math.max(0,Math.min(y1,y+1)-Math.max(y0,y)),j=(y*size+x)*6;for(let c=0;c<6;c++)sums[j+c]+=layers[c]*area;}
+ }
+ if(clipped)throw Error('Clipped frame '+frame);let left=128,top=128,right=0,bottom=0;
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*6,j=((row*size+y)*width+col*2*size+x)*4,fa=sums[i+3],pa=sums[i+5];if(fa+pa<=0)continue;fixed.data.set([fa?Math.round(sums[i]/fa*255):0,fa?Math.round(sums[i+1]/fa*255):0,fa?Math.round(sums[i+2]/fa*255):0,Math.round((pa<1?fa/(1-pa):0)*255)],j);const light=pa?Math.round(sums[i+4]/pa*255):0;paint.data.set([light,light,light,Math.round(pa*255)],j);if(fa+pa>=8/255){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}}
+ bounds[targetFrame]={x:left,y:top,width:right-left+1,height:bottom-top+1};registration.push({frame:targetFrame,heading:model.poses[frame].heading,state:model.poses[frame].state,pivot,method,factor,origin,clipped});
+}
+const priorRoot=path.resolve(root,'../sword-disciple-lowered-idle-candidate-v2');const priorStrip=JSON.parse(fs.readFileSync(priorRoot+'/generated/strip.json'));const priorReg=JSON.parse(fs.readFileSync(priorRoot+'/generated/registration.json'));for(let row=0;row<2;row++)for(let d=0;d<4;d++){const source=row*4+d,target=row*8+d*2+1;for(const[name,png]of Object.entries({fixed,paint})){const old=PNG.sync.read(fs.readFileSync(priorRoot+'/generated/'+name+'.png'));PNG.bitblt(old,png,d*128,row*128,128,128,(d*2+1)*128,row*128);}origins[target]=priorStrip.frameOrigins[source];bounds[target]=priorStrip.poseGeometry.frameBounds[source];registration.push({...priorReg.registration[source],frame:target,retainedApprovedDiagonal:true});}
+const neutral=new PNG({width,height});neutral.data.set(composeTeamPaintRgba(fixed.data,paint.data,0xffffff));for(const[name,png]of Object.entries({fixed,paint,neutral}))fs.writeFileSync(out+'/'+name+'.png',PNG.sync.write(png));
+const url='/assets/rigs/sword-disciple-cardinal-candidate-v1/generated/';const strip={enabled:true,unit:'warrior',image:url+'neutral.png',imageVersion:'sword-disciple-cardinal-review-1',frameWidth:size,frameHeight:size,frameColumns:8,frameCount:16,worldScale:.5,anchorX:.5,anchorY:.828125,uprightBillboard:true,groundContactShadow:true,suppressNativeShadow:true,fps:1,directional:{directionCount:8,firstFacing:-Math.PI/2,runFrames:1,runStart:8},frameDirections:[0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7],frameOrigins:origins,poseGeometry:{frameBounds:bounds},teamPaint:{baseImage:url+'fixed.png',paintImage:url+'paint.png'},targetColorAdjustment:{brightness:90,saturation:90,hue:100}};
+fs.writeFileSync(out+'/strip.json',JSON.stringify(strip,null,2));fs.writeFileSync(out+'/registration.json',JSON.stringify({status:'local-review-only',processing:'Existing material mask; fixed/paint split at source resolution; shared 0.225 cardinal scale; approved diagonal cells and metadata copied unchanged; premultiplied area reduction; runtime nearest sampling; original generated sheet preserved',registration},null,2));fs.writeFileSync(out+'/strip.js','export const STRIP = '+JSON.stringify(strip)+';\n');fs.writeFileSync(path.resolve(root,'../../../src/renderer/rigs/sword_disciple_cardinal_candidate_metadata.js'),'export const STRIP = '+JSON.stringify(strip)+';\n');console.log('Packed 16 frames: 8 new cardinal candidates plus 8 unchanged approved diagonals; no clipping');

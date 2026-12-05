@@ -787,12 +787,13 @@ presses and visible lathe/tooling replace the A1 interior. It preserves the revi
 118-world-pixel roof span, four-pixels-per-unit packing, 208-world-pixel procedural
 soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.
 
-### Experimental Sword Disciple diagonal family
+### Experimental Sword Disciple eight-heading family
 
-Experimental Graphics selects the user-approved `sword-disciple-lowered-idle-candidate-v2`
-idle/run family for `warrior` (Sword Disciple). The fixed heading order is NE, SE, SW, NW;
-other bearings snap to the nearest diagonal. The first four cells are the relaxed
-sword-lowered waiting poses, and the next four retain one running pose per direction.
+Experimental Graphics selects the user-approved `sword-disciple-cardinal-candidate-v1`
+idle/run family for `warrior` (Sword Disciple). The fixed heading order is N, NE, E, SE, S, SW, W, NW.
+The first eight cells are relaxed sword-lowered waiting poses; the next eight hold
+one running pose per direction. The previously approved diagonal cells, origins and
+visible bounds are retained exactly.
 This is not a complete running gait. The 55-degree oblique art uses the shared upright
 billboard path, frame-specific ground origins/visible bounds, normal team paint, and
 nearest-neighbor runtime sampling. Its reviewed world scale is 0.5.
