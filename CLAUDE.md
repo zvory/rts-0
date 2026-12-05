@@ -150,6 +150,10 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
   shadow boxes. Calibrate generated views against a named, stable body feature rather than
   their whole outlines; review heading changes at a fixed world anchor and camera. Follow
   [shared-model size and shadows](docs/design/unit-pose-guides.md#shared-model-size-and-shadows).
+  Verify humanoid scale estimators with labeled crown/pelvis/sole body landmarks and inspect
+  their selected-pixel overlays; exclude weapons and fringe. Compare each phase numerically
+  with adjacent approved views after matching-model projection correction, report uncertainty,
+  and review at one fixed world anchor. Estimator thresholds never grant visual approval.
 - Generated building art: follow [the building sprite workflow](docs/design/building-sprite-generation.md).
   Use an editable model and grid-aligned guide, natural materials with magenta designated paint
   on transparency, registered model shadows/contact supports, and terrain integration reviewed

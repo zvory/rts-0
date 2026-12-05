@@ -197,6 +197,12 @@ including when the bar becomes visible through selection or damage.
    Align using uniform scale and translation, stable body landmarks and ground contact. Keep a
    shared scale across a pose family. Preserve authored head/shoulder motion rather than centering
    the helmet independently in every frame. Document anchors, world scale and registration.
+   For humanoids, inspect a labeled estimator overlay against crown/pelvis/sole body landmarks;
+   reject weapon outlines, loose fringe and soft-alpha extrema as body measurements. Verify
+   each phase against its matching posed model and both adjacent approved headings using the
+   [model-corrected numeric comparison](unit-pose-guides.md#shared-model-size-and-shadows).
+   Record residuals and annotation uncertainty, then review all phases at one world anchor.
+   Numeric thresholds identify investigation needs; they never grant visual approval.
 3. A bounding-box fit is not contour registration. Do not force an old alpha outline onto new RGB,
    stretch width and height independently, or fill uncovered pixels with old white artwork. That
    combination reintroduced pale fixed-color pixels in the Rifleman prototype. Exact silhouette
