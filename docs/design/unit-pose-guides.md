@@ -11,6 +11,20 @@ replaces its coarse surfaces with the requested character appearance. An agent m
 verify projection math and reject defects; only the user may visually approve a sprite.
 See [the approval gate](unit-sprite-generation.md#user-only-visual-approval).
 
+## Choose model poses before generating art
+
+For a new directional family, follow the
+[four-cardinal/two-pose seed workflow](unit-sprite-generation.md#cardinal-seed-and-incremental-expansion).
+Play the rigged model's actual animation for the user, then show numbered model-only stills when
+specific poses need choosing. Record the clip name, duration, loop, frame-number convention and
+sample times; mark duplicate loop-boundary poses. The default seed is N/E/S/W in a relaxed idle
+and one user-selected running pose. Later attacks, combat holds and extra run phases get the same
+model-playback review before their sprite batches.
+
+Attach the real weapon or equipment to the model before producing these guides. Record the bone,
+local transform and attachment geometry. Reuse that attachment in every sampled pose and in the
+simplified shadow proxy; a textual weapon request alone is not an attachment reference.
+
 ## Reusable tool
 
 ```sh
@@ -123,7 +137,23 @@ Derive shadow boxes from that model rather than choosing an unrelated generic pr
 Collapse wheels, hatches and other small details into a few conservative boxes; do not
 send the full generation mesh to the shadow renderer. Preserve independently rotating
 groups and their shared pivots, and make their shadow headings follow the rendered sprite
-headings, including direction snapping. Match contact-shadow footprints to the same model.
+headings, including direction snapping. Declare a small per-unit part budget and bake pose data
+for the existing batched shadow pass where practical; avoid evaluating the full authoring skeleton
+in game. The approved Sword Disciple proxy is an eleven-prism example, not a universal budget.
+
+Register the proxy against the **final displayed sprite**, including physical scale, frame origin,
+container scale, terrain/ground anchor and render-only lower-edge corrections. Body and shadow
+must choose the same page, phase and snapped direction from the current movement/attack context.
+A proxy built from the correct skeleton can still look detached if its feet stop at the ankles,
+or if it preserves an airborne source pose while the sprite is aligned to the selection-circle
+bottom. Use simple support geometry and the shared registration; do not mask an error with
+separate foot circles. See [sprite grounding](unit-sprite-generation.md#register-and-pack-without-breaking-the-matte).
+
+Review idle, running and combat-ready shadows side by side at the same heading, camera, zoom,
+light and flat ground, then inspect every selected phase in a labeled fixed-anchor turn review.
+Check ground contact, apparent body scale and shadow reach before accepting the proxy. Distinguish
+real sunlight/terrain projection from a misplaced caster. Preserve any user-approved coarse
+approximation and its measured limitations rather than claiming exact silhouette parity.
 
 Scale calibration must use a **broad body region or long physical span**: the painted body
 shell, hull/deck perimeter, head-to-foot body height, or frontmost-to-rearmost axle spacing
