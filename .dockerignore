@@ -284,5 +284,5 @@ client/assets/snapshot-streams
 
 # Approved industrial buildings: runtime layers only, authoring sources stay out.
 !client/assets/rigs/industrial-buildings-v1/vehicle-a1/atlas.png
-!client/assets/rigs/industrial-buildings-v1/gun-a1/atlas.png
+!client/assets/rigs/industrial-buildings-v1/gun-balanced-v1/atlas.png
 !client/assets/rigs/industrial-buildings-v1/engineering-a1/atlas.png

@@ -9,6 +9,8 @@ const registrations = {
     landmark: 'outer front service-pad width', visualTop: -90, soilSpan: 256 },
   'gun-a1': { span: [147, 1112], anchor: [627, 826], worldSpan: 118,
     landmark: 'outer artillery-hall roof width', visualTop: -92, soilSpan: 208 },
+  'gun-balanced-v1': { span: [70, 1184], anchor: [627, 930], worldSpan: 118,
+    landmark: 'outer hall roof width', visualTop: -92, soilSpan: 208 },
   'engineering-a1': { span: [146, 1107], anchor: [627, 780], worldSpan: 125,
     landmark: 'flat laboratory roof width', visualTop: -98, soilSpan: 224 },
 };

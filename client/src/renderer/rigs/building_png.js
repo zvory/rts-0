@@ -139,7 +139,7 @@ const BUILDING_PNG_SPECS = Object.freeze([
     "/assets/rigs/industrial-buildings-v1/vehicle-a1/atlas.png",
     { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 4, visualTop: -90 }),
   buildingSpec(KIND.STEELWORKS, 1024, 1024,
-    "/assets/rigs/industrial-buildings-v1/gun-a1/atlas.png",
+    "/assets/rigs/industrial-buildings-v1/gun-balanced-v1/atlas.png",
     { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 4, visualTop: -92 }),
   buildingSpec(KIND.STEEL_MINE, 128, 128,
     "/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png?v=steel-mine-jackhammer-01",

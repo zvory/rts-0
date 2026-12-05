@@ -87,6 +87,48 @@
       "registrationUncertainty": "User-reviewed manual broad-span and ground registration; approximately +/-6 source pixels"
     },
     {
+      "kind": "gun-balanced-v1",
+      "source": "gun-balanced-v1/source.png",
+      "sourceSha256": "cf183b0c3ddc3d1dab28837c4efd944627612fb2d277e6a51878aa651300ea02",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceGroundAnchor": [
+        627,
+        930
+      ],
+      "structuralSpan": [
+        70,
+        1184
+      ],
+      "landmark": "outer hall roof width",
+      "worldSpan": 118,
+      "worldPixelsPerMetre": 10,
+      "worldPerSource": 0.1059245960502693,
+      "uniformPackScale": 0.4236983842010772,
+      "cameraElevationAboveGround": 45,
+      "tiltFromVertical": 45,
+      "pixelsPerUnit": 4,
+      "frameSize": [
+        1024,
+        1024
+      ],
+      "frameGroundAnchor": [
+        512,
+        512
+      ],
+      "frames": [
+        "fixed",
+        "team-paint"
+      ],
+      "visualTop": -92,
+      "soilSpan": 208,
+      "paintPixels": 183296,
+      "atlasSha256": "547f30dfbff04b758a54f35442f64532ce3aed41ff59d5170d6ce9f3d1b67965",
+      "registrationUncertainty": "User-reviewed manual broad-span and ground registration; approximately +/-6 source pixels"
+    },
+    {
       "kind": "engineering-a1",
       "source": "engineering-a1/source.png",
       "sourceSha256": "3e0af859c492d9f2d69d75514f40170db6212688a326b4d362f03d6eadc44a14",

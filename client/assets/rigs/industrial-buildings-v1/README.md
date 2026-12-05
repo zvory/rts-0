@@ -14,3 +14,8 @@ or append `--check` for byte-exact verification. Fixed materials and neutral tea
 paint occupy separate 1024-square frames at four pixels per world pixel. The
 packing manifest records the approved model registration and height anchors.
 The runtime adds shared procedural soil with no copied terrain or tire tracks.
+
+The user subsequently selected the balanced-workshop revision in `gun-balanced-v1`.
+It replaces Gun Works A1 at runtime with larger presses, a lathe and visible tooling.
+The original A1 source and historical approval remain preserved. The revision includes
+its exact prompt, ordered input copies, editable model and explicit user selection.
