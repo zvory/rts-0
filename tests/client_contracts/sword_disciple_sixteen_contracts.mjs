@@ -44,3 +44,14 @@ try {
  }finally{renderer.destroy();}
 }finally{restore();}
 console.log('Sword Disciple16-bearing contracts passed (160 exact RGBA cells, origin/bounds, page+pose priority, current movement draw routing, no foot circles)');
+
+// Model-shadow routing uses the same current movement before choosing its page.
+const {frameStripShadowOverrides}=await import('../../client/src/renderer/frame_strip_shadow_overrides.js');
+const shadowPages=STRIPS.map((strip,page)=>({strip:{...strip,shadowVolumesByFrame:Array.from({length:80},(_,frame)=>[{id:`page-${page}-frame-${frame}`,center:[0,0,1],size:[1,1,1]}])}}));
+for(const state of[STATE.IDLE,STATE.ATTACK,STATE.MOVE])for(const moving of[true,false]){
+ const actor={id:77,kind:KIND.WARRIOR,state,facing:-Math.PI/2,weaponFacing:Math.PI/2};
+ const renderer={_rigRenderContextFor:()=>({now:0}),_frameStripMovementVisual:()=>({moving}),_experimentalRiflemanFrameStrip:(entity,context={})=>selectFrameStripPage({directionalPages:shadowPages},entity,context)};
+ const result=frameStripShadowOverrides(renderer,[actor],new Map(),{},new Map()).get(actor.id);
+ assert.equal(result.volumes[0].id,moving?'page-0-frame-8':'page-1-frame-0','shadow page and pose follow the same current movement');
+ assert.equal(result.facing,moving?-Math.PI/2:Math.PI/2,'model shadow keeps the body selected bearing');
+}
