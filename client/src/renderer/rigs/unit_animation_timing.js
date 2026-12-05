@@ -9,7 +9,7 @@ export function unitAnimationSeed(entity) {
 }
 
 export function unitLoopFrame(entity, now, frameMs, count) {
-  const time = Math.max(0, Number(now) || 0);
+  const time = Number.isFinite(now) ? Math.max(0, now) : 0;
   return Math.floor(time / frameMs + unitAnimationSeed(entity) * count) % count;
 }
 
@@ -23,4 +23,11 @@ export function unitFiringPhase(entity, phase) {
   const p = Math.max(0, Math.min(1, Number(phase) || 0));
   // Monotonic and endpoint-preserving: never wrap a one-shot clip or skip release.
   return p + (unitFiringRate(entity) - 1) * p * (1 - p) * 2;
+}
+
+export function unitRecoilProgress(entity, progress, phase) {
+  const p = Math.max(0, Math.min(1, Number(progress) || 0));
+  return phase < 1
+    ? Math.max(0, Math.min(1, p * (1 - unitFiringPhase(entity, phase)) / (1 - phase)))
+    : p;
 }

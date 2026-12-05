@@ -1,9 +1,10 @@
+// Neutral-id gait samples verify authored order; formation offsets have separate contracts.
 import assert from 'node:assert/strict';
 import {infantryPoseFrame,experimentalInfantryMuzzle} from '../client/src/renderer/rigs/infantry_pose_animation.js';
 import {experimentalInfantryShadowVolumes} from '../client/src/renderer/infantry_shadow_pose.js';
 import {SETUP,WEAPON_KIND} from '../client/src/protocol.js';
 for(let d=0;d<16;d++){
- const e={id:1,x:100,y:100,kind:'machine_gunner',facing:Math.PI/2+d*Math.PI/8,weaponFacing:Math.PI/2+d*Math.PI/8,setupState:SETUP.PACKED},mg={strip:{infantryAnimation:'machine_gunner'}},pf={strip:{infantryAnimation:'panzerfaust'}};
+ const e={x:100,y:100,kind:'machine_gunner',facing:Math.PI/2+d*Math.PI/8,weaponFacing:Math.PI/2+d*Math.PI/8,setupState:SETUP.PACKED},mg={strip:{infantryAnimation:'machine_gunner'}},pf={strip:{infantryAnimation:'panzerfaust'}};
  assert.equal(infantryPoseFrame(mg,e,{now:0,frameStripMoving:false}),d*16);
  for(let p=0;p<6;p++)assert.equal(infantryPoseFrame(mg,e,{now:p*90,frameStripMoving:true}),d*16+1+p);
  for(const[progress,pose]of[[0,0],[.25,7],[.45,8],[.65,9],[1,10]])assert.equal(infantryPoseFrame(mg,{...e,setupState:SETUP.SETTING_UP},{setupVisual:{frameProgress:progress}}),d*16+pose);

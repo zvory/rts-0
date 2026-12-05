@@ -1197,7 +1197,7 @@ function nearPoint(call, point, epsilon = 0.001) {
     y: 100,
   };
   const mainMuzzle = { x: tank.x + 26.34592167915065, y: tank.y };
-  const coaxMuzzle = { x: tank.x + 4.73922887804369, y: tank.y + 5 };
+  const coaxMuzzle = { x: tank.x + 5.31346256527036, y: tank.y + 5 };
 
   performance.now = () => fixedNow - 100;
   try {
