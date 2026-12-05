@@ -76,6 +76,7 @@ const init = createInitializeMessage({
     gpuShadowTiming: true,
     gpuCompletePresentations: true,
     castShadowsEnabled: false,
+    experimentalGraphicsEnabled: true,
   },
 });
 assert(init.message.version === RENDER_WORKER_MESSAGE_VERSION && init.message.type === RENDER_WORKER_MESSAGE.INITIALIZE,
@@ -86,6 +87,11 @@ validateRenderWorkerRequest(init, { requireCanvas: true });
 assert(init.message.payload.configuration.gpuCompletePresentations === true
     && init.message.payload.configuration.castShadowsEnabled === false,
   "uncapped GPU completion and exact no-cast-shadow controls cross the worker initialization boundary");
+
+assert(init.message.payload.configuration.experimentalGraphicsEnabled === true,
+  "initial graphics preference reaches worker asset preparation");
+assertThrows(() => validateRenderWorkerRequest({...init.message,payload:{...init.message.payload,
+  configuration:{experimentalGraphicsEnabled:"true"}}}), "initial graphics preference must be boolean");
 
 const mapMessage = createMapGenerationMessage(assembler.staticMap);
 assert(mapMessage.transfer.length === 2 && mapMessage.message.payload.map.terrain.values !== assembler.staticMap.terrain.values,

@@ -185,6 +185,7 @@ export class Renderer {
     gpuShadowTiming = false,
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
+    experimentalGraphicsEnabled = false,
   } = {}) {
     this._parent = canvasParent;
     this._renderClock = renderClock;
@@ -200,6 +201,7 @@ export class Renderer {
       throw new Error("GPU-complete presentation benchmarking requires WebGL finish().");
     }
     this._castShadowsEnabled = castShadowsEnabled !== false;
+    this._experimentalGraphicsEnabled = experimentalGraphicsEnabled === true;
     PIXI.TextureStyle.defaultOptions.scaleMode = "nearest";
     // Keep interpolated entity positions fractional. Nearest scaling preserves
     // the low-res look without snapping smooth server-snapshot interpolation.
@@ -335,6 +337,10 @@ export class Renderer {
     this._loadLiveFrameStrips();
     this._visualFrameStripTextures = new Map();
     this._visualFrameStripTextureLoads = new Map();
+    if (this._experimentalGraphicsEnabled) {
+      this._experimentalRiflemanFrameStrip();
+      this._experimentalTankFrameStrip();
+    }
     this._buildingRigDefinitions = createBuildingRigDefinitions();
     this._buildingPngRigDefinitions = createBuildingPngRigDefinitions();
     this._buildingPngRigAtlasesByKind = createBuildingPngRigAtlases();
@@ -436,8 +442,10 @@ export class Renderer {
     return this._renderClock?.now?.() ?? performance.now();
   }
 
-  _loadLivePngRigAtlases() {
+  _loadLivePngRigAtlases(experimentalEnabled = this._experimentalGraphicsEnabled) {
     for (const [kind, atlas] of this._livePngRigAtlasesByKind || []) {
+      if (experimentalEnabled && kind === KIND.TANK) continue;
+      if (this._assetReadiness.has(`live-png:${kind}`)) continue;
       this._trackVisualAsset(`live-png:${kind}`, loadPngRigAtlasTexture(PIXI, atlas)
         .then((texture) => {
           return this._storeLoadedTexture(this._livePngRigAtlasTextures, kind, texture);
@@ -452,6 +460,7 @@ export class Renderer {
 
   _loadLiveFrameStrips() {
     for (const [kind, strip] of this._liveFrameStripsByKind || []) {
+      if (this._assetReadiness.has(`live-frame-strip:${kind}`)) continue;
       this._trackVisualAsset(`live-frame-strip:${kind}`, loadFrameStripTexture(PIXI, strip)
         .then((texture) => {
           return this._storeLoadedTexture(this._liveFrameStripTextures, kind, texture);
@@ -494,6 +503,33 @@ export class Renderer {
       },
     );
     return record.promise;
+  }
+
+  async ensureGraphicsModeAssets(enabled) {
+    if (enabled) {
+      // These two replacements are used unconditionally whenever experimental mode is enabled.
+      this._experimentalRiflemanFrameStrip();
+      this._experimentalTankFrameStrip();
+    } else {
+      // A prepared experimental worker can be adopted after the lobby preference changes.
+      // Load its skipped tank atlas before the worker accepts the first classic frame.
+      this._loadLivePngRigAtlases(false);
+      this._loadLiveFrameStrips();
+    }
+    const required = [...this._assetReadiness.values()].filter((asset) => asset.required);
+    let timeout;
+    try {
+      await Promise.race([
+        Promise.all(required.map((asset) => asset.promise)),
+        new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(new Error("Graphics mode assets did not become ready within 15 seconds.")), 15_000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timeout);
+    }
+    const failed = required.find((asset) => asset.status === "failed");
+    if (failed) throw new Error(`Graphics asset ${failed.id} failed: ${failed.message}`);
   }
 
   startupAssetReadiness() {

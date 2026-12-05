@@ -122,12 +122,12 @@ export class Match {
     let renderer = null;
     let rendererPreparation = null;
     try {
-      // Own the entire async startup window, including countdown preparation/disposal.
+      // Own snapshots throughout countdown preparation/disposal.
       if (options.rendererPreparation) {
         rendererPreparation = await options.rendererPreparation;
       }
       if (!rendererPreparation) {
-        rendererPreparation = await prepareRenderer(dom.viewport, backendBundle);
+        rendererPreparation = await prepareRenderer(dom.viewport, backendBundle, options);
       }
       renderer = rendererPreparation.renderer;
       if (options.isStartCurrent?.() === false) {

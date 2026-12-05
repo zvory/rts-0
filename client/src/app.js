@@ -770,7 +770,9 @@ export class App {
     if (this.labLaunch || this.labCatalogLaunch || this.labHandoffLaunch) return null;
     if (this.rendererPreparationSlot.current) return this.rendererPreparationSlot.current;
     return this.rendererPreparationSlot.warm(
-      () => prepareRenderer(dom.viewport, this.rendererBackendBundle),
+      () => prepareRenderer(dom.viewport, this.rendererBackendBundle, {
+        experimentalGraphicsEnabled: this.experimentalGraphicsEnabled,
+      }),
       { compatibilityKey: this.rendererBackendBundle?.id || "pixi" },
     );
   }

@@ -108,7 +108,10 @@ async function handleMessage(candidate) {
         message.payload.projectedUnitShadowsEnabled,
       );
       if (message.payload.experimentalGraphicsEnabled != null) {
-        renderer?.setExperimentalGraphicsEnabled?.(message.payload.experimentalGraphicsEnabled);
+        const enabled = message.payload.experimentalGraphicsEnabled;
+        if (!enabled) await renderer?.ensureGraphicsModeAssets?.(false);
+        renderer?.setExperimentalGraphicsEnabled?.(enabled);
+        if (enabled) await renderer?.ensureGraphicsModeAssets?.(true);
       }
       break;
     case RENDER_WORKER_MESSAGE.DESTROY:
@@ -148,6 +151,7 @@ async function initialize(message) {
     gpuShadowTiming: message.payload.configuration?.gpuShadowTiming === true,
     gpuCompletePresentations: message.payload.configuration?.gpuCompletePresentations === true,
     castShadowsEnabled: message.payload.configuration?.castShadowsEnabled !== false,
+    experimentalGraphicsEnabled: message.payload.configuration?.experimentalGraphicsEnabled === true,
   });
   if (renderer.app?.renderer?.type !== pixi.RendererType.WEBGL) {
     throw new Error("Pixi worker initialized a non-WebGL backend.");
@@ -163,6 +167,7 @@ async function initialize(message) {
       visualProfile: () => visualProfile,
       staticMap: () => presentation.staticMap,
     }, { renderer });
+    await renderer.ensureGraphicsModeAssets(message.payload.configuration?.experimentalGraphicsEnabled === true);
     await waitForRendererAssets();
   }
   const gl = renderer.app.renderer.gl;
