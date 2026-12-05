@@ -140,9 +140,12 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
 
 - Generated directional unit art: first render a posed 3D model/mannequin with
   `scripts/art/render-unit-pose-guide.mjs`; use it as the primary pose/camera reference
-  and existing art as the secondary character/style reference. After prototype approval,
-  generate related directions together in coherent multi-view sheets (normally eight per
-  request), preserving the successful prototype's approved references across batches.
+  and existing art as the secondary character/style reference. For new families, start with
+  N/E/S/W in two user-selected key poses (normally relaxed idle and one run frame): one
+  eight-cell candidate seed, not complete animation sets in NE/SW first. Play the model
+  animation and let the user choose phases before generating additional sprite frames.
+  After seed approval, expand in coherent sheets while retaining the approved cardinal seed.
+  Follow the [cardinal-seed workflow](docs/design/unit-sprite-generation.md#cardinal-seed-and-incremental-expansion).
   This reduces design drift but does not establish consistency or visual approval. Follow
   the reproducible [pose-guide method](docs/design/unit-pose-guides.md) and
   [directional sheet guidance](docs/design/unit-sprite-generation.md#geometry-guided-generation).
@@ -154,6 +157,11 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
   their selected-pixel overlays; exclude weapons and fringe. Compare each phase numerically
   with adjacent approved views after matching-model projection correction, report uncertainty,
   and review at one fixed world anchor. Estimator thresholds never grant visual approval.
+  Check shadows from the same simplified model early, with idle/run/combat side by side.
+  For upright infantry, lock the visible sprite bottom to the selection-oval bottom using
+  renderer-owned offsets; keep the authoritative position and selection circle fixed.
+  Apply final sprite registration to the shadow proxy too, and do not add per-foot circles
+  to conceal a grounding mismatch.
 - Generated building art: follow [the building sprite workflow](docs/design/building-sprite-generation.md).
   Use an editable model and grid-aligned guide, natural materials with magenta designated paint
   on transparency, registered model shadows/contact supports, and terrain integration reviewed
@@ -161,9 +169,9 @@ is loaded from the CDN, and `cargo run` from `server/` serves the client.
   preserve exact historical sources and prompts as provenance.
 - Generated sprites: only the user may approve appearance. Agents may reject candidates for
   defects but must never grant visual approval. Keep fresh generations labeled candidates;
-  obtain explicit user visual approval before calling them approved, multiplying them into a
-  directional batch, or selecting them for live rendering. Automated checks, agent review and
-  passing or merged PRs do not constitute visual approval. Follow
+  the declared cardinal/two-pose seed is a candidate sheet, and obtain explicit user visual
+  approval before calling it approved, expanding it into further headings/phases, or selecting
+  it for live rendering. Automated checks, agent review and passing or merged PRs do not constitute visual approval. Follow
   [the sprite workflow](docs/design/unit-sprite-generation.md#user-only-visual-approval).
   This appearance gate does not require additional permission for routine code or documentation PRs.
 - Generated sound effects: follow [the sound provenance policy](docs/sound/REVIEW_PROCESS.md#generated-sound-provenance-required).
