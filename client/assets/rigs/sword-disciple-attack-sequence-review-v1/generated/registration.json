@@ -1,0 +1,1103 @@
+{
+  "status": "user-approved-attack-sequence-integration",
+  "modelFrames": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "framePadding": 32,
+  "retainedIdleRunPixelsExactly": true,
+  "retainedIdleRunWorldOffsetsExactly": true,
+  "contactMethod": "Original shared-model foot spacing/dimensions; each pair receives one rigid translation to the lowest visible planted boot sole detected by standingLandmarks. Sprite pixels, body scale and pivots are unchanged.",
+  "contactRegistration": [
+    {
+      "frame": 16,
+      "source": "sword-disciple-attack-frame-three-candidate-v1",
+      "modelFrame": 3,
+      "heading": "n",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        271.6,
+        357
+      ],
+      "targetScreenOffset": [
+        8.490000000000004,
+        4.271752131653346
+      ],
+      "modelContacts": [
+        {
+          "x": 6.566133214226461,
+          "y": -9.687076515568192,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 0.115598513338855,
+          "y": 8.608896930465937,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -5.330444965148842,
+        -0.11889693046593275
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 17,
+      "source": "sword-disciple-attack-frame-three-candidate-v1",
+      "modelFrame": 3,
+      "heading": "ne",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        224.17910447761193,
+        367
+      ],
+      "targetScreenOffset": [
+        2.276865671641789,
+        4.121752131653346
+      ],
+      "modelContacts": [
+        {
+          "x": 6.566133214226461,
+          "y": -9.687076515568188,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 0.11559851333885586,
+          "y": 8.608896930465937,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -2.0635819474895145,
+        -3.4409391837777337
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 18,
+      "source": "sword-disciple-attack-frame-three-candidate-v1",
+      "modelFrame": 3,
+      "heading": "e",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        188.79166666666666,
+        361
+      ],
+      "targetScreenOffset": [
+        -3.6312500000000014,
+        5.171752131653347
+      ],
+      "modelContacts": [
+        {
+          "x": 6.566133214226461,
+          "y": -9.687076515568195,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 0.11559851333885432,
+          "y": 8.608896930465933,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -3.746848513338856,
+        -2.295353348770635
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 19,
+      "source": "sword-disciple-attack-frame-three-candidate-v1",
+      "modelFrame": 3,
+      "heading": "se",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        168.5,
+        348
+      ],
+      "targetScreenOffset": [
+        -5.475,
+        3.671752131653346
+      ],
+      "modelContacts": [
+        {
+          "x": 6.5661332142264595,
+          "y": -9.687076515568188,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 0.11559851333885701,
+          "y": 8.608896930465937,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -0.8174856454218248,
+        -1.5679648085562077
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 20,
+      "source": "sword-disciple-attack-frame-three-candidate-v1",
+      "modelFrame": 3,
+      "heading": "s",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        319.5,
+        356
+      ],
+      "targetScreenOffset": [
+        13.424999999999999,
+        2.021752131653346
+      ],
+      "modelContacts": [
+        {
+          "x": 6.566133214226461,
+          "y": -9.687076515568192,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 0.11559851333885432,
+          "y": 8.608896930465935,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -4.09802958712975,
+        -3.7379234844318074
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 21,
+      "source": "sword-disciple-attack-frame-three-candidate-v1",
+      "modelFrame": 3,
+      "heading": "sw",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        293.0952380952381,
+        379
+      ],
+      "targetScreenOffset": [
+        11.414285714285711,
+        5.921752131653347
+      ],
+      "modelContacts": [
+        {
+          "x": 6.566133214226461,
+          "y": -9.687076515568187,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 0.1155985133388551,
+          "y": 8.608896930465935,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -9.52548907275499,
+        -3.4958052878476056
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 22,
+      "source": "sword-disciple-attack-frame-three-candidate-v1",
+      "modelFrame": 3,
+      "heading": "w",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        159.46938775510205,
+        375
+      ],
+      "targetScreenOffset": [
+        -8.029591836734692,
+        2.021752131653346
+      ],
+      "modelContacts": [
+        {
+          "x": 6.566133214226461,
+          "y": -9.687076515568194,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 0.11559851333885432,
+          "y": 8.608896930465935,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        1.4634586225082309,
+        7.218972888471483
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 23,
+      "source": "sword-disciple-attack-frame-three-candidate-v1",
+      "modelFrame": 3,
+      "heading": "nw",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        156.75,
+        356
+      ],
+      "targetScreenOffset": [
+        -6.4875,
+        3.3717521316533463
+      ],
+      "modelContacts": [
+        {
+          "x": 6.5661332142264595,
+          "y": -9.687076515568188,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 0.11559851333885586,
+          "y": 8.608896930465933,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -4.88933506918808,
+        2.189164174711115
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 24,
+      "source": "sword-disciple-attack-frame-four-candidate-v1",
+      "modelFrame": 4,
+      "heading": "n",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        123.79545454545455,
+        339
+      ],
+      "targetScreenOffset": [
+        -12.180681818181817,
+        0.48999576293783204
+      ],
+      "modelContacts": [
+        {
+          "x": 6.451858790390961,
+          "y": -10.022410996393708,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": -0.5749950271968345,
+          "y": 6.590814374633083,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -7.05003316638625,
+        -2.158270821788109
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 25,
+      "source": "sword-disciple-attack-frame-four-candidate-v1",
+      "modelFrame": 4,
+      "heading": "ne",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        197.05128205128204,
+        374
+      ],
+      "targetScreenOffset": [
+        -1.9423076923076934,
+        4.2399957629378315
+      ],
+      "modelContacts": [
+        {
+          "x": 6.451858790390963,
+          "y": -10.022410996393708,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": -0.5749950271968345,
+          "y": 6.590814374633084,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -4.458464533333446,
+        -4.3041926948659315
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 26,
+      "source": "sword-disciple-attack-frame-four-candidate-v1",
+      "modelFrame": 4,
+      "heading": "e",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        187.51785714285714,
+        379
+      ],
+      "targetScreenOffset": [
+        -5.472321428571429,
+        6.4899957629378315
+      ],
+      "modelContacts": [
+        {
+          "x": 6.451858790390962,
+          "y": -10.022410996393706,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": -0.574995027196836,
+          "y": 6.590814374633081,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -4.897326401374593,
+        1.332007533930943
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 27,
+      "source": "sword-disciple-attack-frame-four-candidate-v1",
+      "modelFrame": 4,
+      "heading": "se",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        176.5,
+        371
+      ],
+      "targetScreenOffset": [
+        -4.2749999999999995,
+        5.889995762937832
+      ],
+      "modelContacts": [
+        {
+          "x": 6.451858790390961,
+          "y": -10.022410996393708,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": -0.5749950271968375,
+          "y": 6.590814374633079,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        2.636463841295245,
+        1.5164174186103105
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 28,
+      "source": "sword-disciple-attack-frame-four-candidate-v1",
+      "modelFrame": 4,
+      "heading": "s",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        301,
+        377
+      ],
+      "targetScreenOffset": [
+        11.4,
+        4.089995762937832
+      ],
+      "modelContacts": [
+        {
+          "x": 6.451858790390961,
+          "y": -10.022410996393706,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": -0.574995027196836,
+          "y": 6.590814374633083,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -1.4588958948544306,
+        -1.3775890036062943
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 29,
+      "source": "sword-disciple-attack-frame-four-candidate-v1",
+      "modelFrame": 4,
+      "heading": "sw",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        241.0909090909091,
+        395
+      ],
+      "targetScreenOffset": [
+        4.8136363636363635,
+        5.589995762937832
+      ],
+      "modelContacts": [
+        {
+          "x": 6.451858790390961,
+          "y": -10.022410996393706,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": -0.5749950271968389,
+          "y": 6.590814374633077,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -5.030228798617522,
+        1.793271174833414
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 30,
+      "source": "sword-disciple-attack-frame-four-candidate-v1",
+      "modelFrame": 4,
+      "heading": "w",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        181.05128205128204,
+        398
+      ],
+      "targetScreenOffset": [
+        -3.5923076923076933,
+        3.789995762937832
+      ],
+      "modelContacts": [
+        {
+          "x": 6.451858790390959,
+          "y": -10.022410996393708,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": -0.5749950271968338,
+          "y": 6.590814374633083,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -2.8595510980832657,
+        5.395680477485615
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 31,
+      "source": "sword-disciple-attack-frame-four-candidate-v1",
+      "modelFrame": 4,
+      "heading": "nw",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        171.39583333333334,
+        380
+      ],
+      "targetScreenOffset": [
+        -4.740624999999999,
+        0.789995762937832
+      ],
+      "modelContacts": [
+        {
+          "x": 6.451858790390965,
+          "y": -10.022410996393711,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": -0.5749950271968345,
+          "y": 6.590814374633083,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -3.7816692604308213,
+        5.988344357228904
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 32,
+      "source": "sword-disciple-attack-frame-five-candidate-v2",
+      "modelFrame": 5,
+      "heading": "n",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        196.784,
+        423
+      ],
+      "targetScreenOffset": [
+        1.4675999999999987,
+        9.895345489315924
+      ],
+      "modelContacts": [
+        {
+          "x": -12.681481685881181,
+          "y": -3.829815994387327,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.987184954135678,
+          "y": -2.5529458863700025,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        0.6014953655090046,
+        5.297415994387327
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 33,
+      "source": "sword-disciple-attack-frame-five-candidate-v2",
+      "modelFrame": 5,
+      "heading": "ne",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        128.6060606060606,
+        401
+      ],
+      "targetScreenOffset": [
+        -12.05909090909091,
+        7.795345489315923
+      ],
+      "modelContacts": [
+        {
+          "x": -12.681481685881181,
+          "y": -3.8298159943873253,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.987184954135675,
+          "y": -2.5529458863700003,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -2.5746657356297122,
+        2.0318335023717577
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 34,
+      "source": "sword-disciple-attack-frame-five-candidate-v2",
+      "modelFrame": 5,
+      "heading": "e",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        250.30434782608697,
+        368
+      ],
+      "targetScreenOffset": [
+        4.545652173913045,
+        2.0953454893159233
+      ],
+      "modelContacts": [
+        {
+          "x": -12.68148168588118,
+          "y": -3.829815994387327,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.987184954135675,
+          "y": -2.5529458863700034,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -9.44153278022263,
+        5.110890414402822
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 35,
+      "source": "sword-disciple-attack-frame-five-candidate-v2",
+      "modelFrame": 5,
+      "heading": "se",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        255.75,
+        413
+      ],
+      "targetScreenOffset": [
+        1.6125,
+        6.895345489315923
+      ],
+      "modelContacts": [
+        {
+          "x": -12.681481685881185,
+          "y": -3.8298159943873262,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.987184954135675,
+          "y": -2.552945886370004,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -6.894788995736804,
+        7.364922475442258
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 36,
+      "source": "sword-disciple-attack-frame-five-candidate-v2",
+      "modelFrame": 5,
+      "heading": "s",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        195.91666666666666,
+        400
+      ],
+      "targetScreenOffset": [
+        -2.5625000000000013,
+        10.645345489315924
+      ],
+      "modelContacts": [
+        {
+          "x": -12.681481685881183,
+          "y": -3.829815994387327,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.987184954135678,
+          "y": -2.5529458863700025,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -0.9916176921924101,
+        5.115445886370004
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 37,
+      "source": "sword-disciple-attack-frame-five-candidate-v2",
+      "modelFrame": 5,
+      "heading": "sw",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        142.8,
+        383
+      ],
+      "targetScreenOffset": [
+        -7.979999999999998,
+        4.795345489315923
+      ],
+      "modelContacts": [
+        {
+          "x": -12.68148168588118,
+          "y": -3.829815994387327,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.987184954135675,
+          "y": -2.5529458863700007,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -4.2050443455597,
+        4.05622950553132
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 38,
+      "source": "sword-disciple-attack-frame-five-candidate-v2",
+      "modelFrame": 5,
+      "heading": "w",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        340.3333333333333,
+        355
+      ],
+      "targetScreenOffset": [
+        17.299999999999997,
+        0.14534548931592325
+      ],
+      "modelContacts": [
+        {
+          "x": -12.681481685881183,
+          "y": -3.829815994387327,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.98718495413568,
+          "y": -2.552945886370002,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -4.618518314118815,
+        3.6523819144393466
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 39,
+      "source": "sword-disciple-attack-frame-five-candidate-v2",
+      "modelFrame": 5,
+      "heading": "nw",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        307.25,
+        400
+      ],
+      "targetScreenOffset": [
+        10.3875,
+        5.995345489315923
+      ],
+      "modelContacts": [
+        {
+          "x": -12.681481685881186,
+          "y": -3.8298159943873253,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.987184954135675,
+          "y": -2.5529458863700034,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        0.1611199135824637,
+        5.999597601239124
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 40,
+      "source": "sword-disciple-attack-candidate-v1",
+      "modelFrame": 6,
+      "heading": "n",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        261.6857142857143,
+        392
+      ],
+      "targetScreenOffset": [
+        5.802857142857147,
+        15.155510656146662
+      ],
+      "modelContacts": [
+        {
+          "x": -19.782435799737414,
+          "y": -0.4514017907690395,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.930129150735016,
+          "y": -2.4970712128057566,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        1.280973511010107,
+        6.254258933626188
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 41,
+      "source": "sword-disciple-attack-candidate-v1",
+      "modelFrame": 6,
+      "heading": "ne",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        153.98275862068965,
+        381
+      ],
+      "targetScreenOffset": [
+        -14.402586206896551,
+        10.655510656146662
+      ],
+      "modelContacts": [
+        {
+          "x": -19.782435799737414,
+          "y": -0.4514017907690402,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.93012915073502,
+          "y": -2.497071212805759,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        0.40024093505126584,
+        -0.5347360915855849
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 42,
+      "source": "sword-disciple-attack-candidate-v1",
+      "modelFrame": 6,
+      "heading": "e",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        81,
+        333
+      ],
+      "targetScreenOffset": [
+        -22.05,
+        6.7555106561466625
+      ],
+      "modelContacts": [
+        {
+          "x": -19.782435799737414,
+          "y": -0.4514017907690433,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.930129150735016,
+          "y": -2.4970712128057557,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -2.267564200262587,
+        8.69835753390012
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 43,
+      "source": "sword-disciple-attack-candidate-v1",
+      "modelFrame": 6,
+      "heading": "se",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        269.3965517241379,
+        366
+      ],
+      "targetScreenOffset": [
+        7.409482758620686,
+        8.405510656146662
+      ],
+      "modelContacts": [
+        {
+          "x": -19.782435799737417,
+          "y": -0.4514017907690379,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.93012915073502,
+          "y": -2.497071212805757,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -1.4350456333940178,
+        4.513563722735774
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 44,
+      "source": "sword-disciple-attack-candidate-v1",
+      "modelFrame": 6,
+      "heading": "s",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        201.9047619047619,
+        358
+      ],
+      "targetScreenOffset": [
+        -0.0142857142857153,
+        6.7555106561466625
+      ],
+      "modelContacts": [
+        {
+          "x": -19.782435799737414,
+          "y": -0.45140179076904,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.930129150735015,
+          "y": -2.4970712128057566,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -5.683173407603938,
+        2.511356927091472
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 45,
+      "source": "sword-disciple-attack-candidate-v1",
+      "modelFrame": 6,
+      "heading": "sw",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        108,
+        331
+      ],
+      "targetScreenOffset": [
+        -20.7,
+        2.255510656146663
+      ],
+      "modelContacts": [
+        {
+          "x": -19.782435799737417,
+          "y": -0.45140179076904563,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.930129150735016,
+          "y": -2.4970712128057557,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        2.6539785948793444,
+        15.187184208314463
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 46,
+      "source": "sword-disciple-attack-candidate-v1",
+      "modelFrame": 6,
+      "heading": "w",
+      "modelBone": "ball_r",
+      "sourcePlantedSole": [
+        175,
+        312
+      ],
+      "targetScreenOffset": [
+        -9.15,
+        -1.044489343853337
+      ],
+      "modelContacts": [
+        {
+          "x": -19.782435799737417,
+          "y": -0.45140179076903714,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.930129150735016,
+          "y": -2.497071212805757,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        -4.780129150735017,
+        3.772157262014039
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    },
+    {
+      "frame": 47,
+      "source": "sword-disciple-attack-candidate-v1",
+      "modelFrame": 6,
+      "heading": "nw",
+      "modelBone": "ball_l",
+      "sourcePlantedSole": [
+        290.76363636363635,
+        344
+      ],
+      "targetScreenOffset": [
+        9.114545454545452,
+        2.705510656146663
+      ],
+      "modelContacts": [
+        {
+          "x": -19.782435799737417,
+          "y": -0.4514017907690402,
+          "rx": 3.46875,
+          "ry": 1.665
+        },
+        {
+          "x": 13.930129150735016,
+          "y": -2.497071212805759,
+          "rx": 3.46875,
+          "ry": 1.665
+        }
+      ],
+      "localOffset": [
+        11.00203343083643,
+        4.560913218552274
+      ],
+      "uncertaintyWorldPixels": 0.44999999999999996
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "status": "user-approved",
+  "scope": "Eight generated Sword_slash frame-five (0.4 second) attack poses, one held pose per heading during real sword feedback, Experimental Graphics only. Existing eight-heading idle/run pixels, sizes and world offsets retained. Normal graphics, other units and occupied-trench fallback unchanged.",
+  "approvalEvidence": "User explicitly approved the displayed frame-five attack art and requested a sub-agent merge it in this conversation.",
+  "headingOrder": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "sourceClip": "Sword_slash",
+  "clipTimeSeconds": 0.4,
+  "sourceAndRuntimeHashes": {
+    "sources/attack-eight.png": "ed40583035ecc81c8954c426e11334acbfd684c939f1e7ea568a1b12539a890a",
+    "generated/fixed.png": "333b5be1f24ffe81689840396d6320e0fe94ff88d65352aee905a7ea00feed96",
+    "generated/paint.png": "3234b95cded087a1b93c78f9e0588f89904af62d6c1e275a42d27c5ba28c27b0",
+    "generated/neutral.png": "9970afd18522da38f5540a9277e3e69fcccc1b75a6f13e29cec3404c274b0d2d",
+    "review/contact-sheet.png": "4ba19e059924a71222e1a26ebf53016ab66d0d2433c46fb2fadaa60f8a508fe2"
+  },
+  "notApprovedByThisRecord": [
+    "Frame-six candidate integration",
+    "Frames three/four integration",
+    "A complete attack animation cycle"
+  ]
+}

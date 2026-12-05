@@ -1,0 +1,17 @@
+{
+  "status": "candidates-awaiting-user-appearance-review",
+  "generator": "built-in image_gen",
+  "rawOutput": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-bd3c2ba5-99fd-4861-be11-729fcf8f03c2.png",
+  "sha256": "0dedbff6beb1222dfe236d42ca185edfe6eaae7a4384f8d5016ff8f6267adb8f",
+  "modelFrame": 3,
+  "clipTimeSeconds": 0.2,
+  "sourceClip": "Sword_slash",
+  "prompt": "prompts/attack-eight.txt",
+  "references": [
+    "references/attack-eight-guide.png",
+    "../sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png",
+    "../sword-disciple-cardinal-candidate-v1/sources/cardinal-eight.png",
+    "../sword-disciple-lowered-idle-candidate-v2/sources/lowered-idle-four.png",
+    "../sword-disciple-eight-candidate-v1/references/style-reference-sheet.png"
+  ]
+}
