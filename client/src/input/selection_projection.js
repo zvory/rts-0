@@ -85,9 +85,10 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     // The approved upright body is about 40px tall. Only point clicks follow
     // the body; collision, formations and marquee selection keep their ground circle.
     pointClick.uprightClick = true;
-    pointClick.uprightAnchor = Object.freeze({ x: entity.x, y: entity.y, heightPx: 0 });
-    pointClick.clickFootprint = polygonFootprint(entity.x, entity.y - 16, 28, 48, 0);
-    pointClick.directClickFootprint = polygonFootprint(entity.x, entity.y - 16, 22, 42, 0);
+    const groundY = entity.y + directionalInfantryGroundOffset(entity);
+    pointClick.uprightAnchor = Object.freeze({ x: entity.x, y: groundY, heightPx: 0 });
+    pointClick.clickFootprint = polygonFootprint(entity.x, groundY - 16, 28, 48, 0);
+    pointClick.directClickFootprint = polygonFootprint(entity.x, groundY - 16, 22, 42, 0);
   }
   if (experimentalGraphicsEnabled && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
     const bodyScale = DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER;

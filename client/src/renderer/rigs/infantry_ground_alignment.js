@@ -2,7 +2,8 @@ import { directionalInfantryGroundOffset } from '../../config.js';
 
 export function isDirectionalInfantryStrip(strip) {
   return Boolean(strip?.riflemanEightAnimation || strip?.mgHumanAnimation
-    || strip?.panzerfaustCardinalAnimation || strip?.infantryAnimation);
+    || strip?.panzerfaustCardinalAnimation || strip?.infantryAnimation
+    || usesSwordDiscipleGroundAlignment(strip));
 }
 
 // Align the visible lower edge, not the transparent texture rectangle. Authored
@@ -22,4 +23,18 @@ export function infantryFrameAlignmentY(strip, frame, context = {}) {
 
 export function infantryGroundAnchor(entity, context = {}) {
   return { x: entity.x, y: entity.y + directionalInfantryGroundOffset(entity, context.occupiedTrench, context) };
+}
+
+// Sword Disciple sheets use the same visible-lower-edge convention as Riflemen.
+// Keep the opt-in tied to their upright directional family, not classic warrior art.
+export function usesSwordDiscipleGroundAlignment(strip) {
+  return strip?.unit === 'warrior' && strip.uprightBillboard === true && Boolean(strip.directional);
+}
+
+// The body is upright but contact ellipses remain on the tilted ground plane.
+// Convert the per-frame body translation back to ground Y so feet and contacts move together.
+export function infantryGroundShadowAlignmentY(strip, frame, context = {}, mapTiltDegrees = 0) {
+  if (!usesSwordDiscipleGroundAlignment(strip)) return 0;
+  const yScale = Math.cos((Number.isFinite(mapTiltDegrees) ? mapTiltDegrees : 0) * Math.PI / 180);
+  return infantryFrameAlignmentY(strip, frame, context) / Math.max(.01, yScale);
 }

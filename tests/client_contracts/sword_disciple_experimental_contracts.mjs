@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {infantryGroundAnchor} from '../../client/src/renderer/rigs/infantry_ground_alignment.js';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {PNG} from 'pngjs';
@@ -93,7 +94,7 @@ const normalProxy=selectionProxyForEntity(entity,32,null,false);
 const experimentalProxy=selectionProxyForEntity(entity,32,null,true);
 assert.deepEqual(experimentalProxy.footprint,normalProxy.footprint,'body clicks never change collision/marquee footprint');
 assert.equal(experimentalProxy.uprightClick,true);
-assert.deepEqual(experimentalProxy.uprightAnchor,{x:100,y:200,heightPx:0});
+assert.deepEqual(experimentalProxy.uprightAnchor,{...infantryGroundAnchor(entity),heightPx:0});
 assert.equal(normalProxy.uprightClick,undefined);
 assert.equal(selectionProxyForEntity({...entity,occupiedTrenchId:5},32,null,true).uprightClick,undefined);
 
@@ -102,8 +103,8 @@ const harness={_liveRigPools:{units:new Map()},_seen:{units:new Set()},layers:{u
 const texture={source:{}};
 const options={poolName:'units',layerName:'units',renderContext:{now:0,frameStripMoving:false,teamColor:0x4488ff}};
 const instance=renderFrameStripUnit(harness,entity,STRIP,texture,options);
-assert.equal(instance.groundAnchor.y,entity.y,'the approved anchor does not inherit Rifleman grounding offsets');
-assert.equal(instance.visualTopY,entity.y+(STRIP.poseGeometry.frameBounds[2].y-106)*.5,
+assert.equal(instance.groundAnchor.y,infantryGroundAnchor(entity).y,'visible lower edge follows the unchanged selection oval bottom');
+assert.equal(instance.visualTopY,instance.groundAnchor.y-STRIP.poseGeometry.frameBounds[2].height*.5,
   'visible frame bounds expose the correct upright HP/Dao anchor');
 const restored=renderFrameStripUnit(harness,entity,WARRIOR_PNG_FRAME_STRIP,texture,options);
 assert.notEqual(restored,instance);

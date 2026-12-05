@@ -143,6 +143,12 @@ world-Y sorting, collision, marquee footprints and command coordinates retain th
 authoritative entity anchor. Muzzle and HP projection, body click proxies and model
 shadow ground positions follow the translated body anchor. Trench sinking/clipping
 retains its existing anchor and is not re-registered to the oval.
+Upright directional Sword Disciple artwork uses the same per-frame visible-lower-bound
+alignment, including idle, running and sword poses. Its existing oval radius and centre
+remain unchanged. Its body click proxy, HP/item overlays and model contact shadows follow
+the translated body; contact Y translation compensates for ground-plane tilt. Authored
+sprite pixels, horizontal origins, physical scale and game positions remain unchanged.
+Classic/trench warrior artwork retains its original anchor.
 Stationary Rifleman, Panzerfaust and packed MG hold their first authored idle pose per
 heading. Idle/breathing source frames remain in their atlases for authoring, but are
 not played. Locomotion, deployment, launcher handling and firing/recovery still animate.

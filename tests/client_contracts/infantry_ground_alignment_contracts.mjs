@@ -76,3 +76,33 @@ for (const setupState of ['deployed','setting_up','tearing_down']) {
   assert.equal(infantryGroundAnchor(e,context).y===e.y,setupState==='deployed'||progress>=.5,'prone and late deployment use original ground anchor in both directions');
  }
 }
+
+// Sword Disciples use their unchanged legacy oval, including its offset centre.
+const {STRIP:sword}=await import('../../client/src/renderer/rigs/sword_disciple_cardinal_candidate_metadata.js');
+const {WARRIOR_PNG_FRAME_STRIP:classicSword}=await import('../../client/src/renderer/rigs/warrior_png_strip.js');
+const {infantryFrameAlignmentY,infantryGroundShadowAlignmentY,isDirectionalInfantryStrip}=await import('../../client/src/renderer/rigs/infantry_ground_alignment.js');
+const swordsman={id:1,kind:'warrior',x:400,y:300,state:'idle'};
+const swordRing=_ringRadius.call({_experimentalRiflemanFrameStrip:()=>({strip:sword})},swordsman);
+const swordGround=infantryGroundAnchor(swordsman);
+assert(Math.abs(swordGround.y-swordsman.y-swordRing.cy-swordRing.ry)<1e-9,'Sword Disciple uses bottom of its unchanged selection oval');
+assert(swordRing.cy>0,'existing Sword Disciple oval centre is preserved');
+assert(isDirectionalInfantryStrip(sword));
+assert(!isDirectionalInfantryStrip(classicSword),'classic warrior art retains original anchor');
+for(let frame=0;frame<sword.frameCount;frame++){
+ const b=sword.poseGeometry.frameBounds[frame],offset=frameStripSpriteOffset(sword,frame);
+ const bottom=(b.y+b.height-sword.frameHeight*sword.anchorY)*sword.worldScale+offset.y;
+ assert(Math.abs(bottom)<1e-9,'every sword frame visible bottom meets its body anchor');
+ for(const mapTilt of [0,35,45])for(const y of [100,500,900]){
+  const view={viewW:1200,viewH:950,mapTilt},ground={x:400,y:y+swordRing.cy+swordRing.ry};
+  const actual=tiltScreen(view,uprightBodyCorners(view,ground,[{x:0,y:bottom}])[0]),expected=tiltScreen(view,ground);
+  assert(Math.abs(actual.y-expected.y)<1e-8,'Sword Disciple projected bottom meets oval bottom across depth and tilt');
+  const shadowY=infantryGroundShadowAlignmentY(sword,frame,{},mapTilt);
+  assert(Math.abs(shadowY*Math.cos(mapTilt*Math.PI/180)-infantryFrameAlignmentY(sword,frame))<1e-9,'model contacts follow the same upright body translation');
+ }
+ assert.equal(infantryFrameAlignmentY(sword,frame,{occupiedTrench:true}),0,'trench registration remains unchanged');
+}
+const swordProxy=selectionProxyForEntity(swordsman,32,null,true),classicProxy=selectionProxyForEntity(swordsman,32,null,false);
+assert.equal(swordProxy.uprightAnchor.y,swordGround.y,'point-click body follows translated sword sprite');
+assert.equal(swordProxy.footprint.radiusPx,classicProxy.footprint.radiusPx,'collision/marquee footprint remains unchanged');
+assert.equal(infantryGroundAnchor({...swordsman,occupiedTrenchId:1}).y,swordsman.y);
+console.log('Sword Disciple: all-frame oval-bottom projection, contact translation, click anchor and unchanged classic/trench/marquee behavior passed.');
