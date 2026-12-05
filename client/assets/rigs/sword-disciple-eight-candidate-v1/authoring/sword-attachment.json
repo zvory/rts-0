@@ -1,0 +1,18 @@
+{
+  "parentBone": "hand_r",
+  "gripPositionLocal": [
+    -0.029363468076963335,
+    0.10567314963494592,
+    0.015585099273931483
+  ],
+  "quaternionLocal": [
+    0.42265094999900016,
+    0.5647275466204892,
+    0.44702540525444817,
+    0.5501066008908293
+  ],
+  "bladeLengthMetres": 0.81,
+  "handleLengthMetres": 0.2,
+  "style": "Chinese single-edged dao, gently curved broad steel blade, plain brass disc guard, brown grip",
+  "method": "Fixed rigid hand attachment: palm-center grip, blade axis from little-finger knuckle toward index knuckle; same local transform in both poses"
+}

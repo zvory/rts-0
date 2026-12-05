@@ -4,14 +4,12 @@ use std::time::Instant as StdInstant;
 use tokio::time::Instant as TokioInstant;
 
 use super::super::connection::{send_or_log, CommandLifecycleSample, ConnectionSink};
-use super::super::dev_replay::match_seed;
-use super::super::faction_validation::ai_seat_faction_id;
-use super::super::launch::{LaunchPrediction, LaunchRecipient, StartPayloadBuilder};
+use super::super::launch::{LaunchRecipient, StartPayloadBuilder};
 use super::super::live_tick::{LiveTickDriver, LiveTickResult};
 use super::super::participants::late_spectator_notice_name;
 use super::super::projection::RecipientRole;
 use super::super::session_policy::{RoomTimeSource, SessionPhase};
-use super::super::{normalize_start_team_id, CommandLifecycleTiming, PlayerInit};
+use super::super::CommandLifecycleTiming;
 use super::helpers::live_ai_controllers;
 use super::types::{PendingClientCommandAck, Phase, RoomPlayer};
 use super::RoomTask;
@@ -21,7 +19,6 @@ use crate::protocol::{
 };
 use crate::structured_log::{self, MatchStartedLog};
 use rts_sim::game::command::SimCommand;
-use rts_sim::game::map::Map;
 use rts_sim::game::Game;
 
 impl RoomTask {
@@ -403,91 +400,23 @@ impl RoomTask {
         }
     }
 
-    /// Transition from `Lobby` to `InGame`: create the simulation and send each player their
-    /// own `start` payload. Only called from `on_start_request` once preconditions hold.
+    /// Launch the exact prepared game, or construct one for a direct observer-only start.
+    /// Match timing and replay recording begin here, after the readiness barrier.
     pub(super) fn start_match(&mut self) {
-        // Defense in depth: internal observer tooling may stage experimental profiles, but no
-        // such profile may cross the authoritative launch seam into a human match.
-        self.replace_internal_ai_profiles_for_player_match();
+        let Some(prepared) = self
+            .prepared_match
+            .take()
+            .or_else(|| self.build_live_match())
+        else {
+            return;
+        };
+        let super::types::PreparedLiveMatch {
+            game,
+            inits,
+            seed,
+            match_run_id,
+        } = prepared;
         self.prepare_live_match_launch();
-        let mut inits: Vec<PlayerInit> = self
-            .active_human_ids()
-            .filter_map(|id| {
-                self.players.get(&id).map(|p| PlayerInit {
-                    id,
-                    team_id: self.team_id_for_active_seat(id),
-                    faction_id: self.human_faction_for(id),
-                    name: p.name.clone(),
-                    color: p.color.clone(),
-                    is_ai: false,
-                })
-            })
-            .collect();
-        // Seat AI opponents after the humans so colors match the lobby list and authored start
-        // sites are assigned in the same order the lobby displays players.
-        let ai_names = self.ai_slot_display_names();
-        for ((seat, ai), name) in self.ai_players.iter().enumerate().zip(ai_names) {
-            inits.push(PlayerInit {
-                id: ai.id,
-                team_id: ai.team_id,
-                faction_id: ai_seat_faction_id(ai.profile_id),
-                name,
-                color: self.ai_color(seat),
-                is_ai: true,
-            });
-        }
-
-        let seed = match_seed();
-
-        // Load the selected map from disk. On failure, send an error to the host and abort.
-        let map_metadata = match Map::metadata_for_name(&self.selected_map) {
-            Ok(metadata) => metadata,
-            Err(err) => {
-                let msg = format!("Cannot load map \"{}\": {err}", self.selected_map);
-                crate::log_warn!(room = %self.room, error = %err, "map metadata load failed at start");
-                if let Some(host_id) = self.host_id {
-                    if let Some(player) = self.players.get(&host_id) {
-                        send_or_log(
-                            &self.room,
-                            host_id,
-                            &player.msg_tx,
-                            ServerMessage::Error { msg },
-                        );
-                    }
-                }
-                return;
-            }
-        };
-        let start_players: Vec<_> = inits
-            .iter()
-            .map(|player| {
-                (
-                    player.id,
-                    normalize_start_team_id(player.id, player.team_id),
-                )
-            })
-            .collect();
-        let map = match Map::load_for_players(&self.selected_map, &start_players, seed) {
-            Ok(m) => m,
-            Err(err) => {
-                let msg = format!("Cannot load map \"{}\": {err}", self.selected_map);
-                crate::log_warn!(room = %self.room, error = %err, "map load failed at start");
-                if let Some(host_id) = self.host_id {
-                    if let Some(player) = self.players.get(&host_id) {
-                        send_or_log(
-                            &self.room,
-                            host_id,
-                            &player.msg_tx,
-                            ServerMessage::Error { msg },
-                        );
-                    }
-                }
-                return;
-            }
-        };
-
-        let game =
-            Game::new_with_random_ai_profiles_and_map_metadata(&inits, seed, map, map_metadata);
         self.capture_replay_start_for(&game);
         let match_player_count = inits.len();
         let match_human_count = inits.iter().filter(|p| !p.is_ai).count();
@@ -500,40 +429,12 @@ impl RoomTask {
             match_participants,
         );
         let mut payload = game.start_payload();
-        payload.match_run_id = self.match_run_id.clone();
         self.ai_controllers = live_ai_controllers(&inits, &self.ai_players);
 
-        let projection_policy = self.projection_policy_for_phase(SessionPhase::LiveMatch);
+        self.match_run_id = Some(match_run_id);
+        payload.match_run_id = self.match_run_id.clone();
         let start_policy = self.live_session_policy();
-        let recipients: Vec<_> = self
-            .order
-            .iter()
-            .filter_map(|&id| {
-                let role = self.players.get(&id).map(|player| {
-                    if player.spectator {
-                        RecipientRole::Spectator
-                    } else {
-                        RecipientRole::ActivePlayer
-                    }
-                })?;
-                self.players.get(&id).map(|player| LaunchRecipient {
-                    connection_id: id,
-                    payload_player_id: id,
-                    role,
-                    prediction: if player.spectator {
-                        LaunchPrediction::Disabled
-                    } else {
-                        LaunchPrediction::Enabled
-                    },
-                    diagnostics: projection_policy.diagnostic_capabilities_for(role),
-                    clear_pending_snapshot: false,
-                    lab: None,
-                    observer_view: (role == RecipientRole::Spectator)
-                        .then(|| self.observer_view_selection_for(id)),
-                    msg_tx: player.msg_tx.clone(),
-                })
-            })
-            .collect();
+        let recipients = self.live_launch_recipients(Some(&game));
         let builder = StartPayloadBuilder::simulation(start_policy, &payload);
         super::super::launch::send_start_payloads(&self.room, &builder, recipients);
 
@@ -549,7 +450,7 @@ impl RoomTask {
             participants: &self.match_participants,
         });
         self.mark_match_started_for_drain();
-        self.phase = Phase::InGame(Box::new(game));
+        self.phase = Phase::InGame(game);
         self.broadcast_live_ai_room_time_state();
         self.broadcast_live_pause_state();
     }

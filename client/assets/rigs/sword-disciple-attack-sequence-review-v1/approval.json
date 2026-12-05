@@ -1,0 +1,44 @@
+{
+  "status": "user-approved",
+  "scope": "Eight headings of the four approved Sword_slash snapshots in order 3 \u2192 4 \u2192 5 \u2192 6, played once on real sword feedback in Experimental Graphics. Existing idle/run pixels, sizing and world offsets are retained.",
+  "approvalEvidence": "User approved the actual fixed-anchor sequential 3/4/5/6 game preview and explicitly requested a sub-agent merge it in this conversation.",
+  "modelFrames": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "sourceClipTimesSeconds": [
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "headingOrder": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "sourceAndRuntimeHashes": {
+    "generated/fixed.png": "3864bfd56b9c8e243953bce2e9901d03dac493128476f9a320f8c1b29ee454af",
+    "generated/paint.png": "be71687274e91c650cc5c4622c8f48efde946f9ffc08f1c5727257ef7c677dbf",
+    "generated/neutral.png": "6aed92e2dec43a20ee44e838abe30f07ee3f31c2e35e89dd64f764ea5985defb",
+    "review/capture.json": "39f4fc2398d449da4a86f37f11843436c46ab5c4edbe27fb6c2ce470d136f9a9",
+    "review/sequence.json": "e0a55b2eefe3f5a2ffa46b3be1c4a4d70774719268ca28d38678453a68a60fb8",
+    "../sword-disciple-attack-frame-three-candidate-v1/sources/attack-eight.png": "0dedbff6beb1222dfe236d42ca185edfe6eaae7a4384f8d5016ff8f6267adb8f",
+    "../sword-disciple-attack-frame-four-candidate-v1/sources/attack-eight.png": "ee2bc3d69d077f1d743cb1442de40033af5a238b21412951868b13940a6e8d51",
+    "../sword-disciple-attack-frame-five-candidate-v2/sources/attack-eight.png": "ed40583035ecc81c8954c426e11334acbfd684c939f1e7ea568a1b12539a890a",
+    "../sword-disciple-attack-candidate-v1/sources/attack-eight.png": "2add69d02e7570fe0191b38d94fffa6a0e8d2c84f88fae29b1b8c71cf1c3aa10"
+  },
+  "productionTiming": "Uses the existing 720 ms sword-feedback clock, four equal phases, one pass per actual attack; no free-running review loop.",
+  "notApprovedByThisRecord": [
+    "New running artwork",
+    "A complete source-clip animation",
+    "Changes to combat rules or damage timing"
+  ]
+}

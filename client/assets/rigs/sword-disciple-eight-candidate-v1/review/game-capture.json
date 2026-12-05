@@ -1,0 +1,360 @@
+{
+  "status": "local-review-only",
+  "camera": "Actual experimental game renderer at 55-degree camera; 1.8 framingScale; DPR1",
+  "sequence": "NE, SE, SW, NW: each single running-pose hold while moving, then stationary guard",
+  "clips": [
+    {
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2004.242919921875,
+          "y": 1899.7578125,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 2032,
+              "y": 1872,
+              "target": null
+            }
+          ],
+          "alias": "candidate"
+        }
+      ],
+      "heading": "ne",
+      "artifactId": "media_624a1f96baced3a9d30df745683a242b",
+      "preview": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/PyYCqrrX29Y4KcpiETPDrRO1/sword-disciple-ne.mp4",
+        "mimeType": "video/mp4",
+        "bytes": 454669,
+        "expiresAt": 1796568591924,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+        "poster": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/mUteHjZuP6qAqmmzbrHFw3FB/sword-disciple-ne-contact-sheet.png",
+          "mimeType": "image/png",
+          "bytes": 998710,
+          "expiresAt": 1796568591926,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        }
+      },
+      "inspection": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2032,
+          "y": 1872,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "candidate"
+        }
+      ]
+    },
+    {
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2036.242919921875,
+          "y": 1876.242919921875,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 2064,
+              "y": 1904,
+              "target": null
+            }
+          ],
+          "alias": "candidate"
+        }
+      ],
+      "heading": "se",
+      "artifactId": "media_dc81b16eb5e852978c049a6f30a95d77",
+      "preview": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/U4B6YloaAHINquK7uOftzaUF/sword-disciple-se.mp4",
+        "mimeType": "video/mp4",
+        "bytes": 451200,
+        "expiresAt": 1796568604412,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+        "poster": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/UnX6lo0B7pjuvoqbRFWnn6wB/sword-disciple-se-contact-sheet.png",
+          "mimeType": "image/png",
+          "bytes": 1001613,
+          "expiresAt": 1796568604415,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        }
+      },
+      "inspection": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2064,
+          "y": 1904,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "candidate"
+        }
+      ]
+    },
+    {
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2059.757080078125,
+          "y": 1908.242919921875,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 2032,
+              "y": 1936,
+              "target": null
+            }
+          ],
+          "alias": "candidate"
+        }
+      ],
+      "heading": "sw",
+      "artifactId": "media_2d819e9b5165fe6dd76144ea797f6770",
+      "preview": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/Ctd-TzdSqjn4rJB6sUTUjP7Y/sword-disciple-sw.mp4",
+        "mimeType": "video/mp4",
+        "bytes": 494039,
+        "expiresAt": 1796568616994,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+        "poster": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/IVd4yHLk4o6z6LchQlQX3HF3/sword-disciple-sw-contact-sheet.png",
+          "mimeType": "image/png",
+          "bytes": 1023032,
+          "expiresAt": 1796568616995,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        }
+      },
+      "inspection": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2032,
+          "y": 1936,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "candidate"
+        }
+      ]
+    },
+    {
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2027.7578125,
+          "y": 1931.7578125,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 2000,
+              "y": 1904,
+              "target": null
+            }
+          ],
+          "alias": "candidate"
+        }
+      ],
+      "heading": "nw",
+      "artifactId": "media_d218d056d01bb5244f46d10d5e639fb2",
+      "preview": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/WQEeLUmPB5MWS-DesNc6znpj/sword-disciple-nw.mp4",
+        "mimeType": "video/mp4",
+        "bytes": 601815,
+        "expiresAt": 1796568629566,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+        "poster": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/j2ZEnPy9wROhzypB_K4m91L6/sword-disciple-nw-contact-sheet.png",
+          "mimeType": "image/png",
+          "bytes": 1085807,
+          "expiresAt": 1796568629568,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        }
+      },
+      "inspection": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2000,
+          "y": 1904,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "candidate"
+        }
+      ]
+    }
+  ],
+  "combined": {
+    "artifactId": "media_8082d285dd2b0c38f4492429372b3afb",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 1182461,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T14:50:39.775Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 748,
+      "fps": 30,
+      "frames": 360,
+      "duration": 12,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "compare",
+      "layout": "concat",
+      "artifacts": [
+        "media_624a1f96baced3a9d30df745683a242b",
+        "media_dc81b16eb5e852978c049a6f30a95d77",
+        "media_2d819e9b5165fe6dd76144ea797f6770",
+        "media_d218d056d01bb5244f46d10d5e639fb2"
+      ],
+      "labels": [
+        "NE - one run pose then standing",
+        "SE - one run pose then standing",
+        "SW - one run pose then standing",
+        "NW - one run pose then standing"
+      ],
+      "speed": 1,
+      "format": "webm",
+      "preset": "balanced",
+      "durationPolicy": "concatenated full clips",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_8082d285dd2b0c38f4492429372b3afb\"}'"
+  },
+  "webm": {
+    "artifactId": "media_37a440f93298b441e0b0baf805de78ed",
+    "name": "export",
+    "format": "webm",
+    "bytes": 1430402,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T14:50:46.973Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 748,
+      "fps": 30,
+      "frames": 360,
+      "duration": 12,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "export",
+      "layout": null,
+      "artifacts": [
+        "media_8082d285dd2b0c38f4492429372b3afb"
+      ],
+      "labels": null,
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "full clip",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_37a440f93298b441e0b0baf805de78ed\"}'"
+  },
+  "published": {
+    "artifactId": "media_37a440f93298b441e0b0baf805de78ed",
+    "name": "export",
+    "format": "webm",
+    "bytes": 1430402,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T14:50:46.973Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/GuncCJcl0yIx_xqwK4B-Q0hm/video.webm",
+      "expiresAt": 1796568647105,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  }
+}

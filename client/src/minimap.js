@@ -161,7 +161,7 @@ export class Minimap {
     this._staticCanvasFactory = typeof options.staticCanvasFactory === "function"
       ? options.staticCanvasFactory
       : null;
-    this._unitIcons = new MinimapUnitIcons({
+    this._unitIcons = options.unitIcons || new MinimapUnitIcons({
       loadImage: options.loadUnitIcon, animation: options.unitAnimation,
       createCanvas: () => this._createStaticCanvas(),
     });

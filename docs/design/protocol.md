@@ -82,7 +82,7 @@ It has no research requirement, cost, or cooldown.
 | `setPreferredColor` | `color: string \| null` | Save the sender’s palette preference in a normal lobby. Only the eight `PLAYER_PALETTE` hex strings or null are accepted. Spectators may save a preference but do not reserve colors. Active humans with the same preference compete by a server-generated random priority fixed for their connection; retransmitting or changing the preference cannot reroll it. Reserve preferred winners first, then assign remaining humans the first free palette colors in join order, with AIs using the remaining palette order. Lobby and match start share the resolved colors. Countdown, in-game, and post-match replay requests save the preference for the next lobby without recoloring the starting match, running match, or replay. The client also persists preferences locally and resends them after joining. |
 | `setName`  | `name: string` | Update the sender's display name while still in the lobby. The server trims and bounds the value with the same rules as `join`, broadcasts the updated roster, and ignores the request during countdown or after match start. |
 | `ready`    | `ready: bool` | Toggle ready state in the lobby. |
-| `matchLoadReady` | `countdownId: u32` | Confirm that this client's renderer and required assets finished warming for the exact active multiplayer countdown. Stale ids, spectators, and requests outside countdown are ignored. |
+| `matchLoadReady` | `countdownId: u32`, `ready?: bool` (default `true`) | Confirm preparation for the exact active countdown. When `matchCountdown.preparation` is present, this means the actual frozen starting battlefield has been rendered with its starting assets and team colours ready. A renderer-only acknowledgment is insufficient. `ready: false` revokes a previous acknowledgment when settings or viewport changes invalidate preparation; the client acknowledges again only after the replacement is ready. Stale ids, spectators, requests outside countdown, and acknowledgments at or beyond the preparation deadline are ignored. |
 | `start`    | — | Host asks to start the match (only honored from the room host). In a persisted replay staging lobby, host `start` begins replay playback immediately when at least one spectator is present and deploy drain is not blocking new sessions; ready/team/map/AI checks do not apply. |
 | `setTeamPreset` | `preset: string` | Deprecated compatibility command. The server ignores it; lobby teams are host-managed slots. |
 | `setTeam` | `id: u32`, `teamId: u32` | Host assigns an active human or AI lobby seat to team `1..=4` (lobby phase only, host-only). Unknown ids, spectators, team id `0`, and team ids outside the supported range are ignored. |
@@ -421,7 +421,7 @@ All other counters/durations are u32 except quantiles (u16) and validity flags (
 |------------|--------|
 | `welcome`  | `playerId: u32` — assigned on connect; `buildId: string` — running server build for the client version handshake. |
 | `lobby`    | `room: string`, `kind: LobbyKind`, `hostId: u32`, `players: LobbyPlayer[]`, `canStart: bool`, `countdownActive: bool`, `teamPreset: string`, `map: string`, `maps: AvailableMap[]` |
-| `matchCountdown` | `countdownId: u32`, `durationMs: u32`, `words: string[]` — reliable pre-match countdown sent to every lobby participant after the host starts and before `start`. Active human clients begin warming their renderer when they become ready, then acknowledge this exact nonzero countdown generation with `matchLoadReady` once warmup completes. During this interval the server keeps the room in lobby setup, disables `canStart`, freezes lobby edits, and rejects new joins. At expiry it sends `start` only if every active human acknowledged; otherwise it returns the room to editable lobby state and broadcasts `<name> failed to load the game.` Spectators and AI do not block launch. |
+| `matchCountdown` | `countdownId: u32`, `durationMs: u32`, `words: string[]`, `preparation?: MatchPreparation` — reliable pre-match countdown sent to every lobby participant before `start`. Normal live matches with an active human include the actual starting battlefield; other countdown modes may omit preparation and retain renderer-only warmup. Lobby edits and new joins remain blocked during preparation. The countdown duration is a minimum: a normal live match waits for all active human acknowledgments, up to a bounded twenty-second preparation deadline, while the authoritative world stays frozen. Timeout or cancellation discards the prepared world and returns to editable lobby state; timeout broadcasts `<name> failed to load the game.` Spectators and AI do not block launch. |
 | `start`    | `Game start payload` (see 2.3). |
 | `snapshot` | `Per-player snapshot` (see 2.4). |
 | `replayResourceHistory` | `replace: bool`, `samples: [{ tick: u32, steel: i64, oil: i64, aliveSteel: i64, aliveOil: i64, lostSteel: i64, lostOil: i64, unitSteel: i64, unitOil: i64, players: [{ id: u32, lifetimeSteel: i64, lifetimeOil: i64, steel: i64, oil: i64, aliveSteel: i64, aliveOil: i64, lostSteel: i64, lostOil: i64, unitSteel: i64, unitOil: i64 }] }]` — reliable replay-only collection, alive-resource, destroyed-value, and current-army-value comparison timeline for two to four players. The `players` series contains absolute individual values, including lifetime mined totals; collection is the trailing five-second income (the client divides by five for a per-second average) (zero until a window baseline exists). A full replacement is sent on join and after seek; one sample is appended per replay second (`steel`/`oil`: trailing 5-second collection advantage; `aliveSteel`/`aliveOil`: lifetime mined minus destroyed value, `lostSteel`/`lostOil`: cumulative destroyed unit and building value; `unitSteel`/`unitOil`: summed current unit value; top-level metric fields are first player minus second in ascending player-id order) during ordinary playback. Samples span from replay start through the current tick and are not subject to the latest-only observer-analysis lane. |
@@ -532,6 +532,24 @@ the branch staging room, whether they have claimed an original seat or are remai
 `canStart` becomes true for the host once at least one original seat is claimed and launch is not
 otherwise blocked by countdown or deploy drain.
 
+`MatchPreparation`: `{ start: StartPayload, snapshot: Snapshot }`. The nested start has the same
+recipient identity, player roster, static map, prediction compatibility, and `matchRunId` as the
+eventual `start`; it does not begin play. The snapshot is the ordinary semantic snapshot shape
+from §2.4, serialized inside the reliable countdown message rather than sent on the compact
+latest-only snapshot lane. It is projected independently for each recipient using the same
+ownership, visibility, observer selection, event, and target-position rules as a live snapshot.
+Clients must not reconstruct an unfiltered world from another player's preparation.
+
+The server creates one authoritative world before the normal live countdown, holds it without
+simulation or AI ticks, and promotes that same world at launch. Match start timestamps, replay
+launch bookkeeping and match-history timing begin at promotion. Preparation is disposable on
+cancellation, active-player departure, timeout, drain, or reset. A canceled countdown cannot be
+acknowledged or adopted by a later attempt. Preparation remains hidden and command-free on the
+client; it is not an early `start` message and does not change lobby or gameplay authority.
+Viewport and display-setting changes invalidate the client's prepared scene and revoke its
+readiness before rebuilding. Readiness updates are scoped to the same nonzero countdown id;
+they cannot pause a match that has already begun.
+
 ### 2.3 `start` payload
 Sent when a live match begins and when replay playback is rebuilt, including after replay seeks. Carries static match metadata and recipient-scoped capabilities for that start.
 ```
@@ -628,9 +646,10 @@ It preserves rendered terrain while rejecting ground movement, ability landings,
 and intersecting building footprints. It does not block teleport travel over a tile, sight, or shots.
 
 Units/buildings arrive via snapshots (so they obey fog), including the player's own starting
-loadout from the validated faction catalog. Normal live starts may skip countdown when there are
-one or zero active human seats, including one-human-vs-AI and AI-only rooms, but they still use
-ordinary starting resources and ordinary faction loadouts. Dev scenario start payloads may
+loadout from the validated faction catalog. Normal live starts with active humans, including
+one-human-vs-AI, prepare the actual starting world during the countdown. Zero-active-human rooms
+may skip the countdown. All paths use ordinary starting resources and ordinary faction loadouts.
+Dev scenario start payloads may
 advertise `diagnostics.movementPaths: "all"` because those rooms
 intentionally use full-world diagnostic projection. `players[].isAi` identifies computer-controlled
 seats in live matches and remains preserved in replay start payloads so client diagnostics can

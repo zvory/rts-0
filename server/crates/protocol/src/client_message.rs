@@ -26,10 +26,12 @@ pub enum ClientMessage {
     SetPreferredColor { color: Option<String> },
     /// Toggle ready state in the lobby.
     Ready { ready: bool },
-    /// Confirm that this client's renderer finished warming for the active countdown.
+    /// Confirm or revoke presentation readiness for the exact active countdown.
     MatchLoadReady {
         #[serde(rename = "countdownId")]
         countdown_id: u32,
+        #[serde(default = "crate::default_true")]
+        ready: bool,
     },
     /// Host requests the match to begin.
     Start,

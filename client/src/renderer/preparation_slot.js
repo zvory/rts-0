@@ -73,6 +73,32 @@ export class RendererPreparationSlot {
     return state;
   }
 
+  prepareCountdown(upgrade, countdownId, durationMs) {
+    const state = this._current;
+    if (!state) return false;
+    state.countdownReady = false;
+    state.battlefield = true;
+    state.controller = new AbortController();
+    const previous = state.promise;
+    state.promise = previous.then(async preparation => {
+      if (!preparation || state.disposition === "discard") return preparation;
+      await upgrade(preparation, state.controller.signal);
+      state.countdownReady = true;
+      this._acknowledge(state);
+      return preparation;
+    }).catch(error => {
+      if (this._current === state) this._current = null;
+      this._clearCleanup(state);
+      let failure = error;
+      try { state.preparation?.destroy(); } catch (destroyError) { failure = destroyError; }
+      state.preparation = null;
+      if (!state.controller.signal.aborted && state.disposition !== "discard") this._onFailure(failure);
+      return null;
+    });
+    this.armCountdown(countdownId, durationMs);
+    return true;
+  }
+
   armCountdown(countdownId, durationMs) {
     const state = this._current;
     if (!state) return false;
@@ -83,7 +109,7 @@ export class RendererPreparationSlot {
     if (typeof this._setTimer === "function") {
       state.cleanupTimer = this._setTimer(() => {
         if (this._current === state) this.discard();
-      }, Math.max(1000, Number(durationMs) || 3000) + 5000);
+      }, Math.max(state.battlefield ? 25000 : 1000, Number(durationMs) || 3000) + 5000);
     }
     return true;
   }
@@ -114,6 +140,7 @@ export class RendererPreparationSlot {
   releaseCountdown() {
     const state = this._current;
     if (!state) return;
+    if (state.battlefield) { this.discard(); return; }
     state.countdownId = null;
     state.acknowledged = false;
     this._clearCleanup(state);
@@ -124,13 +151,14 @@ export class RendererPreparationSlot {
     if (!state) return null;
     this._current = null;
     state.disposition = disposition;
+    if (disposition === "discard") state.controller?.abort();
     this._clearCleanup(state);
     return state;
   }
 
   _acknowledge(state) {
     if (this._current !== state || !state.preparation
-      || !Number.isInteger(state.countdownId) || state.acknowledged) return;
+      || state.countdownReady === false || !Number.isInteger(state.countdownId) || state.acknowledged) return;
     state.acknowledged = true;
     this._onCountdownReady(state.countdownId);
   }

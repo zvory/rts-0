@@ -12,7 +12,7 @@ use rts_protocol::{
     LabReplayOperationEntry, LabReplayTimelineMetadata, LabReplayValidationError, LabResult,
     LabScenarioEntityIdRemap, LabScenarioLabMetadata, LabScenarioPayload, LabScenarioTile,
     LabSpawnEntitySpec, LabStartMetadata, LabStartRole, LabState, LabUpdateSpec, LabVisionMode,
-    LivePauseState, LobbyPlayer, MapDoodad, MapInfo, MatchControlCapabilities,
+    LivePauseState, LobbyPlayer, MapDoodad, MapInfo, MatchControlCapabilities, MatchPreparation,
     MovementPathDiagnosticScope, NoticeSeverity, ObserverAnalysisKindCount,
     ObserverAnalysisPayload, ObserverAnalysisPlayer, ObserverAnalysisProduction,
     ObserverAnalysisResourcesLost, ObserverViewSelection, OrderPlanMarker, PlayerResourceSnapshot,
@@ -55,6 +55,7 @@ fn stable_rust_public_surface_compiles() {
     assert_type::<ActionCapabilities>();
     assert_type::<AttackReveal>();
     assert_type::<AvailableMap>();
+    assert_type::<MatchPreparation>();
     assert_type::<BranchStagingOccupant>();
     assert_type::<BranchStagingSeat>();
     assert_type::<ClientMessage>();
@@ -324,4 +325,30 @@ fn compact_snapshot_encodes_appended_entity_state() {
     assert_eq!(value["e"][3].as_array().unwrap().len(), 42);
     assert_eq!(value["e"][3][35], serde_json::json!(true));
     assert_eq!(value["e"][3][41], serde_json::json!(0.4));
+}
+
+#[test]
+fn countdown_readiness_defaults_true_and_accepts_revocation() {
+    let ready: ClientMessage =
+        serde_json::from_str(r#"{"t":"matchLoadReady","countdownId":7}"#).unwrap();
+    assert!(matches!(
+        ready,
+        ClientMessage::MatchLoadReady {
+            countdown_id: 7,
+            ready: true
+        }
+    ));
+    let revoked: ClientMessage =
+        serde_json::from_str(r#"{"t":"matchLoadReady","countdownId":7,"ready":false}"#).unwrap();
+    assert!(matches!(
+        revoked,
+        ClientMessage::MatchLoadReady {
+            countdown_id: 7,
+            ready: false
+        }
+    ));
+    assert!(serde_json::from_str::<ClientMessage>(
+        r#"{"t":"matchLoadReady","countdownId":7,"ready":"false"}"#
+    )
+    .is_err());
 }

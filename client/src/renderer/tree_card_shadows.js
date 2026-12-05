@@ -13,14 +13,20 @@ export class TreeCardShadows {
     this.destroyed = false;
     this.maxExtent = 0;
     this.assetIds = [];
+    const loads = new Map();
     this.ready = Promise.all(Object.keys(this.models).map(async species => {
       const id = `tree-shadow:${species}`;
       this.assetIds.push(id);
-      return trackAsset(id, Promise.resolve(loadTexture(pixi,
-        atlasPath(species))).then(texture => {
-        if (!texture) throw new Error(`Tree shadow atlas ${species} did not decode.`);
-        if (this.destroyed) releaseTexture(texture);
-        else this.atlases.set(species, texture);
+      const path = atlasPath(species);
+      if (!loads.has(path)) {
+        loads.set(path, Promise.resolve(loadTexture(pixi, path)).then(texture => {
+          if (!texture) throw new Error(`Tree shadow atlas ${path} did not decode.`);
+          if (this.destroyed) releaseTexture(texture);
+          return texture;
+        }));
+      }
+      return trackAsset(id, loads.get(path).then(texture => {
+        if (!this.destroyed) this.atlases.set(species, texture);
         return texture;
       }), { kind: `tree.${species}`, source: 'doodad-shadow' });
     }));
@@ -90,7 +96,7 @@ export class TreeCardShadows {
     this.softEdge?.destroy();
     this.opacity?.destroy();
     for (const entry of this.shadows.values()) releaseTexture(entry.texture);
-    for (const texture of this.atlases.values()) releaseTexture(texture);
+    for (const texture of new Set(this.atlases.values())) releaseTexture(texture);
     this.shadows.clear();
     this.atlases.clear();
   }

@@ -1,0 +1,153 @@
+{
+  "status": "user-selected-model-pose-new-sprite-candidates-pending",
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35,
+    "projection": "orthographic",
+    "verticalSpanMetres": 2.6
+  },
+  "layout": "2 columns x 2 rows; NE SE / SW NW",
+  "modelPose": "Sword lowered, candidate 1",
+  "poses": [
+    {
+      "heading": "ne",
+      "yaw": 135,
+      "selectedModelPose": 1,
+      "bones": [
+        {
+          "name": "upperarm_r",
+          "quaternion": [
+            -0.33742650037634897,
+            -0.5963969443549583,
+            0.5806863190349906,
+            0.43961052875151263
+          ]
+        },
+        {
+          "name": "lowerarm_r",
+          "quaternion": [
+            0.03804887165112504,
+            -0.17806007618823927,
+            0.036591862714307206,
+            0.9826026297350043
+          ]
+        },
+        {
+          "name": "hand_r",
+          "quaternion": [
+            -0.29287735152941263,
+            0.19988420640041973,
+            0.007755446543889743,
+            0.9349914511200431
+          ]
+        }
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "se",
+      "yaw": 45,
+      "selectedModelPose": 1,
+      "bones": [
+        {
+          "name": "upperarm_r",
+          "quaternion": [
+            -0.33742650037634897,
+            -0.5963969443549583,
+            0.5806863190349906,
+            0.43961052875151263
+          ]
+        },
+        {
+          "name": "lowerarm_r",
+          "quaternion": [
+            0.03804887165112504,
+            -0.17806007618823927,
+            0.036591862714307206,
+            0.9826026297350043
+          ]
+        },
+        {
+          "name": "hand_r",
+          "quaternion": [
+            -0.29287735152941263,
+            0.19988420640041973,
+            0.007755446543889743,
+            0.9349914511200431
+          ]
+        }
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "sw",
+      "yaw": -45,
+      "selectedModelPose": 1,
+      "bones": [
+        {
+          "name": "upperarm_r",
+          "quaternion": [
+            -0.33742650037634897,
+            -0.5963969443549583,
+            0.5806863190349906,
+            0.43961052875151263
+          ]
+        },
+        {
+          "name": "lowerarm_r",
+          "quaternion": [
+            0.03804887165112504,
+            -0.17806007618823927,
+            0.036591862714307206,
+            0.9826026297350043
+          ]
+        },
+        {
+          "name": "hand_r",
+          "quaternion": [
+            -0.29287735152941263,
+            0.19988420640041973,
+            0.007755446543889743,
+            0.9349914511200431
+          ]
+        }
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "nw",
+      "yaw": -135,
+      "selectedModelPose": 1,
+      "bones": [
+        {
+          "name": "upperarm_r",
+          "quaternion": [
+            -0.33742650037634897,
+            -0.5963969443549583,
+            0.5806863190349906,
+            0.43961052875151263
+          ]
+        },
+        {
+          "name": "lowerarm_r",
+          "quaternion": [
+            0.03804887165112504,
+            -0.17806007618823927,
+            0.036591862714307206,
+            0.9826026297350043
+          ]
+        },
+        {
+          "name": "hand_r",
+          "quaternion": [
+            -0.29287735152941263,
+            0.19988420640041973,
+            0.007755446543889743,
+            0.9349914511200431
+          ]
+        }
+      ],
+      "swordParent": "hand_r"
+    }
+  ]
+}

@@ -59,7 +59,7 @@ void main() {
   float foam = max(lip * lipBreak * .48, wave * lipBreak * .22);
   color = mix(color, vec3(.62, .625, .505), foam);
   // The water-side opacity falls away, leaving the original caustics and ripples.
-  float alpha = bankMask * mix(.96, .60, waterCoverage);
+  float alpha = bankMask * mix(1.0, .60, smoothstep(10.0, 24.0, d));
   finalColor = vec4(color * uTint * alpha, alpha);
 }
 `;

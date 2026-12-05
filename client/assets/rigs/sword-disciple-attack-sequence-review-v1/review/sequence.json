@@ -1,0 +1,66 @@
+{
+  "status": "local-candidates-only",
+  "modelFrames": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "clipTimes": [
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "headings": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "frameHoldMs": 250,
+  "sequence": [
+    16,
+    24,
+    32,
+    40,
+    17,
+    25,
+    33,
+    41,
+    18,
+    26,
+    34,
+    42,
+    19,
+    27,
+    35,
+    43,
+    20,
+    28,
+    36,
+    44,
+    21,
+    29,
+    37,
+    45,
+    22,
+    30,
+    38,
+    46,
+    23,
+    31,
+    39,
+    47
+  ],
+  "sources": [
+    "sword-disciple-attack-frame-three-candidate-v1",
+    "sword-disciple-attack-frame-four-candidate-v1",
+    "sword-disciple-attack-frame-five-candidate-v2",
+    "sword-disciple-attack-candidate-v1"
+  ]
+}

@@ -473,8 +473,15 @@ fn branch_launch_countdown_promotes_to_live_start_payloads() {
     task.on_claim_branch_seat(101, players[1].id);
     task.on_start_branch(100);
 
-    assert!(std::iter::from_fn(|| writer_a.reliable_rx.try_recv().ok())
-        .any(|msg| matches!(msg, ServerMessage::MatchCountdown { .. })));
+    assert!(
+        std::iter::from_fn(|| writer_a.reliable_rx.try_recv().ok()).any(|msg| matches!(
+            msg,
+            ServerMessage::MatchCountdown {
+                preparation: None,
+                ..
+            }
+        ))
+    );
     std::thread::sleep(match_countdown_duration().saturating_mul(2));
     task.on_tick(TokioInstant::now());
 

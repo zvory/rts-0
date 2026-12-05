@@ -4,6 +4,14 @@ import { PNG } from 'pngjs';
 import { TREE_ART } from '../../client/src/renderer/tree_art.js';
 import { TREE_DOODAD_GEOMETRY } from '../../client/src/config/doodads.js';
 import { projectedTreeCards } from '../../client/src/renderer/tree_card_shadows.js';
+import { TREE_SHADOW_MODELS, TREE_VARIANTS, treeShadowAtlasPath } from '../../client/src/renderer/tree_variants.js';
+
+for (const variant of TREE_VARIANTS) {
+  const original = new URL(`../../client/assets/doodads/trees-v3/${variant.id}/cards.png`, import.meta.url);
+  const shared = new URL(`../../client${treeShadowAtlasPath(variant.id)}`, import.meta.url);
+  assert.deepEqual(fs.readFileSync(shared), fs.readFileSync(original),
+    `${variant.id} shares only byte-identical shadow-card input; its geometry stays independent`);
+}
 
 for (const [species, model] of Object.entries(TREE_ART)) {
   const png = PNG.sync.read(fs.readFileSync(new URL(`../../client/assets/doodads/tree-${species}.png`,import.meta.url)));
@@ -58,5 +66,43 @@ try {
     loadTexture:()=>new Promise(resolve=>resolvers.push(resolve))});
   late.destroy();for(const resolve of resolvers){const texture=PIXI.Texture.from({});lateTextures.push(texture);resolve(texture);}
   await late.ready;assert(lateTextures.every(t=>t.destroyed),'late asset completion after teardown releases atlases');
+
+  const loads = [], releases = new Map();
+  const shared = new TreeCardShadows({ pixi: PIXI, models: TREE_SHADOW_MODELS,
+    atlasPath: treeShadowAtlasPath, trackAsset: (_id, promise) => promise,
+    async loadTexture(_pixi, path) {
+      loads.push(path);
+      const texture = PIXI.Texture.from({});
+      const destroy = texture.destroy.bind(texture);
+      texture.destroy = (...args) => { releases.set(path, (releases.get(path) || 0) + 1); destroy(...args); };
+      return texture;
+    },
+  });
+  await shared.ready;
+  assert.equal(loads.length, 7, 'fifteen caster models decode only seven distinct card images');
+  assert.equal(shared.atlases.size, 15, 'each variant retains its own model-to-atlas routing');
+  assert.equal(shared.atlases.get('oak'), shared.atlases.get('oak-2'));
+  assert.notEqual(shared.models.oak.modelScale, shared.models['oak-2'].modelScale,
+    'sharing inputs must not collapse variant geometry');
+  shared.destroy();
+  assert.deepEqual([...releases.values()], Array(7).fill(1), 'shared atlas sources are destroyed exactly once');
+
+  const pending = [], lateReleases = [];
+  const sharedLate = new TreeCardShadows({ pixi: PIXI, models: TREE_SHADOW_MODELS,
+    atlasPath: treeShadowAtlasPath, trackAsset: (_id, promise) => promise,
+    loadTexture: () => new Promise(resolve => pending.push(resolve)),
+  });
+  sharedLate.destroy();
+  for (const resolve of pending) {
+    const texture = PIXI.Texture.from({});
+    let count = 0;
+    texture.destroy = () => { count++; };
+    lateReleases.push(() => count);
+    resolve(texture);
+  }
+  await sharedLate.ready;
+  assert.deepEqual(lateReleases.map(count => count()), Array(7).fill(1),
+    'teardown during a shared load releases each late source once');
+  assert.equal(sharedLate.atlases.size, 0, 'late completion cannot restore destroyed atlas references');
 } finally {restore();}
 console.log('✅ tree shadow cache sharing, sun invalidation and late teardown passed');

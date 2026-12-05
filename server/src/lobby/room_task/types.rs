@@ -43,6 +43,14 @@ pub(super) struct AiSlot {
     pub(super) profile_id: &'static str,
 }
 
+/// A real tick-zero game owned by the lobby until every active client can present it.
+pub(super) struct PreparedLiveMatch {
+    pub(super) game: Box<Game>,
+    pub(super) inits: Vec<rts_sim::game::PlayerInit>,
+    pub(super) seed: u32,
+    pub(super) match_run_id: String,
+}
+
 pub(super) const MAX_LOBBY_TEAMS: TeamId = 4;
 
 /// The room's current mode. `InGame` owns the live simulation outright.

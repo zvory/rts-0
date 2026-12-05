@@ -1,0 +1,32 @@
+{
+  "status": "new-cardinal-candidates-await-user-review",
+  "generator": "image_gen.imagegen built-in",
+  "modelIdentifier": "not exposed by tool",
+  "transparent_background": true,
+  "exactPrompt": "prompts/cardinal-eight.txt",
+  "references": [
+    "references/cardinal-eight-guide.png",
+    "../sword-disciple-lowered-idle-candidate-v2/sources/lowered-idle-four.png",
+    "../sword-disciple-eight-candidate-v1/sources/eight-view-candidate.png",
+    "../sword-disciple-eight-candidate-v1/references/style-reference-sheet.png"
+  ],
+  "rawToolOutput": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-ee9a926b-0ad9-4c59-ad4a-800bbee283e9.png",
+  "newSourceOrder": "N E S W / idle above run below",
+  "combinedRuntimeOrder": "N NE E SE S SW W NW / idle above run below",
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35
+  },
+  "singleRunPhaseSeconds": 0.15,
+  "reviewOnlyFrameHoldMs": 500,
+  "newCardinalScale": 0.225,
+  "approvedDiagonalsRetainedExactly": true,
+  "sourceAndRuntimeHashes": {
+    "sources/cardinal-eight.png": "510b4965e78ba66fe422d29a6df4e9f731282b2fcb765cf74ba916f51ca97de6",
+    "references/cardinal-eight-guide.png": "a89223d0078cd90792beb58ec5b9da4ada2bc65c5c7858bb07ad370ed22f1a21",
+    "generated/fixed.png": "24f88b18a6b513b28ce85ad941c4507c16c434f894aff49d522edb9445445b2e",
+    "generated/paint.png": "76273a4c324703dd467fb327e1204bdd504ed8ea6e11f07efca9b83d747b2007",
+    "generated/neutral.png": "d4747670e8dce4bb5a155c8c21ba93cdb337d0ca0105170ce1c3324ba4e75e09",
+    "prompts/cardinal-eight.txt": "cebd8eb16404a85b8dc5a2625a6f573cdb3cea1f3d0694d40b5e26be7582dbe4"
+  }
+}

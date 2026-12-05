@@ -1,0 +1,95 @@
+{
+  "status": "user-approved",
+  "scope": "N/E/S/W idle and held running poses, combined with the previously approved diagonal family; Experimental Graphics only. Existing melee attack and occupied-trench fallback retained.",
+  "userMessage": "Okay, that looks good...have a sub agent merge that as well",
+  "reviewedComparison": "Eight-heading fixed-anchor idle and held-run turntable plus cardinal contact sheet",
+  "headingOrder": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "worldScale": 0.5,
+  "frameOrigins": [
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ]
+  ],
+  "sourceAndRuntimeHashes": {
+    "sources/cardinal-eight.png": "510b4965e78ba66fe422d29a6df4e9f731282b2fcb765cf74ba916f51ca97de6",
+    "generated/fixed.png": "24f88b18a6b513b28ce85ad941c4507c16c434f894aff49d522edb9445445b2e",
+    "generated/paint.png": "76273a4c324703dd467fb327e1204bdd504ed8ea6e11f07efca9b83d747b2007",
+    "generated/neutral.png": "d4747670e8dce4bb5a155c8c21ba93cdb337d0ca0105170ce1c3324ba4e75e09",
+    "generated/strip.json": "acc91eb726df0d50804cf0aea9883434fe025fa409607a42f6923aa264752d44",
+    "review/cardinal-contact-sheet.png": "5d3e4f9dae94f980404bb1e06d220a1848b048eb11e90ce4b96fe84f9e2006af"
+  },
+  "notApproved": [
+    "Full running gait",
+    "New melee attack frames"
+  ]
+}

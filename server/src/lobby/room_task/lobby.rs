@@ -170,6 +170,9 @@ impl RoomTask {
         };
         self.broadcast_replay_membership_notice(player_id, &removed.name, "left");
         let was_spectator = removed.spectator;
+        if !was_spectator && self.match_countdown_deadline.is_some() {
+            self.clear_match_preparation();
+        }
         self.order.retain(|&id| id != player_id);
         self.human_team_assignments.remove(&player_id);
         self.human_faction_assignments.remove(&player_id);
@@ -261,15 +264,36 @@ impl RoomTask {
         }
     }
 
+    #[cfg(test)]
     pub(in crate::lobby) fn on_match_load_ready(&mut self, player_id: u32, countdown_id: u32) {
+        self.on_match_load_ready_state(player_id, countdown_id, true);
+    }
+
+    pub(in crate::lobby) fn on_match_load_ready_state(
+        &mut self,
+        player_id: u32,
+        countdown_id: u32,
+        ready: bool,
+    ) {
         if self.match_countdown_deadline.is_none() || countdown_id != self.match_countdown_id {
+            return;
+        }
+        if ready
+            && self
+                .match_countdown_timeout
+                .is_some_and(|timeout| tokio::time::Instant::now() >= timeout)
+        {
             return;
         }
         let Some(player) = self.players.get(&player_id) else {
             return;
         };
         if !player.spectator {
-            self.match_load_ready.insert(player_id);
+            if ready {
+                self.match_load_ready.insert(player_id);
+            } else {
+                self.match_load_ready.remove(&player_id);
+            }
         }
     }
 
@@ -857,7 +881,7 @@ impl RoomTask {
     }
 
     fn should_skip_match_countdown(&self) -> bool {
-        !self.session_policy().countdown_eligible || self.active_human_count() <= 1
+        !self.session_policy().countdown_eligible || self.active_human_count() == 0
     }
 
     /// Build and broadcast the current `lobby` message to everyone in the room.

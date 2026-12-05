@@ -1,0 +1,183 @@
+{
+  "status": "attack-candidates-for-user-review",
+  "framePadding": 32,
+  "retainedIdleRunPixelsExactly": true,
+  "retainedIdleRunWorldOffsetsExactly": true,
+  "contactSource": "Posed shared mannequin ball-of-foot bones; dimensions are physical simplified foot ellipses",
+  "contacts": [
+    {
+      "x": 6.451858790390961,
+      "y": -10.022410996393708,
+      "rx": 3.46875,
+      "ry": 1.665
+    },
+    {
+      "x": -0.5749950271968345,
+      "y": 6.590814374633083,
+      "rx": 3.46875,
+      "ry": 1.665
+    }
+  ],
+  "registration": [
+    {
+      "frame": 16,
+      "heading": "n",
+      "sourcePelvis": [
+        205,
+        247
+      ],
+      "pivot": [
+        205,
+        335.73336158041445
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "factor": 0.3,
+      "sourcePixelsPerMetre": 185,
+      "method": "Named pelvis landmark + posed-model pelvis-to-ground projection; one attack-family scale",
+      "clipped": 0
+    },
+    {
+      "frame": 17,
+      "heading": "ne",
+      "sourcePelvis": [
+        210,
+        257
+      ],
+      "pivot": [
+        210,
+        345.73336158041445
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "factor": 0.3,
+      "sourcePixelsPerMetre": 185,
+      "method": "Named pelvis landmark + posed-model pelvis-to-ground projection; one attack-family scale",
+      "clipped": 0
+    },
+    {
+      "frame": 18,
+      "heading": "e",
+      "sourcePelvis": [
+        224,
+        247
+      ],
+      "pivot": [
+        224,
+        335.73336158041445
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "factor": 0.3,
+      "sourcePixelsPerMetre": 185,
+      "method": "Named pelvis landmark + posed-model pelvis-to-ground projection; one attack-family scale",
+      "clipped": 0
+    },
+    {
+      "frame": 19,
+      "heading": "se",
+      "sourcePelvis": [
+        205,
+        243
+      ],
+      "pivot": [
+        205,
+        331.73336158041445
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "factor": 0.3,
+      "sourcePixelsPerMetre": 185,
+      "method": "Named pelvis landmark + posed-model pelvis-to-ground projection; one attack-family scale",
+      "clipped": 0
+    },
+    {
+      "frame": 20,
+      "heading": "s",
+      "sourcePelvis": [
+        225,
+        261
+      ],
+      "pivot": [
+        225,
+        349.73336158041445
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "factor": 0.3,
+      "sourcePixelsPerMetre": 185,
+      "method": "Named pelvis landmark + posed-model pelvis-to-ground projection; one attack-family scale",
+      "clipped": 0
+    },
+    {
+      "frame": 21,
+      "heading": "sw",
+      "sourcePelvis": [
+        209,
+        269
+      ],
+      "pivot": [
+        209,
+        357.73336158041445
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "factor": 0.3,
+      "sourcePixelsPerMetre": 185,
+      "method": "Named pelvis landmark + posed-model pelvis-to-ground projection; one attack-family scale",
+      "clipped": 0
+    },
+    {
+      "frame": 22,
+      "heading": "w",
+      "sourcePelvis": [
+        205,
+        284
+      ],
+      "pivot": [
+        205,
+        372.73336158041445
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "factor": 0.3,
+      "sourcePixelsPerMetre": 185,
+      "method": "Named pelvis landmark + posed-model pelvis-to-ground projection; one attack-family scale",
+      "clipped": 0
+    },
+    {
+      "frame": 23,
+      "heading": "nw",
+      "sourcePelvis": [
+        203,
+        286
+      ],
+      "pivot": [
+        203,
+        374.73336158041445
+      ],
+      "origin": [
+        96,
+        144
+      ],
+      "factor": 0.3,
+      "sourcePixelsPerMetre": 185,
+      "method": "Named pelvis landmark + posed-model pelvis-to-ground projection; one attack-family scale",
+      "clipped": 0
+    }
+  ]
+}

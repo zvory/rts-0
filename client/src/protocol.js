@@ -132,6 +132,8 @@ export function parseServerFrame(frame) {
 /**
  * Reliable welcome/pong messages carry buildId: string for the app version handshake.
  * Lobby messages carry countdownActive: boolean, including membership updates during countdown.
+ * matchCountdown optionally carries preparation: {start: StartPayload, snapshot: Snapshot};
+ * both describe the actual fog-filtered battlefield frozen at tick zero before start.
  * Expand server messages into the semantic shapes the rest of the client expects.
  * Object-shaped JSON snapshots from older servers are passed through unchanged.
  * @param {object} raw parsed WebSocket JSON payload
@@ -184,7 +186,7 @@ export const msg = Object.freeze({
   setName: (name) => ({ t: C.SET_NAME, name }),
   setPreferredColor: (color) => ({ t: C.SET_PREFERRED_COLOR, color }),
   ready: (ready) => ({ t: C.READY, ready: !!ready }),
-  matchLoadReady: (countdownId) => ({ t: C.MATCH_LOAD_READY, countdownId }),
+  matchLoadReady: (countdownId, ready = true) => ({ t: C.MATCH_LOAD_READY, countdownId, ready: ready !== false }),
   start: () => ({ t: C.START }),
   setTeamPreset: (preset) => ({ t: C.SET_TEAM_PRESET, preset }),
   setTeam: (id, teamId) => ({ t: C.SET_TEAM, id, teamId }),

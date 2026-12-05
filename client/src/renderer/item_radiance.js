@@ -137,6 +137,8 @@ export function updateItemRadiance(instance, entity, now) {
 
 /** Filters own GPU resources independently of the parent display-object tree. */
 export function destroyItemRadiance(instance) {
+  if (instance.uprightMesh) instance.uprightMesh.filters = null;
+  if (instance.uprightGlowMesh) instance.uprightGlowMesh.filters = null;
   if (instance.itemRim) instance.sprite.filters = null;
   if (instance.itemGlow) instance.itemGlow.filters = null;
   instance.itemRim?.destroy();

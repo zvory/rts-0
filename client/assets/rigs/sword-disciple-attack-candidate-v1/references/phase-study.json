@@ -1,0 +1,101 @@
+{
+  "status": "new-attack-model-guides",
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35,
+    "projection": "orthographic",
+    "verticalSpanMetres": 2.6
+  },
+  "layout": "SE at eight animation phases",
+  "sourceClip": "Sword_slash",
+  "poses": [
+    {
+      "heading": "t025",
+      "yaw": 45,
+      "time": 0.25,
+      "pelvisWorld": [
+        1.734723475976807e-18,
+        0.8320303115639556,
+        0
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "t050",
+      "yaw": 45,
+      "time": 0.5,
+      "pelvisWorld": [
+        0,
+        0.5556719497458037,
+        5.551115123125783e-17
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "t075",
+      "yaw": 45,
+      "time": 0.75,
+      "pelvisWorld": [
+        1.1102230246251565e-16,
+        0.5690113124046634,
+        -2.7755575615628914e-17
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "t100",
+      "yaw": 45,
+      "time": 1,
+      "pelvisWorld": [
+        0,
+        0.8359609510140588,
+        0
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "t110",
+      "yaw": 45,
+      "time": 1.1,
+      "pelvisWorld": [
+        0,
+        0.8395124036702567,
+        -2.7755575615628914e-17
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "t120",
+      "yaw": 45,
+      "time": 1.2,
+      "pelvisWorld": [
+        0,
+        0.8110136610983081,
+        0
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "t130",
+      "yaw": 45,
+      "time": 1.3,
+      "pelvisWorld": [
+        -1.1102230246251565e-16,
+        0.807884555314621,
+        -8.326672684688674e-17
+      ],
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "t140",
+      "yaw": 45,
+      "time": 1.4,
+      "pelvisWorld": [
+        0,
+        0.7837389104508354,
+        -2.7755575615628914e-17
+      ],
+      "swordParent": "hand_r"
+    }
+  ]
+}

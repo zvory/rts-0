@@ -412,3 +412,13 @@ pub(super) fn replay_start_payload_after(
     );
     payloads.remove(0)
 }
+
+/// Acknowledge the actual prepared scene, then move this unit fixture past the minimum wait.
+pub(super) fn complete_test_countdown(task: &mut RoomTask) {
+    let ids: Vec<_> = task.active_human_ids().collect();
+    for id in ids {
+        task.on_match_load_ready(id, task.match_countdown_id);
+    }
+    task.match_countdown_deadline = Some(TokioInstant::now());
+    task.on_tick(TokioInstant::now());
+}

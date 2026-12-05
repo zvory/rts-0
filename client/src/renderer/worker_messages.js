@@ -212,6 +212,10 @@ export function validateRenderWorkerRequest(message, { requireCanvas = false } =
         && typeof payload.configuration.castShadowsEnabled !== "boolean") {
         throw new TypeError("initialize castShadowsEnabled must be boolean");
       }
+      if (payload?.configuration?.experimentalGraphicsEnabled != null
+        && typeof payload.configuration.experimentalGraphicsEnabled !== "boolean") {
+        throw new TypeError("initialize experimentalGraphicsEnabled must be boolean");
+      }
       if (requireCanvas && !payload?.canvas) throw new TypeError("initialize requires a transferred canvas");
       break;
     case RENDER_WORKER_MESSAGE.MAP_GENERATION:

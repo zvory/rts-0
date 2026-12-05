@@ -715,6 +715,7 @@ if [ "${SERVER_HEALTHY:-0}" = "1" ]; then
       fi
       if browser_scenario_selected smoke; then
         CHROME="$CHROME" run_suite "Client smoke (headless Chrome)" node "$SCRIPT_DIR/client_smoke.mjs"
+        CHROME="$CHROME" run_suite "Frozen battlefield countdown (headless Chrome)" node "$SCRIPT_DIR/countdown_battlefield_browser.mjs"
         if [ "$RUN_MEDIA_TESTS" = "1" ]; then
           if [ "$RUN_STATIC_JS" = "0" ]; then
             run_suite "Media integration contracts" bash "$SCRIPT_DIR/media-contracts.sh"

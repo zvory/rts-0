@@ -143,6 +143,12 @@ world-Y sorting, collision, marquee footprints and command coordinates retain th
 authoritative entity anchor. Muzzle and HP projection, body click proxies and model
 shadow ground positions follow the translated body anchor. Trench sinking/clipping
 retains its existing anchor and is not re-registered to the oval.
+Upright directional Sword Disciple artwork uses the same per-frame visible-lower-bound
+alignment, including idle, running and sword poses. Its existing oval radius and centre
+remain unchanged. Its body click proxy, HP/item overlays and model contact shadows follow
+the translated body; contact Y translation compensates for ground-plane tilt. Authored
+sprite pixels, horizontal origins, physical scale and game positions remain unchanged.
+Classic/trench warrior artwork retains its original anchor.
 Stationary Rifleman, Panzerfaust and packed MG hold their first authored idle pose per
 heading. Idle/breathing source frames remain in their atlases for authoring, but are
 not played. Locomotion, deployment, launcher handling and firing/recovery still animate.
@@ -172,11 +178,13 @@ Experimental Kriegsia resource depots use the user-approved slab-free warehouse 
 in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
 occupy separate frames, so only painted surfaces receive team tint. The body is scaled
 1.32 around its registered ground anchor; the gameplay footprint remains 128×128 world
-pixels. A shared procedural dry-hardpack texture covers the footprint with broken margins
+pixels. A shared lossless bake of the procedural dry-hardpack texture covers the footprint with broken margins
 on native terrain. Model-derived support contacts and sun-projected boxes replace the
 rectangular footprint shadow. The shadow receiver is flat ground; geometry and contacts
-share the body's 1.2 enlargement. Each renderer shares one reference-counted soil texture;
-entity-pool teardown releases it after the last owner. Cultivator depots keep their Nexus art.
+share the body's 1.2 enlargement. Each renderer loads one soil texture before match readiness,
+reuses it across entity-pool churn, and releases it during renderer teardown. The fixed-seed source
+and reproducible PNG bake live in `scripts/art/resource-depot-dirt-pixels.mjs` and
+`scripts/art/bake-resource-depot-dirt.mjs`. Cultivator depots keep their Nexus art.
 
 Experimental tank traps select the user-approved grounded four-view atlas in
 `client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
@@ -424,6 +432,9 @@ does not affect the assignment. This spreads variants through neighboring trees 
 saved map doodad types, species, positions, forest boundaries, gameplay or wire vocabulary.
 `DoodadLayer` loads all fifteen sprites and matching caster atlases, tracks readiness, updates
 variant-specific anchors/sizes and canopy indexing on assignment, and releases resources at teardown.
+Byte-identical oak, spruce, alder and birch card inputs share the original atlas URL and one
+decode per renderer. Each variant retains its own model scale and generated shadow texture;
+readiness remains tracked per model, and shared input textures are released once at teardown.
 The root-to-crown normalization/provenance and user approval hashes live in
 `client/assets/doodads/trees-v3/`; all variants retain 6,400 square world pixels of normalized canopy
 coverage. The four upright cards plus top card approximate volume rather than exact painted leaves.
@@ -474,7 +485,7 @@ versions, safe integer ids, finite bounded dimensions/DPR/timings, and shape-mat
 Its payload lifetimes are explicit:
 
 - initialization: transferred canvas, CSS size, DPR, PresentationFrameV2/StaticMapPresentationV2
-  versions, and immutable configuration;
+  versions, and immutable configuration including the initial experimental-graphics preference;
 - map generation: one static-map payload and transferred terrain/elevation copies per generation;
 - durable update: monotonic ground-decal revision plus its detached records;
 - revisioned data: transferred visible/explored copies only when each revision changes;
@@ -486,7 +497,16 @@ Its payload lifetimes are explicit:
   presentation-preference payload currently carries the configurable detailed-unit-shadow boolean so
   disabling it stops worker-side model projection instead of merely hiding the result.
 
-Responses are `ready` after all renderer assets are ready, `retained`, `presented` with frame id and worker
+Match renderer preparation uses the initial graphics preference to start the experimental Rifleman
+and Tank replacements concurrently with other assets and await them before `ready`. Experimental
+startup omits the classic Tank atlas. The classic Rifleman sheet remains necessary as the unloaded
+Panzerfaust fallback while its directional pages load; HUD/minimap icons also retain their existing
+sources. Returning to ordinary graphics loads the skipped Tank atlas once before accepting a frame
+in that mode. Preference messages and frames share the worker's serial queue, and mode-asset waits
+fail after fifteen seconds instead of blocking the queue indefinitely. Other roster assets retain
+their existing loading policy; this does not introduce timed background streaming.
+
+Responses are `ready` after startup assets are ready, `retained`, `presented` with frame id and worker
 update/present timings, `superseded`, bounded `failed`, and `destroyed`. The message builder never
 transfers an assembler-owned buffer: it transfers copies so retained Phase 2 source records remain
 usable and unchanged. Dynamic frame packets borrow the assembler's already detached, immutable
@@ -579,7 +599,15 @@ The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its
 canvas and worker. Every match start must either transfer that preparation to one compatible live
 or replay match or await its destruction before constructing another renderer; Lab starts cannot
-strand a prewarmed surface. It admits one in-flight frame plus one latest pending frame. Replacing the pending
+strand a prewarmed surface. A normal countdown can upgrade that preparation to a frozen battlefield
+using only its server-projected starting snapshot. A bounded hidden camera tour prepares admitted
+starting units and team colours, then restores the initial home view and waits for ready
+presentations before acknowledging the countdown. The server holds the same authoritative world
+at its starting tick until launch. The client transfers its frozen state, map identity,
+presentation assembler, camera and renderer to the live match, preserving static-map resources
+and the first prepared scene. Preparation installs no gameplay controls, audio or ordinary rAF
+loop; cancellation and stale completion cannot acknowledge or revive an abandoned countdown.
+It admits one in-flight frame plus one latest pending frame. Replacing the pending
 frame settles its exact id as `superseded`; durable decal messages have an independent retained
 lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
 `SelectionSceneV1`. Fixed capture cancels ordinary pending work, waits for its exact frame, and
@@ -772,3 +800,37 @@ The selected balanced-workshop Gun Works revision uses `gun-balanced-v1`: larger
 presses and visible lathe/tooling replace the A1 interior. It preserves the reviewed
 118-world-pixel roof span, four-pixels-per-unit packing, 208-world-pixel procedural
 soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.
+
+### Experimental Sword Disciple eight-heading family
+
+Experimental Graphics selects the user-approved `sword-disciple-attack-sequence-review-v1`
+family for `warrior` (Sword Disciple). Heading order is N, NE, E, SE, S, SW, W, NW.
+The first eight cells are relaxed sword-lowered waiting poses; the next eight hold
+one running pose per direction. Those sixteen cells preserve the approved cardinal
+and diagonal source pixels, scale and world offsets exactly, with transparent padding
+in the larger atlas. This is not a complete running gait. The 55-degree oblique art
+uses the shared upright billboard path, frame-specific ground origins/visible bounds,
+normal team paint, nearest-neighbor sampling and the reviewed 0.5 world scale.
+
+On real `warrior_sword` feedback, the remaining four phase-major rows play the approved
+model snapshots 3 → 4 → 5 → 6 once per strike, using the existing 720ms sword-feedback
+clock (180ms per pose). Attack art follows weapon facing even during movement; after
+feedback expires the unit returns to its matching idle/run pose. An attack order by
+itself does not create a strike, and render time never loops the attack. Other strip
+families retain their existing direction-major firing layout. No forced-frame review
+hook or visual profile is part of production routing. Combat rules and damage timing
+are unchanged.
+
+Occupied trenches, missing textures and Experimental Graphics opt-out retain the
+original production strip. Bow Disciples and evolved Adepts are unaffected. Approval
+records beside the source families retain exact hashes and scope; historical
+`candidate`/`review` directory names remain source provenance.
+
+Point clicks include the upright body while collision, marquee and formation footprints
+remain the authoritative ground circle. HP and Dao bars follow the current visible
+frame bounds. Item body glow and rim filters share the upright body's prewarp; ground
+rays remain on terrain. Attack contact pairs retain shared-model foot dimensions and
+spacing; one rigid translation registers each pair to a detected planted boot sole,
+without changing body pixels, pivots or size. Contact orientation is separate from body
+heading so the idle/run ellipse remains unchanged. The existing selection ring and
+projected-shadow proxy are retained; this pass adds no new cast-shadow or corpse model.

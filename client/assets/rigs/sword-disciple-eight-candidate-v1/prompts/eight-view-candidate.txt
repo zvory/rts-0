@@ -1,0 +1,24 @@
+Use case: stylized-concept. Asset type: authoring-only RTS unit sprite candidate sheet.
+
+Create ONE coherent transparent-background sprite sheet with EXACTLY 8 views of the SAME Sword Disciple: 4 columns x 2 rows, equal cells, overall aspect ratio 2:1, no labels or grid lines.
+
+REFERENCE PRIORITY:
+Image 1 is the AUTHORITATIVE 3D POSE / CAMERA / HEADING GUIDE. It is a sheet of the same normal adult human mannequin, with a physically attached Chinese dao sword held in his anatomical RIGHT hand. Follow its pose, limb positions, body direction, sword orientation, foreshortening, scale, and row/column order in every cell. Do not mirror artwork.
+Image 2 is ONLY the CHARACTER DESIGN AND PAINTED GAME-ART STYLE reference sheet. From left to right it shows the existing top-down sword disciple, existing top-down bow disciple, a rifleman, and a tank hull from the same game. Use the sword and bow disciples for the character's Chinese cultivation clothing, black topknot, simple wrapped robe and sash, natural skin and modest practical equipment. Use the rifleman and tank to understand the illustrated RTS sprite rendering style: crisp dark contours, clear painted shaded volumes, restrained readable detail, slightly chunky cloth shapes and materials. Do NOT copy the old references' camera or proportions. Do NOT include a bow, rifle, helmet or tank.
+
+LAYOUT (exactly matching reference 1):
+TOP ROW: stationary standing guard, NE / SE / SW / NW.
+BOTTOM ROW: one running gait frame, NE / SE / SW / NW.
+NE means facing upper right; SE lower right; SW lower left; NW upper left. The north-facing views must show the back of the head/body where required. All four running images depict precisely the same instant of the same gait rotated in world space.
+
+CAMERA AND BODY:
+Fixed orthographic camera at 55 degrees elevation ABOVE HORIZONTAL GROUND, equivalently 35 degrees FROM VERTICAL / TOP DOWN, zero camera roll. The camera never rotates; the character rotates. This is an elevated RTS view with visible crown and shoulders. Keep the primary guide's adult anatomical proportions and small normal head; NOT chibi. Identical physical character size in all 8 cells. Maintain the same ground anchor relative to each cell; don't independently fit each silhouette.
+
+CHARACTER:
+An ordinary Asian / Chinese-inspired male sword disciple, normal adult build, natural medium warm skin, black hair in a compact topknot, simple wrapped Chinese martial robe/tunic, sash, loose practical trousers and dark cloth/leather shoes. The robe and sash are shaded saturated MAGENTA team-color material, consistent with the magenta sword-disciple and rifleman references; black hair, natural skin, brown leather, steel blade and brass fittings retain natural colors. No armor, helmet, elaborate jewelry or magical effects. Clothing follows the rigged anatomy and running movement without obscuring the legs entirely. Keep costume design identical across all views.
+
+WEAPON:
+ONE Chinese single-edged gently curved dao, broad restrained steel blade with a modest curved point, plain brass disc guard and dark brown grip. Match the modeled dao in image 1 and the existing disciple's Chinese sword design in image 2. Anatomical right hand grips the hilt; sword stays rigidly attached and rotates with that hand. Empty left hand. Keep the whole blade visible when physically unobscured, but honor real body occlusion. No extra sword, shield, scabbard, tassel or floating weapon.
+
+OUTPUT:
+Genuine alpha transparency around all eight isolated figures, including empty gutters. No background, floor, scenery, ground shadow, glow, motion trail, text, caption, border or watermark. Keep every figure and its sword wholly inside its own cell with ample padding. Do not simplify this into only four figures, duplicate front views for back views, invent extra animation phases, or render photorealistically. These are eight initial CANDIDATES for user review, not approved production assets.

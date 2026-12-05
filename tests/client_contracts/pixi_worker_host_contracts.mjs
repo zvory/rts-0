@@ -444,7 +444,7 @@ async function lazyDiagnosticsContracts() {
   }
 }
 
-function createFixture({ surface = "match", gpuShadowTiming = false } = {}) {
+function createFixture({ surface = "match", gpuShadowTiming = false, experimentalGraphicsEnabled = false } = {}) {
   const map = { width: 2, height: 2, tileSize: 32, terrain: [0, 1, 2, 3], resources: [] };
   const assembler = new PresentationFrameAssembler({ map });
   const worker = new FakeWorker();
@@ -476,7 +476,7 @@ function createFixture({ surface = "match", gpuShadowTiming = false } = {}) {
       weaponRecoil: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.4 : 0.7 }),
     staticMap: () => assembler.staticMap,
     renderIncident: (incident) => incidents.push(incident),
-  }, { surface, gpuShadowTiming });
+  }, { surface, gpuShadowTiming, experimentalGraphicsEnabled });
   return { adapter, worker, canvas, root, assembler, map, incidents };
 }
 
@@ -542,6 +542,18 @@ async function assertRejects(promise, message) {
 }
 
 try {
+  {
+    const {adapter,worker} = createFixture({experimentalGraphicsEnabled:true});
+    const ready=adapter._initialize({}, {widthCssPx:640,heightCssPx:480,dpr:1});
+    assert(worker.messages.at(-1).payload.configuration.experimentalGraphicsEnabled === true,
+      "worker initialization carries experimental startup preference");
+    worker.emit(response(RENDER_WORKER_RESPONSE.READY,1,{backend:"webgl"}));
+    await ready;
+    adapter.setProjectedUnitShadowsEnabled(false);
+    assert(worker.messages.at(-1).payload.experimentalGraphicsEnabled === true,
+      "initial shadow preference cannot switch an experimental preparation back to classic");
+    adapter.destroy();
+  }
   await queueAndLifecycleContracts();
   await independentTankRecoilContracts();
   await generationAndFatalContracts();
