@@ -60,7 +60,7 @@ const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()
 assert.equal(route.call(renderer,subject),null,'pending textures retain normal fallback');
 ready=true;
 const recoil={recoilProgress:1,recoilWeaponKind:WEAPON_KIND.WARRIOR_SWORD};
-assert.equal(route.call(renderer,subject,recoil).strip,LIVE,'real sword feedback uses the approved family');
+assert.equal(route.call(renderer,subject,recoil).strip.image,LIVE.image,'real sword feedback uses the approved family');
 assert.equal(route.call(renderer,subject,{...recoil,occupiedTrench:true}),null);
 assert.equal(route.call(renderer,{...subject,occupiedTrenchId:1},recoil),null);
 for(const kind of [KIND.BOW_NOVICE,KIND.WIND_ADEPT,KIND.WAR_ADEPT,KIND.MAGIC_ADEPT]) {

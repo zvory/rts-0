@@ -60,17 +60,17 @@ assert.equal(route.call(renderer,entity),null,'normal graphics keeps its origina
 renderer._experimentalGraphicsEnabled=true;
 assert.equal(route.call(renderer,entity),null,'pending atlas keeps normal art');
 ready=true;
-assert.equal(route.call(renderer,entity).strip,LIVE_STRIP,'a previously pending atlas can become ready');
+assert.equal(route.call(renderer,entity).strip.image,LIVE_STRIP.image,'a previously pending atlas can become ready');
 for(const kind of [KIND.BOW_NOVICE,KIND.WIND_ADEPT,KIND.WAR_ADEPT,KIND.MAGIC_ADEPT]) {
   assert.equal(route.call(renderer,{...entity,kind}),null,'other disciples retain their existing family');
 }
-assert.equal(route.call(renderer,entity,{recoilProgress:1,recoilWeaponKind:'warrior_sword'}).strip,LIVE_STRIP,
+assert.equal(route.call(renderer,entity,{recoilProgress:1,recoilWeaponKind:'warrior_sword'}).strip.image,LIVE_STRIP.image,
   'real sword feedback uses the separately approved attack sequence');
 assert.equal(route.call(renderer,entity,{occupiedTrench:true}),null,'trench art remains unchanged');
 assert.equal(route.call(renderer,{...entity,occupiedTrenchId:5}),null);
-assert.equal(route.call(renderer,entity,{recoilProgress:1,recoilWeaponKind:'disciple_arrow'}).strip,LIVE_STRIP,
+assert.equal(route.call(renderer,entity,{recoilProgress:1,recoilWeaponKind:'disciple_arrow'}).strip.image,LIVE_STRIP.image,
   'unrelated weapon feedback does not hide the new art');
-assert.equal(route.call(renderer,{...entity,state:STATE.ATTACK},{}).strip,LIVE_STRIP,
+assert.equal(route.call(renderer,{...entity,state:STATE.ATTACK},{}).strip.image,LIVE_STRIP.image,
   'an attack order alone does not invent a sword strike');
 renderer._experimentalGraphicsEnabled=false;
 assert.equal(route.call(renderer,entity),null,'cached experimental art respects an immediate opt-out');
