@@ -132,7 +132,7 @@ async function independentTankRecoilContracts() {
     groundUnit: [{ type: "entity", id: 5, kind: "tank" }] } };
   const submission = adapter.render(tankFrame);
   const pose = worker.frameMessages()[0].payload.frame.pixiCompatibility.poses.find((entry) => entry.id === 5);
-  assert(pose.recoil === 0.7 && pose.coaxRecoil === 0.4,
+  assert(pose.recoil === 0.7 && pose.coaxRecoil === 0.4 && pose.recoilPhase === 0.2 && pose.coaxRecoilPhase === 0.6,
     "worker transfer snapshots independent cannon and machine gun recoil in the same frame");
   worker.present(tankFrame);
   await submission.settled;
@@ -473,7 +473,8 @@ function createFixture({ surface = "match", gpuShadowTiming = false, experimenta
   const incidents = [];
   const adapter = new PixiWorkerPresentationAdapter(root, canvas, worker, {
     state: () => ({ resources: {}, _curById: new Map(), _prevById: new Map(),
-      weaponRecoil: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.4 : 0.7 }),
+      weaponRecoil: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.4 : 0.7,
+      weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.6 : 0.2 }),
     staticMap: () => assembler.staticMap,
     renderIncident: (incident) => incidents.push(incident),
   }, { surface, gpuShadowTiming, experimentalGraphicsEnabled });

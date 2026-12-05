@@ -1,3 +1,4 @@
+import { unitFiringPhase } from "./unit_animation_timing.js";
 const GOLDEN_IMAGES = Object.freeze({
   "warrior-runtime-strip.png": "/assets/rigs/cultivator-golden/generated/warrior-runtime-strip.png",
   "wind-melee-b-runtime-strip.png": "/assets/rigs/cultivator-golden/generated/wind-melee-b-runtime-strip.png",
@@ -41,12 +42,12 @@ export function withGoldenAttackTrail(strip) {
 }
 
 // Use the same authoritative shot envelope and weapon admission as the body clip.
-export function goldenAttackTrailFrame(strip, context = {}) {
+export function goldenAttackTrailFrame(strip, context = {}, entity = null) {
   if (!strip.attackTrail || !(context.recoilProgress > 0)
     || !strip.firingWeaponKinds?.includes(context.recoilWeaponKind)) return null;
   const hold = strip.firingFrameHoldPhase || 1;
   const phase = context.recoilPhase;
   if (!Number.isFinite(phase) || phase < 0 || phase >= hold) return null;
   return Math.min(strip.attackTrail.frameCount - 1,
-    Math.floor(phase / hold * strip.attackTrail.frameCount));
+    Math.floor(unitFiringPhase(entity, phase / hold) * strip.attackTrail.frameCount));
 }

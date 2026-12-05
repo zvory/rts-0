@@ -1,3 +1,4 @@
+import { unitLoopFrame, unitFiringRate } from "./unit_animation_timing.js";
 // Experimental Rifleman: body movement uses its own bearing; combat uses the weapon bearing.
 export function riflemanPoseFrame(instance, entity, context) {
   const now = Number(context.now) || 0;
@@ -25,15 +26,7 @@ export function riflemanPoseFrame(instance, entity, context) {
   if (moving) {
     instance._riflemanFirstShot = null;
     instance._riflemanShot = null;
-    // Keep the phase stable across orders, turns, and rebuilt sprite instances.
-    // Hash sequential entity ids so nearby soldiers do not get nearby phases.
-    if (instance._riflemanRunOffsetMs == null) {
-      let seed = Number(entity.id) >>> 0;
-      seed = Math.imul(seed ^ (seed >>> 16), 0x21f0aaad);
-      seed = Math.imul(seed ^ (seed >>> 15), 0x735a2d97);
-      instance._riflemanRunOffsetMs = ((seed ^ (seed >>> 15)) >>> 0) / 0x100000000 * 540;
-    }
-    pose = 2 + Math.floor((now + instance._riflemanRunOffsetMs) / 90) % 6;
+    pose = 2 + unitLoopFrame(entity, now, 90, 6);
   } else {
     if (context.recoilProgress > 0 && context.recoilWeaponKind === "rifleman_rifle") {
       const shot = now - (Number(context.recoilPhase) || 0) * 420;
@@ -43,10 +36,10 @@ export function riflemanPoseFrame(instance, entity, context) {
       }
     }
     if (instance._riflemanFirstShot != null) {
-      const raiseAge = now - instance._riflemanFirstShot;
+      const raiseAge = (now - instance._riflemanFirstShot) * unitFiringRate(entity);
       if (raiseAge < 350) pose = occupiedTrench ? 11 : raiseAge < 45 ? 8 : raiseAge < 90 ? 1 : raiseAge < 160 ? 9 : raiseAge < 260 ? 10 : 11;
       else {
-        const age = now - instance._riflemanShot - 350;
+        const age = (now - instance._riflemanShot) * unitFiringRate(entity) - 350;
         pose = age < 0 ? 11 : age < 70 ? 12 : age < 260 ? 13 : age < 380 ? 14 : 11;
         const engaging = entity.targetId != null;
         if (!occupiedTrench && !engaging && now - instance._riflemanShot > 1500) {
