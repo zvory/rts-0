@@ -1,3 +1,4 @@
+import { swordDiscipleReadyNearEnemy } from './rigs/sword_disciple_ready_pose.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
 import { frameStripMovementVisual } from "./frame_strip_movement.js";
 import { supportWeaponSetupVisual } from "./support_weapon_setup_visual.js";
@@ -279,6 +280,7 @@ export function _rigRenderContextFor(e, colorByOwner, state) {
     occupiedTrench: hasOccupiedTrench(e),
     now: rendererVisualNow(this),
   });
+  context.swordReadyNearEnemy = !context.occupiedTrench && swordDiscipleReadyNearEnemy(e, this._swordReadyTargets?.get?.(e.targetId), this._map?.tileSize || 32);
   return context;
 }
 

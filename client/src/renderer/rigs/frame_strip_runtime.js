@@ -121,6 +121,9 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
       const phase = Math.floor(Math.max(0, finite(now, 0)) * finite(strip.fps, 10) / 1000) % poses;
       return validFrame(strip, finite(strip.directional.runStart, count) + direction * poses + phase);
     }
+    if (Number.isInteger(strip.directional.readyStart) && renderContext.swordReadyNearEnemy === true) {
+      return validFrame(strip, strip.directional.readyStart + direction);
+    }
     return direction;
   }
   const setupFrame = frameStripSetupFrameIndex(strip, entity, renderContext, idleFrame);

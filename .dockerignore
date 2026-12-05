@@ -62,9 +62,9 @@ client/vendor/sim-wasm/rts_sim_wasm_bg.wasm
 # Ship only runtime rig textures. This file-only rule leaves parent directories
 # traversable without making Fly's context scanner count their ignored contents.
 client/assets/rigs/**/*.*
-!client/assets/rigs/sword-disciple-motion-v1/generated/neutral.png
-!client/assets/rigs/sword-disciple-motion-v1/generated/fixed.png
-!client/assets/rigs/sword-disciple-motion-v1/generated/paint.png
+!client/assets/rigs/sword-disciple-ready-motion-v1/generated/neutral.png
+!client/assets/rigs/sword-disciple-ready-motion-v1/generated/fixed.png
+!client/assets/rigs/sword-disciple-ready-motion-v1/generated/paint.png
 !client/assets/rigs/anti-tank-gun-noshield-lowdetail/anti-tank-gun-noshield-lowdetail-white-v1-alpha.png
 !client/assets/rigs/artillery-a19-pass-03/generated/artillery-a19-components-pass-03-alpha.png
 !client/assets/rigs/building-emblems-preview/barracks-atlas-m14-team-tint.png

@@ -803,7 +803,7 @@ soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.
 
 ### Experimental Sword Disciple eight-heading family
 
-Experimental Graphics selects the user-approved `sword-disciple-motion-v1`
+Experimental Graphics selects the user-approved `sword-disciple-ready-motion-v1`
 family for `warrior` (Sword Disciple). Heading order is N, NE, E, SE, S, SW, W, NW.
 The first eight cells preserve the relaxed sword-lowered waiting poses. The next 32
 cells are four running phases per heading in direction-major order: approved model
@@ -813,14 +813,24 @@ contacts remain exact. The 55-degree oblique art uses the shared upright billboa
 path, frame-specific ground origins/visible bounds, normal team paint,
 nearest-neighbor sampling and the reviewed 0.5 world scale.
 
-On real `warrior_sword` feedback, the remaining four phase-major rows play the approved
+On real `warrior_sword` feedback, four phase-major rows (cells40..71) play the approved
 model snapshots 3 → 4 → 5 → 6 once per strike, using the existing 720ms sword-feedback
 clock (180ms per pose). Attack art follows weapon facing even during movement; after
-feedback expires the unit returns to its matching idle/run pose. An attack order by
+feedback expires the unit returns to its matching run, ready or relaxed idle pose. An attack order by
 itself does not create a strike, and render time never loops the attack. Other strip
 families retain their existing direction-major firing layout. No forced-frame review
 hook or visual profile is part of production routing. Combat rules and damage timing
 are unchanged.
+
+The final eight cells (72..79) hold the approved raised-sword ready stance while stopped
+between strikes, within melee reach plus an eight-world-pixel visual tolerance of the
+current server-authored live visible enemy unit target. Running and sword feedback keep
+priority; untargeted nearby units do not create a new combat decision. Missing, dead,
+friendly, distant or non-unit targets, HP-only `visionOnly` records and partial shot/above-fog
+reveals cannot activate the stance. The renderer rebuilds one reusable lookup from full
+currently visible unit records each frame, separately from the worker's XY-only movement
+compatibility cache, and clears it at teardown. This is presentation only: aggro, target
+acquisition, command handling and attack/damage timing remain server-authoritative.
 
 Occupied trenches, missing textures and Experimental Graphics opt-out retain the
 original production strip. Bow Disciples and evolved Adepts are unaffected. Approval
