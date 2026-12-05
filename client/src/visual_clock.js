@@ -1,11 +1,12 @@
 // Render-only time. Network, health, input, and timeout clocks deliberately do not use this seam.
 
 export class RenderClock {
-  constructor(resumeAtMs = null) {
+  constructor(resumeAtMs = null, { rate = 1 } = {}) {
+    if (!Number.isFinite(rate) || rate < 0) throw new RangeError("Render clock rate must be non-negative and finite.");
     const performanceMs = performance.now();
     this.anchorVisualMs = Number.isFinite(resumeAtMs) ? resumeAtMs : performanceMs;
     this.anchorPerformanceMs = performanceMs;
-    this.rate = 1;
+    this.rate = rate;
   }
 
   now() {
