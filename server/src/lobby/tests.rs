@@ -1012,6 +1012,44 @@ async fn lobby_summaries_collect_browser_safe_rows_from_room_tasks() {
 }
 
 #[tokio::test]
+async fn player_occupancy_sums_connected_humans_across_rooms() {
+    let lobby = Lobby::new();
+    assert_eq!(lobby.player_occupancy().await, PlayerOccupancy::default());
+
+    let mut joined = Vec::new();
+    for (room_name, player_ids) in [("occupancy-a", [7001, 7002]), ("occupancy-b", [7003, 7004])] {
+        let room = lobby
+            .create_lobby(room_name)
+            .await
+            .expect("lobby should be created");
+        let handle = lobby
+            .get_or_create_join_target(&room)
+            .await
+            .expect("created lobby should stay joinable");
+        for player_id in player_ids {
+            let writer = join_room_handle(&handle, player_id, "Counted", false).await;
+            joined.push((handle.clone(), player_id, writer));
+        }
+    }
+
+    assert_eq!(
+        lobby.player_occupancy().await,
+        PlayerOccupancy {
+            in_lobby: 4,
+            in_game: 0
+        }
+    );
+
+    for (handle, player_id, _writer) in joined {
+        handle
+            .event_tx
+            .send(RoomEvent::Leave { player_id })
+            .await
+            .expect("cleanup leave should send");
+    }
+}
+
+#[tokio::test]
 async fn empty_public_lobby_has_no_reconnect_grace_and_releases_name() {
     let lobby = Lobby::new();
     let room = lobby

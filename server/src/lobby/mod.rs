@@ -65,6 +65,7 @@ mod replay_resource_history;
 mod replay_seek;
 mod replay_session;
 mod replay_validation;
+mod room_queries;
 mod room_task;
 mod room_time_state_slot;
 mod session_policy;
@@ -81,6 +82,7 @@ pub use connection::{
 use dev_replay::{load_replay_artifact, room_mode_for};
 pub use match_history_writes::MatchHistoryWriteWaitResult;
 pub use replay_validation::faction_loadout_incompatibility_reason as replay_faction_loadout_incompatibility_reason;
+pub use room_queries::PlayerOccupancy;
 use room_task::{RoomMode, RoomTask};
 pub(crate) use snapshots::compact_snapshot_for_wire;
 
@@ -110,7 +112,6 @@ const PLAYER_RELIABLE_CHANNEL_CAP: usize = 64;
 /// Bound on a room's inbound event queue. Commands/joins past this are dropped rather than
 /// allowed to grow without limit; in practice the room drains this every tick.
 const ROOM_EVENT_CHANNEL_CAP: usize = 1024;
-const LOBBY_SUMMARY_TIMEOUT: Duration = Duration::from_millis(75);
 const PUBLIC_LOBBY_NAME_MAX_BYTES: usize = 64;
 const DEFAULT_DEPLOY_SHUTDOWN_ABORT_TIMEOUT: Duration = Duration::from_secs(10);
 const DEFAULT_DEPLOY_WRITE_WAIT_TIMEOUT: Duration = Duration::from_secs(20);
@@ -394,6 +395,10 @@ pub enum RoomEvent {
     /// Ask the room task to produce a browser-safe public summary. Internal rooms answer `None`.
     Summary {
         reply: tokio::sync::oneshot::Sender<Option<LobbySummary>>,
+    },
+    /// Ask the room task how many humans are connected and whether its match has started.
+    Occupancy {
+        reply: tokio::sync::oneshot::Sender<PlayerOccupancy>,
     },
     /// A player joins this room. `msg_tx` is the connection's outbound sink. `ack` carries the
     /// accept/reject decision back to the connection: `true` once the player is actually in the
@@ -923,41 +928,6 @@ impl Lobby {
         Ok(room)
     }
 
-    /// Collect browser rows from room tasks without inspecting room internals or waiting forever
-    /// on a stuck room. Dead, busy, timed-out, and internal rooms are omitted.
-    pub async fn summaries(&self) -> Vec<LobbySummary> {
-        let handles: Vec<RoomHandle> = {
-            let rooms = self.rooms.lock().await;
-            rooms.values().cloned().collect()
-        };
-        let requests = handles.into_iter().map(|handle| async move {
-            let (reply, response) = tokio::sync::oneshot::channel();
-            if handle
-                .event_tx
-                .try_send(RoomEvent::Summary { reply })
-                .is_err()
-            {
-                return None;
-            }
-            match tokio::time::timeout(LOBBY_SUMMARY_TIMEOUT, response).await {
-                Ok(Ok(summary)) => summary,
-                Ok(Err(_)) | Err(_) => None,
-            }
-        });
-        let mut summaries: Vec<LobbySummary> = futures_util::future::join_all(requests)
-            .await
-            .into_iter()
-            .flatten()
-            .collect();
-        summaries.sort_by(|a, b| {
-            lobby_join_sort_rank(a.join_state)
-                .cmp(&lobby_join_sort_rank(b.join_state))
-                .then_with(|| b.created_at_unix_ms.cmp(&a.created_at_unix_ms))
-                .then_with(|| a.room.cmp(&b.room))
-        });
-        summaries
-    }
-
     fn create_room_locked(
         &self,
         room: &str,
@@ -1379,16 +1349,6 @@ impl Lobby {
 impl Default for Lobby {
     fn default() -> Self {
         Self::new()
-    }
-}
-
-fn lobby_join_sort_rank(state: LobbyJoinState) -> u8 {
-    match state {
-        LobbyJoinState::Open => 0,
-        LobbyJoinState::FullSpectatorOnly => 1,
-        LobbyJoinState::Starting => 2,
-        LobbyJoinState::InGame => 3,
-        LobbyJoinState::Stale => 4,
     }
 }
 

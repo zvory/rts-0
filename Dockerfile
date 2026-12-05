@@ -235,6 +235,10 @@ ENV RTS_ADDR=0.0.0.0:8080
 ENV RUST_LOG=info
 ARG COMMIT_HASH
 ENV COMMIT_HASH=${COMMIT_HASH}
+# Deploy time in Unix seconds, reported by /api/server-status. Declared last so a new value only
+# rebuilds these metadata layers.
+ARG DEPLOYED_AT_UNIX
+ENV RTS_DEPLOYED_AT_UNIX=${DEPLOYED_AT_UNIX}
 
 EXPOSE 8080
 

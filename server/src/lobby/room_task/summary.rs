@@ -1,4 +1,6 @@
-use super::super::{map_catalog::active_slot_cap, LobbyJoinState, LobbySummary, LobbySummaryPhase};
+use super::super::{
+    map_catalog::active_slot_cap, LobbyJoinState, LobbySummary, LobbySummaryPhase, PlayerOccupancy,
+};
 use super::types::{Phase, RoomMode};
 use super::RoomTask;
 use crate::protocol::LobbyKind;
@@ -22,6 +24,24 @@ impl RoomTask {
                 _ => self.selected_map.clone(),
             },
             Phase::InGame(_) | Phase::BranchStaging(_) => self.selected_map.clone(),
+        }
+    }
+
+    /// Connected humans in this room (players and spectators). A pre-match countdown still
+    /// counts as lobby; a live match, replay playback, or branch staging counts as in game.
+    pub(super) fn player_occupancy(&self) -> PlayerOccupancy {
+        let connected = self.players.len();
+        match self.phase {
+            Phase::Lobby => PlayerOccupancy {
+                in_lobby: connected,
+                in_game: 0,
+            },
+            Phase::InGame(_) | Phase::ReplayViewer(_) | Phase::BranchStaging(_) => {
+                PlayerOccupancy {
+                    in_lobby: 0,
+                    in_game: connected,
+                }
+            }
         }
     }
 

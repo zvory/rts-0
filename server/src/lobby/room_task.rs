@@ -377,6 +377,9 @@ impl RoomTask {
             RoomEvent::Summary { reply } => {
                 let _ = reply.send(self.lobby_summary());
             }
+            RoomEvent::Occupancy { reply } => {
+                let _ = reply.send(self.player_occupancy());
+            }
             RoomEvent::Join {
                 player_id,
                 name,

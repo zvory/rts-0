@@ -207,6 +207,40 @@ fn lobby_summary_includes_live_normal_rooms_as_non_joinable() {
 }
 
 #[test]
+fn player_occupancy_counts_connected_humans_by_phase() {
+    use crate::lobby::PlayerOccupancy;
+
+    let mut task = summary_task("occupancy");
+    task.on_add_ai(1, Some(2), None);
+    assert_eq!(task.ai_players.len(), 1, "AI seat should be filled");
+    add_test_room_spectator(&mut task, 99);
+    assert_eq!(
+        task.player_occupancy(),
+        PlayerOccupancy {
+            in_lobby: 2,
+            in_game: 0
+        },
+        "host and spectator count; the AI seat does not"
+    );
+
+    task.match_countdown_deadline = Some(TokioInstant::now() + Duration::from_secs(3));
+    assert_eq!(task.player_occupancy().in_lobby, 2);
+
+    let players = replay_test_players(2);
+    task.phase = Phase::InGame(Box::new(replay_test_game(&players, 0)));
+    assert_eq!(
+        task.player_occupancy(),
+        PlayerOccupancy {
+            in_lobby: 0,
+            in_game: 2
+        }
+    );
+
+    task.on_leave(99);
+    assert_eq!(task.player_occupancy().in_game, 1);
+}
+
+#[test]
 fn lobby_summary_marks_post_match_replay_as_joinable_replay() {
     let players = replay_test_players(2);
     let (_live, artifact) = replay_test_artifact(&players, 3);
