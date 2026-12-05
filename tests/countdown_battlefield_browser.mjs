@@ -14,7 +14,7 @@ const timeout = Number(process.env.RTS_COUNTDOWN_TIMEOUT_MS) || 30_000;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const evidence = [];
 fs.mkdirSync(output, { recursive: true });
-const browser = await puppeteer.launch({ executablePath: chrome, headless: "new",
+const browser = await puppeteer.launch({ executablePath: chrome, headless: "new", timeout: 60_000,
   args: ["--no-sandbox", "--window-size=1440,900"], defaultViewport: { width: 1440, height: 900, deviceScaleFactor: 1 } });
 const sessions = [];
 
@@ -158,6 +158,7 @@ async function assertCountdownProjection(client) {
   assert.ok(preparation?.start && preparation?.snapshot, "countdown supplies actual start and initial snapshot");
   assert.equal(preparation.start.playerId, result.playerId, "preparation is addressed to this player");
   assert.equal(preparation.snapshot.tick, 0, "prepared simulation is frozen at tick zero");
+  assert.equal(preparation.start.tick, 0, "prepared start reports the frozen authoritative tick");
   assert.ok(preparation.start.matchRunId, "prepared match has its final run identity");
   assert.ok(preparation.snapshot.entities.some(entity => entity.owner === result.playerId), "starting army is already projected");
   const enemyIds = new Set(preparation.start.players.filter(player => player.id !== result.playerId).map(player => player.id));
@@ -211,7 +212,9 @@ async function inspectStarted(client, { screenshot = false } = {}) {
   assert.deepEqual(result.start.message.players, result.countdown.message.preparation.start.players, "GO uses the prepared starting roster and team colors");
   assert.ok(result.start.at - result.countdown.at >= 2900, "GO waits for the full three-second countdown");
   assert.ok(result.start.at >= result.ready.at, "GO waits for this client's completed preparation");
-  assert.ok(result.firstSnapshot && result.firstSnapshot.tick <= 1, "first live snapshot proves countdown time was not simulated");
+  assert.equal(result.start.message.tick, 0, "authoritative GO start proves countdown time was not simulated");
+  // The connection writer may coalesce early snapshots while the start payload is sent.
+  assert.ok(result.firstSnapshot && result.firstSnapshot.tick > 0, "simulation advances only after GO");
   assert.ok(result.postGoPresentations.length >= 2, "actual live frames were presented after GO");
   assert.ok(result.postGoPresentations.every(frame => frame.readiness?.ready), "first live presentations have no pending initial textures");
   assert.equal(result.minimapReadiness.ready, true);
