@@ -185,7 +185,7 @@ impl RoomTask {
                     countdown_id: self.match_countdown_id,
                     duration_ms,
                     words: words.clone(),
-                    preparation,
+                    preparation: preparation.map(Box::new),
                 },
             );
         }

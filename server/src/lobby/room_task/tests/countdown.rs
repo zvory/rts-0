@@ -6,7 +6,7 @@ use crate::protocol::MatchPreparation;
 fn preparation_from(writer: &mut ConnectionWriter) -> MatchPreparation {
     std::iter::from_fn(|| writer.reliable_rx.try_recv().ok())
         .find_map(|message| match message {
-            ServerMessage::MatchCountdown { preparation, .. } => preparation,
+            ServerMessage::MatchCountdown { preparation, .. } => preparation.map(|value| *value),
             _ => None,
         })
         .expect("countdown contains the actual battlefield")
@@ -136,7 +136,7 @@ fn countdown_projects_regular_private_player_and_spectator_views() {
         countdown_id: task.match_countdown_id,
         duration_ms: 3000,
         words: vec![],
-        preparation: Some(host_preparation.clone()),
+        preparation: Some(Box::new(host_preparation.clone())),
     })
     .unwrap();
     assert_eq!(encoded["preparation"]["snapshot"]["tick"], 0);
