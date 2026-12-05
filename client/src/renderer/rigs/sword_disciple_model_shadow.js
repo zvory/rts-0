@@ -13,7 +13,7 @@ for (const parts of Object.values(POSES)) {
 Object.freeze(POSES);
 
 export function withSwordDiscipleModelShadows(strip) {
-  const directions = strip.storedDirections?.length ?? 8;
+  const directions = strip.directional?.storedDirections?.length ?? 8;
   const runs = ['run3', 'run5', 'run8', 'run10'];
   const attacks = ['attack3', 'attack4', 'attack5', 'attack6'];
   const volumes = Array.from({length: strip.frameCount}, (_, frame) => {
