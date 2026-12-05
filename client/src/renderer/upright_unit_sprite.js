@@ -30,6 +30,7 @@ export function updateUprightUnitSprite(renderer, instance) {
     && instance.strip.uprightBillboard && !instance.silhouetteShadow;
   if (!enabled) {
     if (instance.uprightMesh) instance.uprightMesh.visible = false;
+    if (instance.uprightGlowMesh) instance.uprightGlowMesh.visible = false;
     return;
   }
   const { sprite, container } = instance;
@@ -57,11 +58,31 @@ export function updateUprightUnitSprite(renderer, instance) {
   const mesh = instance.uprightMesh;
   mesh.texture = sprite.texture;
   mesh.tint = sprite.tint;
+  mesh.filters = sprite.filters;
   mesh.visible = true;
-  mesh.setCorners(...corners.flatMap((p) => [
-    (p.x - anchor.x) / (zoom * scale), (p.y - anchor.y) / (zoom * scale),
-  ]));
+  mesh.setCorners(...meshCorners(corners, anchor, zoom, scale));
   sprite.visible = false;
+  // Cultivator item effects belong to the visible upright body, including its
+  // foot anchor. Keep ground rays on the ground, but prewarp the body halo too.
+  if (instance.itemGlow?.visible) {
+    if (!instance.uprightGlowMesh) {
+      instance.uprightGlowMesh = new PIXI.PerspectiveMesh({ texture: instance.itemGlow.texture, verticesX: 8, verticesY: 8 });
+      container.addChildAt(instance.uprightGlowMesh, 0);
+    }
+    const glow = instance.uprightGlowMesh;
+    glow.texture = instance.itemGlow.texture;
+    glow.tint = instance.itemGlow.tint;
+    glow.alpha = instance.itemGlow.alpha;
+    glow.blendMode = instance.itemGlow.blendMode;
+    glow.filters = instance.itemGlow.filters;
+    glow.visible = true;
+    glow.setCorners(...meshCorners(corners, anchor, zoom, scale));
+    instance.itemGlow.visible = false;
+  } else if (instance.uprightGlowMesh) instance.uprightGlowMesh.visible = false;
+}
+
+function meshCorners(corners, anchor, zoom, scale) {
+  return corners.flatMap(p => [(p.x - anchor.x) / (zoom * scale), (p.y - anchor.y) / (zoom * scale)]);
 }
 
 // Match MapTiltPresentation's overscanned world coordinates for readability/occlusion queries.

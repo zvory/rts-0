@@ -1,0 +1,202 @@
+{
+  "layout": "2x2 heading groups: NE SE / SW NW; disciple left, rifleman right in each group",
+  "sameTeam": true,
+  "sameGroundDepthWithinEachPair": true,
+  "targets": [
+    {
+      "alias": "ne-disciple",
+      "x": 1808,
+      "y": 1744,
+      "heading": "ne"
+    },
+    {
+      "alias": "ne-rifleman",
+      "x": 1872,
+      "y": 1744,
+      "heading": "ne"
+    },
+    {
+      "alias": "se-disciple",
+      "x": 2000,
+      "y": 1744,
+      "heading": "se"
+    },
+    {
+      "alias": "se-rifleman",
+      "x": 2064,
+      "y": 1744,
+      "heading": "se"
+    },
+    {
+      "alias": "sw-disciple",
+      "x": 1808,
+      "y": 1936,
+      "heading": "sw"
+    },
+    {
+      "alias": "sw-rifleman",
+      "x": 1872,
+      "y": 1936,
+      "heading": "sw"
+    },
+    {
+      "alias": "nw-disciple",
+      "x": 2000,
+      "y": 1936,
+      "heading": "nw"
+    },
+    {
+      "alias": "nw-rifleman",
+      "x": 2064,
+      "y": 1936,
+      "heading": "nw"
+    }
+  ],
+  "inspection": [
+    {
+      "id": 211,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1808,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "ne-disciple"
+    },
+    {
+      "id": 212,
+      "kind": "rifleman",
+      "owner": 1,
+      "x": 1872,
+      "y": 1744,
+      "hp": 45,
+      "maxHp": 45,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "ne-rifleman"
+    },
+    {
+      "id": 213,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 2000,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "se-disciple"
+    },
+    {
+      "id": 214,
+      "kind": "rifleman",
+      "owner": 1,
+      "x": 2064,
+      "y": 1744,
+      "hp": 45,
+      "maxHp": 45,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "se-rifleman"
+    },
+    {
+      "id": 215,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1808,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "sw-disciple"
+    },
+    {
+      "id": 216,
+      "kind": "rifleman",
+      "owner": 1,
+      "x": 1872,
+      "y": 1936,
+      "hp": 45,
+      "maxHp": 45,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "sw-rifleman"
+    },
+    {
+      "id": 217,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 2000,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "nw-disciple"
+    },
+    {
+      "id": 218,
+      "kind": "rifleman",
+      "owner": 1,
+      "x": 2064,
+      "y": 1936,
+      "hp": 45,
+      "maxHp": 45,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "nw-rifleman"
+    }
+  ],
+  "preview": {
+    "available": true,
+    "url": "http://olympus.tail6943f.ts.net:8091/p/n_sV8B7GaJ8xKXX7mBsk-AZ5/sword-disciple-rifleman-matched-headings-2026-12-05T15-20-08-372Z.png",
+    "mimeType": "image/png",
+    "bytes": 351187,
+    "expiresAt": 1796570408617,
+    "availability": "available for at least 24 hours after publication",
+    "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+  }
+}

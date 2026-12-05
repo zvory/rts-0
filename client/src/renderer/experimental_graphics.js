@@ -1,3 +1,4 @@
+import {STRIP as swordDisciple} from './rigs/sword_disciple_lowered_candidate_metadata.js';
 import {STRIPS as ROCKET_GAMEPLAY} from './rigs/rocket_truck_gameplay_metadata.js';
 import {STRIPS as AT_APPROVED_PAGES} from './rigs/anti_tank_all_painted_metadata.js';
 import {scaleAntiTankStrip} from './rigs/anti_tank_visual_scale.js';
@@ -57,6 +58,13 @@ export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){
   const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
   const trench=context?.occupiedTrench===true||Number(entity.occupiedTrenchId)>0;
   key=trench?'machine_gunner-trench':'machine_gunner';strip=trench?scaledMachineGunnerTrench:scaledMachineGunner;
+ }
+ else if(entity?.kind===KIND.WARRIOR){
+  const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
+  // Only idle/run were approved. Preserve the existing melee/trench presentation.
+  if(context?.occupiedTrench===true||Number(entity.occupiedTrenchId)>0
+   ||context?.recoilWeaponKind==='warrior_sword'&&context.recoilProgress>0)return null;
+  key='sword-disciple-diagonal';strip=swordDisciple;
  }
  else if(entity?.kind===KIND.PANZERFAUST){
   const context=renderContext??this._unitRenderContexts?.get?.(entity.id);

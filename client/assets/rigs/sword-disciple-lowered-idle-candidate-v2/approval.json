@@ -1,0 +1,60 @@
+{
+  "status": "user-approved",
+  "scope": "Four diagonal idle sprites and four existing held running poses; Experimental Graphics only. Nearest diagonal used for other bearings until additional artwork is reviewed. Existing melee attack and occupied-trench art retained.",
+  "userMessage": "That looks fantastic. Okay ... let's get that merged as the experimental graphics version",
+  "reviewedComparison": "NE/SE/SW/NW idle Sword Disciples beside same-facing Riflemen in the actual game renderer",
+  "reviewedImageSha256": "0a8d0dd6f72d83761a831525a90b96aea85ac0bd2717355aad4343491d3e1a76",
+  "sourceAndRuntimeHashes": {
+    "sources/lowered-idle-four.png": "4cdb11e186e4e1f421aa29f31f4deb9ee75fedffda313ecaa752fd204a382e92",
+    "generated/fixed.png": "e150a03f7d6f52702f8d0898d2273fd86bf6abe583584976d8e2bd17225bc43e",
+    "generated/paint.png": "5ae3df536ca34290553027f456e83f1bb4e6dba7803b7d58163b1bedb8101a7b",
+    "generated/neutral.png": "e1d1530bb375024ab4c1605f5ee909b246c5c15dffcc2beb3337cf510278c038"
+  },
+  "runningSource": "../sword-disciple-eight-candidate-v1",
+  "headingOrder": [
+    "ne",
+    "se",
+    "sw",
+    "nw"
+  ],
+  "frameOrigins": [
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ]
+  ],
+  "worldScale": 0.5,
+  "notApproved": [
+    "Additional cardinal art",
+    "Full running gait",
+    "New melee attack frames"
+  ]
+}

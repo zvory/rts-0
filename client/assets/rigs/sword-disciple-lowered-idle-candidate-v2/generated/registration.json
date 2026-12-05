@@ -1,0 +1,134 @@
+{
+  "status": "local-review-only",
+  "processing": "Existing material mask; fixed/paint split at source resolution; shared 0.18 idle scale (new source resolution); prior running pixels and metadata copied unchanged; premultiplied area reduction; runtime nearest sampling; original generated sheet preserved",
+  "registration": [
+    {
+      "frame": 0,
+      "heading": "ne",
+      "state": "standing",
+      "pivot": [
+        329.3666666666667,
+        476
+      ],
+      "method": "Mean planted sole contacts, relaxed idle",
+      "factor": 0.18,
+      "origin": [
+        64,
+        106
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 1,
+      "heading": "se",
+      "state": "standing",
+      "pivot": [
+        344.14583333333337,
+        508
+      ],
+      "method": "Mean planted sole contacts, relaxed idle",
+      "factor": 0.18,
+      "origin": [
+        64,
+        106
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 2,
+      "heading": "sw",
+      "state": "standing",
+      "pivot": [
+        289.7190747154874,
+        507.5
+      ],
+      "method": "Mean planted sole contacts, relaxed idle",
+      "factor": 0.18,
+      "origin": [
+        64,
+        106
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 3,
+      "heading": "nw",
+      "state": "standing",
+      "pivot": [
+        332.9557829027224,
+        499
+      ],
+      "method": "Mean planted sole contacts, relaxed idle",
+      "factor": 0.18,
+      "origin": [
+        64,
+        106
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 4,
+      "heading": "ne",
+      "state": "running",
+      "pivot": [
+        204,
+        324.3208308740345
+      ],
+      "method": "Source pelvis/sash landmark plus shared-model pelvis-to-ground projection",
+      "factor": 0.27,
+      "origin": [
+        64,
+        106
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 5,
+      "heading": "se",
+      "state": "running",
+      "pivot": [
+        205,
+        385.3208308740345
+      ],
+      "method": "Source pelvis/sash landmark plus shared-model pelvis-to-ground projection",
+      "factor": 0.27,
+      "origin": [
+        64,
+        106
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 6,
+      "heading": "sw",
+      "state": "running",
+      "pivot": [
+        228,
+        383.3208308740345
+      ],
+      "method": "Source pelvis/sash landmark plus shared-model pelvis-to-ground projection",
+      "factor": 0.27,
+      "origin": [
+        64,
+        106
+      ],
+      "clipped": 0
+    },
+    {
+      "frame": 7,
+      "heading": "nw",
+      "state": "running",
+      "pivot": [
+        212,
+        337.3208308740345
+      ],
+      "method": "Source pelvis/sash landmark plus shared-model pelvis-to-ground projection",
+      "factor": 0.27,
+      "origin": [
+        64,
+        106
+      ],
+      "clipped": 0
+    }
+  ]
+}
