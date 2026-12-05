@@ -17,6 +17,11 @@
     "attack5",
     "attack6"
   ],
-  "status": "local visual candidate",
-  "runtime": "Baked geometry; original instanced unified GPU shadow pass; no skinning or 3D animation evaluation; no foot-contact ellipses"
+  "status": "user-approved for integration",
+  "runtime": "Baked geometry; original instanced unified GPU shadow pass; no skinning or 3D animation evaluation; no foot-contact ellipses",
+  "approval": {
+    "date": "2026-12-05",
+    "evidence": "User reviewed playable Lab and requested: simplified model shadows. Let\u2019s get that in. I guess it looks fine",
+    "scope": "The exact11-part candidate shown in the playable Lab, with existing pose scale and registration."
+  }
 }

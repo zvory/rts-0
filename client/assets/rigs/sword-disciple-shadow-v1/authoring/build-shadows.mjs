@@ -1,6 +1,6 @@
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {createRequire}from'node:module';
 const require=createRequire(new URL('../../../../../package.json',import.meta.url)),puppeteer=require('puppeteer-core'),{PNG}=require('pngjs');
-const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),rigs=path.resolve(root,'..'),three='/tmp/cultivator-human-mannequins/tools/node_modules/three';
+const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),rigs=path.resolve(root,'..'),three=process.env.RTS_ART_THREE_DIR||path.dirname(require.resolve('three/package.json'));
 const html=`<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
 import * as T from'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(640,640);renderer.setPixelRatio(1);renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
