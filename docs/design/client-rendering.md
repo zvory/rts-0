@@ -753,3 +753,8 @@ fallbacks. Last-reference teardown releases the shared texture. Old weapon emble
 rectangular/silhouette shadows are suppressed for these loaded sprites. This preserves the
 reviewed appearance; a physical cast-shadow redesign remains separate visual work. Health bars
 follow the registered visible envelope and the same upright projection as the body when tilted.
+
+The selected balanced-workshop Gun Works revision uses `gun-balanced-v1`: larger
+presses and visible lathe/tooling replace the A1 interior. It preserves the reviewed
+118-world-pixel roof span, four-pixels-per-unit packing, 208-world-pixel procedural
+soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.

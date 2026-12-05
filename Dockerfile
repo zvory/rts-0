@@ -73,7 +73,7 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/military-buildings-v1/barracks/atlas.png \
     && test -s ./client/assets/rigs/military-buildings-v1/training/atlas.png \
     && test -s ./client/assets/rigs/industrial-buildings-v1/vehicle-a1/atlas.png \
-    && test -s ./client/assets/rigs/industrial-buildings-v1/gun-a1/atlas.png \
+    && test -s ./client/assets/rigs/industrial-buildings-v1/gun-balanced-v1/atlas.png \
     && test -s ./client/assets/rigs/industrial-buildings-v1/engineering-a1/atlas.png \
     && test -s ./client/assets/rigs/cultivator-nexus/nexus-atlas.png \
     && test -s ./client/assets/rigs/three-dao-pavilion/pavilion-atlas.png \
