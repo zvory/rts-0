@@ -206,6 +206,14 @@ fn lobby_summary_includes_live_normal_rooms_as_non_joinable() {
     assert_eq!(summary.join_state, LobbyJoinState::InGame);
 }
 
+fn occupancy(task: &RoomTask) -> crate::lobby::PlayerOccupancy {
+    let (reply, mut response) = tokio::sync::oneshot::channel();
+    task.answer_query(crate::lobby::RoomQuery::Occupancy(reply));
+    response
+        .try_recv()
+        .expect("room should answer the occupancy query")
+}
+
 #[test]
 fn player_occupancy_counts_connected_humans_by_phase() {
     use crate::lobby::PlayerOccupancy;
@@ -215,7 +223,7 @@ fn player_occupancy_counts_connected_humans_by_phase() {
     assert_eq!(task.ai_players.len(), 1, "AI seat should be filled");
     add_test_room_spectator(&mut task, 99);
     assert_eq!(
-        task.player_occupancy(),
+        occupancy(&task),
         PlayerOccupancy {
             in_lobby: 2,
             in_game: 0
@@ -224,12 +232,12 @@ fn player_occupancy_counts_connected_humans_by_phase() {
     );
 
     task.match_countdown_deadline = Some(TokioInstant::now() + Duration::from_secs(3));
-    assert_eq!(task.player_occupancy().in_lobby, 2);
+    assert_eq!(occupancy(&task).in_lobby, 2);
 
     let players = replay_test_players(2);
     task.phase = Phase::InGame(Box::new(replay_test_game(&players, 0)));
     assert_eq!(
-        task.player_occupancy(),
+        occupancy(&task),
         PlayerOccupancy {
             in_lobby: 0,
             in_game: 2
@@ -237,7 +245,7 @@ fn player_occupancy_counts_connected_humans_by_phase() {
     );
 
     task.on_leave(99);
-    assert_eq!(task.player_occupancy().in_game, 1);
+    assert_eq!(occupancy(&task).in_game, 1);
 }
 
 #[test]

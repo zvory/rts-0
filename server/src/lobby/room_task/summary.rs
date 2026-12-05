@@ -1,5 +1,6 @@
 use super::super::{
     map_catalog::active_slot_cap, LobbyJoinState, LobbySummary, LobbySummaryPhase, PlayerOccupancy,
+    RoomQuery,
 };
 use super::types::{Phase, RoomMode};
 use super::RoomTask;
@@ -27,20 +28,16 @@ impl RoomTask {
         }
     }
 
-    /// Connected humans in this room (players and spectators). A pre-match countdown still
-    /// counts as lobby; a live match, replay playback, or branch staging counts as in game.
-    pub(super) fn player_occupancy(&self) -> PlayerOccupancy {
-        let connected = self.players.len();
-        match self.phase {
-            Phase::Lobby => PlayerOccupancy {
-                in_lobby: connected,
-                in_game: 0,
-            },
-            Phase::InGame(_) | Phase::ReplayViewer(_) | Phase::BranchStaging(_) => {
-                PlayerOccupancy {
-                    in_lobby: 0,
-                    in_game: connected,
-                }
+    /// Answer a lobby-wide read-only query. Occupancy counts connected humans (players and
+    /// spectators); a pre-match countdown still counts as lobby.
+    pub(super) fn answer_query(&self, query: RoomQuery) {
+        match query {
+            RoomQuery::Summary(reply) => {
+                let _ = reply.send(self.lobby_summary());
+            }
+            RoomQuery::Occupancy(reply) => {
+                let started = !matches!(self.phase, Phase::Lobby);
+                let _ = reply.send(PlayerOccupancy::for_room(self.players.len(), started));
             }
         }
     }

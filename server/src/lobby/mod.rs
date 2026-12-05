@@ -82,7 +82,7 @@ pub use connection::{
 use dev_replay::{load_replay_artifact, room_mode_for};
 pub use match_history_writes::MatchHistoryWriteWaitResult;
 pub use replay_validation::faction_loadout_incompatibility_reason as replay_faction_loadout_incompatibility_reason;
-pub use room_queries::PlayerOccupancy;
+pub use room_queries::{PlayerOccupancy, RoomQuery};
 use room_task::{RoomMode, RoomTask};
 pub(crate) use snapshots::compact_snapshot_for_wire;
 
@@ -392,14 +392,8 @@ impl ShutdownFinalizeSummary {
 /// Internal message from a connection (or the lobby) to a room task. The room task is the
 /// only consumer; see module docs.
 pub enum RoomEvent {
-    /// Ask the room task to produce a browser-safe public summary. Internal rooms answer `None`.
-    Summary {
-        reply: tokio::sync::oneshot::Sender<Option<LobbySummary>>,
-    },
-    /// Ask the room task how many humans are connected and whether its match has started.
-    Occupancy {
-        reply: tokio::sync::oneshot::Sender<PlayerOccupancy>,
-    },
+    /// Ask the room task a read-only question for the lobby browser or server status.
+    Query(RoomQuery),
     /// A player joins this room. `msg_tx` is the connection's outbound sink. `ack` carries the
     /// accept/reject decision back to the connection: `true` once the player is actually in the
     /// room, `false` if the join was rejected (duplicate, or mid-match). The connection must not

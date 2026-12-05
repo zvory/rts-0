@@ -20,7 +20,30 @@ pub struct PlayerOccupancy {
     pub in_game: usize,
 }
 
+/// A read-only question the lobby asks one room task, answered from the room's own state.
+pub enum RoomQuery {
+    /// Browser-safe public summary; internal rooms answer `None`.
+    Summary(oneshot::Sender<Option<LobbySummary>>),
+    /// Connected humans, split by whether the room's match (or replay) has started.
+    Occupancy(oneshot::Sender<PlayerOccupancy>),
+}
+
 impl PlayerOccupancy {
+    /// One room's connected humans: all in lobby before its match starts, all in game after.
+    pub(super) fn for_room(connected: usize, match_started: bool) -> Self {
+        if match_started {
+            Self {
+                in_lobby: 0,
+                in_game: connected,
+            }
+        } else {
+            Self {
+                in_lobby: connected,
+                in_game: 0,
+            }
+        }
+    }
+
     fn add(self, other: Self) -> Self {
         Self {
             in_lobby: self.in_lobby + other.in_lobby,
@@ -34,7 +57,7 @@ impl Lobby {
     /// on a stuck room. Dead, busy, timed-out, and internal rooms are omitted.
     pub async fn summaries(&self) -> Vec<LobbySummary> {
         let mut summaries: Vec<LobbySummary> = self
-            .ask_every_room(|reply| RoomEvent::Summary { reply })
+            .ask_every_room(RoomQuery::Summary)
             .await
             .into_iter()
             .flatten()
@@ -52,18 +75,18 @@ impl Lobby {
     /// Connected humans across every room, for the public server-status endpoint. Like
     /// `summaries`, a room that is busy or does not answer in time is not counted.
     pub async fn player_occupancy(&self) -> PlayerOccupancy {
-        self.ask_every_room(|reply| RoomEvent::Occupancy { reply })
+        self.ask_every_room(RoomQuery::Occupancy)
             .await
             .into_iter()
             .flatten()
             .fold(PlayerOccupancy::default(), PlayerOccupancy::add)
     }
 
-    /// Send one query event to every room and gather the answers; `None` marks a room whose
-    /// queue was full or closed, or that did not reply within `ROOM_QUERY_TIMEOUT`.
+    /// Send one query to every room and gather the answers; `None` marks a room whose queue was
+    /// full or closed, or that did not reply within `ROOM_QUERY_TIMEOUT`.
     async fn ask_every_room<T>(
         &self,
-        event: impl Fn(oneshot::Sender<T>) -> RoomEvent,
+        query: impl Fn(oneshot::Sender<T>) -> RoomQuery,
     ) -> Vec<Option<T>> {
         let handles: Vec<RoomHandle> = {
             let rooms = self.rooms.lock().await;
@@ -71,7 +94,10 @@ impl Lobby {
         };
         let requests = handles.into_iter().map(|handle| {
             let (reply, response) = oneshot::channel();
-            let sent = handle.event_tx.try_send(event(reply)).is_ok();
+            let sent = handle
+                .event_tx
+                .try_send(RoomEvent::Query(query(reply)))
+                .is_ok();
             async move {
                 if !sent {
                     return None;
