@@ -424,6 +424,9 @@ does not affect the assignment. This spreads variants through neighboring trees 
 saved map doodad types, species, positions, forest boundaries, gameplay or wire vocabulary.
 `DoodadLayer` loads all fifteen sprites and matching caster atlases, tracks readiness, updates
 variant-specific anchors/sizes and canopy indexing on assignment, and releases resources at teardown.
+Byte-identical oak, spruce, alder and birch card inputs share the original atlas URL and one
+decode per renderer. Each variant retains its own model scale and generated shadow texture;
+readiness remains tracked per model, and shared input textures are released once at teardown.
 The root-to-crown normalization/provenance and user approval hashes live in
 `client/assets/doodads/trees-v3/`; all variants retain 6,400 square world pixels of normalized canopy
 coverage. The four upright cards plus top card approximate volume rather than exact painted leaves.
