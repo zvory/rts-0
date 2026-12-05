@@ -408,12 +408,26 @@ small canopy overhang; this is approximate boundary fitting rather than alpha cl
 Tree sprites use five normalized species (oak, Scots pine, Norway spruce, alder, silver birch),
 with equal alpha-weighted canopy area and retained deterministic size variation. Static tree
 shadows project four upright cutout cards and one horizontal card onto flat ground using the map
-sun. The five shared species textures are rebuilt only when the sun changes, readiness-tracked,
+sun. The fifteen shared species/variant caster textures are rebuilt only when the sun changes, readiness-tracked,
 and released with the renderer. Opaque tree silhouettes share an isolated ground-layer container:
 its combined coverage receives a modest 1.5-screen-pixel blur followed by one 32% opacity filter,
 so overlapping trees do not repeatedly darken the same ground. Both filters are renderer-owned
 and destroyed at teardown. Shadow extents participate in culling. These shadows do not yet
 intersect elevated terrain; canopies retain the existing shared world-Y depth and fog policy.
+
+Each species now has three user-approved painted appearances: the existing original plus two
+alternates. Oak, spruce, alder and birch alternates use the original unrotated model guides with
+fuller crowns and short visible trunk bases; the pine pair retains its reviewed rotated models.
+`tree_variants.js` assigns variants when doodads are replaced/patched, sorting foreground roots
+first and minimizing proximity to the same appearance within each species. Input record order
+does not affect the assignment. This spreads variants through neighboring trees without changing
+saved map doodad types, species, positions, forest boundaries, gameplay or wire vocabulary.
+`DoodadLayer` loads all fifteen sprites and matching caster atlases, tracks readiness, updates
+variant-specific anchors/sizes and canopy indexing on assignment, and releases resources at teardown.
+The root-to-crown normalization/provenance and user approval hashes live in
+`client/assets/doodads/trees-v3/`; all variants retain 6,400 square world pixels of normalized canopy
+coverage. The four upright cards plus top card approximate volume rather than exact painted leaves.
+
 
 Within Pixi's fog-gated world, tree canopies and unit body/overlay/effect containers share
 back-to-front world-Y ordering; tree understory and shadows remain below them, while selection, HP and private carried-item rosettes,

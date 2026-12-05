@@ -1,0 +1,20 @@
+{
+  "id": "pine-3",
+  "species": "pine",
+  "variant": 3,
+  "rotationDegrees": 240,
+  "prompt": "Use case: stylized-concept\nAsset type: single transparent painted RTS tree sprite, alternate candidate 3 of 3.\nSubject: Scots pine with reddish orange-brown bark, irregular airy umbrella-like needle clusters; distinct from spruce.\nImage 1 is the PRIMARY geometry and camera reference: an existing short-trunk tree model rotated 240 degrees about its vertical axis. Follow its different branching arrangement, asymmetry, canopy footprint and low trunk. Image 2 is the EXISTING approved same-species tree STYLE reference only. Create a visibly distinct alternate of this same species, not a duplicate of Image 2. Match Image 2's painted early-3D RTS raster style, natural summer palette, leaf/needle rendering, bark character and lighting softness. Let the rotated geometry determine the silhouette and visible branches; change small foliage cluster arrangements to break repetition while preserving species identity and scale.\nCamera: orthographic, 55 degrees above horizontal ground (35 degrees from vertical/top-down), zero roll. Show the crown's upper surface and front. Keep the exposed lower trunk very SHORT, foliage starting low near the grounded root, matching the geometry guide. Do not lengthen the stem or copy the original sprite's exact silhouette.\nOne complete tree only, centered and uncropped with generous transparent padding; genuinely transparent alpha background. Soft neutral daylight from upper left; gentle volume shading. Natural irregular foliage edge with small transparent gaps, coherent roots and connected branches. No ground, grass, cast shadow, scenery, text, watermark, border, checkerboard, halo or other trees. This is a fresh candidate, not visually approved.",
+  "referenced_image_paths": [
+    "/tmp/rts-worktrees/tree-variation-candidates/output/tree-variation-candidates/guides/pine-3.png",
+    "/tmp/rts-worktrees/tree-variation-candidates/client/assets/doodads/trees-v2/pine/source.png"
+  ],
+  "transparent_background": true,
+  "generator": "built-in image_gen",
+  "status": "candidate awaiting user visual approval",
+  "generatedSourcePath": "/Users/az/.codex/generated_images/01a2430b-0721-75f1-b548-e08815af5be3/exec-326e1d8a-5069-4b26-986e-fa5521f7d865.png",
+  "retainedFrom": "../tree-variation-candidates/pine-3",
+  "preservedReferences": [
+    "guide.png",
+    "../../trees-v2/pine/source.png"
+  ]
+}
