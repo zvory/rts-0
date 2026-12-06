@@ -536,7 +536,19 @@ if [ -n "\${CLAUDE_CODE_SESSION_ID:-}" ]; then
 fi
 case "\${CLAUDE_FIXTURE_FAILURE:-}" in
   json-limit) echo '{"is_error":true,"result":"You have hit your limit · resets 5pm"}'; exit 0 ;;
-  stderr-limit) echo "You've hit your limit · resets 5pm" >&2; exit 1 ;;
+  stderr-limit)
+    mkdir -p generated
+    printf 'fixture\n' > generated/fallback.txt
+    git add generated/fallback.txt
+    git commit -qm "Claude partially reviewed branch"
+    echo "You've hit your limit · resets 5pm" >&2
+    exit 1 ;;
+  json-errors-limit)
+    echo '{"is_error":true,"result":"Request failed","errors":["rate_limit_error"]}'
+    exit 1 ;;
+  failed-report)
+    echo '{"is_error":false,"structured_output":{"summary":"usage limit reached"}}'
+    exit 1 ;;
   auth) echo '{"is_error":true,"result":"Failed to authenticate"}'; exit 1 ;;
 esac
 report="$(mktemp)"
@@ -683,10 +695,11 @@ done
   assert.deepEqual(fs.readdirSync(oversizedVerificationTmp), [], "oversized verification must clean up its stable helper copy");
 
   run("git", ["checkout", "main"], { cwd: workPath });
-  run("git", ["checkout", "-b", "zvorygin/quality-report-body"], { cwd: workPath });
-  for (const failure of ["json-limit", "stderr-limit", "auth"]) {
+  run("git", ["checkout", "-b", "zvorygin/quality-fallback"], { cwd: workPath });
+  for (const failure of ["json-limit", "json-errors-limit", "auth", "failed-report", "stderr-limit"]) {
     const reportFile = path.join(tempRoot, `review-${failure}.json`);
     const codexMarker = path.join(tempRoot, `codex-${failure}`);
+    const promptFile = path.join(tempRoot, `prompt-${failure}.txt`);
     const review = spawnSync("node", [
       "scripts/adversarial-quality-pass.mjs", "--report-file", reportFile,
     ], {
@@ -695,12 +708,13 @@ done
       env: testEnv({
         CLAUDE_FIXTURE_FAILURE: failure,
         CODEX_CALLED_MARKER: codexMarker,
+        AGENT_CODEX_PROMPT_CAPTURE: promptFile,
         PATH: `${binPath}:${process.env.PATH}`,
       }),
     });
-    if (failure === "auth") {
+    if (failure === "auth" || failure === "failed-report") {
       assert.equal(review.status, 1);
-      assert.match(review.stderr, /Failed to authenticate/);
+      assert.match(review.stderr, failure === "auth" ? /Failed to authenticate/ : /claude exited 1/);
       assert.equal(fs.existsSync(codexMarker), false);
       assert.equal(fs.existsSync(reportFile), false);
     } else {
@@ -708,9 +722,16 @@ done
       assert.match(review.stdout, /Claude reached a usage limit; retrying with Codex/);
       assert.equal(fs.readFileSync(codexMarker, "utf8"), "codex called\n");
       assert.equal(JSON.parse(fs.readFileSync(reportFile, "utf8")).verdict, "improved");
+      if (failure === "stderr-limit") {
+        const prompt = fs.readFileSync(promptFile, "utf8");
+        assert.match(prompt, /Raw-content exclusions:\ngenerated\/fallback\.txt\n/);
+        assert.match(prompt, /staged, unstaged, and untracked/);
+      }
     }
   }
 
+  run("git", ["checkout", "main"], { cwd: workPath });
+  run("git", ["checkout", "-b", "zvorygin/quality-report-body"], { cwd: workPath });
   fs.appendFileSync(path.join(workPath, "README.md"), "implementation branch docs change\n");
   fs.writeFileSync(path.join(workPath, "--implementation.rs"), "branch change\n");
   fs.mkdirSync(path.join(workPath, "server", "src"), { recursive: true });

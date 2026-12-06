@@ -483,6 +483,14 @@ function claudeFailure(message) {
   return usageLimit.test(message) ? new ClaudeUsageLimitError(message) : new Error(message);
 }
 
+function claudeErrorDetail(result) {
+  return [
+    result.result,
+    ...(Array.isArray(result.errors) ? result.errors : []),
+  ].filter((value) => typeof value === "string" && value.trim()).join("\n")
+    || result.subtype || "unknown error";
+}
+
 // Claude Code prints one JSON result object; the schema-conforming report is structured_output.
 export function claudeReportFromOutput(stdout) {
   let parsed;
@@ -492,8 +500,7 @@ export function claudeReportFromOutput(stdout) {
     throw new Error("Claude reviewer did not print a JSON result");
   }
   if (parsed.is_error) {
-    const detail = parsed.result || parsed.errors?.join("; ") || parsed.subtype || "unknown error";
-    throw claudeFailure(`Claude reviewer failed: ${cleanString(String(detail))}`);
+    throw claudeFailure(`Claude reviewer failed: ${claudeErrorDetail(parsed)}`);
   }
   if (parsed.structured_output && typeof parsed.structured_output === "object") {
     return JSON.stringify(parsed.structured_output);
@@ -688,10 +695,15 @@ class Runner {
     if (result.stderr) this.stderr.write(result.stderr);
     if (result.error) throw result.error;
     if (result.status !== 0) {
-      const detail = result.stderr?.trim() || result.stdout?.trim();
-      const failure = claudeFailure([result.stderr, result.stdout].filter(Boolean).join("\n"));
-      if (failure instanceof ClaudeUsageLimitError) throw failure;
-      throw new Error(`${command} exited ${result.status}${detail ? `: ${detail}` : ""}`);
+      let stdoutDetail = result.stdout?.trim();
+      try {
+        const parsed = JSON.parse(stdoutDetail);
+        stdoutDetail = parsed?.is_error ? claudeErrorDetail(parsed) : "";
+      } catch {
+        // Some CLI failures only emit a plain-text diagnostic.
+      }
+      const detail = [result.stderr?.trim(), stdoutDetail].filter(Boolean).join("\n");
+      throw claudeFailure(`${command} exited ${result.status ?? result.signal}${detail ? `: ${detail}` : ""}`);
     }
     return result.stdout;
   }
@@ -858,17 +870,20 @@ class Runner {
       reportFile,
       codexModel: options.codexModel,
     });
-    const buildReviewInvocation = (selection) => {
+    const buildReviewPrompt = (selection, priorFocusedVerification) => {
       const reviewInputs = collectReviewInputs({ repoRoot, baseRef: selection.reviewBase });
+      return renderPrompt({
+        baseRef: selection.reviewBase,
+        headRef: "HEAD",
+        reviewMode: selection.mode,
+        reviewedHead: selection.reviewedHead,
+        reviewInputs,
+        priorFocusedVerification,
+      });
+    };
+    const buildReviewInvocation = (selection) => {
       return {
-        prompt: renderPrompt({
-          baseRef: selection.reviewBase,
-          headRef: "HEAD",
-          reviewMode: selection.mode,
-          reviewedHead: selection.reviewedHead,
-          reviewInputs,
-          priorFocusedVerification: options.priorFocusedVerification,
-        }),
+        prompt: buildReviewPrompt(selection, options.priorFocusedVerification),
         reviewerCommand: options.reviewer === "claude" ? options.claudeCommand : options.codexCommand,
         reviewerArgs: options.reviewer === "claude"
           ? buildClaudeArgs({
@@ -947,13 +962,14 @@ class Runner {
         }
       }
       if (reviewer === "codex") {
-        const fallbackNote = options.reviewer === "claude"
-          ? "\nClaude's review stopped early. Include any staged, unstaged, and untracked changes it left in your review.\n"
-          : "";
+        const codexPrompt = options.reviewer === "claude"
+          ? buildReviewPrompt(selection)
+            + "\nClaude's review stopped early. Include any staged, unstaged, and untracked changes it left in your review. Apply the same raw-content exclusions to those changes before reading them.\n"
+          : prompt;
         this.runInherit(options.codexCommand, codexArgs(), {
           cwd: repoRoot,
           env: { [QUALITY_PASS_ENV]: "1" },
-          input: prompt + fallbackNote,
+          input: codexPrompt,
         });
       }
     } finally {
