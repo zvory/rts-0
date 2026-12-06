@@ -11,11 +11,13 @@ const baseUrl = process.env.RTS_URL || "http://127.0.0.1:8081/";
 const chrome = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const output = process.env.RTS_COUNTDOWN_ARTIFACTS || fs.mkdtempSync(path.join(os.tmpdir(), "rts-countdown-battlefield-"));
 const timeout = Number(process.env.RTS_COUNTDOWN_TIMEOUT_MS) || 30_000;
+// Exercise fractional OS/browser scaling, including floating-point error in Pixi renderer dimensions.
+const deviceScaleFactor = Number(process.env.RTS_COUNTDOWN_DPR) || 1.1;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const evidence = [];
 fs.mkdirSync(output, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: chrome, headless: "new", timeout: 60_000,
-  args: ["--no-sandbox", "--window-size=1440,900"], defaultViewport: { width: 1440, height: 900, deviceScaleFactor: 1 } });
+  args: ["--no-sandbox", "--window-size=1300,900"], defaultViewport: { width: 1300, height: 900, deviceScaleFactor } });
 const sessions = [];
 
 async function openClient(name, { holdAsset = false } = {}) {
@@ -316,7 +318,7 @@ try {
     globalThis.__beforeCountdownResize = { owner, world: owner.battlefield,
       renderer: owner.renderer, surface: owner.countdownSurface, workerCount: __countdownWorkers.length };
   });
-  await host.page.setViewport({ width: 1400, height: 860, deviceScaleFactor: 1 });
+  await host.page.setViewport({ width: 1400, height: 860, deviceScaleFactor });
   await host.page.waitForFunction(() => __countdownLog.loadReadiness.some(entry => entry.ready === false), { timeout });
   await waitForPreparation(host, 2);
   const resized = await host.page.evaluate(() => {
