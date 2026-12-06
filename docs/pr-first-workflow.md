@@ -69,7 +69,8 @@ found, changes made, verification, and remaining concerns for post-merge audit.
 CI requires the `adversarial-quality-pass` status on the final PR head. The normal source is
 `scripts/adversarial-quality-pass.mjs`, run by `scripts/agent-pr.sh`, which runs a headless
 Claude Code reviewer (`claude -p`, permission mode `auto`, structured JSON report) for non-Markdown
-branches. `--reviewer codex` (passed to the helper) restores the previous Codex CLI reviewer.
+branches. If Claude reports a usage or rate limit, the helper retries the review once with Codex.
+Pass `--reviewer codex` to the helper to use Codex directly.
 Manual verification is only a fallback when that helper cannot own the
 branch/status flow. In that case, inspect `origin/main..HEAD`, run focused checks, check for local
 state that could mask CI behavior, fix blockers, post the status, and record the evidence in the PR
