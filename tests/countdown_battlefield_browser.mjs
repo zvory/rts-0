@@ -8,6 +8,8 @@ import path from "node:path";
 import puppeteer from "puppeteer-core";
 
 const baseUrl = process.env.RTS_URL || "http://127.0.0.1:8081/";
+// Delay an actual starting-building texture; soil is generated locally and has no asset request.
+const delayedAssetPath = "/assets/rigs/resource-depot-warehouse-v1/atlas.png";
 const chrome = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const output = process.env.RTS_COUNTDOWN_ARTIFACTS || fs.mkdtempSync(path.join(os.tmpdir(), "rts-countdown-battlefield-"));
 const timeout = Number(process.env.RTS_COUNTDOWN_TIMEOUT_MS) || 30_000;
@@ -100,12 +102,12 @@ async function openClient(name, { holdAsset = false, deviceScaleFactor = 1 } = {
       else void request.continue().catch(() => {});
     });
     void client.send("Fetch.enable", { patterns: [{
-      urlPattern: "*resource-depot-dry-hardpack.png*", requestStage: "Request",
+      urlPattern: `*${delayedAssetPath}*`, requestStage: "Request",
     }] }).catch(() => {});
   });
   await page.setRequestInterception(true);
   page.on("request", request => {
-    if (hold && request.url().includes("/assets/terrain/resource-depot-dry-hardpack.png")) holdRequest(request);
+    if (hold && request.url().includes(delayedAssetPath)) holdRequest(request);
     else void request.continue().catch(() => {});
   });
   const url = new URL(baseUrl);

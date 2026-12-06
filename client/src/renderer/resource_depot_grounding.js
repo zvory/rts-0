@@ -1,7 +1,6 @@
 import { RESOURCE_DEPOT_SHADOW_PARTS } from './rigs/resource_depot_shadow_geometry.js';
 import { RESOURCE_DEPOT_MODEL_SCALE } from './rigs/resource_depot_visual_scale.js';
 import { drawResourceDepotShadow } from './resource_depot_shadow.js';
-import { drawResourceDepotDirtYard } from './resource_depot_dirt_yard.js';
 import { gfxEllipse, gfxFill, gfxNoFill, gfxStroke } from './native_graphics.js';
 
 // Support contacts share the registered building model and its approved visual scale.
@@ -26,7 +25,6 @@ export function drawResourceDepotGrounding(renderer, entity, alpha=1) {
   const sun=renderer._map?.sun;
   const cast=renderer._castShadowsEnabled!==false;
   const key=`depot-native-supports-v1|${RESOURCE_DEPOT_MODEL_SCALE}|${entity.x}|${entity.y}|${alpha}|${cast}|${sun?.azimuthDegrees}|${sun?.elevationDegrees}`;
-  drawResourceDepotDirtYard(renderer,entity,alpha);
   if(cast)drawResourceDepotShadow(renderer,entity);
   const g=renderer._staticSlot('buildingShadows',entity.id,key);
   g.position.set(0,0);
