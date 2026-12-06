@@ -527,7 +527,10 @@ fn observation_post_sees_through_buildings_but_respects_terrain_and_smoke() {
     let mut fog = Fog::new(map.width, map.height);
     fog.recompute(&[1, 2], &entities, &map);
     for tile in [(50, 41), (30, 41), (41, 50)] {
-        assert!(fog.is_visible(1, tile.0, tile.1), "behind building {tile:?}");
+        assert!(
+            fog.is_visible(1, tile.0, tile.1),
+            "behind building {tile:?}"
+        );
     }
 
     map.terrain[(35 * map.width + 41) as usize] = terrain::ROCK;
@@ -537,5 +540,8 @@ fn observation_post_sees_through_buildings_but_respects_terrain_and_smoke() {
     fog.recompute_with_smoke(&[1, 2], &entities, &map, &smokes);
     assert!(!fog.is_visible(1, 41, 30), "stone still blocks sight");
     assert!(!fog.is_visible(1, 50, 41), "smoke still blocks sight");
-    assert!(fog.is_visible(1, 30, 41), "buildings still do not block sight");
+    assert!(
+        fog.is_visible(1, 30, 41),
+        "buildings still do not block sight"
+    );
 }
