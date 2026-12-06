@@ -1,3 +1,4 @@
+import { maskBuildingSoil } from './building_soil_mask.js';
 import { loadWorkerSafeTexture } from './raster_primitives.js';
 
 // Exact lossless bake of the approved seed; the source lives in scripts/art/resource-depot-dirt-pixels.mjs.
@@ -54,5 +55,6 @@ export function drawResourceDepotDirtYard(renderer, entity, alpha = 1) {
   }
   g.rtsDirtMaterial.sprite.position.set(entity.x - EXTENT, entity.y - EXTENT);
   g.rtsDirtMaterial.sprite.alpha = alpha;
+  maskBuildingSoil(renderer, g, g.rtsDirtMaterial.sprite, entity, EXTENT * 2);
   g.rtsStaticRenderKey = key;
 }
