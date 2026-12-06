@@ -625,7 +625,9 @@ It admits one in-flight frame plus one latest pending frame. Replacing the pendi
 frame settles its exact id as `superseded`; durable decal messages have an independent retained
 lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
 `SelectionSceneV1`. Fixed capture cancels ordinary pending work, waits for its exact frame, and
-reads decoded RGBA from that same worker render task. Resize is held behind an in-flight frame and
+reads decoded RGBA from that same worker render task. Readback uses WebGL drawing-buffer
+dimensions for allocation, row stride and response metadata; Pixi screen sizes can retain
+fractional rounding error at non-integer display scales and are not pixel dimensions. Resize is held behind an in-flight frame and
 ordered before the next frame; reset and idempotent destroy discard every pending frame, selection,
 decal, capture, and resize record. Live, replay, spectator, Lab, stress, fixed capture, and Map
 Editor all use this same worker host. There is no Pixi flag, synchronous canvas, hidden renderer,

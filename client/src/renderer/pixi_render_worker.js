@@ -6,6 +6,7 @@ import {
   validateRenderWorkerResponse,
 } from "./worker_messages.js";
 import { PIXI_WORKER_URL, configurePixiForWorker, installPixiWorkerEnvironment } from "./worker_environment.js";
+import { readFramebufferPixels } from "./framebuffer_readback.js";
 import { compatibilityState, createWorkerPresentationState } from "./worker_rehydration.js";
 
 let renderer = null;
@@ -243,7 +244,7 @@ async function presentFrame(message) {
   if (gpuShadowTiming) response.gpuShadowTiming = gpuShadowTiming;
   const transfer = [];
   if (message.payload.capturePixels) {
-    const pixels = readPresentedPixels();
+    const pixels = readFramebufferPixels(renderer?.app?.renderer?.gl);
     response.rgba = pixels.rgba.buffer;
     response.width = pixels.width;
     response.height = pixels.height;
@@ -263,28 +264,13 @@ function capture(message) {
   };
   let transfer = [];
   if (message.payload.readPixels) {
-    const { rgba, width, height } = readPresentedPixels();
+    const { rgba, width, height } = readFramebufferPixels(renderer?.app?.renderer?.gl);
     payload.rgba = rgba.buffer;
     payload.width = width;
     payload.height = height;
     transfer = [rgba.buffer];
   }
   respond(RENDER_WORKER_RESPONSE.PRESENTED, message.generation, payload, transfer);
-}
-
-function readPresentedPixels() {
-  const gl = renderer?.app?.renderer?.gl;
-  const width = renderer?.app?.renderer?.width || 0;
-  const height = renderer?.app?.renderer?.height || 0;
-  if (!gl || width <= 0 || height <= 0) throw new Error("Pixi worker capture has no readable WebGL surface.");
-  const bottomUp = new Uint8Array(width * height * 4);
-  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, bottomUp);
-  const rgba = new Uint8Array(bottomUp.length);
-  const stride = width * 4;
-  for (let y = 0; y < height; y += 1) {
-    rgba.set(bottomUp.subarray(y * stride, (y + 1) * stride), (height - y - 1) * stride);
-  }
-  return { rgba, width, height };
 }
 
 function epochNow() {

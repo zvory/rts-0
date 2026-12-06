@@ -11,6 +11,9 @@ const baseUrl = process.env.RTS_URL || "http://127.0.0.1:8081/";
 const chrome = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const output = process.env.RTS_COUNTDOWN_ARTIFACTS || fs.mkdtempSync(path.join(os.tmpdir(), "rts-countdown-battlefield-"));
 const timeout = Number(process.env.RTS_COUNTDOWN_TIMEOUT_MS) || 30_000;
+// Exercise fractional scaling in solo coverage without increasing the GPU load
+// of the deliberately delayed two-client asset deadline scenario.
+const fractionalDpr = Number(process.env.RTS_COUNTDOWN_DPR) || 1.1;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const evidence = [];
 fs.mkdirSync(output, { recursive: true });
@@ -18,9 +21,12 @@ const browser = await puppeteer.launch({ executablePath: chrome, headless: "new"
   args: ["--no-sandbox", "--window-size=1440,900"], defaultViewport: { width: 1440, height: 900, deviceScaleFactor: 1 } });
 const sessions = [];
 
-async function openClient(name, { holdAsset = false } = {}) {
+async function openClient(name, { holdAsset = false, deviceScaleFactor = 1 } = {}) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
+  if (deviceScaleFactor !== 1) {
+    await page.setViewport({ width: 1300, height: 900, deviceScaleFactor });
+  }
   const hostThrottle = Number(process.env.RTS_COUNTDOWN_HOST_CPU_THROTTLE) || 1;
   if (name === "countdown-host" && hostThrottle > 1) {
     const cdp = await page.createCDPSession();
@@ -309,6 +315,9 @@ try {
     if (blocked.visualTime !== undefined) assert.equal(blocked.visualTime, 0);
     if (client === guest) assert.equal(blocked.ready, 0, "incomplete starting assets cannot acknowledge readiness");
   }
+  // The asset gate has proven it blocks GO beyond the countdown. Release it
+  // before waiting on another renderer so software WebGL has preparation budget.
+  await guest.release();
   await waitForPreparation(host);
   await host.page.evaluate(() => { globalThis.__countdownHoldReady = true; });
   await host.page.evaluate(() => {
@@ -332,7 +341,7 @@ try {
   assert.deepEqual(resized.dimensions, { width: 1400, height: 860 });
   await guest.released;
   await waitForPreparation(guest);
-  assert.ok(guest.assetGate.releasedAt - guest.assetGate.heldAt >= 8400, "real asset stayed delayed for eight seconds");
+  assert.ok(guest.assetGate.releasedAt >= checkAt, "real asset stayed delayed beyond the three-second countdown");
   assert.equal(await guest.page.evaluate(() => __countdownLog.transmittedReadiness.filter(entry => entry.ready).length), 0,
     "guest readiness stays withheld after assets finish loading");
   const waitingScreenshot = path.join(output, "countdown-waiting-for-assets.png");
@@ -347,7 +356,7 @@ try {
   await host.close(); await guest.close();
 
   // Solo + AI follows the same preparation and countdown contract.
-  const solo = await openClient("countdown-solo-ai");
+  const solo = await openClient("countdown-solo-ai", { deviceScaleFactor: fractionalDpr });
   await join(solo, `${room}-ai`);
   await chooseMap(solo);
   await solo.page.evaluate(() => __rts.net.addAi());

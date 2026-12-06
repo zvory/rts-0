@@ -26,6 +26,7 @@ runFrameProfilerContracts();
 await import("./client_contracts/frame_entity_contracts.mjs");
 await import("./client_contracts/presentation_frame_contracts.mjs");
 await import("./client_contracts/render_worker_message_contracts.mjs");
+await import("./client_contracts/framebuffer_readback_contracts.mjs");
 await import("./client_contracts/pixi_worker_host_contracts.mjs");
 await import("./client_contracts/renderer_preparation_slot_contracts.mjs");
 await import("./client_contracts/countdown_battlefield_contracts.mjs");
