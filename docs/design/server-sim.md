@@ -2159,7 +2159,9 @@ center-origin sight circle. The observer's absolute authored elevation adds one 
 levels, capped at four tiles, without any low-ground penalty or elevation-based occlusion; Scout
 Plane aerial sight remains independent of elevation. Building live fog stamps the whole building footprint plus `sight_tiles`
 outward from each footprint edge, so a building with 1-tile sight sees itself and the one-tile
-perimeter around its edges. Neutral resource nodes never stamp vision. Match setup marks the exact
+perimeter around its edges. Observation Posts instead use a center-origin circle with their
+base sight radius plus elevation bonus, ignoring building blockers while retaining terrain and
+smoke occlusion. Neutral resource nodes never stamp vision. Match setup marks the exact
 footprints of entity-backed neutral buildings authored into the map as explored for every player,
 without adding current visibility or a sight radius.
 

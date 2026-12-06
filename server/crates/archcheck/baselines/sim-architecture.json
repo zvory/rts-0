@@ -1,5 +1,5 @@
 {
-  "reason": "Shared smoke execution supports mortar flight and launch presentation without weapon reload",
+  "reason": "Observation Post fog regression coverage for circular range and building bypass while retaining terrain and smoke blockers",
   "line_counts": [
     {
       "path": "ability.rs",
@@ -195,7 +195,7 @@
     },
     {
       "path": "fog/tests.rs",
-      "lines": 273
+      "lines": 547
     },
     {
       "path": "ground_decal.rs",
