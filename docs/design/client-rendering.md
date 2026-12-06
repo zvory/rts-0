@@ -187,13 +187,12 @@ Experimental Kriegsia resource depots use the user-approved slab-free warehouse 
 in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
 occupy separate frames, so only painted surfaces receive team tint. The body is scaled
 384/368 around its registered ground anchor; the gameplay footprint remains 128×128 world
-pixels. A shared lossless bake of the procedural dry-hardpack texture covers the footprint with broken margins
-only on grass and sand (DIRT_C), clipped tile by tile at road and other terrain boundaries. Model-derived support contacts and sun-projected boxes replace the
+pixels. The depot uses the same procedural soil material as the other raster buildings, resized with
+its body and clipped tile by tile to grass and sand (DIRT_C) inside map bounds. Model-derived support contacts and sun-projected boxes replace the
 rectangular footprint shadow. The shadow receiver is flat ground; geometry and contacts
-share the body's calibrated model scale. Each renderer loads one soil texture before match readiness,
-reuses it across entity-pool churn, and releases it during renderer teardown. The fixed-seed source
-and reproducible PNG bake live in `scripts/art/resource-depot-dirt-pixels.mjs` and
-`scripts/art/bake-resource-depot-dirt.mjs`. Cultivator depots keep their Nexus art.
+share the body's calibrated model scale. All six building kinds share one generated soil texture per renderer, released when its last
+entity slot is destroyed. The former depot hardpack generator and bake remain historical
+provenance only; the runtime has no depot-only soil loader or texture. Cultivator depots keep their Nexus art.
 
 Experimental tank traps select the user-approved grounded four-view atlas in
 `client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
@@ -807,10 +806,15 @@ assembly suspended separately above the wheeled carriage; engineering keeps the 
 A1 lab and geodesic dome. Generation prompts, ordered reference copies, hashes, editable models
 and the exact approval statement accompany the sources.
 
-All five military/industrial rasters share one procedural track-free soil texture per renderer.
+All five military/industrial rasters and Kriegsia resource depots share one procedural
+track-free soil texture per renderer through `building_soil.js`.
 Soil is clipped tile by tile to grass and sand (DIRT_C); roads and all other terrain
-remain uncovered even beneath a yard fringe. Their ground spans are 160/176 world pixels for barracks/training centre, and 256/208/224 for
-vehicle works/gun works/engineering complex, including transparent margins. Completed, ready
+remain uncovered even beneath a yard fringe. Their original ground spans (160/176 world pixels for barracks/training centre and
+256/208/224 for vehicle works/gun works/engineering complex, including transparent margins)
+are multiplied by the same relative scale as each calibrated body. The shared building
+calibration keeps body and soil sizes coupled. Depot soil similarly scales its original
+224-pixel span by the body’s change from its historical 1.32 registration. All soil masks
+are clipped to the map’s tile bounds, including at every edge and corner. Completed, ready
 rasters receive the soil with ordinary body opacity; construction and loading keep existing
 fallbacks. Last-reference teardown releases the shared texture. Old weapon emblems and generic
 rectangular/silhouette shadows are suppressed for these loaded sprites. This preserves the

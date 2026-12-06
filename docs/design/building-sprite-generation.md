@@ -83,7 +83,8 @@ fallback behavior. Document receiver limitations: the depot example projects ont
 not arbitrary terrain heights.
 
 The depot examples are `scripts/art/build-resource-depot-shadow.mjs` and
-`client/src/renderer/resource_depot_{grounding,shadow,dirt_yard}.js`. Share expensive reusable
+`client/src/renderer/resource_depot_{grounding,shadow}.js` and the shared
+`client/src/renderer/building_soil.js`. Share expensive reusable
 ground textures within a renderer, and release textures/caches through entity and match
 teardown. Do not generate a new large noise texture for every building or every frame.
 
