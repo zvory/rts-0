@@ -127,7 +127,6 @@ export const METHAMPHETAMINES_PANZERFAUST_WINDUP_TICKS = 12;
 export const METHAMPHETAMINES_RESEARCH_TICKS = TICK_HZ * 40;
 export const DAO_RESEARCH_TICKS = TICK_HZ * 40;
 export const PANZERFAUSTS_RESEARCH_TICKS = TICK_HZ * 20;
-export const FORTIFICATIONS_RESEARCH_TICKS = TICK_HZ * 20;
 export const ENTRENCHMENT_RESEARCH_TICKS = TICK_HZ * 20;
 export const ENTRENCHMENT_DIG_IN_TICKS = TICK_HZ * 3;
 export const ENTRENCHMENT_RANGE_BONUS_TILES = 1;
@@ -745,7 +744,7 @@ export const UPGRADES = Object.freeze({
   }),
   [UPGRADE.FORTIFICATIONS]: Object.freeze({
     upgrade: UPGRADE.FORTIFICATIONS, label: "Fortifications", icon: "FORT",
-    cost: Object.freeze({ steel: 150, oil: 75 }), researchTicks: FORTIFICATIONS_RESEARCH_TICKS,
+    cost: Object.freeze({ steel: 150, oil: 75 }), researchTicks: TICK_HZ * 20,
     description: "Unlocks Barbed Wire, Tank Traps, and Observation Posts.",
     researchedAt: KIND.TRAINING_CENTRE,
   }),
