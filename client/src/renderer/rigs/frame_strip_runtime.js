@@ -360,7 +360,8 @@ class FrameStripUnitInstance {
     this.container.visible = true;
     this.container.alpha = (renderContext.shotRevealAlpha ?? options.alpha ?? 1)
       * (this.silhouetteShadow ? 0.25 : 1);
-    const ground = isDirectionalInfantryStrip(this.strip) ? infantryGroundAnchor(entity, renderContext) : entity;
+    const ground = isDirectionalInfantryStrip(this.strip)
+      ? infantryGroundAnchor(entity, renderContext, this.strip) : entity;
     this.groundAnchor = ground;
     setPoint(this.container.position,
       finite(ground.x, 0) + finite(options.shadowOffset?.x, 0),
