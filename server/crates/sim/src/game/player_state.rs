@@ -92,6 +92,11 @@ impl PlayerState {
         }
     }
 
+    pub(crate) fn has_build_upgrade(&self, kind: EntityKind) -> bool {
+        crate::rules::economy::required_build_upgrade(kind)
+            .is_none_or(|upgrade| self.has_upgrade(upgrade))
+    }
+
     pub(crate) fn has_upgrade(&self, upgrade: UpgradeKind) -> bool {
         self.upgrades.contains(&upgrade)
     }

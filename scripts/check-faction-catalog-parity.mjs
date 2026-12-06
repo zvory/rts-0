@@ -45,6 +45,7 @@ import {
   ENTRENCHMENT_DIRECT_DAMAGE_REDUCTION,
   ENTRENCHMENT_RANGE_BONUS_TILES,
   ENTRENCHMENT_RESEARCH_TICKS,
+  FORTIFICATIONS_RESEARCH_TICKS,
   ENTRENCHMENT_TRENCH_RADIUS_TILES,
   EKAT_CONSUME_GOLEM_RANGE_TILES,
   EKAT_LINE_SHOT_COOLDOWN_TICKS,
@@ -260,6 +261,7 @@ const EXPECTED_UNIT_STAT_FIELDS = Object.freeze([
   "supply",
 ]);
 const EXPECTED_BUILDING_STAT_FIELDS = Object.freeze([
+  "upgradeRequires",
   "buildTicks",
   "cost",
   "footH",
@@ -695,6 +697,7 @@ for (const [kind, expected] of Object.entries(rustClientConfig.unitStats)) {
   assert.deepEqual(clientStats.cost, expected.cost, `${kind} cost mirrors Rust rules`);
   assert.equal(clientStats.supply, expected.supply, `${kind} supply mirrors Rust rules`);
   assert.equal(clientStats.buildTicks, expected.buildTicks, `${kind} build ticks mirror Rust rules`);
+  if (Object.hasOwn(expected, "upgradeRequires")) assert.equal(clientStats.upgradeRequires ?? null, expected.upgradeRequires, `${kind} build upgrade mirrors Rust rules`);
 }
 
 assertSortedObjectKeys(
@@ -718,6 +721,7 @@ for (const [kind, expected] of Object.entries(rustClientConfig.buildingStats)) {
   assert.equal(clientStats.sight, expected.sight, `${kind} sight mirrors Rust rules`);
   assert.deepEqual(clientStats.cost, expected.cost, `${kind} cost mirrors Rust rules`);
   assert.equal(clientStats.buildTicks, expected.buildTicks, `${kind} build ticks mirror Rust rules`);
+  if (Object.hasOwn(expected, "upgradeRequires")) assert.equal(clientStats.upgradeRequires ?? null, expected.upgradeRequires, `${kind} build upgrade mirrors Rust rules`);
 }
 
 assert.deepEqual(
@@ -766,6 +770,7 @@ const clientUpgradeResearchTicks = {
   [UPGRADE.METHAMPHETAMINES]: METHAMPHETAMINES_RESEARCH_TICKS,
   [UPGRADE.PANZERFAUSTS]: PANZERFAUSTS_RESEARCH_TICKS,
   [UPGRADE.ENTRENCHMENT]: ENTRENCHMENT_RESEARCH_TICKS,
+  [UPGRADE.FORTIFICATIONS]: FORTIFICATIONS_RESEARCH_TICKS,
   [UPGRADE.ARTILLERY_UNLOCK]: ARTILLERY_UNLOCK_RESEARCH_TICKS,
   [UPGRADE.BALLISTIC_TABLES]: BALLISTIC_TABLES_RESEARCH_TICKS,
   [UPGRADE.TANK_UNLOCK]: TANK_UNLOCK_RESEARCH_TICKS,

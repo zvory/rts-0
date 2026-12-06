@@ -23,5 +23,5 @@ implementation and reasonable assumptions in the task request.
   Ordinary fog and neutral-obstacle damage/death projection rules apply; no new events.
 - Uses the selected tangled-barrier PNG with neutral steel/wood colors. Dedicated audio remains
   deferred; standard construction audio is reused.
-- Player note: Engineers can build Barbed Wire after a Training Centre for 2 steel per tile in
+- Player note: Engineers can build Barbed Wire after a Training Centre and Fortifications research for 2 steel per tile in
   3 seconds; it slows infantry and mortars by 30% and deals 10 damage on entry, including allies.

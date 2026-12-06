@@ -667,6 +667,7 @@ function buildAvailability(ctx, kind, resources) {
 function buildDisabledReason(ctx, kind, resources) {
   const st = STATS[kind];
   if (!st) return "";
+  if (st.upgradeRequires && !(ctx.upgrades || []).includes(st.upgradeRequires)) return `Requires ${UPGRADES[st.upgradeRequires]?.label || st.upgradeRequires}`;
   const missing = buildRequirementsAvailable(ctx, kind)
     ? null : requirementsOf(st).find((req) => !playerHasCompleteKind(ctx, req));
   if (missing) return `Requires ${STATS[missing]?.label || missing}`;
@@ -678,6 +679,7 @@ function buildDisabledReason(ctx, kind, resources) {
 }
 
 function buildRequirementsAvailable(ctx, kind) {
+  if (STATS[kind]?.upgradeRequires && !(ctx.upgrades || []).includes(STATS[kind].upgradeRequires)) return false;
   const required = requirementsOf(STATS[kind]);
   if (required.every((req) => playerHasCompleteKind(ctx, req))) return true;
   return (ctx.selection || []).some((worker) => {

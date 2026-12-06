@@ -201,6 +201,7 @@ pub mod lobby_kinds {
 pub mod upgrades {
     pub const METHAMPHETAMINES: &str = "methamphetamines";
     pub const PANZERFAUSTS: &str = "panzerfausts";
+    pub const FORTIFICATIONS: &str = "fortifications";
     pub const ENTRENCHMENT: &str = "entrenchment";
     pub const ANTI_TANK_GUN_UNLOCK: &str = "anti_tank_gun_unlock";
     pub const TANK_UNLOCK: &str = "tank_unlock";
@@ -605,6 +606,7 @@ const UPGRADE_CODES: &[(&str, u8)] = &[
     (upgrades::ARTILLERY_UNLOCK, 4),
     (upgrades::BALLISTIC_TABLES, 7),
     (upgrades::ENTRENCHMENT, 8),
+    (upgrades::FORTIFICATIONS, 22),
     (upgrades::TANK_PLUS, 13),
     (upgrades::MORTAR_AUTOCAST, 5),
     (upgrades::SMOKE_PLUS, 9),

@@ -68,6 +68,15 @@ pub fn build_requirement_met_for_faction(
     })
 }
 
+/// Completed research required for defensive construction.
+pub fn required_build_upgrade(kind: EntityKind) -> Option<UpgradeKind> {
+    match kind {
+        EntityKind::TankTrap | EntityKind::BarbedWire | EntityKind::ObservationPost =>
+            Some(UpgradeKind::Fortifications),
+        _ => None,
+    }
+}
+
 /// Whether a unit's training tech has been unlocked by completed buildings.
 pub fn train_requirement_met(
     unit_kind: EntityKind,

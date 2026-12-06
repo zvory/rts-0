@@ -55,7 +55,8 @@ pub(crate) fn construction_system(
             .find(|p| p.id == owner)
             .map(|p| p.faction_id.as_str())
             .unwrap_or(rules::faction::DEFAULT_FACTION_ID);
-        if config::building_stats(kind).is_none()
+        if !players.iter().any(|p| p.id == owner && p.has_build_upgrade(kind))
+            || config::building_stats(kind).is_none()
             || !rules::economy::build_requirement_met_for_faction(
                 owner_faction,
                 kind,
@@ -492,7 +493,8 @@ pub(crate) fn pending_spending(
         let Some(player) = players.iter().find(|player| player.id == builder.owner) else {
             continue;
         };
-        if unattended_site_for_build_intent(map, entities, player.id, kind, tx, ty).is_some()
+        if !player.has_build_upgrade(kind)
+            || unattended_site_for_build_intent(map, entities, player.id, kind, tx, ty).is_some()
             || config::building_stats(kind).is_none()
             || !rules::economy::build_requirement_met_for_faction(
                 &player.faction_id,

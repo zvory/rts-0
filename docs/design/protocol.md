@@ -2274,3 +2274,10 @@ aim lock it is true, with a refreshed three-tick lifetime and a normal-opacity o
 circle only. At launch it is false and uses normal shell flight time. Tentative warnings reveal only landing
 points currently visible to the receiving team, or the firing team's own aim; they
 never expose an enemy shooter id. Stopping refreshes makes canceled markers expire.
+
+### Fortifications research
+
+The `fortifications` upgrade uses compact upgrade code 22. It follows the existing
+research, research queue, completed player upgrades, and replay vocabulary. Completed
+Fortifications is required for Barbed Wire, Tank Trap, and Observation Post build commands,
+including queued builds.

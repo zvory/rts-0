@@ -511,7 +511,7 @@ fn buildings(text: &client_text::ClientText) -> Value {
                     "name": name,
                     "icon": icon,
                     "description": desc,
-                    "upgradeRequires": upg,
+                    "upgradeRequires": rts_rules::economy::required_build_upgrade(k).map(|u| u.stable_id().to_string()).or_else(|| upg.as_str().map(str::to_string)),
                     "requiresText": req_text,
                     "hp": s.hp,
                     "sightTiles": s.sight_tiles,

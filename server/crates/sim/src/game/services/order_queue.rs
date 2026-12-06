@@ -708,7 +708,8 @@ fn build_intent_promotion_error(
         .map(|p| p.faction_id.as_str())
         .unwrap_or(rules::faction::DEFAULT_FACTION_ID);
     let owned = world_query::completed_building_kinds(entities, owner);
-    if !rules::economy::build_requirement_met_for_faction(owner_faction, kind, &owned) {
+    if !players.iter().any(|p| p.id == owner && p.has_build_upgrade(kind))
+        || !rules::economy::build_requirement_met_for_faction(owner_faction, kind, &owned) {
         return Some("Requirement not met".to_string());
     }
     if tile_x >= map.width || tile_y >= map.height {

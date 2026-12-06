@@ -161,11 +161,22 @@ function buttonSlots(card) {
   assert.equal(buildCard.slots[6].commandId, kriegsiaCommandId("build", KIND.BARBED_WIRE));
   assert.equal(buildCard.slots[6].label, "Barbed Wire");
   assert.equal(buildCard.slots[7].hotkey, "X");
+  for (const index of [4, 6, 7]) {
+    assert.equal(buildCard.slots[index].enabled, false);
+    assert.match(buildCard.slots[index].title, /Requires Fortifications/);
+  }
+
   assert.equal(
     buildCard.slots.some((slot) => slot?.commandId === kriegsiaCommandId("build", KIND.PUMP_JACK)),
     true,
     "Engineers can place Pump Jacks",
   );
+  const fortifiedCard = buildCommandCardDescriptors({
+    playerId: 1, selection: [worker], commandCardMode: "workerBuild",
+    resources: { steel: 1000, oil: 1000 }, upgrades: [UPGRADE.FORTIFICATIONS],
+    playerHasCompleteKind: () => true, groupCooldownClocks: () => [],
+  });
+  for (const index of [4, 6, 7]) assert.equal(fortifiedCard.slots[index].enabled, true);
   const advancedKinds = [KIND.ENGINEERING_COMPLEX, KIND.STEELWORKS, KIND.FACTORY];
   assert(!buildCard.slots.some((slot) => advancedKinds.includes(slot?.intent?.building)));
   const advancedCard = buildCommandCardDescriptors({

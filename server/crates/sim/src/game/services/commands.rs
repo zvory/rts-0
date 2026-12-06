@@ -1,5 +1,7 @@
 use super::{dist2, shop_items, standability, tournament};
 mod autocast;
+mod build_requirements;
+use build_requirements::queued_build_requirement_met;
 mod research;
 mod vector_field;
 use crate::config::{self, support_weapon_teardown_ticks};
@@ -744,6 +746,7 @@ pub(in crate::game) fn apply_commands(
                         .into_iter()
                         .filter(|unit| {
                             queued_build_requirement_met(
+                                players.iter().any(|p| p.id == player && p.has_build_upgrade(building)),
                                 entities,
                                 player,
                                 *unit,
@@ -1177,6 +1180,7 @@ mod planned_actions {
                         match &intent {
                             OrderIntent::Build(build)
                                 if !queued_build_requirement_met(
+                                    players.iter().any(|p| p.id == player && p.has_build_upgrade(build.kind)),
                                     entities,
                                     player,
                                     unit,
@@ -1839,39 +1843,6 @@ pub(in crate::game) fn artillery_point_fire_system(
     }
 }
 
-/// Check a future build against this worker's earlier build stages and completed structures.
-fn queued_build_requirement_met(
-    entities: &EntityStore,
-    player: u32,
-    worker: u32,
-    faction_id: &str,
-    building: EntityKind,
-    replace_queued: bool,
-) -> bool {
-    let Some(entity) = entities.get(worker).filter(|e| e.owner == player) else {
-        return false;
-    };
-    if !rules::economy::can_build_for_faction(faction_id, entity.kind, building) {
-        return false;
-    }
-    let mut available = world_query::completed_building_kinds(entities, player);
-    if let Order::Build(active) = entity.order() {
-        available.push(active.intent.kind);
-    }
-    if !replace_queued {
-        available.extend(
-            entity
-                .queued_orders()
-                .iter()
-                .filter_map(|order| match order {
-                    OrderIntent::Build(build) => Some(build.kind),
-                    _ => None,
-                }),
-        );
-    }
-    rules::economy::build_requirement_met_for_faction(faction_id, building, &available)
-}
-
 /// Issue a build order under the "reserve on arrival" model. Validates intent, emits
 /// best-effort feedback notices to the player, then walks the worker toward the target
 /// tile. Resources are not deducted and no building is spawned here; that happens in the
@@ -1919,7 +1890,8 @@ fn order_build(
     }
 
     let owned = world_query::completed_building_kinds(entities, player);
-    if !rules::economy::build_requirement_met_for_faction(&faction_id, building, &owned) {
+    if !players.iter().any(|p| p.id == player && p.has_build_upgrade(building))
+        || !rules::economy::build_requirement_met_for_faction(&faction_id, building, &owned) {
         notice(events, player, "Requirement not met");
         return;
     }

@@ -127,6 +127,7 @@ export const METHAMPHETAMINES_PANZERFAUST_WINDUP_TICKS = 12;
 export const METHAMPHETAMINES_RESEARCH_TICKS = TICK_HZ * 40;
 export const DAO_RESEARCH_TICKS = TICK_HZ * 40;
 export const PANZERFAUSTS_RESEARCH_TICKS = TICK_HZ * 20;
+export const FORTIFICATIONS_RESEARCH_TICKS = TICK_HZ * 20;
 export const ENTRENCHMENT_RESEARCH_TICKS = TICK_HZ * 20;
 export const ENTRENCHMENT_DIG_IN_TICKS = TICK_HZ * 3;
 export const ENTRENCHMENT_RANGE_BONUS_TILES = 1;
@@ -299,11 +300,11 @@ export const STATS = Object.freeze({
     description: "Build infantry." },
   [KIND.OBSERVATION_POST]: { label: "Observation Post", icon: "OP", footW: 2, footH: 2, sight: 30,
     cost: { steel: 100, oil: 0 }, buildTicks: TICK_HZ * 15, trains: [],
-    requires: KIND.TRAINING_CENTRE,
+    requires: KIND.TRAINING_CENTRE, upgradeRequires: UPGRADE.FORTIFICATIONS,
     description: "Reveals a circular area through buildings. Fragile, unarmed observation tower." },
   [KIND.TRAINING_CENTRE]: { label: "Training Centre", icon: "TC", footW: 3, footH: 2, sight: 1,
     cost: { steel: 100, oil: 25 }, buildTicks: 560, trains: [],
-    researches: [UPGRADE.METHAMPHETAMINES, UPGRADE.PANZERFAUSTS, UPGRADE.ENTRENCHMENT],
+    researches: [UPGRADE.METHAMPHETAMINES, UPGRADE.PANZERFAUSTS, UPGRADE.FORTIFICATIONS, UPGRADE.ENTRENCHMENT],
     requires: [KIND.RESOURCE_DEPOT, KIND.BARRACKS],
     description: "Research advanced infantry." },
   [KIND.ENGINEERING_COMPLEX]: { label: "Engineering Complex", icon: "EC", footW: 3, footH: 3, sight: 1,
@@ -332,12 +333,12 @@ export const STATS = Object.freeze({
     description: "Build a defensive army." },
   [KIND.BARBED_WIRE]: { label: "Barbed Wire", icon: "BW", footW: 1, footH: 1, sight: 0,
     cost: { steel: 2, oil: 0 }, buildTicks: TICK_HZ * 3, trains: [],
-    requires: KIND.TRAINING_CENTRE, requiresText: "Requires Training Centre",
+    requires: KIND.TRAINING_CENTRE, upgradeRequires: UPGRADE.FORTIFICATIONS, requiresText: "Requires Fortifications",
     description: "Anti-infantry obstacle. Attack a segment to queue attacks on nearby wire." },
   [KIND.TANK_TRAP]: { label: "Tank Trap", icon: "TT", footW: 1, footH: 1, sight: 0,
     cost: { steel: 5, oil: 0 }, buildTicks: TICK_HZ * 4, trains: [],
-    requires: KIND.TRAINING_CENTRE,
-    requiresText: "Requires Training Centre",
+    requires: KIND.TRAINING_CENTRE, upgradeRequires: UPGRADE.FORTIFICATIONS,
+    requiresText: "Requires Fortifications",
     description: "Vehicles can't pass through these." },
   [KIND.STEEL_MINE]: { label: "Steel Mine", icon: "SM", footW: 1, footH: 1, sight: 1,
     cost: { steel: 0, oil: 0 }, buildTicks: TICK_HZ * 24, trains: [],
@@ -740,6 +741,12 @@ export const UPGRADES = Object.freeze({
     cost: Object.freeze({ steel: 100, oil: 100 }),
     researchTicks: PANZERFAUSTS_RESEARCH_TICKS,
     description: "Unlocks anti-vehicle infantry.",
+    researchedAt: KIND.TRAINING_CENTRE,
+  }),
+  [UPGRADE.FORTIFICATIONS]: Object.freeze({
+    upgrade: UPGRADE.FORTIFICATIONS, label: "Fortifications", icon: "FORT",
+    cost: Object.freeze({ steel: 150, oil: 75 }), researchTicks: FORTIFICATIONS_RESEARCH_TICKS,
+    description: "Unlocks Barbed Wire, Tank Traps, and Observation Posts.",
     researchedAt: KIND.TRAINING_CENTRE,
   }),
   [UPGRADE.ENTRENCHMENT]: Object.freeze({

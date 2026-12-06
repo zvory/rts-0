@@ -108,6 +108,14 @@ pub fn definition(kind: UpgradeKind) -> UpgradeDefinition {
             cost_oil: crate::config::PANZERFAUSTS_COST_OIL,
             research_ticks: crate::config::PANZERFAUSTS_RESEARCH_TICKS,
         },
+        UpgradeKind::Fortifications => UpgradeDefinition {
+            kind,
+            researched_at: catalog.researched_at,
+            requires_upgrade: None,
+            cost_steel: crate::config::FORTIFICATIONS_COST_STEEL,
+            cost_oil: crate::config::FORTIFICATIONS_COST_OIL,
+            research_ticks: crate::config::FORTIFICATIONS_RESEARCH_TICKS,
+        },
         UpgradeKind::Entrenchment => UpgradeDefinition {
             kind,
             researched_at: catalog.researched_at,
@@ -222,6 +230,7 @@ mod tests {
             vec![
                 UpgradeKind::Methamphetamines,
                 UpgradeKind::Panzerfausts,
+                UpgradeKind::Fortifications,
                 UpgradeKind::Entrenchment
             ]
         );
@@ -251,6 +260,14 @@ mod tests {
             .contains(&UpgradeKind::ArtilleryUnlock));
         assert!(researchable_upgrades(EntityKind::EngineeringComplex)
             .contains(&UpgradeKind::BallisticTables));
+    }
+
+    #[test]
+    fn fortifications_definition_matches_requested_cost_and_duration() {
+        let def = definition(UpgradeKind::Fortifications);
+        assert_eq!("fortifications".parse(), Ok(UpgradeKind::Fortifications));
+        assert_eq!(def.researched_at, EntityKind::TrainingCentre);
+        assert_eq!((def.cost_steel, def.cost_oil, def.research_ticks), (150, 75, 600));
     }
 
     #[test]

@@ -62,6 +62,17 @@ fn observation_post_build_order_requires_completed_training_centre() {
     let total = centre.construction.as_ref().unwrap().total;
     centre.set_construction_progress(total);
     centre.advance_construction();
+    // Completing the building alone no longer unlocks defensive structures.
+    for building in [EntityKind::ObservationPost, EntityKind::TankTrap, EntityKind::BarbedWire] {
+        for queued in [false, true] {
+            apply_with_players(&map, &mut entities, &mut players, vec![(1, SimCommand::Build {
+                units: vec![worker], building, tile_x: 6, tile_y: 6, queued,
+            })]);
+            assert!(matches!(entities.get(worker).unwrap().order(), Order::Idle));
+            assert!(entities.get(worker).unwrap().queued_orders().is_empty());
+        }
+    }
+    players[0].upgrades.insert(UpgradeKind::Fortifications);
     let unlocked_events = apply_with_players(
         &map,
         &mut entities,
@@ -107,6 +118,7 @@ fn observation_post_construction_charges_on_arrival_and_uses_spec_build_time() {
         .spawn_building(1, EntityKind::TrainingCentre, tx, ty, true)
         .expect("training centre should spawn");
     let mut players = vec![player_state(1), player_state(2)];
+    players[0].upgrades.insert(UpgradeKind::Fortifications);
     let steel_before = players[0].steel;
     let mut events: HashMap<u32, Vec<Event>> = players
         .iter()
