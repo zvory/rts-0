@@ -869,12 +869,8 @@ withFakeHudDocument(({ FakeElement }) => {
   assert(!buildCard.slots[3].enabled, "locked build buttons should be disabled");
   assert(buildCard.slots[3].title === "Requires Barracks", "locked build tooltip should explain requirement");
   assert(buildCard.slots[7].label === "Tank Trap", "worker build menu should include Tank Trap");
-  assert(!buildCard.slots[7].enabled, "Tank Trap should require Fortifications");
-  assert(buildCard.slots[7].title === "Requires Fortifications", "Tank Trap should identify the missing research");
-  assert(
-    tooltipHud._kindTooltipHtml(KIND.TANK_TRAP).includes("Training Centre, Fortifications"),
-    "Tank Trap hover details should list both prerequisites",
-  );
+  assert(!buildCard.slots[7].enabled && buildCard.slots[7].title === "Requires Fortifications", "Tank Trap should require Fortifications");
+  assert(tooltipHud._kindTooltipHtml(KIND.TANK_TRAP).includes("Training Centre, Fortifications"), "Tank Trap hover details should list both prerequisites");
   assert(buildCard.slots[8].intent.type === "closeCommandCardMenu", "worker return button should close submenu");
   assert(buildCard.slots[8].commandId === "worker.return", "worker return should expose stable command identity");
 
