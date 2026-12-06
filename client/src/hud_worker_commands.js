@@ -1,4 +1,5 @@
-import { workerBuildCardSlotsForFaction, workerBuildablesForFaction } from "./config.js";
+import { KIND } from "./protocol.js";
+import { STATS, workerBuildCardSlotsForFaction, workerBuildablesForFaction } from "./config.js";
 import { attackDescriptor, holdDescriptor, moveDescriptor, stopDescriptor } from "./hud_unit_commands.js";
 
 export function workerCommandSlots(ctx, unitIds, factionId) {
@@ -34,4 +35,30 @@ export function workerCommandSlots(ctx, unitIds, factionId) {
     } : null,
     null,
   ];
+}
+
+export function requirementsOf(definition) {
+  const requirement = definition?.requires ?? definition?.techRequirement;
+  if (!requirement) return [];
+  return Array.isArray(requirement) ? requirement : [requirement];
+}
+
+export function playerHasCompleteKind(ctx, kind) {
+  return typeof ctx.playerHasCompleteKind === "function" && ctx.playerHasCompleteKind(kind);
+}
+
+export function buildRequirementsAvailable(ctx, kind) {
+  if (STATS[kind]?.upgradeRequires && !(ctx.upgrades || []).includes(STATS[kind].upgradeRequires)) return false;
+  const required = requirementsOf(STATS[kind]);
+  if (required.every((req) => playerHasCompleteKind(ctx, req))) return true;
+  return (ctx.selection || []).some((worker) => {
+    if (worker?.kind !== KIND.WORKER || worker.owner !== ctx.playerId) return false;
+    const available = new Set(required.filter((req) => playerHasCompleteKind(ctx, req)));
+    for (const stage of worker.orderPlan || []) {
+      if (stage?.kind === "build" && STATS[stage.buildingKind]) {
+        available.add(stage.buildingKind);
+      }
+    }
+    return required.every((req) => available.has(req));
+  });
 }

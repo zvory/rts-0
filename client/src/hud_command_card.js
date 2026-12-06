@@ -49,7 +49,7 @@ import {
   trainResourcesOf,
   trainSlotForUnit,
 } from "./hud_train_card_helpers.js";
-import { workerCommandSlots } from "./hud_worker_commands.js";
+import { workerCommandSlots, requirementsOf, playerHasCompleteKind, buildRequirementsAvailable } from "./hud_worker_commands.js";
 import { buildCultivatorCommandCardContextSamples, buildEkatCommandCardContextSamples } from "./hud_command_card_contexts.js";
 
 import { GRID_HOTKEYS, gridHotkeyForSlot, gridSlotForHotkey } from "./hud_command_layout.js";
@@ -610,12 +610,6 @@ function factionResearchesOf(ctx, kind) {
   return researchableUpgradesForFaction(commandFactionId(ctx), kind);
 }
 
-function requirementsOf(definition) {
-  const requirement = definition?.requires ?? definition?.techRequirement;
-  if (!requirement) return [];
-  return Array.isArray(requirement) ? requirement : [requirement];
-}
-
 function resourcesOf(ctx) {
   return ctx.resources || { steel: 0, oil: 0, supplyUsed: 0, supplyCap: 0 };
 }
@@ -628,10 +622,6 @@ function normalizedFactionId(factionId) {
   return typeof factionId === "string" && /^[a-z0-9_]+$/.test(factionId)
     ? factionId
     : DEFAULT_FACTION_ID;
-}
-
-function playerHasCompleteKind(ctx, kind) {
-  return typeof ctx.playerHasCompleteKind === "function" && ctx.playerHasCompleteKind(kind);
 }
 
 function abilityUnlocked(ctx, definition) {
@@ -676,22 +666,6 @@ function buildDisabledReason(ctx, kind, resources) {
     return "Hold Shift when placing to queue after the prerequisite";
   }
   return "";
-}
-
-function buildRequirementsAvailable(ctx, kind) {
-  if (STATS[kind]?.upgradeRequires && !(ctx.upgrades || []).includes(STATS[kind].upgradeRequires)) return false;
-  const required = requirementsOf(STATS[kind]);
-  if (required.every((req) => playerHasCompleteKind(ctx, req))) return true;
-  return (ctx.selection || []).some((worker) => {
-    if (worker?.kind !== KIND.WORKER || worker.owner !== ctx.playerId) return false;
-    const available = new Set(required.filter((req) => playerHasCompleteKind(ctx, req)));
-    for (const stage of worker.orderPlan || []) {
-      if (stage?.kind === "build" && STATS[stage.buildingKind]) {
-        available.add(stage.buildingKind);
-      }
-    }
-    return required.every((req) => available.has(req));
-  });
 }
 
 function availableResearchesOf(ctx, kind) {
