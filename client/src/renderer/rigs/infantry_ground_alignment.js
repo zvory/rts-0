@@ -26,9 +26,10 @@ export function infantryGroundAnchor(entity, context = {}) {
 }
 
 // Sword Disciple sheets use the same visible-lower-edge convention as Riflemen.
-// Keep the opt-in tied to their upright directional family, not classic warrior art.
+// The Bow Disciple Lab hold explicitly opts in; classic warrior/bow art stays unchanged.
 export function usesSwordDiscipleGroundAlignment(strip) {
-  return strip?.unit === 'warrior' && strip.uprightBillboard === true && Boolean(strip.directional);
+  return (strip?.unit === 'warrior' || strip?.bowDiscipleGroundAlignment === true)
+    && strip.uprightBillboard === true && Boolean(strip.directional);
 }
 
 // The body is upright but contact ellipses remain on the tilted ground plane.
