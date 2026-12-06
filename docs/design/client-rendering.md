@@ -186,11 +186,11 @@ the compensated meshes immediately; pooled rig/container teardown releases their
 Experimental Kriegsia resource depots use the user-approved slab-free warehouse atlas
 in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
 occupy separate frames, so only painted surfaces receive team tint. The body is scaled
-1.32 around its registered ground anchor; the gameplay footprint remains 128×128 world
+384/368 around its registered ground anchor; the gameplay footprint remains 128×128 world
 pixels. A shared lossless bake of the procedural dry-hardpack texture covers the footprint with broken margins
-on native terrain. Model-derived support contacts and sun-projected boxes replace the
+only on grass and sand (DIRT_C), clipped tile by tile at road and other terrain boundaries. Model-derived support contacts and sun-projected boxes replace the
 rectangular footprint shadow. The shadow receiver is flat ground; geometry and contacts
-share the body's 1.2 enlargement. Each renderer loads one soil texture before match readiness,
+share the body's calibrated model scale. Each renderer loads one soil texture before match readiness,
 reuses it across entity-pool churn, and releases it during renderer teardown. The fixed-seed source
 and reproducible PNG bake live in `scripts/art/resource-depot-dirt-pixels.mjs` and
 `scripts/art/bake-resource-depot-dirt.mjs`. Cultivator depots keep their Nexus art.
@@ -781,10 +781,12 @@ Minimap stone fills use `COLORS.cliffTop`, the same umber base RGB as the proced
 ## Barracks and training-centre raster grounding
 
 The approved `military-buildings-v1` sources use two 512-square fixed/team-paint frames, uniform
-four-pixels-per-world-pixel registration and the existing 3x2 gameplay footprints. Source-resolution
+four-pixels-per-world-pixel source packing and the existing 3x2 gameplay footprints.
+Runtime scaling uniformly fits the complete structural alpha envelope inside the legacy
+96x64 visual area around the unchanged ground anchor; transparent padding and soil are excluded. Source-resolution
 paint separation precedes alpha-aware downsampling. `scripts/art/military-buildings-pipeline.mjs`
 retains exact source hashes, broad-span calibration and manual anchor uncertainty. The body and
-track-free isotropic-noise soil preserve the approved preview; new physical cast-shadow geometry
+track-free isotropic-noise soil retain separate registration; new physical cast-shadow geometry
 is deferred rather than adding an unreviewed generic shadow. The loaded raster route suppresses
 old emblem/silhouette/rectangular shadows, while missing textures retain the ordinary SVG fallback.
 
@@ -796,7 +798,8 @@ health-bar clearance without changing placement or selection geometry.
 ## Vehicle works, gun works and engineering-complex raster grounding
 
 The user-approved A1 sources in `industrial-buildings-v1` use two 1024-square fixed/team-paint
-frames at four pixels per world pixel. `scripts/art/industrial-buildings-pipeline.mjs` preserves
+frames packed at four pixels per world pixel. Runtime scaling uniformly fits each structural
+alpha envelope inside the legacy 96x96 visual area around its ground anchor. `scripts/art/industrial-buildings-pipeline.mjs` preserves
 the exact source-resolution material split, uniform physical scale, ground anchors and decoded
 pixels reviewed in the local candidate previews. Gameplay footprints stay 3x3 tiles. Vehicle
 works retains the turret-free tank and open-hood scout cars; gun works shows the barrel/recoil
@@ -805,7 +808,8 @@ A1 lab and geodesic dome. Generation prompts, ordered reference copies, hashes, 
 and the exact approval statement accompany the sources.
 
 All five military/industrial rasters share one procedural track-free soil texture per renderer.
-Their ground spans are 160/176 world pixels for barracks/training centre, and 256/208/224 for
+Soil is clipped tile by tile to grass and sand (DIRT_C); roads and all other terrain
+remain uncovered even beneath a yard fringe. Their ground spans are 160/176 world pixels for barracks/training centre, and 256/208/224 for
 vehicle works/gun works/engineering complex, including transparent margins. Completed, ready
 rasters receive the soil with ordinary body opacity; construction and loading keep existing
 fallbacks. Last-reference teardown releases the shared texture. Old weapon emblems and generic
@@ -816,7 +820,7 @@ follow the registered visible envelope and the same upright projection as the bo
 The selected balanced-workshop Gun Works revision uses `gun-balanced-v1`: larger
 presses and visible lathe/tooling replace the A1 interior. It preserves the reviewed
 118-world-pixel roof span, four-pixels-per-unit packing, 208-world-pixel procedural
-soil and -92 health-bar anchor. Exact original A1 sources remain as provenance.
+soil. Runtime body scale and health-bar clearance follow the footprint calibration. Exact original A1 sources remain as provenance.
 
 ### Experimental Sword Disciple directional family
 

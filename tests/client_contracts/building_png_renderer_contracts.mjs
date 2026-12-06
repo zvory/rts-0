@@ -1,3 +1,4 @@
+import { RESOURCE_DEPOT_VISUAL_SCALE } from "../../client/src/renderer/rigs/resource_depot_visual_scale.js";
 import { uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
 import strictAssert from "node:assert/strict";
 import fs from "node:fs";
@@ -57,7 +58,7 @@ strictAssert.equal(depotFallback.anchors.hp.y, -64);
 const definitions = createBuildingPngRigDefinitions();
 const atlases = createBuildingPngRigAtlases();
 // Measure actual alpha coverage, then resolve the same sprite transform used by Pixi.
-// Preserve the registered ground anchor at the user-approved enlarged body scale.
+// Preserve the registered ground anchor at the calibrated body scale.
 const depotAtlas = atlases.get(KIND.RESOURCE_DEPOT);
 const depotPixels = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client", depotAtlas.image.split("?")[0])));
 const depotEntity = { id: 903, kind: KIND.RESOURCE_DEPOT };
@@ -78,10 +79,11 @@ for (const sprite of depotAtlas.sprites) {
     ["y", [bounds.minY, bounds.maxY], frame.originY, transform.scaleY, transform.pivotY, transform.y, 128],
   ]) {
     for (const edge of edges) {
-      const originalNormalizedEdge = (edge - origin) * (128 * 1.32 / 384) / 128;
+      const originalNormalizedEdge = (edge - origin) * (128 * RESOURCE_DEPOT_VISUAL_SCALE / 384) / 128;
       const renderedNormalizedEdge = ((edge - pivot) * scale + position) / footprint;
+      strictAssert.ok(Math.abs(renderedNormalizedEdge) <= 0.5, "depot structure fits legacy area");
       strictAssert.ok(Math.abs(renderedNormalizedEdge - originalNormalizedEdge) < 1e-9,
-        `${sprite.id} ${axis} alpha edge preserves original padding/overlap ratio`);
+        `${sprite.id} ${axis} alpha edge preserves ground registration`);
     }
   }
 }
@@ -159,7 +161,7 @@ for (const [kind, footprint] of expectedFootprints) {
         && sprite.frame.y + sprite.frame.h <= atlas.grid.height,
       `${kind}.${sprite.id} frame fits grid`,
     );
-    const expectedVisualScale = kind === KIND.RESOURCE_DEPOT ? 1.32 : kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
+    const expectedVisualScale = kind === KIND.RESOURCE_DEPOT ? RESOURCE_DEPOT_VISUAL_SCALE : kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
       ? 1.1
       : kind === KIND.TANK_TRAP
         ? 16 / 9
@@ -170,11 +172,11 @@ for (const [kind, footprint] of expectedFootprints) {
     const uniformIndustrial = [KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(kind);
     strictAssert.equal(
       sprite.frame.w / sprite.frame.pixelsPerUnitX,
-      uniformIndustrial ? 256 : uniformMilitary ? 128 : footprint[0] * 32 * expectedVisualScale,
+      uniformIndustrial || uniformMilitary ? sprite.frame.w / sprite.frame.pixelsPerUnitY : footprint[0] * 32 * expectedVisualScale,
     );
     strictAssert.equal(
       sprite.frame.h / sprite.frame.pixelsPerUnitY,
-      uniformIndustrial ? 256 : uniformMilitary ? 128 : footprint[1] * 32 * expectedVisualScale,
+      uniformIndustrial || uniformMilitary ? sprite.frame.h / sprite.frame.pixelsPerUnitX : footprint[1] * 32 * expectedVisualScale,
     );
   }
   strictAssert.equal(definition.parts.some((part) => part.id === "part.emblem"), hasEmblem);
@@ -202,12 +204,19 @@ for (const kind of [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEE
   strictAssert.equal(atlas.omitFootprintShadow, true);
   strictAssert.equal(atlas.grid.columns, 2, "production atlas has no duplicated authoring slots");
   for (const sprite of atlas.sprites) {
-    strictAssert.equal(sprite.frame.pixelsPerUnitX, 4);
-    strictAssert.equal(sprite.frame.pixelsPerUnitY, 4, "uniform body scale on the rectangular footprint");
+    strictAssert.equal(sprite.frame.pixelsPerUnitX, sprite.frame.pixelsPerUnitY);
+    strictAssert.ok(sprite.frame.pixelsPerUnitY > 4, "oversized sprites are reduced uniformly");
     const bounds = alphaBounds(pixels, sprite.frame);
     strictAssert.ok(bounds.minX > 0 && bounds.minY > 0 && bounds.maxX < sprite.frame.w && bounds.maxY < sprite.frame.h,
       "both layers preserve transparent margins without clipping");
-    const bodyTop = (bounds.minY - sprite.frame.originY) / 4;
+    const bodyTop = (bounds.minY - sprite.frame.originY) / sprite.frame.pixelsPerUnitY;
+    for (const [lo, hi, origin, ppu, tiles] of [
+      [bounds.minX, bounds.maxX + 1, sprite.frame.originX, sprite.frame.pixelsPerUnitX, STATS[kind].footW],
+      [bounds.minY, bounds.maxY + 1, sprite.frame.originY, sprite.frame.pixelsPerUnitY, STATS[kind].footH],
+    ]) {
+      strictAssert.ok((lo - origin) / ppu >= -tiles * 16, `${kind} begins inside legacy visual area`);
+      strictAssert.ok((hi - origin) / ppu <= tiles * 16, `${kind} ends inside legacy visual area`);
+    }
     strictAssert.ok(definition.anchors.hp.y <= bodyTop, "health-bar anchor clears the visible body");
   }
   const paint = atlas.sprites.find(sprite => sprite.id === "sprite.tint").frame;
@@ -376,7 +385,7 @@ try {
   const military = { id: 998, kind: KIND.BARRACKS, x: 160, y: 160, hp: 98, maxHp: 98 };
   const hp = renderer._hpBarSlot(military.id);
   renderer._hpBar(hp, military, null, 0x0072b2, true);
-  const hpPoint = uprightWorldPoint(renderer, military, { x: military.x, y: military.y - 48 - 8 });
+  const hpPoint = uprightWorldPoint(renderer, military, { x: military.x, y: military.y - 32 - 8 });
   strictAssert.equal(hp.x, hpPoint.x);
   strictAssert.equal(hp.y, hpPoint.y, "HP anchor shares the raster's upright projection");
   renderer._buildingPngRigAtlasTextures.delete(KIND.BARRACKS);
