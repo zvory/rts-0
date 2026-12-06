@@ -473,7 +473,7 @@ fn overlapping_sight_matches_all_rays_reference_with_terrain_buildings_and_smoke
 }
 
 #[test]
-fn observation_post_reveals_thirty_tiles_from_footprint_without_revealing_to_enemies() {
+fn observation_post_reveals_thirty_tile_circle_without_revealing_to_enemies() {
     let map = open_map(100);
     let mut entities = EntityStore::new();
     let center = footprint_center(&map, EntityKind::ObservationPost, 40, 40);
@@ -483,10 +483,10 @@ fn observation_post_reveals_thirty_tiles_from_footprint_without_revealing_to_ene
     let mut fog = Fog::new(map.width, map.height);
     fog.recompute(&[1, 2], &entities, &map);
     for (edge, outside) in [
-        ((10, 40), (9, 40)),
-        ((71, 40), (72, 40)),
-        ((40, 10), (40, 9)),
-        ((40, 71), (40, 72)),
+        ((11, 41), (10, 41)),
+        ((71, 41), (72, 41)),
+        ((41, 11), (41, 10)),
+        ((41, 71), (41, 72)),
     ] {
         assert!(fog.is_visible(1, edge.0, edge.1), "30-tile edge {edge:?}");
         assert!(
@@ -499,13 +499,43 @@ fn observation_post_reveals_thirty_tiles_from_footprint_without_revealing_to_ene
         );
     }
     assert!(
-        fog.is_visible(1, 10, 10),
-        "uses the ordinary rectangular building sight perimeter"
+        !fog.is_visible(1, 11, 11),
+        "square corners must remain outside the sight circle"
     );
     fog.recompute(&[1, 2], &EntityStore::new(), &map);
     assert!(
-        !fog.is_visible(1, 10, 40),
+        !fog.is_visible(1, 11, 41),
         "removing the source removes current sight"
     );
-    assert_eq!(fog.explored_tiles_for(1)[(40 * 100 + 10) as usize], 1);
+    assert_eq!(fog.explored_tiles_for(1)[(41 * 100 + 11) as usize], 1);
+}
+
+#[test]
+fn observation_post_sees_through_buildings_but_respects_terrain_and_smoke() {
+    let mut map = open_map(100);
+    let mut entities = EntityStore::new();
+    let center = footprint_center(&map, EntityKind::ObservationPost, 40, 40);
+    entities
+        .spawn_building(1, EntityKind::ObservationPost, center.0, center.1, true)
+        .unwrap();
+    for (owner, tile) in [(1, (45, 40)), (2, (35, 40)), (0, (40, 45))] {
+        let blocker = footprint_center(&map, EntityKind::Barracks, tile.0, tile.1);
+        entities
+            .spawn_building(owner, EntityKind::Barracks, blocker.0, blocker.1, true)
+            .unwrap();
+    }
+    let mut fog = Fog::new(map.width, map.height);
+    fog.recompute(&[1, 2], &entities, &map);
+    for tile in [(50, 41), (30, 41), (41, 50)] {
+        assert!(fog.is_visible(1, tile.0, tile.1), "behind building {tile:?}");
+    }
+
+    map.terrain[(35 * map.width + 41) as usize] = terrain::ROCK;
+    let mut smokes = SmokeCloudStore::new();
+    let smoke = map.tile_center(46, 41);
+    smokes.spawn(smoke.0, smoke.1, 1.0, 100, 0).unwrap();
+    fog.recompute_with_smoke(&[1, 2], &entities, &map, &smokes);
+    assert!(!fog.is_visible(1, 41, 30), "stone still blocks sight");
+    assert!(!fog.is_visible(1, 50, 41), "smoke still blocks sight");
+    assert!(fog.is_visible(1, 30, 41), "buildings still do not block sight");
 }

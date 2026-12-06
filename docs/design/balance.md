@@ -799,7 +799,8 @@ legacy Portal (98 HP) and Supply Depot (65 HP) buildings and Tank Traps (72 HP).
 
 Building stats (hp, sight, cost, footprint tiles wxh, buildTicks, extra). Building sight is measured
 outward from the footprint edge, not from only the building center, so sight 1 reveals the full
-footprint plus a one-tile perimeter around it. Sight 0 buildings do not reveal fog tiles:
+footprint plus a one-tile perimeter around it. Observation Posts instead use a circular radius
+centered on the post and ignore building blockers. Sight 0 buildings do not reveal fog tiles:
 
 | kind                       | player-facing name | hp  | sight | cost | foot | buildTicks | notes |
 |----------------------------|--------------------|-----|-------|-----|------|-----------|-------|
@@ -808,7 +809,7 @@ footprint plus a one-tile perimeter around it. Sight 0 buildings do not reveal f
 | depot                      | Supply Depot       | 65 | 1     | 100 | 2x2  | 300       | disabled in the current experiment (not buildable and no command-card button); retained for replay and fixture compatibility; no supply |
 | barracks                   | Barracks           | 98 | 1     | 150 | 3x2  | 200       | trains rifleman, machine_gunner, and panzerfaust; Machine Gunner requires a completed Training Centre and Panzerfaust requires completed Panzerfausts research; requires a Resource Depot |
 | training_centre            | Training Centre    | 120 | 1     | 100 steel + 25 oil | 3x2  | 560       | shared prerequisite before either advanced path; unlocks machine_gunner training at barracks and researches Methamphetamines, Panzerfausts, and Entrenchment; requires a Resource Depot and Barracks |
-| observation_post           | Observation Post   | 100 | 30    | 75 steel | 2x2 | 450 | unarmored, unarmed; basic worker structure requiring a completed Training Centre |
+| observation_post           | Observation Post   | 100 | 30    | 100 steel | 2x2 | 450 | unarmored, unarmed; basic worker structure requiring a completed Training Centre |
 | engineering_complex           | Engineering Complex        | 98 | 1     | 100 steel + 100 oil | 3x3  | 450       | research-only building for Artillery, Rockets, Tank Production, Tank Plus, Smoke Plus, and Scout Plane; its first command-card slot remains empty to preserve existing research hotkeys; requires a Resource Depot and Training Centre |
 | factory                    | Vehicle Works      | 120 | 1     | 125 steel + 125 oil | 3x3  | 749       | Mobile Warfare path building; trains scout_car immediately, command_car after a completed Engineering Complex, and tank after Tank Production research; requires a Resource Depot and Training Centre |
 | steelworks                 | Gun Works          | 120 | 1     | 150 steel + 100 oil | 3x3  | 599       | Superior Firepower path building; trains mortar_team immediately, Anti-Tank Guns after ever owning a completed Engineering Complex (temporary hack), Artillery after Artillery research, and Rocket Trucks after Rockets research; requires a Resource Depot and Training Centre |
@@ -1081,9 +1082,10 @@ throughout aiming, including launch. Launched shells remain committed.
 ## Observation Post
 
 Kriegsia workers can build an Observation Post from the basic structures menu after completing a
-Training Centre. It costs 75 steel and no oil, takes 450 ticks (15 seconds), occupies 2x2 tiles,
+Training Centre. It costs 100 steel and no oil, takes 450 ticks (15 seconds), occupies 2x2 tiles,
 and has 100 unarmored HP. It is unarmed and grants no supply or production. Base sight is 30 tiles
-around its footprint, using ordinary authoritative building sight/occlusion and elevation rules.
+in a circle centered on the post, ignoring building occlusion while retaining ordinary terrain,
+smoke, and elevation rules.
 Its approximately five-tile visual height grants no special terrain bypass. Standard worker
 construction, repair, cancellation, deconstruction and death behavior apply.
 See [the reviewed brief and checklist](observation-post.md).

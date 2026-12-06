@@ -5,18 +5,18 @@
 The user approved the canvas-tower appearance and authorized implementation and merge after
 specifying the final cost and construction duration. Final name: **Observation Post**. Kriegsia
 workers build it from the **basic structures** menu, after a completed **Training Centre**.
-Description: "Reveals a wide area. Fragile, unarmed observation tower."
+Description: "Reveals a circular area through buildings. Fragile, unarmed observation tower."
 
 It trades resources and a vulnerable fixed position for map awareness. Enemy fire can remove
 its vision cheaply; it has no weapon, production, research, resource storage, aura or supply benefit.
 
 | Property | Final rule |
 | --- | --- |
-| Cost | 75 steel, 0 oil |
+| Cost | 100 steel, 0 oil |
 | Construction | 15 seconds (450 ticks at 30 Hz) |
 | Health | 100 HP |
 | Armor | Unarmored |
-| Sight | 30 tiles from the footprint in all directions; replaces the earlier 25 |
+| Sight | 30-tile circular radius centered on the post; sees through buildings |
 | Placement/collision | 2x2 tiles; ordinary land-building validation and ground blocking |
 | Appearance | Approved thin steel tower, rough plank deck, team-tinted canvas; about 5 tiles tall |
 | Prerequisite | Completed Training Centre |
@@ -25,7 +25,7 @@ its vision cheaply; it has no weapon, production, research, resource storage, au
 Routine lifecycle defaults follow existing non-producing worker buildings: normal construction,
 cancellation/refunds, repair, deconstruction, damage/death removal and remembered-building fog.
 No capture, upgrade, transformation, special death spawn, or special immunity. Its physical height
-is visual only; ordinary authoritative ground sight, terrain/elevation modifiers and visibility
+does not bypass terrain; sight ignores buildings, while ordinary terrain, smoke, elevation modifiers and visibility
 filtering apply. Construction uses the standard incomplete-building sight policy. Owner/team vision
 uses normal destruction/lingering-sight behavior. No new snapshot fields, information leaks or per-frame reveal effects.
 No dedicated AI build strategy is added; faction availability and normal targeting include the kind.

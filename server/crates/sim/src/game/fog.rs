@@ -7,7 +7,9 @@
 //! elevation bonus for ordinary units/sight-granting buildings) and the line from
 //! the entity to that tile is not blocked by stone, smoke, or sight-blocking building footprints.
 //! Units stamp a circle from their body center; buildings stamp their full footprint plus
-//! `sight_tiles` around the footprint edge. Scout Planes add a separate team aerial sight pass
+//! `sight_tiles` around the footprint edge. Observation Posts instead stamp a center-origin
+//! circle and ignore building blockers, retaining terrain, smoke, and elevation rules.
+//! Scout Planes add a separate team aerial sight pass
 //! that ignores stone and building blockers but still respects active smoke clouds. The snapshot
 //! layer uses this to withhold neutral/enemy entities standing on non-visible tiles, making the fog
 //! cheat-proof. During the same rebuild, firing-reveal stamps retain bounded entity-level
@@ -225,6 +227,10 @@ impl Fog {
             }
             None => LineOfSight::with_building_blockers(map, &building_mask.blockers),
         };
+        let observation_post_los = match smokes {
+            Some(smokes) => LineOfSight::with_smoke(map, smokes),
+            None => LineOfSight::new(map),
+        };
         for e in store.iter() {
             if e.owner == 0 {
                 continue; // neutral world entities do not grant player vision
@@ -242,7 +248,12 @@ impl Fog {
             let Some(grid) = self.grids.get_mut(&e.owner) else {
                 continue;
             };
-            stamp_sight(grid, width, height, e, map, &los);
+            let entity_los = if e.kind == EntityKind::ObservationPost {
+                &observation_post_los
+            } else {
+                &los
+            };
+            stamp_sight(grid, width, height, e, map, entity_los);
         }
         if let Some(smokes) = smokes {
             smoke_melee::stamp_visibility(&mut self.grids, width, height, store, smokes, map);
@@ -521,7 +532,7 @@ fn stamp_sight(
     los: &LineOfSight<'_>,
 ) {
     let sight_tiles = sight_tiles_at_elevation(map, e.pos_x(), e.pos_y(), e.sight_tiles());
-    if e.is_building() {
+    if e.is_building() && e.kind != EntityKind::ObservationPost {
         stamp_building_sight(grid, width, height, e, map, sight_tiles, los);
         return;
     }
