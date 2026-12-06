@@ -1,3 +1,4 @@
+import { maskBuildingSoil } from './building_soil_mask.js';
 import { createWorkerSafeCanvas } from './raster_primitives.js';
 
 // User-approved noise-based compacted earth, separate from the building body art.
@@ -82,5 +83,6 @@ export function drawMilitaryBuildingGrounding(renderer, entity, alpha = 1) {
   sprite.width = sprite.height = span;
   sprite.position.set(entity.x - span / 2, entity.y - span / 2);
   sprite.alpha = alpha;
+  maskBuildingSoil(renderer, slot, sprite, entity, span);
   slot.rtsStaticRenderKey = key;
 }

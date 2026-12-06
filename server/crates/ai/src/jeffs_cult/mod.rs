@@ -111,8 +111,6 @@ pub(super) struct Census {
     pub tank_seen_tick: Option<u32>,
     /// The enemy army seen in the last minute.
     pub enemy: intel::EnemyArmy,
-    /// A completed Tournament Grounds: Novices go there, not to the army.
-    pub grounds_ready: bool,
     pub counts: BTreeMap<EntityKind, usize>,
     /// Owned units of each kind being trained right now.
     pub training: BTreeMap<EntityKind, usize>,
@@ -178,9 +176,6 @@ impl Census {
             enemy_start,
             tank_seen_tick,
             enemy,
-            grounds_ready: frame.owned().iter().any(|e| {
-                e.kind == EntityKind::TournamentGrounds && e.completion == AiCompletion::Complete
-            }),
             counts,
             training,
             daos_done,
@@ -285,7 +280,7 @@ pub(super) fn power(e: &AiEntity) -> f32 {
 }
 
 /// Armed enemy units (not workers or buildings).
-pub(super) fn armed_enemy(e: &AiEntity) -> bool {
+pub(crate) fn armed_enemy(e: &AiEntity) -> bool {
     e.kind.is_unit()
         && e.health.current > 0
         && !matches!(e.kind, EntityKind::Worker)

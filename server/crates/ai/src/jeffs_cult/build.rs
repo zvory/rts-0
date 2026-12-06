@@ -6,11 +6,13 @@
 //!
 //! Magic branch (soupman's Magic-first games, his long ones 556 and 557 for the late game):
 //! - Magic Adepts on repeat once Dao of Magic is done; the natural Nexus after the third Adept;
-//! - after the natural, one more Nexus every 2 minutes (3, 4, 5 bases and on, up to eight) while
-//!   the army can hold one more base (556: 3 at 4:00, 4 at 6:00, 5 at 8:00);
+//! - after the natural, the third 30 s later and one more every 40 s (up to eight) while the army
+//!   can hold one more base: faster than soupman (556: 3 at 4:00, 4 at 6:00, 5 at 8:00), since his
+//!   human losses came with both sides on 2-3 bases mid-game;
 //! - Portals keep up with income (soupman banked 3,000 Steel / 4,700 Oil on three Portals at
 //!   12:00; we do not copy that), see `production.rs`;
-//! - spare Steel buys Novices for a Tournament Grounds, four Novices for one free Adept (540, 557);
+//! - no Tournament Grounds: a third of its Adepts come out Wind, and Magic and War are what beat
+//!   Kriegsia;
 //! - production pauses only to save for a Nexus (45 s at most) or a Dao (as long as it takes).
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -24,23 +26,23 @@ mod production;
 
 const PORTAL: EntityKind = EntityKind::Portal;
 const PAVILION: EntityKind = EntityKind::ThreeDaoPavilion;
-const GROUNDS: EntityKind = EntityKind::TournamentGrounds;
 const LIBRARY: EntityKind = EntityKind::TechniqueLibrary;
 
 /// The natural Nexus goes down after this many Adepts...
 const NATURAL_AFTER_ADEPTS: usize = 3;
 /// ...or at this time, whichever comes first.
 const NATURAL_BY_SECONDS: u32 = 150;
-/// The third Nexus is due this long after the natural was ordered (~4:00, before the first Tank
-/// and the Dao of War take the Oil; 120 s here put it at ~4:56 and cost games), each later one
-/// this long after the last was ordered (a lost Nexus is replaced at once)...
-const THIRD_AFTER_NATURAL_SECONDS: u32 = 90;
-const EXPAND_EVERY_SECONDS: u32 = 120;
+/// The third Nexus is due this long after the natural was ordered, each later one this long after
+/// the last was ordered (a lost Nexus is replaced at once). Against Jeff's AI the median third
+/// went 4:46 -> 4:28 and the fourth 7:16 (7 of 32 games) -> 5:30 (19 of 32), 5.3 bases at 8:00
+/// (was 3.8), with no more Nexuses lost; 90 s / 120 s before...
+const THIRD_AFTER_NATURAL_SECONDS: u32 = 30;
+const EXPAND_EVERY_SECONDS: u32 = 40;
 /// ...and goes down only while the army can hold one more base: this many Adepts for every base
-/// we would hold (6 for the third, 8 for the fourth, 10 for the fifth)...
-const DEFEND_ADEPTS_PER_BASE: usize = 2;
-/// ...at least as strong as the enemy army seen in the last minute...
-const DEFEND_EDGE: f32 = 1.0;
+/// we would hold (3 for the third, 4 for the fourth; 2 a base held the fourth back)...
+const DEFEND_ADEPTS_PER_BASE: usize = 1;
+/// ...at least 0.8x as strong as the enemy army seen in the last minute...
+const DEFEND_EDGE: f32 = 0.8;
 /// ...and no attack on our bases right now (armed enemies this close to our buildings, with more
 /// fighting value than a lone scout).
 const DEFEND_THREAT_TILES: f32 = 14.0;
@@ -51,9 +53,6 @@ const NEXUS_ORDER_GRACE_TICKS: u32 = rts_rules::balance::TICK_HZ * 3;
 const MAX_PORTALS: usize = 10;
 /// An extractor brings 90 a minute.
 const EXTRACTOR_PER_MINUTE: f32 = 90.0;
-/// A Tournament Grounds once this much Steel piles up after 5:00.
-const GROUNDS_SECONDS: u32 = 300;
-const GROUNDS_STEEL: u32 = 700;
 /// Stop pausing production for a Nexus that still is not affordable after this long, then try
 /// again after this long producing...
 const SAVE_TIMEOUT_TICKS: u32 = rts_rules::balance::TICK_HZ * 45;
@@ -101,14 +100,6 @@ pub(super) struct Builder {
     nexus_save_released: Option<u32>,
     /// The War Portal nudge (-1, 0, +1), and when it was decided.
     war_nudge: Option<(i64, u32)>,
-    /// Whether one Portal makes Novices for the Tournament Grounds.
-    novice_portal: bool,
-    /// Novices sent into the Grounds, and when.
-    entering: BTreeMap<u32, u32>,
-    /// Novices on their way into the Grounds -> where they last moved half a tile,
-    /// and when; and the Novices whose walk stalled and were stopped for good.
-    entry_progress: BTreeMap<u32, ((f32, f32), u32)>,
-    entry_stopped: std::collections::BTreeSet<u32>,
     /// Shop items bought, by recipient, and when (deliveries in flight are not in the frame).
     bought: BTreeMap<(u32, rts_rules::faction::AbilityKind), u32>,
     /// When the last Nexus was ordered, and the most Nexuses we have held.
@@ -116,7 +107,7 @@ pub(super) struct Builder {
     most_nexuses: usize,
     /// The Nexus count when the last Nexus order went out, and the order time before it: an
     /// order that never lands (the game rejects the footprint, or the Serf dies on the way)
-    /// gives its 2-minute slot back, so the next footprint is tried at once.
+    /// gives its slot back, so the next footprint is tried at once.
     nexus_order_pending: Option<(usize, Option<u32>)>,
 }
 
@@ -195,7 +186,6 @@ impl Builder {
             }
         }
         self.portals(frame, census, actions);
-        self.feed_grounds(frame, census, actions);
         self.shop(frame, census, actions);
         production::choose_novice_daos(frame, census, actions);
     }
@@ -509,7 +499,6 @@ fn next_building(frame: &AiFrame, census: &Census, gate: ExpansionGate) -> Optio
         + census.training(EntityKind::WarAdept)
         + census.training(EntityKind::WindAdept);
     let seconds = census.seconds();
-    let steel = frame.economy().steel;
     if portals == 0 {
         return Some(PORTAL);
     }
@@ -524,12 +513,14 @@ fn next_building(frame: &AiFrame, census: &Census, gate: ExpansionGate) -> Optio
         return None;
     }
     if nexuses < 2 && gate.site {
+        // An earlier natural (after the first or second Adept) dies to Rush: 3 Nexuses lost
+        // against Rush before 10:00 in 32 games -> 6-11.
         return (adepts >= NATURAL_AFTER_ADEPTS || seconds >= NATURAL_BY_SECONDS).then_some(NEXUS);
     }
     if portals < 2 {
         return Some(PORTAL);
     }
-    // One Nexus at a time, every 2 minutes, while the army can hold it.
+    // One Nexus at a time, every 40 s, while the army can hold it.
     if gate.site
         && gate.due
         && gate.defended
@@ -540,9 +531,6 @@ fn next_building(frame: &AiFrame, census: &Census, gate: ExpansionGate) -> Optio
     }
     if portals < portal_target(frame, census) {
         return Some(PORTAL);
-    }
-    if count(GROUNDS) == 0 && seconds >= GROUNDS_SECONDS && steel >= GROUNDS_STEEL && portals >= 3 {
-        return Some(GROUNDS);
     }
     if count(SHOP) == 0 && seconds >= SHOP_SECONDS && frame.economy().oil >= SHOP_OIL {
         return Some(SHOP);
@@ -555,7 +543,7 @@ fn next_building(frame: &AiFrame, census: &Census, gate: ExpansionGate) -> Optio
 struct ExpansionGate {
     /// A free base site with a legal footprint is known (assumed until checked).
     site: bool,
-    /// Two minutes since the last Nexus order, or a Nexus was lost.
+    /// The cadence since the last Nexus order has passed, or a Nexus was lost.
     due: bool,
     /// The army can hold one more base.
     defended: bool,
@@ -581,7 +569,6 @@ impl Builder {
             .owned()
             .iter()
             .filter(|e| is_fighter(e.kind) && alive(e))
-            .filter(|e| !(census.grounds_ready && e.kind == super::NOVICE))
             .map(power)
             .sum();
         let buildings: Vec<(f32, f32)> = frame
@@ -729,14 +716,4 @@ fn idle(e: &AiEntity) -> bool {
         && e.production.is_some_and(|p| {
             p.queue_len == Some(0) && p.current_kind.is_none() && p.current_upgrade.is_none()
         })
-}
-
-/// Units in a set that are still alive.
-fn live_ids(frame: &AiFrame, kind: EntityKind) -> BTreeSet<u32> {
-    frame
-        .owned()
-        .iter()
-        .filter(|e| e.kind == kind && e.health.current > 0)
-        .map(|e| e.id)
-        .collect()
 }

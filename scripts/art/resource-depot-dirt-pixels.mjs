@@ -1,5 +1,6 @@
 // Original approved hardpack generator. Run bake-resource-depot-dirt.mjs to reproduce the runtime PNG.
-import { RESOURCE_DEPOT_MODEL_SCALE } from '../../client/src/renderer/rigs/resource_depot_visual_scale.js';
+// Preserve the historical rut spacing independently of runtime body calibration.
+const RESOURCE_DEPOT_MODEL_SCALE = 1.2;
 
 const SIZE=1024, EXTENT=112, PIXEL_WORLD=EXTENT*2/SIZE;
 export const APPROVED_SEED=4181;

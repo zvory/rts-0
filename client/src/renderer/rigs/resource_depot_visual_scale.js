@@ -1,4 +1,5 @@
-// User-approved slab-free depot: 20% larger around its existing ground anchor.
-// Keep the 4x4 simulation footprint and the dry-hardpack yard unchanged.
-export const RESOURCE_DEPOT_MODEL_SCALE = 1.2;
-export const RESOURCE_DEPOT_VISUAL_SCALE = 1.1 * RESOURCE_DEPOT_MODEL_SCALE;
+// Fit the structural alpha silhouette (top at source y=8, ground anchor y=192)
+// into the legacy 128px footprint without moving its ground anchor. Shadows and
+// support contacts inherit the same model scale; the soil yard stays unchanged.
+export const RESOURCE_DEPOT_VISUAL_SCALE = 384 / (2 * (192 - 8));
+export const RESOURCE_DEPOT_MODEL_SCALE = RESOURCE_DEPOT_VISUAL_SCALE / 1.1;

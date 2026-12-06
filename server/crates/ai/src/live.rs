@@ -31,6 +31,7 @@ use rts_sim::game::entity::EntityKind;
 use rts_sim::game::Game;
 use rts_sim::protocol::{Snapshot, StartPayload};
 
+mod apm_queue;
 mod chat;
 mod factions;
 mod dedupe;
@@ -346,6 +347,8 @@ pub struct AiController {
     custom_strategy: Option<Box<dyn AiStrategy>>,
     chat: chat::AiChat,
     strategy_initialized: bool,
+    /// Jeffs Cult's 200 APM cap (`apm_queue`); other profiles bypass it.
+    apm: apm_queue::ApmQueue,
     pressure_army: crate::pressure::PressureArmy,
     retired_barracks: BTreeSet<u32>,
     rush_strategy: RushStrategy,
@@ -411,6 +414,7 @@ impl AiController {
             custom_strategy: None,
             chat: Default::default(),
             strategy_initialized: false,
+            apm: Default::default(),
             pressure_army: Default::default(),
             retired_barracks: BTreeSet::new(),
             rush_strategy: Default::default(),
@@ -502,6 +506,9 @@ impl AiController {
             return self
                 .jeff_apm
                 .pass(self.player, start, snapshot, alive, commands);
+        }
+        if self.behavior_profile_id == JEFFS_CULT_ID {
+            return self.apm.pass(self.player, start, snapshot, alive, commands);
         }
         commands
     }

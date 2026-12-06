@@ -513,7 +513,8 @@ profiles and explicit activation/autocast policy instead of being folded into de
   remains unrestricted even when the selected impact point would hit same-team units or buildings.
 - anti-tank guns have full range and reload speed while deployed, with `ANTI_TANK_GUN_DEPLOYED_RANGE_TILES = 22` and
   `ANTI_TANK_GUN_FIELD_OF_FIRE_RAD = 40 degrees total`. Packed, setting-up, and tearing-down guns
-  cannot fire, including with Haste. Deployed base cooldown is 105 ticks (3.5 seconds). AT guns cannot target Workers, Golems, Novices, Riflemen,
+  cannot fire, including with Haste. Deployed base cooldown is 125 ticks (about 4.17 seconds), the nearest whole tick to
+  the midpoint between the former 144-tick (4.8s) and 105-tick (3.5s) reloads. AT guns cannot target Workers, Golems, Novices, Riflemen,
   Panzerfausts, or Machine Gunners, either automatically or through direct Attack orders.
   Adepts, Masters, crewed support weapons, vehicles, Ekat, and buildings remain legal targets. A deployed gun's setup cone remains fixed while its body and barrel turn together at
   `ANTI_TANK_GUN_TURN_RATE_RAD_PER_TICK = 0.070` to track targets inside that cone;
@@ -784,7 +785,7 @@ Unit stats (hp, dmg, range[tiles], cooldown[ticks], speed[px/tick], sight[tiles]
 | panzerfaust     | 45  | 5 rifle / 100 launcher | 5 | 32 rifle / one lifetime launcher | 1.6 | 11 | 55 | 10 | 1 | 300 (~10s); requires completed Panzerfausts research |
 | machine_gunner  | 55  | 4   | 6.1   | 10  | 1.28  | 11    | 75  | 10  | 2   | 400 (~13s) |
 | mortar_team     | 75  | 100→10 rounded inverse-square AOE over 0–2 tiles | 5-17 | 180 | 1.6 | 10 | 150 | 40 | 3 | 460 (~15s); trained at Gun Works (`steelworks` kind) |
-| anti_tank_gun         | 45  | 100; cannot target infantry | 22 deployed | 105 | 1.7556 | 9    | 150 | 40  | 3   | 440 (~15s); cannot fire while packed or transitioning; requires a completed owned Gun Works (`steelworks` kind) and past ownership of a completed Engineering Complex; no research required (temporary hack; remove later) |
+| anti_tank_gun         | 45  | 100; cannot target infantry | 22 deployed | 125 | 1.7556 | 9    | 150 | 40  | 3   | 440 (~15s); cannot fire while packed or transitioning; requires a completed owned Gun Works (`steelworks` kind) and past ownership of a completed Engineering Complex; no research required (temporary hack; remove later) |
 | artillery       | 200 | 75 AP inner / 75-20 outer AOE | 10-35 artillery fire | 180 | 1.6 | 7 | 150 | 50 | 4 | 600 (~20s); requires Gun Works (`steelworks` kind) and Artillery (`artillery_unlock`) researched in Engineering Complex; rendered at 75% of its prior size with a matching 75%-of-Tank gameplay footprint; 2/3-tile inner and 2-tile outer blast radii; soft target with no armor damage reduction |
 | rocket_launcher (Rocket Truck) | 150 | 18 rockets, each dealing 70 armor-piercing damage within 0.5 tile, 53 non-piercing damage beyond 0.5 through 1 tile, and 21 non-piercing damage beyond 1 through 2 tiles, measured from impact to target centre; all resulting damage is reduced to 25% against buildings | 10-44 Barrage | 900-tick (~30s) cooldown from activation | 2.0 | 8 | 225 | 100 | 3 | 600 (~20s); requires Gun Works (`steelworks` kind) and Rockets (`rockets`) researched in Engineering Complex; vehicle movement; must stop to launch; one manual command unloads exactly 18 rockets over 120 ticks (~4s) into a 6-tile scatter radius and then stops; its team-tinted rack carries 18 rounds, empties one slot per launch, and refills at cooldown completion; the PNG and collision footprint are enlarged by 20% (48×26.4 px body, 1.2 px clearance, 21.6 px selection radius); Barrage accepts in-range world points without requiring current vision; first barrage is free and later barrages cost 150 oil |
 | scout_car       | 100 | 6   | 7     | 12  | 2.35  | 15    | 125 | 60  | 3   | 480 (~16s) |
@@ -799,7 +800,8 @@ legacy Portal (98 HP) and Supply Depot (65 HP) buildings and Tank Traps (72 HP).
 
 Building stats (hp, sight, cost, footprint tiles wxh, buildTicks, extra). Building sight is measured
 outward from the footprint edge, not from only the building center, so sight 1 reveals the full
-footprint plus a one-tile perimeter around it. Sight 0 buildings do not reveal fog tiles:
+footprint plus a one-tile perimeter around it. Observation Posts instead use a circular radius
+centered on the post and ignore building blockers. Sight 0 buildings do not reveal fog tiles:
 
 | kind                       | player-facing name | hp  | sight | cost | foot | buildTicks | notes |
 |----------------------------|--------------------|-----|-------|-----|------|-----------|-------|
@@ -808,7 +810,7 @@ footprint plus a one-tile perimeter around it. Sight 0 buildings do not reveal f
 | depot                      | Supply Depot       | 65 | 1     | 100 | 2x2  | 300       | disabled in the current experiment (not buildable and no command-card button); retained for replay and fixture compatibility; no supply |
 | barracks                   | Barracks           | 98 | 1     | 150 | 3x2  | 200       | trains rifleman, machine_gunner, and panzerfaust; Machine Gunner requires a completed Training Centre and Panzerfaust requires completed Panzerfausts research; requires a Resource Depot |
 | training_centre            | Training Centre    | 120 | 1     | 100 steel + 25 oil | 3x2  | 560       | shared prerequisite before either advanced path; unlocks machine_gunner training at barracks and researches Methamphetamines, Panzerfausts, and Entrenchment; requires a Resource Depot and Barracks |
-| observation_post           | Observation Post   | 100 | 30    | 75 steel | 2x2 | 450 | unarmored, unarmed; basic worker structure requiring a completed Training Centre |
+| observation_post           | Observation Post   | 100 | 30    | 100 steel | 2x2 | 450 | unarmored, unarmed; basic worker structure requiring a completed Training Centre |
 | engineering_complex           | Engineering Complex        | 98 | 1     | 100 steel + 100 oil | 3x3  | 450       | research-only building for Artillery, Rockets, Tank Production, Tank Plus, Smoke Plus, and Scout Plane; its first command-card slot remains empty to preserve existing research hotkeys; requires a Resource Depot and Training Centre |
 | factory                    | Vehicle Works      | 120 | 1     | 125 steel + 125 oil | 3x3  | 749       | Mobile Warfare path building; trains scout_car immediately, command_car after a completed Engineering Complex, and tank after Tank Production research; requires a Resource Depot and Training Centre |
 | steelworks                 | Gun Works          | 120 | 1     | 150 steel + 100 oil | 3x3  | 599       | Superior Firepower path building; trains mortar_team immediately, Anti-Tank Guns after ever owning a completed Engineering Complex (temporary hack), Artillery after Artillery research, and Rocket Trucks after Rockets research; requires a Resource Depot and Training Centre |
@@ -1081,9 +1083,10 @@ throughout aiming, including launch. Launched shells remain committed.
 ## Observation Post
 
 Kriegsia workers can build an Observation Post from the basic structures menu after completing a
-Training Centre. It costs 75 steel and no oil, takes 450 ticks (15 seconds), occupies 2x2 tiles,
+Training Centre. It costs 100 steel and no oil, takes 450 ticks (15 seconds), occupies 2x2 tiles,
 and has 100 unarmored HP. It is unarmed and grants no supply or production. Base sight is 30 tiles
-around its footprint, using ordinary authoritative building sight/occlusion and elevation rules.
+in a circle centered on the post, ignoring building occlusion while retaining ordinary terrain,
+smoke, and elevation rules.
 Its approximately five-tile visual height grants no special terrain bypass. Standard worker
 construction, repair, cancellation, deconstruction and death behavior apply.
 See [the reviewed brief and checklist](observation-post.md).

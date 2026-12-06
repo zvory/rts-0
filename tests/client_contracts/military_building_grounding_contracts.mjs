@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { soilTileRects, maskBuildingSoil } from '../../client/src/renderer/building_soil_mask.js';
+import { TERRAIN } from '../../client/src/protocol.js';
 import { militaryGroundPixels, drawMilitaryBuildingGrounding } from '../../client/src/renderer/military_building_grounding.js';
 
 const field = militaryGroundPixels();
@@ -19,9 +21,23 @@ try {
     }; }
   };
   globalThis.PIXI = {
+    Graphics: class { clear() { return this; } rect() { return this; } fill() { return this; } },
     Texture: { from() { creates++; return { source: {}, destroy() { releases++; } }; } },
     Sprite: class { constructor(texture) { this.texture = texture; } position = { set() {} }; },
   };
+  const terrain = { width: 3, height: 1, tileSize: 32, terrain: [0, 3, 13] };
+  const maskSlot = { addChild() {} }, maskedSprite = {};
+  maskBuildingSoil({ _map: terrain }, maskSlot, maskedSprite, { x: 48, y: 16 }, 96);
+  assert.equal(maskedSprite.visible, true);
+  assert.equal(maskedSprite.mask, maskSlot.rtsSoilMask);
+  const firstMask = maskSlot.rtsSoilMask;
+  terrain.terrain.fill(TERRAIN.ROAD_BARE);
+  maskBuildingSoil({ _map: terrain }, maskSlot, maskedSprite, { x: 48, y: 16 }, 96);
+  assert.equal(maskedSprite.visible, false, 'road-only yard has no visible soil');
+  terrain.terrain.fill(TERRAIN.DIRT_C);
+  maskBuildingSoil({ _map: terrain }, maskSlot, maskedSprite, { x: 48, y: 16 }, 96);
+  assert.equal(maskedSprite.visible, true, 'terrain edits restore soil on sand');
+  assert.equal(maskSlot.rtsSoilMask, firstMask, 'mask is reused across terrain edits');
   const slots = new Map();
   const renderer = { _staticSlot(layer, id) {
     if (!slots.has(id)) slots.set(id, { position: { set() {} }, addChild() {}, destroy() {} });
@@ -53,3 +69,13 @@ try {
   globalThis.PIXI = previous.PIXI; globalThis.OffscreenCanvas = previous.OffscreenCanvas;
 }
 console.log('military soil opacity, shared texture and lifecycle passed');
+
+// Exercise every terrain code and a mixed edge: soil can never cover a road or
+// other disallowed surface, even with a building centered on neighboring grass.
+const codes = Object.values(TERRAIN);
+const map = { width: codes.length, height: 1, tileSize: 32, terrain: codes };
+assert.deepEqual(soilTileRects(map, codes.length * 16, 16, codes.length * 32),
+  [[0, 0, 32, 32], [codes.indexOf(TERRAIN.DIRT_C) * 32, 0, 32, 32]]);
+assert.deepEqual(soilTileRects({width:3,height:1,tileSize:32,terrain:[0,3,13]},48,16,96),
+  [[0,0,32,32],[64,0,32,32]]);
+assert.deepEqual(soilTileRects(null, 0, 0, 160), []);

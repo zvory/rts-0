@@ -8,7 +8,7 @@ const field=dryHardpackPixels(4181);
 const baked=PNG.sync.read(readFileSync(new URL('../../client/assets/terrain/resource-depot-dry-hardpack.png',import.meta.url)));
 assert.equal(baked.width,field.width);assert.equal(baked.height,field.height);
 assert.deepEqual(baked.data,Buffer.from(field.pixels),'lossless bake preserves every approved generator byte');
-assert.equal(RESOURCE_DEPOT_VISUAL_SCALE,1.32);
+assert.equal(RESOURCE_DEPOT_VISUAL_SCALE,384/368);
 for(let y=-64;y<=64;y+=4)for(let x=-64;x<=64;x+=4){
   const px=Math.floor((x+112)*1024/224),py=Math.floor((y+112)*1024/224);
   assert.equal(field.pixels[(py*1024+px)*4+3],255,'hardpack must fill gameplay footprint');
@@ -17,7 +17,7 @@ assert.equal(field.pixels[3],0,'native terrain must show beyond irregular margin
 const previous=globalThis.PIXI;
 let loaded=0,released=0;
 try {
- globalThis.PIXI={Sprite:class{constructor(texture){this.texture=texture;this.position={set(){}};}}};
+ globalThis.PIXI={Graphics:class{clear(){return this;}rect(){return this;}fill(){return this;}},Sprite:class{constructor(texture){this.texture=texture;this.position={set(){}};}}};
  const slots=new Map();
  const renderer={_staticSlot(layer,id){if(!slots.has(id))slots.set(id,{position:{set(){}},addChild(){},destroy(){}});return slots.get(id);}};
  const texture={source:{},destroy(){released++;}};
