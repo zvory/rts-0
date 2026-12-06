@@ -15,14 +15,13 @@ export const INFANTRY_SELECTION_OVAL_FLATTENING = 0.68;
 // Presentation anchor only: collision, command positions and the oval stay put.
 export function directionalInfantryGroundOffset(entity, occupiedTrench = false, context = {}) {
   if (occupiedTrench || Number(entity?.occupiedTrenchId) > 0
-      || !([KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER, KIND.WARRIOR].includes(entity?.kind)
-        || entity?.kind === KIND.BOW_NOVICE && context.bowDiscipleGroundAlignment === true)) return 0;
+      || ![KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER, KIND.WARRIOR].includes(entity?.kind)) return 0;
   if (entity?.kind === KIND.MACHINE_GUNNER && (entity.setupState === "deployed"
       || (["setting_up", "tearing_down"].includes(entity.setupState)
         && Number(context.setupVisual?.frameProgress ?? context.setupVisual?.prongFactor) >= 0.5))) return 0;
   const radius = (entityBodyRadius(entity) || 9) + unitSelectionPadding(entity);
   // Sword Disciples retain their existing oval centre below the entity anchor.
-  const centreOffset = [KIND.WARRIOR, KIND.BOW_NOVICE].includes(entity?.kind) ? radius * .36 : 0;
+  const centreOffset = entity?.kind === KIND.WARRIOR ? radius * .36 : 0;
   return centreOffset + radius * INFANTRY_SELECTION_OVAL_FLATTENING;
 }
 

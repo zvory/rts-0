@@ -887,9 +887,8 @@ fixed and magenta hakama team-colored. Packing and physical scale remain a Lab
 review, separate from the recorded raw-art approval.
 
 `bowDiscipleGroundAlignment` explicitly opts this upright directional Lab family
-into visible-bottom/selection-oval grounding. The frame-strip instance passes
-that opt-in through its ground-anchor context; generic shadow callers and classic
-Bow Novice strips retain zero directional offset. The authoritative position, selection geometry and collision size stay
-unchanged. No drawn-bow shadow proxy is authored; native shadows are suppressed
-for this hold review. The source, exact prompt, pose guide, approval hash and
+into visible-bottom/selection-oval grounding. The renderer uses the selected
+strip to resolve the ground anchor. The authoritative position, selection geometry
+and collision size stay unchanged. The hold has no drawn-bow shadow proxy, so
+the Lab override suppresses both the native shadow and the default GPU proxy. The source, exact prompt, pose guide, approval hash and
 rebuild commands are in the asset README.
