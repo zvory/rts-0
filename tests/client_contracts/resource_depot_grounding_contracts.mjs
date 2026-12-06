@@ -29,6 +29,8 @@ try {
  drawResourceDepotDirtYard(renderer,{id:1,x:0,y:0});
  drawResourceDepotDirtYard(renderer,{id:2,x:128,y:0});
  assert.equal(loaded,1,'depots share one decoded material');
+ assert.ok(Math.abs(slots.get('warehouseYard:1').rtsDirtMaterial.sprite.width - 224 * (384/368) / 1.32) < 1e-9);
+ assert.ok(Math.abs(slots.get('warehouseYard:1').rtsDirtMaterial.sprite.height - 224 * (384/368) / 1.32) < 1e-9);
  assert.equal(slots.get('warehouseYard:1').rtsDirtMaterial.sprite.texture,slots.get('warehouseYard:2').rtsDirtMaterial.sprite.texture);
  slots.get('warehouseYard:1').destroy();assert.equal(released,0);
  slots.get('warehouseYard:2').destroy();assert.equal(released,0,'renderer retains baked material across depot visibility changes');

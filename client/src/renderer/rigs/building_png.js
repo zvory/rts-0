@@ -1,3 +1,4 @@
+import { MILITARY_BUILDING_PIXELS_PER_UNIT } from './military_building_visual_scale.js';
 import { OBSERVATION_POST_VISUAL_TOP } from "./observation_post_shadow_geometry.js";
 import { RESOURCE_DEPOT_VISUAL_SCALE } from "./resource_depot_visual_scale.js";
 import { tankTrapVariant } from "./tank_trap_shadow_geometry.js";
@@ -130,19 +131,19 @@ const BUILDING_PNG_SPECS = Object.freeze([
   // the legacy footprint. Transparent atlas padding and soil are excluded.
   buildingSpec(KIND.BARRACKS, 512, 512,
     "/assets/rigs/military-buildings-v1/barracks/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 178 / 32, visualTop: -32 }),
+    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.barracks, visualTop: -32 }),
   buildingSpec(KIND.TRAINING_CENTRE, 512, 512,
     "/assets/rigs/military-buildings-v1/training/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 209 / 32, visualTop: -32 }),
+    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.training_centre, visualTop: -32 }),
   buildingSpec(KIND.ENGINEERING_COMPLEX, 1024, 1024,
     "/assets/rigs/industrial-buildings-v1/engineering-a1/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 351 / 48, visualTop: -48 }),
+    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.engineering_complex, visualTop: -48 }),
   buildingSpec(KIND.FACTORY, 1024, 1024,
     "/assets/rigs/industrial-buildings-v1/vehicle-a1/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 347 / 48, visualTop: -48 }),
+    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.factory, visualTop: -48 }),
   buildingSpec(KIND.STEELWORKS, 1024, 1024,
     "/assets/rigs/industrial-buildings-v1/gun-balanced-v1/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 366 / 48, visualTop: -48 }),
+    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.steelworks, visualTop: -48 }),
   buildingSpec(KIND.STEEL_MINE, 128, 128,
     "/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png?v=steel-mine-jackhammer-01",
     {

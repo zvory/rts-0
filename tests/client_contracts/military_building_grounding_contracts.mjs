@@ -49,12 +49,13 @@ try {
   const training = slots.get('militaryYard:2').rtsMilitaryGround.sprite;
   assert.equal(creates, 1, 'both building kinds share one texture per renderer');
   assert.equal(barracks.texture, training.texture);
-  assert.equal(barracks.width, 160); assert.equal(training.width, 176);
+  assert.equal(barracks.width, 160 * 4 / (178 / 32));
+  assert.equal(training.width, 176 * 4 / (209 / 32));
   assert.equal(training.alpha, .5, 'caller opacity applies to ground as well as body');
-  for (const [id, kind, span] of [[4, 'factory', 256], [5, 'steelworks', 208], [6, 'engineering_complex', 224]]) {
+  for (const [id, kind, span] of [[4, 'factory', 256 * 4 / (347 / 48)], [5, 'steelworks', 208 * 4 / (366 / 48)], [6, 'engineering_complex', 224 * 4 / (351 / 48)]]) {
     drawMilitaryBuildingGrounding(renderer, { id, kind, x: 0, y: 0 });
     const sprite = slots.get(`militaryYard:${id}`).rtsMilitaryGround.sprite;
-    assert.equal(sprite.width, span);
+    assert.ok(Math.abs(sprite.width - span) < 1e-9, `${kind} soil follows body resize`);
     assert.equal(sprite.texture, barracks.texture);
     slots.get(`militaryYard:${id}`).destroy();
   }
@@ -79,3 +80,24 @@ assert.deepEqual(soilTileRects(map, codes.length * 16, 16, codes.length * 32),
 assert.deepEqual(soilTileRects({width:3,height:1,tileSize:32,terrain:[0,3,13]},48,16,96),
   [[0,0,32,32],[64,0,32,32]]);
 assert.deepEqual(soilTileRects(null, 0, 0, 160), []);
+
+// Every boundary and corner clips the soil mask, including patches larger than
+// the map. This invariant applies to both military yards and depot hardpack.
+for (const tileSize of [24, 32]) {
+  const edgeMap = { width: 4, height: 3, tileSize, terrain: new Array(12).fill(TERRAIN.GRASS) };
+  const width = 4 * tileSize, height = 3 * tileSize;
+  for (const [x, y] of [[0,0], [width,0], [0,height], [width,height],
+    [0,height/2], [width,height/2], [width/2,0], [width/2,height]]) {
+    for (const span of [80, 180, 400]) {
+      const rects = soilTileRects(edgeMap, x, y, span);
+      assert.ok(rects.length > 0, 'overlapping yard keeps its in-map portion');
+      for (const [rx, ry, rw, rh] of rects) {
+        assert.ok(rx >= 0 && ry >= 0 && rx + rw <= width && ry + rh <= height,
+          'no dirt mask rectangle extends off the map');
+      }
+    }
+  }
+  for (const [x,y] of [[-500,0],[width+500,0],[0,-500],[0,height+500]]) {
+    assert.deepEqual(soilTileRects(edgeMap,x,y,80), [], 'fully off-map yards are invisible');
+  }
+}

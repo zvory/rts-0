@@ -2,6 +2,7 @@ import { TERRAIN } from '../protocol.js';
 
 // Sand is the renderer's DIRT_C material. Clip every covered tile, including
 // neighboring roads under the yard fringe, rather than testing the building center.
+// Clamp the mask to the authoritative map bounds even when the sprite overlaps an edge.
 export function soilTileRects(map, x, y, span) {
   const size = map?.tileSize || 32;
   const rects = [];

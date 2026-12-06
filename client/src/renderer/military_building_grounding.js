@@ -1,3 +1,4 @@
+import { militaryBuildingVisualScale } from './rigs/military_building_visual_scale.js';
 import { maskBuildingSoil } from './building_soil_mask.js';
 import { createWorkerSafeCanvas } from './raster_primitives.js';
 
@@ -69,7 +70,7 @@ function acquireMaterial(renderer) {
   } };
 }
 export function drawMilitaryBuildingGrounding(renderer, entity, alpha = 1) {
-  const span = GROUND_SPANS[entity.kind] ?? 160;
+  const span = (GROUND_SPANS[entity.kind] ?? 160) * militaryBuildingVisualScale(entity.kind);
   const key = `military-noise-soil-v3|${entity.kind}|${entity.x}|${entity.y}|${alpha}`;
   const slot = renderer._staticSlot('buildingShadows', `militaryYard:${entity.id}`, key);
   slot.position.set(0, 0);

@@ -1,8 +1,9 @@
+import { RESOURCE_DEPOT_SOIL_SCALE } from './rigs/resource_depot_visual_scale.js';
 import { maskBuildingSoil } from './building_soil_mask.js';
 import { loadWorkerSafeTexture } from './raster_primitives.js';
 
 // Exact lossless bake of the approved seed; the source lives in scripts/art/resource-depot-dirt-pixels.mjs.
-const EXTENT = 112;
+const EXTENT = 112 * RESOURCE_DEPOT_SOIL_SCALE;
 const MATERIALS = new WeakMap();
 const ASSET = '/assets/terrain/resource-depot-dry-hardpack.png?v=seed-4181';
 

@@ -187,7 +187,7 @@ Experimental Kriegsia resource depots use the user-approved slab-free warehouse 
 in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
 occupy separate frames, so only painted surfaces receive team tint. The body is scaled
 384/368 around its registered ground anchor; the gameplay footprint remains 128×128 world
-pixels. A shared lossless bake of the procedural dry-hardpack texture covers the footprint with broken margins
+pixels. A shared lossless bake of the procedural dry-hardpack texture follows the body’s relative resize with broken margins
 only on grass and sand (DIRT_C), clipped tile by tile at road and other terrain boundaries. Model-derived support contacts and sun-projected boxes replace the
 rectangular footprint shadow. The shadow receiver is flat ground; geometry and contacts
 share the body's calibrated model scale. Each renderer loads one soil texture before match readiness,
@@ -809,8 +809,12 @@ and the exact approval statement accompany the sources.
 
 All five military/industrial rasters share one procedural track-free soil texture per renderer.
 Soil is clipped tile by tile to grass and sand (DIRT_C); roads and all other terrain
-remain uncovered even beneath a yard fringe. Their ground spans are 160/176 world pixels for barracks/training centre, and 256/208/224 for
-vehicle works/gun works/engineering complex, including transparent margins. Completed, ready
+remain uncovered even beneath a yard fringe. Their original ground spans (160/176 world pixels for barracks/training centre and
+256/208/224 for vehicle works/gun works/engineering complex, including transparent margins)
+are multiplied by the same relative scale as each calibrated body. The shared military
+calibration keeps body and soil sizes coupled. Depot hardpack similarly scales its original
+224-pixel span by the body’s change from its historical 1.32 registration. All soil masks
+are clipped to the map’s tile bounds, including at every edge and corner. Completed, ready
 rasters receive the soil with ordinary body opacity; construction and loading keep existing
 fallbacks. Last-reference teardown releases the shared texture. Old weapon emblems and generic
 rectangular/silhouette shadows are suppressed for these loaded sprites. This preserves the
