@@ -802,7 +802,7 @@ pub const BUILDINGS: &[BuildingDef] = &[
         stats: balance::BuildingStats {
             hp: 72,
             sight_tiles: 0,
-            cost_steel: 5,
+            cost_steel: 7,
             cost_oil: 0,
             foot_w: 1,
             foot_h: 1,
@@ -1143,7 +1143,7 @@ mod tests {
 
         assert_eq!(def.stats.hp, 72);
         assert_eq!(def.stats.sight_tiles, 0);
-        assert_eq!((def.stats.cost_steel, def.stats.cost_oil), (5, 0));
+        assert_eq!((def.stats.cost_steel, def.stats.cost_oil), (7, 0));
         assert_eq!((def.stats.foot_w, def.stats.foot_h), (1, 1));
         assert_eq!(def.stats.build_ticks, balance::TICK_HZ * 4);
         assert_eq!(def.armor_class, ArmorClass::Armored);

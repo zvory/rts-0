@@ -450,7 +450,7 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
       STATS[KIND.TANK_TRAP].footW === 1 &&
       STATS[KIND.TANK_TRAP].footH === 1 &&
       STATS[KIND.TANK_TRAP].sight === 0 &&
-      STATS[KIND.TANK_TRAP].cost.steel === 5 &&
+      STATS[KIND.TANK_TRAP].cost.steel === 7 &&
       STATS[KIND.TANK_TRAP].cost.oil === 0 &&
       STATS[KIND.TANK_TRAP].buildTicks === TICK_HZ * 4 &&
       STATS[KIND.TANK_TRAP].requires === KIND.TRAINING_CENTRE,
