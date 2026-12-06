@@ -55,7 +55,7 @@ Options:
   --claude-command COMMAND    Claude Code CLI command. Default: ${DEFAULT_CLAUDE_COMMAND}.
   --claude-model MODEL        Optional model passed to Claude Code.
   --claude-permission-mode M  Claude Code permission mode. Default: ${DEFAULT_CLAUDE_PERMISSION_MODE}.
-  --codex-command COMMAND     Codex CLI command (with --reviewer codex). Default: codex.
+  --codex-command COMMAND     Codex CLI command for direct review and Claude fallback. Default: codex.
   --codex-model MODEL         Optional model passed to Codex CLI.
   --gh-bin COMMAND            GitHub CLI command. Default: gh.
   --remote NAME               Git remote used for fetch/push. Default: origin.
@@ -476,6 +476,21 @@ export function claudeChildEnv(env) {
   return clean;
 }
 
+class ClaudeUsageLimitError extends Error {}
+
+function claudeFailure(message) {
+  const usageLimit = /\b(?:you(?:'ve| have) hit your (?:(?:session|weekly|daily) )?limit|(?:usage|rate|spending) limit(?:s)? (?:reached|exceeded)|(?:hit|reached|exceeded) (?:your |the )?(?:[\w-]+ )?(?:usage|rate|spending) limit|rate_limit_error|(?:API Error|HTTP)[: ]+429)\b/i;
+  return usageLimit.test(message) ? new ClaudeUsageLimitError(message) : new Error(message);
+}
+
+function claudeErrorDetail(result) {
+  return [
+    result.result,
+    ...(Array.isArray(result.errors) ? result.errors : []),
+  ].filter((value) => typeof value === "string" && value.trim()).join("\n")
+    || result.subtype || "unknown error";
+}
+
 // Claude Code prints one JSON result object; the schema-conforming report is structured_output.
 export function claudeReportFromOutput(stdout) {
   let parsed;
@@ -485,7 +500,7 @@ export function claudeReportFromOutput(stdout) {
     throw new Error("Claude reviewer did not print a JSON result");
   }
   if (parsed.is_error) {
-    throw new Error(`Claude reviewer failed: ${cleanString(String(parsed.result || parsed.subtype || "unknown error"))}`);
+    throw claudeFailure(`Claude reviewer failed: ${claudeErrorDetail(parsed)}`);
   }
   if (parsed.structured_output && typeof parsed.structured_output === "object") {
     return JSON.stringify(parsed.structured_output);
@@ -667,7 +682,7 @@ class Runner {
     }
   }
 
-  // Runs the reviewer with a fully specified environment, streaming stderr and capturing stdout.
+  // Runs the reviewer with a fully specified environment, capturing diagnostics for usage-limit detection.
   runReviewerCapture(command, args, { cwd, env, input }) {
     const result = spawnSync(command, args, {
       cwd,
@@ -675,17 +690,20 @@ class Runner {
       input,
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
-      stdio: ["pipe", "pipe", "inherit"],
+      stdio: ["pipe", "pipe", "pipe"],
     });
+    if (result.stderr) this.stderr.write(result.stderr);
     if (result.error) throw result.error;
     if (result.status !== 0) {
-      let detail = "";
+      let stdoutDetail = result.stdout?.trim();
       try {
-        claudeReportFromOutput(result.stdout);
-      } catch (error) {
-        detail = `: ${error.message}`;
+        const parsed = JSON.parse(stdoutDetail);
+        stdoutDetail = parsed?.is_error ? claudeErrorDetail(parsed) : "";
+      } catch {
+        // Some CLI failures only emit a plain-text diagnostic.
       }
-      throw new Error(`${command} exited ${result.status}${detail}`);
+      const detail = [result.stderr?.trim(), stdoutDetail].filter(Boolean).join("\n");
+      throw claudeFailure(`${command} exited ${result.status ?? result.signal}${detail ? `: ${detail}` : ""}`);
     }
     return result.stdout;
   }
@@ -845,17 +863,27 @@ class Runner {
     });
     const reportFile = options.reportFile || path.join(os.tmpdir(), `rts-adversarial-quality-pass-${process.pid}.json`);
     const gitCommonDir = this.gitCommonDir(repoRoot);
-    const buildReviewInvocation = (selection) => {
+    const codexArgs = () => buildCodexArgs({
+      repoRoot,
+      gitCommonDir,
+      schemaFile: options.schemaFile,
+      reportFile,
+      codexModel: options.codexModel,
+    });
+    const buildReviewPrompt = (selection, priorFocusedVerification) => {
       const reviewInputs = collectReviewInputs({ repoRoot, baseRef: selection.reviewBase });
+      return renderPrompt({
+        baseRef: selection.reviewBase,
+        headRef: "HEAD",
+        reviewMode: selection.mode,
+        reviewedHead: selection.reviewedHead,
+        reviewInputs,
+        priorFocusedVerification,
+      });
+    };
+    const buildReviewInvocation = (selection) => {
       return {
-        prompt: renderPrompt({
-          baseRef: selection.reviewBase,
-          headRef: "HEAD",
-          reviewMode: selection.mode,
-          reviewedHead: selection.reviewedHead,
-          reviewInputs,
-          priorFocusedVerification: options.priorFocusedVerification,
-        }),
+        prompt: buildReviewPrompt(selection, options.priorFocusedVerification),
         reviewerCommand: options.reviewer === "claude" ? options.claudeCommand : options.codexCommand,
         reviewerArgs: options.reviewer === "claude"
           ? buildClaudeArgs({
@@ -864,13 +892,7 @@ class Runner {
             claudeModel: options.claudeModel,
             permissionMode: options.claudePermissionMode,
           })
-          : buildCodexArgs({
-            repoRoot,
-            gitCommonDir,
-            schemaFile: options.schemaFile,
-            reportFile,
-            codexModel: options.codexModel,
-          }),
+          : codexArgs(),
       };
     };
 
@@ -920,21 +942,34 @@ class Runner {
     // describe the same repository state.
     const { prompt, reviewerCommand, reviewerArgs } = buildReviewInvocation(selection);
 
-    this.log(`quality-pass: running ${options.reviewer} final quality pass for ${headBranch}`);
+    let reviewer = options.reviewer;
+    this.log(`quality-pass: running ${reviewer} final quality pass for ${headBranch}`);
     try {
-      if (options.reviewer === "claude") {
-        fs.rmSync(reportFile, { force: true });
-        const stdout = this.runReviewerCapture(reviewerCommand, reviewerArgs, {
-          cwd: repoRoot,
-          env: { ...claudeChildEnv({ ...process.env, ...this.env }), [QUALITY_PASS_ENV]: "1" },
-          input: prompt,
-        });
-        fs.writeFileSync(reportFile, claudeReportFromOutput(stdout));
-      } else {
-        this.runInherit(reviewerCommand, reviewerArgs, {
+      fs.rmSync(reportFile, { force: true });
+      if (reviewer === "claude") {
+        try {
+          const stdout = this.runReviewerCapture(reviewerCommand, reviewerArgs, {
+            cwd: repoRoot,
+            env: { ...claudeChildEnv({ ...process.env, ...this.env }), [QUALITY_PASS_ENV]: "1" },
+            input: prompt,
+          });
+          fs.writeFileSync(reportFile, claudeReportFromOutput(stdout));
+        } catch (error) {
+          if (!(error instanceof ClaudeUsageLimitError)) throw error;
+          this.ensureProtectedMapAssetsUnchanged(repoRoot, protectedMapAssets);
+          this.log("quality-pass: Claude reached a usage limit; retrying with Codex");
+          reviewer = "codex";
+        }
+      }
+      if (reviewer === "codex") {
+        const codexPrompt = options.reviewer === "claude"
+          ? buildReviewPrompt(selection)
+            + "\nClaude's review stopped early. Include any staged, unstaged, and untracked changes it left in your review. Apply the same raw-content exclusions to those changes before reading them.\n"
+          : prompt;
+        this.runInherit(options.codexCommand, codexArgs(), {
           cwd: repoRoot,
           env: { [QUALITY_PASS_ENV]: "1" },
-          input: prompt,
+          input: codexPrompt,
         });
       }
     } finally {
@@ -954,7 +989,7 @@ class Runner {
     if (autoCommitted) {
       this.log(`quality-pass: committed final dirty state at ${reviewedHead}`);
     } else if (reviewedHead !== beforeHead) {
-      this.log(`quality-pass: ${options.reviewer} committed final state at ${reviewedHead}`);
+      this.log(`quality-pass: ${reviewer} committed final state at ${reviewedHead}`);
     } else {
       this.log("quality-pass: final state unchanged");
     }
