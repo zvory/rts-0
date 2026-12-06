@@ -1,4 +1,4 @@
-import { MILITARY_BUILDING_PIXELS_PER_UNIT } from './military_building_visual_scale.js';
+import { MILITARY_BUILDING_PIXELS_PER_UNIT } from './building_visual_scale.js';
 import { OBSERVATION_POST_VISUAL_TOP } from "./observation_post_shadow_geometry.js";
 import { RESOURCE_DEPOT_VISUAL_SCALE } from "./resource_depot_visual_scale.js";
 import { tankTrapVariant } from "./tank_trap_shadow_geometry.js";

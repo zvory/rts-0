@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { soilTileRects, maskBuildingSoil } from '../../client/src/renderer/building_soil_mask.js';
 import { TERRAIN } from '../../client/src/protocol.js';
-import { militaryGroundPixels, drawMilitaryBuildingGrounding } from '../../client/src/renderer/military_building_grounding.js';
+import { buildingSoilPixels, drawBuildingSoil } from '../../client/src/renderer/building_soil.js';
 
-const field = militaryGroundPixels();
+const field = buildingSoilPixels();
 let maxAlpha = 0;
 for (let i = 3; i < field.pixels.length; i += 4) maxAlpha = Math.max(maxAlpha, field.pixels[i]);
 assert.ok(maxAlpha > 140 && maxAlpha < 210, 'soil stays visible while native terrain shows through');
@@ -43,33 +43,33 @@ try {
     if (!slots.has(id)) slots.set(id, { position: { set() {} }, addChild() {}, destroy() {} });
     return slots.get(id);
   } };
-  drawMilitaryBuildingGrounding(renderer, { id: 1, kind: 'barracks', x: 0, y: 0 });
-  drawMilitaryBuildingGrounding(renderer, { id: 2, kind: 'training_centre', x: 200, y: 0 }, .5);
-  const barracks = slots.get('militaryYard:1').rtsMilitaryGround.sprite;
-  const training = slots.get('militaryYard:2').rtsMilitaryGround.sprite;
+  drawBuildingSoil(renderer, { id: 1, kind: 'barracks', x: 0, y: 0 });
+  drawBuildingSoil(renderer, { id: 2, kind: 'training_centre', x: 200, y: 0 }, .5);
+  const barracks = slots.get('buildingSoil:1').rtsBuildingSoil.sprite;
+  const training = slots.get('buildingSoil:2').rtsBuildingSoil.sprite;
   assert.equal(creates, 1, 'both building kinds share one texture per renderer');
   assert.equal(barracks.texture, training.texture);
   assert.equal(barracks.width, 160 * 4 / (178 / 32));
   assert.equal(training.width, 176 * 4 / (209 / 32));
   assert.equal(training.alpha, .5, 'caller opacity applies to ground as well as body');
-  for (const [id, kind, span] of [[4, 'factory', 256 * 4 / (347 / 48)], [5, 'steelworks', 208 * 4 / (366 / 48)], [6, 'engineering_complex', 224 * 4 / (351 / 48)]]) {
-    drawMilitaryBuildingGrounding(renderer, { id, kind, x: 0, y: 0 });
-    const sprite = slots.get(`militaryYard:${id}`).rtsMilitaryGround.sprite;
+  for (const [id, kind, span] of [[4, 'factory', 256 * 4 / (347 / 48)], [5, 'steelworks', 208 * 4 / (366 / 48)], [6, 'engineering_complex', 224 * 4 / (351 / 48)], [7, 'resource_depot', 224 * (384 / 368) / 1.32]]) {
+    drawBuildingSoil(renderer, { id, kind, x: 0, y: 0 });
+    const sprite = slots.get(`buildingSoil:${id}`).rtsBuildingSoil.sprite;
     assert.ok(Math.abs(sprite.width - span) < 1e-9, `${kind} soil follows body resize`);
     assert.equal(sprite.texture, barracks.texture);
-    slots.get(`militaryYard:${id}`).destroy();
+    slots.get(`buildingSoil:${id}`).destroy();
   }
-  assert.equal(creates, 1, 'all five kinds share one soil texture');
-  slots.get('militaryYard:1').destroy(); assert.equal(releases, 0, 'live slot retains shared texture');
-  slots.get('militaryYard:2').destroy(); assert.equal(releases, 1, 'last slot frees the GPU texture');
-  slots.get('militaryYard:2').destroy(); assert.equal(releases, 1, 'release is idempotent');
-  drawMilitaryBuildingGrounding(renderer, { id: 3, kind: 'barracks', x: 0, y: 0 });
+  assert.equal(creates, 1, 'all six kinds, including the depot, share one soil texture');
+  slots.get('buildingSoil:1').destroy(); assert.equal(releases, 0, 'live slot retains shared texture');
+  slots.get('buildingSoil:2').destroy(); assert.equal(releases, 1, 'last slot frees the GPU texture');
+  slots.get('buildingSoil:2').destroy(); assert.equal(releases, 1, 'release is idempotent');
+  drawBuildingSoil(renderer, { id: 3, kind: 'barracks', x: 0, y: 0 });
   assert.equal(creates, 2, 'can reacquire after cleanup');
-  slots.get('militaryYard:3').destroy(); assert.equal(releases, 2);
+  slots.get('buildingSoil:3').destroy(); assert.equal(releases, 2);
 } finally {
   globalThis.PIXI = previous.PIXI; globalThis.OffscreenCanvas = previous.OffscreenCanvas;
 }
-console.log('military soil opacity, shared texture and lifecycle passed');
+console.log('building soil sizing, clipping, shared texture and lifecycle passed');
 
 // Exercise every terrain code and a mixed edge: soil can never cover a road or
 // other disallowed surface, even with a building centered on neighboring grass.

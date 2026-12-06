@@ -1,4 +1,4 @@
-import { militaryBuildingVisualScale } from './rigs/military_building_visual_scale.js';
+import { BUILDING_SOIL_SPANS } from './rigs/building_visual_scale.js';
 import { maskBuildingSoil } from './building_soil_mask.js';
 import { createWorkerSafeCanvas } from './raster_primitives.js';
 
@@ -7,10 +7,6 @@ import { createWorkerSafeCanvas } from './raster_primitives.js';
 const SIZE = 512;
 const EXTENT = 80;
 const MATERIALS = new WeakMap();
-const GROUND_SPANS = Object.freeze({
-  barracks: 160, training_centre: 176, factory: 256,
-  steelworks: 208, engineering_complex: 224,
-});
 const clamp = value => Math.max(0, Math.min(1, value));
 function smooth(lo, hi, value) {
   const t = clamp((value - lo) / (hi - lo));
@@ -28,7 +24,7 @@ function noise(x, y, seed) {
   const c = hash(ix, iy + 1, seed), d = hash(ix + 1, iy + 1, seed);
   return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
 }
-export function militaryGroundPixels() {
+export function buildingSoilPixels() {
   const pixels = new Uint8ClampedArray(SIZE * SIZE * 4);
   for (let py = 0; py < SIZE; py++) for (let px = 0; px < SIZE; px++) {
     const x = (px + 0.5) * EXTENT * 2 / SIZE - EXTENT;
@@ -51,7 +47,7 @@ export function militaryGroundPixels() {
 function acquireMaterial(renderer) {
   let shared = MATERIALS.get(renderer);
   if (!shared) {
-    const field = militaryGroundPixels(), canvas = createWorkerSafeCanvas(SIZE, SIZE);
+    const field = buildingSoilPixels(), canvas = createWorkerSafeCanvas(SIZE, SIZE);
     const ctx = canvas.getContext('2d'), image = ctx.createImageData(SIZE, SIZE);
     image.data.set(field.pixels); ctx.putImageData(image, 0, 0);
     const texture = PIXI.Texture.from(canvas); texture.source.scaleMode = 'linear';
@@ -69,18 +65,18 @@ function acquireMaterial(renderer) {
     }
   } };
 }
-export function drawMilitaryBuildingGrounding(renderer, entity, alpha = 1) {
-  const span = (GROUND_SPANS[entity.kind] ?? 160) * militaryBuildingVisualScale(entity.kind);
-  const key = `military-noise-soil-v3|${entity.kind}|${entity.x}|${entity.y}|${alpha}`;
-  const slot = renderer._staticSlot('buildingShadows', `militaryYard:${entity.id}`, key);
+export function drawBuildingSoil(renderer, entity, alpha = 1) {
+  const span = BUILDING_SOIL_SPANS[entity.kind] ?? 160;
+  const key = `building-noise-soil-v3|${entity.kind}|${entity.x}|${entity.y}|${alpha}`;
+  const slot = renderer._staticSlot('buildingShadows', `buildingSoil:${entity.id}`, key);
   slot.position.set(0, 0);
-  if (!slot.rtsMilitaryGround) {
-    const material = acquireMaterial(renderer); slot.rtsMilitaryGround = material;
+  if (!slot.rtsBuildingSoil) {
+    const material = acquireMaterial(renderer); slot.rtsBuildingSoil = material;
     slot.addChild(material.sprite);
     const destroy = slot.destroy.bind(slot);
     slot.destroy = options => { try { destroy({ ...options, children: true }); } finally { material.destroy(); } };
   }
-  const sprite = slot.rtsMilitaryGround.sprite;
+  const sprite = slot.rtsBuildingSoil.sprite;
   sprite.width = sprite.height = span;
   sprite.position.set(entity.x - span / 2, entity.y - span / 2);
   sprite.alpha = alpha;

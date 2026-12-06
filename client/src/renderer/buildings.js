@@ -1,4 +1,4 @@
-import { drawMilitaryBuildingGrounding } from './military_building_grounding.js';
+import { drawBuildingSoil } from './building_soil.js';
 import { drawTankTrapContactPatches } from "./tank_trap_contact_patches.js";
 import { drawResourceDepotGrounding } from "./resource_depot_grounding.js";
 import { JadeSilkPortal } from "./jade_silk_portal.js";
@@ -118,9 +118,10 @@ export function _drawBuilding(e, colorByOwner, state) {
   const pngShadowParts = pngAtlas?.routes?.shadow;
   const usePngSilhouetteShadow = usePngRig && pngShadowParts.length > 0;
   if (useExperimentalTrap && usePngRig) drawTankTrapContactPatches(this, e, bodyAlpha);
-  if (usePngRig && [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
-    KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(e.kind) && !underConstruction) {
-    drawMilitaryBuildingGrounding(this, e, bodyAlpha);
+  if (usePngRig && !underConstruction && ([KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
+    KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(e.kind)
+    || (e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators"))) {
+    drawBuildingSoil(this, e, bodyAlpha);
   }
   if (usePngRig && e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators" && !underConstruction) {
     drawResourceDepotGrounding(this, e, bodyAlpha);
