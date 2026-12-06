@@ -1,3 +1,4 @@
+import { swordDiscipleReadyNearEnemy } from './rigs/sword_disciple_ready_pose.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
 import { frameStripMovementVisual } from "./frame_strip_movement.js";
 import { supportWeaponSetupVisual } from "./support_weapon_setup_visual.js";
@@ -116,7 +117,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
   const frameStripKey = liveFrameStripKeyForEntity(e);
   let experimentalContext=this._experimentalGraphicsEnabled && !visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
   let familyMovement=null;
-  if(pools.visualFrameStrip?.directionalPages || this._experimentalGraphicsEnabled && (e.kind==='panzerfaust'||e.kind==='mortar_team'||e.kind==='anti_tank_gun')){
+  if(pools.visualFrameStrip?.directionalPages || this._experimentalGraphicsEnabled && (e.kind===KIND.WARRIOR||e.kind==='panzerfaust'||e.kind==='mortar_team'||e.kind==='anti_tank_gun')){
     experimentalContext=experimentalContext||pools.renderContext||this._rigRenderContextFor?.(e,colorByOwner,state)||{};
     familyMovement=pools.renderContext?null:this._frameStripMovementVisual?.(e,state);
     if(familyMovement){experimentalContext.frameStripMoving=familyMovement.moving;experimentalContext.frameStripMovementActivity=familyMovement.activity;}
@@ -279,6 +280,7 @@ export function _rigRenderContextFor(e, colorByOwner, state) {
     occupiedTrench: hasOccupiedTrench(e),
     now: rendererVisualNow(this),
   });
+  context.swordReadyNearEnemy = !context.occupiedTrench && swordDiscipleReadyNearEnemy(e, this._swordReadyTargets?.get?.(e.targetId), this._map?.tileSize || 32);
   return context;
 }
 

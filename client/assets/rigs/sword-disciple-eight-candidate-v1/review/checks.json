@@ -1,0 +1,218 @@
+{
+  "status": "candidate-not-user-approved",
+  "rawSize": [
+    1774,
+    887
+  ],
+  "cells": [
+    {
+      "state": "standing",
+      "heading": "ne",
+      "cropPixels": [
+        0,
+        0,
+        444,
+        444
+      ],
+      "alphaBoundsInCell": [
+        17,
+        21,
+        444,
+        444
+      ],
+      "significantAlphaBoundsInCell": [
+        135,
+        102,
+        417,
+        397
+      ],
+      "boundsDetectionThreshold": 8,
+      "file": "sources/standing-ne-candidate.png"
+    },
+    {
+      "state": "standing",
+      "heading": "se",
+      "cropPixels": [
+        444,
+        0,
+        887,
+        444
+      ],
+      "alphaBoundsInCell": [
+        0,
+        17,
+        443,
+        444
+      ],
+      "significantAlphaBoundsInCell": [
+        107,
+        132,
+        348,
+        408
+      ],
+      "boundsDetectionThreshold": 8,
+      "file": "sources/standing-se-candidate.png"
+    },
+    {
+      "state": "standing",
+      "heading": "sw",
+      "cropPixels": [
+        887,
+        0,
+        1330,
+        444
+      ],
+      "alphaBoundsInCell": [
+        0,
+        9,
+        443,
+        444
+      ],
+      "significantAlphaBoundsInCell": [
+        21,
+        125,
+        328,
+        408
+      ],
+      "boundsDetectionThreshold": 8,
+      "file": "sources/standing-sw-candidate.png"
+    },
+    {
+      "state": "standing",
+      "heading": "nw",
+      "cropPixels": [
+        1330,
+        0,
+        1774,
+        444
+      ],
+      "alphaBoundsInCell": [
+        0,
+        27,
+        426,
+        444
+      ],
+      "significantAlphaBoundsInCell": [
+        104,
+        39,
+        357,
+        372
+      ],
+      "boundsDetectionThreshold": 8,
+      "file": "sources/standing-nw-candidate.png"
+    },
+    {
+      "state": "running",
+      "heading": "ne",
+      "cropPixels": [
+        0,
+        444,
+        444,
+        887
+      ],
+      "alphaBoundsInCell": [
+        25,
+        4,
+        444,
+        443
+      ],
+      "significantAlphaBoundsInCell": [
+        117,
+        43,
+        312,
+        373
+      ],
+      "boundsDetectionThreshold": 8,
+      "file": "sources/running-ne-candidate.png"
+    },
+    {
+      "state": "running",
+      "heading": "se",
+      "cropPixels": [
+        444,
+        444,
+        887,
+        887
+      ],
+      "alphaBoundsInCell": [
+        0,
+        0,
+        443,
+        443
+      ],
+      "significantAlphaBoundsInCell": [
+        113,
+        147,
+        346,
+        370
+      ],
+      "boundsDetectionThreshold": 8,
+      "file": "sources/running-se-candidate.png"
+    },
+    {
+      "state": "running",
+      "heading": "sw",
+      "cropPixels": [
+        887,
+        444,
+        1330,
+        887
+      ],
+      "alphaBoundsInCell": [
+        0,
+        0,
+        443,
+        443
+      ],
+      "significantAlphaBoundsInCell": [
+        116,
+        139,
+        323,
+        359
+      ],
+      "boundsDetectionThreshold": 8,
+      "file": "sources/running-sw-candidate.png"
+    },
+    {
+      "state": "running",
+      "heading": "nw",
+      "cropPixels": [
+        1330,
+        444,
+        1774,
+        887
+      ],
+      "alphaBoundsInCell": [
+        0,
+        0,
+        418,
+        421
+      ],
+      "significantAlphaBoundsInCell": [
+        104,
+        87,
+        309,
+        394
+      ],
+      "boundsDetectionThreshold": 8,
+      "file": "sources/running-nw-candidate.png"
+    }
+  ],
+  "checks": {
+    "eightNonemptyCells": true,
+    "transparentBackground": true,
+    "significantCoverageHasPadding": true,
+    "boundsDetectionThresholdOnly": 8,
+    "rawAlphaUnmodified": true,
+    "eightGuidePoses": true,
+    "swordParentIsAnatomicalRightHand": true,
+    "exportedSkinJointCount": 66,
+    "exportedAnimationCount": 2
+  },
+  "limits": [
+    "Source cells have not been calibrated against the body landmarks or bound to the game renderer.",
+    "Standing is the stationary sword-guard clip, not a relaxed idle.",
+    "Raw generation contains faint alpha speckle in gutters; no cleanup or thresholding was applied to the source or its soft edges.",
+    "No visual approval or runtime integration is implied."
+  ]
+}

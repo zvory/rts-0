@@ -5,6 +5,15 @@ import {selectPanzerfaustPage} from './panzerfaust_cardinal_animation.js';
 // Their explicit heading indices start at north and advance clockwise by 22.5°.
 export function selectFrameStripPage(entry,entity,context={}){
  const pages=entry?.directionalPages;
+ if(pages?.some(page=>page.strip.directional?.storedDirections)){
+  const moving=typeof context.frameStripMoving==='boolean'?context.frameStripMoving:entity.state==='move',spec=pages[0].strip;
+  const firing=Number(context.recoilProgress)>0&&(!spec.firingWeaponKinds?.length||spec.firingWeaponKinds.includes(context.recoilWeaponKind));
+  const facing=(!moving||firing)&&Number.isFinite(entity.weaponFacing)?entity.weaponFacing:Number.isFinite(entity.facing)?entity.facing:0;
+  const count=spec.directional.directionCount,bearing=((facing-spec.directional.firstFacing)/(Math.PI*2)*count%count+count)%count;
+  let best=null,distance=Infinity;
+  for(const page of pages)for(const h of page.strip.directional.storedDirections){const delta=Math.abs(h-bearing),d=Math.min(delta,count-delta);if(d<distance){best=page;distance=d;}}
+  return best;
+ }
  if(!pages?.some(page=>page.strip.supportWeaponHeadingIndices))return selectPanzerfaustPage(entry,entity,context);
  const deploying=entity.setupState===SETUP.SETTING_UP||entity.setupState===SETUP.TEARING_DOWN;
  const moving=typeof context.frameStripMoving==='boolean'?context.frameStripMoving:entity.state==='move';

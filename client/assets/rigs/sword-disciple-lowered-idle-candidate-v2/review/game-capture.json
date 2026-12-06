@@ -1,0 +1,360 @@
+{
+  "status": "local-review-only",
+  "camera": "Actual experimental game renderer at 55-degree camera; 1.8 framingScale; DPR1",
+  "sequence": "NE, SE, SW, NW: each single running-pose hold while moving, then relaxed sword-lowered idle",
+  "clips": [
+    {
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2004.242919921875,
+          "y": 1899.7578125,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 2032,
+              "y": 1872,
+              "target": null
+            }
+          ],
+          "alias": "candidate"
+        }
+      ],
+      "heading": "ne",
+      "artifactId": "media_3e2780217abe860ec84a281b251cbb04",
+      "preview": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/Z46cVMi82U3adky4p-B3y2QH/sword-disciple-lowered-ne.mp4",
+        "mimeType": "video/mp4",
+        "bytes": 414282,
+        "expiresAt": 1796569648021,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+        "poster": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/fBcjIA41tyWRa1eX033yWUQa/sword-disciple-lowered-ne-contact-sheet.png",
+          "mimeType": "image/png",
+          "bytes": 990751,
+          "expiresAt": 1796569648030,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        }
+      },
+      "inspection": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2032,
+          "y": 1872,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "candidate"
+        }
+      ]
+    },
+    {
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2036.242919921875,
+          "y": 1876.242919921875,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 2064,
+              "y": 1904,
+              "target": null
+            }
+          ],
+          "alias": "candidate"
+        }
+      ],
+      "heading": "se",
+      "artifactId": "media_d39fd36f9917f0520f3c26fb94ba2009",
+      "preview": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/j9CAquWjbdSEhrjiZ7pHFz-M/sword-disciple-lowered-se.mp4",
+        "mimeType": "video/mp4",
+        "bytes": 413986,
+        "expiresAt": 1796569660549,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+        "poster": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/krzVZ7kbiaF31TtH1Anzwmle/sword-disciple-lowered-se-contact-sheet.png",
+          "mimeType": "image/png",
+          "bytes": 994785,
+          "expiresAt": 1796569660557,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        }
+      },
+      "inspection": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2064,
+          "y": 1904,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "candidate"
+        }
+      ]
+    },
+    {
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2059.757080078125,
+          "y": 1908.242919921875,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 2032,
+              "y": 1936,
+              "target": null
+            }
+          ],
+          "alias": "candidate"
+        }
+      ],
+      "heading": "sw",
+      "artifactId": "media_caf547e87ff857ceb8390ab38ff550a9",
+      "preview": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/i-eGR08bPoUgC6zoK_Y1C2vs/sword-disciple-lowered-sw.mp4",
+        "mimeType": "video/mp4",
+        "bytes": 453870,
+        "expiresAt": 1796569673179,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+        "poster": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/yi80nZdutPnYYCL6i_OIhP0c/sword-disciple-lowered-sw-contact-sheet.png",
+          "mimeType": "image/png",
+          "bytes": 1018546,
+          "expiresAt": 1796569673186,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        }
+      },
+      "inspection": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2032,
+          "y": 1936,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "candidate"
+        }
+      ]
+    },
+    {
+      "moving": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2027.7578125,
+          "y": 1931.7578125,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "move",
+          "activity": "move",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [
+            {
+              "kind": "move",
+              "x": 2000,
+              "y": 1904,
+              "target": null
+            }
+          ],
+          "alias": "candidate"
+        }
+      ],
+      "heading": "nw",
+      "artifactId": "media_e84a9211bb295237f2857fefbce91ef2",
+      "preview": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/P6JFkk0n0lqm4j-k_KSeILYg/sword-disciple-lowered-nw.mp4",
+        "mimeType": "video/mp4",
+        "bytes": 560178,
+        "expiresAt": 1796569685895,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+        "poster": {
+          "available": true,
+          "url": "http://olympus.tail6943f.ts.net:8091/p/j0adfawGONwTsAtI0ZXdVgHv/sword-disciple-lowered-nw-contact-sheet.png",
+          "mimeType": "image/png",
+          "bytes": 1083738,
+          "expiresAt": 1796569685903,
+          "availability": "available for at least 24 hours after publication",
+          "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+        }
+      },
+      "inspection": [
+        {
+          "id": 211,
+          "kind": "warrior",
+          "owner": 1,
+          "x": 2000,
+          "y": 1904,
+          "hp": 58,
+          "maxHp": 58,
+          "state": "idle",
+          "activity": "idle",
+          "targetId": null,
+          "weaponFacing": null,
+          "commanderFacing": null,
+          "setupState": null,
+          "orderPlan": [],
+          "alias": "candidate"
+        }
+      ]
+    }
+  ],
+  "combined": {
+    "artifactId": "media_ed059f32f27b6eab18e9d62fdcac5e57",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 1268653,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T15:08:16.283Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 720,
+      "fps": 30,
+      "frames": 360,
+      "duration": 12,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "compare",
+      "layout": "concat",
+      "artifacts": [
+        "media_3e2780217abe860ec84a281b251cbb04",
+        "media_d39fd36f9917f0520f3c26fb94ba2009",
+        "media_caf547e87ff857ceb8390ab38ff550a9",
+        "media_e84a9211bb295237f2857fefbce91ef2"
+      ],
+      "labels": [
+        "NE - run pose then relaxed idle",
+        "SE - run pose then relaxed idle",
+        "SW - run pose then relaxed idle",
+        "NW - run pose then relaxed idle"
+      ],
+      "speed": 1,
+      "format": "webm",
+      "preset": "balanced",
+      "durationPolicy": "concatenated full clips",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_ed059f32f27b6eab18e9d62fdcac5e57\"}'"
+  },
+  "webm": {
+    "artifactId": "media_93686acf66d3e62f4cb1a5c7897ee9fa",
+    "name": "export",
+    "format": "webm",
+    "bytes": 1554420,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T15:08:25.214Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 720,
+      "fps": 30,
+      "frames": 360,
+      "duration": 12,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "export",
+      "layout": null,
+      "artifacts": [
+        "media_ed059f32f27b6eab18e9d62fdcac5e57"
+      ],
+      "labels": null,
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "full clip",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_93686acf66d3e62f4cb1a5c7897ee9fa\"}'"
+  },
+  "published": {
+    "artifactId": "media_93686acf66d3e62f4cb1a5c7897ee9fa",
+    "name": "export",
+    "format": "webm",
+    "bytes": 1554420,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T15:08:25.214Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/iG6JYuJdD26NBjJNYS5geKIo/video.webm",
+      "expiresAt": 1796569705393,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  }
+}

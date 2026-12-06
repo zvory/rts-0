@@ -1,0 +1,500 @@
+{
+  "purpose": "Profile-free Experimental Graphics integration verification; artwork approval is separate in approval.json",
+  "headingOrder": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "requestedActors": [
+    {
+      "alias": "n-disciple",
+      "heading": "n",
+      "x": 1680,
+      "y": 1744,
+      "dx": 1.959434878635765e-15,
+      "dy": -32
+    },
+    {
+      "alias": "ne-disciple",
+      "heading": "ne",
+      "x": 1808,
+      "y": 1744,
+      "dx": 22.627416997969522,
+      "dy": -22.62741699796952
+    },
+    {
+      "alias": "e-disciple",
+      "heading": "e",
+      "x": 1936,
+      "y": 1744,
+      "dx": 32,
+      "dy": 0
+    },
+    {
+      "alias": "se-disciple",
+      "heading": "se",
+      "x": 2064,
+      "y": 1744,
+      "dx": 22.627416997969522,
+      "dy": 22.62741699796952
+    },
+    {
+      "alias": "s-disciple",
+      "heading": "s",
+      "x": 1680,
+      "y": 1936,
+      "dx": 1.959434878635765e-15,
+      "dy": 32
+    },
+    {
+      "alias": "sw-disciple",
+      "heading": "sw",
+      "x": 1808,
+      "y": 1936,
+      "dx": -22.62741699796952,
+      "dy": 22.627416997969522
+    },
+    {
+      "alias": "w-disciple",
+      "heading": "w",
+      "x": 1936,
+      "y": 1936,
+      "dx": -32,
+      "dy": 3.91886975727153e-15
+    },
+    {
+      "alias": "nw-disciple",
+      "heading": "nw",
+      "x": 2064,
+      "y": 1936,
+      "dx": -22.627416997969526,
+      "dy": -22.62741699796952
+    }
+  ],
+  "before": [
+    {
+      "id": 211,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1680,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "n-disciple"
+    },
+    {
+      "id": 212,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1808,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "ne-disciple"
+    },
+    {
+      "id": 213,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1936,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "e-disciple"
+    },
+    {
+      "id": 214,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 2064,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "se-disciple"
+    },
+    {
+      "id": 215,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1680,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "s-disciple"
+    },
+    {
+      "id": 216,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1808,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "sw-disciple"
+    },
+    {
+      "id": 217,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1936,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "w-disciple"
+    },
+    {
+      "id": 218,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 2064,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "nw-disciple"
+    }
+  ],
+  "after": [
+    {
+      "id": 211,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1680,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "attack",
+      "activity": "engaging",
+      "targetId": 221,
+      "weaponFacing": -1.5707963705062866,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [
+        {
+          "kind": "attack",
+          "x": 1680,
+          "y": 1712,
+          "target": null
+        }
+      ],
+      "alias": "n-disciple"
+    },
+    {
+      "id": 212,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1808,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "attack",
+      "activity": "engaging",
+      "targetId": 222,
+      "weaponFacing": -0.7853981852531433,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [
+        {
+          "kind": "attack",
+          "x": 1830.62744140625,
+          "y": 1721.37255859375,
+          "target": null
+        }
+      ],
+      "alias": "ne-disciple"
+    },
+    {
+      "id": 213,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1936,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "attack",
+      "activity": "engaging",
+      "targetId": 223,
+      "weaponFacing": 0,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [
+        {
+          "kind": "attack",
+          "x": 1968,
+          "y": 1744,
+          "target": null
+        }
+      ],
+      "alias": "e-disciple"
+    },
+    {
+      "id": 214,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 2064,
+      "y": 1744,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "attack",
+      "activity": "engaging",
+      "targetId": 224,
+      "weaponFacing": 0.7853981852531433,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [
+        {
+          "kind": "attack",
+          "x": 2086.62744140625,
+          "y": 1766.62744140625,
+          "target": null
+        }
+      ],
+      "alias": "se-disciple"
+    },
+    {
+      "id": 215,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1680,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "attack",
+      "activity": "engaging",
+      "targetId": 225,
+      "weaponFacing": 1.5707963705062866,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [
+        {
+          "kind": "attack",
+          "x": 1680,
+          "y": 1968,
+          "target": null
+        }
+      ],
+      "alias": "s-disciple"
+    },
+    {
+      "id": 216,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1808,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "attack",
+      "activity": "engaging",
+      "targetId": 226,
+      "weaponFacing": 2.356194496154785,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [
+        {
+          "kind": "attack",
+          "x": 1785.37255859375,
+          "y": 1958.62744140625,
+          "target": null
+        }
+      ],
+      "alias": "sw-disciple"
+    },
+    {
+      "id": 217,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 1936,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "attack",
+      "activity": "engaging",
+      "targetId": 227,
+      "weaponFacing": -3.141592566167013,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [
+        {
+          "kind": "attack",
+          "x": 1904,
+          "y": 1936,
+          "target": null
+        }
+      ],
+      "alias": "w-disciple"
+    },
+    {
+      "id": 218,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 2064,
+      "y": 1936,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "attack",
+      "activity": "engaging",
+      "targetId": 228,
+      "weaponFacing": -2.356194496154785,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [
+        {
+          "kind": "attack",
+          "x": 2041.37255859375,
+          "y": 1913.37255859375,
+          "target": null
+        }
+      ],
+      "alias": "nw-disciple"
+    }
+  ],
+  "visualProfileId": null,
+  "visualUnitOverrides": {
+    "rules": 0,
+    "activeOverrides": 0,
+    "errors": 0,
+    "candidateCount": 0
+  },
+  "renderErrors": [],
+  "frameErrors": [],
+  "missingTextureSubjectCount": 0,
+  "idle": {
+    "available": true,
+    "url": "http://olympus.tail6943f.ts.net:8091/p/9tNzoVz4BDFtYnplMGglhNMk/sword-sequence-production-idle-2026-12-05T16-46-27-386Z.png",
+    "mimeType": "image/png",
+    "bytes": 463716,
+    "expiresAt": 1796575587661,
+    "availability": "available for at least 24 hours after publication",
+    "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+  },
+  "combat": {
+    "sessionId": "lab_94ec4daf31b74e06b633553ed40d7f06",
+    "authoritative": {
+      "startTick": 173,
+      "endTick": 202
+    },
+    "mapping": {
+      "simulationHz": 30,
+      "outputFps": 30,
+      "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+    },
+    "probe": {
+      "codec": "h264",
+      "codecTag": "avc1",
+      "pixelFormat": "yuv420p",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "width": 1200,
+      "height": 850,
+      "frameRate": "30/1",
+      "frameCount": 30,
+      "durationSeconds": 1
+    },
+    "artifactId": "media_144f8963a466cfb0f5e8d03eaa146f7f",
+    "losslessSource": true,
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/E7QEl8yck6cunaKFi09i7WAY/sword-sequence-production-combat.mp4",
+      "mimeType": "video/mp4",
+      "bytes": 305630,
+      "expiresAt": 1796575593556,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+      "poster": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/RCkv3E1Kz_QngcExf6pXw7cb/sword-sequence-production-combat-contact-sheet.png",
+        "mimeType": "image/png",
+        "bytes": 893911,
+        "expiresAt": 1796575593557,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+      }
+    },
+    "frameSummary": {
+      "count": 30,
+      "uniqueHashes": 30,
+      "detailsInManifest": true,
+      "representativeFrames": 6,
+      "localPathsWithheld": true
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "webm": {
+    "artifactId": "media_fc8f08bf7375f8c1961c1430fd62f7c7",
+    "name": "export",
+    "format": "webm",
+    "bytes": 535447,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T16:46:35.892Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/bef1AaEp9AORODvkjF69teCj/video.webm",
+      "expiresAt": 1796575596039,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  },
+  "notes": "Eight real attack orders, unchanged idle/run baseline, two genuine Shop items on the south-facing carrier. Review forced-frame hooks are not used."
+}

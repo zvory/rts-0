@@ -57,13 +57,15 @@ async function soloStart(room) {
   c.send({ t: "ready", ready: true });
   await c.waitFor((m) => m.t === "lobby" && m.canStart);
   c.send({ t: "start" });
+  const countdown = await c.waitFor((m) => m.t === "matchCountdown");
+  c.send({ t: "matchLoadReady", countdownId: countdown.countdownId, ready: true });
   const start = await c.waitFor((m) => m.t === "start");
   const snap = await c.waitFor((m) => m.t === "snapshot" && m.entities.length > 0);
   return { c, start, snap };
 }
 
 (async () => {
-  // 0) Normal solo matches may skip countdown, but must still use the standard start payload,
+  // 0) Normal solo matches prepare during countdown and use the standard start payload,
   //    resources, visibility, and selectable opening loadout.
   {
     const room = "reg-solo-" + Math.floor(performance.now());

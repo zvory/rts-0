@@ -8,6 +8,12 @@ export const TREE_SHADOW_MODELS = Object.freeze({ ...TREE_ART,
 });
 
 export function treeShadowAtlasPath(id) {
+  // These variants reuse the original card pixels. Their model scales and generated
+  // shadows remain distinct; only the decoded input atlas is shared.
+  const species = TREE_VARIANT_BY_ID.get(id)?.species;
+  if (['oak', 'spruce', 'alder', 'birch'].includes(species)) {
+    return `/assets/doodads/trees-v2/${species}/cards.png`;
+  }
   return TREE_VARIANT_BY_ID.has(id)
     ? `/assets/doodads/trees-v3/${id}/cards.png`
     : `/assets/doodads/trees-v2/${id}/cards.png`;

@@ -11,8 +11,9 @@ export function createPixiBackendBundle() {
         ...options, mapTilt: new URLSearchParams(globalThis.location?.search || "").get("rtsMapTilt"),
       });
     },
-    async createRenderer(canvasParent, sources) {
+    async createRenderer(canvasParent, sources, options = {}) {
       return PixiWorkerPresentationAdapter.create(canvasParent, sources, {
+        experimentalGraphicsEnabled: options.experimentalGraphicsEnabled === true,
         gpuShadowTiming: globalThis.__rtsGpuShadowTiming === true,
         gpuCompletePresentations: globalThis.__rtsGpuCompletePresentations === true,
         castShadowsEnabled: globalThis.__rtsCastShadowsEnabled !== false,

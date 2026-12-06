@@ -1,3 +1,4 @@
+import { unitLoopFrame, unitFiringPhase } from "./unit_animation_timing.js";
 import {panzerfaustCardinalFrame} from './panzerfaust_cardinal_animation.js';
 import {supportRecoilOffset,supportRecoilGroundOffset} from './directional_support_recoil.js';
 import {machineGunnerHumanFrame} from "./machine_gunner_human_animation.js";
@@ -16,7 +17,7 @@ import { SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
 import { applyWorldYDepth } from "../world_y_depth.js";
-import { infantryFrameAlignmentY, infantryGroundAnchor, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
+import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGroundAnchor, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
 
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
   if (!strip || !texture || !options.poolName || !options.layerName) return null;
@@ -59,6 +60,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
   instance.update(entity, renderContext, {
     alpha: options.alpha,
     shadowOffset: options.shadowOffset,
+    mapTiltDegrees: renderer._mapTiltDegrees || 0,
     diagnostics: (label, amount = 1) => renderer._recordRenderDiagnostic?.(label, amount),
   });
   updateUprightUnitSprite(renderer, instance);
@@ -91,9 +93,20 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
     const facing = deploying && Number.isFinite(entity?.setupFacing) ? entity.setupFacing
       : (firing || !moving) && Number.isFinite(entity?.weaponFacing)
         ? entity.weaponFacing : finite(entity?.facing, 0);
-    const count = Math.max(1, Math.trunc(finite(strip.directional.directionCount, strip.frameCount)));
+    const bearingCount = Math.max(1, Math.trunc(finite(strip.directional.directionCount, strip.frameCount)));
     const turn = (facing - finite(strip.directional.firstFacing, 0)) / (2 * Math.PI);
-    const direction = ((Math.round(turn * count) % count) + count) % count;
+    const stored = strip.directional.storedDirections;
+    const count = stored?.length || bearingCount;
+    let direction = ((Math.round(turn * bearingCount) % bearingCount) + bearingCount) % bearingCount;
+    if (stored?.length) {
+      const bearing = ((turn * bearingCount) % bearingCount + bearingCount) % bearingCount;
+      let closest = Infinity;
+      for (let i = 0; i < stored.length; i++) {
+        const delta = Math.abs(bearing - stored[i]);
+        const distance = Math.min(delta, bearingCount - delta);
+        if (distance < closest) { closest = distance; direction = i; }
+      }
+    }
     if (strip.rocketRackFrames) return validFrame(strip, direction + count * (Math.max(0, Math.min(18, Math.round(entity.rocketRackCount ?? 18))) - strip.rocketRackOffset));
     // Partial directional support-weapon previews share the authoritative setup clock.
     if (strip.directional.setupFrames > 0) {
@@ -110,13 +123,18 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
     }
     if (firing) {
       const phase = Math.min(strip.directional.firingFrames - 1,
-        Math.floor(clamp01(finite(renderContext.recoilPhase, 0)) * strip.directional.firingFrames));
-      return validFrame(strip, strip.directional.firingStart + direction * strip.directional.firingFrames + phase);
+        Math.floor(unitFiringPhase(entity, renderContext.recoilPhase) * strip.directional.firingFrames));
+      const offset = strip.directional.firingLayout === 'phase-major'
+        ? phase * count + direction : direction * strip.directional.firingFrames + phase;
+      return validFrame(strip, strip.directional.firingStart + offset);
     }
     const poses = Math.max(0, Math.trunc(finite(strip.directional.runFrames, 0)));
     if (moving && poses > 0) {
-      const phase = Math.floor(Math.max(0, finite(now, 0)) * finite(strip.fps, 10) / 1000) % poses;
+      const phase = unitLoopFrame(entity, now, 1000 / Math.max(1, finite(strip.fps, 10)), poses);
       return validFrame(strip, finite(strip.directional.runStart, count) + direction * poses + phase);
+    }
+    if (Number.isInteger(strip.directional.readyStart) && renderContext.swordReadyNearEnemy === true) {
+      return validFrame(strip, strip.directional.readyStart + direction);
     }
     return direction;
   }
@@ -140,9 +158,7 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
   if (frames.length === 0) return idleFrame;
   const fps = Math.max(1, finite(strip?.fps, 12));
   const frameDurationMs = 1000 / fps;
-  const timeIndex = Math.floor(Math.max(0, finite(now, 0)) / frameDurationMs);
-  const idOffset = Number.isFinite(entity?.id) ? Math.abs(Math.trunc(entity.id)) % frames.length : 0;
-  return validFrame(strip, frames[(timeIndex + idOffset) % frames.length], idleFrame);
+  return validFrame(strip, frames[unitLoopFrame(entity, now, frameDurationMs, frames.length)], idleFrame);
 }
 
 function frameStripWindupFrameIndex(strip, entity, fallback = 0) {
@@ -186,7 +202,7 @@ function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback 
   const holdPhase = finite(strip?.firingFrameHoldPhase, 0);
   const framePhase = holdPhase > 0 && holdPhase < 1 ? phase / holdPhase : phase;
   if (holdPhase > 0 && holdPhase < 1 && phase >= holdPhase) return null;
-  const index = Math.min(firingFrames.length - 1, Math.floor(framePhase * firingFrames.length));
+  const index = Math.min(firingFrames.length - 1, Math.floor(unitFiringPhase(entity, framePhase) * firingFrames.length));
   return validFrame(strip, firingFrames[index], fallback);
 }
 
@@ -237,7 +253,7 @@ export function frameStripWorldScale(strip, entity, renderContext = null, frameI
   return baseScale;
 }
 
-export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}) {
+export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}, entity = null) {
   if(strip?.frameOrigins){const p=strip.frameOrigins[frameIndex],kick=supportRecoilOffset(strip,frameIndex,renderContext);return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale+kick.x,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale+kick.y+infantryFrameAlignmentY(strip,frameIndex,renderContext)};}
   const defaultForwardPx = finite(strip?.originForwardPx, 0);
   const windupFrames = validFrameList(strip, strip?.windupFrames);
@@ -256,7 +272,7 @@ export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}) {
   let lunge = 0;
   if (strip?.firingLungePx > 0 && firingFrames.includes(frameIndex) && renderContext.recoilProgress > 0) {
     const holdPhase = finite(strip?.firingFrameHoldPhase, 0);
-    const phase = clamp01(finite(renderContext.recoilPhase, 0) / (holdPhase > 0 && holdPhase < 1 ? holdPhase : 1));
+    const phase = unitFiringPhase(entity, finite(renderContext.recoilPhase, 0) / (holdPhase > 0 && holdPhase < 1 ? holdPhase : 1));
     let start, end, from, to;
     if (phase < 0.2) { start = 0; end = 0.2; from = 0; to = -0.18; }
     else if (phase < 0.5) { start = 0.2; end = 0.5; from = -0.18; to = 1; }
@@ -361,8 +377,10 @@ class FrameStripUnitInstance {
         this._contactFrame=frameIndex;
       }
       const kick=supportRecoilGroundOffset(this.strip,frameIndex,renderContext);
-      setPoint(this.groundShadow.position,kick.x,kick.y);
-      this.groundShadow.rotation=this.strip.directional.firstFacing+this.strip.frameDirections[frameIndex]*Math.PI*2/this.strip.directional.directionCount;
+      setPoint(this.groundShadow.position,kick.x,kick.y + infantryGroundShadowAlignmentY(this.strip,frameIndex,renderContext,options.mapTiltDegrees));
+      const contactFacing = this.strip.groundContactFacingByFrame?.[frameIndex];
+      this.groundShadow.rotation=Number.isFinite(contactFacing)?contactFacing:
+        this.strip.directional.firstFacing+this.strip.frameDirections[frameIndex]*Math.PI*2/this.strip.directional.directionCount;
     }
     this.container.rotation = frameStripVisualFacing(this.strip, entity, renderContext, frameIndex);
     if (frameIndex !== this._frameIndex) {
@@ -373,7 +391,7 @@ class FrameStripUnitInstance {
 
     const worldScale = frameStripWorldScale(this.strip, entity, renderContext, frameIndex);
     setPoint(this.sprite.scale, worldScale, worldScale);
-    const spriteOffset = frameStripSpriteOffset(this.strip, frameIndex, renderContext);
+    const spriteOffset = frameStripSpriteOffset(this.strip, frameIndex, renderContext, entity);
     if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
       spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (this.strip.infantryVisualScale ?? 1);
     }
@@ -393,7 +411,7 @@ class FrameStripUnitInstance {
     this.sprite.visible = true;
     updateItemRadiance(this, entity, renderContext.now || 0);
     if (this.trailSprite) {
-      const trailFrame = goldenAttackTrailFrame(this.strip, renderContext);
+      const trailFrame = goldenAttackTrailFrame(this.strip, renderContext, entity);
       this.trailSprite.visible = trailFrame != null;
       if (trailFrame != null) {
         this.trailSprite.texture = this.trailTextures[trailFrame];

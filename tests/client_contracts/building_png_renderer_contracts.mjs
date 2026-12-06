@@ -9,6 +9,7 @@ import { KIND } from "../../client/src/protocol.js";
 import { createBuildingRigDefinitions } from "../../client/src/renderer/rigs/building_routing.js";
 import { resolvePngSpriteTransform } from "../../client/src/renderer/rigs/png_transform.js";
 import { Renderer } from "../../client/src/renderer/index.js";
+import { preloadResourceDepotDirtYard, destroyResourceDepotDirtYard } from "../../client/src/renderer/resource_depot_dirt_yard.js";
 import {
   createBuildingPngRigAtlases,
   createBuildingPngRigDefinitions,
@@ -328,6 +329,11 @@ try {
     removeChild(view) { view.parentNode = null; },
   };
   renderer = await Renderer.create(parent);
+  // Direct renderer fixtures bypass the real worker startup asset gate.
+  destroyResourceDepotDirtYard(renderer);
+  await preloadResourceDepotDirtYard(renderer, {
+    loadTexture: async () => PIXI.Texture.from("resource-depot-dirt-test-texture"),
+  });
   renderer._map = { tileSize: 32 };
   const post = { id: 899, owner: 2, kind: KIND.OBSERVATION_POST, x: 160, y: 177, hp: 100, maxHp: 100 };
   renderer._buildingPngRigAtlasTextures.set(KIND.OBSERVATION_POST, PIXI.Texture.from("post-atlas-test"));
@@ -507,6 +513,7 @@ try {
     "missing Nexus texture retains the existing SVG fallback");
 
 } finally {
+  if (renderer) destroyResourceDepotDirtYard(renderer);
   renderer?.destroy();
   restorePixi();
 }

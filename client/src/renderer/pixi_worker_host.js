@@ -65,6 +65,7 @@ export class PixiWorkerPresentationAdapter {
     gpuShadowTiming = false,
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
+    experimentalGraphicsEnabled = false,
   } = {}) {
     this.id = "pixi";
     this.surface = surface === "mapEditor" ? "mapEditor" : "match";
@@ -72,7 +73,7 @@ export class PixiWorkerPresentationAdapter {
     this._gpuCompletePresentations = gpuCompletePresentations === true && this.surface === "match";
     this._castShadowsEnabled = castShadowsEnabled !== false;
     this._projectedUnitShadowsEnabled = true;
-    this._experimentalGraphicsEnabled = false;
+    this._experimentalGraphicsEnabled = experimentalGraphicsEnabled === true;
     this._parent = canvasParent;
     this._canvas = canvas;
     this._worker = worker;
@@ -197,6 +198,11 @@ export class PixiWorkerPresentationAdapter {
       dpr,
     };
     if (!this._inFlight) this._flushResize();
+  }
+
+  mount(parent) {
+    this._parent = parent;
+    parent.appendChild(this._canvas);
   }
 
   setRenderClock() {}
@@ -369,6 +375,7 @@ export class PixiWorkerPresentationAdapter {
           gpuShadowTiming: this._gpuShadowTimingEnabled,
           gpuCompletePresentations: this._gpuCompletePresentations,
           castShadowsEnabled: this._castShadowsEnabled,
+          experimentalGraphicsEnabled: this._experimentalGraphicsEnabled,
         },
       }));
     });
@@ -844,14 +851,18 @@ function compatibilitySnapshot(frame, state) {
     let recoilPhase = 0;
     let recoilKind = null;
     let coaxRecoil = 0;
+    let coaxRecoilPhase = 0;
     try {
-      if (entity.kind === KIND.TANK) coaxRecoil = finiteOrZero(state?.weaponRecoil?.(entity.id, entity.kind, frame.visualTimeMs, WEAPON_KIND.TANK_COAX));
+      if (entity.kind === KIND.TANK) {
+        coaxRecoil = finiteOrZero(state?.weaponRecoil?.(entity.id, entity.kind, frame.visualTimeMs, WEAPON_KIND.TANK_COAX));
+        coaxRecoilPhase = state?.weaponRecoilPhase?.(entity.id, entity.kind, frame.visualTimeMs, WEAPON_KIND.TANK_COAX);
+      }
       recoil = finiteOrZero(state?.weaponRecoil?.(entity.id, entity.kind, frame.visualTimeMs));
       recoilPhase = finiteOrZero(state?.weaponRecoilPhase?.(entity.id, entity.kind, frame.visualTimeMs));
       if (recoil > 0) recoilKind = state?.weaponRecoilKind?.(entity.id) || null;
     } catch {}
     if (current || previous || recoil || recoilPhase || recoilKind || coaxRecoil) {
-      poses.push({ id: entity.id, current, previous, recoil, recoilPhase, recoilKind, coaxRecoil });
+      poses.push({ id: entity.id, current, previous, recoil, recoilPhase, recoilKind, coaxRecoil, coaxRecoilPhase });
     }
   }
   return {

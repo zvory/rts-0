@@ -1,0 +1,97 @@
+{
+  "status": "model-guides-new-cardinal-sprite-candidates",
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35,
+    "projection": "orthographic",
+    "verticalSpanMetres": 2.6
+  },
+  "layout": "4 columns x 2 rows; N E S W; idle top, run bottom",
+  "sameRunPhase": true,
+  "poses": [
+    {
+      "heading": "n",
+      "yaw": 180,
+      "state": "idle",
+      "time": 0.25,
+      "selectedModelPose": "Sword lowered 1",
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "e",
+      "yaw": 90,
+      "state": "idle",
+      "time": 0.25,
+      "selectedModelPose": "Sword lowered 1",
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "s",
+      "yaw": 0,
+      "state": "idle",
+      "time": 0.25,
+      "selectedModelPose": "Sword lowered 1",
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "w",
+      "yaw": -90,
+      "state": "idle",
+      "time": 0.25,
+      "selectedModelPose": "Sword lowered 1",
+      "swordParent": "hand_r"
+    },
+    {
+      "heading": "n",
+      "yaw": 180,
+      "state": "run",
+      "time": 0.15,
+      "selectedModelPose": "previous running phase",
+      "swordParent": "hand_r",
+      "pelvisWorld": [
+        0,
+        0.7827266553887645,
+        0
+      ]
+    },
+    {
+      "heading": "e",
+      "yaw": 90,
+      "state": "run",
+      "time": 0.15,
+      "selectedModelPose": "previous running phase",
+      "swordParent": "hand_r",
+      "pelvisWorld": [
+        0,
+        0.7827266553887645,
+        0
+      ]
+    },
+    {
+      "heading": "s",
+      "yaw": 0,
+      "state": "run",
+      "time": 0.15,
+      "selectedModelPose": "previous running phase",
+      "swordParent": "hand_r",
+      "pelvisWorld": [
+        0,
+        0.7827266553887645,
+        0
+      ]
+    },
+    {
+      "heading": "w",
+      "yaw": -90,
+      "state": "run",
+      "time": 0.15,
+      "selectedModelPose": "previous running phase",
+      "swordParent": "hand_r",
+      "pelvisWorld": [
+        0,
+        0.7827266553887645,
+        0
+      ]
+    }
+  ]
+}

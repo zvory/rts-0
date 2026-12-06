@@ -1,0 +1,27 @@
+{
+  "scope": "Integration verification only; appearance approval is recorded separately in approval.json",
+  "route": "Experimental Graphics enabled; no Lab visual profile or unit overrides",
+  "visualProfileId": null,
+  "visualUnitOverrides": {
+    "rules": 0,
+    "activeOverrides": 0,
+    "errors": 0,
+    "candidateCount": 0
+  },
+  "renderErrors": [],
+  "frameErrors": [],
+  "missingTextureSubjectCount": 0,
+  "idleScreenshot": "http://olympus.tail6943f.ts.net:8091/p/FpHaYdwCxdVHQLoQXZtGZso4/experimental-sword-diagonals-live-2026-12-05T15-32-06-928Z.png",
+  "liveMovement": {
+    "allFiveUnitsMovingInitially": true,
+    "allFiveUnitsIdleAtDestinations": true,
+    "artifactId": "media_49ba5d9f5d5dedf8cd2eb98c7ee6581c",
+    "preview": "http://olympus.tail6943f.ts.net:8091/p/zxPwLBfsIcpO7SIJ-gEHFlia/experimental-sword-motion.mp4"
+  },
+  "combatFallback": {
+    "artifactId": "media_640f3cdb66c336b4fee3dedfd6877570",
+    "preview": "http://olympus.tail6943f.ts.net:8091/p/ZX3W6wskzIMtxflrCyc4_Wnq/experimental-sword-old-combat.mp4",
+    "authoritativeActivity": "engaging"
+  },
+  "inspected": "Idle comparison, genuine Shop item body radiance, four diagonal moving poses and preserved melee attack frames; existing shadow proxy and ring kept unchanged. Interact session and owned server shut down after capture."
+}

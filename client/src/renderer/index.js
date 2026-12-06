@@ -1,9 +1,12 @@
+import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
+import { ensureGraphicsModeAssets } from "./graphics_mode_assets.js";
 import { destroySandLayer } from "./sand.js";
 import { experimentalTankTrapReady } from "./rigs/building_png.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
+import { preloadResourceDepotDirtYard, destroyResourceDepotDirtYard } from "./resource_depot_dirt_yard.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
 import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer, updateTerrainMaterials } from "./grass.js";
@@ -184,6 +187,7 @@ export class Renderer {
     gpuShadowTiming = false,
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
+    experimentalGraphicsEnabled = false,
   } = {}) {
     this._parent = canvasParent;
     this._renderClock = renderClock;
@@ -199,6 +203,7 @@ export class Renderer {
       throw new Error("GPU-complete presentation benchmarking requires WebGL finish().");
     }
     this._castShadowsEnabled = castShadowsEnabled !== false;
+    this._experimentalGraphicsEnabled = experimentalGraphicsEnabled === true;
     PIXI.TextureStyle.defaultOptions.scaleMode = "nearest";
     // Keep interpolated entity positions fractional. Nearest scaling preserves
     // the low-res look without snapping smooth server-snapshot interpolation.
@@ -224,6 +229,9 @@ export class Renderer {
     this._concealmentUnitOutlineFilter = createUnitOutlineFilter(PIXI);
     this.layers.concealmentUnitOutlines.filters = [this._concealmentUnitOutlineFilter];
     this._assetReadiness = new Map();
+    this._trackVisualAsset("resource-depot-dirt-yard", preloadResourceDepotDirtYard(this), {
+      kind: KIND.RESOURCE_DEPOT, source: "grounding",
+    });
     this._doodads = new DoodadLayer({
       pixi: PIXI,
       understoryLayer: this.layers.doodadUnderstory,
@@ -331,6 +339,10 @@ export class Renderer {
     this._loadLiveFrameStrips();
     this._visualFrameStripTextures = new Map();
     this._visualFrameStripTextureLoads = new Map();
+    if (this._experimentalGraphicsEnabled) {
+      this._experimentalRiflemanFrameStrip();
+      this._experimentalTankFrameStrip();
+    }
     this._buildingRigDefinitions = createBuildingRigDefinitions();
     this._buildingPngRigDefinitions = createBuildingPngRigDefinitions();
     this._buildingPngRigAtlasesByKind = createBuildingPngRigAtlases();
@@ -432,8 +444,10 @@ export class Renderer {
     return this._renderClock?.now?.() ?? performance.now();
   }
 
-  _loadLivePngRigAtlases() {
+  _loadLivePngRigAtlases(experimentalEnabled = this._experimentalGraphicsEnabled) {
     for (const [kind, atlas] of this._livePngRigAtlasesByKind || []) {
+      if (experimentalEnabled && kind === KIND.TANK) continue;
+      if (this._assetReadiness.has(`live-png:${kind}`)) continue;
       this._trackVisualAsset(`live-png:${kind}`, loadPngRigAtlasTexture(PIXI, atlas)
         .then((texture) => {
           return this._storeLoadedTexture(this._livePngRigAtlasTextures, kind, texture);
@@ -448,6 +462,7 @@ export class Renderer {
 
   _loadLiveFrameStrips() {
     for (const [kind, strip] of this._liveFrameStripsByKind || []) {
+      if (this._assetReadiness.has(`live-frame-strip:${kind}`)) continue;
       this._trackVisualAsset(`live-frame-strip:${kind}`, loadFrameStripTexture(PIXI, strip)
         .then((texture) => {
           return this._storeLoadedTexture(this._liveFrameStripTextures, kind, texture);
@@ -640,6 +655,7 @@ export class Renderer {
         ? frameViews.interpolatedEntities
         : state.entitiesInterpolated(alpha) || [];
       regularEntities = entities.filter((e) => !e.shotReveal && !e.aboveFogReveal);
+      updateSwordDiscipleReadyTargets(this._swordReadyTargets ??= new Map(), regularEntities, this._experimentalGraphicsEnabled);
       shotReveals = entities.filter((e) => e.shotReveal || e.aboveFogReveal);
       selection = state.selection || new Set();
       colorByOwner = this._ownerColors(state);
@@ -1301,6 +1317,7 @@ export class Renderer {
     this._missingTextureEntityIds?.clear?.();
     this._tankMotion.clear();
     this._unitRenderContexts.clear();
+    this._swordReadyTargets?.clear();
     if (this._liveRigPools) {
       for (const pool of Object.values(this._liveRigPools)) {
         for (const instance of pool.values()) instance.destroy();
@@ -1343,6 +1360,7 @@ export class Renderer {
     this._gpuShadowTimer = null;
     this._doodads?.destroy();
     this._doodads = null;
+    destroyResourceDepotDirtYard(this);
     destroyShorelineLayer(this);
     destroySandLayer(this);
     destroyGrassLayer(this, { releaseLighting: true });
@@ -1399,6 +1417,7 @@ function updateStaticDoodadVisibility(camera) {
 }
 
 Object.assign(Renderer.prototype, {
+  ensureGraphicsModeAssets,
   setExperimentalGraphicsEnabled,
   _experimentalRiflemanFrameStrip,
   _experimentalTankFrameStrip,

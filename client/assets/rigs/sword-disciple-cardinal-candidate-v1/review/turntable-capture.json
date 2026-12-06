@@ -1,0 +1,212 @@
+{
+  "status": "cardinal-candidates-for-user-review",
+  "before": [
+    {
+      "id": 211,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 2000,
+      "y": 1904,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "turntable"
+    }
+  ],
+  "after": [
+    {
+      "id": 211,
+      "kind": "warrior",
+      "owner": 1,
+      "x": 2000,
+      "y": 1904,
+      "hp": 58,
+      "maxHp": 58,
+      "state": "idle",
+      "activity": "idle",
+      "targetId": null,
+      "weaponFacing": null,
+      "commanderFacing": null,
+      "setupState": null,
+      "orderPlan": [],
+      "alias": "turntable"
+    }
+  ],
+  "headingOrder": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "holdMs": 500,
+  "oneRunFramePerHeading": true,
+  "worldPositionUnchanged": true,
+  "idle": {
+    "sessionId": "lab_4e3b4202ed7a444ebb33fa47bdd6490b",
+    "authoritative": {
+      "startTick": 25,
+      "endTick": 144
+    },
+    "mapping": {
+      "simulationHz": 30,
+      "outputFps": 30,
+      "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+    },
+    "probe": {
+      "codec": "h264",
+      "codecTag": "avc1",
+      "pixelFormat": "yuv420p",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "width": 960,
+      "height": 672,
+      "frameRate": "30/1",
+      "frameCount": 120,
+      "durationSeconds": 4
+    },
+    "artifactId": "media_52a5232ad64ff5ef24bf3793a6b99fe7",
+    "losslessSource": true,
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/hjzNxScmvHcTqhM8ERTOuDHH/sword-disciple-idle-turntable.mp4",
+      "mimeType": "video/mp4",
+      "bytes": 535368,
+      "expiresAt": 1796571153414,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+      "poster": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/1VYU_TbEUDX3LlT1PoKje8zJ/sword-disciple-idle-turntable-contact-sheet.png",
+        "mimeType": "image/png",
+        "bytes": 932247,
+        "expiresAt": 1796571153417,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+      }
+    },
+    "frameSummary": {
+      "count": 120,
+      "uniqueHashes": 120,
+      "detailsInManifest": true,
+      "representativeFrames": 6,
+      "localPathsWithheld": true
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "run": {
+    "sessionId": "lab_4e3b4202ed7a444ebb33fa47bdd6490b",
+    "authoritative": {
+      "startTick": 144,
+      "endTick": 263
+    },
+    "mapping": {
+      "simulationHz": 30,
+      "outputFps": 30,
+      "rule": "frame i uses startTick + floor(i * 30 / outputFps); repeated ticks do not interpolate world state"
+    },
+    "probe": {
+      "codec": "h264",
+      "codecTag": "avc1",
+      "pixelFormat": "yuv420p",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "width": 960,
+      "height": 672,
+      "frameRate": "30/1",
+      "frameCount": 120,
+      "durationSeconds": 4
+    },
+    "artifactId": "media_c85efe03b1e164cc1e9605b59bf40927",
+    "losslessSource": true,
+    "preview": {
+      "available": true,
+      "url": "http://olympus.tail6943f.ts.net:8091/p/ivkHG1SbJxBzk1Dlrd2FvEQV/sword-disciple-run-pose-turntable.mp4",
+      "mimeType": "video/mp4",
+      "bytes": 516892,
+      "expiresAt": 1796571165086,
+      "availability": "available for at least 24 hours after publication",
+      "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path.",
+      "poster": {
+        "available": true,
+        "url": "http://olympus.tail6943f.ts.net:8091/p/AgEBw5-bFQm15Fxs5kHjfpJx/sword-disciple-run-pose-turntable-contact-sheet.png",
+        "mimeType": "image/png",
+        "bytes": 916217,
+        "expiresAt": 1796571165088,
+        "availability": "available for at least 24 hours after publication",
+        "instruction": "Share this Tailnet URL with the user to preview the Interact artifact. Do not share a local file path."
+      }
+    },
+    "frameSummary": {
+      "count": 120,
+      "uniqueHashes": 120,
+      "detailsInManifest": true,
+      "representativeFrames": 6,
+      "localPathsWithheld": true
+    },
+    "manifest": {
+      "available": true,
+      "localPathWithheld": true
+    }
+  },
+  "combined": {
+    "artifactId": "media_a1194a14cd98ce4f8f5b9b387cae868a",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 1181996,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T15:32:53.372Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "probe": {
+      "width": 960,
+      "height": 720,
+      "fps": 30,
+      "frames": 240,
+      "duration": 8,
+      "codec": "vp9"
+    },
+    "processing": {
+      "operation": "compare",
+      "layout": "concat",
+      "artifacts": [
+        "media_52a5232ad64ff5ef24bf3793a6b99fe7",
+        "media_c85efe03b1e164cc1e9605b59bf40927"
+      ],
+      "labels": [
+        "IDLE - N NE E SE S SW W NW - 0.5s per view",
+        "RUN POSE - N NE E SE S SW W NW - 0.5s per view"
+      ],
+      "speed": 1,
+      "format": "webm",
+      "preset": "quality",
+      "durationPolicy": "concatenated full clips",
+      "differenceSource": null
+    },
+    "next": "node scripts/interact/cli.mjs media publish '{\"artifactId\":\"media_a1194a14cd98ce4f8f5b9b387cae868a\"}'"
+  },
+  "published": {
+    "artifactId": "media_a1194a14cd98ce4f8f5b9b387cae868a",
+    "name": "concat",
+    "format": "webm",
+    "bytes": 1181996,
+    "losslessSource": false,
+    "createdAt": "2026-12-05T15:32:53.372Z",
+    "retention": "Machine-local copy survives session/worktree cleanup; retained until manually removed or OS temporary cleanup.",
+    "preview": {
+      "url": "http://olympus.tail6943f.ts.net:8091/p/s8-taldUxDtlIhAxJTtMBPhj/video.webm",
+      "expiresAt": 1796571173517,
+      "mimeType": "video/webm",
+      "instruction": "Share this URL as a clickable link."
+    }
+  }
+}

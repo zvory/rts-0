@@ -292,3 +292,10 @@ client/assets/snapshot-streams
 client/assets/doodads/trees-v3/**/*.*
 !client/assets/doodads/trees-v3/*/sprite.png
 !client/assets/doodads/trees-v3/*/cards.png
+
+!client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-neutral.png
+!client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-fixed.png
+!client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-paint.png
+!client/assets/rigs/sword-disciple-sixteen-v1/generated/page-1-neutral.png
+!client/assets/rigs/sword-disciple-sixteen-v1/generated/page-1-fixed.png
+!client/assets/rigs/sword-disciple-sixteen-v1/generated/page-1-paint.png

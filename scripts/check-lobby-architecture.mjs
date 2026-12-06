@@ -26,7 +26,7 @@ const allowedLabMutationFiles = new Set([
 ]);
 const roomTaskRootBudget = {
   file: "room_task.rs",
-  maxLines: 565,
+  maxLines: 575,
 };
 const roomTaskChildLineBudgets = new Map(Object.entries({
   "room_task/branch.rs": 340,
@@ -42,6 +42,7 @@ const roomTaskChildLineBudgets = new Map(Object.entries({
   "room_task/lobby.rs": 950,
   "room_task/match_history.rs": 180,
   "room_task/observer.rs": 160,
+  "room_task/preparation.rs": 220,
   "room_task/replay.rs": 760,
   "room_task/replay_artifact.rs": 80,
   "room_task/summary.rs": 120,
@@ -60,7 +61,8 @@ const roomTaskChildLineBudgets = new Map(Object.entries({
 // Preferred-color negotiation is isolated in colors.rs; no simulation authority changes.
 // Server-status occupancy shares the lobby-browser query arm (RoomEvent::Query, which shrank
 // room_task.rs); the room answers it in summary.rs and aggregation lives in room_queries.rs.
-const roomTaskTotalLineBudget = 6910;
+// Frozen countdown preparation owns one pending world and readiness deadlines in the room actor.
+const roomTaskTotalLineBudget = 7085;
 
 const lobbyRustFiles = listRustFiles(lobbySrc);
 

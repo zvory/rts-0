@@ -1,0 +1,27 @@
+{
+  "scope": "Integration verification only; appearance approval recorded separately in approval.json",
+  "route": "Experimental Graphics enabled; profile-free authoritative Lab movement orders",
+  "visualProfileId": null,
+  "visualUnitOverrides": {
+    "rules": 0,
+    "activeOverrides": 0,
+    "errors": 0,
+    "candidateCount": 0
+  },
+  "renderErrors": [],
+  "frameErrors": [],
+  "missingTextureSubjectCount": 0,
+  "asset": {
+    "id": "visual-frame-strip:sword-disciple-eight:sword-disciple-cardinal-review-1",
+    "kind": "sword-disciple-eight",
+    "source": "visualFrameStrip",
+    "status": "ready",
+    "message": null
+  },
+  "movingScreenshot": "http://olympus.tail6943f.ts.net:8091/p/Do_8xSapE8ZTVIft7We0UNs-/cardinal-production-moving-2026-12-05T16-02-54-046Z.png",
+  "idleScreenshot": "http://olympus.tail6943f.ts.net:8091/p/9jYE57JX-Od9UOqwNXIQdk8O/cardinal-production-idle-2026-12-05T16-02-58-614Z.png",
+  "movingSubjects": 7,
+  "idleSubjects": 8,
+  "sceneNote": "Eight subjects. Water-adjacent SE order was snapped to a legal nearby endpoint; cardinal N/E/S/W movement and idle art inspected. Full 8-way frame selection is covered by focused deterministic contracts. Room resumed for 1.5 seconds before final pause to let existing movement hold expire.",
+  "cleanup": "Owned Interact session, browser and game server shut down after capture."
+}

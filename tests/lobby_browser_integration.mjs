@@ -11,6 +11,7 @@ import {
   readyPlayers,
   removeAi,
   sleep,
+  startMatch,
   uniqueRoom,
   URL as WS_URL,
 } from "./team_harness.mjs";
@@ -472,9 +473,8 @@ async function main() {
 
   await addAi(Host);
   await readyPlayers([Host]);
-  Host.send({ t: "start" });
-  await Host.waitFor((msg) => msg.t === "start", 6000, "browser lifecycle match start");
-  ok(!Host.msgs.some((msg) => msg.t === "matchCountdown"), "browser AI-assisted start skips countdown");
+  const {countdowns} = await startMatch(Host, [Host]);
+  ok(countdowns[0].preparation?.snapshot?.tick === 0, "browser AI-assisted start prepares the frozen battlefield during countdown");
   const inGameRow = await waitForLobbyRow(
     lifecycleRoom,
     (row) => row.joinState === "inGame" && row.map === "Chokes",

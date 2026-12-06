@@ -1,6 +1,6 @@
 import { createPixiBackendBundle } from "./backend_bundle.js";
 
-export async function prepareRenderer(canvasParent, backendBundle) {
+export async function prepareRenderer(canvasParent, backendBundle, options = {}) {
   const resolvedBackendBundle = backendBundle || createPixiBackendBundle();
   const source = { match: null };
   const renderer = await resolvedBackendBundle.createRenderer(canvasParent, {
@@ -9,10 +9,11 @@ export async function prepareRenderer(canvasParent, backendBundle) {
     visualProfile: () => source.match?.visualProfile,
     staticMap: () => source.match?.presentationAssembler?.staticMap,
     renderIncident: () => source.match?.netReporter?.sendRenderWorkerIncident?.(),
-  });
+  }, options);
   return {
     backendBundle: resolvedBackendBundle,
     renderer,
+    mount(parent) { renderer.mount?.(parent); },
     attach(match) {
       source.match = match;
     },

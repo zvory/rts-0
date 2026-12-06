@@ -1,0 +1,349 @@
+{
+  "status": "user-approved-ready-stance-integration",
+  "sourceMapping": [
+    {
+      "family": "motion",
+      "frame": 0
+    },
+    {
+      "family": "motion",
+      "frame": 1
+    },
+    {
+      "family": "motion",
+      "frame": 2
+    },
+    {
+      "family": "motion",
+      "frame": 3
+    },
+    {
+      "family": "motion",
+      "frame": 4
+    },
+    {
+      "family": "motion",
+      "frame": 5
+    },
+    {
+      "family": "motion",
+      "frame": 6
+    },
+    {
+      "family": "motion",
+      "frame": 7
+    },
+    {
+      "family": "motion",
+      "frame": 8
+    },
+    {
+      "family": "motion",
+      "frame": 9
+    },
+    {
+      "family": "motion",
+      "frame": 10
+    },
+    {
+      "family": "motion",
+      "frame": 11
+    },
+    {
+      "family": "motion",
+      "frame": 12
+    },
+    {
+      "family": "motion",
+      "frame": 13
+    },
+    {
+      "family": "motion",
+      "frame": 14
+    },
+    {
+      "family": "motion",
+      "frame": 15
+    },
+    {
+      "family": "motion",
+      "frame": 16
+    },
+    {
+      "family": "motion",
+      "frame": 17
+    },
+    {
+      "family": "motion",
+      "frame": 18
+    },
+    {
+      "family": "motion",
+      "frame": 19
+    },
+    {
+      "family": "motion",
+      "frame": 20
+    },
+    {
+      "family": "motion",
+      "frame": 21
+    },
+    {
+      "family": "motion",
+      "frame": 22
+    },
+    {
+      "family": "motion",
+      "frame": 23
+    },
+    {
+      "family": "motion",
+      "frame": 24
+    },
+    {
+      "family": "motion",
+      "frame": 25
+    },
+    {
+      "family": "motion",
+      "frame": 26
+    },
+    {
+      "family": "motion",
+      "frame": 27
+    },
+    {
+      "family": "motion",
+      "frame": 28
+    },
+    {
+      "family": "motion",
+      "frame": 29
+    },
+    {
+      "family": "motion",
+      "frame": 30
+    },
+    {
+      "family": "motion",
+      "frame": 31
+    },
+    {
+      "family": "motion",
+      "frame": 32
+    },
+    {
+      "family": "motion",
+      "frame": 33
+    },
+    {
+      "family": "motion",
+      "frame": 34
+    },
+    {
+      "family": "motion",
+      "frame": 35
+    },
+    {
+      "family": "motion",
+      "frame": 36
+    },
+    {
+      "family": "motion",
+      "frame": 37
+    },
+    {
+      "family": "motion",
+      "frame": 38
+    },
+    {
+      "family": "motion",
+      "frame": 39
+    },
+    {
+      "family": "motion",
+      "frame": 40
+    },
+    {
+      "family": "motion",
+      "frame": 41
+    },
+    {
+      "family": "motion",
+      "frame": 42
+    },
+    {
+      "family": "motion",
+      "frame": 43
+    },
+    {
+      "family": "motion",
+      "frame": 44
+    },
+    {
+      "family": "motion",
+      "frame": 45
+    },
+    {
+      "family": "motion",
+      "frame": 46
+    },
+    {
+      "family": "motion",
+      "frame": 47
+    },
+    {
+      "family": "motion",
+      "frame": 48
+    },
+    {
+      "family": "motion",
+      "frame": 49
+    },
+    {
+      "family": "motion",
+      "frame": 50
+    },
+    {
+      "family": "motion",
+      "frame": 51
+    },
+    {
+      "family": "motion",
+      "frame": 52
+    },
+    {
+      "family": "motion",
+      "frame": 53
+    },
+    {
+      "family": "motion",
+      "frame": 54
+    },
+    {
+      "family": "motion",
+      "frame": 55
+    },
+    {
+      "family": "motion",
+      "frame": 56
+    },
+    {
+      "family": "motion",
+      "frame": 57
+    },
+    {
+      "family": "motion",
+      "frame": 58
+    },
+    {
+      "family": "motion",
+      "frame": 59
+    },
+    {
+      "family": "motion",
+      "frame": 60
+    },
+    {
+      "family": "motion",
+      "frame": 61
+    },
+    {
+      "family": "motion",
+      "frame": 62
+    },
+    {
+      "family": "motion",
+      "frame": 63
+    },
+    {
+      "family": "motion",
+      "frame": 64
+    },
+    {
+      "family": "motion",
+      "frame": 65
+    },
+    {
+      "family": "motion",
+      "frame": 66
+    },
+    {
+      "family": "motion",
+      "frame": 67
+    },
+    {
+      "family": "motion",
+      "frame": 68
+    },
+    {
+      "family": "motion",
+      "frame": 69
+    },
+    {
+      "family": "motion",
+      "frame": 70
+    },
+    {
+      "family": "motion",
+      "frame": 71
+    },
+    {
+      "family": "ready",
+      "frame": 16
+    },
+    {
+      "family": "ready",
+      "frame": 17
+    },
+    {
+      "family": "ready",
+      "frame": 18
+    },
+    {
+      "family": "ready",
+      "frame": 19
+    },
+    {
+      "family": "ready",
+      "frame": 20
+    },
+    {
+      "family": "ready",
+      "frame": 21
+    },
+    {
+      "family": "ready",
+      "frame": 22
+    },
+    {
+      "family": "ready",
+      "frame": 23
+    }
+  ],
+  "prior72PixelsAndMetadataRetainedExactly": true,
+  "modelClip": "Idle_with_a_sword",
+  "modelTimeSeconds": 0,
+  "readySourceFrames": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "readyHeadings": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "selectionOvalBottomAlignment": "shared runtime helper; no changes to approved origins or scale"
+}

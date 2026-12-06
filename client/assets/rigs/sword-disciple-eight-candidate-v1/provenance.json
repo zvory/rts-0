@@ -1,0 +1,27 @@
+{
+  "status": "candidate-not-user-approved",
+  "generator": "image_gen.imagegen built-in tool",
+  "modelIdentifier": "not exposed by tool",
+  "transparent_background": true,
+  "exactPrompt": "prompts/eight-view-candidate.txt",
+  "referencedImagePaths": [
+    "references/pose-guide-eight.png",
+    "references/style-reference-sheet.png"
+  ],
+  "referenceRoles": [
+    "Primary authoritative pose/camera/heading guide",
+    "Secondary existing sword disciple, bow disciple, rifleman and tank style references"
+  ],
+  "rawToolOutput": "/Users/az/.codex/generated_images/01a2467e-1b8c-7dc2-806b-4930e1328356/exec-9dc08348-2c6d-49e7-98a6-62d451f1ded6.png",
+  "licenseOfMannequinAndClips": "CC0 1.0 per references/kinemiq/README.txt",
+  "sourceOfMannequinAndClips": "https://huggingface.co/datasets/Kinemiq/free-game-animations",
+  "sourceOfMotion": "Quaternius Universal Animation Library, retargeted/cleaned/exported by KinemIQ",
+  "daoGeometry": "Authored for this candidate by authoring/build-guides.mjs; dimensions and grip in authoring/sword-attachment.json",
+  "files": {
+    "sources/eight-view-candidate.png": "1668ac85343c4bd84c071733942fe163cbfa60e1841684b27938c26001c3bde6",
+    "references/pose-guide-eight.png": "75cee87c9740467426cf8cc0f4b4f08614371401f6a692f4c54ce37d8269c904",
+    "references/style-reference-sheet.png": "1f6d6a2f66cbc9915669445fb4bf5d6e285555481baff9f386486b6d90dff97c",
+    "references/sword-attached-mannequin.glb": "a8ec3e8075d4ba5fabeb2746900a693c7f4b6113c2a95300d4e37f10f4e2dde9",
+    "prompts/eight-view-candidate.txt": "407e8dcb5e97d2c8eb1fdb1d10c568c951726bccfb7b614b8d8cbe8a431011fe"
+  }
+}

@@ -85,6 +85,7 @@ import {
 } from "./interact_game_bridge.js";
 import { CleanPresentation } from "./clean_presentation.js";
 import { prepareRenderer } from "./renderer/preparation.js";
+import { prepareAppCountdown, refreshAppCountdown, releaseAppCountdown, createMatchBehindCountdown } from "./countdown_preparation.js";
 import {
   RendererPreparationSlot,
   settleRendererPreparationForStart,
@@ -535,6 +536,7 @@ export class App {
     this.versionTransitionActive = !!payload?.countdownActive;
     this.versionGuard?.update();
     this.chat?.setLobbyContext(payload);
+    if (!payload?.countdownActive) releaseAppCountdown(this);
     if (!this.matchLaunch || this.matchLaunchDone || this.matchLaunchFailed) return;
     const action = nextMatchLaunchAction(this.matchLaunch, payload, this.net.playerId);
     this.applyMatchLaunchAction(action);
@@ -701,6 +703,7 @@ export class App {
     this.socketOpen = false;
     if (!this.match) this.failMapPreviewStartup("The map preview connection closed before startup completed.");
     this.chat?.disable();
+    releaseAppCountdown(this);
     this.rendererPreparationSlot?.discard?.();
     if (this.intentionalIdleDisconnect) {
       this.intentionalIdleDisconnect = false;
@@ -753,14 +756,9 @@ export class App {
   }
 
   onMatchCountdown(payload) {
-    const countdownId = Number(payload?.countdownId);
-    if (!Number.isInteger(countdownId) || countdownId <= 0 || countdownId > 0xffffffff) return;
     this.versionTransitionActive = true;
     this.versionGuard?.update();
-    const state = this.rendererPreparationSlot.current || this.warmMatchRenderer();
-    if (!state) return;
-    const durationMs = Math.max(1000, Number(payload?.durationMs) || 3000);
-    this.rendererPreparationSlot.armCountdown(countdownId, durationMs);
+    prepareAppCountdown(this, payload, dom);
   }
 
   warmMatchRenderer() {
@@ -770,13 +768,15 @@ export class App {
     if (this.labLaunch || this.labCatalogLaunch || this.labHandoffLaunch) return null;
     if (this.rendererPreparationSlot.current) return this.rendererPreparationSlot.current;
     return this.rendererPreparationSlot.warm(
-      () => prepareRenderer(dom.viewport, this.rendererBackendBundle),
+      () => prepareRenderer(dom.viewport, this.rendererBackendBundle, {
+        experimentalGraphicsEnabled: this.experimentalGraphicsEnabled,
+      }),
       { compatibilityKey: this.rendererBackendBundle?.id || "pixi" },
     );
   }
 
   releaseCountdownRendererPreparation() {
-    this.rendererPreparationSlot.releaseCountdown();
+    releaseAppCountdown(this);
   }
 
   async startMatch(payload, generation) {
@@ -857,7 +857,7 @@ export class App {
     } else {
       this.labControlPolicy = createDefaultControlPolicy();
     }
-    const nextMatch = await MatchClass.create(
+    const nextMatch = await createMatchBehindCountdown(this, dom, () => MatchClass.create(
       this.net,
       payload,
       (msg) => this.showToast(msg),
@@ -901,7 +901,7 @@ export class App {
         isStartCurrent: () => generation === this.matchStartGeneration,
         onLabToolChange: (change) => this.labPanel?.applyLabToolChange?.(change),
       },
-    );
+    ));
     if (!nextMatch) return;
     if (!this.completeMatchStart(nextMatch, generation)) return;
     if (this.stressTestRunner) {
@@ -1235,6 +1235,7 @@ export class App {
     this.unitRangesEnabled = !!enabled;
     writeUnitRangesEnabled(this.unitRangesEnabled);
     applyMatchUnitRanges(this.match, this.unitRangesEnabled);
+    refreshAppCountdown(this, dom);
     if (this.settings?.isOpen()) {
       if (this.match && typeof this.match.mountSettings === "function") {
         this.match.mountSettings({ keepOpen: true });
@@ -1249,6 +1250,7 @@ export class App {
     this.healthBarsAlwaysEnabled = !!enabled;
     writeAlwaysShowHealthBarsEnabled(this.healthBarsAlwaysEnabled);
     applyMatchHealthBars(this.match, this.healthBarsAlwaysEnabled);
+    refreshAppCountdown(this, dom);
     if (this.settings?.isOpen()) {
       if (this.match && typeof this.match.mountSettings === "function") {
         this.match.mountSettings({ keepOpen: true });
@@ -1263,6 +1265,7 @@ export class App {
     this.projectedUnitShadowsEnabled = !!enabled;
     writeProjectedUnitShadowsEnabled(this.projectedUnitShadowsEnabled);
     applyMatchProjectedUnitShadows(this.match, this.projectedUnitShadowsEnabled);
+    refreshAppCountdown(this, dom);
     this.refreshSettingsAfterPreferenceChange();
   }
 
@@ -1270,6 +1273,7 @@ export class App {
     this.experimentalGraphicsEnabled = !!enabled;
     writeExperimentalGraphicsEnabled(this.experimentalGraphicsEnabled);
     applyMatchExperimentalGraphics(this.match, this.experimentalGraphicsEnabled);
+    refreshAppCountdown(this, dom);
     this.refreshSettingsAfterPreferenceChange();
   }
 

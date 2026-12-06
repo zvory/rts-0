@@ -1,3 +1,4 @@
+import {STRIPS as SWORD_DISCIPLE_PAGES} from './rigs/sword_disciple_sixteen_metadata.js';
 import {STRIPS as ROCKET_GAMEPLAY} from './rigs/rocket_truck_gameplay_metadata.js';
 import {STRIPS as AT_APPROVED_PAGES} from './rigs/anti_tank_all_painted_metadata.js';
 import {scaleAntiTankStrip} from './rigs/anti_tank_visual_scale.js';
@@ -57,6 +58,18 @@ export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){
   const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
   const trench=context?.occupiedTrench===true||Number(entity.occupiedTrenchId)>0;
   key=trench?'machine_gunner-trench':'machine_gunner';strip=trench?scaledMachineGunnerTrench:scaledMachineGunner;
+ }
+ else if(entity?.kind===KIND.WARRIOR){
+  const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
+  // Occupied-trench art remains unchanged. Actual sword feedback selects the
+  // approved four-pose strike inside this family; an attack order alone does not.
+  if(context?.occupiedTrench===true||Number(entity.occupiedTrenchId)>0)return null;
+  const cache=this._experimentalInfantryStrips??=new Map();
+  if(!cache.has('sword-disciple-sixteen')){
+   const pages=SWORD_DISCIPLE_PAGES.map(strip=>({strip,texture:this._visualFrameStripTextureFor('sword-disciple-sixteen',strip)}));
+   if(pages.every(page=>page.texture))cache.set('sword-disciple-sixteen',{directionalPages:pages});
+  }
+  return selectFrameStripPage(cache.get('sword-disciple-sixteen'),entity,context||{})||null;
  }
  else if(entity?.kind===KIND.PANZERFAUST){
   const context=renderContext??this._unitRenderContexts?.get?.(entity.id);

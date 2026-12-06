@@ -29,6 +29,8 @@ mod dev_scenario_pages;
 mod interact_lab_artifacts;
 #[cfg(test)]
 mod main_replay_tests;
+#[cfg(test)]
+mod main_test_helpers;
 mod map_authoring_analysis;
 mod map_handoffs;
 mod match_replay_http;
@@ -655,6 +657,9 @@ async fn dev_replay_artifact_handler(
 
 #[cfg(test)]
 mod tests {
+    use super::main_test_helpers::{
+        start_one_player_test_match, wait_for_active_match_count, TEST_PLAYER_ID,
+    };
     use super::*;
     use std::sync::{Mutex, OnceLock};
 
@@ -694,7 +699,6 @@ mod tests {
 
         result
     }
-    const TEST_PLAYER_ID: u32 = 42;
 
     #[test]
     fn only_player_actions_and_input_notices_extend_the_inactivity_deadline() {
@@ -705,58 +709,10 @@ mod tests {
         }));
         assert!(!is_player_activity(&ClientMessage::MatchLoadReady {
             countdown_id: 1,
+            ready: true,
         }));
         assert!(is_player_activity(&ClientMessage::Activity));
         assert!(is_player_activity(&ClientMessage::Ready { ready: true }));
-    }
-
-    async fn start_one_player_test_match(lobby: &Lobby, room: &str) -> lobby::RoomHandle {
-        let handle = lobby.get_or_create(room).await;
-        let (msg_tx, _writer) = lobby::ConnectionSink::new();
-        let (ack_tx, ack_rx) = tokio::sync::oneshot::channel();
-        handle
-            .event_tx
-            .send(RoomEvent::Join {
-                player_id: TEST_PLAYER_ID,
-                name: "Drain Test".to_string(),
-                spectator: false,
-                replay_ok: false,
-                msg_tx,
-                ack: ack_tx,
-            })
-            .await
-            .expect("room task should accept join event");
-        assert_eq!(ack_rx.await, Ok(true));
-        handle
-            .event_tx
-            .send(RoomEvent::Ready {
-                player_id: TEST_PLAYER_ID,
-                ready: true,
-            })
-            .await
-            .expect("room task should accept ready event");
-        handle
-            .event_tx
-            .send(RoomEvent::StartRequest {
-                player_id: TEST_PLAYER_ID,
-            })
-            .await
-            .expect("room task should accept start event");
-        wait_for_active_match_count(lobby, 1).await;
-        handle
-    }
-
-    async fn wait_for_active_match_count(lobby: &Lobby, expected: usize) {
-        tokio::time::timeout(Duration::from_secs(4), async {
-            loop {
-                if lobby.active_match_count() == expected {
-                    return;
-                }
-                tokio::time::sleep(Duration::from_millis(5)).await;
-            }
-        })
-        .await
-        .expect("active match count did not settle");
     }
 
     fn test_message_timing() -> ClientMessageTiming {
@@ -1245,13 +1201,17 @@ async fn handle_client_message(
             )
             .await;
         }
-        ClientMessage::MatchLoadReady { countdown_id } => {
+        ClientMessage::MatchLoadReady {
+            countdown_id,
+            ready,
+        } => {
             send_room_event(
                 player_id,
                 current_room,
                 RoomEvent::MatchLoadReady {
                     player_id,
                     countdown_id,
+                    ready,
                 },
             )
             .await;

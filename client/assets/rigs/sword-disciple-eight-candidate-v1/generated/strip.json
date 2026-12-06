@@ -1,0 +1,128 @@
+{
+  "enabled": true,
+  "unit": "warrior",
+  "image": "/assets/rigs/sword-disciple-eight-candidate-v1/generated/neutral.png",
+  "imageVersion": "sword-disciple-local-review-1",
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frameColumns": 4,
+  "frameCount": 8,
+  "worldScale": 0.5,
+  "anchorX": 0.5,
+  "anchorY": 0.828125,
+  "uprightBillboard": true,
+  "groundContactShadow": true,
+  "suppressNativeShadow": true,
+  "fps": 1,
+  "directional": {
+    "directionCount": 4,
+    "firstFacing": -0.7853981633974483,
+    "runFrames": 1,
+    "runStart": 4
+  },
+  "frameDirections": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+  ],
+  "frameOrigins": [
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ],
+    [
+      64,
+      106
+    ]
+  ],
+  "poseGeometry": {
+    "frameBounds": [
+      {
+        "x": 48,
+        "y": 37,
+        "width": 77,
+        "height": 81
+      },
+      {
+        "x": 29,
+        "y": 46,
+        "width": 66,
+        "height": 74
+      },
+      {
+        "x": 9,
+        "y": 44,
+        "width": 84,
+        "height": 77
+      },
+      {
+        "x": 30,
+        "y": 23,
+        "width": 69,
+        "height": 90
+      },
+      {
+        "x": 40,
+        "y": 30,
+        "width": 53,
+        "height": 90
+      },
+      {
+        "x": 39,
+        "y": 41,
+        "width": 63,
+        "height": 61
+      },
+      {
+        "x": 34,
+        "y": 40,
+        "width": 56,
+        "height": 60
+      },
+      {
+        "x": 34,
+        "y": 38,
+        "width": 56,
+        "height": 83
+      }
+    ]
+  },
+  "teamPaint": {
+    "baseImage": "/assets/rigs/sword-disciple-eight-candidate-v1/generated/fixed.png",
+    "paintImage": "/assets/rigs/sword-disciple-eight-candidate-v1/generated/paint.png"
+  },
+  "targetColorAdjustment": {
+    "brightness": 90,
+    "saturation": 90,
+    "hue": 100
+  }
+}

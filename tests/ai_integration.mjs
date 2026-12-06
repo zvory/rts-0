@@ -4,7 +4,7 @@
 //   - the room can start with only the human ready (AIs don't gate readiness)
 //   - removeAi unseats an AI
 //   - addAi is host-only (a non-host's addAi is ignored)
-//   - a 1-human + 1-AI match skips the countdown, starts as a real 2-player match
+//   - a 1-human + 1-AI match prepares its battlefield during countdown, then starts
 //     (distinct start tiles), and stays live — the AI's actual build/attack behavior is verified
 //     deterministically by the Rust AI composition command-parity tests.
 //
@@ -17,7 +17,7 @@ import {
   createAssertions,
   removeAi,
   sleep,
-  startMatchDirect,
+  startMatch,
   uniqueRoom,
 } from "./team_harness.mjs";
 import { DEFAULT_FACTION_ID } from "../client/src/protocol.js";
@@ -133,8 +133,8 @@ const { ok } = assertions;
   await A.waitNext((m) => m.t === "lobby" && m.canStart, 3000, "canStart with just host ready");
   ok(true, "match can start with one human ready + one AI");
 
-  const starts = await startMatchDirect(A, [A]);
-  ok(!A.msgs.some((m) => m.t === "matchCountdown"), "1-human + AI start skips match countdown");
+  const { starts, countdowns } = await startMatch(A, [A]);
+  ok(countdowns[0].preparation?.snapshot?.tick === 0, "1-human + AI countdown prepares the actual frozen battlefield");
   const [start] = starts;
   ok(start.players.length === 2, `start lists 2 players (human + AI) (${start.players.length})`);
   ok(start.players.every((p) => p.factionId === DEFAULT_FACTION_ID), `start players carry ${DEFAULT_FACTION_ID}`);
