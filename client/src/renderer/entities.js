@@ -325,7 +325,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     const pool = e.shotReveal || e.aboveFogReveal
       ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const instance = pool?.get?.(e.id);
-    if (isDirectionalInfantryStrip(experimental.strip)) bodyAnchor = instance?.groundAnchor || infantryGroundAnchor(e, context);
+    if (isDirectionalInfantryStrip(experimental.strip)) bodyAnchor = instance?.groundAnchor || infantryGroundAnchor(e, context, experimental.strip);
     if (Number.isFinite(instance?.visualTopY)) topY = instance.visualTopY - 8;
     else if (isDirectionalInfantryStrip(experimental.strip) && experimental.strip.poseGeometry?.frameBounds) {
       const strip = experimental.strip, frame = frameStripFrameIndex(strip, e, context);

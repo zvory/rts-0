@@ -1,3 +1,4 @@
+import {STRIP as BOW_FULL_DRAW} from './renderer/rigs/bow_disciple_full_draw_metadata.js';
 import {STRIP as ROCKET_MODEL_SCALE_REVIEW} from './renderer/rigs/rocket_truck_sixteen_model_scale_metadata.js';
 import {STRIP as ROCKET_LOADED_THICK_PREVIEW} from './renderer/rigs/rocket_truck_loaded_thick_preview_metadata.js';
 import {COMMAND_SIXTEEN_STRIP} from './renderer/rigs/command_sixteen_metadata.js';
@@ -181,6 +182,7 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
+ Object.freeze({id:'bow-full-draw-cardinal',label:'Bow Disciple approved cardinal full-draw holds',description:'Four user-approved raw full-draw views. Static hold in every state; nearest-cardinal snapping. Packing, size and grounding review only; no run cycle, release animation or model-derived shadow. Normal matches unchanged.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,3),frameStripOverrides:[{id:'bow-full-draw-cardinal',kind:KIND.BOW_NOVICE,strip:BOW_FULL_DRAW}]}),
  Object.freeze({id:"rocket-truck-model-scale-review",label:"Rocket Truck sixteen-view gameplay-size review",description:"Sixteen directions fitted by long saturated-painted chassis spans, uniformly reduced to the 48-world-pixel gameplay chassis length. Generated projection and proportions can still differ. Three rows of six static props, sorted far-to-near; firing/depletion unchanged.",mapTiltDegrees:35,initialCamera:cameraSnapshot(2050,2037.5,2.6),frameStripOverrides:[{id:"rocket-truck-model-scale-review",kind:KIND.ROCKET_LAUNCHER,strip:ROCKET_MODEL_SCALE_REVIEW}]}),
  Object.freeze({id:"rocket-truck-loaded-thick-preview",label:"Rocket Truck approved eight-view loaded preview",description:"User-approved three rows of six rockets, resized and depth-sorted on the raised rack. Static loading review; normal gameplay and firing/depletion remain unchanged.",mapTiltDegrees:35,initialCamera:cameraSnapshot(2040,2020,2.0),frameStripOverrides:[{id:"rocket-truck-loaded-thick-preview",kind:KIND.ROCKET_LAUNCHER,strip:ROCKET_LOADED_THICK_PREVIEW}]}),
  Object.freeze({id:"command-sixteen-review",label:"Command Car approved sixteen headings",description:"User-approved sixteen-view family at the reviewed Scout-relative size, identical to normal experimental graphics; full normal commands.",mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,2.8),frameStripOverrides:[{id:"command-sixteen-review",kind:KIND.COMMAND_CAR,strip:COMMAND_SIXTEEN_STRIP}]}),

@@ -1,0 +1,124 @@
+{
+  "status": "Lab-only packing and size review; not new appearance approval",
+  "scale": 0.18,
+  "worldScale": 0.5,
+  "annotationUncertaintyPixels": 8,
+  "physicalScale": "one shared provisional scale, no per-heading fitting; crown/pelvis/sole annotations inspect body, not equipment; exact model-corrected size calibration remains future work",
+  "processing": "Existing connected-component cleanup and source-resolution magenta mask, premultiplied area reduction; no separate painted backgrounds or per-view team colors",
+  "shadow": "No model-derived drawn-bow shadow is authored; native shadow suppressed in this Lab-only hold review",
+  "maxAlphaError": 0.003569580930399538,
+  "frames": [
+    {
+      "heading": "n",
+      "crown": [
+        367,
+        196
+      ],
+      "pelvis": [
+        358,
+        322
+      ],
+      "sole": [
+        431,
+        520
+      ],
+      "pivot": [
+        365,
+        520
+      ],
+      "bodyPixels": 1333,
+      "paintPixels": 757,
+      "sourceCell": {
+        "left": 0,
+        "top": 0,
+        "w": 724,
+        "h": 543
+      },
+      "removedComponents": 1
+    },
+    {
+      "heading": "e",
+      "crown": [
+        332,
+        148
+      ],
+      "pelvis": [
+        306,
+        305
+      ],
+      "sole": [
+        230,
+        521
+      ],
+      "pivot": [
+        308,
+        521
+      ],
+      "bodyPixels": 1778,
+      "paintPixels": 823,
+      "sourceCell": {
+        "left": 724,
+        "top": 0,
+        "w": 724,
+        "h": 543
+      },
+      "removedComponents": 1
+    },
+    {
+      "heading": "s",
+      "crown": [
+        344,
+        120
+      ],
+      "pelvis": [
+        337,
+        270
+      ],
+      "sole": [
+        437,
+        513
+      ],
+      "pivot": [
+        350,
+        513
+      ],
+      "bodyPixels": 1823,
+      "paintPixels": 959,
+      "sourceCell": {
+        "left": 0,
+        "top": 543,
+        "w": 724,
+        "h": 543
+      },
+      "removedComponents": 1
+    },
+    {
+      "heading": "w",
+      "crown": [
+        372,
+        153
+      ],
+      "pelvis": [
+        380,
+        293
+      ],
+      "sole": [
+        242,
+        511
+      ],
+      "pivot": [
+        339,
+        511
+      ],
+      "bodyPixels": 1956,
+      "paintPixels": 1011,
+      "sourceCell": {
+        "left": 724,
+        "top": 543,
+        "w": 724,
+        "h": 543
+      },
+      "removedComponents": 1
+    }
+  ]
+}

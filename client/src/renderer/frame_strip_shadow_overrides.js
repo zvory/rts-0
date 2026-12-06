@@ -1,3 +1,4 @@
+import { KIND } from '../protocol.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
 import {directionalInfantryGroundOffset} from '../config.js';
 import {supportRecoilDistance} from './rigs/directional_support_recoil.js';
@@ -17,7 +18,13 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
     // cached context. Select the same strip as the body using this frame's recoil.
     if(override?.directionalPages?.every(page=>!page.strip.shadowVolumesByFrame))continue;
     if(override?.directionalPages || entity.kind==='warrior' || entity.kind==='panzerfaust' || entity.kind==='anti_tank_gun')context.frameStripMoving=renderer._frameStripMovementVisual(entity,state).moving;
-    const strip = (selectFrameStripPage(override,entity,context) || experimentalVehicle || renderer._experimentalAntiTankFrameStrip?.(entity,context) || renderer._experimentalMortarFrameStrip?.(entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
+    const selectedOverride = selectFrameStripPage(override, entity, context);
+    const strip = (selectedOverride || experimentalVehicle || renderer._experimentalAntiTankFrameStrip?.(entity,context) || renderer._experimentalMortarFrameStrip?.(entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
+    if (selectedOverride && strip?.unit === KIND.BOW_NOVICE && strip.suppressNativeShadow && !strip.shadowVolumesByFrame) {
+      // An empty volume list suppresses the default GPU proxy for this override.
+      result.set(entity.id, { volumes: [] });
+      continue;
+    }
     if (!strip?.shadowVolumesByFrame) continue;
     context.frameStripMoving = renderer._frameStripMovementVisual(entity, state).moving;
     const instance = renderer._liveRigPools?.liveUnitRigs?.get(entity.id);

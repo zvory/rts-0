@@ -1,0 +1,34 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "modelIdentifier": "not exposed by tool",
+  "transparent_background": true,
+  "prompt": "prompts/successful-attempt.txt",
+  "referenceOrder": [
+    "references/full-draw-cardinal-guide.png",
+    "references/character-style-reference.png"
+  ],
+  "rawToolOutput": "/Users/az/.codex/generated_images/01a24d6a-2c84-7bd2-b090-bb3baacd7106/exec-4acf3d8a-2454-4091-95cb-1025f8c6339f.png",
+  "selectedModelPose": {
+    "clip": "bow_notch",
+    "sampleSeconds": 1.1
+  },
+  "layout": "2x2 N E / S W",
+  "processing": "authoring/pack.mjs",
+  "runtimeScope": "Lab-only bow-full-draw-cardinal",
+  "sourceHashes": {
+    "approval.json": "4c54b8e303cd611b21c4e3a7bc1cf8d85b11713148a4afe993755e983abb289c",
+    "README.md": "b15188aa591dfb4e4cb8cce2074740b06376e30f715371e7e18e852ea03f1de6",
+    "references/full-draw-cardinal-guide.json": "9607200aa39f35f926fc9ba393ae6497643b761e234105aba35ef61825c54deb",
+    "references/KinemIQ_Mannequin.glb": "3d1306e089f6374dc48fa6eb1354e94bd2ef4a8b1a90886ae23821cbfda93d3d",
+    "references/character-style-reference.png": "6c3d4c11cbd084f4b8cafc16ecdcadaffca23ac8dd0bcefdc95e4daba07b160e",
+    "references/bow_notch.glb": "a54c539193d2187cadd46431f40f4a2641b4afffe09032656986cd11624b19ef",
+    "references/full-draw-cardinal-guide.png": "7eb40761b821c05680afd10af5633f40e5ec7991375e3ecc2c83ed6e2ea59014",
+    "references/source-provenance.json": "91f13d6a6544b5f4659bfaa1db0023311ab6a6e336d30736baea2b37ae914174",
+    "authoring/pack.mjs": "0f1d4e83fc0464f003b7559527f50fd6e9957847b21b005693dbfbc530cea722",
+    "authoring/render-guides.mjs": "fcaf2065f114b5508741c43b95d90ca51a200439477c898428eb175a8b8a1688",
+    "authoring/model.html": "58188d84b395f4c399a417d747ccc965c65c5090642a67b61df426215d8685fd",
+    "prompts/successful-attempt.txt": "e4492fb2244f790bb79fa9a864ae6c47079fe4aae9faf99d3763d674cde36336",
+    "sources/cardinal-full-draw.png": "a90c75b98d612021fde13efd3f8bce6b5159482afe5e3e930d18e21844512859",
+    "references/yumi-kit/source.glb": "08d4ab7f52d61eb71e20c49f33e192ae949c0788eaead666a3715f41fadb31ae"
+  }
+}

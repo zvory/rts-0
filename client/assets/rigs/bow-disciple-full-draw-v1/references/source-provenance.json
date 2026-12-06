@@ -1,0 +1,36 @@
+{
+  "catalog": "https://kinemiq.app/studio/data/catalog.json",
+  "sourcePage": "https://kinemiq.app/animations/bow-aim/",
+  "downloadDate": "2026-12-06",
+  "clips": [
+    {
+      "id": "bow_aim_neutral",
+      "name_en": "Bow - aim",
+      "source": "@quaternius_ual2/UAL2_RM.glb#Bow_Aim_Neutral_Armature.001",
+      "duration": 2.5,
+      "frames": 76,
+      "url": "https://kinemiq.app/wp-content/kinemiq-app/library/clips/bow_aim_neutral.glb",
+      "sha256": "698bcb1bdd9a79e14c0802d2641e50f9aac10e79ef143a1703bbfff0a8298f00"
+    },
+    {
+      "id": "bow_notch",
+      "name_en": "Bow - nock an arrow",
+      "source": "@quaternius_ual2/UAL2_RM.glb#Bow_Notch_Armature.001",
+      "duration": 2.5,
+      "frames": 76,
+      "url": "https://kinemiq.app/wp-content/kinemiq-app/library/clips/bow_notch.glb",
+      "sha256": "a54c539193d2187cadd46431f40f4a2641b4afffe09032656986cd11624b19ef"
+    },
+    {
+      "id": "bow_shoot",
+      "name_en": "Bow - shoot",
+      "source": "@quaternius_ual2/UAL2_RM.glb#Bow_Shoot_Armature.001",
+      "duration": 0.667,
+      "frames": 21,
+      "url": "https://kinemiq.app/wp-content/kinemiq-app/library/clips/bow_shoot.glb",
+      "sha256": "36e55a85276dff689bed3c9b3a8ee2b660dc0d2bae4367c448468ffbb81da8bf"
+    }
+  ],
+  "mannequin": "existing KinemIQ CC0 mesh and 66-bone rig; agreed male geometry fallback; no female artwork generated",
+  "modelAdaptation": "Original body/bone rotations. Plain-wood PW_* downloaded yumi aligned at its original firing grip to left palm. Undrawn original PW_String hidden; guide string replaced by two straight branches from source nocks to right palm. No physically simulated stave deformation. No body IK or planted-feet correction."
+}

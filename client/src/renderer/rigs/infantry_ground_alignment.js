@@ -1,9 +1,10 @@
-import { directionalInfantryGroundOffset } from '../../config.js';
+import { KIND } from '../../protocol.js';
+import { entityBodyRadius, unitSelectionPadding, INFANTRY_SELECTION_OVAL_FLATTENING, directionalInfantryGroundOffset } from '../../config.js';
 
 export function isDirectionalInfantryStrip(strip) {
   return Boolean(strip?.riflemanEightAnimation || strip?.mgHumanAnimation
     || strip?.panzerfaustCardinalAnimation || strip?.infantryAnimation
-    || usesSwordDiscipleGroundAlignment(strip));
+    || usesSwordDiscipleGroundAlignment(strip) || usesBowDiscipleGroundAlignment(strip));
 }
 
 // Align the visible lower edge, not the transparent texture rectangle. Authored
@@ -21,14 +22,24 @@ export function infantryFrameAlignmentY(strip, frame, context = {}) {
   return (pivot - bounds.y - bounds.height) * strip.worldScale;
 }
 
-export function infantryGroundAnchor(entity, context = {}) {
-  return { x: entity.x, y: entity.y + directionalInfantryGroundOffset(entity, context.occupiedTrench, context) };
+export function infantryGroundAnchor(entity, context = {}, strip = null) {
+  let offset = directionalInfantryGroundOffset(entity, context.occupiedTrench, context);
+  if (entity.kind === KIND.BOW_NOVICE && usesBowDiscipleGroundAlignment(strip)
+      && !context.occupiedTrench && !(Number(entity.occupiedTrenchId) > 0)) {
+    const radius = (entityBodyRadius(entity) || 9) + unitSelectionPadding(entity);
+    offset = radius * (0.36 + INFANTRY_SELECTION_OVAL_FLATTENING);
+  }
+  return { x: entity.x, y: entity.y + offset };
+}
+
+function usesBowDiscipleGroundAlignment(strip) {
+  return strip?.unit === KIND.BOW_NOVICE && strip.bowDiscipleGroundAlignment === true
+    && strip.uprightBillboard === true && Boolean(strip.directional);
 }
 
 // Sword Disciple sheets use the same visible-lower-edge convention as Riflemen.
-// Keep the opt-in tied to their upright directional family, not classic warrior art.
 export function usesSwordDiscipleGroundAlignment(strip) {
-  return strip?.unit === 'warrior' && strip.uprightBillboard === true && Boolean(strip.directional);
+  return strip?.unit === KIND.WARRIOR && strip.uprightBillboard === true && Boolean(strip.directional);
 }
 
 // The body is upright but contact ellipses remain on the tilted ground plane.
