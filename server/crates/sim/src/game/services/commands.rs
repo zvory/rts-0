@@ -1,7 +1,5 @@
 use super::{dist2, shop_items, standability, tournament};
 mod autocast;
-mod build_requirements;
-use build_requirements::queued_build_requirement_met;
 mod research;
 mod vector_field;
 use crate::config::{self, support_weapon_teardown_ticks};
@@ -736,32 +734,18 @@ pub(in crate::game) fn apply_commands(
                 tile_y,
                 queued,
             } => {
-                let Some(units) =
+                let Some(mut units) =
                     validate_command_units(entities, events, player, units, command_admission)
                 else {
                     continue;
                 };
-                let units: Vec<_> = if queued {
-                    let owner = players.iter().find(|p| p.id == player);
-                    units
-                        .into_iter()
-                        .filter(|unit| {
-                            owner.is_some_and(|owner| {
-                                queued_build_requirement_met(
-                                    entities,
-                                    player,
-                                    *unit,
-                                    &faction_id,
-                                    building,
-                                    false,
-                                    |available| owner.meets_build_requirements(building, available),
-                                )
-                            })
-                        })
-                        .collect()
-                } else {
-                    units
-                };
+                if queued {
+                    units.retain(|&unit| {
+                        queued_build_requirement_met(
+                            entities, players, player, unit, building, false,
+                        )
+                    });
+                }
                 let (target_x, target_y) = build_target_center(building, tile_x, tile_y);
                 let request = planner::OrderRequest {
                     units: units.clone(),
@@ -1182,21 +1166,13 @@ mod planned_actions {
                     if let Some(intent) = entity_order_intent_from_planner(intent) {
                         match &intent {
                             OrderIntent::Build(build)
-                                if !players.iter().find(|p| p.id == player).is_some_and(
-                                    |owner| {
-                                        queued_build_requirement_met(
-                                            entities,
-                                            player,
-                                            unit,
-                                            &faction_id,
-                                            build.kind,
-                                            replace_queued,
-                                            |available| {
-                                                owner
-                                                    .meets_build_requirements(build.kind, available)
-                                            },
-                                        )
-                                    },
+                                if !queued_build_requirement_met(
+                                    entities,
+                                    players,
+                                    player,
+                                    unit,
+                                    build.kind,
+                                    replace_queued,
                                 ) =>
                             {
                                 continue;
@@ -1851,6 +1827,42 @@ pub(in crate::game) fn artillery_point_fire_system(
             false,
         );
     }
+}
+
+/// Check a future build against this worker's earlier build stages and completed structures.
+fn queued_build_requirement_met(
+    entities: &EntityStore,
+    players: &[PlayerState],
+    player: u32,
+    worker: u32,
+    building: EntityKind,
+    replace_queued: bool,
+) -> bool {
+    let Some(owner) = players.iter().find(|p| p.id == player) else {
+        return false;
+    };
+    let Some(entity) = entities.get(worker).filter(|e| e.owner == player) else {
+        return false;
+    };
+    if !rules::economy::can_build_for_faction(&owner.faction_id, entity.kind, building) {
+        return false;
+    }
+    let mut available = world_query::completed_building_kinds(entities, player);
+    if let Order::Build(active) = entity.order() {
+        available.push(active.intent.kind);
+    }
+    if !replace_queued {
+        available.extend(
+            entity
+                .queued_orders()
+                .iter()
+                .filter_map(|order| match order {
+                    OrderIntent::Build(build) => Some(build.kind),
+                    _ => None,
+                }),
+        );
+    }
+    owner.meets_build_requirements(building, &available)
 }
 
 /// Issue a build order under the "reserve on arrival" model. Validates intent, emits

@@ -49,7 +49,7 @@ import {
   trainResourcesOf,
   trainSlotForUnit,
 } from "./hud_train_card_helpers.js";
-import { workerCommandSlots, requirementsOf, playerHasCompleteKind, buildRequirementsAvailable } from "./hud_worker_commands.js";
+import { workerCommandSlots, requirementsOf, playerHasCompleteKind, buildRequirementStatus } from "./hud_worker_commands.js";
 import { buildCultivatorCommandCardContextSamples, buildEkatCommandCardContextSamples } from "./hud_command_card_contexts.js";
 
 import { GRID_HOTKEYS, gridHotkeyForSlot, gridSlotForHotkey } from "./hud_command_layout.js";
@@ -255,8 +255,13 @@ export function buildWorkerBuildCard(ctx) {
     }
     const st = statsForFaction(kind, factionId);
     if (!st) continue;
-    const availability = buildAvailability(ctx, kind, resources);
-    sigParts.push(`${kind}:${availability}`);
+    const { missingLabel, queued } = buildRequirementStatus(ctx, st);
+    const unaffordable = !missingLabel && !affordable(st.cost, resources);
+    let title = "";
+    if (missingLabel) title = `Requires ${missingLabel}`;
+    else if (unaffordable) title = "Place now; construction waits for resources";
+    else if (queued) title = "Hold Shift when placing to queue after the prerequisite";
+    sigParts.push(`${kind}:${title}`);
     slots.push({
       id: `build:${kind}`,
       commandId: factionCommandId(factionId, "build", kind),
@@ -266,9 +271,9 @@ export function buildWorkerBuildCard(ctx) {
       icon: st.icon,
       label: st.label,
       cost: st.cost,
-      enabled: availability !== "locked",
-      unaffordable: availability === "unaffordable",
-      title: buildDisabledReason(ctx, kind, resources),
+      enabled: !missingLabel,
+      unaffordable,
+      title,
       tooltipKind: kind,
       onUnavailableIntent: { type: "playNotEnough", cost: st.cost },
     });
@@ -645,27 +650,6 @@ function affordable(cost, resources) {
   const steel = resources.steel ?? 0;
   const oil = resources.oil ?? 0;
   return steel >= (cost.steel ?? 0) && oil >= (cost.oil ?? 0);
-}
-
-function buildAvailability(ctx, kind, resources) {
-  const st = STATS[kind];
-  if (!st) return "locked";
-  if (!buildRequirementsAvailable(ctx, kind)) return "locked";
-  return affordable(st.cost, resources) ? "ready" : "unaffordable";
-}
-
-function buildDisabledReason(ctx, kind, resources) {
-  const st = STATS[kind];
-  if (!st) return "";
-  if (st.upgradeRequires && !(ctx.upgrades || []).includes(st.upgradeRequires)) return `Requires ${UPGRADES[st.upgradeRequires]?.label || st.upgradeRequires}`;
-  const missing = buildRequirementsAvailable(ctx, kind)
-    ? null : requirementsOf(st).find((req) => !playerHasCompleteKind(ctx, req));
-  if (missing) return `Requires ${STATS[missing]?.label || missing}`;
-  if (!affordable(st.cost, resources)) return "Place now; construction waits for resources";
-  if (requirementsOf(st).some((req) => !playerHasCompleteKind(ctx, req))) {
-    return "Hold Shift when placing to queue after the prerequisite";
-  }
-  return "";
 }
 
 function availableResearchesOf(ctx, kind) {
