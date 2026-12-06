@@ -329,6 +329,7 @@ fn tank_trap_build_order_requires_completed_training_centre() {
         .expect("worker should spawn");
     let mut players = vec![player_state(1), player_state(2)];
 
+    players[0].upgrades.insert(UpgradeKind::Fortifications);
     let locked_events = apply_with_players(
         &map,
         &mut entities,
@@ -360,7 +361,6 @@ fn tank_trap_build_order_requires_completed_training_centre() {
     entities
         .spawn_building(1, EntityKind::TrainingCentre, tx, ty, true)
         .expect("training centre should spawn");
-    players[0].upgrades.insert(UpgradeKind::Fortifications);
     let unlocked_events = apply_with_players(
         &map,
         &mut entities,

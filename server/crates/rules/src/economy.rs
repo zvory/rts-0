@@ -71,8 +71,9 @@ pub fn build_requirement_met_for_faction(
 /// Completed research required for defensive construction.
 pub fn required_build_upgrade(kind: EntityKind) -> Option<UpgradeKind> {
     match kind {
-        EntityKind::TankTrap | EntityKind::BarbedWire | EntityKind::ObservationPost =>
-            Some(UpgradeKind::Fortifications),
+        EntityKind::TankTrap | EntityKind::BarbedWire | EntityKind::ObservationPost => {
+            Some(UpgradeKind::Fortifications)
+        }
         _ => None,
     }
 }

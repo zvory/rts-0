@@ -444,11 +444,11 @@ const DEFAULT_UPGRADES: [UpgradeCatalogEntry; 12] = [
         researched_at: EntityKind::TrainingCentre,
     },
     UpgradeCatalogEntry {
-        kind: UpgradeKind::Fortifications,
+        kind: UpgradeKind::Entrenchment,
         researched_at: EntityKind::TrainingCentre,
     },
     UpgradeCatalogEntry {
-        kind: UpgradeKind::Entrenchment,
+        kind: UpgradeKind::Fortifications,
         researched_at: EntityKind::TrainingCentre,
     },
     UpgradeCatalogEntry {
@@ -1149,7 +1149,7 @@ pub fn ability_cost_for_carrier(kind: AbilityKind, carrier: EntityKind) -> Resou
 }
 
 pub fn upgrade_definition(kind: UpgradeKind) -> UpgradeCatalogEntry {
-    let [methamphetamines, panzerfausts, fortifications, entrenchment, artillery_unlock, ballistic_tables, tank_unlock, mortar_autocast, smoke_plus, scout_plane_unlock, rockets, tank_plus] =
+    let [methamphetamines, panzerfausts, entrenchment, fortifications, artillery_unlock, ballistic_tables, tank_unlock, mortar_autocast, smoke_plus, scout_plane_unlock, rockets, tank_plus] =
         DEFAULT_UPGRADES;
     match kind {
         UpgradeKind::Methamphetamines => methamphetamines,

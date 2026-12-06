@@ -742,18 +742,21 @@ pub(in crate::game) fn apply_commands(
                     continue;
                 };
                 let units: Vec<_> = if queued {
+                    let owner = players.iter().find(|p| p.id == player);
                     units
                         .into_iter()
                         .filter(|unit| {
-                            queued_build_requirement_met(
-                                players.iter().any(|p| p.id == player && p.has_build_upgrade(building)),
-                                entities,
-                                player,
-                                *unit,
-                                &faction_id,
-                                building,
-                                false,
-                            )
+                            owner.is_some_and(|owner| {
+                                queued_build_requirement_met(
+                                    entities,
+                                    player,
+                                    *unit,
+                                    &faction_id,
+                                    building,
+                                    false,
+                                    |available| owner.meets_build_requirements(building, available),
+                                )
+                            })
                         })
                         .collect()
                 } else {
@@ -1179,14 +1182,21 @@ mod planned_actions {
                     if let Some(intent) = entity_order_intent_from_planner(intent) {
                         match &intent {
                             OrderIntent::Build(build)
-                                if !queued_build_requirement_met(
-                                    players.iter().any(|p| p.id == player && p.has_build_upgrade(build.kind)),
-                                    entities,
-                                    player,
-                                    unit,
-                                    &faction_id,
-                                    build.kind,
-                                    replace_queued,
+                                if !players.iter().find(|p| p.id == player).is_some_and(
+                                    |owner| {
+                                        queued_build_requirement_met(
+                                            entities,
+                                            player,
+                                            unit,
+                                            &faction_id,
+                                            build.kind,
+                                            replace_queued,
+                                            |available| {
+                                                owner
+                                                    .meets_build_requirements(build.kind, available)
+                                            },
+                                        )
+                                    },
                                 ) =>
                             {
                                 continue;
@@ -1890,8 +1900,11 @@ fn order_build(
     }
 
     let owned = world_query::completed_building_kinds(entities, player);
-    if !players.iter().any(|p| p.id == player && p.has_build_upgrade(building))
-        || !rules::economy::build_requirement_met_for_faction(&faction_id, building, &owned) {
+    if !players
+        .iter()
+        .find(|p| p.id == player)
+        .is_some_and(|owner| owner.meets_build_requirements(building, &owned))
+    {
         notice(events, player, "Requirement not met");
         return;
     }

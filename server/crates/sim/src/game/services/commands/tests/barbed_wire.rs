@@ -8,6 +8,7 @@ fn barbed_wire_build_order_requires_completed_training_centre() {
         .expect("worker should spawn");
     let mut players = vec![player_state(1), player_state(2)];
 
+    players[0].upgrades.insert(UpgradeKind::Fortifications);
     let locked_events = apply_with_players(
         &map,
         &mut entities,
@@ -39,7 +40,6 @@ fn barbed_wire_build_order_requires_completed_training_centre() {
     entities
         .spawn_building(1, EntityKind::TrainingCentre, tx, ty, true)
         .expect("training centre should spawn");
-    players[0].upgrades.insert(UpgradeKind::Fortifications);
     let unlocked_events = apply_with_players(
         &map,
         &mut entities,
@@ -207,7 +207,6 @@ fn barbed_wire_cluster_attack_continues_to_nearby_wire() {
     fog.recompute(&[1, 2], &entities, &map);
     let teams = TeamRelations::from_player_teams([(1, 1), (2, 2)]);
     let mut players = vec![player_state(1), player_state(2)];
-    players[0].upgrades.insert(UpgradeKind::Fortifications);
     let mut events = HashMap::from([(1, Vec::new()), (2, Vec::new())]);
     let mut lingering_sight = Vec::new();
     let mut ground_decals = crate::game::ground_decal::GroundDecalStore::new();

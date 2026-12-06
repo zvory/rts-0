@@ -697,7 +697,6 @@ for (const [kind, expected] of Object.entries(rustClientConfig.unitStats)) {
   assert.deepEqual(clientStats.cost, expected.cost, `${kind} cost mirrors Rust rules`);
   assert.equal(clientStats.supply, expected.supply, `${kind} supply mirrors Rust rules`);
   assert.equal(clientStats.buildTicks, expected.buildTicks, `${kind} build ticks mirror Rust rules`);
-  if (Object.hasOwn(expected, "upgradeRequires")) assert.equal(clientStats.upgradeRequires ?? null, expected.upgradeRequires, `${kind} build upgrade mirrors Rust rules`);
 }
 
 assertSortedObjectKeys(
@@ -721,7 +720,7 @@ for (const [kind, expected] of Object.entries(rustClientConfig.buildingStats)) {
   assert.equal(clientStats.sight, expected.sight, `${kind} sight mirrors Rust rules`);
   assert.deepEqual(clientStats.cost, expected.cost, `${kind} cost mirrors Rust rules`);
   assert.equal(clientStats.buildTicks, expected.buildTicks, `${kind} build ticks mirror Rust rules`);
-  if (Object.hasOwn(expected, "upgradeRequires")) assert.equal(clientStats.upgradeRequires ?? null, expected.upgradeRequires, `${kind} build upgrade mirrors Rust rules`);
+  assert.equal(clientStats.upgradeRequires ?? null, expected.upgradeRequires, `${kind} build upgrade mirrors Rust rules`);
 }
 
 assert.deepEqual(

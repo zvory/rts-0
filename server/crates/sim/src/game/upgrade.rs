@@ -230,8 +230,8 @@ mod tests {
             vec![
                 UpgradeKind::Methamphetamines,
                 UpgradeKind::Panzerfausts,
+                UpgradeKind::Entrenchment,
                 UpgradeKind::Fortifications,
-                UpgradeKind::Entrenchment
             ]
         );
         assert_eq!(
@@ -267,7 +267,10 @@ mod tests {
         let def = definition(UpgradeKind::Fortifications);
         assert_eq!("fortifications".parse(), Ok(UpgradeKind::Fortifications));
         assert_eq!(def.researched_at, EntityKind::TrainingCentre);
-        assert_eq!((def.cost_steel, def.cost_oil, def.research_ticks), (150, 75, 600));
+        assert_eq!(
+            (def.cost_steel, def.cost_oil, def.research_ticks),
+            (150, 75, 600)
+        );
     }
 
     #[test]

@@ -81,6 +81,20 @@ fn every_playable_unit_building_and_research_has_a_page() {
 }
 
 #[test]
+fn fortifications_links_all_three_building_requirements() {
+    let site = site();
+    let research = &site["research-fortifications.html"];
+    for kind in ["barbed_wire", "tank_trap", "observation_post"] {
+        let building = format!("building-{kind}.html");
+        assert!(research.contains(&format!("href=\"{building}\"")));
+        let requires = site[&building].split_once(">Requires<").unwrap().1;
+        let row = requires.split_once("</tr>").unwrap().0;
+        assert!(row.contains("href=\"building-training_centre.html\""));
+        assert!(row.contains("href=\"research-fortifications.html\""));
+    }
+}
+
+#[test]
 fn technique_library_lists_only_available_research() {
     let site = site();
     let library = &site["building-technique_library.html"];

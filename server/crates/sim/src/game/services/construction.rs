@@ -50,18 +50,18 @@ pub(crate) fn construction_system(
             continue;
         }
 
-        let owner_faction = players
-            .iter()
-            .find(|p| p.id == owner)
-            .map(|p| p.faction_id.as_str())
-            .unwrap_or(rules::faction::DEFAULT_FACTION_ID);
-        if !players.iter().any(|p| p.id == owner && p.has_build_upgrade(kind))
-            || config::building_stats(kind).is_none()
-            || !rules::economy::build_requirement_met_for_faction(
-                owner_faction,
-                kind,
-                &crate::game::services::world_query::completed_building_kinds(entities, owner),
-            )
+        if config::building_stats(kind).is_none()
+            || !players
+                .iter()
+                .find(|p| p.id == owner)
+                .is_some_and(|player| {
+                    player.meets_build_requirements(
+                        kind,
+                        &crate::game::services::world_query::completed_building_kinds(
+                            entities, owner,
+                        ),
+                    )
+                })
         {
             if let Some(w) = entities.get_mut(worker) {
                 w.clear_active_order();
@@ -493,11 +493,9 @@ pub(crate) fn pending_spending(
         let Some(player) = players.iter().find(|player| player.id == builder.owner) else {
             continue;
         };
-        if !player.has_build_upgrade(kind)
-            || unattended_site_for_build_intent(map, entities, player.id, kind, tx, ty).is_some()
+        if unattended_site_for_build_intent(map, entities, player.id, kind, tx, ty).is_some()
             || config::building_stats(kind).is_none()
-            || !rules::economy::build_requirement_met_for_faction(
-                &player.faction_id,
+            || !player.meets_build_requirements(
                 kind,
                 &crate::game::services::world_query::completed_building_kinds(entities, player.id),
             )

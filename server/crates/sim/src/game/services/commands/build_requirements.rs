@@ -2,17 +2,14 @@ use super::*;
 
 /// Check a future build against this worker's earlier build stages and completed structures.
 pub(super) fn queued_build_requirement_met(
-    research_met: bool,
     entities: &EntityStore,
     player: u32,
     worker: u32,
     faction_id: &str,
     building: EntityKind,
     replace_queued: bool,
+    requirements_met: impl FnOnce(&[EntityKind]) -> bool,
 ) -> bool {
-    if !research_met {
-        return false;
-    }
     let Some(entity) = entities.get(worker).filter(|e| e.owner == player) else {
         return false;
     };
@@ -34,5 +31,5 @@ pub(super) fn queued_build_requirement_met(
                 }),
         );
     }
-    rules::economy::build_requirement_met_for_faction(faction_id, building, &available)
+    requirements_met(&available)
 }

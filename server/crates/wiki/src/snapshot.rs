@@ -496,7 +496,7 @@ fn buildings(text: &client_text::ClientText) -> Value {
             .map(|d| {
                 let k = d.kind;
                 let s = d.stats;
-                let (name, icon, desc, upg, req_text) = text_fields(k, text);
+                let (name, icon, desc, _, req_text) = text_fields(k, text);
                 let researches: Vec<Value> = faction::UpgradeKind::ALL
                     .iter()
                     .filter(|u| {
@@ -511,7 +511,7 @@ fn buildings(text: &client_text::ClientText) -> Value {
                     "name": name,
                     "icon": icon,
                     "description": desc,
-                    "upgradeRequires": rts_rules::economy::required_build_upgrade(k).map(|u| u.stable_id().to_string()).or_else(|| upg.as_str().map(str::to_string)),
+                    "upgradeRequires": rts_rules::economy::required_build_upgrade(k).map(UpgradeKind::stable_id),
                     "requiresText": req_text,
                     "hp": s.hp,
                     "sightTiles": s.sight_tiles,

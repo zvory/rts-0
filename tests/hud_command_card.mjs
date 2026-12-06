@@ -366,8 +366,9 @@ function buttonSlots(card) {
   assert.equal(constructionCard.slots[8]?.commandId, "construction.cancel");
 }
 
-for (const [kind, upgrade] of [
-  [KIND.TRAINING_CENTRE, UPGRADE.ENTRENCHMENT],
+for (const [kind, upgrade, slotIndex] of [
+  [KIND.TRAINING_CENTRE, UPGRADE.ENTRENCHMENT, 2],
+  [KIND.TRAINING_CENTRE, UPGRADE.FORTIFICATIONS, 3],
   [KIND.ENGINEERING_COMPLEX, UPGRADE.TANK_UNLOCK],
 ]) {
   const unfinishedResearchBuilding = {
@@ -388,6 +389,7 @@ for (const [kind, upgrade] of [
   const research = constructionCard.slots.find((slot) => slot?.id === `research:${upgrade}`);
   assert.equal(constructionCard.kind, "construction");
   assert.equal(research?.enabled, true, `${kind} accepts research while under construction`);
+  if (slotIndex !== undefined) assert.equal(research.slotIndex, slotIndex);
   assert.deepEqual(research?.intent, {
     type: "research",
     upgrade,

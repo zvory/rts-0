@@ -304,7 +304,7 @@ export const STATS = Object.freeze({
     description: "Reveals a circular area through buildings. Fragile, unarmed observation tower." },
   [KIND.TRAINING_CENTRE]: { label: "Training Centre", icon: "TC", footW: 3, footH: 2, sight: 1,
     cost: { steel: 100, oil: 25 }, buildTicks: 560, trains: [],
-    researches: [UPGRADE.METHAMPHETAMINES, UPGRADE.PANZERFAUSTS, UPGRADE.FORTIFICATIONS, UPGRADE.ENTRENCHMENT],
+    researches: [UPGRADE.METHAMPHETAMINES, UPGRADE.PANZERFAUSTS, UPGRADE.ENTRENCHMENT, UPGRADE.FORTIFICATIONS],
     requires: [KIND.RESOURCE_DEPOT, KIND.BARRACKS],
     description: "Research advanced infantry." },
   [KIND.ENGINEERING_COMPLEX]: { label: "Engineering Complex", icon: "EC", footW: 3, footH: 3, sight: 1,
