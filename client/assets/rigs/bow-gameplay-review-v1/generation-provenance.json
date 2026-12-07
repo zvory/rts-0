@@ -1,0 +1,27 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "modelIdentifier": "not exposed by tool",
+  "transparent_background_requested": true,
+  "exactPrompts": [
+    "prompts/attempt-one.txt",
+    "prompts/cardinal-idle-run.txt"
+  ],
+  "referenceOrder": [
+    "references/idle-run-eight-guide.png",
+    "references/cardinal-idle.png"
+  ],
+  "layout": "4 columns N E S W; idle top, running bottom",
+  "reviewNotes": [
+    "East running now places bow in far hand, near hand empty.",
+    "North running carries bow lengthwise rather than across back.",
+    "South idle reverted to an upright-looking carry.",
+    "Both generations added unwanted background despite transparency request."
+  ],
+  "sha256": {
+    "prompts/attempt-one.txt": "c3b028538250587a813d4e91bce57b4ac4e8cc45f3c0780deba358767a4c6d7b",
+    "prompts/cardinal-idle-run.txt": "bc4448f9a7256dab2e260cb2650c98c57140362f83d13a30499ff8f1a3c7ba57",
+    "sources/cardinal-idle-run.png": "6fd1b3a3fd72c0049334d58040d08bc23ab23f50099d6128f990640f20b644d0"
+  },
+  "historicalStatus": "candidate; not appearance approved; unresolved generation defects",
+  "status": "User approved mixed cardinal gameplay preview; see approval.json for exact scope."
+}

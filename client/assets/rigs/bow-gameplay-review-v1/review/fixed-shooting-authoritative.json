@@ -1,0 +1,364 @@
+{
+  "before": {
+    "sessionId": "lab_6f1fbf305b9048788cce3d448bbba111",
+    "entities": [
+      {
+        "id": 211,
+        "kind": "bow_novice",
+        "owner": 1,
+        "x": 1801.677001953125,
+        "y": 1708.91015625,
+        "hp": 48,
+        "maxHp": 48,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 214,
+        "weaponFacing": 0.006043768487870693,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1982,
+            "y": 1710,
+            "target": null
+          }
+        ],
+        "alias": "bow0"
+      },
+      {
+        "id": 212,
+        "kind": "bow_novice",
+        "owner": 1,
+        "x": 1801.99462890625,
+        "y": 1749.851806640625,
+        "hp": 48,
+        "maxHp": 48,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 215,
+        "weaponFacing": 0.000823271693661809,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1982,
+            "y": 1750,
+            "target": null
+          }
+        ],
+        "alias": "bow1"
+      },
+      {
+        "id": 213,
+        "kind": "bow_novice",
+        "owner": 1,
+        "x": 1800,
+        "y": 1790,
+        "hp": 48,
+        "maxHp": 48,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 216,
+        "weaponFacing": 0,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1982,
+            "y": 1790,
+            "target": null
+          }
+        ],
+        "alias": "bow2"
+      },
+      {
+        "id": 214,
+        "kind": "warrior",
+        "owner": 2,
+        "x": 1982,
+        "y": 1710,
+        "hp": 53,
+        "maxHp": 58,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "target0"
+      },
+      {
+        "id": 215,
+        "kind": "warrior",
+        "owner": 2,
+        "x": 1982,
+        "y": 1750,
+        "hp": 53,
+        "maxHp": 58,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "target1"
+      },
+      {
+        "id": 216,
+        "kind": "warrior",
+        "owner": 2,
+        "x": 1982,
+        "y": 1790,
+        "hp": 58,
+        "maxHp": 58,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "target2"
+      }
+    ],
+    "players": [
+      {
+        "id": 1,
+        "teamId": 1,
+        "factionId": "kriegsia",
+        "name": "Lab Alpha",
+        "color": "#0072b2"
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "factionId": "kriegsia",
+        "name": "Lab Bravo",
+        "color": "#d55e00"
+      }
+    ],
+    "room": {
+      "tick": 31,
+      "roomTime": {
+        "currentTick": 31,
+        "durationTicks": 31,
+        "speed": 0,
+        "paused": true
+      },
+      "map": {
+        "name": "",
+        "width": 155,
+        "height": 126,
+        "tileSize": 32
+      }
+    },
+    "camera": {
+      "version": 1,
+      "focus": {
+        "x": 1890,
+        "y": 1745
+      },
+      "framingScale": 3,
+      "boundsPolicy": "mapOverscroll"
+    },
+    "cameraViewport": {
+      "widthCssPx": 1280,
+      "heightCssPx": 800
+    },
+    "cameraWorldBounds": {
+      "minX": 1648.4811086040886,
+      "minY": 1560.724921673771,
+      "maxX": 2131.518891395912,
+      "maxY": 1890.7596149730784
+    },
+    "selection": [],
+    "truncated": false,
+    "totalMatching": 6
+  },
+  "after": {
+    "sessionId": "lab_6f1fbf305b9048788cce3d448bbba111",
+    "entities": [
+      {
+        "id": 211,
+        "kind": "bow_novice",
+        "owner": 1,
+        "x": 1801.677001953125,
+        "y": 1708.91015625,
+        "hp": 48,
+        "maxHp": 48,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 214,
+        "weaponFacing": 0.006043768487870693,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1982,
+            "y": 1710,
+            "target": null
+          }
+        ],
+        "alias": "bow0"
+      },
+      {
+        "id": 212,
+        "kind": "bow_novice",
+        "owner": 1,
+        "x": 1801.99462890625,
+        "y": 1749.851806640625,
+        "hp": 48,
+        "maxHp": 48,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 215,
+        "weaponFacing": 0.000823271693661809,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1982,
+            "y": 1750,
+            "target": null
+          }
+        ],
+        "alias": "bow1"
+      },
+      {
+        "id": 213,
+        "kind": "bow_novice",
+        "owner": 1,
+        "x": 1801.660888671875,
+        "y": 1791.1142578125,
+        "hp": 48,
+        "maxHp": 48,
+        "state": "attack",
+        "activity": "engaging",
+        "targetId": 216,
+        "weaponFacing": -0.006178602110594511,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [
+          {
+            "kind": "attack",
+            "x": 1982,
+            "y": 1790,
+            "target": null
+          }
+        ],
+        "alias": "bow2"
+      },
+      {
+        "id": 214,
+        "kind": "warrior",
+        "owner": 2,
+        "x": 1982,
+        "y": 1710,
+        "hp": 28,
+        "maxHp": 58,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "target0"
+      },
+      {
+        "id": 215,
+        "kind": "warrior",
+        "owner": 2,
+        "x": 1982,
+        "y": 1750,
+        "hp": 28,
+        "maxHp": 58,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "target1"
+      },
+      {
+        "id": 216,
+        "kind": "warrior",
+        "owner": 2,
+        "x": 1982,
+        "y": 1790,
+        "hp": 28,
+        "maxHp": 58,
+        "state": "idle",
+        "activity": "idle",
+        "targetId": null,
+        "weaponFacing": null,
+        "commanderFacing": null,
+        "setupState": null,
+        "orderPlan": [],
+        "alias": "target2"
+      }
+    ],
+    "players": [
+      {
+        "id": 1,
+        "teamId": 1,
+        "factionId": "kriegsia",
+        "name": "Lab Alpha",
+        "color": "#0072b2"
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "factionId": "kriegsia",
+        "name": "Lab Bravo",
+        "color": "#d55e00"
+      }
+    ],
+    "room": {
+      "tick": 210,
+      "roomTime": {
+        "currentTick": 210,
+        "durationTicks": 210,
+        "speed": 0,
+        "paused": true
+      },
+      "map": {
+        "name": "",
+        "width": 155,
+        "height": 126,
+        "tileSize": 32
+      }
+    },
+    "camera": {
+      "version": 1,
+      "focus": {
+        "x": 1890,
+        "y": 1745
+      },
+      "framingScale": 3,
+      "boundsPolicy": "mapOverscroll"
+    },
+    "cameraViewport": {
+      "widthCssPx": 1280,
+      "heightCssPx": 800
+    },
+    "cameraWorldBounds": {
+      "minX": 1648.4811086040886,
+      "minY": 1560.724921673771,
+      "maxX": 2131.518891395912,
+      "maxY": 1890.7596149730784
+    },
+    "selection": [],
+    "truncated": false,
+    "totalMatching": 6
+  }
+}

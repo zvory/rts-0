@@ -1,0 +1,129 @@
+{
+  "enabled": true,
+  "unit": "bow_novice",
+  "image": "/assets/rigs/bow-gameplay-review-v1/generated/neutral.png",
+  "imageVersion": "bow-gameplay-candidate-v1",
+  "frameWidth": 512,
+  "frameHeight": 384,
+  "frameColumns": 4,
+  "frameCount": 8,
+  "worldScale": 0.12,
+  "anchorX": 0.5,
+  "anchorY": 0.9,
+  "uprightBillboard": true,
+  "suppressNativeShadow": true,
+  "groundContactShadow": false,
+  "directional": {
+    "directionCount": 4,
+    "firstFacing": -1.5707963267948966,
+    "runFrames": 1,
+    "runStart": 4
+  },
+  "frameDirections": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+  ],
+  "frameOrigins": [
+    [
+      265,
+      355
+    ],
+    [
+      223,
+      342
+    ],
+    [
+      253,
+      355
+    ],
+    [
+      267,
+      342
+    ],
+    [
+      245,
+      367
+    ],
+    [
+      222,
+      306
+    ],
+    [
+      239,
+      371
+    ],
+    [
+      241,
+      324
+    ]
+  ],
+  "poseGeometry": {
+    "frameBounds": [
+      {
+        "x": 200,
+        "y": 13,
+        "width": 104,
+        "height": 342
+      },
+      {
+        "x": 76,
+        "y": 70,
+        "width": 315,
+        "height": 272
+      },
+      {
+        "x": 198,
+        "y": 13,
+        "width": 111,
+        "height": 342
+      },
+      {
+        "x": 104,
+        "y": 75,
+        "width": 321,
+        "height": 267
+      },
+      {
+        "x": 191,
+        "y": 9,
+        "width": 127,
+        "height": 358
+      },
+      {
+        "x": 76,
+        "y": 105,
+        "width": 349,
+        "height": 201
+      },
+      {
+        "x": 175,
+        "y": 73,
+        "width": 138,
+        "height": 298
+      },
+      {
+        "x": 56,
+        "y": 101,
+        "width": 355,
+        "height": 223
+      }
+    ]
+  },
+  "bowDiscipleGroundAlignment": true,
+  "teamPaint": {
+    "baseImage": "/assets/rigs/bow-gameplay-review-v1/generated/fixed.png",
+    "paintImage": "/assets/rigs/bow-gameplay-review-v1/generated/paint.png"
+  },
+  "targetColorAdjustment": {
+    "brightness": 100,
+    "saturation": 100,
+    "hue": 100
+  },
+  "bowGameplayPage": "locomotion"
+}
