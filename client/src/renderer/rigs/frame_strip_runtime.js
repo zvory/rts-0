@@ -370,6 +370,7 @@ class FrameStripUnitInstance {
     const ground = isDirectionalInfantryStrip(this.strip)
       ? infantryGroundAnchor(entity, renderContext, this.strip) : entity;
     this.groundAnchor = ground;
+    this.groundOffsetY = ground.y - entity.y;
     setPoint(this.container.position,
       finite(ground.x, 0) + finite(options.shadowOffset?.x, 0),
       finite(ground.y, 0) + finite(options.shadowOffset?.y, 0));

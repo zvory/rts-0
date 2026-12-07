@@ -79,3 +79,27 @@ visuals.destroy();
 assert.equal(destroyed, allocations);
 assert.equal(textureDestroyed, 1);
 console.log("disciple_projectile_contracts: frozen endpoints, release timing, bounded pool, fixed-cost shimmer, teardown passed");
+
+const launch={x:20,y:-10};let resolves=0;
+const frozenArrow={...arrow};
+const frozenVisuals = new DiscipleProjectileVisuals({pixi:{Sprite},layer:{addChild(){}},trackAsset(){},loadTexture:async()=>({destroy(){}})});
+frozenVisuals.update([frozenArrow],1100,g,null,()=>{resolves++;return launch;});
+frozenVisuals.update([{...frozenArrow}],1200,g,null,()=>{throw Error('a missing/dead shooter must not be re-resolved');});
+assert.equal(resolves,1,'candidate launch is frozen once for the complete flight');
+assert.deepEqual(frozenVisuals.launchOrigins.values().next().value.origin,launch);
+
+frozenVisuals.destroy();
+assert.equal(sampleDiscipleFlight({...arrow,daoOrigin:null},1200,{x:1,y:2}),null,'visual source never bypasses authoritative origin validation');
+const fallbackVisuals=new DiscipleProjectileVisuals({pixi:{Sprite},layer:{addChild(){}},trackAsset(){},loadTexture:async()=>({destroy(){}})});
+fallbackVisuals.update([{...arrow}],1100,g,null,()=>null);
+fallbackVisuals.update([{...arrow}],1200,g,null,()=>{throw Error('late sprite availability cannot snap an already visible arrow');});
+assert.deepEqual(fallbackVisuals.launchOrigins.values().next().value.origin,arrow.daoOrigin);
+fallbackVisuals.update([],1601,g);
+assert.equal(fallbackVisuals.launchOrigins.size,0,'shot cache expires with flight TTL');fallbackVisuals.destroy();
+
+const delayedVisuals=new DiscipleProjectileVisuals({pixi:{Sprite},layer:{addChild(){}},trackAsset(){},loadTexture:async()=>({destroy(){}})});
+delayedVisuals.update([{...arrow}],1050,g,null,()=>null);
+assert.equal(delayedVisuals.launchOrigins.size,0,'unavailable prerelease source does not freeze ground center');
+delayedVisuals.update([{...arrow}],1100,g,null,()=>launch);
+assert.deepEqual(delayedVisuals.launchOrigins.values().next().value.origin,launch,'source appearing before visible release is honored');
+delayedVisuals.destroy();
