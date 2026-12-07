@@ -108,3 +108,61 @@ assert.equal(swordProxy.uprightAnchor.y,swordGround.y,'point-click body follows 
 assert.equal(swordProxy.footprint.radiusPx,classicProxy.footprint.radiusPx,'collision/marquee footprint remains unchanged');
 assert.equal(infantryGroundAnchor({...swordsman,occupiedTrenchId:1}).y,swordsman.y);
 console.log('Sword Disciple: all-frame oval-bottom projection, contact translation, click anchor and unchanged classic/trench/marquee behavior passed.');
+
+const { selectFrameStripPage } = await import('../../client/src/renderer/rigs/frame_strip_page_selection.js');
+const { frameStripShadowOverrides } = await import('../../client/src/renderer/frame_strip_shadow_overrides.js');
+const candidatePages = Array.from({ length: 4 }, (_, page) => ({
+  strip: {
+    unit: 'bow_novice',
+    bowFull16Candidate: true,
+    bowDiscipleGroundAlignment: true,
+    uprightBillboard: true,
+    fps: 5,
+    worldScale: 0.5,
+    frameOrigins: Array.from({ length: 40 }, () => [100, 50]),
+    poseGeometry: { frameBounds: Array.from({ length: 40 }, () => ({ y: 20, height: 40 })) },
+    shadowWorldSpace: true,
+    shadowVolumesByFrame: Array.from({ length: 40 }, () => [{ center: [0, 0, 2], size: [1, 1, 4] }]),
+    directional: {
+      firstFacing: -Math.PI / 2,
+      directionCount: 16,
+      storedDirections: Array.from({ length: 4 }, (_, i) => page * 4 + i),
+    },
+  },
+}));
+const candidateEntry = { directionalPages: candidatePages };
+const headingAngle = heading => -Math.PI / 2 + heading * Math.PI / 8;
+const archer = { id: 1, kind: 'bow_novice', state: 'idle', x: 400, y: 300, weaponFacing: headingAngle(9) };
+for (const boundary of [3.5, 7.5, 11.5, 15.5]) {
+  for (const delta of [-0.001, 0, 0.001]) {
+    const facing = headingAngle(boundary + delta);
+    const heading = (Math.floor(boundary) + Number(delta >= 0)) % 16;
+    const unit = { ...archer, facing };
+    const page = selectFrameStripPage(candidateEntry, unit);
+    const frame = frameStripFrameIndex(page.strip, unit, null);
+    const actual = page.strip.directional.storedDirections[frame / 10];
+    if (delta === 0) {
+      assert([Math.floor(boundary), heading].includes(actual), 'halfway angles still use an adjacent heading');
+    } else {
+      assert.equal(actual, heading);
+    }
+  }
+}
+archer.facing = headingAngle(0);
+const attack = { ...archer, state: 'attack', targetId: 2 };
+assert.equal(selectFrameStripPage(candidateEntry, attack), candidatePages[2]);
+assert.equal(frameStripFrameIndex(candidatePages[2].strip, attack, { now: 10 }), 15);
+assert.equal(selectFrameStripPage(candidateEntry, attack, { frameStripMoving: true, recoilProgress: 1 }), candidatePages[0]);
+
+const shadowContext = { visualScale: 1.25 };
+const renderer = {
+  _mapTiltDegrees: 35,
+  _rigRenderContextFor: () => shadowContext,
+  _frameStripMovementVisual: () => ({ moving: false }),
+};
+const shadow = frameStripShadowOverrides(renderer, [archer], new Map([['bow_novice', candidateEntry]])).get(1);
+const bowStrip = candidatePages[0].strip;
+const bowGround = infantryGroundAnchor(archer, shadowContext, bowStrip);
+const projectedRegistration = (archer.y + shadow.groundOffsetY - bowGround.y) * Math.cos(35 * Math.PI / 180);
+assert(Math.abs(projectedRegistration - infantryFrameAlignmentY(bowStrip, 0, shadowContext) * shadowContext.visualScale) < 1e-9);
+console.log('Bow candidate: atlas boundaries, idle and attack facing, and scaled shadow registration passed.');

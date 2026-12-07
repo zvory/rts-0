@@ -1,0 +1,116 @@
+{
+  "status": "CANDIDATE background-extraction edits; originals preserved; no color key",
+  "records": [
+    {
+      "source": "sources/draw0-0.png",
+      "output": "sources/draw0-0-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-dfdb79c3-6c32-4f2e-9cf4-0d8bfb4a09e8.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "note": "Initial prompt explicitly requested removing grid lines, preserving eight women, poses, headings, faces, jackets, hakama, colors, size and strings.",
+      "prompt": "Use case: background-extraction. Remove only the backdrop and grid lines from this eight-view painting of traditional Japanese archery. Preserve all eight adult women and wooden bows exactly: poses, headings, faces, white jackets, magenta hakama, colors, size, cell positions and thin strings. Deliver genuine transparent pixels around and between figures, including holes. No floor, borders, glow or background. Do not redesign or add figures.",
+      "sourceSha256": "7433d6dd26658c599e96c013705406e272106467bf5947c34e21196ecf235a95",
+      "outputSha256": "ee593471282c8ec3cb764edc8dac77854419162d8d2bd28ff8d7cbb249cbda93"
+    },
+    {
+      "source": "sources/draw2-0.png",
+      "output": "sources/draw2-0-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-0cd93e71-cb35-49eb-8ff2-cb70ba4ce58d.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "prompt": "Use case: background-extraction. Remove only the white backdrop and grid from this eight-view traditional Japanese archery painting. Keep every painted woman, wooden bow and fine string unchanged. Keep body pose, facing, clothing, colors, scale and positions unchanged. Output a clean cutout with genuinely zero alpha everywhere outside the subjects, including the open space inside the bows. No colored glow, floor, shadow, grid or background.",
+      "sourceSha256": "60ee4ea3114cf19bb81fba69690c9486230e75970c22fb81da26219711fa7ee2",
+      "outputSha256": "1bb839d70fe1a0cacfec781220063d6f693e54d20b354ccee8d18c180684b913"
+    },
+    {
+      "source": "sources/release0-0.png",
+      "output": "sources/release0-0-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-5aedbb1f-c807-45e2-a271-beb675e2b339.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "prompt": "Use case: background-extraction. Remove only the white backdrop from this eight-view traditional Japanese archery painting. Keep every painted woman, wooden bow and fine string unchanged. Keep body pose, facing, clothing, colors, scale and positions unchanged. Output a clean cutout with genuinely zero alpha everywhere outside the subjects, including the open space inside the bows. No colored glow, floor, shadow, grid or background.",
+      "sourceSha256": "2258f721a1a4617f83d8bd6abc7bfbc3c352e481c4855c989f45c463849cf79f",
+      "outputSha256": "4429ae23ffb9a4fa52f26eb0d67915c17d7eb9760cc61205bb7c5e02b0bcd409"
+    },
+    {
+      "source": "sources/release0-1-heading-defect.png",
+      "output": "sources/release0-1-heading-defect-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-6b931139-9924-4b51-99c4-72bd655188d3.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "prompt": "Use case: background-extraction. Remove only the white backdrop from this eight-view traditional Japanese archery painting. Keep every painted woman, wooden bow and fine string unchanged. Keep body pose, facing, clothing, colors, scale and positions unchanged. Output a clean cutout with genuinely zero alpha everywhere outside the subjects, including the open space inside the bows. No colored glow, floor, shadow, grid or background.",
+      "sourceSha256": "98b114e42aa93b18ed8b6b1e3e02e70b8e312297c08382f81454cd622b81f8a0",
+      "outputSha256": "14274e9cb31c35bfd53ab4c3f4864c88c65d82e976c973874ae894d379fef2f5"
+    },
+    {
+      "source": "sources/release1-1.png",
+      "output": "sources/release1-1-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-c32e49cf-6575-445e-9d4f-72658ec950f6.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "prompt": "Use case: background-extraction. Remove only the white backdrop from this eight-view traditional Japanese archery painting. Keep every painted woman, wooden bow and fine string unchanged. Keep body pose, facing, clothing, colors, scale and positions unchanged. Output a clean cutout with genuinely zero alpha everywhere outside the subjects, including the open space inside the bows. No colored glow, floor, shadow, grid or background.",
+      "sourceSha256": "f9a0611ab17b48604445aa09da3de84e19f4570ab2b1ffd2adc416ca520c44c5",
+      "outputSha256": "c440f600fa9ad844e04f29a3eaa81715c488327787091a7add35c97344dc6fa0"
+    },
+    {
+      "source": "sources/run0-1.png",
+      "output": "sources/run0-1-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-ff304878-76c6-406c-874a-a2090cc235ce.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "prompt": "Use case: background-extraction. Remove only the white backdrop from this eight-view traditional Japanese archery painting. Keep every painted woman, wooden bow and fine string unchanged. Keep body pose, facing, clothing, colors, scale and positions unchanged. Output a clean cutout with genuinely zero alpha everywhere outside the subjects, including the open space inside the bows. No colored glow, floor, shadow, grid or background.",
+      "sourceSha256": "1857c687368f1b178ed27985460f17412c313234977ac48ad2c062e6b491abd5",
+      "outputSha256": "42ce30187d66585e0de93f98a14df536fc5748d55d48cf187883b4aa0b259f69"
+    },
+    {
+      "source": "sources/run1-1.png",
+      "output": "sources/run1-1-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-4e3ae1f0-db72-42de-83cf-f9b22f629456.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "prompt": "Use case: background-extraction. Remove only the white backdrop from this eight-view traditional Japanese archery painting. Keep every painted woman, wooden bow and fine string unchanged. Keep body pose, facing, clothing, colors, scale and positions unchanged. Output a clean cutout with genuinely zero alpha everywhere outside the subjects, including the open space inside the bows. No colored glow, floor, shadow, grid or background.",
+      "sourceSha256": "0f8032de348a2e6369b01941d5b80f75109642da660cd5a966d5b142c708c924",
+      "outputSha256": "6ffd839049a88593149309edbdcc6bf00f831bdb09a4dac62dcf55cb6bb2c48a"
+    },
+    {
+      "source": "sources/idle-0.png",
+      "output": "sources/idle-0-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-a6090fe2-b9da-48f6-9da5-c4feb2957663.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "prompt": "Use case: background-extraction. Remove only the white backdrop from this eight-view traditional Japanese archery painting. Keep every painted woman, wooden bow and fine string unchanged. Keep body pose, facing, clothing, colors, scale and positions unchanged. Output a clean cutout with genuinely zero alpha everywhere outside the subjects, including the open space inside the bows. No colored glow, floor, shadow, grid or background.",
+      "sourceSha256": "32bf1971aea6a12cb860b97ff80a008d4ef3cb95b28da48783e60a26bc5d95e2",
+      "outputSha256": "99785cce820c9e276f99ba1050f435397b92a1dd6c70ec2f1679f9f3dbe5fbf2"
+    },
+    {
+      "source": "sources/run0-0.png",
+      "output": "sources/run0-0-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-71d24eb9-618e-4576-85c9-6d0a6725516d.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "prompt": "Use case: background-extraction. Remove only the white backdrop from this eight-view traditional Japanese archery painting. Keep every painted woman, wooden bow and fine string unchanged. Keep body pose, facing, clothing, colors, scale and positions unchanged. Output a clean cutout with genuinely zero alpha everywhere outside the subjects, including the open space inside the bows. No colored glow, floor, shadow, grid or background.",
+      "sourceSha256": "c35d5a369a9902804169dc08c52468091205c894277c9e37dc60b9137cc6a6db",
+      "outputSha256": "509b2bfef9b2c357dd40eba3f057ff7fb48f460de68498af9d0396514c131b83"
+    },
+    {
+      "source": "sources/release1-0.png",
+      "output": "sources/release1-0-cutout.png",
+      "rawGeneratedOutput": "/Users/az/.codex/generated_images/01a24e7f-be95-7121-8448-81493c27c73c/exec-14debdc2-e43a-40a9-ba49-e885581b7d4f.png",
+      "mode": "built-in image_gen.imagegen",
+      "transparent_background": true,
+      "promptFile": "prompts/background-extraction.txt",
+      "prompt": "Use case: background-extraction. Remove only the white backdrop from this eight-view traditional Japanese archery painting. Keep every painted woman, wooden bow and fine string unchanged. Keep body pose, facing, clothing, colors, scale and positions unchanged. Output a clean cutout with genuinely zero alpha everywhere outside the subjects, including the open space inside the bows. No colored glow, floor, shadow, grid or background.",
+      "sourceSha256": "15c175ebee8b1ce6b1465e463a0d686fbf0cccd71842445ac113a9022a6eefef",
+      "outputSha256": "081b2dab05cb7efdf853cd0ab656f7c778c57e53cf291a53461d3a4664281bd2"
+    }
+  ]
+}

@@ -103,6 +103,14 @@
       "map": "Classic",
       "playerCount": 2,
       "filename": "anti-tank-painted-sixteen-review.json"
+    },
+    {
+      "id": "bow-full16-candidate",
+      "title": "Bow sixteen-direction candidate practice",
+      "description": "Candidate painted idle, four running phases, draw and release in all sixteen headings. Owned Bow Novices, Sword Disciple scale references and invulnerable practice targets; normal match art unchanged.",
+      "map": "1v1 No Terrain",
+      "playerCount": 2,
+      "filename": "bow-full16-candidate.json"
     }
   ]
 }
