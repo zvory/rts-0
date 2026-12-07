@@ -64,8 +64,11 @@ node tests/client_contracts/bow_full16_candidate_contracts.mjs
 ```
 
 `authoring/capture.mjs` regenerates the actual-model guides and metrics using a temporary
-local helper and headless Chrome; it closes both. `authoring/review-landmarks.mjs`
-regenerates technical overlays. `authoring/create-scenario.mjs` regenerates the owned
+local helper and headless Chrome; it closes both. Set `RTS_THREE_MODULE_ROOT` to the
+Three.js package directory if it is installed outside the repo's `node_modules`.
+Both capture scripts accept `PUPPETEER_EXECUTABLE_PATH` for Chrome installations
+outside the default macOS location. `authoring/review-landmarks.mjs` regenerates
+technical overlays. `authoring/create-scenario.mjs` regenerates the owned
 Bow Novices, Sword Disciple scale references and invulnerable practice targets from the
 existing grass-map checkpoint format.
 

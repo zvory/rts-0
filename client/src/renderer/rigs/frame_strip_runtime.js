@@ -73,10 +73,13 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
 }
 
 export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationState = null) {
-  if (strip?.bowFull16Candidate) return bowFull16CandidateFrame(animationState || {strip}, entity, typeof nowOrContext === 'number' ? {now:nowOrContext} : nowOrContext, strip);
   if (strip?.tankDirectionalParts) return tankEightDirection(entity.facing, strip.directional.directionCount);
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
+  if (strip?.bowFull16Candidate) {
+    const context = typeof nowOrContext === "number" ? { now: nowOrContext } : renderContext;
+    return bowFull16CandidateFrame(animationState || {}, entity, context, strip);
+  }
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;
   if (strip?.panzerfaustCardinalAnimation) return panzerfaustCardinalFrame(animationState || {strip}, entity, typeof nowOrContext === 'number' ? {now} : renderContext);
   if (strip?.mgHumanAnimation) return machineGunnerHumanFrame(strip, entity, typeof nowOrContext === "number" ? {now} : renderContext);
