@@ -5,6 +5,11 @@ import {selectPanzerfaustPage} from './panzerfaust_cardinal_animation.js';
 // Their explicit heading indices start at north and advance clockwise by 22.5°.
 export function selectFrameStripPage(entry,entity,context={}){
  const pages=entry?.directionalPages;
+ if(pages?.some(page=>page.strip.bowGameplayPage)){
+  const moving=typeof context.frameStripMoving==='boolean'?context.frameStripMoving:entity.state==='move';
+  const aiming=!moving&&(entity.targetId!=null||entity.state==='attack'||Number(context.recoilProgress)>0);
+  return pages.find(page=>page.strip.bowGameplayPage===(aiming?'draw':'locomotion'))||pages[0];
+ }
  if(pages?.some(page=>page.strip.directional?.storedDirections)){
   const moving=typeof context.frameStripMoving==='boolean'?context.frameStripMoving:entity.state==='move',spec=pages[0].strip;
   const firing=Number(context.recoilProgress)>0&&(!spec.firingWeaponKinds?.length||spec.firingWeaponKinds.includes(context.recoilWeaponKind));

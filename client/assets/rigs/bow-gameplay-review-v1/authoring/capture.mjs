@@ -1,0 +1,32 @@
+import fs from'node:fs';import{runCli}from'../../../../../scripts/interact/cli.ts';
+const command=async(ns,name,input={})=>{const r=await runCli([ns,name,JSON.stringify(input)]);if(!r.ok)throw Error(JSON.stringify(r.error));return r.result;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const root='client/assets/rigs/bow-gameplay-review-v1/review';let sid;
+try{
+ ({sessionId:sid}=await command('lab','open',{visualProfile:'bow-gameplay-review',viewport:{width:1280,height:800,deviceScaleFactor:1}}));
+ const catalog=await command('lab','catalog',{sessionId:sid,categories:['players','units']});fs.writeFileSync(root+'/catalog.json',JSON.stringify(catalog,null,2));
+ await command('lab','time',{sessionId:sid,control:{action:'pause'}});
+ await command('lab','spawn',{sessionId:sid,spawns:[-50,0,50].map((dy,i)=>({owner:1,kind:'bow_novice',x:1800,y:1750+dy,alias:'bow'+i}))});
+ await command('lab','update',{sessionId:sid,updates:[{operation:'godMode',playerId:1,enabled:true}]});
+ await command('lab','select',{sessionId:sid,refs:['bow0','bow1','bow2']});
+ await command('lab','camera',{sessionId:sid,camera:{action:'set',snapshot:{version:1,focus:{x:1890,y:1680},framingScale:2.2,boundsPolicy:'mapOverscroll'}}});
+ const ready=await command('lab','screenshot',{sessionId:sid,name:'bow-gameplay-ready',presentation:'clean',subjects:['bow0','bow1','bow2'],viewport:{width:1280,height:800,deviceScaleFactor:1}});fs.writeFileSync(root+'/ready.json',JSON.stringify(ready,null,2));console.log('READY '+JSON.stringify(ready.preview));
+ await command('lab','select',{sessionId:sid,refs:[]});
+ let moving=null,firing=null;
+ await command('lab','record-start',{sessionId:sid,name:'bow-candidate-move-and-shoot',maxDurationMs:24000,resumeSpeed:1,presentation:'clean',viewport:{width:1280,height:800,deviceScaleFactor:1}});
+ const move=async(x,y)=>command('lab','order',{sessionId:sid,playerId:1,command:{c:'formationMove',units:['bow0','bow1','bow2'],points:[-50,0,50].map(dy=>({x,y:y+dy}))}});
+ const events=[];
+ events.push({action:'north',result:await move(1800,1600)});await sleep(2900);
+ events.push({action:'east',result:await move(1960,1600)});await sleep(3000);
+ events.push({action:'south',result:await move(1960,1750)});await sleep(2900);
+ events.push({action:'west',result:await move(1830,1750)});await sleep(2700);
+ await command('lab','spawn',{sessionId:sid,spawns:[-50,0,50].map((dy,i)=>({owner:2,kind:'warrior',x:1980,y:1750+dy,alias:'target'+i}))});
+ await command('lab','order',{sessionId:sid,playerId:2,command:{c:'holdPosition',units:['target0','target1','target2']}});
+ for(let i=0;i<3;i++)await command('lab','order',{sessionId:sid,playerId:1,command:{c:'attack',units:['bow'+i],target:'target'+i}});
+ await command('lab','camera',{sessionId:sid,camera:{action:'set',snapshot:{version:1,focus:{x:1905,y:1740},framingScale:2.8,boundsPolicy:'mapOverscroll'}}});
+ const before=await command('lab','inspect',{sessionId:sid,refs:['bow0','bow1','bow2','target0','target1','target2']});
+ await sleep(1600);
+ await sleep(6500);
+ const after=await command('lab','inspect',{sessionId:sid,refs:['bow0','bow1','bow2','target0','target1','target2']});
+ const capture=await command('lab','record-wait',{sessionId:sid});fs.writeFileSync(root+'/capture-source.json',JSON.stringify({events,before,after,capture,ready,moving,firing},null,2));await command('lab','time',{sessionId:sid,control:{action:'pause'}});firing=await command('lab','screenshot',{sessionId:sid,name:'bow-gameplay-firing',presentation:'clean',subjects:['bow0','bow1','bow2'],viewport:{width:1280,height:800,deviceScaleFactor:1}});fs.writeFileSync(root+'/firing.json',JSON.stringify(firing,null,2));console.log('FIRING '+JSON.stringify(firing.preview));fs.writeFileSync(root+'/capture-source.json',JSON.stringify({events,before,after,capture,ready,moving,firing},null,2));
+ const webm=await command('media','export',{artifactId:capture.artifactId,format:'webm',preset:'quality'});fs.writeFileSync(root+'/webm-export.json',JSON.stringify(webm,null,2));const published=await command('media','publish',{artifactId:webm.artifactId});fs.writeFileSync(root+'/published.json',JSON.stringify(published,null,2));console.log('FINAL '+JSON.stringify(published));
+}finally{if(sid)await command('lab','close',{sessionId:sid});await command('lab','shutdown');}

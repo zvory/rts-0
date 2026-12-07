@@ -1,0 +1,46 @@
+{
+  "preferredDelivery": true,
+  "format": {
+    "codec": "vp9",
+    "profile": "Profile 0",
+    "pixelFormat": "yuv420p",
+    "width": 960,
+    "height": 768,
+    "fps": 30,
+    "durationSeconds": 14,
+    "frameCount": 420
+  },
+  "movement": {
+    "frames": 240,
+    "uniqueHashes": 240,
+    "artifactId": "media_9de4589b0e2ceee389375af992a525f5"
+  },
+  "shooting": {
+    "frames": 180,
+    "uniqueHashes": 180,
+    "artifactId": "media_52f0feaaaa06fc519250d92939239c87"
+  },
+  "targetHpBefore": [
+    53,
+    53,
+    58
+  ],
+  "targetHpAfter": [
+    28,
+    28,
+    28
+  ],
+  "inspected": [
+    "movement-fixed-contact.png",
+    "shooting-fixed-contact.png",
+    "fixed-firing-inspected.png"
+  ],
+  "cleanup": "Owned Lab session closed and private daemon shut down by finally; shared preview service preserved",
+  "caveats": [
+    "cardinal snapping only",
+    "single held run keyframe",
+    "full-draw hold without painted release/recovery",
+    "provisional relative body scale and no new matched shadow",
+    "candidate locomotion art remains unapproved"
+  ]
+}
