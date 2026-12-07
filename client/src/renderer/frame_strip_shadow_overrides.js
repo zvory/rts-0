@@ -16,7 +16,8 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
     const context = renderer._rigRenderContextFor(entity, colorByOwner, state);
     // Routing can change during launcher recovery before the body updates its
     // cached context. Select the same strip as the body using this frame's recoil.
-    if(override?.directionalPages?.every(page=>!page.strip.shadowVolumesByFrame))continue;
+    if (entity.kind !== KIND.BOW_NOVICE
+      && override?.directionalPages?.every(page => !page.strip.shadowVolumesByFrame)) continue;
     if(override?.directionalPages || entity.kind==='warrior' || entity.kind==='panzerfaust' || entity.kind==='anti_tank_gun')context.frameStripMoving=renderer._frameStripMovementVisual(entity,state).moving;
     const selectedOverride = selectFrameStripPage(override, entity, context);
     const strip = (selectedOverride || experimentalVehicle || renderer._experimentalAntiTankFrameStrip?.(entity,context) || renderer._experimentalMortarFrameStrip?.(entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;

@@ -1,3 +1,5 @@
+import { Renderer } from '../../client/src/renderer/index.js';
+import { selectFrameStripPage } from '../../client/src/renderer/rigs/frame_strip_page_selection.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -36,3 +38,38 @@ assert.deepEqual(frameStripShadowOverrides(shadowRenderer, [entity], shadowOverr
 assert.equal(frameStripShadowOverrides(shadowRenderer, [entity], new Map()).has(entity.id), false,
   'normal Bow Disciple keeps the default projected proxy');
 console.log('Bow full draw: immutable approval source, Lab isolation, four static headings and oval-bottom grounding passed.');
+
+const gameplay = getVisualProfile('bow-gameplay-review').frameStripOverrides;
+const previewRenderer = {
+  _visualFrameStripTextureFor: () => ({}),
+  _recordRenderDiagnostic: () => {},
+  _rigRenderContextFor: () => ({}),
+  _frameStripMovementVisual: () => ({ moving: false }),
+};
+const preview = Renderer.prototype._resolveVisualFrameStripOverrides.call(previewRenderer, gameplay);
+const entry = preview.get(entity.kind);
+assert.equal(entry.directionalPages.length, 2);
+const [locomotion, draw] = entry.directionalPages;
+assert.equal(draw.strip.image, STRIP.image, 'the mixed preview reuses the approved draw atlas');
+assert.notEqual(createLiveFrameStrips().get(entity.kind), locomotion.strip);
+for (let direction = 0; direction < 4; direction++) {
+  const facing = -Math.PI / 2 + direction * Math.PI / 2;
+  const idle = { ...entity, facing };
+  const attack = { ...idle, state: 'attack', targetId: 99, weaponFacing: facing + Math.PI / 2 };
+  assert.equal(selectFrameStripPage(entry, idle), locomotion);
+  assert.equal(frameStripFrameIndex(locomotion.strip, idle), direction);
+  const moving = { frameStripMoving: true };
+  assert.equal(selectFrameStripPage(entry, attack, moving), locomotion);
+  assert.equal(frameStripFrameIndex(locomotion.strip, attack, moving), 4 + direction);
+  assert.equal(selectFrameStripPage(entry, attack), draw);
+  assert.equal(frameStripFrameIndex(draw.strip, attack), (direction + 1) % 4);
+  assert.equal(selectFrameStripPage(entry, { ...idle, targetId: 99 }), draw);
+  assert.equal(selectFrameStripPage(entry, idle, { recoilProgress: 1 }), draw);
+}
+for (const moving of [false, true]) {
+  previewRenderer._frameStripMovementVisual = () => ({ moving });
+  const attacker = { ...entity, state: 'attack', targetId: 99 };
+  assert.deepEqual(frameStripShadowOverrides(previewRenderer, [attacker], preview).get(entity.id)?.volumes, [],
+    'both gameplay preview pages suppress the default projected proxy');
+}
+console.log('Bow gameplay preview: both atlases, cardinal poses, and projected-shadow suppression passed.');
