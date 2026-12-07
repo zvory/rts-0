@@ -1,0 +1,351 @@
+{
+  "status": "CANDIDATE: no new appearance approval; Lab only",
+  "generator": "built-in image_gen.imagegen; model identifier not exposed",
+  "camera": {
+    "elevationAboveGround": 55,
+    "fromVertical": 35,
+    "orthographic": true
+  },
+  "layout": "4 columns ×2 rows; group0 N,NNE,NE,ENE / E,ESE,SE,SSE; group1 S,SSW,SW,WSW / W,WNW,NW,NNW",
+  "referencePolicy": "Actual model guides primary; approved cardinal idle/run source character/style; approved full-draw source added for draw. Explicit corrective draw1-1 omits full-draw image because it overrode model headings; unchanged canonical idle-only crop used for release corrections because fullseed run row contaminated recovery poses.",
+  "phases": {
+    "idle": {
+      "clip": "strutting_id",
+      "time": 1
+    },
+    "run": [
+      0,
+      0.21666666865,
+      0.4333333373,
+      0.65000000595
+    ],
+    "draw": [
+      0.5,
+      0.8,
+      1.1
+    ],
+    "release": [
+      0.1666666667,
+      0.6666666667
+    ]
+  },
+  "sourceSelection": {
+    "release0-1": {
+      "default": "release0-1-heading-defect.png",
+      "overrides": {
+        "2": "release0-1.png",
+        "3": "release0-1.png"
+      },
+      "reason": "Original S/SSW and W..NNW follow guide; correction fixes wrong SW/WSW orientation but regresses S. Select actual separately generated cells without mirroring."
+    },
+    "canonicalCardinals": "Use original approved-cardinal-idle-run.png idle row atN/E/S/W and run row as run1 atN/E/S/W; use ../bow-disciple-full-draw-v1/sources/cardinal-full-draw.png for draw2 cardinal cells. Preserve their pixels/provenance, calibrate registration independently."
+  },
+  "sources": [
+    {
+      "name": "draw0-0-cutout.png",
+      "sha256": "ee593471282c8ec3cb764edc8dac77854419162d8d2bd28ff8d7cbb249cbda93",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 882004
+    },
+    {
+      "name": "draw0-0.png",
+      "sha256": "7433d6dd26658c599e96c013705406e272106467bf5947c34e21196ecf235a95",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 195,
+      "alphaMax": 252,
+      "fullyTransparentPixels": 0
+    },
+    {
+      "name": "draw0-1.png",
+      "sha256": "e2db43fe72a028c8cdfc12865d8e8f3e6d181782f87c8f888b4208ea332307e0",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1286042
+    },
+    {
+      "name": "draw1-0.png",
+      "sha256": "fa506c0e49e388f277663012ba4d88b56da54ae5d86e1d0a4e36a2480981210e",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1295758
+    },
+    {
+      "name": "draw1-1-heading-defect.png",
+      "sha256": "4ce85e7ce1473a16066b4683f3c181625a8b792043b61c12e1cad0ccc4183cd8",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 1139458
+    },
+    {
+      "name": "draw1-1.png",
+      "sha256": "7495dcb268939e2956d093c0c74d9c79050a29deed2c40ffa8979358bee4c368",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1289927
+    },
+    {
+      "name": "draw2-0-cutout.png",
+      "sha256": "1bb839d70fe1a0cacfec781220063d6f693e54d20b354ccee8d18c180684b913",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1351697
+    },
+    {
+      "name": "draw2-0-heading-defect.png",
+      "sha256": "1591a8127f692aad7a0853f5f60e1e255da15b3c48231eed60d932270a8d5a63",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1246827
+    },
+    {
+      "name": "draw2-0.png",
+      "sha256": "60ee4ea3114cf19bb81fba69690c9486230e75970c22fb81da26219711fa7ee2",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 167,
+      "alphaMax": 252,
+      "fullyTransparentPixels": 0
+    },
+    {
+      "name": "draw2-1.png",
+      "sha256": "e1698e8ac0c0eae5b72f97bf02244e84075148ea2e108391a5de8d4361951f19",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 1167984
+    },
+    {
+      "name": "idle-0-cutout.png",
+      "sha256": "99785cce820c9e276f99ba1050f435397b92a1dd6c70ec2f1679f9f3dbe5fbf2",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1379243
+    },
+    {
+      "name": "idle-0.png",
+      "sha256": "32bf1971aea6a12cb860b97ff80a008d4ef3cb95b28da48783e60a26bc5d95e2",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 17865
+    },
+    {
+      "name": "idle-1.png",
+      "sha256": "f0746b0a20294a29b301c86a29f2b8b5dfc697ecfe7260cb8bf2e0713f3bfe22",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1278480
+    },
+    {
+      "name": "release0-0-cutout.png",
+      "sha256": "4429ae23ffb9a4fa52f26eb0d67915c17d7eb9760cc61205bb7c5e02b0bcd409",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 1229583
+    },
+    {
+      "name": "release0-0.png",
+      "sha256": "2258f721a1a4617f83d8bd6abc7bfbc3c352e481c4855c989f45c463849cf79f",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 147,
+      "alphaMax": 251,
+      "fullyTransparentPixels": 0
+    },
+    {
+      "name": "release0-1-heading-defect-cutout.png",
+      "sha256": "14274e9cb31c35bfd53ab4c3f4864c88c65d82e976c973874ae894d379fef2f5",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 1257592
+    },
+    {
+      "name": "release0-1-heading-defect.png",
+      "sha256": "98b114e42aa93b18ed8b6b1e3e02e70b8e312297c08382f81454cd622b81f8a0",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 180,
+      "alphaMax": 252,
+      "fullyTransparentPixels": 0
+    },
+    {
+      "name": "release0-1.png",
+      "sha256": "289e99080ba609d9d3ba9ef341e78f4770a9c02c70078bd8296a977fffcb3301",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 1126824
+    },
+    {
+      "name": "release1-0-cutout.png",
+      "sha256": "081b2dab05cb7efdf853cd0ab656f7c778c57e53cf291a53461d3a4664281bd2",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 1251285
+    },
+    {
+      "name": "release1-0.png",
+      "sha256": "15c175ebee8b1ce6b1465e463a0d686fbf0cccd71842445ac113a9022a6eefef",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 858163
+    },
+    {
+      "name": "release1-1-cutout.png",
+      "sha256": "c440f600fa9ad844e04f29a3eaa81715c488327787091a7add35c97344dc6fa0",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 1231061
+    },
+    {
+      "name": "release1-1-pose-defect.png",
+      "sha256": "7bc2a5c8072431554c0dd8dbea85d704ba1284a4d5f50c3f85fcadc26199a0e7",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 887180
+    },
+    {
+      "name": "release1-1.png",
+      "sha256": "f9a0611ab17b48604445aa09da3de84e19f4570ab2b1ffd2adc416ca520c44c5",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 145,
+      "alphaMax": 252,
+      "fullyTransparentPixels": 0
+    },
+    {
+      "name": "run0-0-cutout.png",
+      "sha256": "509b2bfef9b2c357dd40eba3f057ff7fb48f460de68498af9d0396514c131b83",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1201400
+    },
+    {
+      "name": "run0-0.png",
+      "sha256": "c35d5a369a9902804169dc08c52468091205c894277c9e37dc60b9137cc6a6db",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 258295
+    },
+    {
+      "name": "run0-1-cutout.png",
+      "sha256": "42ce30187d66585e0de93f98a14df536fc5748d55d48cf187883b4aa0b259f69",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1303871
+    },
+    {
+      "name": "run0-1.png",
+      "sha256": "1857c687368f1b178ed27985460f17412c313234977ac48ad2c062e6b491abd5",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 177,
+      "alphaMax": 252,
+      "fullyTransparentPixels": 0
+    },
+    {
+      "name": "run1-0.png",
+      "sha256": "72e977c35cf47b60dcf8aa2518fe075b389f927d3eff825e0d996c5c824fc8ec",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1364513
+    },
+    {
+      "name": "run1-1-cutout.png",
+      "sha256": "6ffd839049a88593149309edbdcc6bf00f831bdb09a4dac62dcf55cb6bb2c48a",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "fullyTransparentPixels": 1243928
+    },
+    {
+      "name": "run1-1.png",
+      "sha256": "0f8032de348a2e6369b01941d5b80f75109642da660cd5a966d5b142c708c924",
+      "width": 1774,
+      "height": 887,
+      "alphaMin": 39,
+      "alphaMax": 252,
+      "fullyTransparentPixels": 0
+    },
+    {
+      "name": "run2-0.png",
+      "sha256": "ca658fbad43ea69ef5e79f4b875e47c6122c89f9d6b957c400e36064a9299d1b",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1227275
+    },
+    {
+      "name": "run2-1.png",
+      "sha256": "6522cf478219b99e41a206cb835ff091db1e85891ca0096c438bae555d89e6dc",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1279165
+    },
+    {
+      "name": "run3-0.png",
+      "sha256": "a3403f29364911ee1e7dc6cb793a2902dfd7620bd0c5fe2bacd18c86f2941465",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1309109
+    },
+    {
+      "name": "run3-1.png",
+      "sha256": "941cf1f1036700705ae40f5acdb31a8e171aee6fffbfccf664fbad9ec66fe3b1",
+      "width": 2048,
+      "height": 768,
+      "alphaMin": 0,
+      "alphaMax": 254,
+      "fullyTransparentPixels": 1241992
+    }
+  ]
+}

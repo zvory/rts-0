@@ -427,3 +427,16 @@ WSW, WNW and SE have different extent residuals.
 [`extent-audit.json`](../../client/assets/rigs/rocket-truck-sixteen-review-v2/extent-audit.json)
 records every direction; `integration.json` records the authorized Lab-only scope and hashes.
 The integration request must not be relabeled as approval of exact model-size parity.
+
+### Bow sixteen-direction candidate Lab family
+
+The `bow-full16-candidate` Lab profile and practice scenario retain the approved
+cardinal idle/run and full-draw sources while exposing 160 painted idle/run/draw/release
+cells across sixteen headings. Expanded views remain candidates and normal-match art
+is unchanged. The family uses source-resolution team materials, static model-derived
+body normalization, shared runtime scale, renderer-owned oval-bottom registration and
+posed body/limb/segmented-yumi shadow volumes. Source annotations, exact generation and
+background-extraction provenance, per-cell selection hashes and model comparison
+uncertainties live in `client/assets/rigs/bow-disciple-full16-candidate-v1/README.md`.
+A target-acquisition presentation clock shows draw samples; real shot feedback selects
+release. This does not introduce an authoritative bow-windup field or alter arrow timing.

@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><title>Bow Disciple — model pose review</title>
+<style>body{margin:0;background:#252b35;color:white;font:18px system-ui}canvas{display:block}#label{position:absolute;top:16px;left:24px}#note{position:absolute;bottom:16px;left:24px;font-size:15px}</style>
+<div id="label"></div><div id="note">Geometry reference only • existing KinemIQ mannequin • woman in final artwork • 55° camera</div>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(960,720);renderer.setPixelRatio(1);renderer.setClearColor(0x252b35);document.body.appendChild(renderer.domElement);
+const scene=new T.Scene();scene.add(new T.HemisphereLight(0xffffff,0x737986,2.5));const light=new T.DirectionalLight(0xffffff,2.5);light.position.set(-3,6,4);scene.add(light);
+const elevation=T.MathUtils.degToRad(55),camera=new T.OrthographicCamera(-2.267,2.267,1.7,-1.7,.01,100);camera.position.set(0,1.15+8*Math.sin(elevation),8*Math.cos(elevation));camera.lookAt(0,1.15,0);
+const floor=new T.Mesh(new T.PlaneGeometry(20,20),new T.MeshStandardMaterial({color:0x39414a,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.025;scene.add(floor);const grid=new T.GridHelper(10,20,0x66717b,0x454f59);grid.position.y=-.02;scene.add(grid);
+const loader=new GLTFLoader(),asset=await loader.loadAsync('/references/KinemIQ_Mannequin.glb'),model=asset.scene,turn=new T.Group();turn.add(model);scene.add(turn);model.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});
+const initialBounds=new T.Box3().setFromObject(model),physicalScale=1.8/initialBounds.getSize(new T.Vector3()).y;model.scale.multiplyScalar(physicalScale);
+const clips=[];for(const file of ['monk_id','neutral_id','proud_id','akimbo_id','strutting_id','idle_loop','Run_jog_forwards']){const g=await loader.loadAsync('/references/'+file+'.glb');clips.push(g.animations[0]);}
+const mixer=new T.AnimationMixer(model),actions=clips.map(c=>mixer.clipAction(c));
+function align(name,childName,direction){scene.updateMatrixWorld(true);const b=model.getObjectByName(name),c=model.getObjectByName(childName),start=b.getWorldPosition(new T.Vector3()),current=c.getWorldPosition(new T.Vector3()).sub(start).normalize(),q=new T.Quaternion().setFromUnitVectors(current,new T.Vector3(...direction).normalize()),world=b.getWorldQuaternion(new T.Quaternion()).premultiply(q),parent=b.parent.getWorldQuaternion(new T.Quaternion());b.quaternion.copy(parent.invert().multiply(world));scene.updateMatrixWorld(true);}
+function sample(state,time){turn.rotation.y=0;model.position.set(0,0,0);mixer.stopAllAction();actions[state].reset().setEffectiveWeight(1).setEffectiveTimeScale(1).play();mixer.setTime(time);scene.updateMatrixWorld(true);
+const pelvis=model.getObjectByName('pelvis').getWorldPosition(new T.Vector3());model.position.x-=pelvis.x;model.position.z-=pelvis.z;scene.updateMatrixWorld(true);}
+sample(0,.25);
+// Downloaded plain-wood Japanese yumi, retained unmodified in source.glb.
+const hand=model.getObjectByName('hand_l'),bow=new T.Group();bow.name='LeftHand_DownloadedPlainWoodYumi';
+const kit=await loader.loadAsync('/references/yumi-kit/source.glb');
+const parts=kit.scene.children.filter(n=>n.name.startsWith('PW_'));
+const gripMesh=kit.scene.getObjectByName('PW_Grip');const originalGripCenter=new T.Box3().setFromObject(gripMesh).getCenter(new T.Vector3());const gripCenter=originalGripCenter.clone();gripCenter.y=2.197801113128662/2;
+const sourceGroup=new T.Group();for(const part of parts)sourceGroup.add(part);sourceGroup.position.copy(gripCenter).multiplyScalar(-1);bow.add(sourceGroup);sourceGroup.traverse(o=>{if(o.isMesh){o.frustumCulled=false;for(const m of (Array.isArray(o.material)?o.material:[o.material]))m.side=T.DoubleSide;}});
+bow.position.set(0,.085,.015);bow.scale.setScalar(1/hand.getWorldScale(new T.Vector3()).x);hand.add(bow);scene.updateMatrixWorld(true);
+const modelSource={url:'https://3d.freegameui.net/en/models/fantasy-yumi-kit',license:'CC0-1.0',selectedPartPrefix:'PW_',sourceGripCenter:originalGripCenter.toArray(),carryPivot:gripCenter.toArray(),carryNote:'user-requested midpoint hold rather than original asymmetric yumi grip',sourceHeightMetres:2.197801113128662,sourceGeometryModified:false};
+window.renderPose=(state,time,yaw=45,label='')=>{sample(state,time);turn.rotation.y=T.MathUtils.degToRad(yaw);scene.updateMatrixWorld(true);document.getElementById('label').textContent=label;renderer.render(scene,camera);const b=new T.Box3().setFromObject(bow);return {bowBounds:{min:b.min.toArray(),max:b.max.toArray()},hand:hand.getWorldPosition(new T.Vector3()).toArray()};};
+// Preserve the idle-selected bone-local attachment through running.
+sample(4,1);scene.updateMatrixWorld(true);
+const idleCarryQ=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,1,0),new T.Vector3(0,0,1),new T.Vector3(1,0,0)));
+const fixedLocalCarry=hand.getWorldQuaternion(new T.Quaternion()).invert().multiply(idleCarryQ);
+window.generationGuide=(yaw,poseTime=.21666666865348816)=>{
+ hand.add(bow);bow.position.set(0,.085,.015);bow.scale.setScalar(1/hand.getWorldScale(new T.Vector3()).x);sample(6,poseTime);bow.visible=true;scene.updateMatrixWorld(true);
+ // Carry arm reaches gently forward; preserve the selected strutting hips, legs and torso.
+ // Original strutting arms remain down; only the hand-held equipment orientation changes.
+
+ scene.updateMatrixWorld(true);
+
+ // Stabilize the carry wrist so a relaxed bow does not whip across the face during the jog.
+ const requiredHandWorld=idleCarryQ.clone().multiply(fixedLocalCarry.clone().invert());
+ hand.quaternion.copy(hand.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(requiredHandWorld));scene.updateMatrixWorld(true);
+ const q=hand.getWorldQuaternion(new T.Quaternion()).multiply(fixedLocalCarry);bow.quaternion.copy(fixedLocalCarry);
+ const localAttachment={position:bow.position.toArray(),quaternion:bow.quaternion.toArray(),scale:bow.scale.toArray()};
+ // Bake the sampled rigid equipment transform from the attachment bone for this still guide.
+ hand.updateWorldMatrix(true,false);const carryPoint=hand.localToWorld(new T.Vector3(0,.085,.015));turn.add(bow);bow.position.copy(carryPoint);bow.quaternion.copy(q);bow.scale.setScalar(1);
+ turn.rotation.y=T.MathUtils.degToRad(yaw);scene.updateMatrixWorld(true);document.getElementById('label').textContent='Full running source motion — model preview';document.getElementById('note').textContent='Actual run clip • same midpoint bow attachment • wrist stabilized • 55° camera';floor.visible=true;grid.visible=true;renderer.setClearColor(0x252b35,1);bow.updateWorldMatrix(true,true);renderer.render(scene,camera);
+ return {bounds:{min:new T.Box3().setFromObject(bow).min.toArray(),max:new T.Box3().setFromObject(bow).max.toArray()},worldQ:bow.getWorldQuaternion(new T.Quaternion()).toArray(),localAttachment,modelSource,clip:'Run_jog_forwards',time:poseTime,yaw,armPose:'original run body sample; carry wrist stabilized to preserve string-up side carry; candidate R03',bow:{parent:'hand_l',position:bow.position.toArray(),quaternion:bow.quaternion.toArray(),scale:bow.scale.toArray()},bones:['pelvis','thigh_l','thigh_r','upperarm_l','lowerarm_l','hand_l','hand_r'].map(n=>({name:n,rotation:model.getObjectByName(n).quaternion.toArray()}))};
+};
+window.generationGuide(0);window.ready=true;
+// Physical calibration and shadow proxies derive from the same posed skinned model.
+window.measureBody=()=>{
+ scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+ const project=p=>{const q=p.clone().project(camera);return [(q.x+1)*480,(1-q.y)*360];};
+ const heads=[],soles=[];
+ model.traverse(o=>{if(!o.isSkinnedMesh)return;o.skeleton.update();const si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight;if(!si||!sw)return;for(let i=0;i<si.count;i++){let head=0,foot=0;for(let k=0;k<4;k++){const n=o.skeleton.bones[si.getComponent(i,k)]?.name||'',w=sw.getComponent(i,k);if(/^(Head|head_leaf)$/.test(n))head+=w;if(/^(foot_|ball_)/.test(n))foot+=w;}if(head>.5||foot>.5){const v=o.getVertexPosition(i,new T.Vector3()).applyMatrix4(o.matrixWorld);if(head>.5)heads.push(v);if(foot>.5)soles.push(v);}}});
+ const crown=heads.reduce((a,b)=>b.y>a.y?b:a),sole=soles.reduce((a,b)=>project(b)[1]>project(a)[1]?b:a);
+ const pelvis=model.getObjectByName('pelvis').getWorldPosition(new T.Vector3());
+ const bones={};model.traverse(o=>{if(o.isBone)bones[o.name]=o.getWorldPosition(new T.Vector3()).toArray();});
+ const segments=[['pelvis','spine_03',.17],['neck_01','Head',.12],['thigh_l','calf_l',.095],['calf_l','foot_l',.075],['thigh_r','calf_r',.095],['calf_r','foot_r',.075],['upperarm_l','lowerarm_l',.065],['lowerarm_l','hand_l',.055],['upperarm_r','lowerarm_r',.065],['lowerarm_r','hand_r',.055]];
+ const bowBoxes=[];bow.traverse(o=>{if(!o.isMesh||!o.visible||!o.name.includes("Stave"))return;const pos=o.geometry.attributes.position;let low=Infinity,high=-Infinity;for(let i=0;i<pos.count;i++){low=Math.min(low,pos.getY(i));high=Math.max(high,pos.getY(i));}const bins=Array.from({length:12},()=>new T.Box3());for(let i=0;i<pos.count;i++){const v=new T.Vector3().fromBufferAttribute(pos,i),bin=Math.min(11,Math.floor((v.y-low)/Math.max(.00001,high-low)*12));bins[bin].expandByPoint(v.applyMatrix4(o.matrixWorld));}for(const b of bins)if(!b.isEmpty())bowBoxes.push({min:b.min.toArray(),max:b.max.toArray()});});
+ return {bowBoxes,crown:{world:crown.toArray(),pixel:project(crown)},pelvis:{world:pelvis.toArray(),pixel:project(pelvis)},sole:{world:sole.toArray(),pixel:project(sole)},projectedBodySpan:project(sole)[1]-project(crown)[1],physicalScale,bones,shadowSegments:segments.map(([a,b,r])=>({a:bones[a],b:bones[b],radius:r})),bowBounds:{min:new T.Box3().setFromObject(bow).min.toArray(),max:new T.Box3().setFromObject(bow).max.toArray()}};
+};
+
+</script>

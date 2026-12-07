@@ -1,3 +1,4 @@
+import { infantryGroundAnchor, infantryFrameAlignmentY } from './rigs/infantry_ground_alignment.js';
 import { KIND } from '../protocol.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
 import {directionalInfantryGroundOffset} from '../config.js';
@@ -35,13 +36,20 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
     const kick=supportRecoilDistance(strip,context);
     if(kick)source=source.map(part=>({...part,center:[part.center[0]-kick,part.center[1],part.center[2]]}));
     const scale = rigContainerScale(context);
-    const volumes = scale === 1 ? source : source.map(part => ({
+    let volumes = scale === 1 ? source : source.map(part => ({
       ...part, center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),
     }));
     const spec = strip.directional;
     const direction = strip.frameDirections?.[frame] ?? (frame < spec.runStart ? Math.floor(frame / spec.idleFrames)
       : frame < spec.firingStart ? Math.floor((frame - spec.runStart) / spec.runFrames)
         : Math.floor((frame - spec.firingStart) / spec.firingFrames));
+    if (strip.shadowWorldSpace) {
+      const ground=infantryGroundAnchor(entity,context,strip);
+      const yScale=Math.cos((renderer._mapTiltDegrees||0)*Math.PI/180);
+      const registration=infantryFrameAlignmentY(strip,frame,context)/Math.max(.01,yScale);
+      result.set(entity.id,{volumes,groundOffsetY:ground.y-entity.y+registration,facing:0});
+      continue;
+    }
     result.set(entity.id, { volumes, groundOffsetY: directionalInfantryGroundOffset(entity,context.occupiedTrench,context), facing: spec.firstFacing + direction * Math.PI * 2 / spec.directionCount });
   }
   return result;
