@@ -14,27 +14,25 @@ existing 0.5 world scale and bow grounding metadata are unchanged. A local page 
 between locomotion and the drawn hold using renderer movement plus authoritative target/attack
 state; the actual shot, arrow presentation, damage and effect systems are not changed.
 
-The demo moves three archers north/east/south/west across grass, then stops them to fire at three
-hold-position enemy Sword Disciples. It uses normal `formationMove`, `holdPosition` and `attack`
-commands in an authoritative Interact Lab. Friendly god mode prevents accidental losses; enemies
-remain damageable. Footage shows current behavior, including any remaining art limitations.
+The fixed-step review pairs a cardinal formation movement capture with a separate stationary
+shooting capture against three hold-position enemy Sword Disciples. Both use ordinary orders in
+an authoritative Interact Lab. The supplied inspection records target HP before and after firing.
 
-Limitations: only N/E/S/W artwork with nearest-cardinal snapping; one held run frame rather than a
-full gait; a static full-draw hold rather than a painted release/recovery cycle; no new matched
-shadow proxy; provisional relative scale/registration across old locomotion and approved draw art.
-The south idle carry and some candidate bow details are still inconsistent. The user explicitly approved this running/shooting video with “that looks great”; see `approval.json`. This approval covers this mixed cardinal preview only.
+The preview uses nearest-cardinal snapping, one held run frame and a static full-draw hold.
+Relative scale and registration remain provisional, and some locomotion bow poses are inconsistent.
+The user approved this mixed cardinal gameplay preview. See `approval.json` for the exact scope.
 
-`authoring/capture.mjs` owns the Interact session and closes the Lab/game/browser and daemon in
-`finally`. It records 24 seconds of gameplay and exports/publishes through Interact media finishing
-as VP9/yuv420p WebM, retaining authoritative before/after inspection and media verification JSON.
+## Reproducing the review
 
+From the repository root, run the scripts with Node. `authoring/prepare.mjs` rebuilds the atlas
+outputs from the saved source image and renderer metadata.
 
-## Preferred fixed-step delivery
+`authoring/capture-fixed.mjs` captures 240 movement frames and an initial shooting take.
+Pass the `movement-fixed.json` from its printed output directory to
+`authoring/capture-shooting-fixed.mjs` for the separate 180-frame shooting take with the target
+positions recorded in the approved review. Each output frame advances the authoritative simulation
+by one 30 Hz tick. The combined WebM runs for 14 seconds.
 
-`authoring/capture-fixed.mjs` supersedes the first real-time recording for delivery.
-It stages four ordinary queued cardinal formation moves, captures 240 fixed frames
-(eight seconds), then stages target attacks and captures 180 fixed frames (six seconds).
-Interact advances authoritative simulation by one 30 Hz tick per output frame. Supported
-media concatenation produces a 14-second WebM. Original fixed captures retain lossless
-sources. The earlier 24-second realtime capture remains only as a provisional artifact:
-its recorder diagnostic reported 31% source coverage, so it is not the preferred delivery.
+Capture scripts write to fresh temporary directories and close their own Lab sessions. The
+original real-time recipe remains available as `authoring/capture.mjs`. Its recorder reported
+31 percent source coverage.

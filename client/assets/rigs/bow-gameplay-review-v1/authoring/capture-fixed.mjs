@@ -1,5 +1,10 @@
-import fs from'node:fs';import{runCli}from'../../../../../scripts/interact/cli.ts';import{MediaStore}from'../../../../../scripts/interact/media_store.ts';
-const command=async(ns,name,input={})=>{const r=await runCli([ns,name,JSON.stringify(input)]);if(!r.ok)throw Error(JSON.stringify(r.error));return r.result;};const root='client/assets/rigs/bow-gameplay-review-v1/review';let sid;
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import{runCli}from'../../../../../scripts/interact/cli.ts';import{MediaStore}from'../../../../../scripts/interact/media_store.ts';
+const command=async(ns,name,input={})=>{const r=await runCli([ns,name,JSON.stringify(input)]);if(!r.ok)throw Error(JSON.stringify(r.error));return r.result;};const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bow-gameplay-review-'));
+console.log('Capture output: ' + root);
+let sid;
 try{
  ({sessionId:sid}=await command('lab','open',{visualProfile:'bow-gameplay-review',viewport:{width:1280,height:800,deviceScaleFactor:1}}));
  await command('lab','catalog',{sessionId:sid,categories:['players','units']});await command('lab','time',{sessionId:sid,control:{action:'pause'}});
@@ -21,4 +26,4 @@ try{
  fs.writeFileSync(root+'/fixed-authoritative.json',JSON.stringify({beforeMove,afterMove,beforeFire,afterFire},null,2));
  const combined=await command('media','compare',{artifacts:[movement.artifactId,shooting.artifactId],layout:'concat',format:'webm',preset:'quality',labels:['BOW DISCIPLES - CARDINAL MOVEMENT','FULL-DRAW HOLD - REAL ARROWS AND DAMAGE']});fs.writeFileSync(root+'/fixed-webm.json',JSON.stringify(combined,null,2));
  const published=await command('media','publish',{artifactId:combined.artifactId});fs.writeFileSync(root+'/fixed-published.json',JSON.stringify(published,null,2));const store=new MediaStore();fs.copyFileSync(store.file(store.read(combined.artifactId)),root+'/bow-running-and-shooting-fixed.webm');console.log('FINAL '+JSON.stringify(published));
-}finally{if(sid)await command('lab','close',{sessionId:sid});await command('lab','shutdown');}
+}finally{if(sid)await command('lab','close',{sessionId:sid});}
