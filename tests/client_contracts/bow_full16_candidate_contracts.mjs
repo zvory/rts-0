@@ -33,7 +33,7 @@ console.log('Bow full16 candidate: Lab isolation, all headings, four run poses, 
 const {frameStripSpriteOffset}=await import('../../client/src/renderer/rigs/frame_strip_runtime.js');
 const {infantryGroundAnchor}=await import('../../client/src/renderer/rigs/infantry_ground_alignment.js');
 const {candidateBowLaunchOrigin}=await import('../../client/src/renderer/rigs/bow_candidate_launch_origin.js');
-const {uprightBodyCorners}=await import('../../client/src/renderer/upright_unit_sprite.js');
+const {uprightBodyCorners,projectRendererWorldPoint}=await import('../../client/src/renderer/upright_unit_sprite.js');
 const {tiltScreen}=await import('../../client/src/camera_tilt.js');
 const {sampleDiscipleFlight}=await import('../../client/src/renderer/disciple_projectiles.js');
 for(const strip of STRIPS)for(let frame=0;frame<40;frame++){
@@ -45,14 +45,24 @@ for(const strip of STRIPS)for(let frame=0;frame<40;frame++){
   const ground=infantryGroundAnchor(e,{},strip),view={viewW:1200,viewH:900,mapTilt:tilt};
   const actual=tiltScreen(view,uprightBodyCorners(view,ground,[{x:0,y:bottom*scale}])[0]);
   assert(Math.abs(actual.y-tiltScreen(view,ground).y)<1e-8,'scale and tilt preserve sole contact');
-  const instance={strip,_frameIndex:frame,groundOffsetY:ground.y-e.y,groundAnchor:ground,container:{scale:{x:scale}}};
+  const instance={
+   strip, _frameIndex:frame,
+   container:{x:ground.x+24,y:ground.y-12,visible:true,scale:{x:scale,y:scale}},
+   sprite:{...offset,anchor:{x:strip.anchorX,y:strip.anchorY},scale:{x:strip.worldScale,y:strip.worldScale}},
+  };
   const flash={daoOrigin:e,targetPos:{x:500,y:300},createdAt:0,weaponKind:'disciple_arrow'};
   const renderer={_mapTiltDegrees:tilt,world:{scale:{x:1},x:0,y:0},app:{renderer:{screen:{width:1200,height:900}}}};
-  const origin=candidateBowLaunchOrigin(renderer,instance,flash);
+  const origin=candidateBowLaunchOrigin(renderer,instance);
   assert(origin&&Number.isFinite(origin.x)&&Number.isFinite(origin.y));
   const rest=strip.poseGeometry.bowRestByFrame[frame];
-  const expected={x:ground.x+((rest[0]-128)*strip.worldScale+offset.x)*scale,y:ground.y+((rest[1]-224)*strip.worldScale+offset.y)*scale};
-  if(!tilt){assert(Math.abs(origin.x-expected.x)<1e-9);assert(Math.abs(origin.y-expected.y)<1e-9);}
+  const expected={x:instance.container.x+((rest[0]-128)*strip.worldScale+offset.x)*scale,y:instance.container.y+((rest[1]-224)*strip.worldScale+offset.y)*scale};
+  const foot=projectRendererWorldPoint(renderer,instance.container);
+  const projected=projectRendererWorldPoint(renderer,origin);
+  assert(Math.abs(projected.x-foot.x-(expected.x-instance.container.x)/foot.depth)<1e-8);
+  assert(Math.abs(projected.y-foot.y-(expected.y-instance.container.y)/foot.depth)<1e-8,
+   'arrow rest projects to the same screen offset as the moving upright sprite');
+  instance.container.visible=false;
+  assert.equal(candidateBowLaunchOrigin(renderer,instance),null,'hidden pooled rigs cannot supply an origin');
   assert.deepEqual(sampleDiscipleFlight(flash,100,origin)?.x,origin.x,'release starts at bow rest');
   const endAt=100+100/.65;
   assert(Math.abs(sampleDiscipleFlight(flash,endAt,origin).x-500)<1e-8,'visual offset preserves original flight arrival time');

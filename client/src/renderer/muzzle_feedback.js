@@ -30,7 +30,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     if (!attacker) return null;
     const pool = attacker.shotReveal || attacker.aboveFogReveal
       ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
-    return candidateBowLaunchOrigin(this, pool?.get?.(attacker.id), flash);
+    return candidateBowLaunchOrigin(this, pool?.get?.(attacker.id));
   });
   if (!flashes.length) return;
 

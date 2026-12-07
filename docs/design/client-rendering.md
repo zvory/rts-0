@@ -903,9 +903,9 @@ for culling and bar placement. Model shadow proxies receive the same registratio
 of the bow grip in all ten poses across all sixteen headings, including run poses
 for Haste moving fire. The renderer
 transforms the current rest with the same sprite offset, rig scale and upright
-projection, then freezes it using a stable shot key across worker packets. If the
+projection, then freezes it using a stable shot key while the arrow is displayed. If the
 source is unavailable when flight first becomes visible, the legacy origin is
-frozen instead. Cache entries expire with the 600 ms effect lifetime. Flight
+frozen instead. The cache follows the bounded set of rendered arrows. Flight
 duration still uses the original snapshot distance; simulation and damage remain
 unchanged. Landmark uncertainty remains candidate measurement, not appearance
 approval. Default Bow Disciple art and other projectile families keep their routing.

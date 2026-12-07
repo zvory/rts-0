@@ -31,7 +31,13 @@ for(let page=0;page<4;page++){
   if(!bodyPixels||!paintPixels)throw Error('Empty material '+r.phase+' '+headings[r.d]);bounds.push({x:left,y:top,width:right-left+1,height:bottom-top+1});origins.push(frameOrigin);directions.push(r.d);
   const atlasPoint=p=>p.map((v,i)=>(v-landmarks.pivot[i])*factor+frameOrigin[i]);
   soles.push(atlasPoint(landmarks.sole));
-  const rest=bowRestLandmarks[r.phase+':'+headings[r.d]];bowRests.push(rest?atlasPoint(rest.point):null);
+  const restKey = r.phase + ':' + headings[r.d];
+  const rest = bowRestLandmarks[restKey]?.point;
+  if (!Array.isArray(rest) || rest.length !== 2 ||
+      !rest.every((v, i) => Number.isFinite(v) && v >= 0 && v < [cell.w, cell.h][i])) {
+    throw Error('Invalid source-cell bow rest for ' + restKey);
+  }
+  bowRests.push(atlasPoint(rest));
   // Axis-aligned simplified volumes in world heading coordinates, from posed bones and yumi.
   const volumes=r.model.shadowSegments.map(({a,b,radius})=>{const center=[(a[0]+b[0])/2*metresToWorld,(a[2]+b[2])/2*metresToWorld,(a[1]+b[1])/2*metresToWorld],sz=[Math.abs(a[0]-b[0])+radius*2,Math.abs(a[2]-b[2])+radius*2,Math.abs(a[1]-b[1])+radius*2].map(v=>v*metresToWorld);return{center,size:sz,yaw:0,pitch:0};});
   for(const bb of r.model.bowBoxes)volumes.push({center:[(bb.min[0]+bb.max[0])/2*metresToWorld,(bb.min[2]+bb.max[2])/2*metresToWorld,(bb.min[1]+bb.max[1])/2*metresToWorld],size:[Math.max(.018,bb.max[0]-bb.min[0]),Math.max(.018,bb.max[2]-bb.min[2]),Math.max(.018,bb.max[1]-bb.min[1])].map(v=>v*metresToWorld),yaw:0,pitch:0});

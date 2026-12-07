@@ -80,26 +80,37 @@ assert.equal(destroyed, allocations);
 assert.equal(textureDestroyed, 1);
 console.log("disciple_projectile_contracts: frozen endpoints, release timing, bounded pool, fixed-cost shimmer, teardown passed");
 
-const launch={x:20,y:-10};let resolves=0;
-const frozenArrow={...arrow};
-const frozenVisuals = new DiscipleProjectileVisuals({pixi:{Sprite},layer:{addChild(){}},trackAsset(){},loadTexture:async()=>({destroy(){}})});
-frozenVisuals.update([frozenArrow],1100,g,null,()=>{resolves++;return launch;});
-frozenVisuals.update([{...frozenArrow}],1200,g,null,()=>{throw Error('a missing/dead shooter must not be re-resolved');});
-assert.equal(resolves,1,'candidate launch is frozen once for the complete flight');
-assert.deepEqual(frozenVisuals.launchOrigins.values().next().value.origin,launch);
+const launch = { x: 20, y: -10 };
+let resolves = 0;
+const frozenVisuals = new DiscipleProjectileVisuals({
+  pixi: { Sprite },
+  layer: { addChild() {} },
+  trackAsset: (id, promise) => { loading = promise; },
+  loadTexture: async () => ({ width: 128, height: 13, destroy() {} }),
+});
+const unexpectedResolver = () => { throw Error("resolved an arrow outside its first visible frame"); };
+frozenVisuals.update([arrow], 1100, g, null, unexpectedResolver);
+await loading;
+frozenVisuals.update([arrow], 1099, g, null, unexpectedResolver);
+frozenVisuals.update([arrow], 1100, g, null, () => { resolves++; return launch; });
+assert.equal(frozenVisuals.sprites[0].position.x, launch.x);
+frozenVisuals.update([{ ...arrow }], 1200, g, null, unexpectedResolver);
+assert.equal(frozenVisuals.sprites[0].position.x, sampleDiscipleFlight(arrow, 1200, launch).x);
+assert.equal(resolves, 1, "candidate launch is frozen once across worker packets");
+assert.equal(sampleDiscipleFlight({ ...arrow, daoOrigin: null }, 1200, launch), null);
+frozenVisuals.update([{ ...arrow, daoOrigin: null }], 1200, g, null, unexpectedResolver);
+frozenVisuals.update([arrow], 1200, g, null, () => null);
+frozenVisuals.update([{ ...arrow }], 1210, g, null, unexpectedResolver);
+assert.equal(frozenVisuals.sprites[0].position.x, sampleDiscipleFlight(arrow, 1210).x,
+  "late sprite availability cannot snap a visible fallback arrow");
 
+const shortVolley = Array.from({ length: DISCIPLE_PROJECTILE_LIMIT }, (_, i) => ({
+  ...arrow, from: i + 100, targetPos: { x: 25, y: 20 }, createdAt: 2000,
+}));
+frozenVisuals.update(shortVolley, 2100, g, null, () => null);
+const following = { ...arrow, createdAt: 2080 };
+frozenVisuals.update([...shortVolley, following], 2180, g, null, () => launch);
+assert.equal(frozenVisuals.sprites[0].position.x, launch.x,
+  "finished shots still present in the worker packet cannot fill the launch cache");
 frozenVisuals.destroy();
-assert.equal(sampleDiscipleFlight({...arrow,daoOrigin:null},1200,{x:1,y:2}),null,'visual source never bypasses authoritative origin validation');
-const fallbackVisuals=new DiscipleProjectileVisuals({pixi:{Sprite},layer:{addChild(){}},trackAsset(){},loadTexture:async()=>({destroy(){}})});
-fallbackVisuals.update([{...arrow}],1100,g,null,()=>null);
-fallbackVisuals.update([{...arrow}],1200,g,null,()=>{throw Error('late sprite availability cannot snap an already visible arrow');});
-assert.deepEqual(fallbackVisuals.launchOrigins.values().next().value.origin,arrow.daoOrigin);
-fallbackVisuals.update([],1601,g);
-assert.equal(fallbackVisuals.launchOrigins.size,0,'shot cache expires with flight TTL');fallbackVisuals.destroy();
-
-const delayedVisuals=new DiscipleProjectileVisuals({pixi:{Sprite},layer:{addChild(){}},trackAsset(){},loadTexture:async()=>({destroy(){}})});
-delayedVisuals.update([{...arrow}],1050,g,null,()=>null);
-assert.equal(delayedVisuals.launchOrigins.size,0,'unavailable prerelease source does not freeze ground center');
-delayedVisuals.update([{...arrow}],1100,g,null,()=>launch);
-assert.deepEqual(delayedVisuals.launchOrigins.values().next().value.origin,launch,'source appearing before visible release is honored');
-delayedVisuals.destroy();
+console.log("disciple_projectile_contracts: launch registration, fallback, and volley turnover passed");

@@ -1,21 +1,16 @@
-import { frameStripSpriteOffset } from './frame_strip_runtime.js';
 import { uprightWorldPoint } from '../upright_unit_sprite.js';
 
-// Freeze this point per shot in the projectile renderer. Later movement/turning
-// must never drag an arrow already in flight along with the unit.
-export function candidateBowLaunchOrigin(renderer, instance, flash) {
+// Sample the actual sprite transform at release, including movement since the shot.
+export function candidateBowLaunchOrigin(renderer, instance) {
   const strip = instance?.strip;
-  if (!strip?.bowFull16Candidate) return null;
-  const frame = instance._frameIndex;
-  const point = strip.poseGeometry?.bowRestByFrame?.[frame];
+  if (!strip?.bowFull16Candidate || !instance.container.visible) return null;
+  const point = strip.poseGeometry?.bowRestByFrame?.[instance._frameIndex];
   if (!point) return null;
-  const scale = instance.container.scale.x;
-  const offset = frameStripSpriteOffset(strip, frame);
-  const anchor = { x: flash.daoOrigin.x,
-    y: flash.daoOrigin.y + instance.groundOffsetY };
+  const { container, sprite } = instance;
+  const anchor = { x: container.x, y: container.y };
   const bodyPoint = {
-    x: anchor.x + ((point[0] - strip.frameWidth * strip.anchorX) * strip.worldScale + offset.x) * scale,
-    y: anchor.y + ((point[1] - strip.frameHeight * strip.anchorY) * strip.worldScale + offset.y) * scale,
+    x: anchor.x + ((point[0] - strip.frameWidth * sprite.anchor.x) * sprite.scale.x + sprite.x) * container.scale.x,
+    y: anchor.y + ((point[1] - strip.frameHeight * sprite.anchor.y) * sprite.scale.y + sprite.y) * container.scale.y,
   };
   return uprightWorldPoint(renderer, anchor, bodyPoint);
 }

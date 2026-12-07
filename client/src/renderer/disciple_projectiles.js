@@ -43,6 +43,7 @@ export class DiscipleProjectileVisuals {
     this.texture = null;
     this.destroyed = false;
     this.launchOrigins = new Map();
+    this.nextLaunchOrigins = new Map();
     trackAsset("disciple-arrow", loadTexture(pixi, "/assets/effects/disciple-arrow/arrow.png")
       .then(texture => {
         if (this.destroyed) { texture.destroy(true); return null; }
@@ -53,22 +54,12 @@ export class DiscipleProjectileVisuals {
 
   update(flashes, now, graphics, colorByOwner = null, resolveOrigin = null) {
     if (this.destroyed) return;
-    for (const [key, launch] of this.launchOrigins) {
-      if (now - launch.createdAt > DISCIPLE_FLIGHT_TTL_MS) this.launchOrigins.delete(key);
-    }
+    const nextOrigins = this.nextLaunchOrigins;
+    nextOrigins.clear();
     let arrows = 0;
     let flights = 0;
     for (const flash of flashes || []) {
-      const key = `${flash.from}:${flash.to}:${flash.weaponKind}:${flash.createdAt}`;
-      if (!this.launchOrigins.has(key) && flash.weaponKind === WEAPON_KIND.DISCIPLE_ARROW) {
-        const origin = resolveOrigin?.(flash)
-          || (now >= flash.createdAt + DISCIPLE_RELEASE_DELAY_MS ? flash.daoOrigin : null);
-        if (origin && now >= flash.createdAt + DISCIPLE_RELEASE_DELAY_MS
-            && this.launchOrigins.size < DISCIPLE_PROJECTILE_LIMIT) {
-          this.launchOrigins.set(key, { origin, createdAt: flash.createdAt });
-        }
-      }
-      const flight = sampleDiscipleFlight(flash, now, this.launchOrigins.get(key)?.origin);
+      let flight = sampleDiscipleFlight(flash, now);
       if (!flight) continue;
       if (flights++ >= DISCIPLE_PROJECTILE_LIMIT) break;
       if (flash.weaponKind === WEAPON_KIND.DISCIPLE_ORB) {
@@ -76,6 +67,15 @@ export class DiscipleProjectileVisuals {
         continue;
       }
       if (!this.texture) continue;
+      // Keep a stable origin across worker packets for every displayed arrow.
+      if (resolveOrigin) {
+        const key = `${flash.from}:${flash.to}:${flash.createdAt}`;
+        const origin = nextOrigins.get(key) ?? this.launchOrigins.get(key)
+          ?? resolveOrigin(flash) ?? flash.daoOrigin;
+        const registered = origin === flash.daoOrigin ? flight : sampleDiscipleFlight(flash, now, origin);
+        nextOrigins.set(key, registered ? origin : flash.daoOrigin);
+        flight = registered ?? flight;
+      }
       let sprite = this.sprites[arrows];
       if (!sprite) {
         sprite = new this.pixi.Sprite(this.texture);
@@ -92,6 +92,8 @@ export class DiscipleProjectileVisuals {
       sprite.rotation = flight.angle;
       arrows++;
     }
+    this.nextLaunchOrigins = this.launchOrigins;
+    this.launchOrigins = nextOrigins;
     for (let i = arrows; i < this.sprites.length; i++) this.sprites[i].visible = false;
   }
 
@@ -100,6 +102,7 @@ export class DiscipleProjectileVisuals {
     for (const sprite of this.sprites) sprite.destroy();
     this.sprites.length = 0;
     this.launchOrigins.clear();
+    this.nextLaunchOrigins.clear();
     this.texture?.destroy(true);
     this.texture = null;
   }
