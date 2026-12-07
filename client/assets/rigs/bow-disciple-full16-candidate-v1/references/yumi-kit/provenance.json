@@ -1,0 +1,14 @@
+{
+  "sourcePage": "https://3d.freegameui.net/en/models/fantasy-yumi-kit",
+  "download": "https://3d-api.freegameui.net/files/models/fantasy-yumi-kit/08d4ab7f52d6/glb.glb?dl=1",
+  "license": "CC0-1.0, stated on source page; saved source-page.txt",
+  "downloaded": "2026-12-06",
+  "sha256": "08d4ab7f52d61eb71e20c49f33e192ae949c0788eaead666a3715f41fadb31ae",
+  "selectedParts": "PW_* plain-wood yumi; all stave, grip, nocks, loops and original string meshes retained",
+  "dimensionsMetres": {
+    "height": 2.197801113128662
+  },
+  "changes": "Selection of one complete bow from kit; rigid grip centering and carry transform; no authored replacement limb or string geometry",
+  "attachment": "hand_l palm offset [0,0.085,0.015], sampled bone transform baked for still guides; see review/downloaded-yumi-v3-cardinal-model.json",
+  "status": "model review candidate; no new sprite generation or live binding"
+}

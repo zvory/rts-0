@@ -1,3 +1,4 @@
+import {STRIPS as BOW_FULL16_CANDIDATE} from './renderer/rigs/bow_full16_candidate_metadata.js';
 import {STRIP as BOW_GAMEPLAY} from './renderer/rigs/bow_gameplay_review_metadata.js';
 import {STRIP as BOW_FULL_DRAW} from './renderer/rigs/bow_disciple_full_draw_metadata.js';
 import {STRIP as ROCKET_MODEL_SCALE_REVIEW} from './renderer/rigs/rocket_truck_sixteen_model_scale_metadata.js';
@@ -183,6 +184,7 @@ const GRASS_SURVEY_PROFILES = Object.freeze([
 })));
 
 const VISUAL_PROFILE_ENTRIES = Object.freeze([
+ Object.freeze({id:'bow-full16-candidate',label:'Bow sixteen-direction candidate',description:'Candidate idle, four run phases, draw and release in sixteen painted headings; Lab only',mapTiltDegrees:35,initialCamera:cameraSnapshot(1850,1700,1.55),frameStripOverrides:[{id:'bow-full16-candidate',kind:KIND.BOW_NOVICE,strip:BOW_FULL16_CANDIDATE[0],directionalStrips:BOW_FULL16_CANDIDATE}]}),
  Object.freeze({id:'bow-gameplay-review',label:'Bow approved gameplay preview',description:'Cardinal held idle/run plus approved full draw; real arrows, no release animation',mapTiltDegrees:35,initialCamera:cameraSnapshot(1900,1750,2.6),frameStripOverrides:[{id:'bow-gameplay-review',kind:KIND.BOW_NOVICE,strip:BOW_GAMEPLAY,directionalStrips:[BOW_GAMEPLAY,{...BOW_FULL_DRAW,bowGameplayPage:'draw'}]}]}),
  Object.freeze({id:'bow-full-draw-cardinal',label:'Bow Disciple approved cardinal full-draw holds',description:'Four user-approved raw full-draw views. Static hold in every state; nearest-cardinal snapping. Packing, size and grounding review only; no run cycle, release animation or model-derived shadow. Normal matches unchanged.',mapTiltDegrees:35,initialCamera:cameraSnapshot(2000,1900,3),frameStripOverrides:[{id:'bow-full-draw-cardinal',kind:KIND.BOW_NOVICE,strip:BOW_FULL_DRAW}]}),
  Object.freeze({id:"rocket-truck-model-scale-review",label:"Rocket Truck sixteen-view gameplay-size review",description:"Sixteen directions fitted by long saturated-painted chassis spans, uniformly reduced to the 48-world-pixel gameplay chassis length. Generated projection and proportions can still differ. Three rows of six static props, sorted far-to-near; firing/depletion unchanged.",mapTiltDegrees:35,initialCamera:cameraSnapshot(2050,2037.5,2.6),frameStripOverrides:[{id:"rocket-truck-model-scale-review",kind:KIND.ROCKET_LAUNCHER,strip:ROCKET_MODEL_SCALE_REVIEW}]}),
