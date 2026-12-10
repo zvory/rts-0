@@ -57,13 +57,16 @@ with licensed recordings before any commercial distribution.
 
 ## Current keepers
 
-Disciple attack cues were selected by the user from ElevenLabs API auditions on 2026-11-22.
+The user selected the sword, spear, and orb cues from ElevenLabs API auditions on 2026-11-22.
+The user selected the Bow Novice release cue on 2026-12-10. See [BOW_LAUNCH.json](BOW_LAUNCH.json)
+for the exact generation and the trim used in the approved audition.
 See [DISCIPLE_ATTACKS.json](DISCIPLE_ATTACKS.json) for source/production hashes, generation model,
 audition file names, and decoded levels. Account-plan licensing remains unverified. These short
 transients retain their dynamics and stay below −16 LUFS where necessary to keep peaks ≤ −1 dBTP.
 
 | File | Role | Source | License |
 |------|------|--------|---------|
+| `combat/combat_disciple_bow_launch_01.mp3` | Bow Novice arrow release; selected D wooden bowstring snap | https://api.elevenlabs.io/v1/sound-generation | ElevenLabs account terms; plan unverified |
 | `combat/combat_disciple_orb_01.mp3` | Dao of Magic orb launch; selected revised orb audition | https://api.elevenlabs.io/v1/sound-generation | ElevenLabs account terms; plan unverified |
 | `combat/combat_disciple_spear_01.mp3` | Dao of Wind spear thrust; selected original spear audition | https://api.elevenlabs.io/v1/sound-generation | ElevenLabs account terms; plan unverified |
 | `combat/combat_disciple_sword_stab_01.mp3` | Base / Dao of War vs infantry; selected variation 1, sword stab | https://api.elevenlabs.io/v1/sound-generation | ElevenLabs account terms; plan unverified |
