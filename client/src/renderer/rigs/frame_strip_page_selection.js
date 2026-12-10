@@ -1,9 +1,16 @@
 import { bowFull16Pose } from './bow_full16_animation.js';
 import {SETUP,STATE} from '../../protocol.js';
 import {selectPanzerfaustPage} from './panzerfaust_cardinal_animation.js';
+import { frameStripEntityIsMoving, frameStripFiringFrameIndex } from './frame_strip_runtime.js';
 
 export function selectFrameStripPage(entry,entity,context={}){
  const pages=entry?.directionalPages;
+ if (pages?.[0]?.strip.warAdeptCardinal) {
+  const motionPage = pages[1];
+  return frameStripEntityIsMoving(entity, context)
+    || frameStripFiringFrameIndex(motionPage.strip, entity, context) != null
+    ? motionPage : pages[0];
+ }
  if (pages?.some(page => page.strip.bowGameplayPage)) {
   const moving = context.frameStripMoving ?? (entity.state === STATE.MOVE);
   const aiming = !moving && (entity.targetId != null || entity.state === STATE.ATTACK || context.recoilProgress > 0);

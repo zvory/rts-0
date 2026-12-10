@@ -9,6 +9,7 @@ import { RIFLEMAN_PANZERFAUST_PNG_FRAME_STRIP } from "./rifleman_panzerfaust_png
 import { RIFLEMAN_PNG_FRAME_STRIP } from "./rifleman_png_strip.js";
 import { SCOUT_PLANE_PNG_FRAME_STRIP } from "./scout_plane_png_strip.js";
 import { WARRIOR_PNG_FRAME_STRIP } from "./warrior_png_strip.js";
+import { STRIP as WAR_CARDINAL_PAGE } from "./war_adept_cardinal_metadata.js";
 
 import {
   WIND_FRAME_STRIP_KEY, MAGIC_FRAME_STRIP_KEY, WAR_FRAME_STRIP_KEY,
@@ -22,6 +23,11 @@ import { selectFrameStripPage } from "./frame_strip_page_selection.js";
 
 export const BOW_APPROVED_FRAME_STRIP = Object.freeze({ ...BOW_PAGES[0], directionalStrips: BOW_PAGES });
 
+const WAR_CARDINAL_FRAME_STRIP = Object.freeze({
+  ...WAR_CARDINAL_PAGE,
+  directionalStrips: Object.freeze([WAR_CARDINAL_PAGE, WAR_PNG_FRAME_STRIP]),
+});
+
 const LIVE_FRAME_STRIPS = Object.freeze([
   [KIND.MACHINE_GUNNER, MACHINE_GUNNER_PNG_FRAME_STRIP],
   [LOADED_RIFLEMAN_RIG_KEY, RIFLEMAN_PANZERFAUST_PNG_FRAME_STRIP],
@@ -31,7 +37,7 @@ const LIVE_FRAME_STRIPS = Object.freeze([
   [KIND.BOW_NOVICE, BOW_APPROVED_FRAME_STRIP],
   [WIND_FRAME_STRIP_KEY, WIND_PNG_FRAME_STRIP],
   [MAGIC_FRAME_STRIP_KEY, MAGIC_PNG_FRAME_STRIP],
-  [WAR_FRAME_STRIP_KEY, WAR_PNG_FRAME_STRIP],
+  [WAR_FRAME_STRIP_KEY, WAR_CARDINAL_FRAME_STRIP],
   [WIND_MASTER_FRAME_STRIP_KEY, WIND_MASTER_PNG_FRAME_STRIP],
   [MAGIC_MASTER_FRAME_STRIP_KEY, MAGIC_MASTER_PNG_FRAME_STRIP],
   [WAR_MASTER_FRAME_STRIP_KEY, WAR_MASTER_PNG_FRAME_STRIP],

@@ -140,7 +140,10 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
       const phase = unitLoopFrame(entity, now, 1000 / Math.max(1, finite(strip.fps, 10)), poses);
       return validFrame(strip, finite(strip.directional.runStart, count) + direction * poses + phase);
     }
-    if (Number.isInteger(strip.directional.readyStart) && renderContext.swordReadyNearEnemy === true) {
+    const ready = strip.warAdeptCardinal
+      ? !moving && (entity.targetId != null || entity.state === STATE.ATTACK)
+      : renderContext.swordReadyNearEnemy === true;
+    if (Number.isInteger(strip.directional.readyStart) && ready) {
       return validFrame(strip, strip.directional.readyStart + direction);
     }
     return direction;
@@ -194,7 +197,7 @@ function frameStripSetupFrameIndex(strip, entity, renderContext = {}, idleFrame 
   return setupFrames[index];
 }
 
-function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback = 0) {
+export function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback = 0) {
   const firingFrames = validFrameList(strip, strip?.firingFrames);
   if (firingFrames.length === 0) return null;
   const firingWeaponKinds = Array.isArray(strip?.firingWeaponKinds) ? strip.firingWeaponKinds : [];
@@ -495,7 +498,7 @@ function frameStripUsesMovementFrames(strip, entity, renderContext = null) {
   return setupState !== SETUP.DEPLOYED && setupState !== SETUP.SETTING_UP && setupState !== SETUP.TEARING_DOWN;
 }
 
-function frameStripEntityIsMoving(entity, renderContext = null) {
+export function frameStripEntityIsMoving(entity, renderContext = null) {
   if (entity?.state !== STATE.MOVE && entity?.state !== STATE.ATTACK && entity?.state !== STATE.IDLE) return false;
   if (typeof renderContext?.frameStripMoving === "boolean") return renderContext.frameStripMoving;
   if (Number.isFinite(renderContext?.frameStripMovementActivity)) {

@@ -1,0 +1,35 @@
+import { KIND } from "../../protocol.js";
+
+export const STRIP = Object.freeze({
+  enabled: true,
+  unit: KIND.WAR_ADEPT,
+  image: "/assets/rigs/war-adept-cardinal-v1/generated/neutral.png",
+  imageVersion: "war-adept-cardinal-1",
+  frameWidth: 512,
+  frameHeight: 512,
+  frameColumns: 4,
+  frameCount: 8,
+  idleFrame: 2,
+  worldScale: 80 / 250,
+  anchorX: 0.5,
+  anchorY: 390 / 512,
+  uprightBillboard: true,
+  warAdeptCardinal: true,
+  directional: Object.freeze({ directionCount: 4, firstFacing: -Math.PI / 2, readyStart: 4 }),
+  iconVisibleBounds: Object.freeze({ x: 164, y: 133, w: 184, h: 262 }),
+  frameOrigins: Object.freeze([
+    [256, 390], [256, 390], [256, 390], [256, 390],
+    [256, 390], [216, 390], [256, 390], [309, 390],
+  ]),
+  poseGeometry: Object.freeze({ frameBounds: Object.freeze([
+    { x: 167, y: 78, width: 174, height: 314 },
+    { x: 207, y: 123, width: 96, height: 276 },
+    { x: 164, y: 133, width: 184, height: 262 },
+    { x: 207, y: 59, width: 98, height: 333 },
+    { x: 175, y: 30, width: 155, height: 364 },
+    { x: 114, y: 160, width: 376, height: 231 },
+    { x: 173, y: 160, width: 162, height: 307 },
+    { x: 22, y: 161, width: 384, height: 231 },
+  ]) }),
+  teamPaint: Object.freeze({ baseImage: "/assets/rigs/war-adept-cardinal-v1/generated/fixed.png", paintImage: "/assets/rigs/war-adept-cardinal-v1/generated/paint.png" }),
+});

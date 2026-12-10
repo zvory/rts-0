@@ -93,7 +93,7 @@ export function createMinimapAnimation() {
           reference.x = x * Math.cos(angle) - y * Math.sin(angle);
           reference.y = x * Math.sin(angle) + y * Math.cos(angle);
         }
-        const kick = (offset.x - reference.x) / (adjusted ? strip.worldScale : 1) * scale;
+        const kick = (offset.x - reference.x) / (adjusted || strip.warAdeptCardinal ? strip.worldScale : 1) * scale;
         const step = (offset.y - reference.y) / (adjusted ? strip.worldScale : worldScale) * scale;
         const frameScale = Math.max(strip.frameWidth, strip.frameHeight) * scale * bodyScale;
         const prefix = pageIndex != null ? `page:${pageIndex}:frame` : entity.daoMaster ? "master:frame" : entity.kind === KIND.PANZERFAUST && entity.panzerfaustLoaded !== true
