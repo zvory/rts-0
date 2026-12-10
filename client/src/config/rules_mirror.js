@@ -124,7 +124,7 @@ export const PANZERFAUST_ARMOR_PENETRATION = 0.5;
 export const PANZERFAUST_WINDUP_TICKS = TICK_HZ / 2;
 export const PANZERFAUST_TRAVEL_TICKS = TICK_HZ / 2;
 export const METHAMPHETAMINES_PANZERFAUST_WINDUP_TICKS = 12;
-export const METHAMPHETAMINES_RESEARCH_TICKS = TICK_HZ * 40;
+export const METHAMPHETAMINES_RESEARCH_TICKS = TICK_HZ * 30;
 export const DAO_RESEARCH_TICKS = TICK_HZ * 40;
 export const PANZERFAUSTS_RESEARCH_TICKS = TICK_HZ * 20;
 export const ENTRENCHMENT_RESEARCH_TICKS = TICK_HZ * 20;
@@ -728,7 +728,7 @@ export const UPGRADES = Object.freeze({
     upgrade: UPGRADE.METHAMPHETAMINES,
     label: "Methamphetamines",
     icon: "METH",
-    cost: Object.freeze({ steel: 100, oil: 200 }),
+    cost: Object.freeze({ steel: 100, oil: 150 }),
     researchTicks: METHAMPHETAMINES_RESEARCH_TICKS,
     description: "Boosts infantry movement and attack speed.",
     researchedAt: KIND.TRAINING_CENTRE,

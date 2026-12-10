@@ -1,8 +1,8 @@
 //! Jeff's AI V1.1's paid Pump Jacks (testing). A Resource Depot builds its Pump Jacks for free, one
 //! at a time, 36 s each: the main starts with one, so its second is up at 0:36 and its third at 1:12,
 //! and a new base's come 36, 72 and 108 s after its Depot. An Engineer builds one for 150 Steel in
-//! 10 s on a well the free job has not taken. Since Methamphetamines costs 200 Oil (#1869) Oil holds
-//! up Meth (ordered at 1:26), the natural and the Tank tech, while Steel floats by mid-game.
+//! 10 s on a well the free job has not taken. Under the #1869 balance (200 Oil for Methamphetamines), Oil held
+//! up Meth (ordered at 1:26), the natural and the Tank tech, while Steel floated by mid-game.
 //!
 //! - `pumpfirst`: before the first Barracks the Engineer builds one on the main's free well (up
 //!   about 0:27 instead of 1:12, ~67 Oil sooner); the Barracks waits for its foundation.

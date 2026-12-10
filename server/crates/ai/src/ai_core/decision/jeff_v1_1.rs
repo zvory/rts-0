@@ -172,7 +172,7 @@ fn early_research(
     }
 }
 
-/// `methlate` (testing): Methamphetamines waits for the Tank tech. At 200 Oil since #1869 it took
+/// `methlate` (testing): Methamphetamines waits for the Tank tech. At 200 Oil under #1869 it took
 /// the main's Oil from the Training Centre's finish to 1:26, done at 2:06, and the natural, the
 /// Factory and the first Tank (3:45) all waited behind it; Pressure AI researches Tank Production at
 /// 1:26 and holds its first wave for its own Meth past 4:00. Held until `methat`: 1 = the natural is
