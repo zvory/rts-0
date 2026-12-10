@@ -1,0 +1,31 @@
+{
+  "approvedAt": "2026-12-10",
+  "userQuote": "That looks good, merge it.",
+  "scope": "Complete current 160-frame, sixteen-heading Bow Disciple family: idle, four run poses, three draw poses, two release/recovery poses; normal-match Bow Novice integration including existing sole registration and arrow-rest launch origin.",
+  "doesNotApprove": "Future generated or edited appearance, new phases/headings, or exact model-size parity.",
+  "reviewEvidence": {
+    "finishedWebmArtifact": "media_9baf4167f9f94ef9cb46415799931d2b",
+    "rawCaptureArtifact": "media_5fa9bbe2342025d6d5e2abf152071293",
+    "webmPath": "/tmp/bow-dec10-delivery/bow-dec10-run-turn-shoot.webm",
+    "webmSha256": "868fff55e1c4ce86e5b5a0d6d6114084f74e8dee6e267e741f54764d58bac661",
+    "representativeFrame": "frame0191.png",
+    "context": "Fresh actual Pixi run/turn/shoot preview and Lab reviewed before the quoted integration request."
+  },
+  "runtimeSha256": {
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-0-fixed.png": "3778225c05bb36455442d7304c6d9606688cb64d01b395d194d60c6b4d3a367e",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-0-neutral.png": "ab73b92df9db1d3a14252415389f7d23b196bd24de61d9b5efbb3c6daea373da",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-0-paint.png": "4074c9ed256f9790db06b85245c5cce531a3c7368f5b33640a13fcabfce2aadf",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-1-fixed.png": "c0b20a60613ac7b180361ac709435ddaae2ecb013bf43281eb237fdd3a8ff62e",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-1-neutral.png": "23340a1f829a3f0a34744c19af5d5f084569977e70ea79df96b98935b4a3dc81",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-1-paint.png": "1e9baca18f84679bce2c14aec8449835efa310657dcb9e4c91bff703f6889afb",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-2-fixed.png": "dfc051fb33c71a60b5c9e17b4b2a201cda28a165111caec924f346cdfdc6076b",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-2-neutral.png": "63fb38469fe8d24c994da81abd7da3a10497ad4ef25d1720dccb125864378155",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-2-paint.png": "24797cb12e69992e2ec82448c9ea2bd78b58334ee5bcc79b3cf0c40098ab75fa",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-fixed.png": "16c1d9d4e5f97b53375ae6a635eaeec507b46223672b2fc0c9d0f2762c511a77",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-neutral.png": "71c1e509cdb08dd8132231dc8985657976e86e358073017744bd1ed104131256",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-paint.png": "0fcb6d5835bd71a240a59465fbe7cabaf4d73f7b2b0a99ec034104124ef5a1f1",
+    "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/registration.json": "235913c4bf7e8808e166417c65bf6720caddb5efa15698d4925e642182a589c8",
+    "client/src/renderer/rigs/bow_full16_candidate_metadata.js": "4eafb21836ee2002c9264a8bad0ffea38e86ca26cf074ebff0d86de7c42c40d3"
+  },
+  "provenance": "Original candidate paths, prompts, sources and corrective selections are retained unchanged."
+}

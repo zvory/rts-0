@@ -28,10 +28,30 @@ export function liveUnitIconMarkupFor(kind, { teamColor = "#0072b2", minimapPart
   const rankedKey = liveFrameStripKeyForEntity({ kind, daoMaster: daoMaster || minimapPart?.startsWith("master:") });
   const rigKey = kind === KIND.PANZERFAUST
     ? (minimapPart?.startsWith("unloaded-frame:") ? KIND.RIFLEMAN : LOADED_RIFLEMAN_RIG_KEY) : rankedKey;
-  const strip = LIVE_FRAME_STRIPS.get(rigKey);
+  const family = LIVE_FRAME_STRIPS.get(rigKey);
+  const pageIndex = Number(minimapPart?.match(/^page:(\d+):/)?.[1] || 0);
+  const strip = family?.directionalStrips?.[pageIndex] || family;
   if (strip) {
     const frameIndex = minimapPart?.includes("frame:") ? Number(minimapPart.split(":").at(-1)) : (strip.idleFrame || 0);
-    const frameX = strip.frameWidth * frameIndex;
+    const columns = strip.frameColumns || strip.frameCount;
+    const frameX = strip.frameWidth * (frameIndex % columns);
+    const frameY = strip.frameHeight * Math.floor(frameIndex / columns);
+    if (strip.teamPaint?.baseImage) {
+      return composedRasterIconMarkup({
+        source: "frame-strip", image: strip.image,
+        sheetWidth: strip.frameWidth * columns,
+        sheetHeight: strip.frameHeight * Math.ceil(strip.frameCount / columns),
+        fixedBounds: strip.poseGeometry?.frameBounds?.[frameIndex]
+          ? { x: strip.poseGeometry.frameBounds[frameIndex].x, y: strip.poseGeometry.frameBounds[frameIndex].y,
+              w: strip.poseGeometry.frameBounds[frameIndex].width, h: strip.poseGeometry.frameBounds[frameIndex].height }
+          : { x: 0, y: 0, w: strip.frameWidth, h: strip.frameHeight },
+        teamTint: true, preserveTintAlpha: true, teamColor: tintColor,
+        components: [
+          { id: "fixed", image: strip.teamPaint.baseImage, frame: { x: frameX, y: frameY, w: strip.frameWidth, h: strip.frameHeight, pixelsPerUnit: 1 } },
+          { id: "team-paint", image: strip.teamPaint.paintImage, frame: { x: frameX, y: frameY, w: strip.frameWidth, h: strip.frameHeight, pixelsPerUnit: 1 }, teamTint: true },
+        ],
+      });
+    }
     if (strip.teamPaint) {
       return composedRasterIconMarkup({
         source: "frame-strip",

@@ -99,7 +99,7 @@ import {
   resolveVisualUnitOverrides,
 } from "./visual_unit_overrides.js";
 import { createLivePngRigAtlases, loadPngRigAtlasTexture } from "./rigs/png_routing.js";
-import { createLiveFrameStrips, loadFrameStripTexture } from "./rigs/frame_strip_routing.js";
+import { createLiveFrameStrips, loadFrameStripTexture, liveFrameStripTextureKey } from "./rigs/frame_strip_routing.js";
 import { createBuildingRigDefinitions } from "./rigs/building_routing.js";
 import {
   createBuildingPngRigAtlases,
@@ -458,16 +458,17 @@ export class Renderer {
 
   _loadLiveFrameStrips() {
     for (const [kind, strip] of this._liveFrameStripsByKind || []) {
-      if (this._assetReadiness.has(`live-frame-strip:${kind}`)) continue;
-      this._trackVisualAsset(`live-frame-strip:${kind}`, loadFrameStripTexture(PIXI, strip)
-        .then((texture) => {
-          return this._storeLoadedTexture(this._liveFrameStripTextures, kind, texture);
-        })
-        .catch((err) => {
-          if (this._destroyed) return;
-          console.warn(`RTS frame strip disabled for ${kind}: ${err?.message || err}`);
-          throw err;
-        }), { kind: strip.unit || kind, source: "liveFrameStrip" });
+      for (const [index, page] of (strip.directionalStrips || [strip]).entries()) {
+        const key = liveFrameStripTextureKey(kind, page, index);
+        if (this._assetReadiness.has(`live-frame-strip:${key}`)) continue;
+        this._trackVisualAsset(`live-frame-strip:${key}`, loadFrameStripTexture(PIXI, page)
+          .then(texture => this._storeLoadedTexture(this._liveFrameStripTextures, key, texture))
+          .catch(err => {
+            if (this._destroyed) return;
+            console.warn(`RTS frame strip disabled for ${key}: ${err?.message || err}`);
+            throw err;
+          }), { kind: page.unit || kind, source: "liveFrameStrip" });
+      }
     }
   }
 

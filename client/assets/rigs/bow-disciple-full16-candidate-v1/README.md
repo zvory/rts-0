@@ -1,9 +1,11 @@
 # Bow sixteen-direction candidate
 
-This is a **candidate**, available only through the `bow-full16-candidate` Lab profile
-and populated practice scenario. It does not replace normal-match art and is not new
-appearance approval. Original approved cardinal idle/run and full-draw source pixels
-are retained for their matching slots; all other views require user appearance review.
+The complete current 160-cell family was visually approved by the user on 2026-12-10
+following the actual Pixi run/turn/shoot WebM and Lab review: “That looks good, merge it.”
+`approval.json` preserves the exact reviewed media and runtime file hashes. Normal-match
+Bow Novices now use all four pages, with source-derived team paint, model shadows,
+sole registration and arrow-rest origins. The candidate directory/profile names remain
+historical provenance; this approval does not extend to future art changes.
 
 The family has sixteen headings in clockwise order from north, one idle, four actual
 run samples, three draw samples and two release/recovery samples: 160 painted cells.

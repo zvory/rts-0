@@ -13,7 +13,7 @@ import { experimentalRiflemanMuzzle } from "./rigs/rifleman_experimental_png_str
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { tankEightMuzzle } from "./rigs/tank_eight_animation.js";
-import { candidateBowLaunchOrigin } from "./rigs/bow_candidate_launch_origin.js";
+import { bowLaunchOrigin } from "./rigs/bow_launch_origin.js";
 import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 
 export function _drawMuzzleFlashes(state, colorByOwner) {
@@ -30,7 +30,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     if (!attacker) return null;
     const pool = attacker.shotReveal || attacker.aboveFogReveal
       ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
-    return candidateBowLaunchOrigin(this, pool?.get?.(attacker.id));
+    return bowLaunchOrigin(this, pool?.get?.(attacker.id));
   });
   if (!flashes.length) return;
 

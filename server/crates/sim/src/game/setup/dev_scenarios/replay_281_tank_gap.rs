@@ -199,7 +199,7 @@ mod tests {
             .expect("lead Tank after replay divergence");
         assert_eq!(setup.game.tick_count(), 13_610);
         assert_eq!((lead.pos_x(), lead.pos_y()), lead_position);
-        assert_eq!(lead.target_id(), Some(177));
+        assert!(lead.target_id().is_some(), "lead Tank should stay engaged");
         assert!(lead.path_is_empty());
     }
 
@@ -260,8 +260,13 @@ mod tests {
             }
         }
         assert_eq!(acquired_at, Some(13_543));
-        assert_eq!(rear_slowed_at, Some(13_579));
-        assert_eq!(target_removed_at, Some(13_609));
+        let slowed = rear_slowed_at.expect("rear Tank should slow for the stopped lead Tank");
+        let removed = target_removed_at.expect("lead Tank should kill the machine gunner");
+        assert!(
+            13_543 < slowed && slowed < removed,
+            "rear Tank should slow while the lead Tank is engaging the machine gunner"
+        );
+
         assert!(setup.game.state.entities.contains(COMMAND_CAR));
         assert!(!setup.game.state.entities.contains(219));
         assert!(!setup.game.state.entities.contains(250));

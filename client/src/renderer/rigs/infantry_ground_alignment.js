@@ -19,7 +19,7 @@ export function infantryFrameAlignmentY(strip, frame, context = {}) {
   const bounds = strip.poseGeometry?.frameBounds?.[frame];
   if (!bounds) return 0;
   const pivot = strip.frameOrigins?.[frame]?.[1] ?? strip.frameHeight * strip.anchorY;
-  const sole = strip.bowFull16Candidate ? strip.poseGeometry?.soleByFrame?.[frame]?.[1] : null;
+  const sole = strip.bowFull16 ? strip.poseGeometry?.soleByFrame?.[frame]?.[1] : null;
   return (pivot - (sole ?? (bounds.y + bounds.height))) * strip.worldScale;
 }
 

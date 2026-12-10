@@ -80,7 +80,7 @@ export function defaultWeaponKindForAttackerKind(kind) {
 }
 
 export function attackFeedbackKind(kind, weaponKind) {
-  if (kind === KIND.BOW_NOVICE || weaponKind === WEAPON_KIND.DISCIPLE_ARROW) return KIND.BOW_NOVICE;
+  if (weaponKind === WEAPON_KIND.DISCIPLE_ARROW || (!weaponKind && kind === KIND.BOW_NOVICE)) return KIND.BOW_NOVICE;
   const defaultWeaponKind = defaultWeaponKindForAttackerKind(kind);
   if (!weaponKind || weaponKind === defaultWeaponKind) {
     return isDiscipleKind(kind) ? KIND.WARRIOR : kind;
@@ -89,8 +89,7 @@ export function attackFeedbackKind(kind, weaponKind) {
 }
 
 export function attackKindHasCombatSound(kind, weaponKind) {
-  if (kind === KIND.BOW_NOVICE || weaponKind === WEAPON_KIND.DISCIPLE_ARROW
-    || weaponKind === WEAPON_KIND.PANZERFAUST_LOADED_SHOT) return false;
+  if (weaponKind === WEAPON_KIND.PANZERFAUST_LOADED_SHOT) return false;
   const feedbackKind = attackFeedbackKind(kind, weaponKind);
   return feedbackKind !== KIND.WORKER;
 }

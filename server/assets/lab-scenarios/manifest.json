@@ -111,6 +111,14 @@
       "map": "1v1 No Terrain",
       "playerCount": 2,
       "filename": "bow-full16-candidate.json"
+    },
+    {
+      "id": "tank625",
+      "title": "Match 625 tank pileup",
+      "description": "Full battle checkpoint from match 625 at tick 18390. The camera frames the four tanks at the road.",
+      "map": "Classic",
+      "playerCount": 2,
+      "filename": "tank625.json"
     }
   ]
 }

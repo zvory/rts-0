@@ -1,0 +1,93 @@
+{
+  "exact_prompt": "A wooden bowstring snaps forward as an arrow leaves.",
+  "provider": "ElevenLabs",
+  "endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+  "method": "POST",
+  "model_id": "eleven_text_to_sound_v3",
+  "request_parameters": {
+    "text": "A wooden bowstring snaps forward as an arrow leaves.",
+    "prompt_influence": 0.3,
+    "loop": false,
+    "model_id": "eleven_text_to_sound_v3",
+    "output_format": "mp3_44100_128",
+    "enable_logging": true
+  },
+  "duration_seconds": "Omitted; provider auto-duration",
+  "invocation": [
+    "npx",
+    "--offline",
+    "-y",
+    "@elevenlabs/cli@1.13.0",
+    "text-to-sound-effects",
+    "convert",
+    "--no-retry",
+    "--quiet",
+    "--text",
+    "A wooden bowstring snaps forward as an arrow leaves.",
+    "--prompt-influence",
+    "0.30",
+    "--loop",
+    "false",
+    "--model-id",
+    "eleven_text_to_sound_v3",
+    "--output-format",
+    "mp3_44100_128",
+    "--enable-logging",
+    "true",
+    "--output",
+    "/private/tmp/rts-sfx-2026-12-10/bow-auto/01-wooden-bowstring.mp3"
+  ],
+  "cli_version": "1.13.0",
+  "script_invocation": [
+    "python3.14",
+    "/private/tmp/rts-sfx-2026-12-10/bow-auto/generate.py"
+  ],
+  "python_version": "3.14.6",
+  "generated_at_utc": "2026-12-10T18:27:43.174573+00:00",
+  "seed": "Unavailable",
+  "request_id": "Not exposed by CLI",
+  "raw_filename": "01-wooden-bowstring.mp3",
+  "raw_sha256": "4a0dd6cd99b8c49f3f79e5b0402f6dcaf6e91d9607893762f3daa3ef8c85e2a0",
+  "processing": [
+    {
+      "source_filename": "01-wooden-bowstring.mp3",
+      "source_sha256": "4a0dd6cd99b8c49f3f79e5b0402f6dcaf6e91d9607893762f3daa3ef8c85e2a0",
+      "source_true_peak_dbtp": -1.4,
+      "invocation": [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-n",
+        "-ss",
+        "1.425",
+        "-i",
+        "/private/tmp/rts-sfx-2026-12-10/bow-auto/01-wooden-bowstring.mp3",
+        "-t",
+        "0.52",
+        "-af",
+        "afade=t=in:d=0.005,afade=t=out:st=0.475:d=0.045,volume=-2.0dB",
+        "-c:a",
+        "libmp3lame",
+        "-b:a",
+        "128k",
+        "/private/tmp/rts-sfx-2026-12-10/bow-auto/01-wooden-bowstring-audition.mp3"
+      ],
+      "script_invocation": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "/private/tmp/rts-sfx-2026-12-10/bow-auto/audition.py"
+      ],
+      "ffmpeg_version": "ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers",
+      "output_filename": "01-wooden-bowstring-audition.mp3",
+      "output_sha256": "8525f47d4b6f377bc868e035fa5fbf23680e58ba91fd3ff2f1a89ebc3e89fddc",
+      "decoded_duration_seconds": 0.52,
+      "decoded_true_peak_dbtp": -3.9,
+      "source_file": "docs/sound/sources/disciple-attacks/combat_disciple_bow_launch_01-raw.mp3",
+      "production_file": "client/assets/sound/combat/combat_disciple_bow_launch_01.mp3"
+    }
+  ],
+  "role": "Bow Novice arrow release",
+  "selection": "D · Wooden bowstring snap",
+  "license": "ElevenLabs account terms; commercial rights unverified",
+  "raw_file": "docs/sound/sources/disciple-attacks/combat_disciple_bow_launch_01-raw.mp3"
+}

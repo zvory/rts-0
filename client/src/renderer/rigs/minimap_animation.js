@@ -1,3 +1,4 @@
+import { selectFrameStripPage } from "./frame_strip_page_selection.js";
 import { frameStripMovementVisual } from "../frame_strip_movement.js";
 import { KIND } from "../../protocol.js";
 import { createLiveFrameStrips, liveFrameStripKeyForEntity } from "./frame_strip_routing.js";
@@ -13,7 +14,7 @@ import { supportWeaponSetupVisual } from "../support_weapon_setup_visual.js";
 export function createMinimapAnimation() {
   const strips = createLiveFrameStrips(), atlases = createLivePngRigAtlases();
   const definitions = createLiveRigDefinitions();
-  const motion = new Map();
+  const motion = new Map(), frameInstances = new Map();
   const records = new Map(), layers = new Map(), stages = new Map();
   const sprites = new Map([...atlases].map(([kind, atlas]) => {
     // Declared blank atlas cells contain no pixels. Exclude them before preparing images or
@@ -36,14 +37,16 @@ export function createMinimapAnimation() {
     beginFrame(entities, nextState, nextNow) {
       state = nextState; now = nextNow; layers.clear();
       const ids = new Set(entities.map(entity => entity.id));
-      for (const cache of [records, motion]) {
+      for (const cache of [records, motion, frameInstances]) {
         for (const id of cache.keys()) if (!ids.has(id)) cache.delete(id);
       }
     },
     parts(kind) {
       const strip = strips.get(keyFor(kind));
       if (strip) {
-        const parts = Array.from({ length: strip.frameCount }, (_, i) => `frame:${i}`);
+        const parts = strip.directionalStrips
+          ? strip.directionalStrips.flatMap((page, index) => Array.from({ length: page.frameCount }, (_, i) => `page:${index}:frame:${i}`))
+          : Array.from({ length: strip.frameCount }, (_, i) => `frame:${i}`);
         if (kind === KIND.PANZERFAUST) parts.push(...Array.from(
           { length: strips.get(KIND.RIFLEMAN).frameCount }, (_, i) => `unloaded-frame:${i}`));
         if ([KIND.WIND_ADEPT, KIND.WAR_ADEPT, KIND.MAGIC_ADEPT].includes(kind)) {
@@ -56,7 +59,7 @@ export function createMinimapAnimation() {
     },
     layers(entity) {
       if (layers.has(entity.id)) return layers.get(entity.id);
-      const strip = strips.get(liveFrameStripKeyForEntity(entity));
+      let strip = strips.get(liveFrameStripKeyForEntity(entity));
       const entries = sprites.get(entity.kind);
       if (!strip && !entries) return null;
       const setupVisual = supportWeaponSetupVisual(entity, records, now);
@@ -64,7 +67,15 @@ export function createMinimapAnimation() {
       let result;
       if (strip) {
         context.frameStripMoving = frameStripMovementVisual(entity, state, motion, now).moving;
-        const frame = frameStripFrameIndex(strip, entity, context);
+        let pageIndex = null;
+        if (strip.directionalStrips) {
+          const family = strip.directionalStrips;
+          strip = selectFrameStripPage({ directionalPages: family.map(page => ({ strip: page })) }, entity, context).strip;
+          pageIndex = family.indexOf(strip);
+        }
+        let instance = frameInstances.get(entity.id);
+        if (!instance) frameInstances.set(entity.id, instance = {});
+        const frame = frameStripFrameIndex(strip, entity, context, instance);
         const rotation = frameStripVisualFacing(strip, entity, context, frame);
         const offset = frameStripSpriteOffset(strip, frame, context, entity);
         const reference = frameStripSpriteOffset(strip, strip.idleFrame || 0);
@@ -85,7 +96,7 @@ export function createMinimapAnimation() {
         const kick = (offset.x - reference.x) / (adjusted ? strip.worldScale : 1) * scale;
         const step = (offset.y - reference.y) / (adjusted ? strip.worldScale : worldScale) * scale;
         const frameScale = Math.max(strip.frameWidth, strip.frameHeight) * scale * bodyScale;
-        const prefix = entity.daoMaster ? "master:frame" : entity.kind === KIND.PANZERFAUST && entity.panzerfaustLoaded !== true
+        const prefix = pageIndex != null ? `page:${pageIndex}:frame` : entity.daoMaster ? "master:frame" : entity.kind === KIND.PANZERFAUST && entity.panzerfaustLoaded !== true
           ? "unloaded-frame" : "frame";
         result = [{ part: framePart(prefix, frame), rotation, x: Math.cos(rotation) * kick - Math.sin(rotation) * step,
           y: Math.sin(rotation) * kick + Math.cos(rotation) * step, scaleX: frameScale, scaleY: frameScale, alpha: 1 }];
@@ -123,6 +134,6 @@ export function createMinimapAnimation() {
       layers.set(entity.id, result);
       return result;
     },
-    destroy() { motion.clear(); records.clear(); layers.clear(); stages.clear(); },
+    destroy() { motion.clear(); frameInstances.clear(); records.clear(); layers.clear(); stages.clear(); },
   };
 }

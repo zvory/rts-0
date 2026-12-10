@@ -1,4 +1,4 @@
-import { bowFull16CandidatePose } from './bow_full16_candidate_animation.js';
+import { bowFull16Pose } from './bow_full16_animation.js';
 import {SETUP,STATE} from '../../protocol.js';
 import {selectPanzerfaustPage} from './panzerfaust_cardinal_animation.js';
 
@@ -12,8 +12,8 @@ export function selectFrameStripPage(entry,entity,context={}){
  }
  if(pages?.some(page=>page.strip.directional?.storedDirections)){
   const moving=typeof context.frameStripMoving==='boolean'?context.frameStripMoving:entity.state==='move',spec=pages[0].strip;
-  if (spec.bowFull16Candidate) {
-   const { heading } = bowFull16CandidatePose(entity, context, spec.directional);
+  if (spec.bowFull16) {
+   const { heading } = bowFull16Pose(entity, context, spec.directional);
    return pages.find(page => page.strip.directional.storedDirections.includes(heading)) ?? null;
   }
   const firing=Number(context.recoilProgress)>0&&(!spec.firingWeaponKinds?.length||spec.firingWeaponKinds.includes(context.recoilWeaponKind));

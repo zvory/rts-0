@@ -1,9 +1,9 @@
 import { uprightWorldPoint } from '../upright_unit_sprite.js';
 
 // Sample the actual sprite transform at release, including movement since the shot.
-export function candidateBowLaunchOrigin(renderer, instance) {
+export function bowLaunchOrigin(renderer, instance) {
   const strip = instance?.strip;
-  if (!strip?.bowFull16Candidate || !instance.container.visible) return null;
+  if (!strip?.bowFull16 || !instance.container.visible) return null;
   const point = strip.poseGeometry?.bowRestByFrame?.[instance._frameIndex];
   if (!point) return null;
   const { container, sprite } = instance;

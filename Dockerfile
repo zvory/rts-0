@@ -81,6 +81,18 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/tournament-grounds/tournament-atlas.png \
     && test -s ./client/assets/rigs/proven-grounds/proven-atlas.png \
     && test -s ./client/assets/rigs/cultivator-shop/shop-atlas.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-0-neutral.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-0-fixed.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-0-paint.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-1-neutral.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-1-fixed.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-1-paint.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-2-neutral.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-2-fixed.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-2-paint.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-neutral.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-fixed.png \
+    && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-paint.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-neutral.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-fixed.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-paint.png \

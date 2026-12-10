@@ -202,9 +202,10 @@ for (const kind of Object.values(KIND)) {
     runtimeRigAssets.add(`./client${pathname}`);
   }
 }
-// Shared authoring rows are decoded on the CPU; only rendered rows reach Pixi/GPU.
+// Stacked authoring rows are decoded on the CPU; separate fixed/paint images
+// are ordinary bounded runtime textures and do not have extra authoring rows.
 const paintSources = new Map([...createLiveFrameStrips().values(), ...createLivePngRigAtlases().values()]
-  .filter(asset => asset.teamPaint).map(asset => [`./client${new URL(asset.image, "http://localhost").pathname}`, asset]));
+  .filter(asset => asset.teamPaint && !asset.teamPaint.baseImage).map(asset => [`./client${new URL(asset.image, "http://localhost").pathname}`, asset]));
 const checkedInRuntimeAssets = [
   ...Array.from(runtimeRigAssets).sort(),
 ];

@@ -14,7 +14,7 @@
   "bowDiscipleGroundAlignment": true,
   "suppressNativeShadow": true,
   "groundContactShadow": false,
-  "bowFull16Candidate": true,
+  "bowFull16": true,
   "bowCandidateFamily": "bow-full16-candidate",
   "fps": 4.615384573136095,
   "directional": {

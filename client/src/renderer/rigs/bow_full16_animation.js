@@ -1,7 +1,7 @@
 import { STATE } from '../../protocol.js';
 import { unitLoopFrame } from './unit_animation_timing.js';
 
-export function bowFull16CandidatePose(entity, context, directional) {
+export function bowFull16Pose(entity, context, directional) {
   const moving = context.frameStripMoving ?? (entity.state === STATE.MOVE);
   const aiming = !moving && (entity.targetId != null || entity.state === STATE.ATTACK);
   const firing = !moving && context.recoilProgress > 0;
@@ -15,9 +15,9 @@ export function bowFull16CandidatePose(entity, context, directional) {
 }
 
 // The draw and release clock is visual. Shot feedback never delays arrows or damage.
-export function bowFull16CandidateFrame(instance, entity, context = {}, strip = instance.strip) {
+export function bowFull16Frame(instance, entity, context = {}, strip = instance.strip) {
   const now = Number(context.now) || 0;
-  const { heading, moving, aiming, firing } = bowFull16CandidatePose(entity, context, strip.directional);
+  const { heading, moving, aiming, firing } = bowFull16Pose(entity, context, strip.directional);
   const direction = Math.max(0, strip.directional.storedDirections.indexOf(heading));
   let phase = 0;
   if (moving) {

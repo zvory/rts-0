@@ -8,6 +8,7 @@ export const SOUND_MANIFEST = Object.freeze([
   { id: "combat_vector_field_01", url: "/assets/sound/combat/combat_vector_field_01.mp3", category: "combat_other" },
   { id: "combat_magic_anchor_01", url: "/assets/sound/combat/combat_magic_anchor_01.mp3", category: "combat_other" },
   { id: "combat_throw_sword_01", url: "/assets/sound/combat/combat_throw_sword_01.mp3", category: "combat_other" },
+  { id: "combat_disciple_bow_launch_01", url: "/assets/sound/combat/combat_disciple_bow_launch_01.mp3", category: "combat_other" },
   { id: "combat_disciple_orb_01", url: "/assets/sound/combat/combat_disciple_orb_01.mp3", category: "combat_other" },
   { id: "combat_disciple_spear_01", url: "/assets/sound/combat/combat_disciple_spear_01.mp3", category: "combat_other" },
   { id: "combat_disciple_sword_stab_01", url: "/assets/sound/combat/combat_disciple_sword_stab_01.mp3", category: "combat_other" },

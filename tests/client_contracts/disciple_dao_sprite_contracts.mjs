@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { PNG } from "pngjs";
 import { KIND, STATE } from "../../client/src/protocol.js";
-import { createLiveFrameStrips, liveFrameStripFor, liveFrameStripKeyForEntity } from "../../client/src/renderer/rigs/frame_strip_routing.js";
+import { BOW_APPROVED_FRAME_STRIP, createLiveFrameStrips, liveFrameStripFor, liveFrameStripKeyForEntity } from "../../client/src/renderer/rigs/frame_strip_routing.js";
 import { BOW_NOVICE_PNG_FRAME_STRIP, WIND_PNG_FRAME_STRIP, MAGIC_PNG_FRAME_STRIP, WAR_PNG_FRAME_STRIP,
   WIND_MASTER_PNG_FRAME_STRIP, MAGIC_MASTER_PNG_FRAME_STRIP, WAR_MASTER_PNG_FRAME_STRIP } from "../../client/src/renderer/rigs/disciple_png_strips.js";
 import { PRESENTATION_ENTITY_FIELDS } from "../../client/src/presentation/entity_snapshot.js";
@@ -154,10 +154,10 @@ minimap.destroy();
 console.log("disciple_dao_sprite_contracts: ok");
 
 // The preserved archer art is a live first-class kind, including its shot-driven frames.
-assert.equal(liveFrameStripFor(strips, KIND.BOW_NOVICE), BOW_NOVICE_PNG_FRAME_STRIP);
+assert.equal(liveFrameStripFor(strips, KIND.BOW_NOVICE), BOW_APPROVED_FRAME_STRIP);
 assert.equal(entityAttackRangeTiles({ kind: KIND.BOW_NOVICE }), 5);
 assert.equal(entityBodyRadius({ kind: KIND.BOW_NOVICE }), 17);
-assert.match(liveUnitIconMarkupFor(KIND.BOW_NOVICE), /disciple-dao.*wind-runtime-strip/);
+assert.match(liveUnitIconMarkupFor(KIND.BOW_NOVICE), /bow-disciple-full16-candidate-v1.*page-0-fixed/);
 const bowPng = PNG.sync.read(fs.readFileSync(new URL(`../../${BOW_NOVICE_PNG_FRAME_STRIP.source.runtimeStrip}`, import.meta.url)));
 assert.equal(bowPng.width, 8 * 256);
 assert.equal(bowPng.height, 256);
