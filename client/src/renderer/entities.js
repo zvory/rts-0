@@ -307,6 +307,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
       topY = e.y - r - 8;
     }
   }
+  if (e.kind === KIND.RESOURCE_DEPOT && e.observationPost === true) topY = Math.min(topY, e.y - 93);
   if (e.kind === KIND.OBSERVATION_POST) topY = e.y + OBSERVATION_POST_VISUAL_TOP - 8;
   const militaryRaster = [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
     KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(e.kind)

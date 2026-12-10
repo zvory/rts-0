@@ -369,6 +369,7 @@ mod tests {
                         y: center.1,
                         footprint: Vec::new(),
                         observed_tick: snapshot.tick,
+                        observation_post: false,
                     });
                 let hostile_frame =
                     AiFrame::from_host(&start, &remembered, player, [], Some(&[1, 2]))

@@ -310,7 +310,7 @@ export function buildUnitCard(ctx, selection) {
   const signature =
     `units|${unitIds.join(".")}|target:${commandTargetSig(ctx.commandTarget)}|` +
     `|setup:${setupGunIds.join(".")}|` +
-    `|abilities:${abilityAffordances.map((affordance) =>
+    `|lookout:${(ctx.selection || []).map((e) => e.observationPost).join(".")}|abilities:${abilityAffordances.map((affordance) =>
       `${affordance.definition.ability}:${affordance.unlocked ? 1 : 0}:${affordance.affordable ? 1 : 0}:` +
       `${affordance.depletedCount}:` +
       `${affordance.remainingUsesTotal ?? ""}:` +
@@ -437,7 +437,12 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
       .map((producer) => producer.id);
     const automatic = building.kind === KIND.RESOURCE_DEPOT &&
       (unit === KIND.STEEL_MINE || unit === KIND.PUMP_JACK);
-    const disabledReason = automatic
+    const observationPost = unit === KIND.OBSERVATION_POST;
+    const installedOrQueued = observationPost && producers.length > 0 &&
+      producers.every((producer) => typeof producer.observationPost === "boolean");
+    const disabledReason = installedOrQueued
+      ? (producers.every((producer) => producer.observationPost) ? "Installed" : "Installation queued")
+      : automatic
       ? "Automatically builds for free whenever a matching resource patch is available"
       : underConstruction
         ? "Training becomes available when construction completes"
@@ -453,15 +458,15 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
       unitIconKind: unit,
       label: st.label,
       cost: automatic ? null : st.cost,
-      enabled: !automatic && !underConstruction && availability !== "locked",
-      unaffordable: !automatic && !underConstruction && availability === "unaffordable",
-      title: automatic
+      enabled: !automatic && !underConstruction && !installedOrQueued && availability !== "locked",
+      unaffordable: !automatic && !underConstruction && !installedOrQueued && availability === "unaffordable",
+      title: automatic || observationPost
         ? disabledReason
         : (disabledReason ? `${disabledReason}. ${repeatHelp}` : repeatHelp),
       tooltipKind: unit,
-      ...productionRepeatAffordance(automatic, producerIds, repeatingIds, unit,
-        !underConstruction && availability === "ready"),
-      onUnavailableIntent: automatic || underConstruction
+      ...(observationPost ? {} : productionRepeatAffordance(automatic, producerIds, repeatingIds, unit,
+        !underConstruction && availability === "ready")),
+      onUnavailableIntent: automatic || underConstruction || installedOrQueued
         ? null
         : availability === "locked"
           ? { type: "playCannotBuild" }

@@ -248,7 +248,7 @@ impl Fog {
             let Some(grid) = self.grids.get_mut(&e.owner) else {
                 continue;
             };
-            let entity_los = if e.kind == EntityKind::ObservationPost {
+            let entity_los = if e.kind == EntityKind::ObservationPost || e.has_observation_post() {
                 &observation_post_los
             } else {
                 &los
@@ -532,7 +532,7 @@ fn stamp_sight(
     los: &LineOfSight<'_>,
 ) {
     let sight_tiles = sight_tiles_at_elevation(map, e.pos_x(), e.pos_y(), e.sight_tiles());
-    if e.is_building() && e.kind != EntityKind::ObservationPost {
+    if e.is_building() && e.kind != EntityKind::ObservationPost && !e.has_observation_post() {
         stamp_building_sight(grid, width, height, e, map, sight_tiles, los);
         return;
     }

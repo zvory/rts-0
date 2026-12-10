@@ -134,7 +134,7 @@ export class Fog {
     if (ownEntities && tileSize) {
       const sourceStampGeneration = ++this._sourceStampGeneration;
       for (const e of ownEntities) {
-        const stat = STATS[e.kind];
+        const stat = STATS[e.observationPost === true ? "observation_post" : e.kind];
         const sight = (stat && stat.sight) || DEFAULT_SIGHT_TILES;
         const cx = e.x / tileSize;
         const cy = e.y / tileSize;
@@ -158,7 +158,7 @@ export class Fog {
         // Capture only after observing an unchanged source twice. Interpolated
         // movers therefore do not allocate a throwaway index list every frame.
         const capturedIndices = sameSource ? [] : null;
-        if (stat?.footW && stat?.footH) {
+        if (stat?.footW && stat?.footH && e.observationPost !== true && e.kind !== "observation_post") {
           exploredChanged =
             this._stampFootprint(
               cx,

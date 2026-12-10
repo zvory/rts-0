@@ -429,6 +429,7 @@ fn remembered_extractor_is_a_scouting_destination_not_a_direct_attack_target() {
             y: 16.5 * 32.0,
             footprint: vec![],
             observed_tick: 0,
+            observation_post: false,
         });
     let mut flow = RushFlow::default();
     assert!(matches!(

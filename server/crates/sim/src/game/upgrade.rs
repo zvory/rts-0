@@ -211,6 +211,7 @@ pub fn definition(kind: UpgradeKind) -> UpgradeDefinition {
 
 pub fn required_for_unit(unit: EntityKind) -> Option<UpgradeKind> {
     match unit {
+        EntityKind::ObservationPost => Some(UpgradeKind::Fortifications),
         EntityKind::Panzerfaust => Some(UpgradeKind::Panzerfausts),
         EntityKind::Artillery => Some(UpgradeKind::ArtilleryUnlock),
         EntityKind::RocketLauncher => Some(UpgradeKind::Rockets),

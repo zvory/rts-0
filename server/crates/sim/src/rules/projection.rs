@@ -213,6 +213,16 @@ pub fn project_entity(
         entity.max_hp,
         entity.state_str(),
     );
+    if entity.has_observation_post() {
+        view.observation_post = Some(true);
+    } else if owner_or_ally
+        && entity
+            .prod_queue()
+            .iter()
+            .any(|item| item.unit == EntityKind::ObservationPost)
+    {
+        view.observation_post = Some(false);
+    }
     let actionable_fog = context.actionable_fog.unwrap_or(context.fog);
     let private_detail_fog = context.private_detail_fog.unwrap_or(actionable_fog);
     let private_detail_viewer = context.private_detail_projection.viewer_for(viewer, entity);

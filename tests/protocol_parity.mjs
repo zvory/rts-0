@@ -341,7 +341,7 @@ assert(
   "compact snapshot scalar schema must match JS decoder",
 );
 assert(
-  protocolContract.compactSlotSchemas.entity.at(-1).name === "chargeActive",
+  protocolContract.compactSlotSchemas.entity.at(-1).name === "observationPost",
   "compact entity slot schema must include the latest appended field",
 );
 assert(
@@ -847,3 +847,12 @@ assert(daoMasterSnapshot.entities[0].chargeActive === undefined, "absent Charge 
 
 assert(JSON.stringify(msg.setPreferredColor("#009e73")) === JSON.stringify({ t: "setPreferredColor", color: "#009e73" }), "preferred-color builder preserves palette value");
 assert(msg.setPreferredColor(null).color === null, "preferred-color builder supports no preference");
+
+const lookoutEntity = [1, 1, KIND_CODE[KIND.RESOURCE_DEPOT], 64, 64, 500, 500, STATE_CODE[STATE.IDLE]];
+const lookoutRecord = [...lookoutEntity, ...Array(48).fill(null), false];
+const lookoutSnapshot = decodeServerMessage({
+  t: "snapshot", v: COMPACT_SNAPSHOT_VERSION, s: [1, 0, 0, 0, 0], e: [lookoutRecord], n: [0, 0, 0, 0, 0],
+  mb: [[2, 2, KIND_CODE[KIND.RESOURCE_DEPOT], 128, 128, [[3, 3]], 1, true]],
+});
+assert(lookoutSnapshot.entities[0].observationPost === false, "queued depot lookout decodes at slot 56");
+assert(lookoutSnapshot.rememberedBuildings[0].observationPost === true, "remembered lookout survives compact decoding");

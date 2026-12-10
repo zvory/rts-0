@@ -409,7 +409,6 @@ const DEFAULT_WORKER_BUILDABLES: &[EntityKind] = &[
     EntityKind::PumpJack,
     EntityKind::Barracks,
     EntityKind::TrainingCentre,
-    EntityKind::ObservationPost,
     EntityKind::EngineeringComplex,
     EntityKind::Factory,
     EntityKind::Steelworks,

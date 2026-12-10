@@ -136,3 +136,24 @@ fn fortifications_unlocks_only_after_all_600_research_ticks() {
         assert!(!players[1].has_build_upgrade(kind));
     }
 }
+
+#[test]
+fn observation_post_completes_on_the_depot_without_spawning_an_entity() {
+    let map = flat_map(24);
+    let mut entities = EntityStore::new();
+    let depot = spawn_building_training(
+        &map,
+        &mut entities,
+        10,
+        10,
+        EntityKind::ResourceDepot,
+        EntityKind::ObservationPost,
+    );
+    let mut players = vec![player(1)];
+    tick_production(&map, &mut entities, &mut players);
+    let depot = entities.get(depot).unwrap();
+    assert!(depot.has_observation_post());
+    assert_eq!(depot.sight_tiles(), 30);
+    assert!(depot.prod_queue().is_empty());
+    assert_eq!(entities.iter().count(), 1);
+}

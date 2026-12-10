@@ -1979,6 +1979,18 @@ fn order_train(
         notice(events, player, "Cannot train that here");
         return;
     }
+    if unit == EntityKind::ObservationPost
+        && entities.get(building).is_some_and(|b| {
+            b.has_observation_post() || b.prod_queue().iter().any(|item| item.unit == unit)
+        })
+    {
+        notice(
+            events,
+            player,
+            "Observation Post already installed or queued",
+        );
+        return;
+    }
     let owned_complete = world_query::completed_building_kinds(entities, player);
     if !rules::economy::train_requirement_met_with_at_gun_history(
         unit,

@@ -402,6 +402,8 @@ impl WeaponSetup {
 /// Production queue state. Present only on buildings that can train units.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ProductionState {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) observation_post: bool,
     /// FIFO paid-training plans; the front remains here while a trainee is inside.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) dao_training_queue: Vec<crate::game::upgrade::UpgradeKind>,

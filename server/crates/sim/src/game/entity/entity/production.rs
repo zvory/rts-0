@@ -27,6 +27,19 @@ impl Entity {
         true
     }
 
+    pub(crate) fn has_observation_post(&self) -> bool {
+        self.kind == EntityKind::ResourceDepot
+            && self.production.as_ref().is_some_and(|p| p.observation_post)
+    }
+
+    pub(crate) fn finish_observation_post(&mut self) {
+        if self.kind == EntityKind::ResourceDepot {
+            if let Some(production) = self.production.as_mut() {
+                production.observation_post = true;
+            }
+        }
+    }
+
     pub fn prod_queue(&self) -> &[ProdItem] {
         self.production
             .as_ref()
