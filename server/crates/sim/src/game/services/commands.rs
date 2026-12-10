@@ -2092,7 +2092,7 @@ fn order_cancel(
         cancel::Cancelled::Unit(item)
             if item.paid
                 && (config::unit_stats(item.unit).is_some()
-                    || item.unit.is_resource_extractor()) =>
+                    || config::building_stats(item.unit).is_some()) =>
         {
             ps.refund_cost(rules::economy::resource_cost(item.unit));
             ps.release_supply(rules::economy::supply_cost(item.unit));
