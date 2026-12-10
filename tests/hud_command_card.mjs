@@ -366,6 +366,17 @@ function buttonSlots(card) {
     assert.equal(after.slots[6].enabled, false);
     assert.notEqual(after.signature, available.signature);
   }
+  const installed = { ...resourceDepot, observationPost: true };
+  const unfinished = { ...resourceDepot, id: resourceDepot.id + 1, buildProgress: 0.5 };
+  const selection = [installed, unfinished];
+  const mixed = buildCommandCardDescriptors({ ...lookoutContext, selection });
+  assert.equal(mixed.slots[6].enabled, false);
+  assert.equal(mixed.slots[6].intent, null);
+  const completed = buildCommandCardDescriptors({
+    ...lookoutContext, selection: [installed, { ...unfinished, buildProgress: undefined }],
+  });
+  assert.equal(completed.slots[6].enabled, true);
+  assert.notEqual(completed.signature, mixed.signature);
 
 }
 

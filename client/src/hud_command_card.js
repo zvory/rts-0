@@ -404,6 +404,11 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
     `${underConstruction ? "construction" : "train"}|${building.id}|` +
     trains.map((unit) => {
       const producers = selectedRepeatProducerBuildingsForUnit(ctx, unit, isOwn, factionTrainsOf);
+      if (unit === KIND.OBSERVATION_POST) {
+        const installations = producers.filter((producer) => producer.buildProgress == null)
+          .map((producer) => `${producer.id}:${producer.observationPost}`);
+        return `${unit}:${trainAvailability(ctx, unit, resources, isOwn)}:${installations.join(".")}`;
+      }
       const producerIds = producers.map((e) => e.id).join(".");
       const repeatingIds = producers
         .filter((producer) => producer.prodRepeatKinds?.includes(unit))
@@ -417,7 +422,7 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
       const def = researchDefinition(upgrade, ctx.upgrades, ctx.currentEntities || ctx.entities || ctx.selection, ctx.playerId);
       return `${upgrade}:${(ctx.upgrades || []).includes(upgrade)}:${researchAvailability(ctx, upgrade, resources, isOwn)}:${target?.id ?? ""}:${def.cost.steel}:${def.cost.oil}:${def.researchTicks}`;
     }).join(",") +
-    `|lookout:${(ctx.selection || []).map((e) => e.observationPost).join(".")}|abilities:${abilityAffordances.map((affordance) =>
+    `|abilities:${abilityAffordances.map((affordance) =>
       `${affordance.definition.ability}:${affordance.unlocked ? 1 : 0}:` +
       `${affordance.affordable ? 1 : 0}:${affordance.readyIds.join(".")}`,
     ).join("|")}` +
@@ -438,10 +443,11 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
     const automatic = building.kind === KIND.RESOURCE_DEPOT &&
       (unit === KIND.STEEL_MINE || unit === KIND.PUMP_JACK);
     const observationPost = unit === KIND.OBSERVATION_POST;
-    const installedOrQueued = observationPost && producers.length > 0 &&
-      producers.every((producer) => typeof producer.observationPost === "boolean");
+    const completedDepots = observationPost ? producers.filter((producer) => producer.buildProgress == null) : [];
+    const installedOrQueued = completedDepots.length > 0 &&
+      completedDepots.every((producer) => typeof producer.observationPost === "boolean");
     const disabledReason = installedOrQueued
-      ? (producers.every((producer) => producer.observationPost) ? "Installed" : "Installation queued")
+      ? (completedDepots.every((producer) => producer.observationPost) ? "Installed" : "Installation queued")
       : automatic
       ? "Automatically builds for free whenever a matching resource patch is available"
       : underConstruction
@@ -453,7 +459,7 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
       commandId: factionCommandId(factionId, "train", unit),
       kind: "button",
       action: "train",
-      intent: automatic || underConstruction ? null : { type: "train", unit },
+      intent: automatic || underConstruction || installedOrQueued ? null : { type: "train", unit },
       icon: st.icon,
       unitIconKind: unit,
       label: st.label,
