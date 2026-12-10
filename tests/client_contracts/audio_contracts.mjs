@@ -49,8 +49,13 @@ function fakeAudioParam(value = 1) {
 }
 
 class FakeAudioNode {
-  connect() { return this; }
-  disconnect() {}
+  connections = new Set();
+
+  connect(destination) {
+    this.connections.add(destination);
+    return this;
+  }
+  disconnect() { this.connections.clear(); }
 }
 
 class FakeBufferSource extends FakeAudioNode {
@@ -300,17 +305,25 @@ assert(
 
   const originalRng = audio.rng;
   audio.rng = () => 1;
+  audio.setListener({ x: 100, y: 100, referenceDistancePx: 400 });
   audio.buffers.set("varied_launch", { duration: 0.28 });
   assert(audio.play("varied_launch", {
+    x: 300, y: 100, category: "combat_self",
     gain: 0.5, gainVarianceDb: 1, pitchVariance: 0.045, toneVarianceDb: 1.7,
   }), "a launch with pitch, level and tone variation starts");
   const varied = audio.voices.at(-1);
   assertApprox(varied.node.playbackRate.value, 1.045, 0.0001, "launch pitch stays within its configured range");
   assertApprox(varied.gainNode.gain.value, 0.5 * 10 ** (1 / 20), 0.0001, "launch level variation uses decibels");
-  assert(varied.trail[0].type === "lowshelf" && varied.trail[1].type === "highshelf"
-    && varied.trail[0].gain.value === 1.7 && varied.trail[1].gain.value === 1.7,
-  "both tone filters participate in voice teardown");
+  const [lowShelf, highShelf] = varied.trail;
+  assert(lowShelf.type === "lowshelf" && highShelf.type === "highshelf"
+    && lowShelf.gain.value === 1.7 && highShelf.gain.value === 1.7,
+  "both tone filters use the configured decibel range");
+  assert(varied.node.connections.has(lowShelf) && lowShelf.connections.has(highShelf)
+    && highShelf.connections.has(varied.spatial.panner),
+  "both tone filters sit between the source and the spatial mixer");
   varied.node.stop();
+  assert(lowShelf.connections.size === 0 && highShelf.connections.size === 0,
+    "both tone filters disconnect when the voice ends");
   audio.rng = originalRng;
 
   audio.buffers.set("moving_combat", { duration: 0.1 });
@@ -866,11 +879,12 @@ assert(
   const launch = { e: EVENT.MORTAR_LAUNCH, from: 31, fromX: 304, fromY: 344 };
   combatAudio.playPointFireSound(launch);
   assert(plays.at(-1).id === "combat_mortar_launch_04", "ordinary mortar launches retain their cue");
+  const beforeBarrage = plays.length;
   for (let shot = 0; shot < 18; shot += 1) {
     combatAudio.playPointFireSound({ ...launch, rocket: true });
   }
-  const rocketShots = plays.slice(-18);
-  assert(rocketShots.every(({ id, opts }) =>
+  const rocketShots = plays.slice(beforeBarrage);
+  assert(rocketShots.length === 18 && rocketShots.every(({ id, opts }) =>
     id === "combat_rocket_launch_01" && opts.x === 304 && opts.y === 344 &&
     opts.category === "combat_self" && opts.cooldownMs === 0 &&
     opts.pitchVariance > 0 && opts.toneVarianceDb > 0 && opts.gainVarianceDb > 0

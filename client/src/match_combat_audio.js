@@ -281,22 +281,13 @@ export class MatchCombatAudio {
     if (!pos) return;
     const from = typeof ev.from === "number" ? this.state.entityById(ev.from) : null;
     const category = from && audioSelfOwner(this.state, from.owner, this.controlPolicy) ? "combat_self" : "combat_other";
-    const opts = {
-      x: pos.x,
-      y: pos.y,
-      category,
-      priority: spec.priority,
-      gain: spec.gain,
-    };
-    if (typeof spec.cooldownMs === "number") opts.cooldownMs = spec.cooldownMs;
-    if (typeof spec.pitchVariance === "number") opts.pitchVariance = spec.pitchVariance;
-    if (spec.toneVarianceDb != null) opts.toneVarianceDb = spec.toneVarianceDb;
-    if (spec.gainVarianceDb != null) opts.gainVarianceDb = spec.gainVarianceDb;
-    if (spec.panzerfaustDedup) {
+    const { id, panzerfaustDedup, ...playback } = spec;
+    const opts = { ...playback, x: pos.x, y: pos.y, category };
+    if (panzerfaustDedup) {
       const dedupKey = panzerfaustFeedbackDedupKey(ev.e, pos.x, pos.y, category);
       if (dedupKey) opts.dedupKey = dedupKey;
     }
-    this.audio.play(spec.id, opts);
+    this.audio.play(id, opts);
   }
 
   _scheduleArtilleryLanding(ev) {
