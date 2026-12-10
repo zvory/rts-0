@@ -348,14 +348,14 @@ function buttonSlots(card) {
   const lookoutContext = {
     playerId: 1,
     selection: [resourceDepot],
-    resources: { steel: 100, oil: 0, supplyUsed: 0, supplyCap: 20 },
+    resources: { steel: 150, oil: 0, supplyUsed: 0, supplyCap: 20 },
     upgrades: [UPGRADE.FORTIFICATIONS],
     playerHasCompleteKind: () => true,
   };
   const available = buildCommandCardDescriptors(lookoutContext);
   assert.equal(available.slots[6].commandId, kriegsiaCommandId("train", KIND.OBSERVATION_POST));
   assert.equal(available.slots[6].hotkey, "Z");
-  assert.deepEqual(available.slots[6].cost, { steel: 100, oil: 0 });
+  assert.deepEqual(available.slots[6].cost, { steel: 150, oil: 0 });
   assert.equal(available.slots[6].enabled, true);
   assert.equal(available.slots[6].contextIntent, undefined);
   assert.equal(buildCommandCardDescriptors({ ...lookoutContext, upgrades: [] }).slots[6].enabled, false);
