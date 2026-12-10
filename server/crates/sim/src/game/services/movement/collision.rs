@@ -1,3 +1,5 @@
+mod vehicle_yield;
+
 use crate::config;
 use crate::game::entity::{EntityKind, EntityStore};
 use crate::game::map::Map;
@@ -180,6 +182,18 @@ pub(crate) fn resolve_collisions(
                     y: by,
                     path_empty: b_path_empty,
                 };
+                if let Some(moved) = vehicle_yield::resolve(
+                    entities,
+                    &mut blockers,
+                    map,
+                    occ,
+                    teams,
+                    (a_side, a_body, b_side, b_body),
+                    (nx, ny, overlap),
+                ) {
+                    moved_any |= moved;
+                    continue;
+                }
                 let (a_lateral, b_lateral) = centerline_lateral_offsets(a_side, b_side, overlap);
                 // Both sides are non-ghost at this point: split overlap by resistance. If one
                 // side's weighted push lands on impassable terrain or a building footprint, the

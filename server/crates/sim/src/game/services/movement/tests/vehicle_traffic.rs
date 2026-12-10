@@ -308,3 +308,55 @@ fn expired_under_fire_preference_restores_normal_far_goal_pivot() {
     assert!(moved_distance(start, (entity.pos_x(), entity.pos_y())) <= 0.01);
     assert!(entity.facing().abs() > 0.0, "tank should resume its pivot");
 }
+
+#[test]
+fn moving_vehicle_yields_to_a_firing_friendly_vehicle() {
+    for (moving, firing) in [
+        (EntityKind::ScoutCar, EntityKind::Tank),
+        (EntityKind::Tank, EntityKind::ScoutCar),
+        (EntityKind::CommandCar, EntityKind::RocketLauncher),
+        (EntityKind::RocketLauncher, EntityKind::Artillery),
+    ] {
+        let mut map = flat_map(1);
+        map.no_vehicle_tiles.clear();
+        let (x, y) = map.tile_center(20, 20);
+        let mut entities = EntityStore::new();
+        let leader = entities.spawn_unit(1, firing, x, y).expect("leader");
+        let follower = entities
+            .spawn_unit(1, moving, x - 20.0, y)
+            .expect("follower");
+        let target = entities
+            .spawn_unit(2, EntityKind::Rifleman, x + 200.0, y)
+            .expect("target");
+        let parked = entities.get_mut(leader).unwrap();
+        if firing == EntityKind::RocketLauncher {
+            parked.start_barrage_unload(config::ROCKET_BARRAGE_UNLOAD_TICKS);
+        } else {
+            parked.set_target_id(Some(target));
+        }
+        parked.set_facing(0.0);
+        let lead_rear = unit_body_for_entity(entities.get(leader).unwrap())
+            .unwrap()
+            .aabb()
+            .min_x;
+        let driver = entities.get_mut(follower).unwrap();
+        driver.set_facing(0.0);
+        let driver_front = unit_body_for_entity(driver).unwrap().aabb().max_x;
+        driver.set_position(driver.pos_x() + lead_rear - driver_front + 1.0, y);
+        mark_moving(&mut entities, follower, (x + 180.0, y));
+        assert!(body_overlap_depth(&entities, leader, follower) > COLLISION_EPS_PX);
+
+        let occ = Occupancy::build(&map, &entities);
+        let spatial = SpatialIndex::build(&entities, map.width, map.height);
+        resolve_collisions(&mut entities, &spatial, &map, &occ);
+
+        let parked = entities.get(leader).unwrap();
+        let driver = entities.get(follower).unwrap();
+        assert_eq!(
+            (parked.pos_x(), parked.pos_y()),
+            (x, y),
+            "{moving:?} vs {firing:?}"
+        );
+        assert_ne!(driver.pos_y(), y, "{moving:?} should slide past {firing:?}");
+    }
+}
