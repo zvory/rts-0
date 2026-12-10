@@ -3,7 +3,7 @@ import fs from'node:fs';import path from'node:path';import{fileURLToPath}from'no
 // checked by the engine's canonical Map::materialized_hash during checkpoint restore.
 // If its source changes, rebuild/re-export the scenario instead of guessing a hash.
 if (s.map.materializedHash !== 'f6ac58893c1d5acd') throw Error('Practice source map changed; refresh the engine-validated lighting binding');
-s.map.data.sun = JSON.parse(fs.readFileSync(root+'/server/assets/maps/Classic.json')).sun;
+s.map.data.sun = JSON.parse(fs.readFileSync(root+'/server/assets/maps/classic.json')).sun;
 const sun=s.map.data.sun;
 if(sun?.azimuthDegrees!==315||sun?.elevationDegrees!==35||sun?.warmth!==25)throw Error('Classic sunlight changed; refresh the engine-validated lighting binding');
 s.map.materializedHash = '5cc13195ec5f759a';

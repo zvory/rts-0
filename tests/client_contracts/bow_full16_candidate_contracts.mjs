@@ -157,7 +157,7 @@ minimap.destroy();
 // Sunless maps intentionally disable the GPU pass; this strip has no blob fallback.
 const {supportsUnifiedGpuShadowPass}=await import('../../client/src/renderer/unified_gpu_shadows.js');
 const review=JSON.parse(fs.readFileSync(new URL('../../server/assets/lab-scenarios/bow-full16-candidate.json',import.meta.url)));
-const classic=JSON.parse(fs.readFileSync(new URL('../../server/assets/maps/Classic.json',import.meta.url)));
+const classic=JSON.parse(fs.readFileSync(new URL('../../server/assets/maps/classic.json',import.meta.url)));
 assert.deepEqual(review.map.data.sun,classic.sun,'Bow review uses the normal Classic sunlight');
 assert(supportsUnifiedGpuShadowPass(review.map.data),'review map enables actual model projection');
 assert(!supportsUnifiedGpuShadowPass({...review.map.data,sun:undefined}),'sunless review reproduced the missing shadow');
