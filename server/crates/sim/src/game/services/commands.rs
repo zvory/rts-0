@@ -734,28 +734,18 @@ pub(in crate::game) fn apply_commands(
                 tile_y,
                 queued,
             } => {
-                let Some(units) =
+                let Some(mut units) =
                     validate_command_units(entities, events, player, units, command_admission)
                 else {
                     continue;
                 };
-                let units: Vec<_> = if queued {
-                    units
-                        .into_iter()
-                        .filter(|unit| {
-                            queued_build_requirement_met(
-                                entities,
-                                player,
-                                *unit,
-                                &faction_id,
-                                building,
-                                false,
-                            )
-                        })
-                        .collect()
-                } else {
-                    units
-                };
+                if queued {
+                    units.retain(|&unit| {
+                        queued_build_requirement_met(
+                            entities, players, player, unit, building, false,
+                        )
+                    });
+                }
                 let (target_x, target_y) = build_target_center(building, tile_x, tile_y);
                 let request = planner::OrderRequest {
                     units: units.clone(),
@@ -1178,9 +1168,9 @@ mod planned_actions {
                             OrderIntent::Build(build)
                                 if !queued_build_requirement_met(
                                     entities,
+                                    players,
                                     player,
                                     unit,
-                                    &faction_id,
                                     build.kind,
                                     replace_queued,
                                 ) =>
@@ -1842,16 +1832,19 @@ pub(in crate::game) fn artillery_point_fire_system(
 /// Check a future build against this worker's earlier build stages and completed structures.
 fn queued_build_requirement_met(
     entities: &EntityStore,
+    players: &[PlayerState],
     player: u32,
     worker: u32,
-    faction_id: &str,
     building: EntityKind,
     replace_queued: bool,
 ) -> bool {
+    let Some(owner) = players.iter().find(|p| p.id == player) else {
+        return false;
+    };
     let Some(entity) = entities.get(worker).filter(|e| e.owner == player) else {
         return false;
     };
-    if !rules::economy::can_build_for_faction(faction_id, entity.kind, building) {
+    if !rules::economy::can_build_for_faction(&owner.faction_id, entity.kind, building) {
         return false;
     }
     let mut available = world_query::completed_building_kinds(entities, player);
@@ -1869,7 +1862,7 @@ fn queued_build_requirement_met(
                 }),
         );
     }
-    rules::economy::build_requirement_met_for_faction(faction_id, building, &available)
+    owner.meets_build_requirements(building, &available)
 }
 
 /// Issue a build order under the "reserve on arrival" model. Validates intent, emits
@@ -1919,7 +1912,11 @@ fn order_build(
     }
 
     let owned = world_query::completed_building_kinds(entities, player);
-    if !rules::economy::build_requirement_met_for_faction(&faction_id, building, &owned) {
+    if !players
+        .iter()
+        .find(|p| p.id == player)
+        .is_some_and(|owner| owner.meets_build_requirements(building, &owned))
+    {
         notice(events, player, "Requirement not met");
         return;
     }

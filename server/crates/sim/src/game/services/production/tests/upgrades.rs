@@ -103,3 +103,36 @@ fn riflemen_produced_after_panzerfausts_research_remain_unarmed() {
         None
     );
 }
+
+#[test]
+fn fortifications_unlocks_only_after_all_600_research_ticks() {
+    let map = flat_map(24);
+    let mut entities = EntityStore::new();
+    let (x, y) = footprint_center(&map, EntityKind::TrainingCentre, 10, 10);
+    let centre = entities
+        .spawn_building(1, EntityKind::TrainingCentre, x, y, true)
+        .unwrap();
+    entities
+        .get_mut(centre)
+        .unwrap()
+        .push_research(ResearchItem {
+            upgrade: UpgradeKind::Fortifications,
+            progress: 0,
+            total: 600,
+            paid: true,
+        });
+    let mut players = vec![player(1), player(2)];
+    for _ in 0..599 {
+        tick_production(&map, &mut entities, &mut players);
+    }
+    assert!(!players[0].has_build_upgrade(EntityKind::TankTrap));
+    tick_production(&map, &mut entities, &mut players);
+    for kind in [
+        EntityKind::TankTrap,
+        EntityKind::BarbedWire,
+        EntityKind::ObservationPost,
+    ] {
+        assert!(players[0].has_build_upgrade(kind));
+        assert!(!players[1].has_build_upgrade(kind));
+    }
+}

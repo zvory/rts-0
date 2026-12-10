@@ -832,7 +832,9 @@ fn worker_can_queue_32_defenses_but_rejects_the_33rd() {
             })
             .collect();
 
-        apply(&map, &mut entities, pending);
+        let mut players = vec![player_state(1), player_state(2)];
+        players[0].upgrades.insert(UpgradeKind::Fortifications);
+        apply_with_players(&map, &mut entities, &mut players, pending);
 
         let queue = entities.get(worker).unwrap().queued_orders();
         assert_eq!(queue.len(), 32, "{building:?} queue must cap at 32");

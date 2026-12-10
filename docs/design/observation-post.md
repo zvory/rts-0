@@ -4,7 +4,7 @@
 
 The user approved the canvas-tower appearance and authorized implementation and merge after
 specifying the final cost and construction duration. Final name: **Observation Post**. Kriegsia
-workers build it from the **basic structures** menu, after a completed **Training Centre**.
+workers build it from the **basic structures** menu, after a completed **Training Centre** and **Fortifications** research.
 Description: "Reveals a circular area through buildings. Fragile, unarmed observation tower."
 
 It trades resources and a vulnerable fixed position for map awareness. Enemy fire can remove
@@ -19,7 +19,7 @@ its vision cheaply; it has no weapon, production, research, resource storage, au
 | Sight | 30-tile circular radius centered on the post; sees through buildings |
 | Placement/collision | 2x2 tiles; ordinary land-building validation and ground blocking |
 | Appearance | Approved thin steel tower, rough plank deck, team-tinted canvas; about 5 tiles tall |
-| Prerequisite | Completed Training Centre |
+| Prerequisite | Completed Training Centre and Fortifications research |
 | Builder/menu | Kriegsia Worker, basic structures (default grid key S) |
 
 Routine lifecycle defaults follow existing non-producing worker buildings: normal construction,
