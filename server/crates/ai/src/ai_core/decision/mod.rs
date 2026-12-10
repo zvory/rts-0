@@ -979,6 +979,13 @@ where
     frontal_exclusions.extend(route_line_reserved.iter().copied());
     // Raid responders, sentries and units stepping out of reach are home defense's.
     frontal_exclusions.extend(memory.raid_defense.reserved());
+    // Jeff's AI V1.1 (`scoutmeet`): its scout's Scout Car scouts while the push waits.
+    if is_jeff_v1_1(profile.id)
+        && jeff_v1_1::scout::meet_on()
+        && !jeff_v1_1::scout::meet_only()
+    {
+        frontal_exclusions.extend(memory.jeff_v1_1.scout.unit);
+    }
     // Jeff's AI V1.1 (`tankgroup`) sends its spare Tanks to the launched push together.
     let keep_home = frontal::push_keep_home(observation, memory);
     actions.mark("production");

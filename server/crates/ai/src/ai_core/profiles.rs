@@ -548,7 +548,10 @@ pub(crate) fn is_live_jeff(id: &str) -> bool {
 /// natural's gun defense against early Machine Gunner pushes (`natguns`, `jeff_v1_1::nat_guns`),
 /// the drop of repeated holds that change nothing (`dedupe`, `live::dedupe`), and the first push as
 /// most of the army (`masspush`, `jeff_v1_1::mass_push`: vs Eco AI 80-19-21 -> 98-4-18, Pressure AI
-/// +0.08, Rush AI -0.01 on main 77df9d1df).
+/// +0.08, Rush AI -0.01 on main 77df9d1df), and the Scout Car meeting and leading the launched push
+/// with care (`scoutmeet`, `scoutcare`, `meetonly`, `jeff_v1_1::scout`: it leads 53% of the launched
+/// push's decisions, was 19%; vs Eco AI -0.004, Pressure AI -0.025, Rush AI +0.014, all noise, on
+/// main 3a0f79060).
 /// Every other V1.1 switch stays off.
 const JEFF_V1_1_FEATURES: &str = "meth,earlyrifles,factoryfirst,natforward,natsupport,tankcharge,\
 surplus,committed,tankraid,scout,smokecover,raidcar,raidwindow,deny,tankplus,base3,tug,tug2,mghome,\
@@ -558,7 +561,7 @@ thirdguard,noschoneraid,southhold,keepspotter,natclear,resume,spareworker,keepgu
 ncskipguards,sitewalk,stations,pushstation,wayhalf,riflestations,natseat,siteclear,openfight,\
 breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,fieldgate,mm,\
 standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
-dedupe,masspush";
+dedupe,masspush,scoutmeet,scoutcare,meetonly";
 /// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
 const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over
