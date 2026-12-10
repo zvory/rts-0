@@ -91,6 +91,16 @@ const COMBAT_SOUNDS = Object.freeze({
   },
 });
 
+const ROCKET_LAUNCH_SOUND = Object.freeze({
+  id: "combat_rocket_launch_01",
+  priority: 3.5,
+  gain: MORTAR_LAUNCH_GAIN,
+  cooldownMs: 0,
+  pitchVariance: 0.045,
+  toneVarianceDb: 1.7,
+  gainVarianceDb: 1,
+});
+
 const POSITIONAL_EVENT_SOUNDS = Object.freeze({
   [EVENT.MORTAR_LAUNCH]: {
     id: "combat_mortar_launch_04",
@@ -263,26 +273,21 @@ export class MatchCombatAudio {
     if (ev?.e === EVENT.ARTILLERY_TARGET || ev?.e === EVENT.ARTILLERY_INCOMING) {
       this._scheduleArtilleryLanding(ev);
     }
-    const spec = POSITIONAL_EVENT_SOUNDS[ev.e];
+    const spec = ev.e === EVENT.MORTAR_LAUNCH && ev.rocket === true
+      ? ROCKET_LAUNCH_SOUND
+      : POSITIONAL_EVENT_SOUNDS[ev.e];
     if (!spec) return;
     const pos = positionalEventSoundPosition(ev, this.state);
     if (!pos) return;
     const from = typeof ev.from === "number" ? this.state.entityById(ev.from) : null;
     const category = from && audioSelfOwner(this.state, from.owner, this.controlPolicy) ? "combat_self" : "combat_other";
-    const opts = {
-      x: pos.x,
-      y: pos.y,
-      category,
-      priority: spec.priority,
-      gain: spec.gain,
-    };
-    if (typeof spec.cooldownMs === "number") opts.cooldownMs = spec.cooldownMs;
-    if (typeof spec.pitchVariance === "number") opts.pitchVariance = spec.pitchVariance;
-    if (spec.panzerfaustDedup) {
+    const { id, panzerfaustDedup, ...playback } = spec;
+    const opts = { ...playback, x: pos.x, y: pos.y, category };
+    if (panzerfaustDedup) {
       const dedupKey = panzerfaustFeedbackDedupKey(ev.e, pos.x, pos.y, category);
       if (dedupKey) opts.dedupKey = dedupKey;
     }
-    this.audio.play(spec.id, opts);
+    this.audio.play(id, opts);
   }
 
   _scheduleArtilleryLanding(ev) {
