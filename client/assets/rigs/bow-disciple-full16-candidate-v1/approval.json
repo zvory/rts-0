@@ -25,7 +25,15 @@
     "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-neutral.png": "71c1e509cdb08dd8132231dc8985657976e86e358073017744bd1ed104131256",
     "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-paint.png": "0fcb6d5835bd71a240a59465fbe7cabaf4d73f7b2b0a99ec034104124ef5a1f1",
     "client/assets/rigs/bow-disciple-full16-candidate-v1/generated/registration.json": "235913c4bf7e8808e166417c65bf6720caddb5efa15698d4925e642182a589c8",
-    "client/src/renderer/rigs/bow_full16_candidate_metadata.js": "4eafb21836ee2002c9264a8bad0ffea38e86ca26cf074ebff0d86de7c42c40d3"
+    "client/src/renderer/rigs/bow_full16_candidate_metadata.js": "0420392aedf47871c794f2f1c4913ff64f5167e6c128ff5f56fff2e3c0bfd469"
   },
-  "provenance": "Original candidate paths, prompts, sources and corrective selections are retained unchanged."
+  "provenance": "Original candidate paths, prompts, sources and corrective selections are retained unchanged.",
+  "shadowSizeApproval": {
+    "approvedAt": "2026-12-10",
+    "userQuote": "A 40% smaller is right, and then let’s get that merged.",
+    "linearScale": 0.6,
+    "scope": "Uniform XYZ scaling of all posed body, limb and yumi proxy centers and sizes about the existing ground anchor; sprite art, registration, opacity and sunlight unchanged.",
+    "reviewEvidence": "/tmp/bow-shadow-size-review/bow-shadow-size-comparison.png",
+    "reviewSha256": "2929de7476d943a3a74da8cecc400b01f37e60675ecea31cd372d4c86312074e"
+  }
 }
