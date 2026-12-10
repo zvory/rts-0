@@ -137,3 +137,18 @@ try {
   'a missing selected page fails rather than drawing page zero with incompatible metadata');
  renderer.destroy();
 } finally {restorePixi();}
+const {createMinimapAnimation}=await import('../../client/src/renderer/rigs/minimap_animation.js');
+const minimap=createMinimapAnimation();
+assert.equal(minimap.parts('bow_novice').length,160);
+for(let d=0;d<16;d++){
+ const facing=-Math.PI/2+d*Math.PI/8,e={id:8100+d,kind:'bow_novice',owner:1,x:400,y:300,state:'idle',facing,weaponFacing:facing};
+ minimap.beginFrame([e],{},0);
+ const part=minimap.layers(e)[0].part;
+ assert.equal(part,`page:${Math.floor(d/4)}:frame:${(d%4)*10}`);
+ const icon=liveUnitIconMarkupFor(e.kind,{minimapPart:part});
+ assert(icon.includes(`page-${Math.floor(d/4)}-fixed.png`)&&icon.includes(`page-${Math.floor(d/4)}-paint.png`));
+}
+const drawing={id:9000,kind:'bow_novice',owner:1,x:400,y:300,state:'idle',targetId:99,facing:-Math.PI/2};
+minimap.beginFrame([drawing],{},1000);assert.equal(minimap.layers(drawing)[0].part,'page:0:frame:5');
+minimap.beginFrame([drawing],{},1480);assert.equal(minimap.layers(drawing)[0].part,'page:0:frame:7','minimap retains the target-acquisition draw clock');
+minimap.destroy();

@@ -450,6 +450,8 @@ Raster rig workflow:
   Bow Novices use the approved sixteen-heading, 160-frame family in both graphics settings;
   Lab overrides remain independent. Their HUD portraits composite separate fixed/paint images
   with the actual page dimensions rather than assuming a one-row, stacked-paint strip.
+  Minimap layers identify both page and frame, preserving all sixteen headings and the
+  per-unit target-acquisition draw clock.
 - PNG-backed units are defined by `renderer/rigs/raster_rig_definitions.js`, frame-strip metadata,
   or `renderer/rigs/*_png_atlas.js`, then routed through `png_routing.js`, `png_runtime.js`, and the
   shared rig animation sampler. Raster-native metadata owns anchors, animation bindings, semantic

@@ -28,7 +28,9 @@ export function liveUnitIconMarkupFor(kind, { teamColor = "#0072b2", minimapPart
   const rankedKey = liveFrameStripKeyForEntity({ kind, daoMaster: daoMaster || minimapPart?.startsWith("master:") });
   const rigKey = kind === KIND.PANZERFAUST
     ? (minimapPart?.startsWith("unloaded-frame:") ? KIND.RIFLEMAN : LOADED_RIFLEMAN_RIG_KEY) : rankedKey;
-  const strip = LIVE_FRAME_STRIPS.get(rigKey);
+  const family = LIVE_FRAME_STRIPS.get(rigKey);
+  const pageIndex = Number(minimapPart?.match(/^page:(\d+):/)?.[1] || 0);
+  const strip = family?.directionalStrips?.[pageIndex] || family;
   if (strip) {
     const frameIndex = minimapPart?.includes("frame:") ? Number(minimapPart.split(":").at(-1)) : (strip.idleFrame || 0);
     const columns = strip.frameColumns || strip.frameCount;
