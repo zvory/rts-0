@@ -8,6 +8,7 @@ fn observation_post_build_order_requires_completed_training_centre() {
         .expect("worker should spawn");
     let mut players = vec![player_state(1), player_state(2)];
 
+    players[0].upgrades.insert(UpgradeKind::Fortifications);
     let locked_events = apply_with_players(
         &map,
         &mut entities,
@@ -62,6 +63,34 @@ fn observation_post_build_order_requires_completed_training_centre() {
     let total = centre.construction.as_ref().unwrap().total;
     centre.set_construction_progress(total);
     centre.advance_construction();
+    players[0].upgrades.clear();
+    // Completing the building alone no longer unlocks defensive structures.
+    for building in [
+        EntityKind::ObservationPost,
+        EntityKind::TankTrap,
+        EntityKind::BarbedWire,
+    ] {
+        for queued in [false, true] {
+            apply_with_players(
+                &map,
+                &mut entities,
+                &mut players,
+                vec![(
+                    1,
+                    SimCommand::Build {
+                        units: vec![worker],
+                        building,
+                        tile_x: 6,
+                        tile_y: 6,
+                        queued,
+                    },
+                )],
+            );
+            assert!(matches!(entities.get(worker).unwrap().order(), Order::Idle));
+            assert!(entities.get(worker).unwrap().queued_orders().is_empty());
+        }
+    }
+    players[0].upgrades.insert(UpgradeKind::Fortifications);
     let unlocked_events = apply_with_players(
         &map,
         &mut entities,
@@ -116,6 +145,26 @@ fn observation_post_construction_charges_on_arrival_and_uses_spec_build_time() {
     fog.recompute(&[1, 2], &entities, &map);
     let mut active_sites = BTreeSet::new();
 
+    crate::game::services::construction::construction_system(
+        &map,
+        &mut entities,
+        &mut players,
+        &mut events,
+        &fog,
+        &mut active_sites,
+    );
+
+    assert_eq!(players[0].steel, steel_before);
+    assert!(!entities
+        .iter()
+        .any(|entity| entity.kind == EntityKind::ObservationPost));
+    assert!(matches!(entities.get(worker).unwrap().order(), Order::Idle));
+
+    players[0].upgrades.insert(UpgradeKind::Fortifications);
+    entities
+        .get_mut(worker)
+        .unwrap()
+        .set_order(Order::build(EntityKind::ObservationPost, 6, 6));
     crate::game::services::construction::construction_system(
         &map,
         &mut entities,

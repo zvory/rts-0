@@ -79,3 +79,38 @@ visuals.destroy();
 assert.equal(destroyed, allocations);
 assert.equal(textureDestroyed, 1);
 console.log("disciple_projectile_contracts: frozen endpoints, release timing, bounded pool, fixed-cost shimmer, teardown passed");
+
+const launch = { x: 20, y: -10 };
+let resolves = 0;
+const frozenVisuals = new DiscipleProjectileVisuals({
+  pixi: { Sprite },
+  layer: { addChild() {} },
+  trackAsset: (id, promise) => { loading = promise; },
+  loadTexture: async () => ({ width: 128, height: 13, destroy() {} }),
+});
+const unexpectedResolver = () => { throw Error("resolved an arrow outside its first visible frame"); };
+frozenVisuals.update([arrow], 1100, g, null, unexpectedResolver);
+await loading;
+frozenVisuals.update([arrow], 1099, g, null, unexpectedResolver);
+frozenVisuals.update([arrow], 1100, g, null, () => { resolves++; return launch; });
+assert.equal(frozenVisuals.sprites[0].position.x, launch.x);
+frozenVisuals.update([{ ...arrow }], 1200, g, null, unexpectedResolver);
+assert.equal(frozenVisuals.sprites[0].position.x, sampleDiscipleFlight(arrow, 1200, launch).x);
+assert.equal(resolves, 1, "candidate launch is frozen once across worker packets");
+assert.equal(sampleDiscipleFlight({ ...arrow, daoOrigin: null }, 1200, launch), null);
+frozenVisuals.update([{ ...arrow, daoOrigin: null }], 1200, g, null, unexpectedResolver);
+frozenVisuals.update([arrow], 1200, g, null, () => null);
+frozenVisuals.update([{ ...arrow }], 1210, g, null, unexpectedResolver);
+assert.equal(frozenVisuals.sprites[0].position.x, sampleDiscipleFlight(arrow, 1210).x,
+  "late sprite availability cannot snap a visible fallback arrow");
+
+const shortVolley = Array.from({ length: DISCIPLE_PROJECTILE_LIMIT }, (_, i) => ({
+  ...arrow, from: i + 100, targetPos: { x: 25, y: 20 }, createdAt: 2000,
+}));
+frozenVisuals.update(shortVolley, 2100, g, null, () => null);
+const following = { ...arrow, createdAt: 2080 };
+frozenVisuals.update([...shortVolley, following], 2180, g, null, () => launch);
+assert.equal(frozenVisuals.sprites[0].position.x, launch.x,
+  "finished shots still present in the worker packet cannot fill the launch cache");
+frozenVisuals.destroy();
+console.log("disciple_projectile_contracts: launch registration, fallback, and volley turnover passed");

@@ -19,6 +19,7 @@ pub enum UpgradeKind {
     Methamphetamines,
     Panzerfausts,
     Entrenchment,
+    Fortifications,
     AntiTankGunUnlock,
     ArtilleryUnlock,
     BallisticTables,
@@ -42,6 +43,7 @@ impl UpgradeKind {
         Self::Methamphetamines,
         Self::Panzerfausts,
         Self::Entrenchment,
+        Self::Fortifications,
         Self::AntiTankGunUnlock,
         Self::ArtilleryUnlock,
         Self::BallisticTables,
@@ -65,6 +67,7 @@ impl UpgradeKind {
             Self::Methamphetamines => "methamphetamines",
             Self::Panzerfausts => "panzerfausts",
             Self::Entrenchment => "entrenchment",
+            Self::Fortifications => "fortifications",
             Self::AntiTankGunUnlock => "anti_tank_gun_unlock",
             Self::ArtilleryUnlock => "artillery_unlock",
             Self::BallisticTables => "ballistic_tables",
@@ -224,6 +227,7 @@ impl FromStr for AbilityKind {
 
 pub const METHAMPHETAMINES_UPGRADE: &str = UpgradeKind::Methamphetamines.stable_id();
 pub const PANZERFAUSTS_UPGRADE: &str = UpgradeKind::Panzerfausts.stable_id();
+pub const FORTIFICATIONS_UPGRADE: &str = UpgradeKind::Fortifications.stable_id();
 pub const ENTRENCHMENT_UPGRADE: &str = UpgradeKind::Entrenchment.stable_id();
 pub const ANTI_TANK_GUN_UNLOCK_UPGRADE: &str = UpgradeKind::AntiTankGunUnlock.stable_id();
 pub const ARTILLERY_UNLOCK_UPGRADE: &str = UpgradeKind::ArtilleryUnlock.stable_id();
@@ -430,7 +434,7 @@ const LEGACY_ANTI_TANK_GUN_UNLOCK: UpgradeCatalogEntry = UpgradeCatalogEntry {
     researched_at: EntityKind::EngineeringComplex,
 };
 
-const DEFAULT_UPGRADES: [UpgradeCatalogEntry; 11] = [
+const DEFAULT_UPGRADES: [UpgradeCatalogEntry; 12] = [
     UpgradeCatalogEntry {
         kind: UpgradeKind::Methamphetamines,
         researched_at: EntityKind::TrainingCentre,
@@ -441,6 +445,10 @@ const DEFAULT_UPGRADES: [UpgradeCatalogEntry; 11] = [
     },
     UpgradeCatalogEntry {
         kind: UpgradeKind::Entrenchment,
+        researched_at: EntityKind::TrainingCentre,
+    },
+    UpgradeCatalogEntry {
+        kind: UpgradeKind::Fortifications,
         researched_at: EntityKind::TrainingCentre,
     },
     UpgradeCatalogEntry {
@@ -1141,12 +1149,13 @@ pub fn ability_cost_for_carrier(kind: AbilityKind, carrier: EntityKind) -> Resou
 }
 
 pub fn upgrade_definition(kind: UpgradeKind) -> UpgradeCatalogEntry {
-    let [methamphetamines, panzerfausts, entrenchment, artillery_unlock, ballistic_tables, tank_unlock, mortar_autocast, smoke_plus, scout_plane_unlock, rockets, tank_plus] =
+    let [methamphetamines, panzerfausts, entrenchment, fortifications, artillery_unlock, ballistic_tables, tank_unlock, mortar_autocast, smoke_plus, scout_plane_unlock, rockets, tank_plus] =
         DEFAULT_UPGRADES;
     match kind {
         UpgradeKind::Methamphetamines => methamphetamines,
         UpgradeKind::Panzerfausts => panzerfausts,
         UpgradeKind::Entrenchment => entrenchment,
+        UpgradeKind::Fortifications => fortifications,
         UpgradeKind::AntiTankGunUnlock => LEGACY_ANTI_TANK_GUN_UNLOCK,
         UpgradeKind::BallisticTables => ballistic_tables,
         UpgradeKind::TankUnlock => tank_unlock,

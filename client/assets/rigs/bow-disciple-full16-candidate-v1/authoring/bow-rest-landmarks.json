@@ -1,0 +1,1125 @@
+{
+  "description": "Manually inspected source-cell arrow rest at front of bow grip, not upper wooden limb. Source coordinates reconstructed from unmodified packed views; all 160 heading/pose combinations, including moving Haste fire. Candidate measurements, not appearance approval.",
+  "frames": {
+    "release0:N": {
+      "point": [
+        248.12494451261873,
+        204.81273119742195
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:N": {
+      "point": [
+        150.48598488861285,
+        197.22071692212143
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:NNE": {
+      "point": [
+        274.5581908818852,
+        170.51388098340658
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:NNE": {
+      "point": [
+        145.58938193253775,
+        198.94690966268874
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:NE": {
+      "point": [
+        316.59950935928293,
+        155.54053836031846
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:NE": {
+      "point": [
+        153.88678235618013,
+        208.57406052456082
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:ENE": {
+      "point": [
+        332.56938652883696,
+        218.0201100268814
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:ENE": {
+      "point": [
+        186.13031527405394,
+        222.3429262362112
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:E": {
+      "point": [
+        369.2413896302718,
+        204.7586103697282
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:E": {
+      "point": [
+        199.96348629768667,
+        187.04371078869036
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:ESE": {
+      "point": [
+        353.3396220496811,
+        233.56069825970474
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:ESE": {
+      "point": [
+        237.37322258629771,
+        192.67446849044853
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:SE": {
+      "point": [
+        309.17786622308563,
+        266.0282603659544
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:SE": {
+      "point": [
+        238.76611466416685,
+        214.2500890821656
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:SSE": {
+      "point": [
+        268.40149170222253,
+        285.9408098375436
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:SSE": {
+      "point": [
+        278.4439845333052,
+        202.66804640008436
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:S": {
+      "point": [
+        295.6425320449665,
+        181.25339959243829
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:S": {
+      "point": [
+        280.9783690027383,
+        220.43049580971794
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:SSW": {
+      "point": [
+        317.59131291113135,
+        185.982590012077
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:SSW": {
+      "point": [
+        283.019569109217,
+        229.25651156050935
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:SW": {
+      "point": [
+        103.15825362956207,
+        168.7769438517336
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:SW": {
+      "point": [
+        251.41137566534934,
+        236.11258081979142
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:WSW": {
+      "point": [
+        93.18666685074194,
+        150.2568892079527
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:WSW": {
+      "point": [
+        254.0,
+        239.82128871431763
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:W": {
+      "point": [
+        121.49148250217993,
+        183.87374667054212
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:W": {
+      "point": [
+        255.22651217382563,
+        237.37580521879013
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:WNW": {
+      "point": [
+        134.8567810855978,
+        182.10312322832254
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:WNW": {
+      "point": [
+        150.39515800217725,
+        243.1042558616529
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:NW": {
+      "point": [
+        146.12481183924035,
+        172.35240989903153
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:NW": {
+      "point": [
+        156.71117241284423,
+        222.4651034460132
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release0:NNW": {
+      "point": [
+        180.38294459480852,
+        188.8934037175532
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "release1:NNW": {
+      "point": [
+        143.64167745568486,
+        216.16391406326466
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:N": {
+      "point": [
+        214.96945875474663,
+        198.38165267464322
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:N": {
+      "point": [
+        214.66809331231696,
+        182.7378985994142
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:N": {
+      "point": [
+        201.92352967119047,
+        166.1203631483883
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:N": {
+      "point": [
+        194.65288233443562,
+        187.63356364375727
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:N": {
+      "point": [
+        204.83689962575696,
+        175.92914869014933
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:N": {
+      "point": [
+        283.2339980375029,
+        166.63317533436222
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:N": {
+      "point": [
+        279.32431538465187,
+        157.02323626344938
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:N": {
+      "point": [
+        345.8702677687637,
+        218.1728991785297
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:NNE": {
+      "point": [
+        235.0675916519148,
+        189.8509419174485
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:NNE": {
+      "point": [
+        184.43466500221126,
+        196.3330327834288
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:NNE": {
+      "point": [
+        220.02815610449116,
+        196.47865377634963
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:NNE": {
+      "point": [
+        204.21240958195713,
+        206.44271019250704
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:NNE": {
+      "point": [
+        194.36621856048492,
+        169.41604510054165
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:NNE": {
+      "point": [
+        274.8104548311703,
+        169.82136239826184
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:NNE": {
+      "point": [
+        284.72342897823944,
+        149.65805548849283
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:NNE": {
+      "point": [
+        283.4148981237189,
+        122.64891063225966
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:NE": {
+      "point": [
+        241.802107281462,
+        185.56206893368375
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:NE": {
+      "point": [
+        221.73832328032717,
+        162.83928105770133
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:NE": {
+      "point": [
+        209.54699159208042,
+        178.44828559805097
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:NE": {
+      "point": [
+        202.96643210615892,
+        187.50351840761613
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:NE": {
+      "point": [
+        234.98365141080626,
+        164.00575353630705
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:NE": {
+      "point": [
+        270.50234221585885,
+        180.5735741005881
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:NE": {
+      "point": [
+        300.2033238218422,
+        137.0632251103365
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:NE": {
+      "point": [
+        319.6258220757735,
+        124.83650631524208
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:ENE": {
+      "point": [
+        251.0,
+        169.6172891472425
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:ENE": {
+      "point": [
+        249.0923836044195,
+        137.83631073517282
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:ENE": {
+      "point": [
+        205.09176083075104,
+        178.4956371895131
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:ENE": {
+      "point": [
+        195.70492615277524,
+        218.87912576561646
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:ENE": {
+      "point": [
+        256.6833514924365,
+        146.90098059157174
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:ENE": {
+      "point": [
+        285.46613684360875,
+        138.4724581990279
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:ENE": {
+      "point": [
+        326.4550439710449,
+        151.14440766080565
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:ENE": {
+      "point": [
+        325.8440470917541,
+        154.8741511664169
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:E": {
+      "point": [
+        240.0,
+        192.12686136173716
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:E": {
+      "point": [
+        241.80167847289803,
+        141.81636511075584
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:E": {
+      "point": [
+        233.0563843149017,
+        155.64390302666752
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:E": {
+      "point": [
+        275.58778487756217,
+        158.4580218315797
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:E": {
+      "point": [
+        237.07243261801247,
+        144.44396680952474
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:E": {
+      "point": [
+        302.18117037774493,
+        152.4109983321955
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:E": {
+      "point": [
+        347.4037391148461,
+        170.4563070910362
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:E": {
+      "point": [
+        485.2406222357405,
+        210.70823405019183
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:ESE": {
+      "point": [
+        239.0,
+        192.9081982869734
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:ESE": {
+      "point": [
+        268.5066001266951,
+        161.42557953122807
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:ESE": {
+      "point": [
+        301.0226662962619,
+        164.81075646922073
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:ESE": {
+      "point": [
+        261.39618180439146,
+        177.36865457671271
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:ESE": {
+      "point": [
+        246.22110551626744,
+        168.9212731101575
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:ESE": {
+      "point": [
+        304.4793849483306,
+        170.90033629873582
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:ESE": {
+      "point": [
+        359.5931644000676,
+        198.40683559993238
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:ESE": {
+      "point": [
+        362.37700751911945,
+        183.13017763115576
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:SE": {
+      "point": [
+        269.34333905882124,
+        195.30131501177195
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:SE": {
+      "point": [
+        243.4203671314749,
+        204.48362695372143
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:SE": {
+      "point": [
+        267.055742065502,
+        170.83706165468644
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:SE": {
+      "point": [
+        280.53636499307373,
+        191.8345430124673
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:SE": {
+      "point": [
+        249.68686479335997,
+        172.9023328923866
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:SE": {
+      "point": [
+        300.6723956586809,
+        187.78968781437436
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:SE": {
+      "point": [
+        312.2762739809423,
+        202.96496802541031
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:SE": {
+      "point": [
+        326.8369796852214,
+        196.7825648069489
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:SSE": {
+      "point": [
+        276.7302857888466,
+        185.71923789640917
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:SSE": {
+      "point": [
+        288.93120206171125,
+        219.0335890042066
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:SSE": {
+      "point": [
+        278.61194335941894,
+        201.41351505047137
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:SSE": {
+      "point": [
+        271.2522637602905,
+        227.44683073559338
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:SSE": {
+      "point": [
+        326.1372009463341,
+        171.45119621466375
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:SSE": {
+      "point": [
+        274.294427206214,
+        210.75559495722518
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:SSE": {
+      "point": [
+        306.28871418864367,
+        242.8366401087191
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:SSE": {
+      "point": [
+        325.00447122567937,
+        195.65815004632506
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:S": {
+      "point": [
+        298.2808059476391,
+        213.6488575878277
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:S": {
+      "point": [
+        278.8372639142959,
+        155.98703409975155
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:S": {
+      "point": [
+        285.6414032412332,
+        213.33985019735744
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:S": {
+      "point": [
+        291.16955157328084,
+        209.43209080009845
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:S": {
+      "point": [
+        284.437361623855,
+        174.20195776859617
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:S": {
+      "point": [
+        233.50831495154398,
+        259.7050691047507
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:S": {
+      "point": [
+        203.65679574417106,
+        246.82099468021383
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:S": {
+      "point": [
+        476.28223275523453,
+        223.58490555429324
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:SSW": {
+      "point": [
+        290.1401854724685,
+        198.91121844153443
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:SSW": {
+      "point": [
+        288.85323575750994,
+        166.53587930779182
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:SSW": {
+      "point": [
+        229.6479539324763,
+        195.4614664172907
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:SSW": {
+      "point": [
+        245.52732581368147,
+        204.33441804716443
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:SSW": {
+      "point": [
+        283.4511422868596,
+        173.62935011606808
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:SSW": {
+      "point": [
+        206.93848686962252,
+        226.4785838399104
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:SSW": {
+      "point": [
+        190.63398751398896,
+        231.93588633017418
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:SSW": {
+      "point": [
+        174.6425062224322,
+        210.19901742281016
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:SW": {
+      "point": [
+        264.28107971569455,
+        203.43026235102832
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:SW": {
+      "point": [
+        299.734559734103,
+        206.14642414864244
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:SW": {
+      "point": [
+        217.80366149088914,
+        199.4192976182583
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:SW": {
+      "point": [
+        250.66509190337192,
+        225.61557294044627
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:SW": {
+      "point": [
+        304.90480804330224,
+        221.8331718484422
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:SW": {
+      "point": [
+        201.5266291746767,
+        189.6697698565271
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:SW": {
+      "point": [
+        175.48370054071933,
+        200.56484898439084
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:SW": {
+      "point": [
+        158.0763271524237,
+        198.1526543048474
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:WSW": {
+      "point": [
+        256.8017783511682,
+        209.20711340467273
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:WSW": {
+      "point": [
+        313.7369648546944,
+        206.47933440077017
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:WSW": {
+      "point": [
+        188.02901445982792,
+        243.8935054619379
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:WSW": {
+      "point": [
+        242.31732817626323,
+        223.23799613219742
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:WSW": {
+      "point": [
+        279.81739060411076,
+        234.69217503342276
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:WSW": {
+      "point": [
+        200.8622295960551,
+        192.6012835355309
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:WSW": {
+      "point": [
+        148.71166379503725,
+        172.47853771817623
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:WSW": {
+      "point": [
+        129.42032039616726,
+        169.3886356313916
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:W": {
+      "point": [
+        257.7961657824919,
+        224.2482380636407
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:W": {
+      "point": [
+        254.3233184977396,
+        219.8666936404735
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:W": {
+      "point": [
+        214.23135219816072,
+        243.1998041711388
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:W": {
+      "point": [
+        229.164508842969,
+        241.89054518889537
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:W": {
+      "point": [
+        231.74913593203985,
+        218.20619503883302
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:W": {
+      "point": [
+        178.04509311134362,
+        173.18125595097897
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:W": {
+      "point": [
+        150.32139839869353,
+        163.27036936974883
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:W": {
+      "point": [
+        181.47982129096138,
+        203.70095401315479
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:WNW": {
+      "point": [
+        242.83486549365034,
+        212.63534208213986
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:WNW": {
+      "point": [
+        219.85366883973325,
+        183.08944806622208
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:WNW": {
+      "point": [
+        161.6513212203973,
+        229.06016278947953
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:WNW": {
+      "point": [
+        227.5851186992179,
+        208.81531293430174
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:WNW": {
+      "point": [
+        190.92186967528778,
+        183.4281132856331
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:WNW": {
+      "point": [
+        175.995484339647,
+        149.95169118495048
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:WNW": {
+      "point": [
+        162.67151513234387,
+        143.6631200549944
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:WNW": {
+      "point": [
+        113.3837907768631,
+        147.42704001417434
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:NW": {
+      "point": [
+        202.29986657573568,
+        209.27925282411982
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:NW": {
+      "point": [
+        218.14199943811536,
+        214.73962405181967
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:NW": {
+      "point": [
+        179.65922252476997,
+        230.39468696858992
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:NW": {
+      "point": [
+        214.09198251892047,
+        179.4253748795415
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:NW": {
+      "point": [
+        205.57266496318317,
+        183.4902313861261
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:NW": {
+      "point": [
+        185.12202294526867,
+        140.9785030823533
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:NW": {
+      "point": [
+        188.04402254088347,
+        120.43395395339462
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:NW": {
+      "point": [
+        153.19285318147294,
+        147.655700817008
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "idle:NNW": {
+      "point": [
+        230.6091023435486,
+        190.82730703064587
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run0:NNW": {
+      "point": [
+        207.24435813232157,
+        187.71091577314883
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run1:NNW": {
+      "point": [
+        160.10015433653194,
+        182.40052655993256
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run2:NNW": {
+      "point": [
+        232.64422030022283,
+        162.36595220696023
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "run3:NNW": {
+      "point": [
+        195.02061489235018,
+        167.53122027161814
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw0:NNW": {
+      "point": [
+        200.47399146326742,
+        134.6121547553173
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw1:NNW": {
+      "point": [
+        213.9790235495921,
+        133.82919176096442
+      ],
+      "uncertaintyAtlasPixels": 3
+    },
+    "draw2:NNW": {
+      "point": [
+        179.83460515943045,
+        177.84986707259574
+      ],
+      "uncertaintyAtlasPixels": 3
+    }
+  }
+}

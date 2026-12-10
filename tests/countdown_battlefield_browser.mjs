@@ -23,11 +23,11 @@ const browser = await puppeteer.launch({ executablePath: chrome, headless: "new"
   args: ["--no-sandbox", "--window-size=1440,900"], defaultViewport: { width: 1440, height: 900, deviceScaleFactor: 1 } });
 const sessions = [];
 
-async function openClient(name, { holdAsset = false, deviceScaleFactor = 1 } = {}) {
+async function openClient(name, { holdAsset = false, deviceScaleFactor = 1, viewport } = {}) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
-  if (deviceScaleFactor !== 1) {
-    await page.setViewport({ width: 1300, height: 900, deviceScaleFactor });
+  if (viewport || deviceScaleFactor !== 1) {
+    await page.setViewport({ width: 1300, height: 900, ...viewport, deviceScaleFactor });
   }
   const hostThrottle = Number(process.env.RTS_COUNTDOWN_HOST_CPU_THROTTLE) || 1;
   if (name === "countdown-host" && hostThrottle > 1) {
@@ -288,8 +288,11 @@ async function inspectStarted(client, { screenshot = false } = {}) {
 try {
   // Two ordinary humans; one asset stays unavailable beyond the three-second deadline.
   const room = `client-smoke-countdown-${Date.now()}`;
-  const host = await openClient("countdown-host");
-  const guest = await openClient("countdown-guest", { holdAsset: true });
+  // Two software WebGL contexts share CI GPU time. Keep this deadline test at
+  // desktop 720p; solo coverage below retains the larger fractional-DPR surface.
+  const viewport = { width: 1280, height: 720 };
+  const host = await openClient("countdown-host", { viewport });
+  const guest = await openClient("countdown-guest", { holdAsset: true, viewport });
   // Keep the server gate independent from the bounded real-asset delay.
   await guest.page.evaluate(() => { globalThis.__countdownHoldReady = true; });
   await join(host, room);
@@ -327,7 +330,7 @@ try {
     globalThis.__beforeCountdownResize = { owner, world: owner.battlefield,
       renderer: owner.renderer, surface: owner.countdownSurface, workerCount: __countdownWorkers.length };
   });
-  await host.page.setViewport({ width: 1400, height: 860, deviceScaleFactor: 1 });
+  await host.page.setViewport({ width: 1240, height: 680, deviceScaleFactor: 1 });
   await host.page.waitForFunction(() => __countdownLog.loadReadiness.some(entry => entry.ready === false), { timeout });
   await waitForPreparation(host, 2);
   const resized = await host.page.evaluate(() => {
@@ -340,7 +343,7 @@ try {
   assert.ok(resized.sameOwner && resized.sameWorld && resized.sameRenderer && resized.sameSurface,
     'viewport-only preparation retains the frozen world, renderer and surface');
   assert.equal(resized.workerCount, resized.previousWorkers, 'viewport resize creates no replacement WebGL context');
-  assert.deepEqual(resized.dimensions, { width: 1400, height: 860 });
+  assert.deepEqual(resized.dimensions, { width: 1240, height: 680 });
   await guest.released;
   await waitForPreparation(guest);
   assert.ok(guest.assetGate.releasedAt >= checkAt, "real asset stayed delayed beyond the three-second countdown");

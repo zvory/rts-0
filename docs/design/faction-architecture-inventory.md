@@ -120,7 +120,7 @@ APIs.
 Workers can place Resource Depot and Supply Depot immediately, and can place Pump Jacks contextually on
 live oil patches with no tech requirement. Barracks requires a completed Resource Depot; Training
 Centre requires a completed Resource Depot and Barracks; Engineering Complex, Factory, and Gun Works require a
-completed Resource Depot and Training Centre; Tank Trap and Barbed Wire require a completed Training Centre. Resource
+completed Resource Depot and Training Centre; Tank Trap and Barbed Wire require a completed Training Centre and Fortifications research. Resource
 Depot trains Workers. Barracks trains Riflemen immediately and Machine
 Gunners after the Training Centre requirement is met. Factory trains Scout Cars immediately,
 Command Cars once an Engineering Complex is complete, and Tanks after Tank Production research. Gun Works

@@ -231,7 +231,7 @@ fn print_client_config(indent: &str) {
             ","
         };
         println!(
-            "{indent}    \"{}\": {{\"footW\":{},\"footH\":{},\"sight\":{},\"cost\":{{\"steel\":{},\"oil\":{}}},\"buildTicks\":{}}}{comma}",
+            "{indent}    \"{}\": {{\"footW\":{},\"footH\":{},\"sight\":{},\"cost\":{{\"steel\":{},\"oil\":{}}},\"buildTicks\":{},\"upgradeRequires\":{}}}{comma}",
             def.kind.stable_id(),
             def.stats.foot_w,
             def.stats.foot_h,
@@ -239,6 +239,7 @@ fn print_client_config(indent: &str) {
             def.stats.cost_steel,
             def.stats.cost_oil,
             def.stats.build_ticks,
+            json_string_or_null(rts_rules::economy::required_build_upgrade(def.kind).map(|u| u.stable_id())),
         );
     }
     println!("{indent}  }},");
@@ -644,6 +645,15 @@ fn print_upgrades(indent: &str) {
         balance::METHAMPHETAMINES_COST_STEEL,
         balance::METHAMPHETAMINES_COST_OIL,
         balance::METHAMPHETAMINES_RESEARCH_TICKS,
+        None,
+        true,
+    );
+    print_upgrade(
+        indent,
+        faction::FORTIFICATIONS_UPGRADE,
+        balance::FORTIFICATIONS_COST_STEEL,
+        balance::FORTIFICATIONS_COST_OIL,
+        balance::FORTIFICATIONS_RESEARCH_TICKS,
         None,
         true,
     );

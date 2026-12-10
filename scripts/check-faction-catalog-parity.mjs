@@ -260,6 +260,7 @@ const EXPECTED_UNIT_STAT_FIELDS = Object.freeze([
   "supply",
 ]);
 const EXPECTED_BUILDING_STAT_FIELDS = Object.freeze([
+  "upgradeRequires",
   "buildTicks",
   "cost",
   "footH",
@@ -718,6 +719,7 @@ for (const [kind, expected] of Object.entries(rustClientConfig.buildingStats)) {
   assert.equal(clientStats.sight, expected.sight, `${kind} sight mirrors Rust rules`);
   assert.deepEqual(clientStats.cost, expected.cost, `${kind} cost mirrors Rust rules`);
   assert.equal(clientStats.buildTicks, expected.buildTicks, `${kind} build ticks mirror Rust rules`);
+  assert.equal(clientStats.upgradeRequires ?? null, expected.upgradeRequires, `${kind} build upgrade mirrors Rust rules`);
 }
 
 assert.deepEqual(
@@ -766,6 +768,7 @@ const clientUpgradeResearchTicks = {
   [UPGRADE.METHAMPHETAMINES]: METHAMPHETAMINES_RESEARCH_TICKS,
   [UPGRADE.PANZERFAUSTS]: PANZERFAUSTS_RESEARCH_TICKS,
   [UPGRADE.ENTRENCHMENT]: ENTRENCHMENT_RESEARCH_TICKS,
+  [UPGRADE.FORTIFICATIONS]: UPGRADES[UPGRADE.FORTIFICATIONS].researchTicks,
   [UPGRADE.ARTILLERY_UNLOCK]: ARTILLERY_UNLOCK_RESEARCH_TICKS,
   [UPGRADE.BALLISTIC_TABLES]: BALLISTIC_TABLES_RESEARCH_TICKS,
   [UPGRADE.TANK_UNLOCK]: TANK_UNLOCK_RESEARCH_TICKS,

@@ -275,7 +275,7 @@ pub(super) fn faction_page(w: &Wiki, f: &Value) {
             fmt(nz(bv, "hp")),
             s(bv, "footW"),
             s(bv, "footH"),
-            w.links(&strs(bv, "requires")),
+            building_requirements(w, bv).unwrap_or_else(|| "—".into()),
         );
     }
     h.push_str("</tbody></table>");
@@ -721,6 +721,18 @@ pub(super) fn unit_page(w: &Wiki, u: &Value) {
 
 // ---------------------------------------------------------------- building
 
+fn building_requirements(w: &Wiki, building: &Value) -> Option<String> {
+    let mut requirements: Vec<_> = strs(building, "requires")
+        .iter()
+        .map(|id| w.link(id))
+        .collect();
+    let upgrade = s(building, "upgradeRequires");
+    if !upgrade.is_empty() {
+        requirements.push(w.link_kind("research", &upgrade));
+    }
+    (!requirements.is_empty()).then(|| requirements.join(", "))
+}
+
 pub(super) fn building_page(w: &Wiki, bv: &Value) {
     let id = s(bv, "id");
     let file = format!("building-{id}.html");
@@ -744,14 +756,7 @@ pub(super) fn building_page(w: &Wiki, bv: &Value) {
             "Build time",
             w.coded(&key, "stats.build_ticks", w.u.secs(nz(bv, "buildTicks"))),
         ),
-        field(
-            "Requires",
-            if strs(bv, "requires").is_empty() {
-                String::new()
-            } else {
-                w.links(&strs(bv, "requires"))
-            },
-        ),
+        field("Requires", building_requirements(w, bv).unwrap_or_default()),
         field("Built by", {
             let builders: Vec<String> = factions
                 .iter()
@@ -988,6 +993,15 @@ pub(super) fn research_page(w: &Wiki, r: &Value) {
     for u in w.list("units") {
         if s(u, "upgradeRequires") == id && playable(w, &s(u, "id")) {
             unlocks.push(format!("{} (unit)", w.link(&s(u, "id"))));
+        }
+    }
+    for building in w.list("buildings") {
+        let building_id = s(building, "id");
+        if s(building, "upgradeRequires") == id && playable(w, &building_id) {
+            unlocks.push(format!(
+                "{} (building)",
+                w.link_kind("building", &building_id)
+            ));
         }
     }
     for a in w.list("abilities") {

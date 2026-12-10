@@ -161,11 +161,31 @@ function buttonSlots(card) {
   assert.equal(buildCard.slots[6].commandId, kriegsiaCommandId("build", KIND.BARBED_WIRE));
   assert.equal(buildCard.slots[6].label, "Barbed Wire");
   assert.equal(buildCard.slots[7].hotkey, "X");
+  for (const index of [4, 6, 7]) {
+    assert.equal(buildCard.slots[index].enabled, false);
+    assert.match(buildCard.slots[index].title, /Requires Fortifications/);
+  }
+
   assert.equal(
     buildCard.slots.some((slot) => slot?.commandId === kriegsiaCommandId("build", KIND.PUMP_JACK)),
     true,
     "Engineers can place Pump Jacks",
   );
+  const fortifiedContext = {
+    playerId: 1, selection: [worker], commandCardMode: "workerBuild",
+    resources: { steel: 1000, oil: 1000 }, upgrades: [UPGRADE.FORTIFICATIONS],
+    playerHasCompleteKind: () => true, groupCooldownClocks: () => [],
+  };
+  const fortifiedCard = buildCommandCardDescriptors(fortifiedContext);
+  for (const index of [4, 6, 7]) assert.equal(fortifiedCard.slots[index].enabled, true);
+
+  const afterCentreLost = { ...fortifiedContext, playerHasCompleteKind: (kind) => kind !== KIND.TRAINING_CENTRE };
+  const lockedBeforeResearch = buildCommandCardDescriptors({ ...afterCentreLost, upgrades: [] });
+  const lockedAfterResearch = buildCommandCardDescriptors(afterCentreLost);
+  assert.equal(lockedBeforeResearch.slots[7].title, "Requires Fortifications");
+  assert.equal(lockedAfterResearch.slots[7].title, "Requires Training Centre");
+  assert.notEqual(lockedBeforeResearch.signature, lockedAfterResearch.signature);
+
   const advancedKinds = [KIND.ENGINEERING_COMPLEX, KIND.STEELWORKS, KIND.FACTORY];
   assert(!buildCard.slots.some((slot) => advancedKinds.includes(slot?.intent?.building)));
   const advancedCard = buildCommandCardDescriptors({
@@ -355,8 +375,9 @@ function buttonSlots(card) {
   assert.equal(constructionCard.slots[8]?.commandId, "construction.cancel");
 }
 
-for (const [kind, upgrade] of [
-  [KIND.TRAINING_CENTRE, UPGRADE.ENTRENCHMENT],
+for (const [kind, upgrade, slotIndex] of [
+  [KIND.TRAINING_CENTRE, UPGRADE.ENTRENCHMENT, 2],
+  [KIND.TRAINING_CENTRE, UPGRADE.FORTIFICATIONS, 3],
   [KIND.ENGINEERING_COMPLEX, UPGRADE.TANK_UNLOCK],
 ]) {
   const unfinishedResearchBuilding = {
@@ -377,6 +398,7 @@ for (const [kind, upgrade] of [
   const research = constructionCard.slots.find((slot) => slot?.id === `research:${upgrade}`);
   assert.equal(constructionCard.kind, "construction");
   assert.equal(research?.enabled, true, `${kind} accepts research while under construction`);
+  if (slotIndex !== undefined) assert.equal(research.slotIndex, slotIndex);
   assert.deepEqual(research?.intent, {
     type: "research",
     upgrade,

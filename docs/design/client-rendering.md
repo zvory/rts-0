@@ -892,3 +892,20 @@ strip to resolve the ground anchor. The authoritative position, selection geomet
 and collision size stay unchanged. The hold has no drawn-bow shadow proxy, so
 the Lab override suppresses both the native shadow and the default GPU proxy. The source, exact prompt, pose guide, approval hash and
 rebuild commands are in the asset README.
+
+### Bow full16 candidate sole and arrow registration
+
+The Lab-only `bow-full16-candidate` family preserves all source alpha, including
+bow limbs below the feet. Its `poseGeometry.soleByFrame` source-body landmarks
+register the sole to the unchanged selection oval bottom; full alpha bounds remain
+for culling and bar placement. Model shadow proxies receive the same registration.
+`bowRestByFrame` records manually inspected source-cell arrow rests at the front
+of the bow grip in all ten poses across all sixteen headings, including run poses
+for Haste moving fire. The renderer
+transforms the current rest with the same sprite offset, rig scale and upright
+projection, then freezes it using a stable shot key while the arrow is displayed. If the
+source is unavailable when flight first becomes visible, the legacy origin is
+frozen instead. The cache follows the bounded set of rendered arrows. Flight
+duration still uses the original snapshot distance; simulation and damage remain
+unchanged. Landmark uncertainty remains candidate measurement, not appearance
+approval. Default Bow Disciple art and other projectile families keep their routing.
