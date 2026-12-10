@@ -310,7 +310,7 @@ export function buildUnitCard(ctx, selection) {
   const signature =
     `units|${unitIds.join(".")}|target:${commandTargetSig(ctx.commandTarget)}|` +
     `|setup:${setupGunIds.join(".")}|` +
-    `|lookout:${(ctx.selection || []).map((e) => e.observationPost).join(".")}|abilities:${abilityAffordances.map((affordance) =>
+    `|abilities:${abilityAffordances.map((affordance) =>
       `${affordance.definition.ability}:${affordance.unlocked ? 1 : 0}:${affordance.affordable ? 1 : 0}:` +
       `${affordance.depletedCount}:` +
       `${affordance.remainingUsesTotal ?? ""}:` +
@@ -417,7 +417,7 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
       const def = researchDefinition(upgrade, ctx.upgrades, ctx.currentEntities || ctx.entities || ctx.selection, ctx.playerId);
       return `${upgrade}:${(ctx.upgrades || []).includes(upgrade)}:${researchAvailability(ctx, upgrade, resources, isOwn)}:${target?.id ?? ""}:${def.cost.steel}:${def.cost.oil}:${def.researchTicks}`;
     }).join(",") +
-    `|abilities:${abilityAffordances.map((affordance) =>
+    `|lookout:${(ctx.selection || []).map((e) => e.observationPost).join(".")}|abilities:${abilityAffordances.map((affordance) =>
       `${affordance.definition.ability}:${affordance.unlocked ? 1 : 0}:` +
       `${affordance.affordable ? 1 : 0}:${affordance.readyIds.join(".")}`,
     ).join("|")}` +
