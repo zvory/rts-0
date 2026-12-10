@@ -8,7 +8,7 @@ import {frameStripFrameIndex} from '../../client/src/renderer/rigs/frame_strip_r
 import {frameStripShadowOverrides} from '../../client/src/renderer/frame_strip_shadow_overrides.js';
 const override=getVisualProfile('bow-full16-candidate').frameStripOverrides[0];
 assert.equal(override.directionalStrips,STRIPS);
-assert(!STRIPS.includes(createLiveFrameStrips().get('bow_novice')),'candidate remains Lab-only');
+assert.equal(createLiveFrameStrips().get('bow_novice').directionalStrips, STRIPS, 'approved family is the default production route');
 const entry={directionalPages:STRIPS.map(strip=>({strip}))},reachable=new Set();
 for(let d=0;d<16;d++){
  const facing=-Math.PI/2+d*Math.PI/8,entity={id:1,kind:'bow_novice',x:400,y:300,facing,weaponFacing:facing,state:'idle'},selected=selectFrameStripPage(entry,entity),strip=selected.strip,instance={strip};
@@ -28,11 +28,11 @@ for(const strip of STRIPS){assert(strip.frameWidth*strip.frameColumns<=2048);ass
 const audit=JSON.parse(fs.readFileSync(new URL('../../client/assets/rigs/bow-disciple-full16-candidate-v1/generated/registration.json',import.meta.url)));
 assert.equal(audit.frames.length,160);assert(audit.maxAlphaError<2/255);assert.equal(audit.frames.filter(x=>x.canonical).length,12);
 for(const d of [8,9,12,13,14,15])assert(audit.frames.find(f=>f.phase==='release0'&&f.heading===['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][d]).source.includes('heading-defect-cutout'),'mixed release selection retains original correct cells');
-console.log('Bow full16 candidate: Lab isolation, all headings, four run poses, draw/release feedback, model shadows and bounded atlases passed.');
+console.log('Approved Bow full16: historical Lab profile, all headings, four run poses, draw/release feedback, model shadows and bounded atlases passed.');
 
 const {frameStripSpriteOffset}=await import('../../client/src/renderer/rigs/frame_strip_runtime.js');
 const {infantryGroundAnchor}=await import('../../client/src/renderer/rigs/infantry_ground_alignment.js');
-const {candidateBowLaunchOrigin}=await import('../../client/src/renderer/rigs/bow_candidate_launch_origin.js');
+const {bowLaunchOrigin}=await import('../../client/src/renderer/rigs/bow_launch_origin.js');
 const {uprightBodyCorners,projectRendererWorldPoint}=await import('../../client/src/renderer/upright_unit_sprite.js');
 const {tiltScreen}=await import('../../client/src/camera_tilt.js');
 const {sampleDiscipleFlight}=await import('../../client/src/renderer/disciple_projectiles.js');
@@ -52,7 +52,7 @@ for(const strip of STRIPS)for(let frame=0;frame<40;frame++){
   };
   const flash={daoOrigin:e,targetPos:{x:500,y:300},createdAt:0,weaponKind:'disciple_arrow'};
   const renderer={_mapTiltDegrees:tilt,world:{scale:{x:1},x:0,y:0},app:{renderer:{screen:{width:1200,height:900}}}};
-  const origin=candidateBowLaunchOrigin(renderer,instance);
+  const origin=bowLaunchOrigin(renderer,instance);
   assert(origin&&Number.isFinite(origin.x)&&Number.isFinite(origin.y));
   const rest=strip.poseGeometry.bowRestByFrame[frame];
   const expected={x:instance.container.x+((rest[0]-128)*strip.worldScale+offset.x)*scale,y:instance.container.y+((rest[1]-224)*strip.worldScale+offset.y)*scale};
@@ -62,10 +62,78 @@ for(const strip of STRIPS)for(let frame=0;frame<40;frame++){
   assert(Math.abs(projected.y-foot.y-(expected.y-instance.container.y)/foot.depth)<1e-8,
    'arrow rest projects to the same screen offset as the moving upright sprite');
   instance.container.visible=false;
-  assert.equal(candidateBowLaunchOrigin(renderer,instance),null,'hidden pooled rigs cannot supply an origin');
+  assert.equal(bowLaunchOrigin(renderer,instance),null,'hidden pooled rigs cannot supply an origin');
   assert.deepEqual(sampleDiscipleFlight(flash,100,origin)?.x,origin.x,'release starts at bow rest');
   const endAt=100+100/.65;
   assert(Math.abs(sampleDiscipleFlight(flash,endAt,origin).x-500)<1e-8,'visual offset preserves original flight arrival time');
  }
 }
-console.log('Bow candidate: semantic soles and source bow rests across 16 headings, 160 poses, scale/tilt and original flight timing passed.');
+console.log('Approved Bow: semantic soles and source bow rests across 16 headings, 160 poses, scale/tilt and original flight timing passed.');
+
+// Exercise the production route with no visual profile, including every texture page and shadow.
+const {liveFrameStripEntryFor,liveFrameStripTextureKey,selectLiveFrameStrip}=await import('../../client/src/renderer/rigs/frame_strip_routing.js');
+const {liveUnitIconMarkupFor}=await import('../../client/src/renderer/rigs/unit_icon_sources.js');
+const textures=new Map(STRIPS.map((strip,index)=>[liveFrameStripTextureKey('bow_novice',strip,index),{page:index}]));
+const production={_liveFrameStripsByKind:createLiveFrameStrips(),_liveFrameStripTextures:textures,
+ _rigRenderContextFor:()=>({now:0}),_frameStripMovementVisual:()=>({moving:false}),
+ _liveRigPools:{liveUnitRigs:new Map()}};
+assert.equal(liveFrameStripEntryFor(production,'bow_novice').directionalPages.length,4);
+for(let d=0;d<16;d++){
+ const facing=-Math.PI/2+d*Math.PI/8,entity={id:71,kind:'bow_novice',x:400,y:300,facing,weaponFacing:facing,state:'idle'};
+ const page=selectLiveFrameStrip(production,entity,{});
+ assert.equal(page.strip,STRIPS[Math.floor(d/4)]);
+ assert.equal(page.texture.page,Math.floor(d/4));
+ const shadow=frameStripShadowOverrides(production,[entity],new Map()).get(entity.id);
+ assert(shadow.volumes.length>=20,'normal route supplies posed model shadows without overrides');
+ assert.equal(shadow.facing,0);
+ assert(shadow.groundOffsetY>0);
+}
+for(const teamColor of ['#ffffff','#0072b2','#d55e00']){
+ const icon=liveUnitIconMarkupFor('bow_novice',{teamColor});
+ assert(icon.includes('page-0-fixed.png')&&icon.includes('page-0-paint.png'));
+ assert(icon.includes('width="2048"')&&icon.includes('height="1280"'));
+ assert(!icon.includes('wind-runtime-strip'));
+}
+const approval=JSON.parse(fs.readFileSync(new URL('../../client/assets/rigs/bow-disciple-full16-candidate-v1/approval.json',import.meta.url)));
+assert.equal(approval.userQuote,'That looks good, merge it.');
+const {createHash}=await import('node:crypto');
+for(const [path,sha]of Object.entries(approval.runtimeSha256))
+ assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../../'+path,import.meta.url))).digest('hex'),sha,'approval pins '+path);
+console.log('Approved Bow production: all sixteen default pages, no-profile shadows, team-painted HUD icons and immutable appearance hashes passed.');
+// A live fallback must not replace the shadow family selected by experimental rendering.
+const rifleman={id:72,kind:'rifleman',x:400,y:300,state:'idle',facing:0};
+const experimentalShadowStrip={...STRIPS[0],shadowVolumesByFrame:Array.from({length:40},()=>[{center:[123,0,10],size:[2,2,2]}])};
+const experimentalRenderer={...production,_experimentalRiflemanFrameStrip:()=>({strip:experimentalShadowStrip})};
+assert.equal(frameStripShadowOverrides(experimentalRenderer,[rifleman],new Map()).get(72).volumes[0].center[0],123,
+ 'experimental body/shadow family precedes the default live fallback');
+for(const enabled of [false,true]){
+ production._experimentalGraphicsEnabled=enabled;
+ assert.equal(selectLiveFrameStrip(production,{kind:'bow_novice',facing:Math.PI,state:'idle'},{}).strip,STRIPS[3],
+  'approved Bow default is independent of the graphics preference');
+}
+
+const page3key=liveFrameStripTextureKey('bow_novice',STRIPS[3],3);
+textures.delete(page3key);
+assert.equal(selectLiveFrameStrip(production,{kind:'bow_novice',facing:Math.PI,state:'idle'},{}).texture,undefined,
+ 'missing selected page remains missing rather than borrowing page zero');
+const {installFakePixi}=await import('./pixi_fakes.mjs');
+const {Renderer}=await import('../../client/src/renderer/index.js');
+const restorePixi=installFakePixi();
+try {
+ const parent={clientWidth:640,clientHeight:480,appendChild(view){view.parentNode=this;},removeChild(view){view.parentNode=null;}};
+ const renderer=await Renderer.create(parent);
+ renderer._map={tileSize:32};
+ for(const [index,strip]of STRIPS.entries())renderer._liveFrameStripTextures.set(liveFrameStripTextureKey('bow_novice',strip,index),PIXI.Texture.from('bow-page-'+index));
+ const entity={id:7301,kind:'bow_novice',owner:1,x:400,y:300,hp:48,maxHp:48,state:'idle',facing:Math.PI,weaponFacing:Math.PI};
+ const state={playerId:1,selection:new Set(),resources:{}};
+ for(const enabled of [false,true]){
+  renderer._experimentalGraphicsEnabled=enabled;
+  renderer._drawUnit(entity,new Map([[1,'#0072b2']]),state);
+  assert.equal(renderer._liveRigPools.liveUnitRigs.get(entity.id).strip,STRIPS[3],
+   'normal body rendering selects page three in both graphics settings with no Lab override');
+ }
+ renderer._liveFrameStripTextures.delete(liveFrameStripTextureKey('bow_novice',STRIPS[3],3));
+ assert.throws(()=>renderer._drawUnit(entity,new Map(),state),/missing live PNG frame-strip texture/,
+  'a missing selected page fails rather than drawing page zero with incompatible metadata');
+ renderer.destroy();
+} finally {restorePixi();}

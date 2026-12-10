@@ -428,12 +428,16 @@ WSW, WNW and SE have different extent residuals.
 records every direction; `integration.json` records the authorized Lab-only scope and hashes.
 The integration request must not be relabeled as approval of exact model-size parity.
 
-### Bow sixteen-direction candidate Lab family
+### Approved Bow sixteen-direction family
 
 The `bow-full16-candidate` Lab profile and practice scenario retain the approved
 cardinal idle/run and full-draw sources while exposing 160 painted idle/run/draw/release
-cells across sixteen headings. Expanded views remain candidates and normal-match art
-is unchanged. The family uses source-resolution team materials, static model-derived
+cells across sixteen headings. After reviewing the actual Pixi run/turn/shoot WebM and
+Lab on 2026-12-10, the user approved the complete current family: “That looks good, merge it.”
+[The scoped approval record](../../client/assets/rigs/bow-disciple-full16-candidate-v1/approval.json)
+identifies the reviewed media and exact runtime hashes. All four pages now route normally for
+Bow Novices, independently of graphics settings or Lab overrides; future art requires new approval.
+Historical candidate paths and profiles remain as provenance. The family uses source-resolution team materials, static model-derived
 body normalization, shared runtime scale, renderer-owned oval-bottom registration and
 posed body/limb/segmented-yumi shadow volumes. Source annotations, exact generation and
 background-extraction provenance, per-cell selection hashes and model comparison

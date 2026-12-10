@@ -10,7 +10,7 @@ import {
   liveRigKeyForEntity,
   liveRigRoutePlanFor,
 } from "./rigs/live_routing.js";
-import { liveFrameStripFor, liveFrameStripKeyForEntity } from "./rigs/frame_strip_routing.js";
+import { liveFrameStripFor, liveFrameStripKeyForEntity, selectLiveFrameStrip } from "./rigs/frame_strip_routing.js";
 import { livePngRigAtlasFor } from "./rigs/png_routing.js";
 import { createRigRenderContext, sampleRigAnimationInto } from "./rigs/animation.js";
 import {
@@ -117,7 +117,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
   const frameStripKey = liveFrameStripKeyForEntity(e);
   let experimentalContext=this._experimentalGraphicsEnabled && !visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
   let familyMovement=null;
-  if(pools.visualFrameStrip?.directionalPages || this._experimentalGraphicsEnabled && (e.kind===KIND.WARRIOR||e.kind==='panzerfaust'||e.kind==='mortar_team'||e.kind==='anti_tank_gun')){
+  if(this._liveFrameStripsByKind?.get(frameStripKey)?.directionalStrips || pools.visualFrameStrip?.directionalPages || this._experimentalGraphicsEnabled && (e.kind===KIND.WARRIOR||e.kind==='panzerfaust'||e.kind==='mortar_team'||e.kind==='anti_tank_gun')){
     experimentalContext=experimentalContext||pools.renderContext||this._rigRenderContextFor?.(e,colorByOwner,state)||{};
     familyMovement=pools.renderContext?null:this._frameStripMovementVisual?.(e,state);
     if(familyMovement){experimentalContext.frameStripMoving=familyMovement.moving;experimentalContext.frameStripMovementActivity=familyMovement.activity;}
@@ -126,9 +126,12 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     || this._experimentalAntiTankFrameStrip?.(e,experimentalContext)
     || this._experimentalMortarFrameStrip?.(e,experimentalContext)
     || this._experimentalTankFrameStrip?.(e)
-    || this._experimentalRiflemanFrameStrip?.(e,experimentalContext) || null : null;
+    || this._experimentalRiflemanFrameStrip?.(e,experimentalContext)
+    || selectLiveFrameStrip(this,e,experimentalContext||{}) || null : null;
   const frameStrip = visualFrameStrip?.strip || (visualOverride ? null : liveFrameStripFor(this._liveFrameStripsByKind, frameStripKey));
-  const frameStripTexture = visualFrameStrip?.texture || this._liveFrameStripTextures?.get?.(frameStripKey) || null;
+  const frameStripTexture = visualFrameStrip
+    ? visualFrameStrip.texture
+    : this._liveFrameStripTextures?.get?.(frameStripKey) || null;
   if (frameStrip && !frameStripTexture) {
     throw new Error(`missing live PNG frame-strip texture for unit kind ${e.kind}`);
   }

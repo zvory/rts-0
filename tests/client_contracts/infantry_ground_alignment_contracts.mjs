@@ -114,7 +114,7 @@ const { frameStripShadowOverrides } = await import('../../client/src/renderer/fr
 const candidatePages = Array.from({ length: 4 }, (_, page) => ({
   strip: {
     unit: 'bow_novice',
-    bowFull16Candidate: true,
+    bowFull16: true,
     bowDiscipleGroundAlignment: true,
     uprightBillboard: true,
     fps: 5,
