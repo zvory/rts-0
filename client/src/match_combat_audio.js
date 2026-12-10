@@ -54,6 +54,11 @@ const COMBAT_SOUNDS = Object.freeze({
     priority: 2,
     gain: DISCIPLE_ATTACK_GAINS.combat_disciple_sword_stab_01,
   },
+  [KIND.BOW_NOVICE]: {
+    ids: ["combat_disciple_bow_launch_01"],
+    priority: 2,
+    gain: 1.6 * COMBAT_GAIN_SCALE,
+  },
   [KIND.TANK]: {
     ids: ["combat_tank_01"],
     priority: 4,
@@ -222,6 +227,7 @@ export class MatchCombatAudio {
     const kind = from?.kind || KIND.RIFLEMAN;
     const feedbackKind = attackFeedbackKind(kind, ev.weaponKind);
     if (!attackKindHasCombatSound(kind, ev.weaponKind)) return;
+    if (feedbackKind === KIND.BOW_NOVICE && !from) return;
     let spec = COMBAT_SOUNDS[feedbackKind];
     if (!spec) {
       spec = COMBAT_SOUNDS[KIND.RIFLEMAN];

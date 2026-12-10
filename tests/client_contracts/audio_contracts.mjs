@@ -575,6 +575,24 @@ assert(
   attacker.kind = KIND.MAGIC_ADEPT;
   target.kind = KIND.RIFLEMAN;
   assert(attack().id === "combat_disciple_sword_stab_01", "explicit sword hint keeps a pre-evolution attack from becoming an orb");
+  attacker.kind = KIND.BOW_NOVICE;
+  const bowRelease = attack(WEAPON_KIND.DISCIPLE_ARROW);
+  assert(bowRelease.id === "combat_disciple_bow_launch_01", "Bow Novice arrow fire plays the bowstring release");
+  assert(bowRelease.opts.x === 120 && bowRelease.opts.y === 180, "bow release originates at the shooter");
+  assert(bowRelease.opts.category === "combat_self", "own bow uses the self combat bus");
+  attacker.owner = 2;
+  combatAudio.playAttackSound({ e: EVENT.ATTACK, from: 11, to: 12 });
+  assert(plays.at(-1).id === bowRelease.id, "Bow Novice defaults to bow release when the weapon hint is absent");
+  assert(plays.at(-1).opts.category === "combat_other", "enemy bow uses the other combat bus");
+  assert(attack(WEAPON_KIND.DISCIPLE_ORB).id === "combat_disciple_orb_01", "explicit orb hint wins over a stale Bow Novice snapshot");
+  attacker.owner = 1;
+  attacker.kind = KIND.MAGIC_ADEPT;
+  assert(attack(WEAPON_KIND.DISCIPLE_ARROW).id === bowRelease.id, "explicit arrow hint wins over a newer evolved snapshot");
+  const beforeMissingShooter = plays.length;
+  entities.delete(11);
+  attack(WEAPON_KIND.DISCIPLE_ARROW);
+  assert(plays.length === beforeMissingShooter, "bow release is silent without a visible shooter");
+  entities.set(11, attacker);
   attacker.kind = KIND.WARRIOR;
   entities.delete(12);
   const missingTarget = attack();
@@ -589,7 +607,7 @@ assert(
   entities.clear();
   combatAudio.playAttackSound({ e: EVENT.ATTACK, from: 11, to: 12, weaponKind: WEAPON_KIND.DISCIPLE_ORB });
   assert(plays.length === before, "attack with no visible emitter or target stays silent");
-  for (const id of ["combat_disciple_orb_01", "combat_disciple_spear_01", "combat_disciple_sword_stab_01", "combat_disciple_sword_strike_01"]) {
+  for (const id of ["combat_disciple_bow_launch_01", "combat_disciple_orb_01", "combat_disciple_spear_01", "combat_disciple_sword_stab_01", "combat_disciple_sword_strike_01"]) {
     assert(SOUND_MANIFEST.some((entry) => entry.id === id && entry.category === "combat_other"), `${id} is available for decoding in the sound manifest`);
   }
   assert(combatAudio.missingCombatSoundKinds.size === 0, "Disciple cues never fall back to rifle sounds");
