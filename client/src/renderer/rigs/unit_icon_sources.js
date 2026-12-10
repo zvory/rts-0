@@ -37,13 +37,14 @@ export function liveUnitIconMarkupFor(kind, { teamColor = "#0072b2", minimapPart
     const frameX = strip.frameWidth * (frameIndex % columns);
     const frameY = strip.frameHeight * Math.floor(frameIndex / columns);
     if (strip.teamPaint?.baseImage) {
+      // The cardinal minimap transform is registered against the whole cell.
+      const bounds = strip.warAdeptCardinal && minimapPart ? null : strip.poseGeometry?.frameBounds?.[frameIndex];
       return composedRasterIconMarkup({
         source: "frame-strip", image: strip.image,
         sheetWidth: strip.frameWidth * columns,
         sheetHeight: strip.frameHeight * Math.ceil(strip.frameCount / columns),
-        fixedBounds: strip.poseGeometry?.frameBounds?.[frameIndex]
-          ? { x: strip.poseGeometry.frameBounds[frameIndex].x, y: strip.poseGeometry.frameBounds[frameIndex].y,
-              w: strip.poseGeometry.frameBounds[frameIndex].width, h: strip.poseGeometry.frameBounds[frameIndex].height }
+        fixedBounds: bounds
+          ? { x: bounds.x, y: bounds.y, w: bounds.width, h: bounds.height }
           : { x: 0, y: 0, w: strip.frameWidth, h: strip.frameHeight },
         teamTint: true, preserveTintAlpha: true, teamColor: tintColor,
         components: [

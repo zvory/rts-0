@@ -54,8 +54,16 @@ for (let direction = 0; direction < 4; direction++) {
   assert.equal(frameStripVisualFacing(idle, ready), 0);
   assert.equal(selectFrameStripPage(warFamily, ready, { frameStripMoving: true }).strip, WAR_PNG_FRAME_STRIP);
   assert.equal(selectFrameStripPage(warFamily, ready, {
-    recoilProgress: 1, recoilWeaponKind: "warrior_sword",
+    recoilProgress: 1, recoilPhase: 0.5, recoilWeaponKind: "warrior_sword",
   }).strip, WAR_PNG_FRAME_STRIP);
+  const recovery = { recoilProgress: 1, recoilPhase: WAR_PNG_FRAME_STRIP.firingFrameHoldPhase, recoilWeaponKind: "warrior_sword" };
+  assert.equal(selectFrameStripPage(warFamily, ready, recovery).strip, idle);
+  assert.equal(selectFrameStripPage(warFamily, ready, { ...recovery, frameStripMoving: true }).strip, WAR_PNG_FRAME_STRIP);
+  assert.equal(selectFrameStripPage(warFamily, ready, {
+    ...recovery, recoilPhase: 0.5, recoilWeaponKind: "disciple_orb",
+  }).strip, idle);
+  assert.match(liveUnitIconMarkupFor(KIND.WAR_ADEPT, { minimapPart: `page:0:frame:${direction + 4}` }),
+    /viewBox="-12\.8 -12\.8 537\.6 537\.6"/, "cardinal minimap poses keep the same crop and scale");
 }
 assert.equal(liveFrameStripFor(strips, liveFrameStripKeyForEntity({
   kind: KIND.WAR_ADEPT, daoMaster: true,

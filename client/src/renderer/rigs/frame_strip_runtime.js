@@ -197,7 +197,7 @@ function frameStripSetupFrameIndex(strip, entity, renderContext = {}, idleFrame 
   return setupFrames[index];
 }
 
-function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback = 0) {
+export function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback = 0) {
   const firingFrames = validFrameList(strip, strip?.firingFrames);
   if (firingFrames.length === 0) return null;
   const firingWeaponKinds = Array.isArray(strip?.firingWeaponKinds) ? strip.firingWeaponKinds : [];
@@ -498,7 +498,7 @@ function frameStripUsesMovementFrames(strip, entity, renderContext = null) {
   return setupState !== SETUP.DEPLOYED && setupState !== SETUP.SETTING_UP && setupState !== SETUP.TEARING_DOWN;
 }
 
-function frameStripEntityIsMoving(entity, renderContext = null) {
+export function frameStripEntityIsMoving(entity, renderContext = null) {
   if (entity?.state !== STATE.MOVE && entity?.state !== STATE.ATTACK && entity?.state !== STATE.IDLE) return false;
   if (typeof renderContext?.frameStripMoving === "boolean") return renderContext.frameStripMoving;
   if (Number.isFinite(renderContext?.frameStripMovementActivity)) {
