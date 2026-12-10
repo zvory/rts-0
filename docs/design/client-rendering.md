@@ -893,9 +893,9 @@ and collision size stay unchanged. The hold has no drawn-bow shadow proxy, so
 the Lab override suppresses both the native shadow and the default GPU proxy. The source, exact prompt, pose guide, approval hash and
 rebuild commands are in the asset README.
 
-### Bow full16 candidate sole and arrow registration
+### Bow full16 sole, arrow and model-shadow registration
 
-The Lab-only `bow-full16-candidate` family preserves all source alpha, including
+The approved production Bow family (also selected by `bow-full16-candidate`) preserves all source alpha, including
 bow limbs below the feet. Its `poseGeometry.soleByFrame` source-body landmarks
 register the sole to the unchanged selection oval bottom; full alpha bounds remain
 for culling and bar placement. Model shadow proxies receive the same registration.
@@ -908,4 +908,14 @@ source is unavailable when flight first becomes visible, the legacy origin is
 frozen instead. The cache follows the bounded set of rendered arrows. Flight
 duration still uses the original snapshot distance; simulation and damage remain
 unchanged. Landmark uncertainty remains candidate measurement, not appearance
-approval. Default Bow Disciple art and other projectile families keep their routing.
+approval. Other projectile families keep their routing.
+
+Every pose supplies 22 simplified world-oriented boxes from the same posed KinemIQ
+body and attached CC0 yumi used for the sprite guides: ten body/limb boxes and twelve
+separate bow-stave segments. They follow the body frame clock, scale and sole registration;
+the selection circle and authoritative position do not move. The GPU pass projects them
+using authored map sunlight, including terrain receivers, with no per-foot circles or
+replacement blob. The playable Bow practice scenario explicitly uses Classic
+lighting (`azimuthDegrees: 315`, `elevationDegrees: 35`, `warmth: 25`); its previous sunless embedded
+map disabled this pass. Sunless maps and the detailed-shadow opt-out retain the existing
+policy of disabling directional GPU unit shadows.
