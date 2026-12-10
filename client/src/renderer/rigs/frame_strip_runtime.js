@@ -1,4 +1,4 @@
-import { bowFull16CandidateFrame } from './bow_full16_candidate_animation.js';
+import { bowFull16Frame } from './bow_full16_animation.js';
 import { unitLoopFrame, unitFiringPhase } from "./unit_animation_timing.js";
 import {panzerfaustCardinalFrame} from './panzerfaust_cardinal_animation.js';
 import {supportRecoilOffset,supportRecoilGroundOffset} from './directional_support_recoil.js';
@@ -76,9 +76,9 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
   if (strip?.tankDirectionalParts) return tankEightDirection(entity.facing, strip.directional.directionCount);
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
-  if (strip?.bowFull16Candidate) {
+  if (strip?.bowFull16) {
     const context = typeof nowOrContext === "number" ? { now: nowOrContext } : renderContext;
-    return bowFull16CandidateFrame(animationState || {}, entity, context, strip);
+    return bowFull16Frame(animationState || {}, entity, context, strip);
   }
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;
   if (strip?.panzerfaustCardinalAnimation) return panzerfaustCardinalFrame(animationState || {strip}, entity, typeof nowOrContext === 'number' ? {now} : renderContext);

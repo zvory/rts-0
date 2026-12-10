@@ -12,10 +12,15 @@ import { WARRIOR_PNG_FRAME_STRIP } from "./warrior_png_strip.js";
 
 import {
   WIND_FRAME_STRIP_KEY, MAGIC_FRAME_STRIP_KEY, WAR_FRAME_STRIP_KEY,
-  BOW_NOVICE_PNG_FRAME_STRIP, WIND_PNG_FRAME_STRIP, MAGIC_PNG_FRAME_STRIP, WAR_PNG_FRAME_STRIP,
+  WIND_PNG_FRAME_STRIP, MAGIC_PNG_FRAME_STRIP, WAR_PNG_FRAME_STRIP,
   WIND_MASTER_FRAME_STRIP_KEY, MAGIC_MASTER_FRAME_STRIP_KEY, WAR_MASTER_FRAME_STRIP_KEY,
   WIND_MASTER_PNG_FRAME_STRIP, MAGIC_MASTER_PNG_FRAME_STRIP, WAR_MASTER_PNG_FRAME_STRIP,
 } from "./disciple_png_strips.js";
+
+import { STRIPS as BOW_PAGES } from "./bow_full16_candidate_metadata.js";
+import { selectFrameStripPage } from "./frame_strip_page_selection.js";
+
+export const BOW_APPROVED_FRAME_STRIP = Object.freeze({ ...BOW_PAGES[0], directionalStrips: BOW_PAGES });
 
 const LIVE_FRAME_STRIPS = Object.freeze([
   [KIND.MACHINE_GUNNER, MACHINE_GUNNER_PNG_FRAME_STRIP],
@@ -23,7 +28,7 @@ const LIVE_FRAME_STRIPS = Object.freeze([
   [KIND.RIFLEMAN, RIFLEMAN_PNG_FRAME_STRIP],
   [KIND.SCOUT_PLANE, SCOUT_PLANE_PNG_FRAME_STRIP],
   [KIND.WARRIOR, WARRIOR_PNG_FRAME_STRIP],
-  [KIND.BOW_NOVICE, BOW_NOVICE_PNG_FRAME_STRIP],
+  [KIND.BOW_NOVICE, BOW_APPROVED_FRAME_STRIP],
   [WIND_FRAME_STRIP_KEY, WIND_PNG_FRAME_STRIP],
   [MAGIC_FRAME_STRIP_KEY, MAGIC_PNG_FRAME_STRIP],
   [WAR_FRAME_STRIP_KEY, WAR_PNG_FRAME_STRIP],
@@ -78,4 +83,22 @@ function loadRawFrameStripTexture(pixi, strip) {
 
 function positiveDimension(value, fallback) {
   return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+// All production pages use the same tracked readiness barrier as single-strip units.
+export function liveFrameStripTextureKey(kind, strip, index = 0) {
+  return index === 0 ? kind : `${kind}:${strip.imageVersion || strip.image}`;
+}
+
+export function liveFrameStripEntryFor(renderer, key) {
+  const strip = liveFrameStripFor(renderer._liveFrameStripsByKind, key);
+  if (!strip) return null;
+  const pages = (strip.directionalStrips || [strip]).map((page, index) => ({
+    strip: page, texture: renderer._liveFrameStripTextures?.get(liveFrameStripTextureKey(key, page, index)),
+  }));
+  return pages.length === 1 ? pages[0] : { ...pages[0], directionalPages: pages };
+}
+
+export function selectLiveFrameStrip(renderer, entity, context) {
+  return selectFrameStripPage(liveFrameStripEntryFor(renderer, liveFrameStripKeyForEntity(entity)), entity, context);
 }

@@ -445,6 +445,13 @@ Raster rig workflow:
 - Lab frame-strip previews may declare `suppressRocketRack: true` to hide the legacy overhead
   loaded-rocket overlay while displaying their own registered static rack. This is scoped to
   the active Lab override and does not change gameplay, projectile feedback, or normal routing.
+- Production frame strips may declare `directionalStrips`. Every page participates in live-asset
+  readiness, then body and model-shadow rendering select the same page on the current pose clock.
+  Bow Novices use the approved sixteen-heading, 160-frame family in both graphics settings;
+  Lab overrides remain independent. Their HUD portraits composite separate fixed/paint images
+  with the actual page dimensions rather than assuming a one-row, stacked-paint strip.
+  Minimap layers identify both page and frame, preserving all sixteen headings and the
+  per-unit target-acquisition draw clock.
 - PNG-backed units are defined by `renderer/rigs/raster_rig_definitions.js`, frame-strip metadata,
   or `renderer/rigs/*_png_atlas.js`, then routed through `png_routing.js`, `png_runtime.js`, and the
   shared rig animation sampler. Raster-native metadata owns anchors, animation bindings, semantic
