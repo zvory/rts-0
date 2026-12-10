@@ -381,6 +381,7 @@ impl Game {
                     y: entry.y,
                     footprint: entry.footprint.iter().map(|&(tx, ty)| [tx, ty]).collect(),
                     observed_tick: entry.observed_tick,
+                    observation_post: entry.observation_post,
                 };
                 match views.iter_mut().find(|existing| existing.id == view.id) {
                     Some(existing) if view.observed_tick > existing.observed_tick => {

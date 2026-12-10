@@ -747,6 +747,12 @@ Machine-gunner prone frames and the final two authored deployment frames retain 
 
 ### Observation Post
 
+A Kriegsia Resource Depot uses one shared atlas for the prepared roof and the completed steel
+lookout. Both variants use the same ground origin and runtime team tint. The visible or
+last-seen `observationPost` flag selects the completed art.
+
+The standalone fixture retains its original render path.
+
 The approved Observation Post uses a fixed-color PNG layer plus shaded grayscale canvas paint
 multiplied by the owner team color. The 2x2 plot contains a slender tower approximately 5.3 tiles tall.
 Its packed anchor and uniform doubled scale retain the approved SW view. Physical render height is

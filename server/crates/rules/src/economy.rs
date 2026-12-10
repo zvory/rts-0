@@ -222,7 +222,8 @@ mod tests {
             &[
                 EntityKind::Worker,
                 EntityKind::SteelMine,
-                EntityKind::PumpJack
+                EntityKind::PumpJack,
+                EntityKind::ObservationPost,
             ]
         );
         assert_eq!(trainable_units(EntityKind::Zamok), &[EntityKind::Golem]);

@@ -17,6 +17,7 @@ import { buildingRigDefinitionFor } from "./rigs/building_routing.js";
 import {
   buildingPngRigAtlasFor,
   tankTrapAtlasVariant,
+  resourceDepotLookoutAtlas,
   experimentalTankTrapReady,
   buildingPngRigKey,
   buildingPngRigDefinitionFor,
@@ -107,7 +108,11 @@ export function _drawBuilding(e, colorByOwner, state) {
   const basePngAtlas = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
     ? null
     : buildingPngRigAtlasFor(this._buildingPngRigAtlasesByKind, pngKey);
-  const pngAtlas = useExperimentalTrap && basePngAtlas ? tankTrapAtlasVariant(basePngAtlas, e.id) : basePngAtlas;
+  let pngAtlas = basePngAtlas;
+  if (basePngAtlas && useExperimentalTrap) pngAtlas = tankTrapAtlasVariant(basePngAtlas, e.id);
+  if (basePngAtlas && pngKey === KIND.RESOURCE_DEPOT && e.observationPost === true) {
+    pngAtlas = resourceDepotLookoutAtlas(basePngAtlas);
+  }
   const pngAtlasTexture = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
     ? null
     : this._buildingPngRigAtlasTextures?.get?.(pngKey) ?? null;

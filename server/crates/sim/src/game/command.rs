@@ -388,7 +388,11 @@ impl SimCommand {
                 },
             },
             protocol::Command::Train { building, unit } => match unit.parse::<EntityKind>() {
-                Ok(unit) if unit.is_unit() || unit.is_resource_extractor() => {
+                Ok(unit)
+                    if unit.is_unit()
+                        || unit.is_resource_extractor()
+                        || unit == EntityKind::ObservationPost =>
+                {
                     SimCommand::Train { building, unit }
                 }
                 _ => SimCommand::Rejected {

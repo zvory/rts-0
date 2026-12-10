@@ -153,15 +153,13 @@ function buttonSlots(card) {
   assert.equal(buildCard.slots[1].hotkey, "W");
   assert.equal(buildCard.slots[2].commandId, kriegsiaCommandId("build", KIND.BARRACKS));
   assert.equal(buildCard.slots[2].hotkey, "E");
-  assert.equal(buildCard.slots[4].commandId, kriegsiaCommandId("build", KIND.OBSERVATION_POST));
-  assert.equal(buildCard.slots[4].label, "Observation Post");
-  assert.equal(buildCard.slots[4].hotkey, "S");
+  assert.equal(buildCard.slots[4], null);
   assert.equal(buildCard.slots[7].commandId, kriegsiaCommandId("build", KIND.TANK_TRAP));
   assert.equal(buildCard.slots[7].label, "Tank Trap");
   assert.equal(buildCard.slots[6].commandId, kriegsiaCommandId("build", KIND.BARBED_WIRE));
   assert.equal(buildCard.slots[6].label, "Barbed Wire");
   assert.equal(buildCard.slots[7].hotkey, "X");
-  for (const index of [4, 6, 7]) {
+  for (const index of [6, 7]) {
     assert.equal(buildCard.slots[index].enabled, false);
     assert.match(buildCard.slots[index].title, /Requires Fortifications/);
   }
@@ -177,7 +175,7 @@ function buttonSlots(card) {
     playerHasCompleteKind: () => true, groupCooldownClocks: () => [],
   };
   const fortifiedCard = buildCommandCardDescriptors(fortifiedContext);
-  for (const index of [4, 6, 7]) assert.equal(fortifiedCard.slots[index].enabled, true);
+  for (const index of [6, 7]) assert.equal(fortifiedCard.slots[index].enabled, true);
 
   const afterCentreLost = { ...fortifiedContext, playerHasCompleteKind: (kind) => kind !== KIND.TRAINING_CENTRE };
   const lockedBeforeResearch = buildCommandCardDescriptors({ ...afterCentreLost, upgrades: [] });
@@ -347,6 +345,39 @@ function buttonSlots(card) {
   assert.equal(resourceDepotCard.slots[1].contextIntent, null);
   assert.equal(resourceDepotCard.slots[1].autobuildIndicatorCount, 1);
   assert.match(resourceDepotCard.slots[1].title, /Automatically builds for free/);
+  const lookoutContext = {
+    playerId: 1,
+    selection: [resourceDepot],
+    resources: { steel: 100, oil: 0, supplyUsed: 0, supplyCap: 20 },
+    upgrades: [UPGRADE.FORTIFICATIONS],
+    playerHasCompleteKind: () => true,
+  };
+  const available = buildCommandCardDescriptors(lookoutContext);
+  assert.equal(available.slots[6].commandId, kriegsiaCommandId("train", KIND.OBSERVATION_POST));
+  assert.equal(available.slots[6].hotkey, "Z");
+  assert.deepEqual(available.slots[6].cost, { steel: 100, oil: 0 });
+  assert.equal(available.slots[6].enabled, true);
+  assert.equal(available.slots[6].contextIntent, undefined);
+  assert.equal(buildCommandCardDescriptors({ ...lookoutContext, upgrades: [] }).slots[6].enabled, false);
+  for (const observationPost of [false, true]) {
+    const after = buildCommandCardDescriptors({
+      ...lookoutContext, selection: [{ ...resourceDepot, observationPost }],
+    });
+    assert.equal(after.slots[6].enabled, false);
+    assert.notEqual(after.signature, available.signature);
+  }
+  const installed = { ...resourceDepot, observationPost: true };
+  const unfinished = { ...resourceDepot, id: resourceDepot.id + 1, buildProgress: 0.5 };
+  const selection = [installed, unfinished];
+  const mixed = buildCommandCardDescriptors({ ...lookoutContext, selection });
+  assert.equal(mixed.slots[6].enabled, false);
+  assert.equal(mixed.slots[6].intent, null);
+  const completed = buildCommandCardDescriptors({
+    ...lookoutContext, selection: [installed, { ...unfinished, buildProgress: undefined }],
+  });
+  assert.equal(completed.slots[6].enabled, true);
+  assert.notEqual(completed.signature, mixed.signature);
+
 }
 
 {
@@ -819,7 +850,6 @@ for (const [kind, upgrade, slotIndex] of [
     KIND.PUMP_JACK,
     KIND.BARRACKS,
     KIND.TRAINING_CENTRE,
-    KIND.OBSERVATION_POST,
     KIND.ENGINEERING_COMPLEX,
     KIND.FACTORY,
     KIND.STEELWORKS,

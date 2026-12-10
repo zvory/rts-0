@@ -67,7 +67,8 @@ for (const sprite of depotAtlas.sprites) {
   const frame = sprite.frame;
   const bounds = alphaBounds(depotPixels, frame);
   if (sprite.id === "sprite.base") {
-    strictAssert.deepEqual(bounds, { minX: 40, minY: 8, maxX: 341, maxY: 318, count: 58208 });
+    strictAssert.equal(frame.originX, 320);
+    strictAssert.equal(frame.originY, 448);
   }
   if (sprite.id === "sprite.shadow") {
     strictAssert.deepEqual(bounds, { minX: 12, minY: 9, maxX: 372, maxY: 376, count: 106187 });
@@ -160,7 +161,7 @@ for (const [kind, footprint] of expectedFootprints) {
         && sprite.frame.y + sprite.frame.h <= atlas.grid.height,
       `${kind}.${sprite.id} frame fits grid`,
     );
-    const expectedVisualScale = kind === KIND.RESOURCE_DEPOT ? RESOURCE_DEPOT_VISUAL_SCALE : kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
+    const expectedVisualScale = kind === KIND.RESOURCE_DEPOT ? RESOURCE_DEPOT_VISUAL_SCALE * 640 / 384 : kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
       ? 1.1
       : kind === KIND.TANK_TRAP
         ? 16 / 9

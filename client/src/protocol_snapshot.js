@@ -27,7 +27,7 @@ import { decodeCompactEvent } from "./protocol_snapshot_events.js";
 import { decodeCompactTrenches } from "./protocol_snapshot_trenches.js";
 
 export function decodeCompactSnapshot(raw) {
-  if (raw.v !== COMPACT_SNAPSHOT_VERSION && raw.v !== 75 && raw.v !== 72 && raw.v !== 65 && raw.v !== 64 && raw.v !== 63 && raw.v !== 62 && raw.v !== 61 && raw.v !== 60 && raw.v !== 59 && raw.v !== 58 && raw.v !== 57 && raw.v !== 56 && raw.v !== 55 && raw.v !== 54 && raw.v !== 53 && raw.v !== 52 && raw.v !== 51) {
+  if (raw.v !== COMPACT_SNAPSHOT_VERSION && raw.v !== 79 && raw.v !== 75 && raw.v !== 72 && raw.v !== 65 && raw.v !== 64 && raw.v !== 63 && raw.v !== 62 && raw.v !== 61 && raw.v !== 60 && raw.v !== 59 && raw.v !== 58 && raw.v !== 57 && raw.v !== 56 && raw.v !== 55 && raw.v !== 54 && raw.v !== 53 && raw.v !== 52 && raw.v !== 51) {
     throw new Error(`unsupported compact snapshot version: ${raw.v}`);
   }
 
@@ -191,8 +191,8 @@ function decodeVisibilityRuns(record, field = "visibleTiles") {
 }
 
 function decodeCompactRememberedBuilding(record, index) {
-  const fields = readArray(record, `remembered building ${index}`, 7);
-  if (fields.length !== 7) throw new Error(`remembered building ${index} field count mismatch`);
+  const fields = readArray(record, `remembered building ${index}`, 8);
+  if (fields.length < 7) throw new Error(`remembered building ${index} field count mismatch`);
   return {
     id: readU32(fields[0], "rememberedBuilding.id"),
     owner: readU32(fields[1], "rememberedBuilding.owner"),
@@ -214,6 +214,7 @@ function decodeCompactRememberedBuilding(record, index) {
       ];
     }),
     observedTick: readU32(fields[6], "rememberedBuilding.observedTick"),
+    ...(fields.length === 8 ? { observationPost: readBool(fields[7]) } : {}),
   };
 }
 
@@ -312,7 +313,7 @@ function decodeCompactPlayerResource(record, index) {
 }
 
 function decodeCompactEntity(record, index) {
-  const fields = readArray(record, `entity ${index}`, 56);
+  const fields = readArray(record, `entity ${index}`, 57);
   if (fields.length < 8) throw new Error(`entity ${index} is too short`);
   const entity = {
     id: readU32(fields[0], "entity.id"),
@@ -370,6 +371,7 @@ function decodeCompactEntity(record, index) {
   assignOptional(entity, "daoTrainingQueue", fields, 51, (v) => readArray(v, "Dao training", 64).map(readString));
   assignOptional(entity, "daoMaster", fields, 52, readBool);
   assignOptional(entity, "chargeActive", fields, 55, readBool);
+  assignOptional(entity, "observationPost", fields, 56, readBool);
   assignOptional(entity, "escapeTreasure", fields, 53, readBool);
   assignOptional(entity, "itemRadianceTier", fields, 54, (value) => {
     const tier = readU32(value, "entity.itemRadianceTier");
@@ -385,7 +387,7 @@ function assignOptionalCodeList(target, key, fields, index, codeMap) {
     readCode(value, codeMap, `entity.${key}[${listIndex}]`));
 }
 
-/** Decode the optional rally-point slot ([x, y] world px, owner-only) into `entity.rally`. */
+// Owner-only rally point in world pixels.
 function assignRally(target, fields, index) {
   if (index >= fields.length || fields[index] == null) return;
   const pair = readArray(fields[index], "entity.rally", 2);

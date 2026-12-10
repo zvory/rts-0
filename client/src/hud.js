@@ -787,7 +787,8 @@ export class HUD {
         this._isOwn(e) &&
         isBuilding(e.kind) &&
         e.buildProgress == null &&
-        this._trainsOf(e.kind).includes(unit),
+        this._trainsOf(e.kind).includes(unit) &&
+        (unit !== KIND.OBSERVATION_POST || typeof e.observationPost !== "boolean"),
     );
   }
 

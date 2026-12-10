@@ -705,6 +705,8 @@ pub struct RememberedBuildingView {
     pub y: f32,
     pub footprint: Vec<[u32; 2]>,
     pub observed_tick: u32,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub observation_post: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -977,6 +979,9 @@ pub struct EntityView {
     pub prod_repeat_kinds: Vec<String>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub prod_scout_plane_queued: bool,
+    /// True when installed and visible, false only in the owner/allied view while queued.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation_post: Option<bool>,
     /// Owner/allies only: the front manual unit or research item has not paid yet.
     #[serde(default, skip_serializing_if = "is_false")]
     pub prod_waiting: bool,
@@ -1091,6 +1096,7 @@ impl EntityView {
             prod_queue: None,
             prod_repeat_kinds: Vec::new(),
             prod_scout_plane_queued: false,
+            observation_post: None,
             prod_waiting: false,
             extractor_active: None,
             build_progress: None,

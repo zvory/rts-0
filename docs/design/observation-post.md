@@ -1,5 +1,12 @@
 # Observation Post
 
+Kriegsia Resource Depots can install one rooftop Observation Post after Field Fortifications.
+Use the lower-left command-card button (Z). Installation costs 100 steel, takes 15 seconds in
+the depot queue, and grants a 30-tile circular sight radius. The depot retains its HP and
+footprint. Engineers retain Barbed Wire and Tank Trap construction.
+
+The standalone tower listed below is the historical design and remains available to fixtures.
+
 ## Reviewed brief and rules (Phases 0 and 1)
 
 The user approved the canvas-tower appearance and authorized implementation and merge after

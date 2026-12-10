@@ -946,6 +946,7 @@ mod tests {
                 y: 176.,
                 footprint: vec![],
                 observed_tick: 0,
+                observation_post: false,
             });
         assert!(
             !threat(&s),

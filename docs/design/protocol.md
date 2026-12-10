@@ -958,7 +958,7 @@ safe for the recipient or the recipient is an owner/spectator/full-world viewer.
 MessagePack compact binary snapshot frames are the live WebSocket snapshot path. Each binary frame
 starts with the ASCII magic `RTSM`, a one-byte snapshot codec version (`1`), then a MessagePack map
 containing the same compact snapshot object shape shown below. The active snapshot codec is
-`messagepack-compact`, codec version 1, compact snapshot version 79. The client also accepts compact
+`messagepack-compact`, codec version 1, compact snapshot version 80. The client also accepts compact
 snapshot versions 51 through 62: version 52 only appends a kind code, version 53 appends the
 optional `unitsKilled` entity slot, version 54 appends an optional `rocket` style bit to mortar
 launch/impact event records, and version 55 adds the `artilleryIncoming` event code, so the older
@@ -996,7 +996,7 @@ adds an explicit application compression envelope.
 ```
 {
   "t": "snapshot",
-  "v": 79,
+  "v": 80,
   "gr": groundDecalRevision, // omitted when zero
   "gd": [afterRevision, [    // omitted when this tick has no discovered/created revision
     [id, decalClass, sourceKindCode, x, y, owner, seed, facing, weaponFacing, radiusTiles]
@@ -1014,7 +1014,7 @@ adds an explicit application compression envelope.
       visionOnly?, debugPath?, rallyPlan?, prodUpgrade?, buildActive?, deconstructProgress?,
       weaponRangeTiles?, occupiedTrenchId?, scoutPlane?, prodScoutPlaneQueued?,
       panzerfaustLoaded?, prodRepeatKinds?, prodWaiting?, breakthroughAuraTicks?, extractorActive?,
-      prodUpgradeQueue?, panzerfaustWindupProgress?, unitsKilled?, rocketRackCount?, commanderFacing?, insight?, dao?, daoReady?, daoAdvanceTicks?, chosenDao?, tournamentEntrants?, daoTrainingQueue?, daoMaster?, escapeTreasure?, itemRadianceTier?, chargeActive?
+      prodUpgradeQueue?, panzerfaustWindupProgress?, unitsKilled?, rocketRackCount?, commanderFacing?, insight?, dao?, daoReady?, daoAdvanceTicks?, chosenDao?, tournamentEntrants?, daoTrainingQueue?, daoMaster?, escapeTreasure?, itemRadianceTier?, chargeActive?, observationPost?
     ]
   ],
   "r": [[id, remaining]],         // omitted when empty
@@ -1024,7 +1024,7 @@ adds an explicit application compression envelope.
   "fg": [firstValue, runLen, ...], // RLE visibleTiles; omitted when empty/no-fog
   "eg": [firstValue, runLen, ...], // RLE exploredTiles; omitted when empty/no-fog
   "wc": [1024, 2048],             // worldCombatPosition; omitted when inactive
-  "mb": [[id, owner, kind, x, y, [[tileX, tileY], ...], observedTick]], // rememberedBuildings; omitted when empty
+  "mb": [[id, owner, kind, x, y, [[tileX, tileY], ...], observedTick, observationPost?]], // rememberedBuildings; omitted when empty
   "ma": [[id, owner, x, y, facing, observedTick]], // rememberedAntiTankGuns; omitted when empty
   "ev": [EventRecord],            // omitted when empty
   "pf": [[id, factionId]],         // public seat identities; omitted when empty
@@ -2258,12 +2258,15 @@ privacy gates also protect line vertices.
 
 ### Observation Post vocabulary
 
-`observation_post` is an ordinary building entity kind (compact kind code **42**). The existing
-`build` command and entity/construction snapshots carry it; no fields or message tags are added.
-Kriegsia availability and Training Centre prerequisites remain server-validated. Existing per-player
-fog filtering governs its 30-tile sight and all resulting visible entity data. The protocol crate
-exports the string and compact code; simulation/server kind conversion uses the shared rules enum,
-and the browser constants mirror it.
+The existing `train` command with `unit: "observation_post"` (kind code **42**) queues the
+installation at a completed Kriegsia Resource Depot. The server validates ownership, Field
+Fortifications and one installation per depot. Completion updates the depot in place.
+
+Compact snapshot version 80 appends optional entity slot **56**, `observationPost`. The value is
+`true` for an installed, visible upgrade and `false` for a queued upgrade in the owner/allied
+view. Remembered building records may append slot **7** with the last seen installed state.
+The JSON field has the same name. An omitted value shows the prepared roof.
+Standalone code **42** remains available for fixtures and older replay entities.
 
 ### Mortar Autocast wire additions
 
