@@ -173,3 +173,6 @@ for(const strip of STRIPS)for(const parts of strip.shadowVolumesByFrame){
  }
 }
 console.log('Bow review: authored Classic sunlight enables the 160 posed model shadows; checkpoint bindings agree.');
+const {execFileSync}=await import('node:child_process');
+execFileSync(process.execPath,[new URL('../../client/assets/rigs/bow-disciple-full16-candidate-v1/authoring/create-scenario.mjs',import.meta.url).pathname,'--check'],{stdio:'pipe'});
+console.log('Bow practice authoring reproduces the sunlit checkpoint and catalog without writes.');
