@@ -298,7 +298,7 @@ export const STATS = Object.freeze({
     cost: { steel: 150, oil: 0 }, buildTicks: 200, trains: [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST], requires: KIND.RESOURCE_DEPOT,
     description: "Build infantry." },
   [KIND.OBSERVATION_POST]: { label: "Observation Post", icon: "OP", footW: 2, footH: 2, sight: 30,
-    cost: { steel: 100, oil: 0 }, buildTicks: TICK_HZ * 15, trains: [],
+    cost: { steel: 150, oil: 0 }, buildTicks: TICK_HZ * 15, trains: [],
     requires: KIND.RESOURCE_DEPOT, upgradeRequires: UPGRADE.FORTIFICATIONS, trainSlot: 6,
     description: "Upgrade this Resource Depot to reveal a circular area through buildings." },
   [KIND.TRAINING_CENTRE]: { label: "Training Centre", icon: "TC", footW: 3, footH: 2, sight: 1,

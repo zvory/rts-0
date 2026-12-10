@@ -810,7 +810,7 @@ centered on the post and ignore building blockers. Sight 0 buildings do not reve
 | depot                      | Supply Depot       | 65 | 1     | 100 | 2x2  | 300       | disabled in the current experiment (not buildable and no command-card button); retained for replay and fixture compatibility; no supply |
 | barracks                   | Barracks           | 98 | 1     | 150 | 3x2  | 200       | trains rifleman, machine_gunner, and panzerfaust; Machine Gunner requires a completed Training Centre and Panzerfaust requires completed Panzerfausts research; requires a Resource Depot |
 | training_centre            | Training Centre    | 120 | 1     | 100 steel + 25 oil | 3x2  | 560       | shared prerequisite before either advanced path; unlocks machine_gunner training at barracks and researches Methamphetamines, Panzerfausts, and Entrenchment; requires a Resource Depot and Barracks |
-| observation_post           | Observation Post   | 100 | 30    | 100 steel | 2x2 | 450 | legacy standalone fixture; live depots install the rooftop upgrade after Field Fortifications research |
+| observation_post           | Observation Post   | 100 | 30    | 150 steel | 2x2 | 450 | legacy standalone fixture; live depots install the rooftop upgrade after Field Fortifications research |
 | engineering_complex           | Engineering Complex        | 98 | 1     | 100 steel + 100 oil | 3x3  | 450       | research-only building for Artillery, Rockets, Tank Production, Tank Plus, Smoke Plus, and Scout Plane; its first command-card slot remains empty to preserve existing research hotkeys; requires a Resource Depot and Training Centre |
 | factory                    | Vehicle Works      | 120 | 1     | 125 steel + 125 oil | 3x3  | 749       | Mobile Warfare path building; trains scout_car immediately, command_car after a completed Engineering Complex, and tank after Tank Production research; requires a Resource Depot and Training Centre |
 | steelworks                 | Gun Works          | 120 | 1     | 150 steel + 100 oil | 3x3  | 599       | Superior Firepower path building; trains mortar_team immediately, Anti-Tank Guns after ever owning a completed Engineering Complex (temporary hack), Artillery after Artillery research, and Rocket Trucks after Rockets research; requires a Resource Depot and Training Centre |
@@ -1083,7 +1083,7 @@ throughout aiming, including launch. Launched shells remain committed.
 ## Observation Post
 
 A completed Kriegsia Resource Depot can install one Observation Post after its owner researches
-Field Fortifications. The installation costs 100 steel and no oil and uses the depot production
+Field Fortifications. The installation costs 150 steel and no oil and uses the depot production
 queue for 450 ticks (15 seconds). The depot keeps its footprint, HP, and entity ID. The completed
 upgrade grants 30-tile circular sight centered on the depot, ignoring building occlusion while
 respecting terrain, smoke and elevation. It cannot be auto-built.

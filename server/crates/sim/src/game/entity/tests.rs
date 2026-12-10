@@ -764,7 +764,7 @@ fn build_wait_state_tracks_unit_block_ticks_and_resets() {
 fn observation_post_constructs_in_fifteen_seconds_and_takes_unarmored_damage() {
     let kind = EntityKind::ObservationPost;
     let stats = crate::config::building_stats(kind).unwrap();
-    assert_eq!((stats.cost_steel, stats.cost_oil), (100, 0));
+    assert_eq!((stats.cost_steel, stats.cost_oil), (150, 0));
     assert_eq!((stats.foot_w, stats.foot_h), (2, 2));
     assert_eq!(stats.sight_tiles, 30);
     assert!(!rts_rules::combat::is_armored(kind));
