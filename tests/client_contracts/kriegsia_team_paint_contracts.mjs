@@ -64,7 +64,8 @@ const gun=read('client/assets/rigs/scout-car-white-pass-01/generated/scout-car-w
 const fixed=read('client/assets/rigs/kriegsia-team-color/generated/tank-fixed.png');
 for(let y=0;y<165;y++)for(let x=0;x<538;x++)assert.deepEqual(fixed.data.subarray(((1373+y)*fixed.width+x)*4,((1373+y)*fixed.width+x)*4+4),gun.data.subarray(((339+y)*gun.width+x+59)*4,((339+y)*gun.width+x+59)*4+4));
 assert.equal(atlases.get('command_car').teamPaint,undefined,'existing Command Car is untouched');
-for(const kind of ['warrior','wind_adept','war_adept','magic_adept'])assert.match(strips.get(kind).image,/cultivator-team-color/,'Cultivator routes unchanged');
+for(const kind of ['warrior','wind_adept','magic_adept'])assert.match(strips.get(kind).image,/cultivator-team-color/,'Cultivator routes unchanged');
+assert.match(strips.get('war_adept').directionalStrips[1].image,/cultivator-team-color/,'War Adept legacy motion keeps its team-paint route');
 const result=teamPaintComponents(tank,[{id:'test',frame:{x:5,y:8,w:10,h:12,originX:2,originY:3,pixelsPerUnit:2},x:7,rotation:.3}]);
 assert.equal(result[0].frame.y,8+tank.grid.height*2);assert.equal(result[1].frame.y,8+tank.grid.height*3);assert.equal(result[0].rotation,result[1].rotation);assert.equal(result[0].frame.originX,2);
 console.log('kriegsia_team_paint_contracts: ok');

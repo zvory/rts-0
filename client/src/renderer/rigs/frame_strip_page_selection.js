@@ -4,6 +4,11 @@ import {selectPanzerfaustPage} from './panzerfaust_cardinal_animation.js';
 
 export function selectFrameStripPage(entry,entity,context={}){
  const pages=entry?.directionalPages;
+ if (pages?.[0]?.strip.warAdeptCardinal) {
+  const moving = context.frameStripMoving ?? (entity.state === STATE.MOVE);
+  const legacyWeapon = pages[1].strip.firingWeaponKinds.includes(context.recoilWeaponKind);
+  return moving || (context.recoilProgress > 0 && legacyWeapon) ? pages[1] : pages[0];
+ }
  if (pages?.some(page => page.strip.bowGameplayPage)) {
   const moving = context.frameStripMoving ?? (entity.state === STATE.MOVE);
   const aiming = !moving && (entity.targetId != null || entity.state === STATE.ATTACK || context.recoilProgress > 0);

@@ -140,7 +140,10 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
       const phase = unitLoopFrame(entity, now, 1000 / Math.max(1, finite(strip.fps, 10)), poses);
       return validFrame(strip, finite(strip.directional.runStart, count) + direction * poses + phase);
     }
-    if (Number.isInteger(strip.directional.readyStart) && renderContext.swordReadyNearEnemy === true) {
+    const ready = strip.warAdeptCardinal
+      ? !moving && (entity.targetId != null || entity.state === STATE.ATTACK)
+      : renderContext.swordReadyNearEnemy === true;
+    if (Number.isInteger(strip.directional.readyStart) && ready) {
       return validFrame(strip, strip.directional.readyStart + direction);
     }
     return direction;

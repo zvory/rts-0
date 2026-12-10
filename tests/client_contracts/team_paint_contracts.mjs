@@ -80,7 +80,7 @@ function referenceCompose(base, layer, color) {
   }
 }
 
-for (const strip of createLiveFrameStrips().values()) {
+for (const strip of [...createLiveFrameStrips().values()].flatMap(strip => strip.directionalStrips || [strip])) {
   if (!strip.teamPaint || !strip.source?.runtimeStrip?.includes("cultivator-team-color")) continue;
   const png = PNG.sync.read(fs.readFileSync(new URL('../../' + strip.source.runtimeStrip, import.meta.url)));
   const oldPath = strip.source.runtimeStrip.replace('cultivator-team-color', 'cultivator-golden');
