@@ -1,12 +1,21 @@
-import {SETUP} from '../../protocol.js';
+import { bowFull16CandidatePose } from './bow_full16_candidate_animation.js';
+import {SETUP,STATE} from '../../protocol.js';
 import {selectPanzerfaustPage} from './panzerfaust_cardinal_animation.js';
 
-// Support-weapon atlas pages share the body's authoritative setup/firing facing.
-// Their explicit heading indices start at north and advance clockwise by 22.5°.
 export function selectFrameStripPage(entry,entity,context={}){
  const pages=entry?.directionalPages;
+ if (pages?.some(page => page.strip.bowGameplayPage)) {
+  const moving = context.frameStripMoving ?? (entity.state === STATE.MOVE);
+  const aiming = !moving && (entity.targetId != null || entity.state === STATE.ATTACK || context.recoilProgress > 0);
+  const pose = aiming ? 'draw' : 'locomotion';
+  return pages.find(page => page.strip.bowGameplayPage === pose) || pages[0];
+ }
  if(pages?.some(page=>page.strip.directional?.storedDirections)){
   const moving=typeof context.frameStripMoving==='boolean'?context.frameStripMoving:entity.state==='move',spec=pages[0].strip;
+  if (spec.bowFull16Candidate) {
+   const { heading } = bowFull16CandidatePose(entity, context, spec.directional);
+   return pages.find(page => page.strip.directional.storedDirections.includes(heading)) ?? null;
+  }
   const firing=Number(context.recoilProgress)>0&&(!spec.firingWeaponKinds?.length||spec.firingWeaponKinds.includes(context.recoilWeaponKind));
   const facing=(!moving||firing)&&Number.isFinite(entity.weaponFacing)?entity.weaponFacing:Number.isFinite(entity.facing)?entity.facing:0;
   const count=spec.directional.directionCount,bearing=((facing-spec.directional.firstFacing)/(Math.PI*2)*count%count+count)%count;
@@ -15,6 +24,7 @@ export function selectFrameStripPage(entry,entity,context={}){
   return best;
  }
  if(!pages?.some(page=>page.strip.supportWeaponHeadingIndices))return selectPanzerfaustPage(entry,entity,context);
+ // Support-weapon headings start at north and advance clockwise by 22.5°.
  const deploying=entity.setupState===SETUP.SETTING_UP||entity.setupState===SETUP.TEARING_DOWN;
  const moving=typeof context.frameStripMoving==='boolean'?context.frameStripMoving:entity.state==='move';
  const spec=pages[0].strip;

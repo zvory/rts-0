@@ -874,3 +874,21 @@ spacing; one rigid translation registers each pair to a detected planted boot so
 without changing body pixels, pivots or size. Contact orientation is separate from body
 heading so the idle/run ellipse remains unchanged. The existing selection ring and
 projected-shadow proxy are retained; this pass adds no new cast-shadow or corpse model.
+
+
+### Bow Disciple cardinal full-draw Lab hold
+
+The `bow-full-draw-cardinal` visual profile selects the four user-approved raw
+N/E/S/W full-draw views in `bow-disciple-full-draw-v1`. Other bearings snap to the
+nearest cardinal. All activities display the same static directional hold; this
+profile does not author a locomotion, draw or release sequence and does not alter
+normal-match artwork or combat timing. The fixed/paint split keeps the white top
+fixed and magenta hakama team-colored. Packing and physical scale remain a Lab
+review, separate from the recorded raw-art approval.
+
+`bowDiscipleGroundAlignment` explicitly opts this upright directional Lab family
+into visible-bottom/selection-oval grounding. The renderer uses the selected
+strip to resolve the ground anchor. The authoritative position, selection geometry
+and collision size stay unchanged. The hold has no drawn-bow shadow proxy, so
+the Lab override suppresses both the native shadow and the default GPU proxy. The source, exact prompt, pose guide, approval hash and
+rebuild commands are in the asset README.

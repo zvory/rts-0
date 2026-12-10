@@ -1,0 +1,8 @@
+{
+  "release0:SSE": {
+    "sole": [290, 407],
+    "soleRegion": [267, 347, 50, 67],
+    "reason": "Inspected source cell: the right white tabi/sandal is lower than the left foot. Broad automated foot selector excluded its lateral extension; annotate the actual sole, never the adjacent bow tip.",
+    "annotationUncertaintyPixels": 8
+  }
+}

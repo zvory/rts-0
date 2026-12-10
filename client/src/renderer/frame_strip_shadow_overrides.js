@@ -1,3 +1,5 @@
+import { infantryGroundAnchor, infantryFrameAlignmentY } from './rigs/infantry_ground_alignment.js';
+import { KIND } from '../protocol.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
 import {directionalInfantryGroundOffset} from '../config.js';
 import {supportRecoilDistance} from './rigs/directional_support_recoil.js';
@@ -15,9 +17,16 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
     const context = renderer._rigRenderContextFor(entity, colorByOwner, state);
     // Routing can change during launcher recovery before the body updates its
     // cached context. Select the same strip as the body using this frame's recoil.
-    if(override?.directionalPages?.every(page=>!page.strip.shadowVolumesByFrame))continue;
+    if (entity.kind !== KIND.BOW_NOVICE
+      && override?.directionalPages?.every(page => !page.strip.shadowVolumesByFrame)) continue;
     if(override?.directionalPages || entity.kind==='warrior' || entity.kind==='panzerfaust' || entity.kind==='anti_tank_gun')context.frameStripMoving=renderer._frameStripMovementVisual(entity,state).moving;
-    const strip = (selectFrameStripPage(override,entity,context) || experimentalVehicle || renderer._experimentalAntiTankFrameStrip?.(entity,context) || renderer._experimentalMortarFrameStrip?.(entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
+    const selectedOverride = selectFrameStripPage(override, entity, context);
+    const strip = (selectedOverride || experimentalVehicle || renderer._experimentalAntiTankFrameStrip?.(entity,context) || renderer._experimentalMortarFrameStrip?.(entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context))?.strip;
+    if (selectedOverride && strip?.unit === KIND.BOW_NOVICE && strip.suppressNativeShadow && !strip.shadowVolumesByFrame) {
+      // An empty volume list suppresses the default GPU proxy for this override.
+      result.set(entity.id, { volumes: [] });
+      continue;
+    }
     if (!strip?.shadowVolumesByFrame) continue;
     context.frameStripMoving = renderer._frameStripMovementVisual(entity, state).moving;
     const instance = renderer._liveRigPools?.liveUnitRigs?.get(entity.id);
@@ -30,6 +39,13 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
     const volumes = scale === 1 ? source : source.map(part => ({
       ...part, center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),
     }));
+    if (strip.shadowWorldSpace) {
+      const ground=infantryGroundAnchor(entity,context,strip);
+      const yScale=Math.cos((renderer._mapTiltDegrees||0)*Math.PI/180);
+      const registration=infantryFrameAlignmentY(strip,frame,context)*scale/Math.max(.01,yScale);
+      result.set(entity.id,{volumes,groundOffsetY:ground.y-entity.y+registration,facing:0});
+      continue;
+    }
     const spec = strip.directional;
     const direction = strip.frameDirections?.[frame] ?? (frame < spec.runStart ? Math.floor(frame / spec.idleFrames)
       : frame < spec.firingStart ? Math.floor((frame - spec.runStart) / spec.runFrames)

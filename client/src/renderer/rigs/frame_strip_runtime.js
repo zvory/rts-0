@@ -1,3 +1,4 @@
+import { bowFull16CandidateFrame } from './bow_full16_candidate_animation.js';
 import { unitLoopFrame, unitFiringPhase } from "./unit_animation_timing.js";
 import {panzerfaustCardinalFrame} from './panzerfaust_cardinal_animation.js';
 import {supportRecoilOffset,supportRecoilGroundOffset} from './directional_support_recoil.js';
@@ -30,6 +31,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
 
   let instance = pool.get(entity.id);
   const continuedRifleState=instance?.strip?.panzerfaustFamilyId&&instance.strip.panzerfaustFamilyId===strip.panzerfaustFamilyId?{cardinalRifleTarget:instance.cardinalRifleTarget,cardinalRifleReadyAt:instance.cardinalRifleReadyAt}:null;
+  const continuedBowState=instance?.strip?.bowCandidateFamily&&instance.strip.bowCandidateFamily===strip.bowCandidateFamily?{bowTarget:instance.bowTarget,bowDrawStartedAt:instance.bowDrawStartedAt}:null;
   if (instance && !instance.matchesFrameStripUnit?.(entity.kind, strip, texture)) {
     instance.destroy?.();
     pool.delete(entity.id);
@@ -46,6 +48,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
       sourceTexture,
     );
     if(continuedRifleState)Object.assign(instance,continuedRifleState);
+    if(continuedBowState)Object.assign(instance,continuedBowState);
     renderer._recordRenderDiagnostic?.(`renderer.frameStrip.instance.created.${options.poolName}`);
     renderer._recordRenderDiagnostic?.("renderer.pixi.displayObject.created.frameStripContainer");
     renderer._recordRenderDiagnostic?.("renderer.pixi.displayObject.created.frameStripSprite");
@@ -73,6 +76,10 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
   if (strip?.tankDirectionalParts) return tankEightDirection(entity.facing, strip.directional.directionCount);
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
+  if (strip?.bowFull16Candidate) {
+    const context = typeof nowOrContext === "number" ? { now: nowOrContext } : renderContext;
+    return bowFull16CandidateFrame(animationState || {}, entity, context, strip);
+  }
   const now = typeof nowOrContext === "number" ? nowOrContext : renderContext.now;
   if (strip?.panzerfaustCardinalAnimation) return panzerfaustCardinalFrame(animationState || {strip}, entity, typeof nowOrContext === 'number' ? {now} : renderContext);
   if (strip?.mgHumanAnimation) return machineGunnerHumanFrame(strip, entity, typeof nowOrContext === "number" ? {now} : renderContext);
@@ -360,7 +367,8 @@ class FrameStripUnitInstance {
     this.container.visible = true;
     this.container.alpha = (renderContext.shotRevealAlpha ?? options.alpha ?? 1)
       * (this.silhouetteShadow ? 0.25 : 1);
-    const ground = isDirectionalInfantryStrip(this.strip) ? infantryGroundAnchor(entity, renderContext) : entity;
+    const ground = isDirectionalInfantryStrip(this.strip)
+      ? infantryGroundAnchor(entity, renderContext, this.strip) : entity;
     this.groundAnchor = ground;
     setPoint(this.container.position,
       finite(ground.x, 0) + finite(options.shadowOffset?.x, 0),
