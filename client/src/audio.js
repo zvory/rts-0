@@ -239,6 +239,8 @@ export class Audio {
    * @param {number} [opts.priority] higher wins eviction (default 1)
    * @param {string} [opts.category] one of CATEGORIES (default "ui")
    * @param {number} [opts.pitchVariance] override default jitter (0 to disable)
+   * @param {number} [opts.gainVarianceDb] random gain adjustment in either direction
+   * @param {number} [opts.toneVarianceDb] random adjustment of low and high shelves
    * @param {number} [opts.gain] linear gain multiplier applied before the category bus
    * @param {string} [opts.key] caller-owned voice key for early stopping
    * @param {boolean} [opts.loop] repeat the decoded buffer until stopped by key
@@ -293,9 +295,24 @@ export class Audio {
       src.playbackRate.value = 1 + (this.rng() * 2 - 1) * variance;
     }
     const bus = this.gains[category] || this.master;
-    const gainValue = typeof opts.gain === "number" ? Math.max(0, opts.gain) : 1;
+    let gainValue = typeof opts.gain === "number" ? Math.max(0, opts.gain) : 1;
+    if (opts.gainVarianceDb > 0) {
+      gainValue *= dbToGain((this.rng() * 2 - 1) * opts.gainVarianceDb);
+    }
 
     const trail = [];
+    let output = src;
+    if (opts.toneVarianceDb > 0) {
+      for (const [type, hz] of [["lowshelf", 280], ["highshelf", 2400]]) {
+        const shelf = this.ctx.createBiquadFilter();
+        shelf.type = type;
+        shelf.frequency.value = hz;
+        shelf.gain.value = (this.rng() * 2 - 1) * opts.toneVarianceDb;
+        output.connect(shelf);
+        output = shelf;
+        trail.push(shelf);
+      }
+    }
     const gainNode = this.ctx.createGain();
     const fadeInMs = Number(opts.fadeInMs);
     if (Number.isFinite(fadeInMs) && fadeInMs > 0) {
@@ -315,7 +332,7 @@ export class Audio {
       lp.frequency.value = spatial.lpHz;
       const distGain = this.ctx.createGain();
       distGain.gain.value = spatial.gain;
-      src.connect(panner);
+      output.connect(panner);
       panner.connect(lp);
       lp.connect(distGain);
       distGain.connect(gainNode);
@@ -330,7 +347,7 @@ export class Audio {
         directionalOnly: opts.directionalOnly === true,
       };
     } else {
-      src.connect(gainNode);
+      output.connect(gainNode);
       gainNode.connect(bus);
       trail.push(gainNode);
     }

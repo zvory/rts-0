@@ -91,6 +91,7 @@ function fakeAudioContext() {
       const node = new FakeAudioNode();
       node.type = "";
       node.frequency = fakeAudioParam(0);
+      node.gain = fakeAudioParam(0);
       return node;
     },
     createGain: fakeGain,
@@ -296,6 +297,21 @@ assert(
   for (const [cat, gain] of Object.entries(audio.gains)) {
     gain.gain.value = audio.getCategoryVolume(cat);
   }
+
+  const originalRng = audio.rng;
+  audio.rng = () => 1;
+  audio.buffers.set("varied_launch", { duration: 0.28 });
+  assert(audio.play("varied_launch", {
+    gain: 0.5, gainVarianceDb: 1, pitchVariance: 0.045, toneVarianceDb: 1.7,
+  }), "a launch with pitch, level and tone variation starts");
+  const varied = audio.voices.at(-1);
+  assertApprox(varied.node.playbackRate.value, 1.045, 0.0001, "launch pitch stays within its configured range");
+  assertApprox(varied.gainNode.gain.value, 0.5 * 10 ** (1 / 20), 0.0001, "launch level variation uses decibels");
+  assert(varied.trail[0].type === "lowshelf" && varied.trail[1].type === "highshelf"
+    && varied.trail[0].gain.value === 1.7 && varied.trail[1].gain.value === 1.7,
+  "both tone filters participate in voice teardown");
+  varied.node.stop();
+  audio.rng = originalRng;
 
   audio.buffers.set("moving_combat", { duration: 0.1 });
   audio.setListener({ x: 100, y: 100, referenceDistancePx: 400 });
@@ -846,6 +862,20 @@ assert(
   assert(plays.at(-1).opts.category === "combat_other", "Panzerfaust impacts without a visible source avoid claiming self ownership");
   assertApprox(plays.at(-1).opts.gain, 0.294, 0.0001, "Panzerfaust impacts use the quieter combat mix");
   assert(plays.at(-1).opts.gain < plays[0].opts.gain, "Panzerfaust impact cue is quieter than the launch cue");
+
+  const launch = { e: EVENT.MORTAR_LAUNCH, from: 31, fromX: 304, fromY: 344 };
+  combatAudio.playPointFireSound(launch);
+  assert(plays.at(-1).id === "combat_mortar_launch_04", "ordinary mortar launches retain their cue");
+  for (let shot = 0; shot < 18; shot += 1) {
+    combatAudio.playPointFireSound({ ...launch, rocket: true });
+  }
+  const rocketShots = plays.slice(-18);
+  assert(rocketShots.every(({ id, opts }) =>
+    id === "combat_rocket_launch_01" && opts.x === 304 && opts.y === 344 &&
+    opts.category === "combat_self" && opts.cooldownMs === 0 &&
+    opts.pitchVariance > 0 && opts.toneVarianceDb > 0 && opts.gainVarianceDb > 0
+  ), "all 18 rocket launches use the same spatial cue with per-shot variation");
+  assert(SOUND_MANIFEST.some(({ id }) => id === rocketShots[0].id), "rocket launch cue is preloaded");
 
 }
 
