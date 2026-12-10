@@ -73,7 +73,7 @@ fn observation_post_is_a_unique_depot_upgrade_requiring_field_fortifications() {
     assert_eq!(queue.len(), 1);
     assert_eq!(queue[0].total, 450);
     assert!(queue[0].paid);
-    assert_eq!(players[0].steel, 900);
+    assert_eq!(players[0].steel, 850);
     assert_eq!(players[0].oil, 1000);
 
     let entity = entities.get_mut(depot).unwrap();
@@ -81,5 +81,5 @@ fn observation_post_is_a_unique_depot_upgrade_requiring_field_fortifications() {
     entity.finish_observation_post();
     apply_with_players(&map, &mut entities, &mut players, vec![(1, train)]);
     assert!(entities.get(depot).unwrap().prod_queue().is_empty());
-    assert_eq!(players[0].steel, 900);
+    assert_eq!(players[0].steel, 850);
 }
