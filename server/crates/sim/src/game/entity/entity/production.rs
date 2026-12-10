@@ -28,12 +28,14 @@ impl Entity {
     }
 
     pub(crate) fn has_observation_post(&self) -> bool {
-        self.kind == EntityKind::ResourceDepot
-            && self.production.as_ref().is_some_and(|p| p.observation_post)
+        self.production.as_ref().is_some_and(|p| p.observation_post)
+            && crate::rules::economy::trainable_units(self.kind)
+                .contains(&EntityKind::ObservationPost)
     }
 
     pub(crate) fn finish_observation_post(&mut self) {
-        if self.kind == EntityKind::ResourceDepot {
+        if crate::rules::economy::trainable_units(self.kind).contains(&EntityKind::ObservationPost)
+        {
             if let Some(production) = self.production.as_mut() {
                 production.observation_post = true;
             }
