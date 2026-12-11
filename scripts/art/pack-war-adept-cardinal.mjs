@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { PNG } from "pngjs";
-import { STRIP } from "../../client/src/renderer/rigs/war_adept_cardinal_metadata.js";
 
 const asset = new URL("../../client/assets/rigs/war-adept-cardinal-v1/", import.meta.url);
 const source = PNG.sync.read(fs.readFileSync(new URL("references/source.png", asset)));
@@ -18,7 +17,14 @@ const sourceOrigins = [
   [253, 333], [722, 346], [1170, 331], [1641, 353],
   [257, 753], [677, 744], [1182, 731], [1693, 738],
 ];
-const { frameWidth, frameHeight, frameOrigins, frameColumns, frameCount } = STRIP;
+const frameWidth = 512;
+const frameHeight = 512;
+const frameColumns = 4;
+const frameOrigins = [
+  [256, 390], [256, 390], [256, 390], [256, 390],
+  [256, 390], [216, 390], [256, 390], [309, 390],
+];
+const frameCount = frameOrigins.length;
 const width = frameWidth * frameColumns;
 const height = frameHeight * Math.ceil(frameCount / frameColumns);
 const neutral = new PNG({ width, height });
