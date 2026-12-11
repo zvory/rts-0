@@ -165,4 +165,4 @@ a PR until the user asks, and when they do it goes through the direct `gh` flow 
   `AdjustProductionRepeat` would cover. It hands spend timing to the game, and +6% budget measured
   as noise.
 - **Control groups.** Squads that persist across systems, the way a player keeps hotkeyed groups.
-  Revisit only if Phase 2 squads keep re-forming.
+  Planned on 2026-12-10 in [the control groups plan](../jeffctl/plan.md).
