@@ -73,7 +73,7 @@ for (const [elapsed, expectedFrame, expectedStep] of [
     assert(Math.abs(layer.x - normalizedStep) < 1e-8 && Math.abs(layer.y) < 1e-8,
       `Yari minimap step matches the worker at ${elapsed} ms`);
   } else {
-    assert(layer.part === "page:0:frame:5", `Yari minimap returns to east-ready at ${elapsed} ms`);
+    assert(layer.part === "page:0:frame:10", `Yari minimap returns to east-ready at ${elapsed} ms`);
     assert(Math.abs(layer.x - (160 - 82) / (232 * 1.05)) < 1e-8 && layer.y === 0,
       "East-ready minimap recovers the authored horizontal origin in cell pixels");
   }

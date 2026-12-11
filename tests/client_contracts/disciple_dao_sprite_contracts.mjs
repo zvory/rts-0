@@ -42,15 +42,15 @@ assert.equal(entityAttackRangeTiles({ kind: KIND.WARRIOR }), 0.75);
 const strips = createLiveFrameStrips();
 const warPages = liveFrameStripFor(strips, KIND.WAR_ADEPT).directionalStrips;
 const warFamily = { directionalPages: warPages.map(strip => ({ strip })) };
-for (let direction = 0; direction < 4; direction++) {
-  const facing = -Math.PI / 2 + direction * Math.PI / 2;
+for (let direction = 0; direction < 8; direction++) {
+  const facing = -Math.PI / 2 + direction * Math.PI / 4;
   const entity = { id: 80, kind: KIND.WAR_ADEPT, state: STATE.IDLE, facing, weaponFacing: facing };
   const idle = selectFrameStripPage(warFamily, entity).strip;
   const ready = { ...entity, state: STATE.ATTACK, targetId: 81 };
   assert.equal(idle, warPages[0]);
   assert.equal(frameStripFrameIndex(idle, entity), direction);
   assert.equal(selectFrameStripPage(warFamily, ready).strip, idle);
-  assert.equal(frameStripFrameIndex(idle, ready), direction + 4);
+  assert.equal(frameStripFrameIndex(idle, ready), direction + 8);
   assert.equal(frameStripVisualFacing(idle, ready), 0);
   assert.equal(selectFrameStripPage(warFamily, ready, { frameStripMoving: true }).strip, WAR_PNG_FRAME_STRIP);
   assert.equal(selectFrameStripPage(warFamily, ready, {
@@ -62,8 +62,8 @@ for (let direction = 0; direction < 4; direction++) {
   assert.equal(selectFrameStripPage(warFamily, ready, {
     ...recovery, recoilPhase: 0.5, recoilWeaponKind: "disciple_orb",
   }).strip, idle);
-  assert.match(liveUnitIconMarkupFor(KIND.WAR_ADEPT, { minimapPart: `page:0:frame:${direction + 4}` }),
-    /viewBox="-8 -8 336 336"/, "cardinal minimap poses keep the same crop and scale");
+  assert.match(liveUnitIconMarkupFor(KIND.WAR_ADEPT, { minimapPart: `page:0:frame:${direction + 8}` }),
+    /viewBox="-8 -8 336 336"/, "all eight minimap headings keep the same crop and scale");
 }
 assert.equal(liveFrameStripFor(strips, liveFrameStripKeyForEntity({
   kind: KIND.WAR_ADEPT, daoMaster: true,
@@ -109,7 +109,7 @@ for (const [dao, strip, weaponKind] of [
     "automatic pursuit walks even while the public order state is idle");
   assert.equal(frameStripFrameIndex(strip, { ...entity, state: STATE.IDLE },
     { ...context, frameStripMoving: false }), 0);
-  assert.match(liveUnitIconMarkupFor(entity.kind, { dao }), new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-adept-cardinal-v2" : "magic-runtime-strip"));
+  assert.match(liveUnitIconMarkupFor(entity.kind, { dao }), new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-adept-eight-v1" : "magic-runtime-strip"));
   const movementPart = dao === "war" ? "page:1:frame:2" : "frame:2";
   assert.match(liveUnitIconMarkupFor(entity.kind, { minimapPart: movementPart }),
     new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-yari-runtime-strip" : "magic-runtime-strip"));
