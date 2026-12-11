@@ -381,9 +381,7 @@ impl RoomTask {
 
     fn handle_event(&mut self, event: RoomEvent) {
         match event {
-            RoomEvent::Summary { reply } => {
-                let _ = reply.send(self.lobby_summary());
-            }
+            RoomEvent::Query(query) => self.answer_query(query),
             RoomEvent::Join {
                 player_id,
                 name,
