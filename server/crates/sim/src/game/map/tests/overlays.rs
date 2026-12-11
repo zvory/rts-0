@@ -293,7 +293,7 @@ fn classic_marks_exactly_the_land_disconnected_from_its_starts() {
             }
         }
     }
-    assert_eq!(expected.len(), 426);
+    assert_eq!(expected.len(), 455);
     assert_eq!(
         map.unwalkable_tiles
             .iter()
