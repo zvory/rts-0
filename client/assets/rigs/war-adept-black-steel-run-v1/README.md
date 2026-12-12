@@ -68,3 +68,13 @@ record the approved previews without repeating the generation. The three WNW
 dark-registered sheets record the reviewed color correction. In production,
 all sixteen headings select an eight-frame cycle with the same 866.667 ms
 stride timing.
+
+## Run size normalization
+
+The approved Lab comparison enlarged east by 14% and reduced west by 13%.
+It also adjusted ENE by +2%, NNE by −4%, and N by −5%. Each adjustment uses
+one factor across all eight stride frames. The [registered size references](references/size-normalized/)
+preserve the reviewed pixels and record the adjusted origins. The preview
+resampled the existing layers with Lanczos around the registered world anchor.
+The packer copies those cells after the run tone pass so the reviewed color
+correction is carried into the resized NNE and ENE sprites.

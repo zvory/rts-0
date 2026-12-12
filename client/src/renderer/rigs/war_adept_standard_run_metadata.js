@@ -4,8 +4,8 @@ const assetRoot = "/assets/rigs/war-adept-black-steel-run-v1/generated/";
 const headingsByPage = [[0, 2], [6], [8, 10], [12, 14]];
 const originsByHeading = {
   0: [
-    [193, 305], [199, 315], [201, 304], [197, 310],
-    [198, 315], [200, 300], [203, 315], [192, 307],
+    [193, 305], [199, 316], [201, 304], [197, 310],
+    [198, 315], [200, 300], [203, 316], [192, 307],
   ],
   2: [
     [176, 283], [176, 278], [176, 267], [176, 271],
@@ -34,7 +34,7 @@ const originsByHeading = {
 };
 
 export const PAGES = Object.freeze(headingsByPage.map((headings, index) => {
-  const imageVersion = `war-adept-standard-run-1-${index}`;
+  const imageVersion = `war-adept-standard-run-2-${index}`;
   const asset = layer => `${assetRoot}standard-${index}-${layer}.png?v=${imageVersion}`;
   const eastCycle = EXISTING_RUN.directional.runCycles[2];
   const frameOrigins = Object.freeze(headings.flatMap(heading => originsByHeading[heading]));
