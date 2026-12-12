@@ -10,8 +10,8 @@ const source = PNG.sync.read(fs.readFileSync(new URL("references/source.png", as
 assert.deepEqual([source.width, source.height], [1893, 831]);
 
 const { frameWidth, frameHeight, frameColumns, frameCount, frameOrigins } = STRIP;
-const atlas = packWarAdeptFrames(source, {
-  frameWidth, frameHeight, frameColumns, frameCount, frameOrigins,
+const keyframes = packWarAdeptFrames(source, {
+  frameWidth, frameHeight, frameColumns, frameCount: 8, frameOrigins,
   cuts: [[0, 475, 980, 1350, 1893], [0, 475, 995, 1350, 1893]],
   sourceOrigins: [
     [225, 296], [696, 266], [1186, 274], [1659, 275],
@@ -21,7 +21,24 @@ const atlas = packWarAdeptFrames(source, {
   scale: .81 * 1.25,
 });
 
-for (const [name, image] of Object.entries(atlas)) {
+const eastSource = PNG.sync.read(fs.readFileSync(new URL("references/east-cycle-source.png", asset)));
+assert.deepEqual([eastSource.width, eastSource.height], [2172, 724]);
+const eastCuts = [0, 543, 1086, 1629, 2172];
+const east = packWarAdeptFrames(eastSource, {
+  frameWidth, frameHeight, frameColumns, frameCount: 8,
+  frameOrigins: frameOrigins.slice(8),
+  cuts: [eastCuts, eastCuts],
+  sourceOrigins: [[249, 317], [794, 317], [1339, 317], [1884, 312],
+    [249, 654], [794, 663], [1339, 677], [1884, 678]],
+  rowCut: 362,
+  scale: .67 * .8,
+  armorValueTrim: 11,
+});
+
+for (const [name, keys] of Object.entries(keyframes)) {
+  const image = new PNG({ width: keys.width, height: frameHeight * Math.ceil(frameCount / frameColumns) });
+  PNG.bitblt(keys, image, 0, 0, keys.width, keys.height, 0, 0);
+  PNG.bitblt(east[name], image, 0, 0, keys.width, east[name].height, 0, keys.height);
   const path = new URL(`generated/${name}.png`, asset);
   const bytes = PNG.sync.write(image);
   if (process.argv.includes("--check")) {

@@ -139,6 +139,10 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
         ? phase * count + direction : direction * strip.directional.firingFrames + phase;
       return validFrame(strip, strip.directional.firingStart + offset);
     }
+    const runCycle = strip.directional.runCycles?.[direction];
+    if (moving && runCycle) {
+      return validFrame(strip, runCycle.start + unitLoopFrame(entity, now, runCycle.frameMs, runCycle.count));
+    }
     const poses = Math.max(0, Math.trunc(finite(strip.directional.runFrames, 0)));
     if (moving && poses > 0) {
       const phase = unitLoopFrame(entity, now, 1000 / Math.max(1, finite(strip.fps, 10)), poses);

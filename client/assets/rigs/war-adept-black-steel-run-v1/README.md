@@ -1,8 +1,7 @@
 # War Adept blackened-steel running keyframes
 
 The user selected the +25% preview for the eight running keyframes on
-December 11, 2026. The live page holds one painted frame per heading and
-keeps the existing strike animation. The eight poses face clockwise from
+December 11, 2026. Those keyframes supply the seven headings outside the east run cycle. The eight poses face clockwise from
 north and use KinemIQ's `Run_jog_forwards` at 0.300 seconds.
 
 [ImageGen source](references/source.png) came from a single generation with
@@ -17,3 +16,15 @@ generated pages. The pack selects the approved 1.25× raster scale, uses the sam
 soft Gaussian filter and fixed/team-paint separation as the Lab, and preserves
 the reviewed frame origins. The 400-pixel cells give the northwest spear and
 the other silhouettes room around their complete extents.
+
+
+## East run cycle
+
+East uses the earlier eight-frame spear-hand swing candidate at 80% of its
+preview size. The source was generated in one ImageGen pass from the exact
+[eight-pose KinemIQ guide](references/east-cycle-guide.png) and the
+[prior east keyframe](references/east-cycle-seed.png). The
+[prompt](references/east-cycle-prompt.txt) and
+[raw output](references/east-cycle-source.png) are retained. The prior keyframe
+served as the character reference. The live cycle plays the eight generated
+frames over one 866.667 ms stride.

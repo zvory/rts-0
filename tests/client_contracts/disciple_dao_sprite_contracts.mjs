@@ -67,8 +67,16 @@ for (let direction = 0; direction < 8; direction++) {
   assert.equal(frameStripVisualFacing(idle, ready), 0);
   const moving = { frameStripMoving: true };
   assert.equal(selectFrameStripPage(warFamily, ready, moving).strip, warRun);
-  assert.equal(frameStripFrameIndex(warRun, ready, moving), direction);
-  assert.equal(frameStripVisualFacing(warRun, ready, moving, direction), 0);
+  const runningFrame = frameStripFrameIndex(warRun, ready, moving);
+  if (direction === 2) {
+    const phases = Array.from({ length: 9 }, (_, phase) =>
+      frameStripFrameIndex(warRun, ready, { ...moving, now: phase * (866.667 / 8) + 1 }));
+    assert.deepEqual([...new Set(phases)].sort((a, b) => a - b), [8, 9, 10, 11, 12, 13, 14, 15]);
+    assert.equal(phases[0], phases[8], "the east cycle wraps at the end of a stride");
+  } else {
+    assert.equal(runningFrame, direction);
+  }
+  assert.equal(frameStripVisualFacing(warRun, ready, moving, runningFrame), 0);
   const shot = { recoilProgress: 1, recoilPhase: .5, recoilWeaponKind: "warrior_sword" };
   const strike = direction % 2 === 0 ? warThrust : WAR_PNG_FRAME_STRIP;
   assert.equal(selectFrameStripPage(warFamily, ready, { ...moving, ...shot }).strip, strike);
