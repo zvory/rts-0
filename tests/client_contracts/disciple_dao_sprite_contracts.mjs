@@ -71,7 +71,7 @@ for (let direction = 0; direction < 8; direction++) {
   const idle = selectFrameStripPage(warFamily, entity).strip;
   const ready = { ...entity, state: STATE.ATTACK, targetId: 81 };
   assert.equal(idle, warPages[0]);
-  assert.equal(frameStripFrameIndex(idle, entity), direction);
+  assert.equal(frameStripFrameIndex(idle, entity), direction * 2);
   assert.equal(selectFrameStripPage(warFamily, ready).strip, warReady);
   assert.equal(frameStripFrameIndex(warReady, ready), direction * 2);
   assert.equal(frameStripVisualFacing(warReady, ready), 0);
@@ -140,8 +140,11 @@ for (let direction = 0; direction < 16; direction++) {
   const ready = { ...idle, state: direction % 2 ? STATE.IDLE : STATE.ATTACK,
     targetId: direction % 2 ? 81 : null, facing: facing + Math.PI };
   assert.equal(selectFrameStripPage(warFamily, ready).strip, warReady);
+  const idlePage = selectFrameStripPage(warFamily, idle).strip;
+  assert.equal(idlePage, warPages[0]);
   for (const offset of [-0.49, 0, 0.49]) {
     assert.equal(frameStripFrameIndex(warReady, { ...ready, weaponFacing: facing + angularStep * offset }), direction);
+    assert.equal(frameStripFrameIndex(idlePage, { ...idle, weaponFacing: facing + angularStep * offset }), direction);
   }
   readyMinimap.beginFrame([idle], {}, 0);
   const [idleLayer] = readyMinimap.layers(idle);
@@ -223,7 +226,7 @@ for (const [dao, strip, weaponKind] of [
     "automatic pursuit walks even while the public order state is idle");
   assert.equal(frameStripFrameIndex(strip, { ...entity, state: STATE.IDLE },
     { ...context, frameStripMoving: false }), 0);
-  assert.match(liveUnitIconMarkupFor(entity.kind, { dao }), new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-adept-black-steel-v1" : "magic-runtime-strip"));
+  assert.match(liveUnitIconMarkupFor(entity.kind, { dao }), new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-adept-relaxed-idle-v1" : "magic-runtime-strip"));
   const movementPart = dao === "war" ? "page:2:frame:8" : "frame:2";
   assert.match(liveUnitIconMarkupFor(entity.kind, { minimapPart: movementPart }),
     new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-adept-black-steel-run-v1" : "magic-runtime-strip"));

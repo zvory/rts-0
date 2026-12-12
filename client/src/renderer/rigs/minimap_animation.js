@@ -88,7 +88,7 @@ export function createMinimapAnimation() {
         } : frameStripSpriteOffset(strip, strip.idleFrame || 0);
         const width = strip.iconVisibleBounds?.w || strip.frameWidth;
         const height = strip.iconVisibleBounds?.h || strip.frameHeight;
-        const scale = 1 / (Math.max(width, height) * ICON_PADDING_SCALE);
+        const scale = 1 / ((strip.minimapVisibleSize || Math.max(width, height)) * ICON_PADDING_SCALE);
         const worldScale = frameStripWorldScale(strip, entity, context, frame);
         const adjusted = !!strip.firingWorldScale;
         const bodyScale = adjusted ? worldScale / strip.worldScale : 1;
