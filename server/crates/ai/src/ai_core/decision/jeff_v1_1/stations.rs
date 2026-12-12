@@ -67,6 +67,14 @@ const SPARE_POINTS: usize = 4;
 /// but never sooner than `MIN_REORDER_TICKS`.
 const REORDER_TICKS: u32 = config::TICK_HZ * 10;
 const MIN_REORDER_TICKS: u32 = config::TICK_HZ * 2;
+/// `posthold` (APM redesign phase 2, testing; tiles in `JEFF_V11_LINE`, 0 = off): the Rifle posts
+/// shift with the line's clearing and seating, so a Rifleman standing on its post was sent to one
+/// 1-3 tiles off: in the no-limit traces of 2026-12-09 the natural's AttackMoves (43 commands a
+/// minute after 7:00) were mostly such re-seats. A Rifleman on its post keeps it while the new post
+/// lies within this distance of it.
+fn post_hold() -> f32 {
+    crate::ai_core::profiles::jeff_v1_1_param("posthold").unwrap_or(0.0)
+}
 /// Ground distances along the way from the main may run this much longer than `COVER_TILES` for
 /// the halfway point of two stations.
 const WAY_SLACK: f32 = 1.25;
@@ -1136,6 +1144,23 @@ pub(in crate::ai_core::decision) fn place_riflemen(
                     && dist2(place.at.0 as f32, place.at.1 as f32, point.0, point.1)
                         <= squared(SAME_POST_TILES * ts)
             });
+            // `posthold`: a Rifleman standing on its post keeps it while the line's new post for it
+            // lies within `posthold` tiles of the old one.
+            let hold = post_hold();
+            let held = (hold > 0.0)
+                .then(|| previous.get(&id))
+                .flatten()
+                .filter(|place| {
+                    let old = (place.at.0 as f32, place.at.1 as f32);
+                    place.post == RiflePost::Base(*depot)
+                        && dist2(old.0, old.1, point.0, point.1) <= squared(hold * ts)
+                        && dist2(unit.x, unit.y, old.0, old.1) <= squared(ON_POST_TILES * ts)
+                })
+                .copied();
+            if let Some(place) = held {
+                places.insert(id, place);
+                continue;
+            }
             let mut place = RiflePlace {
                 post: RiflePost::Base(*depot),
                 at,

@@ -180,6 +180,24 @@ pub(crate) struct Params {
     /// `standfire`: a Tank already standing at full reach is not held again by the Stand rule; it
     /// focuses what is in its reach, else keeps standing without a fresh Hold.
     pub(crate) stand_fire: bool,
+    /// `dwell` (APM redesign, testing): ticks a unit keeps its last micro order before a different
+    /// one replaces it, except to step out of danger (avoid, pull) or when its attack target is
+    /// gone (0 = off: a mode change re-orders at once, a same-mode change after `reorder`).
+    pub(crate) dwell: u32,
+    /// `relx`: a held unit is let go only after `release` ticks with no enemy within `contact` plus
+    /// this many tiles, while it is still busy (an idle one goes back to its other orders; 0 = off).
+    pub(crate) release_extra: f32,
+    /// `jstick`: a joining unit keeps the enemy it walks at while that enemy still qualifies, rather
+    /// than switching to whichever is nearest now.
+    pub(crate) join_stick: bool,
+    /// `refresh`: ticks before an unchanged micro order is sent again (0 = `reorder` x 4).
+    pub(crate) refresh: u32,
+    /// `facedeg`: a standing Tank turns to an enemy Tank only when it is more than this many
+    /// degrees off its hull (0 = off: whenever the Tank shows it its side or rear, 45 degrees).
+    pub(crate) face_deg: f32,
+    /// `ptkeep`: a standing Tank the micro already has on Hold or turning (Point) gets no fresh
+    /// Hold from the Stand rule (a Hold replaces the turn order and stops the turn).
+    pub(crate) point_keep: bool,
 }
 
 impl Default for Params {
@@ -239,6 +257,12 @@ impl Default for Params {
             join_no_mg: 0.0,
             join_home: 0.0,
             stand_fire: false,
+            dwell: 0,
+            release_extra: 0.0,
+            join_stick: false,
+            refresh: 0,
+            face_deg: 0.0,
+            point_keep: false,
         }
     }
 }
@@ -332,6 +356,12 @@ impl Params {
                 "jnm" => params.join_no_mg = number,
                 "jh" => params.join_home = number,
                 "stfire" => params.stand_fire = flag,
+                "dwell" => params.dwell = number as u32,
+                "relx" => params.release_extra = number,
+                "jstick" => params.join_stick = flag,
+                "refresh" => params.refresh = number as u32,
+                "facedeg" => params.face_deg = number,
+                "ptkeep" => params.point_keep = flag,
                 other => return Err(format!("unknown matchup key {other:?}")),
             }
         }
@@ -705,6 +735,8 @@ pub(crate) fn plan(
     let mut assigned: BTreeMap<u32, f32> = BTreeMap::new();
     let mut decisions: Vec<(u32, Choice)> = Vec::new();
     let mut retreating: Vec<u32> = Vec::new();
+    // `relx`: held units with an enemy still within the wider release ring.
+    let mut lingering: BTreeSet<u32> = BTreeSet::new();
     for unit in observation.owned.iter().filter(|unit| {
         unit.hp > 0
             && unit.is_complete
@@ -713,6 +745,16 @@ pub(crate) fn plan(
             && eligible(unit.id)
     }) {
         let pos = (unit.x, unit.y);
+        if params.release_extra > 0.0
+            && ctx.memory.held.contains_key(&unit.id)
+            // An idle unit is let go: held with no order, it never walks back in.
+            && unit.state != AiEntityState::Idle
+            && enemies.iter().any(|enemy| {
+                dist(pos, (enemy.x, enemy.y)) <= (params.contact + params.release_extra) * ts
+            })
+        {
+            lingering.insert(unit.id);
+        }
         let contact: Vec<&AiEntitySummary> = enemies
             .iter()
             .copied()
@@ -772,7 +814,19 @@ pub(crate) fn plan(
                                     .iter()
                                     .any(|own| dist(*own, at) <= params.near * ts))
                     })
-                    .min_by(|a, b| dist(pos, (a.x, a.y)).total_cmp(&dist(pos, (b.x, b.y))))
+                    // `jstick`: the enemy it already walks at, while that one still qualifies.
+                    .min_by(|a, b| {
+                        let kept = |enemy: &&&AiEntitySummary| {
+                            params.join_stick
+                                && ctx.memory.held.get(&unit.id).is_some_and(|held| {
+                                    held.mode == Mode::Join
+                                        && held.order == Some(Order::Attack(enemy.id))
+                                })
+                        };
+                        kept(b)
+                            .cmp(&kept(a))
+                            .then(dist(pos, (a.x, a.y)).total_cmp(&dist(pos, (b.x, b.y))))
+                    })
             })
             .flatten();
             if let Some(target) = target {
@@ -816,7 +870,9 @@ pub(crate) fn plan(
         match decision {
             None => {
                 if let Some(held) = memory.held.get(&id) {
-                    if tick.saturating_sub(held.last_contact) >= params.release {
+                    if tick.saturating_sub(held.last_contact) >= params.release
+                        && !lingering.contains(&id)
+                    {
                         memory.held.remove(&id);
                         plan.released.push(id);
                     } else {
@@ -846,9 +902,25 @@ pub(crate) fn plan(
                 };
                 let since = tick.saturating_sub(entry.ordered);
                 let due = if same {
-                    since >= params.reorder.saturating_mul(4)
+                    since
+                        >= if params.refresh > 0 {
+                            params.refresh
+                        } else {
+                            params.reorder.saturating_mul(4)
+                        }
                 } else {
-                    entry.mode != mode || since >= params.reorder
+                    (entry.mode != mode || since >= params.reorder)
+                        && (params.dwell == 0
+                            || since >= params.dwell
+                            // Out of danger at once, and a new target when the old one is gone.
+                            || matches!(mode, Mode::Avoid | Mode::Pull)
+                            || match entry.order {
+                                Some(Order::Attack(target)) => !enemies
+                                    .iter()
+                                    .any(|enemy| enemy.id == target),
+                                None => true,
+                                _ => false,
+                            })
                 };
                 if due {
                     entry.mode = mode;
@@ -1127,9 +1199,17 @@ fn decide(
                 .min_by(|a, b| d(a).total_cmp(&d(b))),
         ) {
             let tiles = d(enemy) / ts;
+            let off = |heading: (f32, f32)| {
+                if params.face_deg > 0.0 {
+                    let to = unit_dir(pos, (enemy.x, enemy.y));
+                    heading.0 * to.0 + heading.1 * to.1 < params.face_deg.to_radians().det_cos()
+                } else {
+                    facing_mult(heading, pos, (enemy.x, enemy.y)) > 1.0
+                }
+            };
             if tiles > params.face_min
                 && tiles <= params.face
-                && heading.is_none_or(|heading| facing_mult(heading, pos, (enemy.x, enemy.y)) > 1.0)
+                && heading.is_none_or(off)
             {
                 return Some((Mode::Stand, Some(Order::Point(enemy.x, enemy.y))));
             }
@@ -1157,6 +1237,15 @@ fn decide(
                 && own_still >= TANK_RAMP_TICKS as u32
             {
                 stand_ready = true;
+            } else if params.point_keep
+                && unit.state != AiEntityState::Move
+                && ctx.memory.held.get(&unit.id).is_some_and(|held| {
+                    matches!(held.order, Some(Order::Hold) | Some(Order::Point(..)))
+                })
+            {
+                // `ptkeep`: already standing on the micro's Hold or turn (a Point order holds
+                // too); a fresh Hold would stop the turn half way.
+                return Some((Mode::Stand, None));
             } else {
                 return Some((Mode::Stand, Some(Order::Hold)));
             }

@@ -43,6 +43,34 @@ impl TankPauseMemory {
     }
 }
 
+/// `tpause` (APM redesign, testing; ticks in `JEFF_V11_LINE`): how long a Tank stops each time,
+/// `PAUSE_TICKS` by default. Half a second meant a stop and a resume every ~4 s for each Tank at the
+/// back (no-limit traces 2026-12-09: ~30 push Tank orders a minute were these flips).
+fn pause_ticks() -> u32 {
+    crate::ai_core::profiles::jeff_v1_1_param("tpause").map_or(PAUSE_TICKS, |v| v.max(1.0) as u32)
+}
+
+/// `tpkeep` (APM redesign, testing, `JEFF_V11_LINE` `tpkeep=1`): a stopped Tank is left out of the
+/// push's 2 s formation re-issue instead of getting the formation's AttackMove and a Hold after it.
+fn keep_on() -> bool {
+    crate::ai_core::profiles::jeff_v1_1_param("tpkeep").is_some_and(|v| v > 0.0)
+}
+
+/// `tpkeep`: the Tanks that stay stopped this decision (none when off).
+pub(in crate::ai_core::decision) fn holding(memory: &AiDecisionMemory, tick: u32) -> BTreeSet<u32> {
+    if !active(memory) || !keep_on() {
+        return BTreeSet::new();
+    }
+    memory
+        .jeff_v1_1
+        .tank_pause
+        .paused
+        .iter()
+        .filter(|(_, (until, _))| tick < *until)
+        .map(|(id, _)| *id)
+        .collect()
+}
+
 /// Whether this profile paces its push's Tanks behind its Riflemen.
 pub(in crate::ai_core::decision) fn active(memory: &AiDecisionMemory) -> bool {
     memory.profile_id().is_some_and(is_jeff_v1_1) && !super::off("tankpause")
@@ -104,7 +132,7 @@ pub(in crate::ai_core::decision) fn pace(
         match pause.paused.get(&tank.id).copied() {
             Some((until, _)) if tick < until => {
                 // The push's formation order this decision moved it on: stop it again.
-                if reissued {
+                if reissued && !keep_on() {
                     stop.push(tank.id);
                 }
             }
@@ -112,7 +140,7 @@ pub(in crate::ai_core::decision) fn pace(
                 let waited = tick.saturating_sub(since);
                 if at_back && waited < WAIT_LIMIT_TICKS {
                     // Still at the back: another pause.
-                    pause.paused.insert(tank.id, (tick + PAUSE_TICKS, since));
+                    pause.paused.insert(tank.id, (tick + pause_ticks(), since));
                     if reissued {
                         stop.push(tank.id);
                     }
@@ -125,7 +153,7 @@ pub(in crate::ai_core::decision) fn pace(
                 }
             }
             None if at_back => {
-                pause.paused.insert(tank.id, (tick + PAUSE_TICKS, tick));
+                pause.paused.insert(tank.id, (tick + pause_ticks(), tick));
                 pause.stops += 1;
                 stop.push(tank.id);
             }

@@ -47,6 +47,14 @@ const REPEAT_TILES: f32 = 1.0;
 const OBSERVE_EVERY_TICKS: u32 = 9;
 /// The most units one grouped command carries (the game takes 256).
 const MAX_GROUP_UNITS: usize = 128;
+/// The game takes up to this many points in a formation line.
+const MAX_LINE_POINTS: usize = 128;
+/// `apmpad`: a padded line needs up to two points a unit, less one.
+const PAD_UNITS: usize = (MAX_LINE_POINTS + 1) / 2;
+/// `apmpad`: a padded line's slot lands within this of its point (float error, 0.7 px seen).
+const PAD_SLOT_PX: f32 = 1.0;
+/// `apmpad`: a slot at least this far inside its tile lands in the same tile in the game's sums.
+const PAD_EDGE_PX: f32 = 0.05;
 
 #[derive(Debug)]
 struct Queued {
@@ -86,6 +94,20 @@ pub(super) struct JeffApm {
     /// The units of the last unqueued order dropped as a repeat (`apmsup`), and when: their queued
     /// followers from the same decision go too.
     dropped: Option<(u32, Vec<u32>)>,
+    /// `apmhold`: own unit -> where it stood when its last command, an unqueued Hold, went out.
+    hold_at: BTreeMap<u32, (f32, f32)>,
+    /// `apmwalk`: own units walking at the last observation.
+    moving: BTreeSet<u32>,
+    /// `apmwalk`/`apmthere`: own units in a fight at the last observation (in weapon range + 2
+    /// tiles of an armed enemy, or hit in the last 3 s): their orders are never kept back.
+    fighting: BTreeSet<u32>,
+    /// `apmadopt`: own unit -> its adopted line, the order Jeff gave it, and the point the game's
+    /// slot assignment gave it instead (another unit's of the same kind in that line).
+    adopted: BTreeMap<u32, (u64, Sig, (f32, f32))>,
+    adopt_seq: u64,
+    /// `apmadopt`: the line `group` just built, when the game hands its slots out differently from
+    /// Jeff's points: each moved unit, the order Jeff gave it and the point it gets.
+    adopting: Vec<(u32, Sig, (f32, f32))>,
     /// Bench only: JEFF_APM_LOG=path writes "S tick type tier wait units" per sent command and
     /// "R tick type" / "X tick type wait" per dropped repeat / stale order.
     log: Option<std::io::BufWriter<std::fs::File>>,
@@ -132,14 +154,18 @@ impl JeffApm {
             self.observe(frame, tick);
         }
         for command in fresh {
-            self.enqueue(tick, command);
+            self.enqueue(tick, command, frame.as_ref());
         }
         let window_ticks = CAP_WINDOW_SECONDS * TICK_HZ;
         while self.sent.front().is_some_and(|t| t + window_ticks <= tick) {
             self.sent.pop_front();
         }
-        let allowed =
-            (param("apm", CAP_APM as f32).max(6.0) as u32 * CAP_WINDOW_SECONDS / 60) as usize;
+        // Bench only (`apmfrom`/`apmto`, minutes): the cap holds only inside that stretch of the
+        // game, to find where the cap costs games. Unset = always capped.
+        let minute = tick as f32 / (60 * TICK_HZ) as f32;
+        let capped = minute >= param("apmfrom", 0.0) && minute < param("apmto", f32::MAX);
+        let apm = if capped { param("apm", CAP_APM as f32) } else { 100_000.0 };
+        let allowed = (apm.max(6.0) as u32 * CAP_WINDOW_SECONDS / 60) as usize;
         let due = !self.queue.is_empty()
             || self
                 .observed
@@ -171,8 +197,50 @@ impl JeffApm {
         self.release(tick, allowed, view.as_ref(), reserve)
     }
 
-    fn enqueue(&mut self, tick: u32, mut command: SimCommand) {
+    /// `apmroom` (APM): the last 10 s plus everything waiting still fits under this rate, so the
+    /// orders go out exactly as Jeff gave them (no repeat drop, no merging, decision order). The
+    /// filters exist to save budget; while there is budget to spare they only change the game.
+    fn spare(&self, tick: u32) -> bool {
+        let room = param("apmroom", 0.0);
+        if room <= 0.0 {
+            return false;
+        }
+        let window_ticks = CAP_WINDOW_SECONDS * TICK_HZ;
+        let used = self.sent.iter().filter(|t| *t + window_ticks > tick).count();
+        let slots = (room * CAP_WINDOW_SECONDS as f32 / 60.0) as usize;
+        used + self.queue.len() < slots
+    }
+
+    /// Bench log only: the tier a dropped order would have had (9: no frame to judge it).
+    fn drop_tier(&self, command: &SimCommand, tick: u32, frame: Option<&AiFrame>) -> usize {
+        if self.log.is_none() {
+            return 9;
+        }
+        frame.map_or(9, |frame| {
+            let view = View {
+                frame,
+                tick,
+                tile: frame.map().tile_size as f32,
+            };
+            self.tier(command, &view)
+        })
+    }
+
+    fn enqueue(&mut self, tick: u32, mut command: SimCommand, frame: Option<&AiFrame>) {
         let mut at = tick;
+        if !self.adopted.is_empty() {
+            command = self.adopt_translate(tick, command);
+        }
+        if self.spare(tick) {
+            self.dropped = None;
+            self.seq += 1;
+            self.queue.push_back(Queued {
+                at,
+                seq: self.seq,
+                command,
+            });
+            return;
+        }
         // `apmrally`: Jeff sets the same rally again every few seconds; the game keeps it.
         if param("apmrally", 0.0) > 0.0 {
             if let SimCommand::SetRally { building, .. } = &command {
@@ -181,7 +249,7 @@ impl JeffApm {
                     self.queue.retain(|q| econ_key(&q.command) != key);
                     if let Some(log) = self.log.as_mut() {
                         use std::io::Write as _;
-                        let _ = writeln!(log, "R {tick} SetRally");
+                        let _ = writeln!(log, "R {tick} SetRally 3 rally");
                     }
                     return;
                 }
@@ -210,6 +278,11 @@ impl JeffApm {
                     .as_ref()
                     .is_some_and(|(t, d)| *t == tick && units.iter().all(|u| d.contains(u)))
             {
+                let tier = self.drop_tier(&command, tick, frame);
+                if let Some(log) = self.log.as_mut() {
+                    use std::io::Write as _;
+                    let _ = writeln!(log, "R {tick} {} {tier} follow", kind_name(&command));
+                }
                 return;
             }
         }
@@ -221,8 +294,9 @@ impl JeffApm {
             } else {
                 sup
             };
-            let repeat = sup > 0.0
+            let recent = sup > 0.0
                 && self.same_recent(&command, tick, sup, param("apmref", 10.0) * TICK_HZ as f32);
+            let repeat = recent || self.kept(&command);
             self.queue.retain_mut(|queued| match units_mut(&mut queued.command) {
                 Some(q) => {
                     let before = q.len();
@@ -237,9 +311,18 @@ impl JeffApm {
             if repeat {
                 // The units already have this order: older waiting orders for them are gone above,
                 // and this one is not sent again.
+                let tier = self.drop_tier(&command, tick, frame);
+                let rule = if recent { "recent" } else { "kept" };
+                let walking = units.iter().filter(|id| self.moving.contains(id)).count();
+                let fighting = units.iter().filter(|id| self.fighting.contains(id)).count();
                 if let Some(log) = self.log.as_mut() {
                     use std::io::Write as _;
-                    let _ = writeln!(log, "R {tick} {}", kind_name(&command));
+                    let _ = writeln!(
+                        log,
+                        "R {tick} {} {tier} {rule} {} {walking} {fighting}",
+                        kind_name(&command),
+                        units.len()
+                    );
                 }
                 self.dropped = Some((tick, units));
                 return;
@@ -294,8 +377,47 @@ impl JeffApm {
         self.hp.retain(|id, _| seen.contains(id));
         self.pos.retain(|id, _| seen.contains(id));
         self.last_sent.retain(|id, _| seen.contains(id));
+        self.hold_at.retain(|id, _| seen.contains(id));
+        // `apmadopt`: a dead unit leaves its adopted point empty, so its whole line goes back to
+        // Jeff's own points.
+        let dead: BTreeSet<u64> = self
+            .adopted
+            .iter()
+            .filter(|(id, _)| !seen.contains(id))
+            .map(|(_, (line, _, _))| *line)
+            .collect();
+        if !dead.is_empty() {
+            self.adopted.retain(|_, (line, _, _)| !dead.contains(line));
+        }
         for enemy in frame.visible_enemies().iter().filter(|e| armed(e)) {
             self.contacts.insert(enemy.id, (enemy.position, tick));
+        }
+        if param("apmwalk", 0.0) > 0.0 || param("apmthere", 0.0) > 0.0 {
+            let tile = self.tile;
+            let enemies: Vec<&AiEntity> =
+                frame.visible_enemies().iter().filter(|e| armed(e)).collect();
+            self.moving.clear();
+            self.fighting.clear();
+            for unit in frame.owned().iter().filter(|e| e.kind.is_unit()) {
+                if unit.state == crate::sdk::AiEntityState::Move {
+                    self.moving.insert(unit.id);
+                }
+                let hit = self
+                    .hp
+                    .get(&unit.id)
+                    .and_then(|(_, hit)| *hit)
+                    .is_some_and(|at| tick.saturating_sub(at) <= HIT_RECENT_TICKS);
+                let range = rts_rules::balance::unit_stats(unit.kind)
+                    .map_or(1.0, |s| s.range_tiles.max(1.0));
+                let reach = (range + COMBAT_MARGIN_TILES) * tile;
+                if hit
+                    || enemies
+                        .iter()
+                        .any(|e| dist2(e.position, unit.position) <= reach * reach)
+                {
+                    self.fighting.insert(unit.id);
+                }
+            }
         }
         self.contacts
             .retain(|_, (_, at)| tick.saturating_sub(*at) <= CONTACT_MEMORY_TICKS);
@@ -332,6 +454,24 @@ impl JeffApm {
         let fight_floor = param("apmfloor", 0.0) > 0.0;
         let group = param("apmgroup", 0.0) > 0.0;
         let tank_first = param("apmtank", 0.0) > 0.0;
+        // `apmttier` (with `apmtank`): 1 = Tank orders go out by their own tier (fight now, joining,
+        // other) instead of first come; 2 = also only Tank orders fighting now or joining jump the
+        // queue, the rest wait with the other army orders.
+        let tank_tier = param("apmttier", 0.0).max(0.0) as usize;
+        // `apmifight` (with `apmtank`): infantry orders no longer wait behind every Tank order.
+        // 1 = infantry orders fighting now go right after Tank orders fighting now (before Tank
+        // orders joining or elsewhere), and abilities (Panzerfaust shots, smoke) before economy;
+        // 2 = also infantry orders joining go right after Tank orders joining.
+        let inf_fight = param("apmifight", 0.0).max(0.0) as usize;
+        // `apmtres` (with `apmtank`): while Jeff has a Tank, orders outside the economy and Tank
+        // classes leave this many slots of the window free, so a Tank order rarely waits for room.
+        let tank_res = if tank_first && !self.tanks.is_empty() {
+            param("apmtres", 0.0).max(0.0) as usize
+        } else {
+            0
+        };
+        // `apmage` (s): how long an order waits before it moves up a tier (default `AGING_TICKS`).
+        let aging = (param("apmage", (AGING_TICKS / TICK_HZ) as f32).max(0.5) * TICK_HZ as f32) as u32;
         let forget = param("apmforget", 0.0) > 0.0;
         let has_tank = |command: &SimCommand, view: &View<'_>| {
             command_units(command).iter().any(|id| {
@@ -341,11 +481,36 @@ impl JeffApm {
                     .any(|e| e.id == *id && e.kind == EntityKind::Tank)
             })
         };
-        while self.sent.len() < allowed && !self.queue.is_empty() {
-            let left = allowed - self.sent.len();
-            let mut best: Option<(usize, u32, u64, usize)> = None;
+        // `apmroom`: everything waiting fits, so it goes out in Jeff's order, ungrouped.
+        let plain = param("apmroom", 0.0) > 0.0
+            && self.sent.len() + self.queue.len()
+                <= (param("apmroom", 0.0) * CAP_WINDOW_SECONDS as f32 / 60.0) as usize;
+        // Bench only (`apmfree`): one class of orders goes out past the cap and does not count
+        // against it, to find which waits cost games. 1 fight now, 2 fight now and joining, 3 every
+        // army order (base tier 0-2), 4 orders to Tanks.
+        let free = param("apmfree", 0.0).max(0.0) as usize;
+        let exempt = |base: usize, tank: bool| match free {
+            1 => base == 0,
+            2 => base <= 1,
+            3 => base <= 2,
+            4 => tank,
+            _ => false,
+        };
+        while !self.queue.is_empty() {
+            let full = self.sent.len() >= allowed;
+            if full && free == 0 {
+                break;
+            }
+            let left = allowed.saturating_sub(self.sent.len());
+            let mut best_free = false;
+            let mut best: Option<(usize, usize, u32, u64, usize)> = None;
+            // Bench log only: the picked order's own tier before waiting moved it up.
+            let mut best_base = 9usize;
             let mut earlier: BTreeSet<u32> = BTreeSet::new();
-            for (i, q) in self.queue.iter().enumerate() {
+            if plain {
+                best = self.queue.front().map(|q| (0, 0, q.at, q.seq, 0));
+            }
+            for (i, q) in self.queue.iter().enumerate().filter(|_| !plain) {
                 let units = command_units(&q.command);
                 // A unit's orders go out in the order they were given.
                 let blocked = units.iter().any(|id| earlier.contains(id));
@@ -353,7 +518,7 @@ impl JeffApm {
                 if blocked {
                     continue;
                 }
-                let aged = (tick.saturating_sub(q.at) / AGING_TICKS) as usize;
+                let aged = (tick.saturating_sub(q.at) / aging) as usize;
                 let tank_free = param("apmtsup", -1.0) == 0.0 && has_tank(&q.command, view);
                 let base = if repeats && !tank_free && self.is_repeat(&q.command, tick) {
                     4
@@ -364,25 +529,48 @@ impl JeffApm {
                 // `apmfloor` never past orders to units fighting now.
                 // With `apmtank`, army orders to Tanks go right after economy: Jeff's fights turn
                 // on his Tanks, and the infantry fights on its own once it is attack-moving.
-                let order = if econ_first && is_econ(&q.command) {
-                    0
-                } else if tank_first && base <= 2 && has_tank(&q.command, view) {
-                    1
+                // `apmifight` spaces the Tank tiers out (0, 2, 4) so infantry fits between them.
+                let ability = matches!(
+                    q.command,
+                    SimCommand::UseAbility { .. } | SimCommand::ArtilleryFire { .. }
+                );
+                let (order, sub) = if inf_fight > 0 && tank_first && ability {
+                    (0, 0)
+                } else if econ_first && is_econ(&q.command) {
+                    (0, usize::from(inf_fight > 0 && tank_first))
+                } else if tank_first
+                    && base <= if tank_tier >= 2 { 1 } else { 2 }
+                    && has_tank(&q.command, view)
+                {
+                    let sub = match (tank_tier, inf_fight) {
+                        (0, _) => 0,
+                        (_, 0) => base,
+                        _ => 2 * base,
+                    };
+                    (1, sub)
+                } else if tank_first && base < inf_fight.min(2) {
+                    (1, 2 * base + 1)
                 } else {
                     let floor = usize::from(fight_floor && base > 0);
-                    1 + usize::from(tank_first) + base.saturating_sub(aged).max(floor)
+                    (1 + usize::from(tank_first) + base.saturating_sub(aged).max(floor), 0)
                 };
                 // The fight reserve judges the order's own tier (economy and Tanks as fights).
                 let tier = order
                     .saturating_sub(1)
                     .saturating_sub(usize::from(tank_first && order > 1));
-                if room(tier, left, reserve)
-                    && best.is_none_or(|b| (order, q.at, q.seq) < (b.0, b.1, b.2))
+                let is_free = free > 0 && exempt(base, free == 4 && has_tank(&q.command, view));
+                if full && !is_free {
+                    continue;
+                }
+                if (full || (room(tier, left, reserve) && (order < 2 || left > tank_res)))
+                    && best.is_none_or(|b| (order, sub, q.at, q.seq) < (b.0, b.1, b.2, b.3))
                 {
-                    best = Some((order, q.at, q.seq, i));
+                    best = Some((order, sub, q.at, q.seq, i));
+                    best_base = base;
+                    best_free = is_free;
                 }
             }
-            let Some((picked_tier, picked_at, _, pick)) = best else {
+            let Some((picked_tier, _, picked_at, _, pick)) = best else {
                 break;
             };
             let Some(mut q) = self.queue.remove(pick) else {
@@ -395,8 +583,12 @@ impl JeffApm {
                 }
             }
             let mut intents: Vec<(u32, Sig)> = Vec::new();
-            if group {
+            if group && !plain {
                 q.command = self.group(q.command, view, &mut intents);
+            }
+            if !self.adopting.is_empty() {
+                let moved = std::mem::take(&mut self.adopting);
+                self.adopt_register(tick, moved);
             }
             if intents.is_empty() {
                 if let (Some(sig), Some(units)) = (sig(&q.command), replacing_units(&q.command)) {
@@ -415,15 +607,31 @@ impl JeffApm {
             for (id, sig) in intents {
                 self.last_sent.insert(id, (tick, sig));
             }
+            if param("apmhold", 0.0) > 0.0 {
+                // `apmhold`: a unit holds only while an unqueued Hold was the last thing it got.
+                let hold = matches!(q.command, SimCommand::HoldPosition { queued: false, .. });
+                for id in command_units(&q.command) {
+                    match self.pos.get(id) {
+                        Some(at) if hold => {
+                            self.hold_at.insert(*id, *at);
+                        }
+                        _ => {
+                            self.hold_at.remove(id);
+                        }
+                    }
+                }
+            }
             if let SimCommand::SetRally { building, .. } = &q.command {
                 self.rallies.insert(*building, format!("{:?}", q.command));
             }
-            self.sent.push_back(tick);
+            if !best_free {
+                self.sent.push_back(tick);
+            }
             if let Some(log) = self.log.as_mut() {
                 use std::io::Write as _;
                 let _ = writeln!(
                     log,
-                    "S {tick} {} {picked_tier} {} {}",
+                    "S {tick} {} {picked_tier} {} {} {best_base}",
                     kind_name(&q.command),
                     tick.saturating_sub(picked_at),
                     command_units(&q.command).len()
@@ -531,14 +739,25 @@ impl JeffApm {
         if param("apmform", 0.0) <= 0.0 {
             return command;
         }
-        let infantry = |id: u32| {
-            owned(id).is_some_and(|e| {
-                matches!(
-                    e.kind,
-                    EntityKind::Rifleman | EntityKind::Panzerfaust | EntityKind::MachineGunner
-                )
+        // `apmpad` (testing, off): the line runs through every unit's own point, each gap bent out
+        // to one path length, so the game's evenly spaced slots land on the points however they
+        // lie (up to `PAD_UNITS`); only the game's own slot assignment must still give every unit
+        // its own point. 1: infantry; 2: also Tanks and Scout Cars, in lines of their own. Without
+        // it a line needs its points already nearly evenly spaced along it, and in the 10 traced
+        // games of 2026-12-05 about a seventh of Jeff's commands could have shared such lines.
+        // A lone vehicle's move keeps its exact point where a line's goes to the tile centre, so
+        // only 1 sends every unit where its own move would.
+        let pad = param("apmpad", 0.0);
+        let class = |id: u32| {
+            owned(id).and_then(|e| match e.kind {
+                EntityKind::Rifleman | EntityKind::Panzerfaust | EntityKind::MachineGunner => {
+                    Some(0)
+                }
+                EntityKind::Tank | EntityKind::ScoutCar if pad >= 2.0 => Some(1),
+                _ => None,
             })
         };
+        let infantry = |id: u32| class(id).is_some();
         let (attack_move, queued, start, lead_unit) = match &command {
             SimCommand::Move {
                 units,
@@ -596,7 +815,12 @@ impl JeffApm {
             earlier.extend(units.iter().copied());
             if !blocked {
                 if let Some((unit, point)) = one(&q.command) {
-                    if !exact || owned(unit).map(|e| e.kind) == lead_kind {
+                    let joins = if pad > 0.0 {
+                        class(unit) == class(lead_unit)
+                    } else {
+                        !exact || owned(unit).map(|e| e.kind) == lead_kind
+                    };
+                    if joins {
                         candidates.push((q.seq, unit, point));
                     }
                 }
@@ -609,22 +833,80 @@ impl JeffApm {
         let own = param("apmown", 0.0) > 0.0;
         let margin = param("apmmargin", 0.25).max(0.0) * tile;
         let position = |id: u32| owned(id).map(|e| e.position);
+        let bounds = (
+            view.frame.map().width as f32 * tile - 1.0,
+            view.frame.map().height as f32 * tile - 1.0,
+        );
+        let spacing = |set: &[(u32, (f32, f32))]| {
+            set.iter()
+                .filter_map(|(id, _)| owned(*id))
+                .map(|e| {
+                    let radius = rts_rules::balance::unit_stats(e.kind)
+                        .map_or(0.0, |s| s.radius)
+                        .max(rts_rules::balance::unit_placement_radius(e.kind));
+                    (2.0 * radius + 0.25 * tile).max(tile)
+                })
+                .fold(tile, f32::max)
+        };
+        // The game sends each unit to the tile its point is in, as for a one-unit move: so every
+        // slot in its point's tile (`padded_line`), and one point per tile (a line hands each unit
+        // a tile of its own).
+        let padded =
+            |set: &[(u32, (f32, f32))]| padded_line(set, spacing(set), bounds, PAD_SLOT_PX, tile);
+        let own_tiles = |set: &[(u32, (f32, f32))]| {
+            let mut tiles = BTreeSet::new();
+            set.iter().all(|(_, p)| {
+                tiles.insert(((p.0 / tile).floor() as i64, (p.1 / tile).floor() as i64))
+            })
+        };
+        // `apmadopt` (testing, off): in an unqueued line of one unit kind the game may hand the
+        // points out its own way (by id, nearest free point) as long as no unit walks more than
+        // `apmaslack` tiles (2) farther than to its own point; the queue then keeps each moved unit
+        // on the point it got (`adopt_translate`) instead of ordering it back.
+        let adopt = param("apmadopt", 0.0) > 0.0 && pad > 0.0 && !queued;
+        let slack = param("apmaslack", 2.0).max(0.0) * tile;
+        let one_kind = |set: &[(u32, (f32, f32))]| {
+            let kind = owned(set[0].0).map(|e| e.kind);
+            kind.is_some() && set.iter().all(|(id, _)| owned(*id).map(|e| e.kind) == kind)
+        };
+        let fair = |set: &[(u32, (f32, f32))], picks: &[usize]| {
+            set.iter().zip(picks).all(|((id, own), pick)| {
+                position(*id).is_some_and(|at| {
+                    dist2(at, set[*pick].1).sqrt() <= dist2(at, *own).sqrt() + slack
+                })
+            })
+        };
+        let adoptable = |set: &[(u32, (f32, f32))]| {
+            adopt
+                && one_kind(set)
+                && game_picks(set, position, margin).is_some_and(|picks| fair(set, &picks))
+        };
+        let fits = |set: &[(u32, (f32, f32))]| {
+            if pad > 0.0 {
+                own_tiles(set)
+                    && padded(set).is_some_and(|(_, slots)| {
+                        own_slots_at(set, &slots, position, PAD_SLOT_PX, margin) || adoptable(set)
+                    })
+            } else {
+                let points: Vec<(f32, f32)> = set.iter().map(|(_, p)| *p).collect();
+                formation_line(&points, gap, dev)
+                    .is_some_and(|line| !own || own_slots(set, &line, position, dev, margin))
+            }
+        };
+        let most = if pad > 0.0 { PAD_UNITS } else { MAX_GROUP_UNITS };
         let mut set: Vec<(u32, (f32, f32))> = vec![(lead_unit, start)];
         let mut chosen: BTreeSet<u64> = BTreeSet::new();
         for (seq, unit, point) in candidates {
-            if set.len() >= MAX_GROUP_UNITS {
+            if set.len() >= most {
                 break;
             }
             if set.iter().any(|(u, _)| *u == unit)
-                || !set.iter().any(|(_, p)| dist2(*p, point) <= link * link)
+                || (pad <= 0.0 && !set.iter().any(|(_, p)| dist2(*p, point) <= link * link))
             {
                 continue;
             }
             set.push((unit, point));
-            let points: Vec<(f32, f32)> = set.iter().map(|(_, p)| *p).collect();
-            if formation_line(&points, gap, dev)
-                .is_some_and(|line| !own || own_slots(&set, &line, position, dev, margin))
-            {
+            if fits(&set) {
                 chosen.insert(seq);
             } else {
                 set.pop();
@@ -633,20 +915,34 @@ impl JeffApm {
         if chosen.is_empty() {
             return command;
         }
-        self.queue.retain(|q| !chosen.contains(&q.seq));
-        let points: Vec<(f32, f32)> = set.iter().map(|(_, p)| *p).collect();
-        let Some(line) = formation_line(&points, gap, dev) else {
+        let line = if pad > 0.0 {
+            padded(&set).map(|(line, _)| line)
+        } else {
+            let points: Vec<(f32, f32)> = set.iter().map(|(_, p)| *p).collect();
+            formation_line(&points, gap, dev)
+        };
+        let Some(line) = line else {
             return command;
         };
-        for (unit, point) in &set {
-            intents.push((
-                *unit,
-                if attack_move {
-                    Sig::AttackMove(point.0, point.1)
-                } else {
-                    Sig::Move(point.0, point.1)
-                },
-            ));
+        self.queue.retain(|q| !chosen.contains(&q.seq));
+        let order = |point: (f32, f32)| {
+            if attack_move {
+                Sig::AttackMove(point.0, point.1)
+            } else {
+                Sig::Move(point.0, point.1)
+            }
+        };
+        // Each unit's repeat record is the point it really gets.
+        let picks = adopt
+            .then(|| game_picks(&set, position, margin))
+            .flatten()
+            .unwrap_or_else(|| (0..set.len()).collect());
+        for (i, (unit, point)) in set.iter().enumerate() {
+            let gets = set[picks[i]].1;
+            intents.push((*unit, order(gets)));
+            if picks[i] != i {
+                self.adopting.push((*unit, order(*point), gets));
+            }
         }
         let mut units: Vec<u32> = set.iter().map(|(u, _)| *u).collect();
         units.sort_unstable();
@@ -656,6 +952,80 @@ impl JeffApm {
             attack_move,
             queued,
         }
+    }
+
+    /// `apmadopt`: units the game sent to another unit's point of their line keep the order Jeff
+    /// gave them as theirs; a unit that already stood on an adopted point keeps Jeff's first order,
+    /// and its old line joins the new one (one break then frees them all).
+    fn adopt_register(&mut self, tick: u32, moved: Vec<(u32, Sig, (f32, f32))>) {
+        self.adopt_seq += 1;
+        let line = self.adopt_seq;
+        let old: BTreeSet<u64> = moved
+            .iter()
+            .filter_map(|(id, _, _)| self.adopted.get(id).map(|(l, _, _)| *l))
+            .collect();
+        for entry in self.adopted.values_mut() {
+            if old.contains(&entry.0) {
+                entry.0 = line;
+            }
+        }
+        let count = moved.len();
+        for (id, asked, gets) in moved {
+            let asked = match (self.adopted.get(&id), asked) {
+                (Some((_, first, was)), Sig::Move(x, y) | Sig::AttackMove(x, y))
+                    if dist2(*was, (x, y)) <= 1.0 =>
+                {
+                    *first
+                }
+                _ => asked,
+            };
+            self.adopted.insert(id, (line, asked, gets));
+        }
+        if let Some(log) = self.log.as_mut() {
+            use std::io::Write as _;
+            let _ = writeln!(log, "J {tick} {count}");
+        }
+    }
+
+    /// `apmadopt`: Jeff's order to a unit on an adopted point, the same as the one it was adopted
+    /// from (within `apmatol` tiles, 1), goes to the point the unit got instead, so the queue's
+    /// repeat tests see it as the order the unit already has. An order sending one of the line's
+    /// units somewhere else frees the whole line (every unit gets Jeff's own point again); holds,
+    /// attacks on a unit and other orders without a place keep it.
+    fn adopt_translate(&mut self, tick: u32, mut command: SimCommand) -> SimCommand {
+        let Some(units) = relocating_units(&command).map(<[u32]>::to_vec) else {
+            return command;
+        };
+        let tol = param("apmatol", 1.0).max(0.0) * self.tile;
+        if let (Some(asked), [unit]) = (sig(&command), units.as_slice()) {
+            if let Some((_, first, gets)) = self.adopted.get(unit).copied() {
+                if same_sig(first, asked, tol) {
+                    if let SimCommand::Move { x, y, .. } | SimCommand::AttackMove { x, y, .. } =
+                        &mut command
+                    {
+                        (*x, *y) = gets;
+                    }
+                    if let Some(log) = self.log.as_mut() {
+                        use std::io::Write as _;
+                        let _ = writeln!(log, "T {tick} {}", kind_name(&command));
+                    }
+                    return command;
+                }
+            }
+        }
+        let lines: BTreeSet<u64> = units
+            .iter()
+            .filter_map(|id| self.adopted.get(id).map(|(l, _, _)| *l))
+            .collect();
+        if !lines.is_empty() {
+            let before = self.adopted.len();
+            self.adopted.retain(|_, (l, _, _)| !lines.contains(l));
+            if let Some(log) = self.log.as_mut() {
+                use std::io::Write as _;
+                let _ = writeln!(log, "B {tick} {}", before - self.adopted.len());
+            }
+        }
+        command
     }
 
     /// Takes (removes and returns) every waiting command `accept`s that no older waiting command
@@ -706,6 +1076,66 @@ impl JeffApm {
                     (tick.saturating_sub(*at) as f32) < ticks && same_sig(*last, sig, near)
                 })
             })
+    }
+
+    /// Every unit of an unqueued order already does it, however long ago it was sent (the queue's
+    /// own repeat test looks back only `apmref` seconds, so a unit walking a long way, or standing
+    /// on its post, got the same order again every 10 s; Jeffs Cult re-orders a unit only when its
+    /// order changes):
+    /// - `apmhold`: a Hold to a unit whose last command was an unqueued Hold and which has not
+    ///   moved half a tile since;
+    /// - `apmthere` (tiles): a move or attack-move like the unit's last one (points within that
+    ///   distance) to a point it stands within that distance of;
+    /// - `apmwalk` (tiles): a move or attack-move like the unit's last one to a unit still walking,
+    ///   points within `apmwrel` (0.5) of its distance to the old point, at least `apmwalk` tiles,
+    ///   at most `apmwcap` (10).
+    ///
+    /// Units in a fight always get their moves.
+    fn kept(&self, command: &SimCommand) -> bool {
+        let (Some(sig), Some(units)) = (sig(command), replacing_units(command)) else {
+            return false;
+        };
+        let hold = param("apmhold", 0.0) > 0.0;
+        let there = param("apmthere", 0.0).max(0.0) * self.tile;
+        let walk = param("apmwalk", 0.0).max(0.0) * self.tile;
+        if units.is_empty() || !hold && there <= 0.0 && walk <= 0.0 {
+            return false;
+        }
+        let rel = param("apmwrel", 0.5).max(0.0);
+        let cap = param("apmwcap", 10.0).max(0.0) * self.tile;
+        let still = 0.5 * self.tile;
+        units.iter().all(|id| {
+            let (Some((_, last)), Some(at)) = (self.last_sent.get(id), self.pos.get(id)) else {
+                return false;
+            };
+            match (*last, sig) {
+                (Sig::Hold, Sig::Hold) => {
+                    hold && self
+                        .hold_at
+                        .get(id)
+                        .is_some_and(|held| dist2(*held, *at) <= still * still)
+                }
+                (Sig::Move(ox, oy), Sig::Move(nx, ny))
+                | (Sig::AttackMove(ox, oy), Sig::AttackMove(nx, ny)) => {
+                    if self.fighting.contains(id) {
+                        return false;
+                    }
+                    let jump2 = dist2((ox, oy), (nx, ny));
+                    if there > 0.0
+                        && jump2 <= there * there
+                        && dist2(*at, (nx, ny)) <= there * there
+                    {
+                        return true;
+                    }
+                    if walk <= 0.0 || !self.moving.contains(id) {
+                        return false;
+                    }
+                    let tol = (rel * dist2(*at, (ox, oy)).sqrt()).max(walk).min(cap.max(walk));
+                    jump2 <= tol * tol
+                }
+                _ => false,
+            }
+        })
     }
 
     /// 0 fight now, 1 joining a fight, 2 other army orders, 3 economy.
@@ -916,6 +1346,89 @@ fn order_changing_units(command: &SimCommand) -> Option<&[u32]> {
     }
 }
 
+/// `apmadopt`: the units an unqueued order sends to a place of its own (a move, a line, work).
+fn relocating_units(command: &SimCommand) -> Option<&[u32]> {
+    match command {
+        SimCommand::Move {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::AttackMove {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::FormationMove {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::ClearObstacleArea {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::AttackTankTrapCluster {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::Repair {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::Deconstruct {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::Gather {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::Build {
+            units,
+            queued: false,
+            ..
+        }
+        | SimCommand::VectorField { units, .. } => Some(units),
+        _ => None,
+    }
+}
+
+/// `apmadopt`: the point (index into `set`) the game gives each unit of `set` in a line whose slots
+/// are the set's own points: by id, each unit takes the free point nearest where it stands (ties by
+/// slot order, here the set's). None when a unit's pick is not `margin` nearer than its next (it
+/// moves a little before the game reads it) or a unit is unknown.
+fn game_picks(
+    set: &[(u32, (f32, f32))],
+    position: impl Fn(u32) -> Option<(f32, f32)>,
+    margin: f32,
+) -> Option<Vec<usize>> {
+    let mut order: Vec<usize> = (0..set.len()).collect();
+    order.sort_by_key(|&i| set[i].0);
+    let mut free: Vec<usize> = (0..set.len()).collect();
+    let mut picks = vec![0; set.len()];
+    for i in order {
+        let at = position(set[i].0)?;
+        let mut ranked: Vec<(f32, usize)> = free
+            .iter()
+            .map(|&j| (dist2(at, set[j].1).sqrt(), j))
+            .collect();
+        ranked.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let &(best_d, best) = ranked.first()?;
+        if ranked.get(1).is_some_and(|(d, _)| d - best_d < margin) {
+            return None;
+        }
+        picks[i] = best;
+        free.retain(|&j| j != best);
+    }
+    Some(picks)
+}
+
 /// The units of any unit order (for per-unit ordering).
 fn command_units(command: &SimCommand) -> &[u32] {
     match command {
@@ -1021,6 +1534,125 @@ fn line_slots(line: &[(f32, f32)]) -> Vec<(f32, f32)> {
         .collect()
 }
 
+/// `apmpad`: a line through every point of `set` (nearest-neighbour order, from the point farthest
+/// from their middle), each gap bent out at its middle to one path length (the longest gap, at least
+/// `spacing`), and the game's slots on it: evenly spaced by path length, so one on every point.
+/// None when a bend would leave the map (the game would move it) or a slot misses its point by
+/// more than `dev`.
+fn padded_line(
+    set: &[(u32, (f32, f32))],
+    spacing: f32,
+    bounds: (f32, f32),
+    dev: f32,
+    tile: f32,
+) -> Option<(Vec<(f32, f32)>, Vec<(f32, f32)>)> {
+    let n = set.len();
+    if !(2..=PAD_UNITS).contains(&n) {
+        return None;
+    }
+    let mid = set.iter().fold((0.0, 0.0), |s, (_, p)| {
+        (s.0 + p.0 / n as f32, s.1 + p.1 / n as f32)
+    });
+    let mut left: Vec<(f32, f32)> = set.iter().map(|(_, p)| *p).collect();
+    let first = (0..n).max_by(|a, b| {
+        dist2(left[*a], mid)
+            .total_cmp(&dist2(left[*b], mid))
+            .then(b.cmp(a))
+    })?;
+    let mut chain = vec![left.remove(first)];
+    while let Some(last) = chain.last().copied() {
+        let Some(next) = (0..left.len()).min_by(|a, b| {
+            dist2(left[*a], last)
+                .total_cmp(&dist2(left[*b], last))
+                .then(a.cmp(b))
+        }) else {
+            break;
+        };
+        chain.push(left.remove(next));
+    }
+    let longest = chain
+        .windows(2)
+        .map(|w| dist2(w[0], w[1]).sqrt())
+        .fold(0.0, f32::max);
+    // Every gap as long as the longest, which needs no bend (nor do evenly spaced points); a
+    // little over the game's own spacing, so it never folds the line into a second rank.
+    let step = longest.max(spacing * 1.02 + 1.0);
+    let mut line = vec![chain[0]];
+    for w in chain.windows(2) {
+        let (a, b) = (w[0], w[1]);
+        let gap = dist2(a, b).sqrt();
+        if step - gap > 0.5 {
+            let rise = ((step * 0.5).powi(2) - (gap * 0.5).powi(2)).max(0.0).sqrt();
+            let middle = ((a.0 + b.0) * 0.5, (a.1 + b.1) * 0.5);
+            let across = if gap > 1e-3 {
+                (-(b.1 - a.1) / gap, (b.0 - a.0) / gap)
+            } else {
+                (0.0, 1.0)
+            };
+            let inside = |p: (f32, f32)| p.0 >= 0.0 && p.1 >= 0.0 && p.0 <= bounds.0 && p.1 <= bounds.1;
+            let bend = [1.0, -1.0]
+                .into_iter()
+                .map(|side| {
+                    (
+                        middle.0 + across.0 * rise * side,
+                        middle.1 + across.1 * rise * side,
+                    )
+                })
+                .find(|p| inside(*p))?;
+            line.push(bend);
+        }
+        line.push(b);
+    }
+    if line.len() > MAX_LINE_POINTS {
+        return None;
+    }
+    let slots = slots_on(&line, n);
+    let lands = slots
+        .iter()
+        .zip(&chain)
+        .all(|(slot, want)| dist2(*slot, *want) <= dev * dev && same_tile(*slot, *want, tile));
+    lands.then_some((line, slots))
+}
+
+/// The game sends a unit to the tile its point is in: true when `slot` is in `want`'s tile, and not
+/// within `PAD_EDGE_PX` of its edge (so the game's own float sums land there too).
+fn same_tile(slot: (f32, f32), want: (f32, f32), tile: f32) -> bool {
+    let cell = |v: f32| (v / tile).floor();
+    let clear = |v: f32| {
+        let off = v - cell(v) * tile;
+        off >= PAD_EDGE_PX && tile - off >= PAD_EDGE_PX
+    };
+    cell(slot.0) == cell(want.0) && cell(slot.1) == cell(want.1) && clear(slot.0) && clear(slot.1)
+}
+
+/// The game's formation slots for `n` units: evenly spaced by path length along `line` (one rank).
+fn slots_on(line: &[(f32, f32)], n: usize) -> Vec<(f32, f32)> {
+    let mut cumulative = vec![0.0f32];
+    for w in line.windows(2) {
+        let last = cumulative.last().copied().unwrap_or(0.0);
+        cumulative.push(last + dist2(w[0], w[1]).sqrt());
+    }
+    let total = cumulative.last().copied().unwrap_or(0.0);
+    (0..n)
+        .map(|i| {
+            let d = if n <= 1 {
+                total * 0.5
+            } else {
+                total * i as f32 / (n - 1) as f32
+            };
+            let k = cumulative
+                .iter()
+                .skip(1)
+                .position(|c| d <= *c)
+                .map_or(line.len() - 1, |k| k + 1);
+            let (a, b) = (line[k - 1], line[k]);
+            let span = (cumulative[k] - cumulative[k - 1]).max(1e-6);
+            let t = ((d - cumulative[k - 1]) / span).clamp(0.0, 1.0);
+            (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)
+        })
+        .collect()
+}
+
 /// `apmown`: the game hands out formation slots to units by id, each taking the free slot nearest
 /// where it stands. True when that gives every unit a slot within `dev` of its own point, and the
 /// next free slot is at least `margin` farther (units move a little before the game reads it).
@@ -1031,7 +1663,17 @@ fn own_slots(
     dev: f32,
     margin: f32,
 ) -> bool {
-    let slots = line_slots(line);
+    own_slots_at(set, &line_slots(line), position, dev, margin)
+}
+
+/// `own_slots` with the slots given.
+fn own_slots_at(
+    set: &[(u32, (f32, f32))],
+    slots: &[(f32, f32)],
+    position: impl Fn(u32) -> Option<(f32, f32)>,
+    dev: f32,
+    margin: f32,
+) -> bool {
     if slots.len() != set.len() {
         return false;
     }

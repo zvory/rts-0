@@ -115,6 +115,15 @@ const ON_SLOT_TILES: f32 = 1.5;
 /// A Panzerfaust walking to its slot is sent again at most this often unless it stands idle.
 const REORDER_TICKS: u32 = config::TICK_HZ * 8;
 const RESEND_TILES: f32 = 3.0;
+
+/// `pfslack` (APM redesign phase 3, testing; `JEFF_V11_LINE`, default `RESEND_TILES`): how far a
+/// walking Panzerfaust's slot (or the walking group's centre) may drift before it is sent again. The
+/// slots follow the Tank group, so with the Tanks moving the pack got a Move and a queued Hold about
+/// every 2 s (no-limit traces 2026-12-09: 100 of its 143 Panzerfaust Moves a minute re-aimed more
+/// than 3 tiles while the unit still walked).
+fn resend_tiles() -> f32 {
+    crate::ai_core::profiles::jeff_v1_1_param("pfslack").unwrap_or(RESEND_TILES)
+}
 /// Spent Panzerfausts stand about this far from the start toward the enemy.
 const HOME_TILES: f32 = 4.0;
 /// Tanks this close to one another are one group.
@@ -214,6 +223,15 @@ fn idle_stop() -> bool {
     !super::off("pfidle")
 }
 const IDLE_SLOT_TILES: f32 = 3.0;
+
+/// `pfgroup` (testing, off): the resting Panzerfausts on their way move as one group, one Move to
+/// the centre of their slots and one queued Hold, all sent again together once any of them would
+/// be. One at a time, each Panzerfaust got its own Move and Hold whenever its slot moved 3 tiles:
+/// in 10 traced games (2026-12-05) the pack took 156 of Jeff's 510 commands a minute after 7:00,
+/// and 45 a minute were Holds the Panzerfaust never reached.
+fn pf_group() -> bool {
+    !super::off("pfgroup")
+}
 
 /// `pfdef`: the Panzerfausts guard Jeff's bases instead of following his Tanks.
 fn guard() -> bool {
@@ -451,6 +469,8 @@ pub(in crate::ai_core::decision) struct FaustPackMemory {
     /// `pfassist`: the charge under way went for a Tank fighting one of Jeff's; the assists so far.
     assisting: bool,
     assists: usize,
+    /// `pfgroup`: when the resting group was last sent, the centre it went to, and its members.
+    group: Option<(u32, (i32, i32), BTreeSet<u32>)>,
 }
 
 /// Whether the pack (or the `pfdef` base guard) runs for this profile.
@@ -1374,6 +1394,8 @@ pub(in crate::ai_core::decision) fn finish(
             taken.insert(free);
             pack.slots.insert(unit.id, free);
         }
+        // `pfgroup`: the resting Panzerfausts free to walk to their slots.
+        let mut walking: Vec<(&AiEntitySummary, (f32, f32))> = Vec::new();
         for unit in &loaded {
             if pack.charging.contains_key(&unit.id) {
                 continue;
@@ -1392,6 +1414,10 @@ pub(in crate::ai_core::decision) fn finish(
                 continue;
             };
             let at = slot_point(observation, rest, slot);
+            if pf_group() && safe::goes(observation, unit, at, &visible_tanks, true) {
+                walking.push((unit, at));
+                continue;
+            }
             safe_send(
                 &mut commands,
                 &mut pack,
@@ -1402,6 +1428,7 @@ pub(in crate::ai_core::decision) fn finish(
                 true,
             );
         }
+        send_group(&mut commands, &mut pack, &walking, tick, ts);
         // `pfscreen`: between charges the screen stands `SCREEN_AHEAD_TILES` in front of the
         // pack's first row.
         if pack.screen_go.is_none() {
@@ -1460,23 +1487,22 @@ pub(in crate::ai_core::decision) fn finish(
     memory.jeff_v1_1.faust_pack = pack;
 }
 
-/// Sends `unit` to `at` to hold there, unless it stands there already or is on its way.
-fn send(
-    commands: &mut Vec<Command>,
-    pack: &mut FaustPackMemory,
+/// Whether `unit` would be sent to `at` now: it does not stand there and is not on its way.
+fn needs_send(
+    pack: &FaustPackMemory,
     unit: &AiEntitySummary,
     at: (f32, f32),
     tick: u32,
     ts: f32,
-) {
+) -> bool {
     if dist2(unit.x, unit.y, at.0, at.1) <= squared(ON_SLOT_TILES * ts) {
-        return;
+        return false;
     }
     let place = (at.0 as i32, at.1 as i32);
     // A slot that follows a moving Tank group drifts: a Panzerfaust is sent again only once its
     // slot has moved `RESEND_TILES`.
     if let Some((when, sent_to)) = pack.sent.get(&unit.id) {
-        let near = (RESEND_TILES * ts) as i32;
+        let near = (resend_tiles() * ts) as i32;
         let same = (sent_to.0 - place.0).abs() <= near && (sent_to.1 - place.1).abs() <= near;
         // `pfidle`: an idle Panzerfaust that stopped short of its slot (blocked there) counts as
         // arrived; without it, it got a Move and a queued Hold every decision.
@@ -1486,9 +1512,85 @@ fn send(
             && tick.saturating_sub(*when) < REORDER_TICKS
             && (unit.state != AiEntityState::Idle || stopped_short)
         {
-            return;
+            return false;
         }
     }
+    true
+}
+
+/// `pfgroup`: the `walking` Panzerfausts go as one group, one Move to the centre of their slots
+/// (the game lays a group out compactly around its point) and one queued Hold. The group is sent
+/// again once its centre moved `RESEND_TILES`, a Panzerfaust joined it, or after `REORDER_TICKS` a
+/// member stands idle off the group's ground (blocked).
+fn send_group(
+    commands: &mut Vec<Command>,
+    pack: &mut FaustPackMemory,
+    walking: &[(&AiEntitySummary, (f32, f32))],
+    tick: u32,
+    ts: f32,
+) {
+    if walking.is_empty() {
+        pack.group = None;
+        return;
+    }
+    let n = walking.len() as f32;
+    let center = (
+        walking.iter().map(|(_, at)| at.0).sum::<f32>() / n,
+        walking.iter().map(|(_, at)| at.1).sum::<f32>() / n,
+    );
+    let members: BTreeSet<u32> = walking.iter().map(|(unit, _)| unit.id).collect();
+    let ground = (IDLE_SLOT_TILES + 0.5 * n.sqrt()) * ts;
+    let need = match &pack.group {
+        None => walking
+            .iter()
+            .any(|(unit, at)| needs_send(pack, unit, *at, tick, ts)),
+        Some((when, sent, sent_members)) => {
+            dist2(sent.0 as f32, sent.1 as f32, center.0, center.1) > squared(resend_tiles() * ts)
+                || members.iter().any(|id| !sent_members.contains(id))
+                || tick.saturating_sub(*when) >= REORDER_TICKS
+                    && walking.iter().any(|(unit, _)| {
+                        unit.state == AiEntityState::Idle
+                            && dist2(unit.x, unit.y, center.0, center.1) > squared(ground)
+                    })
+        }
+    };
+    if !need {
+        // Members that left keep what they were doing; the group remembers who is in it.
+        if let Some((_, _, sent_members)) = pack.group.as_mut() {
+            sent_members.retain(|id| members.contains(id));
+        }
+        return;
+    }
+    pack.group = Some((tick, (center.0 as i32, center.1 as i32), members));
+    let units: Vec<u32> = walking.iter().map(|(unit, _)| unit.id).collect();
+    commands.push(Command::Move {
+        units: units.clone(),
+        x: center.0,
+        y: center.1,
+        queued: false,
+    });
+    commands.push(Command::HoldPosition {
+        units,
+        queued: true,
+    });
+    for (unit, at) in walking {
+        pack.sent.insert(unit.id, (tick, (at.0 as i32, at.1 as i32)));
+    }
+}
+
+/// Sends `unit` to `at` to hold there, unless it stands there already or is on its way.
+fn send(
+    commands: &mut Vec<Command>,
+    pack: &mut FaustPackMemory,
+    unit: &AiEntitySummary,
+    at: (f32, f32),
+    tick: u32,
+    ts: f32,
+) {
+    if !needs_send(pack, unit, at, tick, ts) {
+        return;
+    }
+    let place = (at.0 as i32, at.1 as i32);
     commands.push(Command::Move {
         units: vec![unit.id],
         x: at.0,

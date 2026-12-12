@@ -1111,6 +1111,13 @@ where
         local_defenders.retain(|id| !memory.stays_out_of_home_defense(*id));
         let natural_guards = jeff_v1_1::natural_guards_kept(profile.id, observation, memory);
         local_defenders.retain(|id| !natural_guards.contains(id));
+        // `routeown` (testing, off): Jeff's AI V1.1's home defense leaves the route line's, the trap
+        // breach's and the third-base party's units to them. It took route-line sealers that the
+        // route line ordered back every decision (10 traced games, 2026-12-05: 20 commands a
+        // minute between the two after 7:00, 80-97% replaced within 3 s).
+        if is_jeff_v1_1(profile.id) && !jeff_v1_1::off("routeown") {
+            local_defenders.retain(|id| !route_line_reserved.contains(id));
+        }
         local_defenders.sort_unstable();
         local_defenders.dedup();
         jeff_v1_1::keep_guns_on_posts(profile.id, observation, &mut local_defenders);

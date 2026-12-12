@@ -1223,13 +1223,15 @@ fn send_formation(
 ) {
     let keep = jeff_v1_1::order_keep::march_on(memory);
     let yielded = jeff_v1_1::order_keep::home_held(memory);
-    if !keep && yielded.is_empty() {
+    // `tpkeep`: Tanks the pace keeps stopped this decision are left standing.
+    let paused = jeff_v1_1::tank_pause::holding(memory, observation.tick);
+    if !keep && yielded.is_empty() && paused.is_empty() {
         issue_containment_formation(actions, observation, formation, tanks_attack_move);
         return;
     }
     let mut send = formation.clone();
     // `asmyield`: units home defense holds this decision are left to it.
-    send.tanks.retain(|(id, _)| !yielded.contains(id));
+    send.tanks.retain(|(id, _)| !yielded.contains(id) && !paused.contains(id));
     send.riflemen.retain(|(id, _)| !yielded.contains(id));
     if !keep {
         issue_containment_formation(actions, observation, &send, tanks_attack_move);

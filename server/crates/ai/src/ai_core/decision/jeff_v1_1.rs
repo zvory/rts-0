@@ -37,6 +37,7 @@ pub(super) mod screen;
 pub(super) mod smoke_cover;
 pub(super) mod south_route;
 pub(super) mod spotters;
+pub(super) mod squad_keep;
 pub(super) mod stations;
 pub(super) mod strike;
 pub(super) mod tank_pause;
@@ -87,6 +88,7 @@ pub(super) struct V1_1Memory {
     pub(super) pf_hold: pf_hold::PfHoldMemory,
     pub(super) counter: counter::CounterMemory,
     pub(super) order_keep: order_keep::OrderKeepMemory,
+    pub(super) squad_keep: squad_keep::SquadKeepMemory,
     /// Enemy fighters seen dying and Jeff's fighters lost so far (`AiDecisionMemory::note_losses`).
     pub(super) kills: u32,
     pub(super) deaths: u32,

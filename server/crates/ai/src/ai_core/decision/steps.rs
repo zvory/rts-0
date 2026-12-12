@@ -678,6 +678,8 @@ pub(super) fn finish_trace(
         (Some(push), Some(raid)) => Some(format!("{push} | {raid}")),
         (push, raid) => push.or(raid),
     };
+    // Jeff's AI V1.1 (`sqkeep`, testing): the body's re-sends of points units still walk to go.
+    jeff_v1_1::squad_keep::filter(decision, observation, memory);
     let before = final_labels(decision);
     tank_micro::finish(decision, observation, map_analysis, memory);
     tag_final(decision, before, "tankmicro");
@@ -722,6 +724,7 @@ pub(super) fn finish_trace(
     tag_final(decision, before, "counter");
     // `sitepass`: where each unit was last sent.
     jeff_v1_1::order_keep::note_points(&decision.commands, observation, memory);
+    jeff_v1_1::squad_keep::note(decision, observation, memory);
     if memory.profile_id().is_some_and(is_jeff_v1_1) {
         // Which system holds each Tank, for the decision trace: two short lines, under the
         // trace's line cap.
