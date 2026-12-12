@@ -9,9 +9,16 @@ const asset = new URL("../../client/assets/rigs/war-adept-black-steel-run-v1/", 
 const source = PNG.sync.read(fs.readFileSync(new URL("references/source.png", asset)));
 assert.deepEqual([source.width, source.height], [1893, 831]);
 
-const { frameWidth, frameHeight, frameColumns, frameCount, frameOrigins } = STRIP;
+const { frameWidth, frameHeight, frameColumns, frameCount, frameOrigins, directional } = STRIP;
+const keyframeCount = directional.directionCount;
+const eastCycle = directional.runCycles[2];
+assert.equal(eastCycle.start, keyframeCount);
+assert.equal(eastCycle.start % frameColumns, 0, "The east cycle starts on a new atlas row");
+assert.equal(frameCount, keyframeCount + eastCycle.count);
+assert.equal(frameOrigins.length, frameCount);
+
 const keyframes = packWarAdeptFrames(source, {
-  frameWidth, frameHeight, frameColumns, frameCount: 8, frameOrigins,
+  frameWidth, frameHeight, frameColumns, frameCount: keyframeCount, frameOrigins,
   cuts: [[0, 475, 980, 1350, 1893], [0, 475, 995, 1350, 1893]],
   sourceOrigins: [
     [225, 296], [696, 266], [1186, 274], [1659, 275],
@@ -25,8 +32,8 @@ const eastSource = PNG.sync.read(fs.readFileSync(new URL("references/east-cycle-
 assert.deepEqual([eastSource.width, eastSource.height], [2172, 724]);
 const eastCuts = [0, 543, 1086, 1629, 2172];
 const east = packWarAdeptFrames(eastSource, {
-  frameWidth, frameHeight, frameColumns, frameCount: 8,
-  frameOrigins: frameOrigins.slice(8),
+  frameWidth, frameHeight, frameColumns, frameCount: eastCycle.count,
+  frameOrigins: frameOrigins.slice(eastCycle.start),
   cuts: [eastCuts, eastCuts],
   sourceOrigins: [[249, 317], [794, 317], [1339, 317], [1884, 312],
     [249, 654], [794, 663], [1339, 677], [1884, 678]],

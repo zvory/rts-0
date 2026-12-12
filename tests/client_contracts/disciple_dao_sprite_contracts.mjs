@@ -42,6 +42,10 @@ assert.equal(entityAttackRangeTiles({ kind: KIND.WARRIOR }), 0.75);
 const strips = createLiveFrameStrips();
 const warPages = liveFrameStripFor(strips, KIND.WAR_ADEPT).directionalStrips;
 const warRun = warPages[2];
+for (const path of [warRun.image, warRun.teamPaint.baseImage, warRun.teamPaint.paintImage]) {
+  assert.equal(new URL(path, import.meta.url).searchParams.get("v"), warRun.imageVersion,
+    "all run atlas layers must use the same cache version");
+}
 const warThrust = warPages[3];
 const bootLandmarks = JSON.parse(fs.readFileSync(new URL(
   "../../client/assets/rigs/war-adept-black-steel-thrust-v1/references/rear-boot-landmarks.json", import.meta.url)));
@@ -69,10 +73,11 @@ for (let direction = 0; direction < 8; direction++) {
   assert.equal(selectFrameStripPage(warFamily, ready, moving).strip, warRun);
   const runningFrame = frameStripFrameIndex(warRun, ready, moving);
   if (direction === 2) {
+    const eastRunner = { ...ready, id: 0, weaponFacing: Math.PI / 2 };
     const phases = Array.from({ length: 9 }, (_, phase) =>
-      frameStripFrameIndex(warRun, ready, { ...moving, now: phase * (866.667 / 8) + 1 }));
-    assert.deepEqual([...new Set(phases)].sort((a, b) => a - b), [8, 9, 10, 11, 12, 13, 14, 15]);
-    assert.equal(phases[0], phases[8], "the east cycle wraps at the end of a stride");
+      frameStripFrameIndex(warRun, eastRunner, { ...moving, now: (phase + 0.5) * (866.667 / 8) }));
+    assert.deepEqual(phases, [8, 9, 10, 11, 12, 13, 14, 15, 8],
+      "the east cycle follows body facing, plays in order, and wraps at the end of a stride");
   } else {
     assert.equal(runningFrame, direction);
   }
@@ -143,12 +148,15 @@ for (const [dao, strip, weaponKind] of [
   assert.equal(frameStripFrameIndex(strip, { ...entity, state: STATE.IDLE },
     { ...context, frameStripMoving: false }), 0);
   assert.match(liveUnitIconMarkupFor(entity.kind, { dao }), new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-adept-black-steel-v1" : "magic-runtime-strip"));
-  const movementPart = dao === "war" ? "page:2:frame:2" : "frame:2";
+  const movementPart = dao === "war" ? "page:2:frame:8" : "frame:2";
   assert.match(liveUnitIconMarkupFor(entity.kind, { minimapPart: movementPart }),
     new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-adept-black-steel-run-v1" : "magic-runtime-strip"));
   minimap.beginFrame([entity], {}, 600);
   const prefix = dao === "war" ? "page:2:frame:" : "frame:";
   assert.ok(minimap.layers(entity)[0].part.startsWith(prefix));
+  if (dao === "war") {
+    assert.equal(minimap.layers(entity)[0].part, `${prefix}${frameStripFrameIndex(warRun, entity, context)}`);
+  }
   assert.ok(minimap.parts(entity.kind).includes(`${prefix}${(dao === "war" ? warRun : strip).frameCount - 1}`));
   assert.equal(selectionBudgetGridModel([entity]).blocks[0].dao, dao);
 }
