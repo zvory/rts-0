@@ -24,7 +24,7 @@ const FRAME_ORIGINS = [
 ];
 
 function page(index) {
-  const version = `${imageVersion}-${index}`;
+  const version = `${index === 3 ? "war-adept-intermediate-run-2" : imageVersion}-${index}`;
   const asset = layer =>
     `${assetRoot}intermediate-${index}-${layer}.png?v=${version}`;
   return Object.freeze({
