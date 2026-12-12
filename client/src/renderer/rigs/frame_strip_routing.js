@@ -9,7 +9,7 @@ import { RIFLEMAN_PANZERFAUST_PNG_FRAME_STRIP } from "./rifleman_panzerfaust_png
 import { RIFLEMAN_PNG_FRAME_STRIP } from "./rifleman_png_strip.js";
 import { SCOUT_PLANE_PNG_FRAME_STRIP } from "./scout_plane_png_strip.js";
 import { WARRIOR_PNG_FRAME_STRIP } from "./warrior_png_strip.js";
-import { STRIP as WAR_STATIONARY_PAGE } from "./war_adept_eight_metadata.js";
+import { STRIP as WAR_STATIONARY_PAGE } from "./war_adept_black_steel_metadata.js";
 
 import {
   WIND_FRAME_STRIP_KEY, MAGIC_FRAME_STRIP_KEY, WAR_FRAME_STRIP_KEY,
