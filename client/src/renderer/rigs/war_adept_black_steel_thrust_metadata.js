@@ -14,6 +14,7 @@ export const STRIP = Object.freeze({
   anchorY: .75,
   uprightBillboard: true,
   warAdeptThrust: true,
+  thrustBearings: Object.freeze([0, 4, 8, 12]),
   firingFrames: Object.freeze([0, 4, 8]),
   firingWeaponKinds: Object.freeze(["warrior_sword"]),
   firingFrameHoldPhase: 400 / 720,

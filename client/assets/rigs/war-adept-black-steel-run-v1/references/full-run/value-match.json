@@ -1,0 +1,386 @@
+[
+  {
+    "bearing": 0,
+    "phase": 0,
+    "median": 37.8596,
+    "trim": 0
+  },
+  {
+    "bearing": 0,
+    "phase": 1,
+    "median": 36.7874,
+    "trim": 0
+  },
+  {
+    "bearing": 0,
+    "phase": 2,
+    "median": 38.4934,
+    "trim": 0
+  },
+  {
+    "bearing": 0,
+    "phase": 3,
+    "median": 38.85959999999999,
+    "trim": 0
+  },
+  {
+    "bearing": 0,
+    "phase": 4,
+    "median": 39,
+    "trim": 0
+  },
+  {
+    "bearing": 0,
+    "phase": 5,
+    "median": 39.2166,
+    "trim": 0
+  },
+  {
+    "bearing": 0,
+    "phase": 6,
+    "median": 36.144400000000005,
+    "trim": 0
+  },
+  {
+    "bearing": 0,
+    "phase": 7,
+    "median": 36.8596,
+    "trim": 0
+  },
+  {
+    "bearing": 2,
+    "phase": 0,
+    "median": 37.144400000000005,
+    "trim": 0
+  },
+  {
+    "bearing": 2,
+    "phase": 1,
+    "median": 36.0722,
+    "trim": 0
+  },
+  {
+    "bearing": 2,
+    "phase": 2,
+    "median": 39.7192,
+    "trim": 0
+  },
+  {
+    "bearing": 2,
+    "phase": 3,
+    "median": 39.1444,
+    "trim": 0
+  },
+  {
+    "bearing": 2,
+    "phase": 4,
+    "median": 38.0722,
+    "trim": 0
+  },
+  {
+    "bearing": 2,
+    "phase": 5,
+    "median": 39.6378,
+    "trim": 0
+  },
+  {
+    "bearing": 2,
+    "phase": 6,
+    "median": 36.294000000000004,
+    "trim": 0
+  },
+  {
+    "bearing": 2,
+    "phase": 7,
+    "median": 37.931799999999996,
+    "trim": 0
+  },
+  {
+    "bearing": 6,
+    "phase": 0,
+    "median": 44.9278,
+    "trim": 4.927799999999998
+  },
+  {
+    "bearing": 6,
+    "phase": 1,
+    "median": 42,
+    "trim": 2
+  },
+  {
+    "bearing": 6,
+    "phase": 2,
+    "median": 43.4974,
+    "trim": 3.497399999999999
+  },
+  {
+    "bearing": 6,
+    "phase": 3,
+    "median": 45.004,
+    "trim": 5.003999999999998
+  },
+  {
+    "bearing": 6,
+    "phase": 4,
+    "median": 46.357000000000006,
+    "trim": 6.357000000000006
+  },
+  {
+    "bearing": 6,
+    "phase": 5,
+    "median": 46.7874,
+    "trim": 6.787399999999998
+  },
+  {
+    "bearing": 6,
+    "phase": 6,
+    "median": 42.5696,
+    "trim": 2.569600000000001
+  },
+  {
+    "bearing": 6,
+    "phase": 7,
+    "median": 42.7874,
+    "trim": 2.787399999999998
+  },
+  {
+    "bearing": 8,
+    "phase": 0,
+    "median": 45.2126,
+    "trim": 5.212600000000002
+  },
+  {
+    "bearing": 8,
+    "phase": 1,
+    "median": 42.2126,
+    "trim": 2.212600000000002
+  },
+  {
+    "bearing": 8,
+    "phase": 2,
+    "median": 42,
+    "trim": 2
+  },
+  {
+    "bearing": 8,
+    "phase": 3,
+    "median": 44.565599999999996,
+    "trim": 4.565599999999996
+  },
+  {
+    "bearing": 8,
+    "phase": 4,
+    "median": 44.855599999999995,
+    "trim": 4.8555999999999955
+  },
+  {
+    "bearing": 8,
+    "phase": 5,
+    "median": 44,
+    "trim": 4
+  },
+  {
+    "bearing": 8,
+    "phase": 6,
+    "median": 41.0682,
+    "trim": 1.0681999999999974
+  },
+  {
+    "bearing": 8,
+    "phase": 7,
+    "median": 44.352999999999994,
+    "trim": 4.352999999999994
+  },
+  {
+    "bearing": 10,
+    "phase": 0,
+    "median": 42.4974,
+    "trim": 2.497399999999999
+  },
+  {
+    "bearing": 10,
+    "phase": 1,
+    "median": 40.623400000000004,
+    "trim": 0.6234000000000037
+  },
+  {
+    "bearing": 10,
+    "phase": 2,
+    "median": 40.2808,
+    "trim": 0.2807999999999993
+  },
+  {
+    "bearing": 10,
+    "phase": 3,
+    "median": 42.1982,
+    "trim": 2.1982
+  },
+  {
+    "bearing": 10,
+    "phase": 4,
+    "median": 40.8452,
+    "trim": 0.8451999999999984
+  },
+  {
+    "bearing": 10,
+    "phase": 5,
+    "median": 40.212599999999995,
+    "trim": 0.2125999999999948
+  },
+  {
+    "bearing": 10,
+    "phase": 6,
+    "median": 37.492200000000004,
+    "trim": 0
+  },
+  {
+    "bearing": 10,
+    "phase": 7,
+    "median": 40.493399999999994,
+    "trim": 0.49339999999999407
+  },
+  {
+    "bearing": 12,
+    "phase": 0,
+    "median": 39.7152,
+    "trim": 0
+  },
+  {
+    "bearing": 12,
+    "phase": 1,
+    "median": 41.0722,
+    "trim": 1.0722000000000023
+  },
+  {
+    "bearing": 12,
+    "phase": 2,
+    "median": 37.9908,
+    "trim": 0
+  },
+  {
+    "bearing": 12,
+    "phase": 3,
+    "median": 42.2126,
+    "trim": 2.212600000000002
+  },
+  {
+    "bearing": 12,
+    "phase": 4,
+    "median": 41.9792,
+    "trim": 1.9791999999999987
+  },
+  {
+    "bearing": 12,
+    "phase": 5,
+    "median": 42.71,
+    "trim": 2.710000000000001
+  },
+  {
+    "bearing": 12,
+    "phase": 6,
+    "median": 38.280800000000006,
+    "trim": 0
+  },
+  {
+    "bearing": 12,
+    "phase": 7,
+    "median": 38.8464,
+    "trim": 0
+  },
+  {
+    "bearing": 14,
+    "phase": 0,
+    "median": 41.14039999999999,
+    "trim": 1.1403999999999925
+  },
+  {
+    "bearing": 14,
+    "phase": 1,
+    "median": 41,
+    "trim": 1
+  },
+  {
+    "bearing": 14,
+    "phase": 2,
+    "median": 40.353,
+    "trim": 0.35300000000000153
+  },
+  {
+    "bearing": 14,
+    "phase": 3,
+    "median": 41.4252,
+    "trim": 1.4251999999999967
+  },
+  {
+    "bearing": 14,
+    "phase": 4,
+    "median": 43.769,
+    "trim": 3.7689999999999984
+  },
+  {
+    "bearing": 14,
+    "phase": 5,
+    "median": 42.8504,
+    "trim": 2.8504000000000005
+  },
+  {
+    "bearing": 14,
+    "phase": 6,
+    "median": 39.28079999999999,
+    "trim": 0
+  },
+  {
+    "bearing": 14,
+    "phase": 7,
+    "median": 41,
+    "trim": 1
+  },
+  {
+    "bearing": 13,
+    "phase": 0,
+    "median": 46.931799999999996,
+    "trim": 6.9317999999999955
+  },
+  {
+    "bearing": 13,
+    "phase": 1,
+    "median": 44.8412,
+    "trim": 4.841200000000001
+  },
+  {
+    "bearing": 13,
+    "phase": 2,
+    "median": 48.9278,
+    "trim": 8.927799999999998
+  },
+  {
+    "bearing": 13,
+    "phase": 3,
+    "median": 51.5788,
+    "trim": 11.578800000000001
+  },
+  {
+    "bearing": 13,
+    "phase": 4,
+    "median": 52.062999999999995,
+    "trim": 12.062999999999995
+  },
+  {
+    "bearing": 13,
+    "phase": 5,
+    "median": 46.2888,
+    "trim": 6.288800000000002
+  },
+  {
+    "bearing": 13,
+    "phase": 6,
+    "median": 47.2848,
+    "trim": 7.284799999999997
+  },
+  {
+    "bearing": 13,
+    "phase": 7,
+    "median": 48,
+    "trim": 8
+  }
+]

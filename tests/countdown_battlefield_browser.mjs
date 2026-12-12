@@ -227,7 +227,9 @@ async function inspectStarted(client, { screenshot = false } = {}) {
   await client.page.waitForFunction(() => {
     const start = __countdownLog.starts.at(-1);
     const worker = __countdownWorkers.findLast(record => !record.terminated);
-    return __rts.match.renderer.captureReadiness().ready
+    // Presentation can run two frames before the server sends its first live snapshot.
+    return __countdownLog.snapshots.length > 0
+      && __rts.match.renderer.captureReadiness().ready
       && worker.presentations.filter(frame => frame.at >= start.at).length >= 2;
   }, { timeout });
   const result = await client.page.evaluate(() => {

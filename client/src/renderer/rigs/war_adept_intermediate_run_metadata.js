@@ -1,14 +1,14 @@
 import { STRIP as EXISTING_RUN } from "./war_adept_black_steel_run_metadata.js";
 
-const imageVersion = "war-adept-intermediate-run-1";
+const imageVersion = "war-adept-intermediate-run-3";
 const assetRoot = "/assets/rigs/war-adept-black-steel-run-v1/generated/";
 const cycle = start => Object.freeze({ ...EXISTING_RUN.directional.runCycles[2], start });
 
 const FRAME_ORIGINS = [
   [176, 295], [176, 303], [176, 298], [176, 297],
   [176, 294], [176, 296], [176, 304], [176, 309],
-  [172, 267], [169, 267], [165, 267], [176, 267],
-  [176, 267], [169, 267], [169, 267], [170, 267],
+  [168, 267], [165, 267], [160, 267], [176, 267],
+  [176, 267], [165, 267], [165, 267], [166, 267],
   [197, 267], [180, 267], [176, 267], [176, 267],
   [176, 267], [176, 267], [180, 267], [176, 267],
   [210, 267], [213, 267], [209, 267], [205, 267],
@@ -24,7 +24,7 @@ const FRAME_ORIGINS = [
 ];
 
 function page(index) {
-  const version = `${imageVersion}-${index}`;
+  const version = `${index === 3 ? "war-adept-intermediate-run-2" : imageVersion}-${index}`;
   const asset = layer =>
     `${assetRoot}intermediate-${index}-${layer}.png?v=${version}`;
   return Object.freeze({

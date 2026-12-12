@@ -215,9 +215,9 @@ export function warAdeptThrustFrameIndex(strip, entity, renderContext) {
   const phaseStart = frameStripFiringFrameIndex(strip, entity, renderContext);
   if (phaseStart == null) return null;
   const facing = finite(entity?.weaponFacing, finite(entity?.facing, 0));
-  const bearing = Math.round((facing + Math.PI / 2) / (Math.PI / 4));
-  const heading = (bearing % 8 + 8) % 8;
-  return heading % 2 === 0 ? phaseStart + heading / 2 : null;
+  const bearing = frameStripDirectionIndex(facing, -Math.PI / 2, 16);
+  const column = strip.thrustBearings.indexOf(bearing);
+  return column < 0 ? null : phaseStart + column;
 }
 
 export function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback = 0) {
