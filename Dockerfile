@@ -108,6 +108,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/standard-3-neutral.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/war-adept-dark-ready-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/remaining-0-neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/remaining-1-neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/remaining-2-neutral.png \
     && test -s ./client/assets/rigs/war-adept-cardinal-v2/generated/fixed.png \
     && test -s ./client/assets/rigs/war-adept-eight-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-v1/generated/fixed.png \
@@ -122,6 +125,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/standard-3-fixed.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/war-adept-dark-ready-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/remaining-0-fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/remaining-1-fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/remaining-2-fixed.png \
     && test -s ./client/assets/rigs/war-adept-cardinal-v2/generated/paint.png \
     && test -s ./client/assets/rigs/war-adept-eight-v1/generated/paint.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-v1/generated/paint.png \
@@ -136,6 +142,9 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/standard-3-paint.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/paint.png \
     && test -s ./client/assets/rigs/war-adept-dark-ready-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/remaining-0-paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/remaining-1-paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/remaining-2-paint.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-neutral.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-fixed.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-paint.png \
