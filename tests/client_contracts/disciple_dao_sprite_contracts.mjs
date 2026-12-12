@@ -41,6 +41,7 @@ assert.ok(Math.abs(WAR_PNG_FRAME_STRIP.worldScale - 0.56) < 1e-8);
 assert.equal(entityAttackRangeTiles({ kind: KIND.WARRIOR }), 0.75);
 const strips = createLiveFrameStrips();
 const warPages = liveFrameStripFor(strips, KIND.WAR_ADEPT).directionalStrips;
+const warRun = warPages[2];
 const warFamily = { directionalPages: warPages.map(strip => ({ strip })) };
 for (let direction = 0; direction < 8; direction++) {
   const facing = -Math.PI / 2 + direction * Math.PI / 4;
@@ -52,13 +53,19 @@ for (let direction = 0; direction < 8; direction++) {
   assert.equal(selectFrameStripPage(warFamily, ready).strip, idle);
   assert.equal(frameStripFrameIndex(idle, ready), direction + 8);
   assert.equal(frameStripVisualFacing(idle, ready), 0);
-  assert.equal(selectFrameStripPage(warFamily, ready, { frameStripMoving: true }).strip, WAR_PNG_FRAME_STRIP);
+  const moving = { frameStripMoving: true };
+  assert.equal(selectFrameStripPage(warFamily, ready, moving).strip, warRun);
+  assert.equal(frameStripFrameIndex(warRun, ready, moving), direction);
+  assert.equal(frameStripVisualFacing(warRun, ready, moving, direction), 0);
+  assert.equal(selectFrameStripPage(warFamily, ready, {
+    ...moving, recoilProgress: 1, recoilPhase: 0.5, recoilWeaponKind: "warrior_sword",
+  }).strip, WAR_PNG_FRAME_STRIP);
   assert.equal(selectFrameStripPage(warFamily, ready, {
     recoilProgress: 1, recoilPhase: 0.5, recoilWeaponKind: "warrior_sword",
   }).strip, WAR_PNG_FRAME_STRIP);
   const recovery = { recoilProgress: 1, recoilPhase: WAR_PNG_FRAME_STRIP.firingFrameHoldPhase, recoilWeaponKind: "warrior_sword" };
   assert.equal(selectFrameStripPage(warFamily, ready, recovery).strip, idle);
-  assert.equal(selectFrameStripPage(warFamily, ready, { ...recovery, frameStripMoving: true }).strip, WAR_PNG_FRAME_STRIP);
+  assert.equal(selectFrameStripPage(warFamily, ready, { ...recovery, frameStripMoving: true }).strip, warRun);
   assert.equal(selectFrameStripPage(warFamily, ready, {
     ...recovery, recoilPhase: 0.5, recoilWeaponKind: "disciple_orb",
   }).strip, idle);
@@ -110,13 +117,13 @@ for (const [dao, strip, weaponKind] of [
   assert.equal(frameStripFrameIndex(strip, { ...entity, state: STATE.IDLE },
     { ...context, frameStripMoving: false }), 0);
   assert.match(liveUnitIconMarkupFor(entity.kind, { dao }), new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-adept-black-steel-v1" : "magic-runtime-strip"));
-  const movementPart = dao === "war" ? "page:1:frame:2" : "frame:2";
+  const movementPart = dao === "war" ? "page:2:frame:2" : "frame:2";
   assert.match(liveUnitIconMarkupFor(entity.kind, { minimapPart: movementPart }),
-    new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-yari-runtime-strip" : "magic-runtime-strip"));
+    new RegExp(dao === "wind" ? "wind-melee-b-runtime-strip" : dao === "war" ? "war-adept-black-steel-run-v1" : "magic-runtime-strip"));
   minimap.beginFrame([entity], {}, 600);
-  const prefix = dao === "war" ? "page:1:frame:" : "frame:";
+  const prefix = dao === "war" ? "page:2:frame:" : "frame:";
   assert.ok(minimap.layers(entity)[0].part.startsWith(prefix));
-  assert.ok(minimap.parts(entity.kind).includes(`${prefix}${strip.frameCount - 1}`));
+  assert.ok(minimap.parts(entity.kind).includes(`${prefix}${(dao === "war" ? warRun : strip).frameCount - 1}`));
   assert.equal(selectionBudgetGridModel([entity]).blocks[0].dao, dao);
 }
 // Authored torso centers and shoulder edges must stay inside the same circle used
