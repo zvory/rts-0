@@ -9,6 +9,8 @@ import { createRigAnimationStage, createRigRenderContext, sampleRigAnimationInto
 import { resolvePngSpriteTransform } from "./png_transform.js";
 import { supportWeaponSetupVisual } from "../support_weapon_setup_visual.js";
 
+const ICON_PADDING_SCALE = 1.05;
+
 // Injected into the canvas minimap by the host. Production poses drive cached raster layers;
 // neither image decoding nor SVG generation depends on an entity, angle, or recoil sample.
 export function createMinimapAnimation() {
@@ -78,7 +80,7 @@ export function createMinimapAnimation() {
         const frame = frameStripFrameIndex(strip, entity, context, instance);
         const rotation = frameStripVisualFacing(strip, entity, context, frame);
         const offset = frameStripSpriteOffset(strip, frame, context, entity);
-        // Run pages share a reference so atlas boundaries do not shift the minimap marker.
+        // Authored references keep the minimap marker registered across atlas pages.
         const origin = strip.minimapReferenceOrigin;
         const reference = origin ? {
           x: (strip.frameWidth * strip.anchorX - origin[0]) * strip.worldScale,
@@ -86,7 +88,7 @@ export function createMinimapAnimation() {
         } : frameStripSpriteOffset(strip, strip.idleFrame || 0);
         const width = strip.iconVisibleBounds?.w || strip.frameWidth;
         const height = strip.iconVisibleBounds?.h || strip.frameHeight;
-        const scale = 1 / (Math.max(width, height) * 1.05);
+        const scale = 1 / (Math.max(width, height) * ICON_PADDING_SCALE);
         const worldScale = frameStripWorldScale(strip, entity, context, frame);
         const adjusted = !!strip.firingWorldScale;
         const bodyScale = adjusted ? worldScale / strip.worldScale : 1;
@@ -98,8 +100,11 @@ export function createMinimapAnimation() {
           reference.x = x * Math.cos(angle) - y * Math.sin(angle);
           reference.y = x * Math.sin(angle) + y * Math.cos(angle);
         }
-        const kick = (offset.x - reference.x) / (adjusted || strip.warAdeptCardinal || strip.warAdeptThrust ? strip.worldScale : 1) * scale;
-        const step = (offset.y - reference.y) / (adjusted ? strip.worldScale : worldScale) * scale;
+        // War Adept idle and ready images use the full cell plus padding.
+        // Translate their pivots at the same pixel scale as the drawn image.
+        const offsetScale = strip.warAdeptCardinal ? scale / ICON_PADDING_SCALE : scale;
+        const kick = (offset.x - reference.x) / (adjusted || strip.warAdeptCardinal || strip.warAdeptThrust ? strip.worldScale : 1) * offsetScale;
+        const step = (offset.y - reference.y) / (adjusted ? strip.worldScale : worldScale) * offsetScale;
         const frameScale = Math.max(strip.frameWidth, strip.frameHeight) * scale * bodyScale;
         const prefix = pageIndex != null ? `page:${pageIndex}:frame` : entity.daoMaster ? "master:frame" : entity.kind === KIND.PANZERFAUST && entity.panzerfaustLoaded !== true
           ? "unloaded-frame" : "frame";
@@ -128,7 +133,7 @@ export function createMinimapAnimation() {
           const dy = (transform.pivotY - frame.originY) * transform.scaleY;
           const c = Math.cos(transform.rotation), s = Math.sin(transform.rotation);
           // Same padded 128-unit origin and 1.8 size compensation as articulated minimap icons.
-          const scale = 1.8 / (128 * 1.05);
+          const scale = 1.8 / (128 * ICON_PADDING_SCALE);
           result.push({ part: partNames[index], rotation: transform.rotation,
             x: (transform.x - dx * c + dy * s) * scale,
             y: (transform.y - dx * s - dy * c) * scale,

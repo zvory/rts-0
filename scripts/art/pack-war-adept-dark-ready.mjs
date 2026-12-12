@@ -8,11 +8,19 @@ const root = new URL("../../client/assets/rigs/war-adept-dark-ready-v1/", import
 const read = name => fs.readFileSync(new URL(name, root));
 const registration = JSON.parse(read("references/registration.json"));
 const origins = JSON.parse(read("references/frame-origins.json"));
-const cell = 400;
-const columns = 4;
+const { frameWidth, frameHeight, frameColumns, frameCount } = STRIP;
+const sourceSheets = ["north", "south"];
+const sourceColumns = 4;
+const sourceRows = 2;
+const framesPerSheet = sourceColumns * sourceRows;
+assert.equal(sourceSheets.length * framesPerSheet, frameCount, "Guide sheets must cover the full ready strip");
+assert.equal(origins.length, frameCount, "Every ready frame needs an origin");
 assert.deepEqual(origins, STRIP.frameOrigins, "Ready anchors must match the reviewed registration");
+for (const name of sourceSheets) {
+  assert.equal(registration[name].frames.length, framesPerSheet, `${name} must register every source cell`);
+}
 const atlas = Object.fromEntries(["neutral", "fixed", "paint"].map(layer =>
-  [layer, new PNG({ width: cell * columns, height: cell * columns })]));
+  [layer, new PNG({ width: frameWidth * frameColumns, height: frameHeight * Math.ceil(frameCount / frameColumns) })]));
 
 // The accepted registration is part of the source data. Reapply its exact
 // crop, matte, and Gaussian resampling independently for each painted view.
@@ -62,18 +70,22 @@ function smooth(min, max, value) {
 }
 
 function packFrame(source, heading, origin, scale, frame) {
-  const phase = frame % 8;
-  const x0 = Math.round((phase % 4) * source.width / 4);
-  const y0 = Math.round(Math.floor(phase / 4) * source.height / 2);
-  const width = Math.round((phase % 4 + 1) * source.width / 4) - x0;
-  const height = Math.round((Math.floor(phase / 4) + 1) * source.height / 2) - y0;
+  const phase = frame % framesPerSheet;
+  const sourceCol = phase % sourceColumns;
+  const sourceRow = Math.floor(phase / sourceColumns);
+  const x0 = Math.round(sourceCol * source.width / sourceColumns);
+  const y0 = Math.round(sourceRow * source.height / sourceRows);
+  const width = Math.round((sourceCol + 1) * source.width / sourceColumns) - x0;
+  const height = Math.round((sourceRow + 1) * source.height / sourceRows) - y0;
   const fringe = connectedMatte(source, x0, y0, width, height);
   const [sourceX, sourceY] = heading.source;
   const [minX, minY, maxX, maxY] = heading.bounds;
   const radius = 1.7 / scale;
   const sigma = 0.65 / scale;
+  const row = Math.floor(frame / frameColumns);
+  const col = frame % frameColumns;
 
-  for (let y = 0; y < cell; y++) for (let x = 0; x < cell; x++) {
+  for (let y = 0; y < frameHeight; y++) for (let x = 0; x < frameWidth; x++) {
     const px = sourceX + (x - origin[0]) / scale;
     const py = sourceY + (y - origin[1]) / scale;
     if (px < minX - radius - 2 || px > maxX + radius + 2
@@ -101,9 +113,7 @@ function packFrame(source, heading, origin, scale, frame) {
     }
 
     if (!total || (fixed + paint) / total < 1 / 255) continue;
-    const row = Math.floor(frame / columns);
-    const col = frame % columns;
-    const dest = ((row * cell + y) * atlas.neutral.width + col * cell + x) * 4;
+    const dest = ((row * frameHeight + y) * atlas.neutral.width + col * frameWidth + x) * 4;
     const value = Math.round(shade / (paint || 1));
     const magenta = [value, Math.round(value * 0.15), Math.round(value * 0.68)];
     const material = [red, green, blue];
@@ -115,11 +125,11 @@ function packFrame(source, heading, origin, scale, frame) {
   }
 }
 
-for (const [sheet, name] of ["north", "south"].entries()) {
+for (const [sheet, name] of sourceSheets.entries()) {
   const source = PNG.sync.read(read(`references/${name}/candidate.png`));
   const { scale, frames } = registration[name];
   frames.forEach((heading, index) => {
-    const frame = sheet * 8 + index;
+    const frame = sheet * framesPerSheet + index;
     packFrame(source, heading, origins[frame], scale, frame);
   });
 }

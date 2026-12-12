@@ -102,6 +102,20 @@ for (let direction = 0; direction < 8; direction++) {
 const angularStep = Math.PI / 8;
 const standardPageByHeading = { 0: 8, 2: 8, 4: 2, 6: 9, 8: 10, 10: 10, 12: 11, 14: 11 };
 const runMinimap = createMinimapAnimation();
+const readyMinimap = createMinimapAnimation();
+const readyPageIndex = warPages.indexOf(warReady);
+
+// The full-cell minimap image is drawn about its center. Recover the rendered
+// authored pivot from the actual layer transform and the padded cell size.
+function minimapPivot(layer, strip, frame) {
+  const [x, y] = strip.frameOrigins[frame];
+  const paddedSize = Math.max(strip.frameWidth, strip.frameHeight) * 1.05;
+  return [
+    layer.x + (x - strip.frameWidth / 2) * layer.scaleX / paddedSize,
+    layer.y + (y - strip.frameHeight / 2) * layer.scaleY / paddedSize,
+  ];
+}
+
 for (let direction = 0; direction < 16; direction++) {
   const facing = -Math.PI / 2 + direction * angularStep;
   const entity = { id: 0, kind: KIND.WAR_ADEPT, state: STATE.MOVE, facing, weaponFacing: facing + Math.PI };
@@ -110,14 +124,25 @@ for (let direction = 0; direction < 16; direction++) {
   const start = [2, 3, 4, 7, 10, 11, 14, 15].includes(direction) ? 8 : 0;
   const count = 8;
   const moving = { frameStripMoving: true };
-  const ready = { ...entity, state: STATE.ATTACK, targetId: 81, facing: facing + Math.PI, weaponFacing: facing };
+  const idle = { ...entity, state: STATE.IDLE, x: 100, y: 100, weaponFacing: facing };
+  const ready = { ...idle, state: direction % 2 ? STATE.IDLE : STATE.ATTACK,
+    targetId: direction % 2 ? 81 : null, facing: facing + Math.PI };
   assert.equal(selectFrameStripPage(warFamily, ready).strip, warReady);
   for (const offset of [-0.49, 0, 0.49]) {
     assert.equal(frameStripFrameIndex(warReady, { ...ready, weaponFacing: facing + angularStep * offset }), direction);
   }
-  assert.match(liveUnitIconMarkupFor(KIND.WAR_ADEPT,
-    { minimapPart: `page:${warPages.indexOf(warReady)}:frame:${direction}` }),
-  /viewBox="-10 -10 420 420"/, "the ready page keeps a consistent minimap cell");
+  readyMinimap.beginFrame([idle], {}, 0);
+  const [idleLayer] = readyMinimap.layers(idle);
+  readyMinimap.beginFrame([ready], {}, 200);
+  const [readyLayer] = readyMinimap.layers(ready);
+  assert.equal(readyLayer.part, `page:${readyPageIndex}:frame:${direction}`);
+  const readyMarkup = liveUnitIconMarkupFor(KIND.WAR_ADEPT, { minimapPart: readyLayer.part });
+  assert.match(readyMarkup, /viewBox="-10 -10 420 420"/, "the ready page uses the full minimap cell");
+  assert.ok(readyMarkup.includes(warReady.teamPaint.baseImage) && readyMarkup.includes(warReady.teamPaint.paintImage));
+  const idlePivot = minimapPivot(idleLayer, warPages[0], frameStripFrameIndex(warPages[0], idle));
+  const readyPivot = minimapPivot(readyLayer, warReady, direction);
+  assert.ok(readyPivot.every((coordinate, axis) => Math.abs(coordinate - idlePivot[axis]) < 1e-9),
+    `Switching to ready preserves the War Adept's minimap anchor at heading ${direction}`);
   assert.equal(selectFrameStripPage(warFamily, entity, moving).strip, page);
   assert.equal(selectFrameStripPage(warFamily, entity, { frameStripMoving: false }).strip, warPages[0]);
   for (let phase = 0; phase <= 8; phase++) {
@@ -141,6 +166,7 @@ for (let direction = 0; direction < 16; direction++) {
   assert.ok(markup.includes(page.teamPaint.paintImage));
 }
 runMinimap.destroy();
+readyMinimap.destroy();
 assert.equal(liveFrameStripFor(strips, liveFrameStripKeyForEntity({
   kind: KIND.WAR_ADEPT, daoMaster: true,
 })), WAR_MASTER_PNG_FRAME_STRIP);

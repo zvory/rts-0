@@ -3,13 +3,15 @@ import { STRIP as IDLE } from "./war_adept_black_steel_metadata.js";
 const imageVersion = "war-adept-dark-ready-1";
 const assetRoot = "/assets/rigs/war-adept-dark-ready-v1/generated/";
 const asset = layer => `${assetRoot}${layer}.png?v=${imageVersion}`;
+const frameSize = 400;
+const [idleOriginX, idleOriginY] = IDLE.frameOrigins[IDLE.idleFrame];
 
 export const STRIP = Object.freeze({
   ...IDLE,
   image: asset("neutral"),
   imageVersion,
-  frameWidth: 400,
-  frameHeight: 400,
+  frameWidth: frameSize,
+  frameHeight: frameSize,
   frameColumns: 4,
   frameCount: 16,
   idleFrame: 0,
@@ -52,7 +54,11 @@ export const STRIP = Object.freeze({
     { x: 85, y: 92, width: 217, height: 237 },
     { x: 180, y: 66, width: 120, height: 271 },
   ]) }),
-  // Match the stationary strip's minimap anchor in the 400px ready cells.
-  minimapReferenceOrigin: Object.freeze([200, 270]),
+  // Minimap cells are drawn about their center. Preserve the idle pivot's
+  // distance from that center across the differently sized atlas cells.
+  minimapReferenceOrigin: Object.freeze([
+    idleOriginX + (frameSize - IDLE.frameWidth) / 2,
+    idleOriginY + (frameSize - IDLE.frameHeight) / 2,
+  ]),
   teamPaint: Object.freeze({ baseImage: asset("fixed"), paintImage: asset("paint") }),
 });

@@ -75,9 +75,9 @@ for (const [elapsed, expectedFrame, expectedStep] of [
     assert(layer.part === `page:3:frame:${thrustFrame}`, `Planted thrust minimap frame at ${elapsed} ms`);
   } else {
     assert(layer.part === `page:${readyPage}:frame:4`, `Yari minimap returns to east-ready at ${elapsed} ms`);
-    const iconScale = 1 / (204 * 1.05);
+    const iconScale = 1 / (204 * 1.05 * 1.05);
     assert(Math.abs(layer.x - (200 - 169) * iconScale) < 1e-8
-      && Math.abs(layer.y - (270 - 315) * iconScale) < 1e-8,
+      && Math.abs(layer.y - (317 - 315) * iconScale) < 1e-8,
       "East-ready minimap recovers the authored origin relative to the idle cell");
   }
 }
