@@ -500,7 +500,8 @@ function validateCommandCatalog(command: JsonObject, catalog: JsonObject) {
     if (command[field] != null && !new Set(values).has(command[field])) throw new InteractError(code, `${command[field]} is not an available ${label}.`);
   };
   if (command.c === "build") validateFrom("building", flattenFactions(catalog.factions, "buildings"), "invalidKind", "building");
-  validateFrom("unit", flattenFactions(catalog.factions, "units"), "invalidKind", "unit");
+  const rooftopUpgrade = command.c === "train" && command.unit === "observation_post";
+  validateFrom("unit", flattenFactions(catalog.factions, rooftopUpgrade ? "buildings" : "units"), "invalidKind", "unit");
   validateFrom("upgrade", flattenFactions(catalog.factions, "upgrades"), "invalidUpgrade", "upgrade");
   validateFrom("ability", uniqueStrings(catalog.abilities), "invalidAbility", "ability");
 }

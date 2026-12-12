@@ -27,7 +27,7 @@ pub(super) fn next_eligible(
             completed_upgrades
                 .is_some_and(|upgrades| upgrades.contains(&UpgradeKind::AntiTankGunUnlock)),
         );
-        let producer_compatible = trainable.contains(&unit);
+        let producer_compatible = unit != EntityKind::ObservationPost && trainable.contains(&unit);
         let upgrade_met = upgrade::required_for_unit(unit).is_none_or(|required| {
             completed_upgrades.is_some_and(|upgrades| upgrades.contains(&required))
         });

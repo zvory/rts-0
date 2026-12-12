@@ -78,7 +78,12 @@ export function createMinimapAnimation() {
         const frame = frameStripFrameIndex(strip, entity, context, instance);
         const rotation = frameStripVisualFacing(strip, entity, context, frame);
         const offset = frameStripSpriteOffset(strip, frame, context, entity);
-        const reference = frameStripSpriteOffset(strip, strip.idleFrame || 0);
+        // Run pages share a reference so atlas boundaries do not shift the minimap marker.
+        const origin = strip.minimapReferenceOrigin;
+        const reference = origin ? {
+          x: (strip.frameWidth * strip.anchorX - origin[0]) * strip.worldScale,
+          y: (strip.frameHeight * strip.anchorY - origin[1]) * strip.worldScale,
+        } : frameStripSpriteOffset(strip, strip.idleFrame || 0);
         const width = strip.iconVisibleBounds?.w || strip.frameWidth;
         const height = strip.iconVisibleBounds?.h || strip.frameHeight;
         const scale = 1 / (Math.max(width, height) * 1.05);
@@ -93,7 +98,7 @@ export function createMinimapAnimation() {
           reference.x = x * Math.cos(angle) - y * Math.sin(angle);
           reference.y = x * Math.sin(angle) + y * Math.cos(angle);
         }
-        const kick = (offset.x - reference.x) / (adjusted ? strip.worldScale : 1) * scale;
+        const kick = (offset.x - reference.x) / (adjusted || strip.warAdeptCardinal || strip.warAdeptThrust ? strip.worldScale : 1) * scale;
         const step = (offset.y - reference.y) / (adjusted ? strip.worldScale : worldScale) * scale;
         const frameScale = Math.max(strip.frameWidth, strip.frameHeight) * scale * bodyScale;
         const prefix = pageIndex != null ? `page:${pageIndex}:frame` : entity.daoMaster ? "master:frame" : entity.kind === KIND.PANZERFAUST && entity.panzerfaustLoaded !== true

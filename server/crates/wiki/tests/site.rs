@@ -89,7 +89,12 @@ fn fortifications_links_all_three_building_requirements() {
         assert!(research.contains(&format!("href=\"{building}\"")));
         let requires = site[&building].split_once(">Requires<").unwrap().1;
         let row = requires.split_once("</tr>").unwrap().0;
-        assert!(row.contains("href=\"building-training_centre.html\""));
+        let prerequisite = if kind == "observation_post" {
+            "resource_depot"
+        } else {
+            "training_centre"
+        };
+        assert!(row.contains(&format!("href=\"building-{prerequisite}.html\"")));
         assert!(row.contains("href=\"research-fortifications.html\""));
     }
 }

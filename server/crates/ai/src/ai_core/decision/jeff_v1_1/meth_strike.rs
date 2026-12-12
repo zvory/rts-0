@@ -423,8 +423,8 @@ pub(in crate::ai_core::decision) fn strike(
     let side = state.side.map(point).unwrap_or(enemy_main);
     let flank = state.flank.map(point).unwrap_or(enemy_main);
     // `methwait`: the starters wait at home until Meth is ordered (and `mwdelay` seconds more), so
-    // it finishes on their way. Since Methamphetamines costs 200 Oil and takes 40 s (#1869), Jeff
-    // orders it at about 1:27 and has it at 2:07; the strike left at once, built round Meth at
+    // it finishes on their way. Under the #1869 balance (200 Oil, 40 s), Jeff ordered Meth
+    // at about 1:27 and had it at 2:07; the strike left at once, built round Meth at
     // 1:20, and its starters died at 1:20-2:05 without it, nothing killed (Doppelganger 31 extractors
     // in four games on the old balance, 0 on the new).
     if state.phase == Phase::Rush && !super::off("methwait") {

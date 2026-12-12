@@ -70,6 +70,7 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png \
     && test -s ./client/assets/rigs/resource-depot-worksite-preview/resource_depot-atlas.png \
     && test -s ./client/assets/rigs/resource-depot-warehouse-v1/atlas.png \
+    && test -s ./client/assets/rigs/resource-depot-warehouse-v1/lookout/atlas.png \
     && test -s ./client/assets/rigs/military-buildings-v1/barracks/atlas.png \
     && test -s ./client/assets/rigs/military-buildings-v1/training/atlas.png \
     && test -s ./client/assets/rigs/industrial-buildings-v1/vehicle-a1/atlas.png \
@@ -93,6 +94,33 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-neutral.png \
     && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-fixed.png \
     && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-paint.png \
+    && test -s ./client/assets/rigs/war-adept-cardinal-v2/generated/neutral.png \
+    && test -s ./client/assets/rigs/war-adept-eight-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-0-neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-1-neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-2-neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-3-neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/war-adept-cardinal-v2/generated/fixed.png \
+    && test -s ./client/assets/rigs/war-adept-eight-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-0-fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-1-fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-2-fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-3-fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/war-adept-cardinal-v2/generated/paint.png \
+    && test -s ./client/assets/rigs/war-adept-eight-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-0-paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-1-paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-2-paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-3-paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/paint.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-neutral.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-fixed.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-paint.png \

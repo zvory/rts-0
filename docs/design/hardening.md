@@ -284,7 +284,7 @@ The server treats every client as potentially hostile. Scout Planes are exposed 
   reaction, and snapshots carry no per-vehicle movement-oil telemetry. Purchase and ability costs
   remain authoritative economy deductions.
 - **Methamphetamines research**: Training Centres can queue one permanent player upgrade costing
-  100 steel / 100 oil and taking 600 ticks. Once completed, all current and future owned riflemen
+  100 steel / 150 oil and taking 900 ticks. Once completed, all current and future owned riflemen
   use the moving-fire rifleman model permanently, move at tank speed, and share a 24-tick rifle
   cooldown with upgraded Panzerfausts (down from 32 ticks).
   Legacy `charge` commands remain decodable but have no eligible carriers, cooldown, or runtime

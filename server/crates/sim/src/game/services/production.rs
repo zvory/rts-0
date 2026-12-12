@@ -204,6 +204,13 @@ pub(crate) fn production_system(
         extractors::sync_scaffold_progress(entities, id);
 
         if let Some((owner, unit)) = ready {
+            if unit == EntityKind::ObservationPost {
+                if let Some(building) = entities.get_mut(id) {
+                    building.finish_observation_post();
+                    building.remove_front_production();
+                }
+                continue;
+            }
             if unit.is_resource_extractor() {
                 let Some(scaffold_id) = extractors::scaffold_id(entities, id, unit) else {
                     continue;

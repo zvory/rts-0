@@ -279,6 +279,7 @@ client/assets/snapshot-streams
 # Approved Observation Post runtime atlas; source/reference art remains excluded.
 !client/assets/rigs/observation-post/atlas.png
 !client/assets/rigs/resource-depot-warehouse-v1/atlas.png
+!client/assets/rigs/resource-depot-warehouse-v1/lookout/atlas.png
 
 !client/assets/rigs/military-buildings-v1/barracks/atlas.png
 !client/assets/rigs/military-buildings-v1/training/atlas.png
@@ -313,3 +314,30 @@ client/assets/doodads/trees-v3/**/*.*
 !client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-neutral.png
 !client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-fixed.png
 !client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-3-paint.png
+!client/assets/rigs/war-adept-cardinal-v2/generated/neutral.png
+!client/assets/rigs/war-adept-eight-v1/generated/neutral.png
+!client/assets/rigs/war-adept-black-steel-v1/generated/neutral.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/neutral.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-0-neutral.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-1-neutral.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-2-neutral.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-3-neutral.png
+!client/assets/rigs/war-adept-black-steel-thrust-v1/generated/neutral.png
+!client/assets/rigs/war-adept-cardinal-v2/generated/fixed.png
+!client/assets/rigs/war-adept-eight-v1/generated/fixed.png
+!client/assets/rigs/war-adept-black-steel-v1/generated/fixed.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/fixed.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-0-fixed.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-1-fixed.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-2-fixed.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-3-fixed.png
+!client/assets/rigs/war-adept-black-steel-thrust-v1/generated/fixed.png
+!client/assets/rigs/war-adept-cardinal-v2/generated/paint.png
+!client/assets/rigs/war-adept-eight-v1/generated/paint.png
+!client/assets/rigs/war-adept-black-steel-v1/generated/paint.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/paint.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-0-paint.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-1-paint.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-2-paint.png
+!client/assets/rigs/war-adept-black-steel-run-v1/generated/intermediate-3-paint.png
+!client/assets/rigs/war-adept-black-steel-thrust-v1/generated/paint.png

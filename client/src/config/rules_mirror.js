@@ -124,7 +124,7 @@ export const PANZERFAUST_ARMOR_PENETRATION = 0.5;
 export const PANZERFAUST_WINDUP_TICKS = TICK_HZ / 2;
 export const PANZERFAUST_TRAVEL_TICKS = TICK_HZ / 2;
 export const METHAMPHETAMINES_PANZERFAUST_WINDUP_TICKS = 12;
-export const METHAMPHETAMINES_RESEARCH_TICKS = TICK_HZ * 40;
+export const METHAMPHETAMINES_RESEARCH_TICKS = TICK_HZ * 30;
 export const DAO_RESEARCH_TICKS = TICK_HZ * 40;
 export const PANZERFAUSTS_RESEARCH_TICKS = TICK_HZ * 20;
 export const ENTRENCHMENT_RESEARCH_TICKS = TICK_HZ * 20;
@@ -264,7 +264,7 @@ export const STATS = Object.freeze({
 
   [KIND.RESOURCE_DEPOT]: { label: "Resource Depot", icon: "RD", footW: 4, footH: 4, sight: 1,
     cost: { steel: 600, oil: 135 }, buildTicks: TICK_HZ * 5,
-    trains: [KIND.WORKER, KIND.STEEL_MINE, KIND.PUMP_JACK] },
+    trains: [KIND.WORKER, KIND.STEEL_MINE, KIND.PUMP_JACK, KIND.OBSERVATION_POST] },
   [KIND.PORTAL]: { label: "Portal", icon: "PRT", footW: 3, footH: 3, sight: 1,
     cost: { steel: 150, oil: 0 }, buildTicks: TICK_HZ * 5, trains: [KIND.WARRIOR, KIND.BOW_NOVICE, KIND.WIND_ADEPT, KIND.WAR_ADEPT, KIND.MAGIC_ADEPT],
     description: "Build units with me." },
@@ -298,9 +298,9 @@ export const STATS = Object.freeze({
     cost: { steel: 150, oil: 0 }, buildTicks: 200, trains: [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST], requires: KIND.RESOURCE_DEPOT,
     description: "Build infantry." },
   [KIND.OBSERVATION_POST]: { label: "Observation Post", icon: "OP", footW: 2, footH: 2, sight: 30,
-    cost: { steel: 100, oil: 0 }, buildTicks: TICK_HZ * 15, trains: [],
-    requires: KIND.TRAINING_CENTRE, upgradeRequires: UPGRADE.FORTIFICATIONS,
-    description: "Reveals a circular area through buildings. Fragile, unarmed observation tower." },
+    cost: { steel: 150, oil: 0 }, buildTicks: TICK_HZ * 15, trains: [],
+    requires: KIND.RESOURCE_DEPOT, upgradeRequires: UPGRADE.FORTIFICATIONS, trainSlot: 6,
+    description: "Upgrade this Resource Depot to reveal a circular area through buildings." },
   [KIND.TRAINING_CENTRE]: { label: "Training Centre", icon: "TC", footW: 3, footH: 2, sight: 1,
     cost: { steel: 100, oil: 25 }, buildTicks: 560, trains: [],
     researches: [UPGRADE.METHAMPHETAMINES, UPGRADE.PANZERFAUSTS, UPGRADE.ENTRENCHMENT, UPGRADE.FORTIFICATIONS],
@@ -728,7 +728,7 @@ export const UPGRADES = Object.freeze({
     upgrade: UPGRADE.METHAMPHETAMINES,
     label: "Methamphetamines",
     icon: "METH",
-    cost: Object.freeze({ steel: 100, oil: 200 }),
+    cost: Object.freeze({ steel: 100, oil: 150 }),
     researchTicks: METHAMPHETAMINES_RESEARCH_TICKS,
     description: "Boosts infantry movement and attack speed.",
     researchedAt: KIND.TRAINING_CENTRE,
@@ -745,7 +745,7 @@ export const UPGRADES = Object.freeze({
   [UPGRADE.FORTIFICATIONS]: Object.freeze({
     upgrade: UPGRADE.FORTIFICATIONS, label: "Fortifications", icon: "FORT",
     cost: Object.freeze({ steel: 150, oil: 75 }), researchTicks: TICK_HZ * 20,
-    description: "Unlocks Barbed Wire, Tank Traps, and Observation Posts.",
+    description: "Unlocks Barbed Wire, Tank Traps, and the Resource Depot Observation Post upgrade.",
     researchedAt: KIND.TRAINING_CENTRE,
   }),
   [UPGRADE.ENTRENCHMENT]: Object.freeze({
@@ -848,7 +848,6 @@ export const WORKER_BUILDABLE = Object.freeze([
   KIND.PUMP_JACK,
   KIND.BARRACKS,
   KIND.TRAINING_CENTRE,
-  KIND.OBSERVATION_POST,
   KIND.ENGINEERING_COMPLEX,
   KIND.FACTORY,
   KIND.STEELWORKS,

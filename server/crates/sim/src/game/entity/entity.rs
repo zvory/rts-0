@@ -1316,6 +1316,8 @@ impl Entity {
                 } else {
                     0
                 }
+        } else if self.has_observation_post() {
+            config::building_stats(EntityKind::ObservationPost).map_or(0, |s| s.sight_tiles)
         } else if let Some(s) = config::building_stats(self.kind) {
             s.sight_tiles
         } else {

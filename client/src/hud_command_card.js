@@ -404,6 +404,11 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
     `${underConstruction ? "construction" : "train"}|${building.id}|` +
     trains.map((unit) => {
       const producers = selectedRepeatProducerBuildingsForUnit(ctx, unit, isOwn, factionTrainsOf);
+      if (unit === KIND.OBSERVATION_POST) {
+        const installations = producers.filter((producer) => producer.buildProgress == null)
+          .map((producer) => `${producer.id}:${producer.observationPost}`);
+        return `${unit}:${trainAvailability(ctx, unit, resources, isOwn)}:${installations.join(".")}`;
+      }
       const producerIds = producers.map((e) => e.id).join(".");
       const repeatingIds = producers
         .filter((producer) => producer.prodRepeatKinds?.includes(unit))
@@ -437,7 +442,13 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
       .map((producer) => producer.id);
     const automatic = building.kind === KIND.RESOURCE_DEPOT &&
       (unit === KIND.STEEL_MINE || unit === KIND.PUMP_JACK);
-    const disabledReason = automatic
+    const observationPost = unit === KIND.OBSERVATION_POST;
+    const completedDepots = observationPost ? producers.filter((producer) => producer.buildProgress == null) : [];
+    const installedOrQueued = completedDepots.length > 0 &&
+      completedDepots.every((producer) => typeof producer.observationPost === "boolean");
+    const disabledReason = installedOrQueued
+      ? (completedDepots.every((producer) => producer.observationPost) ? "Installed" : "Installation queued")
+      : automatic
       ? "Automatically builds for free whenever a matching resource patch is available"
       : underConstruction
         ? "Training becomes available when construction completes"
@@ -448,20 +459,20 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
       commandId: factionCommandId(factionId, "train", unit),
       kind: "button",
       action: "train",
-      intent: automatic || underConstruction ? null : { type: "train", unit },
+      intent: automatic || underConstruction || installedOrQueued ? null : { type: "train", unit },
       icon: st.icon,
       unitIconKind: unit,
       label: st.label,
       cost: automatic ? null : st.cost,
-      enabled: !automatic && !underConstruction && availability !== "locked",
-      unaffordable: !automatic && !underConstruction && availability === "unaffordable",
-      title: automatic
+      enabled: !automatic && !underConstruction && !installedOrQueued && availability !== "locked",
+      unaffordable: !automatic && !underConstruction && !installedOrQueued && availability === "unaffordable",
+      title: automatic || observationPost
         ? disabledReason
         : (disabledReason ? `${disabledReason}. ${repeatHelp}` : repeatHelp),
       tooltipKind: unit,
-      ...productionRepeatAffordance(automatic, producerIds, repeatingIds, unit,
-        !underConstruction && availability === "ready"),
-      onUnavailableIntent: automatic || underConstruction
+      ...(observationPost ? {} : productionRepeatAffordance(automatic, producerIds, repeatingIds, unit,
+        !underConstruction && availability === "ready")),
+      onUnavailableIntent: automatic || underConstruction || installedOrQueued
         ? null
         : availability === "locked"
           ? { type: "playCannotBuild" }

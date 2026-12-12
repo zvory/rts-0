@@ -501,7 +501,8 @@ impl Serialize for CompactRememberedBuilding<'_> {
         S: Serializer,
     {
         let building = self.0;
-        let mut seq = serializer.serialize_seq(Some(7))?;
+        let mut seq =
+            serializer.serialize_seq(Some(if building.observation_post { 8 } else { 7 }))?;
         seq.serialize_element(&building.id)?;
         seq.serialize_element(&building.owner)?;
         seq.serialize_element(&kind_code(&building.kind))?;
@@ -509,6 +510,9 @@ impl Serialize for CompactRememberedBuilding<'_> {
         seq.serialize_element(&building.y)?;
         seq.serialize_element(&building.footprint)?;
         seq.serialize_element(&building.observed_tick)?;
+        if building.observation_post {
+            seq.serialize_element(&true)?;
+        }
         seq.end()
     }
 }
@@ -841,6 +845,9 @@ impl Serialize for CompactEntity<'_> {
         if entity.charge_active {
             len = 56;
         }
+        if entity.observation_post.is_some() {
+            len = 57;
+        }
         let mut seq = serializer.serialize_seq(Some(len))?;
         seq.serialize_element(&entity.id)?;
         seq.serialize_element(&entity.owner)?;
@@ -1023,6 +1030,9 @@ impl Serialize for CompactEntity<'_> {
         }
         if len > 55 {
             seq.serialize_element(&entity.charge_active)?;
+        }
+        if len > 56 {
+            seq.serialize_element(&entity.observation_post)?;
         }
         seq.end()
     }

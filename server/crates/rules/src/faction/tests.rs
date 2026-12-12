@@ -17,7 +17,8 @@ fn default_catalog_routes_current_tech_tree() {
         vec![
             EntityKind::Worker,
             EntityKind::SteelMine,
-            EntityKind::PumpJack
+            EntityKind::PumpJack,
+            EntityKind::ObservationPost,
         ]
     );
     assert!(

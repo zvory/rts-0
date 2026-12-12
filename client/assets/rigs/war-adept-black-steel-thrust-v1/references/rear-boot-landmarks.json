@@ -1,0 +1,9 @@
+{
+  "coordinateSystem": "448px atlas cell, x right, y down",
+  "poses": ["ready", "wind-up", "extension", "recovery"],
+  "north": [[244,371],[237,342],[231,342],[240,341]],
+  "east": [[116,368],[113,296],[94,293],[124,297]],
+  "south": [[210,240],[206,239],[207,244],[209,239]],
+  "west": [[341,319],[320,263],[342,278],[321,270]],
+  "southNote": "The rear boot is largely occluded by arms, spear, and front leg. These are estimated foot contacts."
+}

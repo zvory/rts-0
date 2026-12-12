@@ -1972,10 +1972,12 @@ fn order_train(
         players.iter().map(|p| (p.id, p.faction_id.as_str())),
         player,
     );
-    let ok = matches!(entities.get(building), Some(b)
+    if !matches!(entities.get(building), Some(b)
         if b.owner == player && b.is_building() && !b.under_construction()
-        && rules::economy::trainable_units_for_faction(&faction_id, b.kind).contains(&unit));
-    if !ok {
+        && rules::economy::trainable_units_for_faction(&faction_id, b.kind).contains(&unit)
+        && (unit != EntityKind::ObservationPost || (!b.has_observation_post()
+            && !b.prod_queue().iter().any(|item| item.unit == unit))))
+    {
         notice(events, player, "Cannot train that here");
         return;
     }
@@ -2016,7 +2018,7 @@ fn order_train(
         .is_some_and(|producer| producer.prod_queue().is_empty());
     let can_reserve_supply = ps.can_reserve_supply(supply);
     let mut paid = false;
-    if queue_empty && !unit.is_resource_extractor() && can_reserve_supply && ps.spend_cost(cost) {
+    if queue_empty && can_reserve_supply && ps.spend_cost(cost) {
         if ps.reserve_supply(supply) {
             paid = true;
         } else {
@@ -2033,11 +2035,9 @@ fn order_train(
         })
     });
     if !queued {
-        if let Some(ps) = players.iter_mut().find(|p| p.id == player) {
-            if paid {
-                ps.refund_cost(cost);
-                ps.release_supply(supply);
-            }
+        if paid {
+            ps.refund_cost(cost);
+            ps.release_supply(supply);
         }
         notice(events, player, "Production queue full");
     }
@@ -2092,7 +2092,7 @@ fn order_cancel(
         cancel::Cancelled::Unit(item)
             if item.paid
                 && (config::unit_stats(item.unit).is_some()
-                    || item.unit.is_resource_extractor()) =>
+                    || config::building_stats(item.unit).is_some()) =>
         {
             ps.refund_cost(rules::economy::resource_cost(item.unit));
             ps.release_supply(rules::economy::supply_cost(item.unit));

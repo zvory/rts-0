@@ -124,9 +124,9 @@ const BUILDING_PNG_SPECS = Object.freeze([
       },
     }),
   // The footprint already scales the artwork; preserve the original transparent-padding ratio.
-  buildingSpec(KIND.RESOURCE_DEPOT, 384, 384,
-    "/assets/rigs/resource-depot-warehouse-v1/atlas.png?v=hardpack-01",
-    { silhouetteShadow: false, omitFootprintShadow: true, visualScale: RESOURCE_DEPOT_VISUAL_SCALE }),
+  buildingSpec(KIND.RESOURCE_DEPOT, 640, 640,
+    "/assets/rigs/resource-depot-warehouse-v1/lookout/atlas.png",
+    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 384 / (128 * RESOURCE_DEPOT_VISUAL_SCALE) }),
   // Alpha extents relative to the registered ground anchor, fitted uniformly to
   // the legacy footprint. Transparent atlas padding and soil are excluded.
   buildingSpec(KIND.BARRACKS, 512, 512,
@@ -261,6 +261,7 @@ function atlas(spec) {
     omitFootprintShadow,
   } = spec;
   const { footW, footH } = buildingFootprint(kind);
+  const industrialDepot = kind === KIND.RESOURCE_DEPOT && !spec.factionId;
   const worldWidth = footW * RUNTIME_TILE_SIZE;
   const worldHeight = footH * RUNTIME_TILE_SIZE;
   const frame = (x) => ({
@@ -269,7 +270,7 @@ function atlas(spec) {
     w: frameWidth,
     h: frameHeight,
     originX: frameWidth / 2,
-    originY: frameHeight / 2,
+    originY: industrialDepot ? 448 : frameHeight / 2,
     // Keep authoritative footprint and selection geometry unchanged while
     // allowing atlas-specific transparent padding to be compensated visually.
     pixelsPerUnitX: spec.pixelsPerUnit ?? frameWidth / (worldWidth * visualScale),
@@ -363,9 +364,9 @@ function atlas(spec) {
     },
     grid: {
       columns,
-      rows: 1,
+      rows: industrialDepot ? 2 : 1,
       width: frameWidth * columns,
-      height: frameHeight,
+      height: industrialDepot ? 2 * frameHeight : frameHeight,
     },
     routes: {
       body: bodyParts,
@@ -414,4 +415,19 @@ export function tankTrapAtlasVariant(atlas, id) {
 export function experimentalTankTrapReady(renderer) {
   return renderer?._experimentalGraphicsEnabled === true
     && !!renderer?._buildingPngRigAtlasTextures?.get?.(KIND.TANK_TRAP);
+}
+
+const DEPOT_LOOKOUT_ATLASES = new WeakMap();
+
+export function resourceDepotLookoutAtlas(atlas) {
+  if (!DEPOT_LOOKOUT_ATLASES.has(atlas)) {
+    DEPOT_LOOKOUT_ATLASES.set(atlas, deepFreeze({
+      ...atlas,
+      sprites: atlas.sprites.map(sprite => ({
+        ...sprite,
+        frame: { ...sprite.frame, y: sprite.frame.h },
+      })),
+    }));
+  }
+  return DEPOT_LOOKOUT_ATLASES.get(atlas);
 }

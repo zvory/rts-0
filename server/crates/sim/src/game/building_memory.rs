@@ -21,6 +21,8 @@ pub(crate) struct BuildingMemoryEntry {
     pub(crate) max_hp: u32,
     pub(crate) build_progress: Option<f32>,
     pub(crate) under_construction: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) observation_post: bool,
     pub(crate) observed_tick: u32,
     #[serde(default)]
     pub(crate) map_authored: bool,
@@ -264,6 +266,7 @@ fn entry_from_entity(
         max_hp: entity.max_hp,
         build_progress: entity.build_progress_fraction(),
         under_construction: entity.under_construction(),
+        observation_post: entity.has_observation_post(),
         observed_tick,
         map_authored,
     }

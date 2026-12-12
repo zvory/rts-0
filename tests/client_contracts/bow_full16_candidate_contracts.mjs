@@ -152,3 +152,27 @@ const drawing={id:9000,kind:'bow_novice',owner:1,x:400,y:300,state:'idle',target
 minimap.beginFrame([drawing],{},1000);assert.equal(minimap.layers(drawing)[0].part,'page:0:frame:5');
 minimap.beginFrame([drawing],{},1480);assert.equal(minimap.layers(drawing)[0].part,'page:0:frame:7','minimap retains the target-acquisition draw clock');
 minimap.destroy();
+
+// The playable review scenario must exercise the same sun-projected model as a match.
+// Sunless maps intentionally disable the GPU pass; this strip has no blob fallback.
+const {supportsUnifiedGpuShadowPass}=await import('../../client/src/renderer/unified_gpu_shadows.js');
+const review=JSON.parse(fs.readFileSync(new URL('../../server/assets/lab-scenarios/bow-full16-candidate.json',import.meta.url)));
+const classic=JSON.parse(fs.readFileSync(new URL('../../server/assets/maps/classic.json',import.meta.url)));
+assert.deepEqual(review.map.data.sun,classic.sun,'Bow review uses the normal Classic sunlight');
+assert(supportsUnifiedGpuShadowPass(review.map.data),'review map enables actual model projection');
+assert(!supportsUnifiedGpuShadowPass({...review.map.data,sun:undefined}),'sunless review reproduced the missing shadow');
+const binding=JSON.parse(review.checkpointPayload).mapBinding;
+assert.equal(binding.materializedMapHash,review.map.materializedHash);
+assert.equal(binding.contentHash,review.map.contentHash);
+for(const strip of STRIPS)for(const parts of strip.shadowVolumesByFrame){
+ assert.equal(parts.length,22,'each pose has ten body/limb boxes and twelve separate yumi boxes');
+ for(const part of parts){
+  assert(part.center.every(Number.isFinite));
+  assert(part.size.every(v=>Number.isFinite(v)&&v>0));
+  assert(part.center[2]>=part.size[2]/2,'posed sole keeps proxy above the ground');
+ }
+}
+console.log('Bow review: authored Classic sunlight enables the 160 posed model shadows; checkpoint bindings agree.');
+const {execFileSync}=await import('node:child_process');
+execFileSync(process.execPath,[new URL('../../client/assets/rigs/bow-disciple-full16-candidate-v1/authoring/create-scenario.mjs',import.meta.url).pathname,'--check'],{stdio:'pipe'});
+console.log('Bow practice authoring reproduces the sunlit checkpoint and catalog without writes.');

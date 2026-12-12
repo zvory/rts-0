@@ -1,0 +1,64 @@
+{
+  "provider": "ElevenLabs",
+  "method": "POST",
+  "endpoint": "https://api.elevenlabs.io/v1/sound-generation",
+  "parameters": {
+    "text": "One abrupt burst of compressed air through a rough cloth sleeve, dry close foley.",
+    "prompt_influence": 0.3,
+    "model_id": "eleven_text_to_sound_v3",
+    "loop": false,
+    "output_format": "mp3_44100_128",
+    "enable_logging": true
+  },
+  "defaults": {
+    "enable_logging": "provider default",
+    "duration_seconds": "omitted; provider automatic duration"
+  },
+  "seed": "not supported by endpoint",
+  "model_version": "provider revision unavailable",
+  "generation_id": "not exposed by CLI binary output",
+  "generated_on": "2026-12-10",
+  "invocation": [
+    "npx",
+    "--offline",
+    "-y",
+    "@elevenlabs/cli@1.13.0",
+    "text-to-sound-effects",
+    "convert",
+    "--no-retry",
+    "--output-format",
+    "mp3_44100_128",
+    "--json",
+    "-",
+    "--output",
+    "/Users/az/Downloads/rts-rocket-v3-single-source-fMnLyN/compressed-air.mp3"
+  ],
+  "raw_output": "docs/sound/sources/rocket-launch/compressed-air.mp3",
+  "sha256": "9da1b55d0ad246f0495a32e441593fab2c9644fce3b71b20b0860f983d8f2dd6",
+  "processing": [
+    {
+      "invocation": [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-i",
+        "docs/sound/sources/rocket-launch/compressed-air.mp3",
+        "-af",
+        "atrim=start=0.455:end=0.735,asetpts=PTS-STARTPTS,afade=t=in:d=0.003,afade=t=out:st=0.222:d=0.058,volume=3.075dB",
+        "-ac",
+        "1",
+        "-ar",
+        "44100",
+        "-c:a",
+        "pcm_s16le",
+        "client/assets/sound/combat/combat_rocket_launch_01.wav"
+      ],
+      "ffmpeg_version": "ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers",
+      "source": "docs/sound/sources/rocket-launch/compressed-air.mp3",
+      "source_sha256": "9da1b55d0ad246f0495a32e441593fab2c9644fce3b71b20b0860f983d8f2dd6",
+      "output": "client/assets/sound/combat/combat_rocket_launch_01.wav",
+      "output_sha256": "beafd31f9093fc81164899ba3de505b81503ac34d282d45f69d7e4762f48ae27",
+      "level_target": "Decoded peak -14.14 dBFS and loudest sampled 50 ms RMS window -23.33 dBFS before game mixer gain and per-shot variation."
+    }
+  ]
+}

@@ -8,7 +8,9 @@ import { frameStripWorldScale, frameStripSpriteOffset, frameStripVisualFacing, r
 import { createMinimapAnimation } from '../../client/src/renderer/rigs/minimap_animation.js';
 import { installFakePixi } from './pixi_fakes.mjs';
 const specs = JSON.parse(fs.readFileSync(new URL('../../client/assets/rigs/cultivator-golden/source/specs.json', import.meta.url)));
-const golden = [...createLiveFrameStrips()].filter(([, s]) => s.attackTrail);
+const golden = [...createLiveFrameStrips()]
+  .flatMap(([kind, strip]) => (strip.directionalStrips || [strip]).map(page => [kind, page]))
+  .filter(([, strip]) => strip.attackTrail);
 assert.equal(golden.length, 7, 'Novice, three Adepts and three Masters have authored trails');
 for (const [, file, w, h, , options = {}] of specs) {
   const base = PNG.sync.read(fs.readFileSync(new URL(`../../client/assets/rigs/${file}`, import.meta.url)));

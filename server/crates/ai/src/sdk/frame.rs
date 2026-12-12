@@ -947,6 +947,7 @@ mod tests {
             y: hidden.y,
             footprint: Vec::new(),
             observed_tick: fogged.tick,
+            observation_post: false,
         };
         let mut remembered_variant = fogged.clone();
         remembered_variant

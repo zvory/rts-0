@@ -67,9 +67,16 @@ for (const [elapsed, expectedFrame, expectedStep] of [
     weaponRecoilKind: () => WEAPON_KIND.WARRIOR_SWORD,
   }, elapsed);
   const layer = warMinimap.layers(war)[0];
-  const normalizedStep = expectedStep / WAR_PNG_FRAME_STRIP.worldScale / (143 * 1.05);
-  assert(Math.abs(layer.x - normalizedStep) < 1e-8 && Math.abs(layer.y) < 1e-8,
-    `Yari minimap step matches the worker at ${elapsed} ms`);
+  if (elapsed < 400) {
+    const thrustFrame = elapsed < 400 / 3 ? 1 : elapsed < 800 / 3 ? 5 : 9;
+    assert(layer.part === `page:3:frame:${thrustFrame}`, `Planted thrust minimap frame at ${elapsed} ms`);
+  } else {
+    assert(layer.part === "page:0:frame:10", `Yari minimap returns to east-ready at ${elapsed} ms`);
+    const iconScale = 1 / (204 * 1.05);
+    assert(Math.abs(layer.x - (160 - 82) * iconScale) < 1e-8
+      && Math.abs(layer.y - (277 - 297) * iconScale) < 1e-8,
+      "East-ready minimap recovers the authored origin relative to the idle cell");
+  }
 }
 warMinimap.destroy();
 

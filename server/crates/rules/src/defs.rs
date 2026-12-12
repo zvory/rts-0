@@ -65,6 +65,7 @@ const RESOURCE_DEPOT_UNITS: &[EntityKind] = &[
     EntityKind::Worker,
     EntityKind::SteelMine,
     EntityKind::PumpJack,
+    EntityKind::ObservationPost,
 ];
 const GOLEM_ONLY: &[EntityKind] = &[EntityKind::Golem];
 const PORTAL_UNITS: &[EntityKind] = &[
@@ -631,7 +632,7 @@ pub const BUILDINGS: &[BuildingDef] = &[
         stats: balance::BuildingStats {
             hp: 100,
             sight_tiles: 30,
-            cost_steel: 100,
+            cost_steel: 150,
             cost_oil: 0,
             foot_w: 2,
             foot_h: 2,
@@ -643,7 +644,7 @@ pub const BUILDINGS: &[BuildingDef] = &[
         armor_class: ArmorClass::Small,
         weapon: WeaponClass::None,
         trains: &[],
-        build_requires: TRAINING_CENTRE_REQUIRED,
+        build_requires: RESOURCE_DEPOT_REQUIRED,
     },
     BuildingDef {
         kind: EntityKind::TrainingCentre,
@@ -943,8 +944,8 @@ mod tests {
                     );
                 } else {
                     assert!(
-                        unit_kind.is_resource_extractor(),
-                        "non-unit production item {unit_kind} must be a resource extractor"
+                        unit_kind.is_resource_extractor() || (*unit_kind == EntityKind::ObservationPost && building.kind == EntityKind::ResourceDepot),
+                        "non-unit production item {unit_kind} must be an extractor or a depot upgrade"
                     );
                 }
             }

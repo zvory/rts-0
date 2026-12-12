@@ -511,12 +511,12 @@ fn observation_post_reveals_thirty_tile_circle_without_revealing_to_enemies() {
 }
 
 #[test]
-fn observation_post_sees_through_buildings_but_respects_terrain_and_smoke() {
+fn rooftop_observation_post_sees_through_buildings_but_respects_terrain_and_smoke() {
     let mut map = open_map(100);
     let mut entities = EntityStore::new();
-    let center = footprint_center(&map, EntityKind::ObservationPost, 40, 40);
-    entities
-        .spawn_building(1, EntityKind::ObservationPost, center.0, center.1, true)
+    let center = footprint_center(&map, EntityKind::ResourceDepot, 39, 39);
+    let depot = entities
+        .spawn_building(1, EntityKind::ResourceDepot, center.0, center.1, true)
         .unwrap();
     for (owner, tile) in [(1, (45, 40)), (2, (35, 40)), (0, (40, 45))] {
         let blocker = footprint_center(&map, EntityKind::Barracks, tile.0, tile.1);
@@ -525,6 +525,12 @@ fn observation_post_sees_through_buildings_but_respects_terrain_and_smoke() {
             .unwrap();
     }
     let mut fog = Fog::new(map.width, map.height);
+    fog.recompute(&[1, 2], &entities, &map);
+    assert!(
+        !fog.is_visible(1, 50, 41),
+        "prepared roofs do not grant lookout sight"
+    );
+    entities.get_mut(depot).unwrap().finish_observation_post();
     fog.recompute(&[1, 2], &entities, &map);
     for tile in [(50, 41), (30, 41), (41, 50)] {
         assert!(

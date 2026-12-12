@@ -505,6 +505,7 @@ fn representative_snapshot() -> Snapshot {
     center.prod_upgrade_queue = vec![upgrades::ANTI_TANK_GUN_UNLOCK.to_string()];
     center.prod_repeat_kinds = vec![kinds::WORKER.to_string(), kinds::SCOUT_CAR.to_string()];
     center.prod_scout_plane_queued = true;
+    center.observation_post = Some(false);
     center.prod_waiting = true;
     center.build_progress = Some(0.75);
     center.build_active = true;
@@ -584,11 +585,12 @@ fn representative_snapshot() -> Snapshot {
         remembered_buildings: vec![RememberedBuildingView {
             id: 99,
             owner: 2,
-            kind: kinds::DEPOT.to_string(),
+            kind: kinds::RESOURCE_DEPOT.to_string(),
             x: 640.0,
             y: 672.0,
             footprint: vec![[20, 21], [21, 21]],
             observed_tick: 39,
+            observation_post: true,
         }],
         remembered_anti_tank_guns: vec![RememberedAntiTankGunView {
             id: 101,
@@ -746,6 +748,8 @@ fn compact_snapshot_is_versioned_and_smaller_than_object_json() {
         ])
     );
     assert_eq!(value["e"][2][34], serde_json::json!(true));
+    assert_eq!(value["e"][2][56], serde_json::json!(false));
+    assert_eq!(value["mb"][0][7], serde_json::json!(true));
     let repeat_codes = [kind_code(kinds::WORKER), kind_code(kinds::SCOUT_CAR)];
     assert_eq!(value["e"][2][36], serde_json::json!(repeat_codes));
     assert_eq!(
@@ -778,7 +782,7 @@ fn compact_snapshot_is_versioned_and_smaller_than_object_json() {
     assert_eq!(value["eg"], serde_json::json!([1, 3, 2, 1]));
     assert_eq!(
         value["mb"],
-        serde_json::json!([[99, 2, 7, 640.0, 672.0, [[20, 21], [21, 21]], 39]])
+        serde_json::json!([[99, 2, 6, 640.0, 672.0, [[20, 21], [21, 21]], 39, true]])
     );
     assert_eq!(value["u"], serde_json::json!([4]));
     assert_eq!(value["ev"].as_array().unwrap().len(), 12);

@@ -27,9 +27,16 @@ function assertMatches(text, pattern, message) {
 }
 
 function readPngHeader(filePath) {
-  const buffer = fs.readFileSync(filePath);
+  const buffer = Buffer.alloc(29);
+  const fd = fs.openSync(filePath, "r");
+  let bytesRead;
+  try {
+    bytesRead = fs.readSync(fd, buffer);
+  } finally {
+    fs.closeSync(fd);
+  }
   const hasPngSignature = buffer.subarray(0, 8).toString("hex") === "89504e470d0a1a0a";
-  const hasIhdr = buffer.length >= 29 &&
+  const hasIhdr = bytesRead === buffer.length &&
     buffer.readUInt32BE(8) === 13 &&
     buffer.subarray(12, 16).toString("ascii") === "IHDR";
   if (!hasPngSignature || !hasIhdr) {
@@ -189,7 +196,18 @@ const runtimeRigAssets = new Set();
 for (const sourceFile of clientRuntimeSourceFiles) {
   const source = fs.readFileSync(sourceFile, "utf8");
   for (const match of source.matchAll(/["'`(](\/assets\/rigs\/[^"'`)\s?#]+)/g)) {
+    if (match[1].endsWith("/")) continue;
     runtimeRigAssets.add(`./client${match[1]}`);
+  }
+}
+const liveStripPages = [...createLiveFrameStrips().values()].flatMap(strip => strip.directionalStrips || [strip]);
+const separatedStripLayers = new Map();
+for (const page of liveStripPages) {
+  for (const url of [page.image, page.teamPaint?.baseImage, page.teamPaint?.paintImage]) {
+    if (!url) continue;
+    const asset = `./client${new URL(url, "http://localhost").pathname}`;
+    runtimeRigAssets.add(asset);
+    if (page.teamPaint?.baseImage) separatedStripLayers.set(asset, page);
   }
 }
 for (const kind of Object.values(KIND)) {
@@ -204,7 +222,7 @@ for (const kind of Object.values(KIND)) {
 }
 // Stacked authoring rows are decoded on the CPU; separate fixed/paint images
 // are ordinary bounded runtime textures and do not have extra authoring rows.
-const paintSources = new Map([...createLiveFrameStrips().values(), ...createLivePngRigAtlases().values()]
+const paintSources = new Map([...liveStripPages, ...createLivePngRigAtlases().values()]
   .filter(asset => asset.teamPaint && !asset.teamPaint.baseImage).map(asset => [`./client${new URL(asset.image, "http://localhost").pathname}`, asset]));
 const checkedInRuntimeAssets = [
   ...Array.from(runtimeRigAssets).sort(),
@@ -222,6 +240,15 @@ for (const asset of checkedInRuntimeAssets) {
   );
   if (asset.includes("/assets/rigs/")) {
     const png = readPngHeader(localAsset);
+    const separatedPage = separatedStripLayers.get(asset);
+    if (separatedPage) {
+      const columns = separatedPage.frameColumns || separatedPage.frameCount;
+      const width = separatedPage.frameWidth * columns;
+      const height = separatedPage.frameHeight * Math.ceil(separatedPage.frameCount / columns);
+      if (png.width !== width || png.height !== height) {
+        throw new Error(`${asset} must match its frame strip layout of ${width}x${height}`);
+      }
+    }
     const paintSource = paintSources.get(asset);
     const renderedHeight = paintSource
       ? png.height / paintSource.sheetRows * (paintSource.teamPaint.renderRows ?? 2)

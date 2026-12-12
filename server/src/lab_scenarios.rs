@@ -971,6 +971,23 @@ mod tests {
     }
 
     #[test]
+    fn bow_practice_restores_with_authored_model_shadow_lighting() {
+        let loaded = load_lab_scenario_by_id("bow-full16-candidate")
+            .expect("Bow practice map and checkpoint hashes must agree");
+        let sun = checkpoint_payload_ref(&loaded.scenario)
+            .map
+            .data
+            .sun
+            .expect("Bow practice requires sunlight for its model-derived GPU shadows");
+        assert_eq!(sun.azimuth_degrees, 315);
+        assert_eq!(sun.elevation_degrees, 35);
+        assert_eq!(sun.warmth, 25);
+        loaded
+            .build_checkpoint_game()
+            .expect("sunlit Bow practice checkpoint should restore");
+    }
+
+    #[test]
     fn fixed_roster_hellhole_lab_scenario_is_structurally_stable() {
         let catalog = load_lab_scenario_catalog().expect("bundled lab catalog should load");
         let hellhole = catalog
