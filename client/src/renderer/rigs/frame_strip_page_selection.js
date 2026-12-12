@@ -9,7 +9,12 @@ export function selectFrameStripPage(entry,entity,context={}){
   const [stationary, strike, run, thrust] = pages;
   if (thrust && warAdeptThrustFrameIndex(thrust.strip, entity, context) != null) return thrust;
   if (frameStripFiringFrameIndex(strike.strip, entity, context) != null) return strike;
-  if (!frameStripEntityIsMoving(entity, context)) return stationary;
+  if (!frameStripEntityIsMoving(entity, context)) {
+   if (entity.targetId != null || entity.state === STATE.ATTACK) {
+    return pages.find(page => page.strip.warAdeptReady16) ?? stationary;
+   }
+   return stationary;
+  }
   for (let index = 4; index < pages.length; index++) {
    const page = pages[index];
    const directional = page.strip.directional;

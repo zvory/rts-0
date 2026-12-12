@@ -1,3 +1,4 @@
+import { createLiveFrameStrips, liveFrameStripFor } from "../../client/src/renderer/rigs/frame_strip_routing.js";
 import { createMinimapAnimation } from "../../client/src/renderer/rigs/minimap_animation.js";
 import { assert } from "./assertions.mjs";
 import { KIND, SETUP, STATE, WEAPON_KIND } from "../../client/src/protocol.js";
@@ -52,6 +53,8 @@ for (let direction=0;direction<2;direction++) {
 const war = { kind: KIND.WAR_ADEPT, dao: "war", state: STATE.ATTACK,
   x: 100, y: 100, facing: 0, weaponFacing: 0 };
 const warMinimap = createMinimapAnimation();
+const readyPage = liveFrameStripFor(createLiveFrameStrips(), KIND.WAR_ADEPT).directionalStrips
+  .findIndex(page => page.warAdeptReady16);
 for (const [elapsed, expectedFrame, expectedStep] of [
   [0, 3, 0], [80, 3, -2.016], [200, 5, 11.2], [280, 5, 11.2], [400, 0, 0], [600, 0, 0],
 ]) {
@@ -71,10 +74,10 @@ for (const [elapsed, expectedFrame, expectedStep] of [
     const thrustFrame = elapsed < 400 / 3 ? 1 : elapsed < 800 / 3 ? 5 : 9;
     assert(layer.part === `page:3:frame:${thrustFrame}`, `Planted thrust minimap frame at ${elapsed} ms`);
   } else {
-    assert(layer.part === "page:0:frame:10", `Yari minimap returns to east-ready at ${elapsed} ms`);
-    const iconScale = 1 / (204 * 1.05);
-    assert(Math.abs(layer.x - (160 - 82) * iconScale) < 1e-8
-      && Math.abs(layer.y - (277 - 297) * iconScale) < 1e-8,
+    assert(layer.part === `page:${readyPage}:frame:4`, `Yari minimap returns to east-ready at ${elapsed} ms`);
+    const iconScale = 1 / (204 * 1.05 * 1.05);
+    assert(Math.abs(layer.x - (200 - 169) * iconScale) < 1e-8
+      && Math.abs(layer.y - (317 - 315) * iconScale) < 1e-8,
       "East-ready minimap recovers the authored origin relative to the idle cell");
   }
 }
