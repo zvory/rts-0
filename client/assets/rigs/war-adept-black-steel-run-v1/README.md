@@ -20,8 +20,8 @@ the other silhouettes room around their complete extents.
 
 ## East run cycle
 
-East uses the earlier eight-frame spear-hand swing candidate at 80% of its
-preview size. The source was generated in one ImageGen pass from the exact
+The user selected the earlier eight-frame eastward spear-hand swing at 80%
+of its preview size for integration on December 12, 2026. The source was generated in one ImageGen pass from the exact
 [eight-pose KinemIQ guide](references/east-cycle-guide.png) and the
 [prior east keyframe](references/east-cycle-seed.png). The
 [prompt](references/east-cycle-prompt.txt) and

@@ -1,12 +1,11 @@
 import { KIND } from "../../protocol.js";
 
-const atlasPath = "/assets/rigs/war-adept-black-steel-run-v1/generated/";
 const imageVersion = "war-adept-black-steel-run-2";
 
 export const STRIP = Object.freeze({
   enabled: true,
   unit: KIND.WAR_ADEPT,
-  image: `${atlasPath}neutral.png?v=${imageVersion}`,
+  image: `/assets/rigs/war-adept-black-steel-run-v1/generated/neutral.png?v=${imageVersion}`,
   imageVersion,
   frameWidth: 400,
   frameHeight: 400,
@@ -30,7 +29,7 @@ export const STRIP = Object.freeze({
     [172, 278], [172, 278], [172, 278], [172, 278],
   ]),
   teamPaint: Object.freeze({
-    baseImage: `${atlasPath}fixed.png?v=${imageVersion}`,
-    paintImage: `${atlasPath}paint.png?v=${imageVersion}`,
+    baseImage: `/assets/rigs/war-adept-black-steel-run-v1/generated/fixed.png?v=${imageVersion}`,
+    paintImage: `/assets/rigs/war-adept-black-steel-run-v1/generated/paint.png?v=${imageVersion}`,
   }),
 });
