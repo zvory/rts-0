@@ -79,24 +79,36 @@ for (let direction = 0; direction < 8; direction++) {
   const running = selectFrameStripPage(warFamily, ready, moving).strip;
   const runningFrame = frameStripFrameIndex(running, ready, moving);
   assert.equal(frameStripVisualFacing(running, ready, moving, runningFrame), 0);
-  const shot = { recoilProgress: 1, recoilPhase: .5, recoilWeaponKind: "warrior_sword" };
-  const strike = direction % 2 === 0 ? warThrust : WAR_PNG_FRAME_STRIP;
-  assert.equal(selectFrameStripPage(warFamily, ready, { ...moving, ...shot }).strip, strike);
-  assert.equal(selectFrameStripPage(warFamily, ready, shot).strip, strike);
-  if (strike === warThrust) {
-    for (const [phaseIndex, phase] of [.1, .5, .9].entries()) {
-      const context = { ...shot, recoilPhase: phase * warThrust.firingFrameHoldPhase };
-      assert.equal(frameStripFrameIndex(warThrust, ready, context), phaseIndex * 4 + direction / 2);
-    }
-    assert.match(liveUnitIconMarkupFor(KIND.WAR_ADEPT, { minimapPart: `page:3:frame:${direction / 2}` }),
-      /war-adept-black-steel-thrust-v1/);
-  }
   const recovery = { recoilProgress: 1, recoilPhase: WAR_PNG_FRAME_STRIP.firingFrameHoldPhase, recoilWeaponKind: "warrior_sword" };
   assert.equal(selectFrameStripPage(warFamily, ready, recovery).strip, warReady);
   assert.equal(selectFrameStripPage(warFamily, ready, { ...recovery, frameStripMoving: true }).strip, running);
   assert.equal(selectFrameStripPage(warFamily, ready, {
     ...recovery, recoilPhase: 0.5, recoilWeaponKind: "disciple_orb",
   }).strip, warReady);
+}
+const thrustPages = warPages.filter(page => page.warAdeptThrust);
+assert.deepEqual(thrustPages.flatMap(page => page.thrustBearings).sort((a, b) => a - b),
+  Array.from({ length: 16 }, (_, bearing) => bearing));
+for (let bearing = 0; bearing < 16; bearing++) {
+  const weaponFacing = -Math.PI / 2 + bearing * Math.PI / 8;
+  const entity = { id: 80, kind: KIND.WAR_ADEPT, state: STATE.ATTACK, targetId: 81,
+    facing: weaponFacing + Math.PI, weaponFacing };
+  const strike = thrustPages.find(page => page.thrustBearings.includes(bearing));
+  const column = strike.thrustBearings.indexOf(bearing);
+  for (const offset of [-.49, 0, .49]) {
+    const aimed = { ...entity, weaponFacing: weaponFacing + offset * Math.PI / 8 };
+    for (const [phaseIndex, phase] of [.1, .5, .9].entries()) {
+      const context = { recoilProgress: 1, recoilPhase: phase * warThrust.firingFrameHoldPhase,
+        recoilWeaponKind: "warrior_sword", frameStripMoving: true };
+      assert.equal(selectFrameStripPage(warFamily, aimed, context).strip, strike);
+      assert.equal(frameStripFrameIndex(strike, aimed, context), phaseIndex * 4 + column);
+      assert.equal(frameStripVisualFacing(strike, aimed, context), 0);
+    }
+  }
+  const part = `page:${warPages.indexOf(strike)}:frame:${column}`;
+  const markup = liveUnitIconMarkupFor(KIND.WAR_ADEPT, { minimapPart: part });
+  assert.ok(markup.includes(strike.teamPaint.baseImage));
+  assert.ok(markup.includes(strike.teamPaint.paintImage));
 }
 // The movement strip has its own 16-heading table, independent of stationary and strike bearings.
 const angularStep = Math.PI / 8;

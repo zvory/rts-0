@@ -14,6 +14,7 @@ import { PAGES as WAR_STANDARD_RUN_PAGES } from "./war_adept_standard_run_metada
 import { PAGES as WAR_INTERMEDIATE_RUN_PAGES } from "./war_adept_intermediate_run_metadata.js";
 import { STRIP as WAR_RUN_PAGE } from "./war_adept_black_steel_run_metadata.js";
 import { STRIP as WAR_DARK_READY_PAGE } from "./war_adept_dark_ready_metadata.js";
+import { PAGES as WAR_REMAINING_THRUST_PAGES } from "./war_adept_remaining_thrust_metadata.js";
 import { STRIP as WAR_THRUST_PAGE } from "./war_adept_black_steel_thrust_metadata.js";
 
 import {
@@ -31,7 +32,7 @@ export const BOW_APPROVED_FRAME_STRIP = Object.freeze({ ...BOW_PAGES[0], directi
 const WAR_STATIONARY_FRAME_STRIP = Object.freeze({
   ...WAR_STATIONARY_PAGE,
   directionalStrips: Object.freeze([WAR_STATIONARY_PAGE, WAR_PNG_FRAME_STRIP, WAR_RUN_PAGE, WAR_THRUST_PAGE,
-    ...WAR_INTERMEDIATE_RUN_PAGES, ...WAR_STANDARD_RUN_PAGES, WAR_DARK_READY_PAGE]),
+    ...WAR_INTERMEDIATE_RUN_PAGES, ...WAR_STANDARD_RUN_PAGES, WAR_DARK_READY_PAGE, ...WAR_REMAINING_THRUST_PAGES]),
 });
 
 const LIVE_FRAME_STRIPS = Object.freeze([

@@ -8,6 +8,12 @@ export function selectFrameStripPage(entry,entity,context={}){
  if (pages?.[0]?.strip.warAdeptCardinal) {
   const [stationary, strike, run, thrust] = pages;
   if (thrust && warAdeptThrustFrameIndex(thrust.strip, entity, context) != null) return thrust;
+  if (Number(context.recoilProgress) > 0) {
+   for (let index = 4; index < pages.length; index++) {
+    const page = pages[index];
+    if (page.strip.warAdeptThrust && warAdeptThrustFrameIndex(page.strip, entity, context) != null) return page;
+   }
+  }
   if (frameStripFiringFrameIndex(strike.strip, entity, context) != null) return strike;
   if (!frameStripEntityIsMoving(entity, context)) {
    if (entity.targetId != null || entity.state === STATE.ATTACK) {
