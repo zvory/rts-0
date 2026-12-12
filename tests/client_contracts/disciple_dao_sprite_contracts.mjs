@@ -173,9 +173,15 @@ for (const [dao, strip, weaponKind] of [
   const prefix = dao === "war" ? "page:2:frame:" : "frame:";
   if (dao === "war") {
     const movementPage = warPages[5];
-    assert.equal(minimap.layers(entity)[0].part, `page:5:frame:${frameStripFrameIndex(movementPage, entity, context)}`);
-    assert.match(liveUnitIconMarkupFor(entity.kind, { minimapPart: minimap.layers(entity)[0].part }),
-      /intermediate-1-fixed/);
+    const layer = minimap.layers(entity)[0];
+    const frame = frameStripFrameIndex(movementPage, entity, context);
+    assert.equal(layer.part, `page:5:frame:${frame}`);
+    assert.match(liveUnitIconMarkupFor(entity.kind, { minimapPart: layer.part }), /intermediate-1-fixed/);
+    const runReference = frameStripSpriteOffset(warRun, 0);
+    const offset = frameStripSpriteOffset(movementPage, frame);
+    const visibleSize = movementPage.frameWidth * 1.05;
+    assert.ok(Math.abs(layer.x - (offset.x - runReference.x) / visibleSize) < 1e-12);
+    assert.ok(Math.abs(layer.y - (offset.y - runReference.y) / movementPage.worldScale / visibleSize) < 1e-12);
   } else {
     assert.ok(minimap.layers(entity)[0].part.startsWith(prefix));
   }
