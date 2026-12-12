@@ -4,12 +4,11 @@ import fs from "node:fs";
 import { PNG } from "pngjs";
 import { packWarAdeptFrames } from "./war-adept-pack.mjs";
 import { STRIP } from "../../client/src/renderer/rigs/war_adept_black_steel_run_metadata.js";
-
 import { PAGES as INTERMEDIATE_PAGES } from "../../client/src/renderer/rigs/war_adept_intermediate_run_metadata.js";
-
 import { PAGES as STANDARD_PAGES } from "../../client/src/renderer/rigs/war_adept_standard_run_metadata.js";
 
 const asset = new URL("../../client/assets/rigs/war-adept-black-steel-run-v1/", import.meta.url);
+const check = process.argv.includes("--check");
 const source = PNG.sync.read(fs.readFileSync(new URL("references/source.png", asset)));
 assert.deepEqual([source.width, source.height], [1893, 831]);
 
@@ -46,71 +45,80 @@ const east = packWarAdeptFrames(eastSource, {
   armorValueTrim: 11,
 });
 
-for (const [name, keys] of Object.entries(keyframes)) {
-  const image = new PNG({ width: keys.width, height: frameHeight * Math.ceil(frameCount / frameColumns) });
-  PNG.bitblt(keys, image, 0, 0, keys.width, keys.height, 0, 0);
-  PNG.bitblt(east[name], image, 0, 0, keys.width, east[name].height, 0, keys.height);
+function writeAtlas(name, image) {
   const path = new URL(`generated/${name}.png`, asset);
   const bytes = PNG.sync.write(image);
-  if (process.argv.includes("--check")) {
-    assert.ok(fs.readFileSync(path).equals(bytes), `Stale blackened-steel War Adept running ${name} atlas`);
+  if (check) {
+    assert.ok(fs.readFileSync(path).equals(bytes), `Stale War Adept run atlas ${name}`);
   } else {
     fs.writeFileSync(path, bytes);
   }
 }
 
+for (const [name, keys] of Object.entries(keyframes)) {
+  const image = new PNG({ width: keys.width, height: frameHeight * Math.ceil(frameCount / frameColumns) });
+  PNG.bitblt(keys, image, 0, 0, keys.width, keys.height, 0, 0);
+  PNG.bitblt(east[name], image, 0, 0, keys.width, east[name].height, 0, keys.height);
+  writeAtlas(name, image);
+}
 
 // Copy registered review cells into bounded production pages without resampling.
 const registration = JSON.parse(fs.readFileSync(new URL("references/full-run/origins.json", asset)));
 const standardHeadings = registration.groups.flat();
-function readAtlas(path) {
-  return PNG.sync.read(fs.readFileSync(new URL(path, asset)));
+const intermediateHeadings = [1, 3, 5, 7, 9, 11, 13, 15];
+const wnwHeading = 13;
+function readReviewAtlas(path, rows) {
+  const atlas = PNG.sync.read(fs.readFileSync(new URL(path, asset)));
+  assert.deepEqual([atlas.width, atlas.height], [frameWidth * eastCycle.count, frameHeight * rows], path);
+  return atlas;
 }
 
-function packReviewPages({ pages, name, sourceFrame, output }) {
-  for (const [index, page] of pages.entries()) {
-    const image = new PNG({
-      width: page.frameWidth * page.frameColumns,
-      height: page.frameHeight * Math.ceil(page.frameCount / page.frameColumns),
-    });
+function createReviewPacker(pages, headings, output, origins) {
+  const sourceRows = new Map(headings.map((heading, row) => [heading, row]));
+  assert.equal(sourceRows.size, headings.length, `Duplicate ${output} review heading`);
+  const layouts = pages.map(page => {
+    assert.deepEqual([page.frameWidth, page.frameHeight], [frameWidth, frameHeight]);
+    const cycles = Object.entries(page.directional.runCycles).sort((a, b) => a[1].start - b[1].start);
+    assert.equal(page.frameCount, cycles.length * eastCycle.count);
     assert.equal(page.frameOrigins.length, page.frameCount);
-    for (let frame = 0; frame < page.frameCount; frame++) {
-      const { source, row, column } = sourceFrame(index, frame);
-      PNG.bitblt(source, image, column * frameWidth, row * frameHeight,
-        frameWidth, frameHeight, frame % page.frameColumns * frameWidth, Math.floor(frame / page.frameColumns) * frameHeight);
+    return cycles.map(([headingKey, { start, count }], slot) => {
+      const heading = Number(headingKey);
+      const row = sourceRows.get(heading);
+      assert.ok(sourceRows.delete(heading), `Missing or repeated ${output} review heading ${heading}`);
+      assert.equal(count, eastCycle.count);
+      assert.equal(start, slot * count);
+      if (origins) assert.deepEqual(page.frameOrigins.slice(start, start + count), origins[heading]);
+      return { heading, row, start, count };
+    });
+  });
+  assert.equal(sourceRows.size, 0, `Unpacked ${output} review headings`);
+
+  return (name, source, replacements = {}) => {
+    for (const [index, page] of pages.entries()) {
+      const columns = page.frameColumns;
+      const image = new PNG({
+        width: frameWidth * columns,
+        height: frameHeight * Math.ceil(page.frameCount / columns),
+      });
+      for (const { heading, row, start, count } of layouts[index]) {
+        const replacement = replacements[heading];
+        for (let phase = 0; phase < count; phase++) {
+          const frame = start + phase;
+          PNG.bitblt(replacement || source, image, phase * frameWidth, replacement ? 0 : row * frameHeight,
+            frameWidth, frameHeight, frame % columns * frameWidth, Math.floor(frame / columns) * frameHeight);
+        }
+      }
+      writeAtlas(`${output}-${index}-${name}`, image);
     }
-    const path = new URL(`generated/${output}-${index}-${name}.png`, asset);
-    const bytes = PNG.sync.write(image);
-    if (process.argv.includes("--check")) {
-      assert.ok(fs.readFileSync(path).equals(bytes), `Stale War Adept ${output} run atlas ${index} ${name}`);
-    } else {
-      fs.writeFileSync(path, bytes);
-    }
-  }
+  };
 }
+
+const packIntermediate = createReviewPacker(INTERMEDIATE_PAGES, intermediateHeadings, "intermediate");
+const packStandard = createReviewPacker(STANDARD_PAGES, standardHeadings, "standard", registration.origins);
 for (const name of Object.keys(keyframes)) {
-  const intermediate = readAtlas(`references/intermediate/registered-${name}.png`);
-  const darkWnw = readAtlas(`references/intermediate/wnw/dark-registered-${name}.png`);
-  const standard = readAtlas(`references/full-run/registered-${name}.png`);
-  assert.deepEqual([intermediate.width, intermediate.height], [frameWidth * 8, frameHeight * 8]);
-  assert.deepEqual([darkWnw.width, darkWnw.height], [frameWidth * 8, frameHeight]);
-  assert.deepEqual([standard.width, standard.height], [frameWidth * 8, frameHeight * standardHeadings.length]);
-  packReviewPages({
-    pages: INTERMEDIATE_PAGES, name, output: "intermediate",
-    sourceFrame(index, frame) {
-      const row = index * 2 + Math.floor(frame / 8);
-      return { source: row === 6 ? darkWnw : intermediate, row: row === 6 ? 0 : row, column: frame % 8 };
-    },
-  });
-  packReviewPages({
-    pages: STANDARD_PAGES, name, output: "standard",
-    sourceFrame(index, frame) {
-      const heading = registration.groups[index][Math.floor(frame / 8)];
-      const phase = frame % 8;
-      const page = STANDARD_PAGES[index];
-      assert.equal(page.directional.runCycles[heading].start, frame - phase);
-      assert.deepEqual(page.frameOrigins[frame], registration.origins[heading][phase]);
-      return { source: standard, row: standardHeadings.indexOf(heading), column: phase };
-    },
-  });
+  const intermediate = readReviewAtlas(`references/intermediate/registered-${name}.png`, intermediateHeadings.length);
+  const darkWnw = readReviewAtlas(`references/intermediate/wnw/dark-registered-${name}.png`, 1);
+  const standard = readReviewAtlas(`references/full-run/registered-${name}.png`, standardHeadings.length);
+  packIntermediate(name, intermediate, { [wnwHeading]: darkWnw });
+  packStandard(name, standard);
 }

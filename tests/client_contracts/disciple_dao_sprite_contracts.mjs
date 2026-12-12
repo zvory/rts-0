@@ -101,11 +101,13 @@ for (let direction = 0; direction < 8; direction++) {
 }
 // The movement strip has its own 16-heading table, independent of stationary and strike bearings.
 const angularStep = Math.PI / 8;
+const standardPageByHeading = { 0: 8, 2: 8, 4: 2, 6: 9, 8: 10, 10: 10, 12: 11, 14: 11 };
+const runMinimap = createMinimapAnimation();
 for (let direction = 0; direction < 16; direction++) {
   const facing = -Math.PI / 2 + direction * angularStep;
   const entity = { id: 0, kind: KIND.WAR_ADEPT, state: STATE.MOVE, facing, weaponFacing: facing + Math.PI };
-  const standardPageByHeading = { 0: 8, 2: 8, 4: 2, 6: 9, 8: 10, 10: 10, 12: 11, 14: 11 };
-  const page = warPages[direction % 2 ? 4 + Math.floor(direction / 4) : standardPageByHeading[direction]];
+  const pageIndex = direction % 2 ? 4 + Math.floor(direction / 4) : standardPageByHeading[direction];
+  const page = warPages[pageIndex];
   const start = [2, 3, 4, 7, 10, 11, 14, 15].includes(direction) ? 8 : 0;
   const count = 8;
   const moving = { frameStripMoving: true };
@@ -120,7 +122,18 @@ for (let direction = 0; direction < 16; direction++) {
     assert.equal(selectFrameStripPage(warFamily, turned, moving).strip, page);
     assert.equal(frameStripFrameIndex(page, turned, moving), start);
   }
+  const now = 600;
+  const minimapEntity = { ...entity, id: direction };
+  runMinimap.beginFrame([minimapEntity], {}, now);
+  const frame = frameStripFrameIndex(page, minimapEntity, { ...moving, now });
+  const [layer] = runMinimap.layers(minimapEntity);
+  assert.equal(layer.part, `page:${pageIndex}:frame:${frame}`);
+  assert.ok(runMinimap.parts(entity.kind).includes(layer.part));
+  const markup = liveUnitIconMarkupFor(entity.kind, { minimapPart: layer.part });
+  assert.ok(markup.includes(page.teamPaint.baseImage));
+  assert.ok(markup.includes(page.teamPaint.paintImage));
 }
+runMinimap.destroy();
 assert.equal(liveFrameStripFor(strips, liveFrameStripKeyForEntity({
   kind: KIND.WAR_ADEPT, daoMaster: true,
 })), WAR_MASTER_PNG_FRAME_STRIP);
