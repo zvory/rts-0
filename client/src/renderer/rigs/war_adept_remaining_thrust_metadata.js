@@ -20,17 +20,40 @@ const frameOriginsByPage = [
   ],
 ];
 
+export const SOURCE_CROPS = [
+  [
+    [88, 47], [88, 88], [0, 88], [0, 14],
+    [88, 47], [88, 88], [0, 88], [0, 4],
+    [88, 50], [84, 80], [0, 88], [0, 13],
+  ],
+  [
+    [88, 10], [88, 68], [88, 74], [41, 88],
+    [88, 5], [88, 68], [88, 88], [52, 88],
+    [88, 10], [88, 69], [88, 75], [33, 88],
+  ],
+  [
+    [0, 88], [0, 84], [0, 40], [47, 0],
+    [0, 88], [0, 81], [0, 32], [24, 0],
+    [0, 88], [0, 82], [0, 42], [45, 8],
+  ],
+];
+
 export const PAGES = Object.freeze(headingsByPage.map((headings, index) => {
-  const imageVersion = `war-adept-thrust-remaining-1-${index}`;
+  const imageVersion = `war-adept-thrust-remaining-2-${index}`;
   const asset = layer => `${assetRoot}remaining-${index}-${layer}.png?v=${imageVersion}`;
   return Object.freeze({
     ...CARDINAL_THRUST,
     image: asset("neutral"),
     imageVersion,
     worldScale: .32,
+    frameWidth: 360,
+    frameHeight: 360,
     thrustBearings: Object.freeze(headings),
-    frameOrigins: Object.freeze(frameOriginsByPage[index]),
-    minimapReferenceOrigin: Object.freeze([224, 310]),
+    frameOrigins: Object.freeze(frameOriginsByPage[index].map(([x, y], frame) => {
+      const [cropX, cropY] = SOURCE_CROPS[index][frame];
+      return [x - cropX, y - cropY];
+    })),
+    minimapReferenceOrigin: Object.freeze([180, 244]),
     teamPaint: Object.freeze({ baseImage: asset("fixed"), paintImage: asset("paint") }),
   });
 }));

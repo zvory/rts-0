@@ -27,7 +27,8 @@ The cardinal art provided the animation style reference.
 
 The registered layers preserve the reviewed raster pixels and Gaussian
 sampling without another repaint. The packer splits each layer into
-bounded runtime pages without resampling. The rear boot is registered to
+bounded runtime pages and removes transparent padding without resampling.
+Per-frame pivots compensate for the crop to keep the reviewed world placement. The rear boot is registered to
 the matching ready anchor. The contact record preserves the model estimates
 where the rear boot is occluded and the checked landmarks where visible.
 The 400 ms strike window and the original four cardinal frames are unchanged.
