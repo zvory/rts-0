@@ -6,10 +6,16 @@ import { frameStripEntityIsMoving, frameStripFiringFrameIndex, warAdeptThrustFra
 export function selectFrameStripPage(entry,entity,context={}){
  const pages=entry?.directionalPages;
  if (pages?.[0]?.strip.warAdeptCardinal) {
-  const [stationary, strike, run, thrust] = pages;
+  const [stationary, strike, run, thrust, ...intermediateRuns] = pages;
   if (thrust && warAdeptThrustFrameIndex(thrust.strip, entity, context) != null) return thrust;
   if (frameStripFiringFrameIndex(strike.strip, entity, context) != null) return strike;
-  return frameStripEntityIsMoving(entity, context) ? run : stationary;
+  if (!frameStripEntityIsMoving(entity, context)) return stationary;
+  const directional = intermediateRuns[0]?.strip.directional;
+  if (!directional || !Number.isFinite(entity.facing)) return run;
+  const { directionCount, firstFacing } = directional;
+  const bearing = Math.round((entity.facing - firstFacing) * directionCount / (2 * Math.PI));
+  const heading = (bearing % directionCount + directionCount) % directionCount;
+  return intermediateRuns.find(page => page.strip.directional.runCycles[heading]) ?? run;
  }
  if (pages?.some(page => page.strip.bowGameplayPage)) {
   const moving = context.frameStripMoving ?? (entity.state === STATE.MOVE);
