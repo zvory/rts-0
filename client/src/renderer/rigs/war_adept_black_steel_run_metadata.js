@@ -1,6 +1,6 @@
 import { KIND } from "../../protocol.js";
 
-const imageVersion = "war-adept-black-steel-run-3";
+const imageVersion = "war-adept-black-steel-run-4";
 
 export const STRIP = Object.freeze({
   enabled: true,

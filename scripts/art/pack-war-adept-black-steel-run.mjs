@@ -45,6 +45,27 @@ const east = packWarAdeptFrames(eastSource, {
   armorValueTrim: 11,
 });
 
+const sizeReferenceUrl = new URL("references/size-normalized/", asset);
+const sizeRegistration = JSON.parse(fs.readFileSync(new URL("registration.json", sizeReferenceUrl)));
+const sizeRows = new Map(sizeRegistration.headings.map((heading, row) => [heading, row]));
+assert.equal(sizeRows.size, sizeRegistration.headings.length);
+const sizeAtlases = Object.fromEntries(Object.keys(keyframes).map(name => {
+  const atlas = PNG.sync.read(fs.readFileSync(new URL(`${name}.png`, sizeReferenceUrl)));
+  assert.deepEqual([atlas.width, atlas.height], [frameWidth * eastCycle.count, frameHeight * sizeRows.size]);
+  return [name, atlas];
+}));
+
+function copyNormalizedCycle(name, image, heading, start, origins) {
+  const row = sizeRows.get(heading);
+  if (row === undefined) return;
+  assert.deepEqual(origins.slice(start, start + eastCycle.count), sizeRegistration.origins[heading]);
+  for (let phase = 0; phase < eastCycle.count; phase++) {
+    const frame = start + phase;
+    PNG.bitblt(sizeAtlases[name], image, phase * frameWidth, row * frameHeight,
+      frameWidth, frameHeight, frame % frameColumns * frameWidth, Math.floor(frame / frameColumns) * frameHeight);
+  }
+}
+
 function writeAtlas(name, image) {
   const path = new URL(`generated/${name}.png`, asset);
   const bytes = PNG.sync.write(image);
@@ -59,6 +80,7 @@ for (const [name, keys] of Object.entries(keyframes)) {
   const image = new PNG({ width: keys.width, height: frameHeight * Math.ceil(frameCount / frameColumns) });
   PNG.bitblt(keys, image, 0, 0, keys.width, keys.height, 0, 0);
   PNG.bitblt(east[name], image, 0, 0, keys.width, east[name].height, 0, keys.height);
+  copyNormalizedCycle(name, image, 4, eastCycle.start, frameOrigins);
   writeAtlas(name, image);
 }
 
@@ -107,7 +129,7 @@ function createReviewPacker(pages, headings, output, origins) {
       assert.ok(sourceRows.delete(heading), `Missing or repeated ${output} review heading ${heading}`);
       assert.equal(count, eastCycle.count);
       assert.equal(start, slot * count);
-      if (origins) assert.deepEqual(page.frameOrigins.slice(start, start + count), origins[heading]);
+      if (origins) assert.deepEqual(page.frameOrigins.slice(start, start + count), sizeRegistration.origins[heading] ?? origins[heading]);
       return { heading, row, start, count };
     });
   });
@@ -131,6 +153,7 @@ function createReviewPacker(pages, headings, output, origins) {
           const gain = toneGains[heading];
           if (gain !== undefined) applyRunTone(image, x, y, gain);
         }
+        copyNormalizedCycle(name, image, heading, start, page.frameOrigins);
       }
       writeAtlas(`${output}-${index}-${name}`, image);
     }
