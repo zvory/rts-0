@@ -75,6 +75,10 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
 export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationState = null) {
   if (strip?.tankDirectionalParts) return tankEightDirection(entity.facing, strip.directional.directionCount);
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
+  if (strip?.warAdeptThrust) {
+    const context = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
+    return warAdeptThrustFrameIndex(strip, entity, context) ?? idleFrame;
+  }
   const renderContext = typeof nowOrContext === "object" && nowOrContext !== null ? nowOrContext : {};
   if (strip?.bowFull16) {
     const context = typeof nowOrContext === "number" ? { now: nowOrContext } : renderContext;
@@ -195,6 +199,15 @@ function frameStripSetupFrameIndex(strip, entity, renderContext = {}, idleFrame 
   const progress = clamp01(finite(setupVisual.frameProgress, finite(setupVisual.prongFactor, 0)));
   const index = Math.min(setupFrames.length - 1, Math.floor(progress * setupFrames.length));
   return setupFrames[index];
+}
+
+export function warAdeptThrustFrameIndex(strip, entity, renderContext) {
+  const phaseStart = frameStripFiringFrameIndex(strip, entity, renderContext);
+  if (phaseStart == null) return null;
+  const facing = finite(entity?.weaponFacing, finite(entity?.facing, 0));
+  const bearing = Math.round((facing + Math.PI / 2) / (Math.PI / 4));
+  const heading = (bearing % 8 + 8) % 8;
+  return heading % 2 === 0 ? phaseStart + heading / 2 : null;
 }
 
 export function frameStripFiringFrameIndex(strip, entity, renderContext = {}, fallback = 0) {
