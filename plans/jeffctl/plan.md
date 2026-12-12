@@ -19,7 +19,9 @@ target. Control groups were its deferred backlog item and its handoff's main can
   - Eco and Pressure together −0.110, against an exit bar of −0.02.
 
   This was measured before the Scout Car rendezvous (`scoutmeet`, `scoutcare`, `meetonly`) was
-  adopted and before two main merges, so Phase 0 measures it again.
+  adopted and before two main merges, so Phase 0 measures it again. **Phase 0 (v211): seeds 10-14
+  −0.005 ± 0.019, seeds 5-9 −0.022 ± 0.019; Eco and Pressure together −0.031 ± 0.016.** The capped
+  build improved by +0.075 on the same seeds; the uncapped build did not change.
 - **When and which orders.**
   - The cap costs games only after minute 6.
   - After the queue's filters, Jeff asks for about 440 commands a minute in minutes 7-16 against a
@@ -100,6 +102,9 @@ Re-measure the cap gap on the current build, and extend `squadsim.mjs` and `take
 no-limit queue's output: what the game would receive, attributed to sources. Then set a budget
 split for minutes 7-16 that the later phases must meet.
 
+Done 2026-12-12 (phase-0.md): gap on v211 seeds 5-14 −0.014 ± 0.013 overall, Eco and Pressure
+−0.031 ± 0.016 (Pressure −0.048); budget split fights 90, movement 70, economy 25, slack 15.
+
 ### Phase 1 — Army registry
 
 First, build the registry as bookkeeping only (`army`): it is filled from today's sets in today's
@@ -164,8 +169,8 @@ run the 120-game guard against the live Jeff. Ship only if the user asks.
 - **Bench.** `local-test-artifacts/fight-bench-fourth` (`eco-bench`), with runs queued through
   `pool.sh` and `mkq.sh`. Configs:
   - `cfg-mpsmo` is uncapped Jeff (today's default, with the Scout Car rendezvous);
-  - Phase 0 makes `cfg-apsmo` (capped best: `cfg-ap8` plus the scout switches, with `$TT1`) and
-    `cfg-ocsmo` (no limit: the queue on with `apm=100000`).
+  - `cfg-apsmo` is capped best (`cfg-ap8` plus the scout switches, with `$TT1`); no limit is
+    `cfg-apsmo` with `$NQ` (the queue on with `apm=100000`). There is no `cfg-ocsmo`.
 - **Tools.**
   - `demand.mjs`: orders a minute by source, after the queue.
   - `squadsim.mjs`: the squad upper bound.

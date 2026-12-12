@@ -4,8 +4,8 @@ Status: not started
 
 ## Goal
 
-Army movement fits its share of the budget (Phase 0's split, for example 70 commands a minute in
-minutes 7-16, after the queue) without deciding worse with no limit.
+Army movement fits its share of the budget (Phase 0's split: 70 commands a minute, 11 a 10-second
+window, in minutes 7-16, after the queue) without deciding worse with no limit.
 
 Systems stop ordering units. They set their squad's goal, and the squad layer decides when one
 command goes out. The upper bound says this can fit: one command per source every 5 s is about 116
@@ -75,7 +75,8 @@ walks).
 
 ## Exit Criteria
 
-- **Demand:** army movement is at or under its budget share in minutes 7-16 of Eco and Pressure,
+- **Demand:** army movement (push, defence, scout and special roles) is at most 70 commands a minute
+  in minutes 7-16 of Eco and Pressure (Phase 0: 227 received, 55 at one command per source per 2 s),
   after the queue.
 - **No-limit win rate:** at least the Phase 1 result − 0.02 (240 fresh-seed games).
 - **Army lost** per 2-minute band is no worse than Phase 1's no-limit runs.

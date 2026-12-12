@@ -4,8 +4,8 @@ Status: not started
 
 ## Goal
 
-Fights fit their share of the budget (Phase 0's split, for example 90 commands a minute in minutes
-7-16) and win as often as today's per-unit micro.
+Fights fit their share of the budget (Phase 0's split: 90 commands a minute, 15 a 10-second window,
+in minutes 7-16) and win as often as today's per-unit micro.
 
 The matchup micro (`jeff_v1_1/matchup.rs`, `matchup/live.rs`) and Tank facing (`tank_micro.rs`) run
 after every system and re-order units one at a time. Today:
@@ -64,7 +64,9 @@ They go to the units with the most at stake first: expected damage taken, or val
 
 - **Lab:** squad tactics keep at least 95% of today's fight value in every matchup listed. A matchup
   that falls short keeps per-unit micro (the stop rule in plan.md).
-- **Demand:** fight orders are at or under their budget share in minutes 7-16, after the queue.
+- **Demand:** fight orders (matchup, Tank facing, Panzerfaust pack) are at most 90 commands a minute
+  in minutes 7-16, after the queue (Phase 0: 152 received, 80 at one command per source per send
+  tick). Economy keeps 25 and slack 15.
 - **No-limit win rate:** at least the Phase 2 result − 0.02 (240 fresh-seed games). Army lost per
   band is no worse.
 
