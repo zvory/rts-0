@@ -46,5 +46,19 @@ in-game capture. The packer copies these cells without recoloring or resampling.
 
 The 16 existing frame slots retain their original runtime atlas. Four
 1600 × 1600 pages store the intermediate cycles clockwise from north. Every animated
-bearing uses an 866.667 ms stride. The seven existing single-pose bearings
-still use one frame each.
+bearing uses an 866.667 ms stride. The WNW bearing uses the reviewed darker armor correction. The other
+intermediate cycles retain their originally approved pixels and registration.
+
+## Full standard-heading run cycles
+
+The approved full run preview adds eight stride frames per bearing for N,
+NE, SE, S, SW, W, and NW, replacing the usual single-pose presentation
+in those directions. East uses the existing approved eight-frame cycle.
+The existing single-pose atlas remains available as a fallback.
+
+[Full run references](references/full-run/) retain each original generation,
+prompt, pose guide, and style reference. The registered cells and crop offsets
+record the approved previews without repeating the generation. The three WNW
+dark-registered sheets record the reviewed color correction. In production,
+all sixteen headings select an eight-frame cycle with the same 866.667 ms
+stride timing.
