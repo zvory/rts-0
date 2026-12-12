@@ -74,8 +74,10 @@ for (const [elapsed, expectedFrame, expectedStep] of [
       `Yari minimap step matches the worker at ${elapsed} ms`);
   } else {
     assert(layer.part === "page:0:frame:10", `Yari minimap returns to east-ready at ${elapsed} ms`);
-    assert(Math.abs(layer.x - (160 - 82) / (232 * 1.05)) < 1e-8 && layer.y === 0,
-      "East-ready minimap recovers the authored horizontal origin in cell pixels");
+    const iconScale = 1 / (204 * 1.05);
+    assert(Math.abs(layer.x - (160 - 82) * iconScale) < 1e-8
+      && Math.abs(layer.y - (277 - 297) * iconScale) < 1e-8,
+      "East-ready minimap recovers the authored origin relative to the idle cell");
   }
 }
 warMinimap.destroy();
