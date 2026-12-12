@@ -72,6 +72,11 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
   return instance;
 }
 
+export function frameStripDirectionIndex(facing, firstFacing, bearingCount) {
+  const bearing = Math.round((facing - firstFacing) / (2 * Math.PI) * bearingCount);
+  return ((bearing % bearingCount) + bearingCount) % bearingCount;
+}
+
 export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationState = null) {
   if (strip?.tankDirectionalParts) return tankEightDirection(entity.facing, strip.directional.directionCount);
   const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);
@@ -105,11 +110,12 @@ export function frameStripFrameIndex(strip, entity, nowOrContext = 0, animationS
       : (firing || !moving) && Number.isFinite(entity?.weaponFacing)
         ? entity.weaponFacing : finite(entity?.facing, 0);
     const bearingCount = Math.max(1, Math.trunc(finite(strip.directional.directionCount, strip.frameCount)));
-    const turn = (facing - finite(strip.directional.firstFacing, 0)) / (2 * Math.PI);
+    const firstFacing = finite(strip.directional.firstFacing, 0);
     const stored = strip.directional.storedDirections;
     const count = stored?.length || bearingCount;
-    let direction = ((Math.round(turn * bearingCount) % bearingCount) + bearingCount) % bearingCount;
+    let direction = frameStripDirectionIndex(facing, firstFacing, bearingCount);
     if (stored?.length) {
+      const turn = (facing - firstFacing) / (2 * Math.PI);
       const bearing = ((turn * bearingCount) % bearingCount + bearingCount) % bearingCount;
       let closest = Infinity;
       for (let i = 0; i < stored.length; i++) {

@@ -1,7 +1,7 @@
 import { bowFull16Pose } from './bow_full16_animation.js';
 import {SETUP,STATE} from '../../protocol.js';
 import {selectPanzerfaustPage} from './panzerfaust_cardinal_animation.js';
-import { frameStripEntityIsMoving, frameStripFiringFrameIndex, warAdeptThrustFrameIndex } from './frame_strip_runtime.js';
+import { frameStripDirectionIndex, frameStripEntityIsMoving, frameStripFiringFrameIndex, warAdeptThrustFrameIndex } from './frame_strip_runtime.js';
 
 export function selectFrameStripPage(entry,entity,context={}){
  const pages=entry?.directionalPages;
@@ -9,7 +9,15 @@ export function selectFrameStripPage(entry,entity,context={}){
   const [stationary, strike, run, thrust] = pages;
   if (thrust && warAdeptThrustFrameIndex(thrust.strip, entity, context) != null) return thrust;
   if (frameStripFiringFrameIndex(strike.strip, entity, context) != null) return strike;
-  return frameStripEntityIsMoving(entity, context) ? run : stationary;
+  if (!frameStripEntityIsMoving(entity, context)) return stationary;
+  for (let index = 4; index < pages.length; index++) {
+   const page = pages[index];
+   const directional = page.strip.directional;
+   if (!directional?.runCycles) continue;
+   const heading = frameStripDirectionIndex(entity.facing, directional.firstFacing, directional.directionCount);
+   if (directional.runCycles[heading]) return page;
+  }
+  return run;
  }
  if (pages?.some(page => page.strip.bowGameplayPage)) {
   const moving = context.frameStripMoving ?? (entity.state === STATE.MOVE);

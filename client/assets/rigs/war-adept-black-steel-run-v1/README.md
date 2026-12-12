@@ -1,8 +1,8 @@
 # War Adept blackened-steel running keyframes
 
 The user selected the +25% preview for the eight running keyframes on
-December 11, 2026. Those keyframes supply the seven headings outside the east run cycle. The eight poses face clockwise from
-north and use KinemIQ's `Run_jog_forwards` at 0.300 seconds.
+December 11, 2026. Those keyframes still supply seven cardinal and diagonal headings. The eight
+original poses face clockwise from north and use KinemIQ's `Run_jog_forwards` at 0.300 seconds.
 
 [ImageGen source](references/source.png) came from a single generation with
 the [55° run pose guide](references/run-guide.png), [Sword Disciple](references/sword-diagonal.png),
@@ -28,3 +28,23 @@ of its preview size for integration on December 12, 2026. The source was generat
 [raw output](references/east-cycle-source.png) are retained. The prior keyframe
 served as the character reference. The live cycle plays the eight generated
 frames over one 866.667 ms stride.
+
+
+## Intermediate run cycles
+
+The approved 16-bearing run review on December 12, 2026 added eight stride
+frames each for NNE, ENE, ESE, SSE, SSW, WSW, WNW, and NNW. The existing east
+cycle and seven single-pose bearings retain their exact pixels and origins.
+Idle, ready, and strike art are separate from this run atlas.
+
+In [intermediate references](references/intermediate/), each bearing has the
+exact prompt, 55° KinemIQ eight-pose guide, matching style reference, and
+source image. The WNW reference also keeps the raw generation before background
+cleanup. The registration report records the guide fit and crop bounds. The
+three registered sheets contain the exact 400-pixel cells used in the approved
+in-game capture. The packer copies these cells without recoloring or resampling.
+
+The 16 existing frame slots retain their original runtime atlas. Four
+1600 × 1600 pages store the intermediate cycles clockwise from north. Every animated
+bearing uses an 866.667 ms stride. The seven existing single-pose bearings
+still use one frame each.

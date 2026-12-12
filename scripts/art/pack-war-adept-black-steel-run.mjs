@@ -5,6 +5,8 @@ import { PNG } from "pngjs";
 import { packWarAdeptFrames } from "./war-adept-pack.mjs";
 import { STRIP } from "../../client/src/renderer/rigs/war_adept_black_steel_run_metadata.js";
 
+import { PAGES as INTERMEDIATE_PAGES } from "../../client/src/renderer/rigs/war_adept_intermediate_run_metadata.js";
+
 const asset = new URL("../../client/assets/rigs/war-adept-black-steel-run-v1/", import.meta.url);
 const source = PNG.sync.read(fs.readFileSync(new URL("references/source.png", asset)));
 assert.deepEqual([source.width, source.height], [1893, 831]);
@@ -52,5 +54,31 @@ for (const [name, keys] of Object.entries(keyframes)) {
     assert.ok(fs.readFileSync(path).equals(bytes), `Stale blackened-steel War Adept running ${name} atlas`);
   } else {
     fs.writeFileSync(path, bytes);
+  }
+}
+
+
+// Repack the exact registered cells from the in-game review without resampling.
+for (const name of Object.keys(keyframes)) {
+  const source = PNG.sync.read(fs.readFileSync(new URL(`references/intermediate/registered-${name}.png`, asset)));
+  assert.deepEqual([source.width, source.height], [frameWidth * 8, frameHeight * 8]);
+  for (const [index, page] of INTERMEDIATE_PAGES.entries()) {
+    const image = new PNG({
+      width: page.frameWidth * page.frameColumns,
+      height: page.frameHeight * Math.ceil(page.frameCount / page.frameColumns),
+    });
+    assert.equal(page.frameOrigins.length, page.frameCount);
+    for (let frame = 0; frame < page.frameCount; frame++) {
+      const sourceFrame = index * page.frameCount + frame;
+      PNG.bitblt(source, image, sourceFrame % 8 * frameWidth, Math.floor(sourceFrame / 8) * frameHeight,
+        frameWidth, frameHeight, frame % page.frameColumns * frameWidth, Math.floor(frame / page.frameColumns) * frameHeight);
+    }
+    const path = new URL(`generated/intermediate-${index}-${name}.png`, asset);
+    const bytes = PNG.sync.write(image);
+    if (process.argv.includes("--check")) {
+      assert.ok(fs.readFileSync(path).equals(bytes), `Stale intermediate War Adept run atlas ${index} ${name}`);
+    } else {
+      fs.writeFileSync(path, bytes);
+    }
   }
 }
