@@ -1,6 +1,6 @@
 import { STRIP as EXISTING_RUN } from "./war_adept_black_steel_run_metadata.js";
 
-const imageVersion = "war-adept-intermediate-run-1";
+const imageVersion = "war-adept-intermediate-run-3";
 const assetRoot = "/assets/rigs/war-adept-black-steel-run-v1/generated/";
 const cycle = start => Object.freeze({ ...EXISTING_RUN.directional.runCycles[2], start });
 
