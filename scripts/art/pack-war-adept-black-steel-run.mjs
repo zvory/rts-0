@@ -27,7 +27,7 @@ const keyframes = packWarAdeptFrames(source, {
     [238, 706], [720, 700], [1182, 692], [1660, 713],
   ],
   rowCut: 398,
-  scale: .81 * 1.25,
+  scale: .81 * 1.20,
 });
 
 const eastSource = PNG.sync.read(fs.readFileSync(new URL("references/east-cycle-source.png", asset)));

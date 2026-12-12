@@ -1,8 +1,9 @@
 # War Adept blackened-steel running keyframes
 
 The user selected the +25% preview for the eight running keyframes on
-December 11, 2026. Those keyframes still supply seven cardinal and diagonal headings. The eight
-original poses face clockwise from north and use KinemIQ's `Run_jog_forwards` at 0.300 seconds.
+December 11, 2026 and switched to the +20% option on December 12. The
+keyframes supply seven cardinal and diagonal headings. The eight original
+poses face clockwise from north and use KinemIQ's `Run_jog_forwards` at 0.300 seconds.
 
 [ImageGen source](references/source.png) came from a single generation with
 the [55° run pose guide](references/run-guide.png), [Sword Disciple](references/sword-diagonal.png),
@@ -12,7 +13,7 @@ as inputs. The [exact prompt](references/imagegen-prompt.txt),
 retain the source context.
 
 Run `node scripts/art/pack-war-adept-black-steel-run.mjs --check` to verify the
-generated pages. The pack selects the approved 1.25× raster scale, uses the same
+generated pages. The pack selects the approved 1.20× raster multiplier, uses the same
 soft Gaussian filter and fixed/team-paint separation as the Lab, and preserves
 the reviewed frame origins. The 400-pixel cells give the northwest spear and
 the other silhouettes room around their complete extents.
@@ -34,7 +35,8 @@ frames over one 866.667 ms stride.
 
 The approved 16-bearing run review on December 12, 2026 added eight stride
 frames each for NNE, ENE, ESE, SSE, SSW, WSW, WNW, and NNW. The existing east
-cycle and seven single-pose bearings retain their exact pixels and origins.
+cycle retained its exact pixels and origins. The seven single-pose headings
+were resized later as described above.
 Idle, ready, and strike art are separate from this run atlas.
 
 In [intermediate references](references/intermediate/), each bearing has the
