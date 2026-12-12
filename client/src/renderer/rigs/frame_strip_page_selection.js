@@ -6,10 +6,9 @@ import { frameStripEntityIsMoving, frameStripFiringFrameIndex } from './frame_st
 export function selectFrameStripPage(entry,entity,context={}){
  const pages=entry?.directionalPages;
  if (pages?.[0]?.strip.warAdeptCardinal) {
-  const motionPage = pages[1];
-  return frameStripEntityIsMoving(entity, context)
-    || frameStripFiringFrameIndex(motionPage.strip, entity, context) != null
-    ? motionPage : pages[0];
+  const [stationary, strike, run] = pages;
+  if (frameStripFiringFrameIndex(strike.strip, entity, context) != null) return strike;
+  return frameStripEntityIsMoving(entity, context) ? run : stationary;
  }
  if (pages?.some(page => page.strip.bowGameplayPage)) {
   const moving = context.frameStripMoving ?? (entity.state === STATE.MOVE);

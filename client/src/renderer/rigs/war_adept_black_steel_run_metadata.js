@@ -1,0 +1,30 @@
+import { KIND } from "../../protocol.js";
+
+export const STRIP = Object.freeze({
+  enabled: true,
+  unit: KIND.WAR_ADEPT,
+  image: "/assets/rigs/war-adept-black-steel-run-v1/generated/neutral.png",
+  imageVersion: "war-adept-black-steel-run-1",
+  frameWidth: 400,
+  frameHeight: 400,
+  frameColumns: 4,
+  frameCount: 8,
+  worldScale: .32,
+  anchorX: .5,
+  anchorY: .75,
+  uprightBillboard: true,
+  directional: Object.freeze({
+    directionCount: 8,
+    firstFacing: -Math.PI / 2,
+    runStart: 0,
+    runFrames: 1,
+  }),
+  frameOrigins: Object.freeze([
+    [200, 324], [173, 280], [172, 280], [200, 290],
+    [200, 280], [220, 280], [208, 280], [200, 312],
+  ]),
+  teamPaint: Object.freeze({
+    baseImage: "/assets/rigs/war-adept-black-steel-run-v1/generated/fixed.png",
+    paintImage: "/assets/rigs/war-adept-black-steel-run-v1/generated/paint.png",
+  }),
+});
