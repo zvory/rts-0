@@ -1,7 +1,8 @@
 import { STRIP as BASE } from "./war_adept_black_steel_metadata.js";
 
 const imageVersion = "war-adept-relaxed-idle-1";
-const asset = layer => `/assets/rigs/war-adept-relaxed-idle-v1/generated/${layer}.png?v=${imageVersion}`;
+const assetRoot = "/assets/rigs/war-adept-relaxed-idle-v1/generated/";
+const asset = layer => `${assetRoot}${layer}.png?v=${imageVersion}`;
 const frameOrigins = Object.freeze([
   [224, 315], [224, 315], [200, 317], [224, 315],
   [224, 315], [224, 315], [224, 315], [224, 315],
