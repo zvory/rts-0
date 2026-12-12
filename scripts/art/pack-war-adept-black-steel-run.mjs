@@ -62,6 +62,26 @@ for (const [name, keys] of Object.entries(keyframes)) {
   writeAtlas(name, image);
 }
 
+// RGB gains from the approved comparison with each heading's two neighbors.
+const approvedRunToneGains = {
+  1: 0.8158502151548847,  // NNE, between N and NE
+  3: 0.8434927743900165,  // ENE, between NE and E
+  7: 0.9586889599372508,  // SSE, between SE and S
+  9: 0.869581097023798,   // SSW, between S and SW
+  11: 0.8873201803277546, // WSW, between SW and W
+};
+
+function applyRunTone(image, x, y, gain) {
+  for (let row = y; row < y + frameHeight; row++) {
+    const end = (row * image.width + x + frameWidth) * 4;
+    for (let pixel = (row * image.width + x) * 4; pixel < end; pixel += 4) {
+      for (let channel = 0; channel < 3; channel++) {
+        image.data[pixel + channel] = Math.round(image.data[pixel + channel] * gain);
+      }
+    }
+  }
+}
+
 // Copy registered review cells into bounded production pages without resampling.
 const registration = JSON.parse(fs.readFileSync(new URL("references/full-run/origins.json", asset)));
 const standardHeadings = registration.groups.flat();
@@ -93,7 +113,7 @@ function createReviewPacker(pages, headings, output, origins) {
   });
   assert.equal(sourceRows.size, 0, `Unpacked ${output} review headings`);
 
-  return (name, source, replacements = {}) => {
+  return (name, source, replacements = {}, toneGains = {}) => {
     for (const [index, page] of pages.entries()) {
       const columns = page.frameColumns;
       const image = new PNG({
@@ -104,8 +124,12 @@ function createReviewPacker(pages, headings, output, origins) {
         const replacement = replacements[heading];
         for (let phase = 0; phase < count; phase++) {
           const frame = start + phase;
+          const x = frame % columns * frameWidth;
+          const y = Math.floor(frame / columns) * frameHeight;
           PNG.bitblt(replacement || source, image, phase * frameWidth, replacement ? 0 : row * frameHeight,
-            frameWidth, frameHeight, frame % columns * frameWidth, Math.floor(frame / columns) * frameHeight);
+            frameWidth, frameHeight, x, y);
+          const gain = toneGains[heading];
+          if (gain !== undefined) applyRunTone(image, x, y, gain);
         }
       }
       writeAtlas(`${output}-${index}-${name}`, image);
@@ -119,6 +143,6 @@ for (const name of Object.keys(keyframes)) {
   const intermediate = readReviewAtlas(`references/intermediate/registered-${name}.png`, intermediateHeadings.length);
   const darkWnw = readReviewAtlas(`references/intermediate/wnw/dark-registered-${name}.png`, 1);
   const standard = readReviewAtlas(`references/full-run/registered-${name}.png`, standardHeadings.length);
-  packIntermediate(name, intermediate, { [wnwHeading]: darkWnw });
+  packIntermediate(name, intermediate, { [wnwHeading]: darkWnw }, approvedRunToneGains);
   packStandard(name, standard);
 }

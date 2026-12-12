@@ -44,12 +44,16 @@ exact prompt, 55° KinemIQ eight-pose guide, matching style reference, and
 source image. The WNW reference also keeps the raw generation before background
 cleanup. The registration report records the guide fit and crop bounds. The
 three registered sheets contain the exact 400-pixel cells used in the approved
-in-game capture. The packer copies these cells without recoloring or resampling.
+in-game capture. The packer copies these cells at their registered size.
 
 The 16 existing frame slots retain their original runtime atlas. Four
 1600 × 1600 pages store the intermediate cycles clockwise from north. Every animated
-bearing uses an 866.667 ms stride. The WNW bearing uses the reviewed darker armor correction. The other
-intermediate cycles retain their originally approved pixels and registration.
+bearing uses an 866.667 ms stride. The WNW bearing uses the reviewed darker armor correction. A later approved
+pass darkens all eight frames of NNE, ENE, SSE, SSW, and WSW to match the mean
+luma of their two neighboring headings. The packer applies a gain per bearing
+to the neutral, fixed and team-paint RGB channels, preserving all alpha values
+and registration. Gains were measured in an origin-relative body region over
+opaque pixels outside the team-paint mask.
 
 ## Full standard-heading run cycles
 
