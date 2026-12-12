@@ -98,14 +98,17 @@ RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/assets/rigs/war-adept-eight-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/neutral.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/neutral.png \
     && test -s ./client/assets/rigs/war-adept-cardinal-v2/generated/fixed.png \
     && test -s ./client/assets/rigs/war-adept-eight-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/fixed.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/fixed.png \
     && test -s ./client/assets/rigs/war-adept-cardinal-v2/generated/paint.png \
     && test -s ./client/assets/rigs/war-adept-eight-v1/generated/paint.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-v1/generated/paint.png \
     && test -s ./client/assets/rigs/war-adept-black-steel-run-v1/generated/paint.png \
+    && test -s ./client/assets/rigs/war-adept-black-steel-thrust-v1/generated/paint.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-neutral.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-fixed.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-0-paint.png \

@@ -68,10 +68,8 @@ for (const [elapsed, expectedFrame, expectedStep] of [
   }, elapsed);
   const layer = warMinimap.layers(war)[0];
   if (elapsed < 400) {
-    const normalizedStep = expectedStep / WAR_PNG_FRAME_STRIP.worldScale / (143 * 1.05);
-    assert(layer.part === `page:1:frame:${expectedFrame}`, `Yari minimap strike frame at ${elapsed} ms`);
-    assert(Math.abs(layer.x - normalizedStep) < 1e-8 && Math.abs(layer.y) < 1e-8,
-      `Yari minimap step matches the worker at ${elapsed} ms`);
+    const thrustFrame = elapsed < 400 / 3 ? 1 : elapsed < 800 / 3 ? 5 : 9;
+    assert(layer.part === `page:3:frame:${thrustFrame}`, `Planted thrust minimap frame at ${elapsed} ms`);
   } else {
     assert(layer.part === "page:0:frame:10", `Yari minimap returns to east-ready at ${elapsed} ms`);
     const iconScale = 1 / (204 * 1.05);

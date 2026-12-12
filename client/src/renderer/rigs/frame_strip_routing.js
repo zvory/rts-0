@@ -11,6 +11,7 @@ import { SCOUT_PLANE_PNG_FRAME_STRIP } from "./scout_plane_png_strip.js";
 import { WARRIOR_PNG_FRAME_STRIP } from "./warrior_png_strip.js";
 import { STRIP as WAR_STATIONARY_PAGE } from "./war_adept_black_steel_metadata.js";
 import { STRIP as WAR_RUN_PAGE } from "./war_adept_black_steel_run_metadata.js";
+import { STRIP as WAR_THRUST_PAGE } from "./war_adept_black_steel_thrust_metadata.js";
 
 import {
   WIND_FRAME_STRIP_KEY, MAGIC_FRAME_STRIP_KEY, WAR_FRAME_STRIP_KEY,
@@ -26,7 +27,7 @@ export const BOW_APPROVED_FRAME_STRIP = Object.freeze({ ...BOW_PAGES[0], directi
 
 const WAR_STATIONARY_FRAME_STRIP = Object.freeze({
   ...WAR_STATIONARY_PAGE,
-  directionalStrips: Object.freeze([WAR_STATIONARY_PAGE, WAR_PNG_FRAME_STRIP, WAR_RUN_PAGE]),
+  directionalStrips: Object.freeze([WAR_STATIONARY_PAGE, WAR_PNG_FRAME_STRIP, WAR_RUN_PAGE, WAR_THRUST_PAGE]),
 });
 
 const LIVE_FRAME_STRIPS = Object.freeze([

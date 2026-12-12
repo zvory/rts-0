@@ -2,7 +2,7 @@ import { PNG } from "pngjs";
 
 export function packWarAdeptFrames(source, {
   frameWidth, frameHeight, frameOrigins, frameColumns, frameCount,
-  cuts, sourceOrigins, rowCut, scale,
+  cuts, sourceOrigins, rowCut, scale, rowCutsByColumn, armorValueTrim = 0,
 }) {
   const footprint = 1 / scale;
   const radius = 1.7 * footprint;
@@ -28,7 +28,10 @@ export function packWarAdeptFrames(source, {
     const alpha = a / 255;
     const dyed = alpha * mask;
     const fixed = alpha - dyed;
-    channels.set([r * fixed, g * fixed, b * fixed, fixed, Math.min(255, 22 + .91 * r) * dyed, dyed], dest);
+    const lightness = .2126 * r + .7152 * g + .0722 * b;
+    const trim = armorValueTrim * smooth(8, 30, lightness) * (1 - smooth(96, 210, lightness));
+    channels.set([Math.max(0, r - trim) * fixed, Math.max(0, g - trim) * fixed,
+      Math.max(0, b - trim) * fixed, fixed, Math.min(255, 22 + .91 * r) * dyed, dyed], dest);
   }
 
   const sums = new Float64Array(6);
@@ -37,13 +40,15 @@ export function packWarAdeptFrames(source, {
     const row = Math.floor(frame / frameColumns);
     const [sourceX, sourceY] = sourceOrigins[frame];
     const [originX, originY] = frameOrigins[frame];
+    const rowStart = rowCutsByColumn?.[column]?.[row] ?? row * rowCut;
+    const rowEnd = rowCutsByColumn?.[column]?.[row + 1] ?? (row ? source.height : rowCut);
     for (let y = 0; y < frameHeight; y++) for (let x = 0; x < frameWidth; x++) {
       const sx = sourceX + (x - originX) / scale;
       const sy = sourceY + (y - originY) / scale;
       const left = Math.max(cuts[row][column], Math.ceil(sx - radius));
       const right = Math.min(cuts[row][column + 1] - 1, Math.floor(sx + radius));
-      const top = Math.max(row * rowCut, Math.ceil(sy - radius));
-      const bottom = Math.min((row ? source.height : rowCut) - 1, Math.floor(sy + radius));
+      const top = Math.max(rowStart, Math.ceil(sy - radius));
+      const bottom = Math.min(rowEnd - 1, Math.floor(sy + radius));
       sums.fill(0);
       let total = 0;
       for (let yy = top; yy <= bottom; yy++) for (let xx = left; xx <= right; xx++) {

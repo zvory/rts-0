@@ -42,6 +42,18 @@ assert.equal(entityAttackRangeTiles({ kind: KIND.WARRIOR }), 0.75);
 const strips = createLiveFrameStrips();
 const warPages = liveFrameStripFor(strips, KIND.WAR_ADEPT).directionalStrips;
 const warRun = warPages[2];
+const warThrust = warPages[3];
+const bootLandmarks = JSON.parse(fs.readFileSync(new URL(
+  "../../client/assets/rigs/war-adept-black-steel-thrust-v1/references/rear-boot-landmarks.json", import.meta.url)));
+for (const [cardinal, name] of ["north", "east", "south", "west"].entries()) {
+  const frames = bootLandmarks[name].slice(1);
+  const planted = frames.map((boot, phase) => boot.map((coordinate, axis) =>
+    coordinate - warThrust.frameOrigins[phase * 4 + cardinal][axis]));
+  for (const contact of planted) {
+    assert.ok(contact.every((coordinate, axis) => Math.abs(coordinate - planted[0][axis]) < 1e-9),
+      `${name} rear contact anchors all three thrust frames`);
+  }
+}
 const warFamily = { directionalPages: warPages.map(strip => ({ strip })) };
 for (let direction = 0; direction < 8; direction++) {
   const facing = -Math.PI / 2 + direction * Math.PI / 4;
@@ -57,12 +69,18 @@ for (let direction = 0; direction < 8; direction++) {
   assert.equal(selectFrameStripPage(warFamily, ready, moving).strip, warRun);
   assert.equal(frameStripFrameIndex(warRun, ready, moving), direction);
   assert.equal(frameStripVisualFacing(warRun, ready, moving, direction), 0);
-  assert.equal(selectFrameStripPage(warFamily, ready, {
-    ...moving, recoilProgress: 1, recoilPhase: 0.5, recoilWeaponKind: "warrior_sword",
-  }).strip, WAR_PNG_FRAME_STRIP);
-  assert.equal(selectFrameStripPage(warFamily, ready, {
-    recoilProgress: 1, recoilPhase: 0.5, recoilWeaponKind: "warrior_sword",
-  }).strip, WAR_PNG_FRAME_STRIP);
+  const shot = { recoilProgress: 1, recoilPhase: .5, recoilWeaponKind: "warrior_sword" };
+  const strike = direction % 2 === 0 ? warThrust : WAR_PNG_FRAME_STRIP;
+  assert.equal(selectFrameStripPage(warFamily, ready, { ...moving, ...shot }).strip, strike);
+  assert.equal(selectFrameStripPage(warFamily, ready, shot).strip, strike);
+  if (strike === warThrust) {
+    for (const [phaseIndex, phase] of [.1, .5, .9].entries()) {
+      const context = { ...shot, recoilPhase: phase * warThrust.firingFrameHoldPhase };
+      assert.equal(frameStripFrameIndex(warThrust, ready, context), phaseIndex * 4 + direction / 2);
+    }
+    assert.match(liveUnitIconMarkupFor(KIND.WAR_ADEPT, { minimapPart: `page:3:frame:${direction / 2}` }),
+      /war-adept-black-steel-thrust-v1/);
+  }
   const recovery = { recoilProgress: 1, recoilPhase: WAR_PNG_FRAME_STRIP.firingFrameHoldPhase, recoilWeaponKind: "warrior_sword" };
   assert.equal(selectFrameStripPage(warFamily, ready, recovery).strip, idle);
   assert.equal(selectFrameStripPage(warFamily, ready, { ...recovery, frameStripMoving: true }).strip, warRun);
