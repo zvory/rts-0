@@ -106,6 +106,8 @@ Done 2026-12-12 (phase-0.md): gap on v211 seeds 5-14 −0.014 ± 0.013 overall, 
 −0.031 ± 0.016 (Pressure −0.048); budget split fights 90, movement 70, economy 25, slack 15.
 Fresh seeds 15-19: −0.030 ± 0.020 overall, Eco and Pressure −0.032 ± 0.023: the bar is not met.
 Pressure (−0.053 over seeds 5-19) is the cost, mostly Chokes, Doppelganger and Crossroads.
+Review of those maps: pressure-maps.md (Doppelganger early trap breach; Chokes and Crossroads
+thinner, slower pushes).
 
 ### Phase 1 — Army registry
 
