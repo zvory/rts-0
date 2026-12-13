@@ -213,3 +213,29 @@ minute, 22% repeats) and `natural` (54 a minute, 27% repeats, mostly station sea
   −0.031, close to the −0.02 bar, with the same demand as before. Phases 1-4 remain the way to fit
   under 200 without orders waiting. The smaller remaining gap could also be chased directly: Pressure
   on Chokes and Crossroads, and whichever v199 → v211 change helped the capped build.
+
+## Fresh-Seed Check (seeds 15-19, 2026-12-12)
+
+Asked after Phase 0: does the cap already meet the bar? Same build (v211), same configs, U9
+uncapped vs C9 capped, Eco and Pressure seeds 15-19 (120 each), Rush seeds 15-17 (72). C9: mean
+129 APM, peak 198, at 198+ 36% of seconds, never over.
+
+| Seeds | All | Eco | Pressure | Rush |
+|---|---|---|---|---|
+| 15-19 (U9/C9) | −0.030 ± 0.020 | +0.000 ± 0.038 | −0.063 ± 0.026 | −0.028 ± 0.038 |
+| 5-19 pooled (936 each) | −0.019 ± 0.011 | −0.010 ± 0.021 | −0.053 ± 0.016 | +0.021 ± 0.020 |
+
+Eco and Pressure together: −0.032 ± 0.023 on seeds 15-19 and −0.031 ± 0.013 over seeds 5-19.
+**The cap does not meet the −0.02 bar.** The cost is Pressure, the same on every seed set
+(−0.058, −0.037, −0.063).
+
+Three Pressure maps carry about 85% of it (30 games each, seeds 5-19, uncapped → capped):
+
+| Map | Seeds 5-9 | 10-14 | 15-19 | Pooled |
+|---|---|---|---|---|
+| Chokes | 1.00 → 1.00 | 0.90 → 0.60 | 1.00 → 0.60 | 0.97 → 0.73 (−0.233) |
+| Doppelganger | 0.70 → 0.50 | 0.70 → 0.60 | 0.70 → 0.45 | 0.70 → 0.52 (−0.183) |
+| Crossroads | 0.75 → 0.55 | 1.00 → 0.80 | 0.90 → 0.90 | 0.88 → 0.75 (−0.133) |
+
+Other pooled losses: Eco Wald des Todes 0.87 → 0.70, Rush Schone Tage 0.47 → 0.30 (18 games), Eco
+Schone Tage 0.80 → 0.70. Gains: Rush The River 0.66 → 1.00 (18 games), Eco 3 Player 0.83 → 1.00.
