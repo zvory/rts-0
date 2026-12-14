@@ -249,3 +249,33 @@ saving. Production repeat (~9/min, econ tier) would not touch the army wait eith
 came from movement orders getting out sooner (~42 more a minute); to get it at 200, the next
 step is to find which waiting army orders those are (by source, from traced games) and send
 those first, rather than to merge orders.
+
+## 9. AlphaStar-shaped cap: 22 in any 5 s (2026-12-13/14), ADOPTED
+
+Prompted by a review of how the game counts APM against SC2 (one command = one action whatever
+the unit count, selection and camera free, so counting is lenient; the strict part was the cap's
+shape: 33 in any 10 s, no room for a burst). AlphaStar's final limit was 22 agent actions in any
+5 s (264/min), and one agent action (select + ability + target) is the same unit as one of our
+commands. New switch `apmwin` (cap window in seconds); build v212 = v211 + `apmwin`, with it unset
+byte-identical to cap 200 (Chokes s15 p1 = C9, Doppelganger s7 p2 = C7). Run `runs/W22`: the same
+90 games and line with apm=264, apmwin=5.
+
+| Map | Uncapped | Cap 200 | Cap 275 | 22 per 5 s | 22/5 - 200 | 22/5 - 275 |
+|---|---|---|---|---|---|---|
+| Chokes | 0.967 | 0.733 | 0.950 | 0.833 | +0.100 ± 0.056 | -0.117 ± 0.066 |
+| Crossroads | 0.883 | 0.750 | 0.833 | 0.917 | +0.167 ± 0.084 | +0.083 ± 0.072 |
+| Doppelganger | 0.700 | 0.517 | 0.617 | 0.550 | +0.033 ± 0.072 | -0.067 ± 0.079 |
+| **All 90** | 0.850 | 0.667 | 0.800 | 0.767 | **+0.100 ± 0.041** | -0.033 ± 0.042 |
+
+- About 55% of the cap-200 gap back (275: 73%; 240: 36%). Against 275 it is within noise.
+- Mechanism: no 5 s window above 22 in any game (5 s peak 264/min); score APM 170 (cap 200: 139),
+  live meter at 264 about half of the time. Sustained rate is higher than 200 (264 vs 198) but
+  bursts are smaller (22 in 5 s vs 33).
+- Tanks lost minutes 6-11: Chokes 5.8 -> 4.3, Crossroads 4.7 -> 2.9, Doppelganger 6.1 -> 4.0.
+- For scale, humans in this game (40 recent beta games): score APM median 68, 10 s peak median
+  234, 5 s peak median 300.
+
+**Verdict:** ADOPTED by the user on 2026-12-14 as the cap's default: `CAP_APM` 264,
+`CAP_WINDOW_SECONDS` 5 (v213). apm=200,apmwin=10 replays the old cap. The bench's capped
+baseline is now W22 (`T22` in tools/env.sh); `TT1` keeps the old cap, pinned with apmwin=10. The
+cap (`apmcap`) is still a bench switch, not in the shipped feature list.

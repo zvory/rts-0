@@ -1,8 +1,9 @@
-//! Jeff's AI V1.1 (`apmcap`, testing, off): a 200 APM cap on Jeff's commands, applied where the
+//! Jeff's AI V1.1 (`apmcap`, testing, off): an APM cap on Jeff's commands, applied where the
 //! controller hands them to the game, so his decisions are untouched: at most
-//! `CAP_APM * CAP_WINDOW_SECONDS / 60` commands in any `CAP_WINDOW_SECONDS` (the game's live APM
-//! meter at 200). Commands over the cap wait and go out on the first tick with room. Jeff's own
-//! copy of Jeffs Cult's queue (`apm_queue` on the Cult branch), kept separate on purpose.
+//! `CAP_APM * CAP_WINDOW_SECONDS / 60` commands in any `CAP_WINDOW_SECONDS`, i.e. 22 in any 5 s,
+//! AlphaStar's final limit (264 APM; was 33 in any 10 s = 200 until 2026-12-14). Commands over the
+//! cap wait and go out on the first tick with room. Jeff's own copy of Jeffs Cult's queue
+//! (`apm_queue` on the Cult branch), kept separate on purpose.
 //!
 //! Uncapped, Jeff runs ~300-540 APM on the game's meter (peaks over 1,000), mostly AttackMove and
 //! Move re-sends. The queue sends by tier, re-judged every tick from Jeff's own view: 0 fight now
@@ -28,8 +29,8 @@ use crate::ai_core::profiles::jeff_v1_1_param;
 use crate::sdk::{AiEntity, AiFrame, EntityKind};
 
 const TICK_HZ: u32 = crate::config::TICK_HZ;
-const CAP_APM: u32 = 200;
-const CAP_WINDOW_SECONDS: u32 = 10;
+const CAP_APM: u32 = 264;
+const CAP_WINDOW_SECONDS: u32 = 5;
 const COMBAT_MARGIN_TILES: f32 = 2.0;
 const HIT_RECENT_TICKS: u32 = TICK_HZ * 3;
 const NEAR_TILES: f32 = 12.0;
@@ -124,6 +125,13 @@ fn param(name: &str, default: f32) -> f32 {
     jeff_v1_1_param(name).unwrap_or(default)
 }
 
+/// `apmwin` (s, default `CAP_WINDOW_SECONDS`): the rolling window the cap counts over. With
+/// `apm`, at most `apm * apmwin / 60` commands go out in any `apmwin` seconds; apm=200,apmwin=10
+/// replays the old 200 cap (33 in any 10 s).
+fn window_secs() -> u32 {
+    param("apmwin", CAP_WINDOW_SECONDS as f32).max(1.0) as u32
+}
+
 impl JeffApm {
     pub(super) fn pass(
         &mut self,
@@ -156,7 +164,7 @@ impl JeffApm {
         for command in fresh {
             self.enqueue(tick, command, frame.as_ref());
         }
-        let window_ticks = CAP_WINDOW_SECONDS * TICK_HZ;
+        let window_ticks = window_secs() * TICK_HZ;
         while self.sent.front().is_some_and(|t| t + window_ticks <= tick) {
             self.sent.pop_front();
         }
@@ -165,7 +173,7 @@ impl JeffApm {
         let minute = tick as f32 / (60 * TICK_HZ) as f32;
         let capped = minute >= param("apmfrom", 0.0) && minute < param("apmto", f32::MAX);
         let apm = if capped { param("apm", CAP_APM as f32) } else { 100_000.0 };
-        let allowed = (apm.max(6.0) as u32 * CAP_WINDOW_SECONDS / 60) as usize;
+        let allowed = (apm.max(6.0) as u32 * window_secs() / 60) as usize;
         let due = !self.queue.is_empty()
             || self
                 .observed
@@ -197,7 +205,7 @@ impl JeffApm {
         self.release(tick, allowed, view.as_ref(), reserve)
     }
 
-    /// `apmroom` (APM): the last 10 s plus everything waiting still fits under this rate, so the
+    /// `apmroom` (APM): the last window plus everything waiting still fits under this rate, so the
     /// orders go out exactly as Jeff gave them (no repeat drop, no merging, decision order). The
     /// filters exist to save budget; while there is budget to spare they only change the game.
     fn spare(&self, tick: u32) -> bool {
@@ -205,9 +213,9 @@ impl JeffApm {
         if room <= 0.0 {
             return false;
         }
-        let window_ticks = CAP_WINDOW_SECONDS * TICK_HZ;
+        let window_ticks = window_secs() * TICK_HZ;
         let used = self.sent.iter().filter(|t| *t + window_ticks > tick).count();
-        let slots = (room * CAP_WINDOW_SECONDS as f32 / 60.0) as usize;
+        let slots = (room * window_secs() as f32 / 60.0) as usize;
         used + self.queue.len() < slots
     }
 
@@ -484,7 +492,7 @@ impl JeffApm {
         // `apmroom`: everything waiting fits, so it goes out in Jeff's order, ungrouped.
         let plain = param("apmroom", 0.0) > 0.0
             && self.sent.len() + self.queue.len()
-                <= (param("apmroom", 0.0) * CAP_WINDOW_SECONDS as f32 / 60.0) as usize;
+                <= (param("apmroom", 0.0) * window_secs() as f32 / 60.0) as usize;
         // Bench only (`apmfree`): one class of orders goes out past the cap and does not count
         // against it, to find which waits cost games. 1 fight now, 2 fight now and joining, 3 every
         // army order (base tier 0-2), 4 orders to Tanks.

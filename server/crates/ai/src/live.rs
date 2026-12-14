@@ -339,7 +339,7 @@ pub struct AiController {
     quiet_since: BTreeMap<u32, u32>,
     /// Jeff's AI V1.1 (`dedupe`): the unit orders last sent, to drop repeats.
     order_dedupe: dedupe::OrderDedupe,
-    /// Jeff's AI V1.1 (`apmcap`): the 200 APM queue.
+    /// Jeff's AI V1.1 (`apmcap`): the APM cap queue (22 commands in any 5 s).
     jeff_apm: jeff_apm::JeffApm,
     last_decision_trace: Option<AiDecisionTraceSnapshot>,
     last_rule_decision_tick: Option<u32>,

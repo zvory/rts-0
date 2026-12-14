@@ -2,8 +2,9 @@
 
 ## Purpose
 
-Bring Jeff's AI V1.1 under the 200 APM cap back to its uncapped win rate by changing how Jeff
-commands its army. The army becomes a few persistent squads (control groups). Each unit belongs to
+Bring Jeff's AI V1.1 under the APM cap (22 commands in any 5 s since 2026-12-14; was 200, 33 in any
+10 s) back to its uncapped win rate by changing how Jeff commands its army. The army becomes a few
+persistent squads (control groups). Each unit belongs to
 exactly one squad, each squad has one owner at a time, and a squad moves with one command when
 something happens, not one command per unit per decision.
 
@@ -112,6 +113,8 @@ built-in mechanics could free 16-27%; apm=275 on those 90 games +0.133 ± 0.046 
 the gap; apm=240 +0.067 ± 0.049, about half: budget matters on v211). Savings bundle
 (`apmthere` + padded lines) at 200: -0.028 ± 0.046; lines cut the wait but cost Tank fights,
 `apmthere` alone +0.039 ± 0.042 and cuts no wait; nothing adopted (apm-actions.md section 8).
+AlphaStar-shaped cap, 22 in any 5 s (264/min): +0.100 ± 0.041 vs 200, ~55% of the gap, ADOPTED as
+the cap default 2026-12-14 (apm-actions.md section 9); the capped baseline is now `runs/W22`.
 
 ### Phase 1 — Army registry
 
