@@ -107,7 +107,9 @@ Done 2026-12-12 (phase-0.md): gap on v211 seeds 5-14 −0.014 ± 0.013 overall, 
 Fresh seeds 15-19: −0.030 ± 0.020 overall, Eco and Pressure −0.032 ± 0.023: the bar is not met.
 Pressure (−0.053 over seeds 5-19) is the cost, mostly Chokes, Doppelganger and Crossroads.
 Review of those maps: pressure-maps.md (Doppelganger early trap breach; Chokes and Crossroads
-thinner, slower pushes).
+thinner, slower pushes). Action report + budget test: apm-actions.md (capped Jeff sends 184/min,
+built-in mechanics could free 16-27%; apm=275 on those 90 games +0.133 ± 0.046 vs 200, ~73% of
+the gap: budget matters on v211, so savings are worth building).
 
 ### Phase 1 — Army registry
 

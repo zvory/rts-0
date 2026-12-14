@@ -123,10 +123,42 @@ By Phase 0's budget: fights (matchup, pfpack, tankmicro) 153 -> 117 left (budget
   Tank losses in minutes 6-11 on three maps, with Doppelganger's largest piece a trap-breach start
   rule, not budget (pressure-maps.md).
 
-**Recommendation**: before building more merging, re-measure the value of budget on v211: the
+**Recommendation (before the test)**: before building more merging, re-measure the value of budget on v211: the
 capped config at apm=275 (about what the per-decision savings free) on the Pressure games of
 Chokes, Doppelganger and Crossroads (~24 games, same seeds as C7-C9). If 275 does not beat 200
 there, the mechanics above cannot close the gap either and the work stays on decision changes
 (Phases 1-3 and the breach start). If it does, the cheapest wins are, in order: `apmthere`
 (repeats to units already on their point, ~12/min, already written), lines for the frontal push
 and scouts (~50/min uncapped demand), then production repeat (~9/min).
+
+## 6. Budget test on v211 (2026-12-13): budget matters now
+
+The capped config at apm=275 (45 commands per 10 s instead of 33) on all 90 Pressure games of
+Chokes, Doppelganger and Crossroads, seeds 5-19 both sides (`runs/R275`, ship/v211.exe,
+`cfg-apsmo` + `${TT1/apm=200/apm=275}`). Two games at apm=200 with the same line (`runs/R200chk`)
+reproduced C9/C7 command for command. Tool: `tools/budgetcmp.mjs sub/allP-U sub/allP-C runs/R275`.
+
+| Map | n | Uncapped | Cap 200 | Cap 275 | 275 - 200 | 275 - uncapped | Tanks lost 6-11 (U/200/275) | APM mean 200/275 |
+|---|---|---|---|---|---|---|---|---|
+| Chokes | 30 | 0.967 | 0.733 | 0.950 | +0.217 ± 0.082 | -0.017 ± 0.051 | 4.5 / 5.8 / 5.1 | 143 / 177 |
+| Crossroads | 30 | 0.883 | 0.750 | 0.833 | +0.083 ± 0.093 | -0.050 ± 0.081 | 3.5 / 4.7 / 3.6 | 137 / 159 |
+| Doppelganger | 30 | 0.700 | 0.517 | 0.617 | +0.100 ± 0.061 | -0.083 ± 0.087 | 1.5 / 6.1 / 5.9 | 152 / 186 |
+| **All** | 90 | 0.850 | 0.667 | 0.800 | **+0.133 ± 0.046** | -0.050 ± 0.043 | 3.2 / 5.5 / 4.8 | 144 / 174 |
+
+- 275 recovers ~73% of the cap's cost on these maps (gap 0.183 -> 0.050). Peak 270, never over.
+- It is not noise: of the 54 games the cap did not change, 275 moved 6 up and 5 down (mean 0.00);
+  of the 29 games the cap made worse, 275 won back 17 and lost 2 more; of the 7 the cap made
+  better, 2 fell back.
+- The extra ~42 commands/min (minutes 6-11) go to movement: Move +16, AttackMove +14, Hold +8,
+  Attack +3, PointTanks +1. The share of single-unit orders is unchanged (86-88%).
+- Doppelganger's Tank losses barely move (6.1 -> 5.9): its trap-breach start is not about
+  budget (pressure-maps.md). Chokes is almost fully fixed.
+- This reverses the v192 result (212 and 240 no better than 200). The capped build has improved
+  since, and these are the maps that carry the gap.
+- Only the three gap maps against Pressure were run. Eco, Rush and the other maps were not.
+
+So the built-in savings are worth building: every command they free is budget the cap can spend
+again. Per-decision savings of 16-27% equal a cap of ~240-275 at today's sending. Next: an
+apm=240 run on the same 90 games, to see how much of the gain the realistic ~30/min of savings
+would buy. Then, in order: `apmthere` (~12/min, already written), formation lines for the frontal
+push and scouts, then production repeat (~9/min).
