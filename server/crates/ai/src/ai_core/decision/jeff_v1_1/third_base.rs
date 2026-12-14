@@ -133,6 +133,12 @@ pub(in crate::ai_core::decision) fn extra_factory(
         && factories < BANKED_FACTORIES
 }
 
+/// `escort2`: the tick until which the Rifleman opening's base escort waits for a second Tank
+/// (`e2max` seconds, default 360).
+fn escort_two_until() -> u32 {
+    (super::param("e2max", 360.0) * config::TICK_HZ as f32) as u32
+}
+
 /// The escort that would take a base at `site`: the two Tanks nearest it that no push and not the
 /// home Tank holds or, short of them, the nearest free Riflemen and guns.
 pub(in crate::ai_core::decision) fn escort(
@@ -176,7 +182,39 @@ pub(in crate::ai_core::decision) fn escort(
     // The Rifleman opening (`riflenat`) takes its later bases with a Tank and
     // `third_base_rifles` Riflemen, none of them the natural's holders.
     if memory.profile_id().is_some_and(super::rifle_opening) {
-        let tank = nearest(EntityKind::Tank, 1)?;
+        // `escort2`: until `e2max` seconds (default 360) the escort does not leave before there is a
+        // second Tank to hold the natural. Under Meth at 150 Oil / 30 s (main 3b11c9a4a) Pressure
+        // AI's first wave reached The River's natural at 4:31 instead of 4:50, while V1.1's only
+        // Tank was walking to base 3 and the second was still in production: the natural fell at
+        // 4:54-5:00 in 8 of 10 games (none before).
+        // It costs base 3's Depot 23 s against Eco AI (4:58 -> 5:22 on Classic). Sending the
+        // Riflemen on time and the second Tank after them lost on Schone Tage against Pressure AI.
+        if !super::off("escort2")
+            && observation.tick < escort_two_until()
+            && observation
+                .owned
+                .iter()
+                .filter(|unit| unit.kind == EntityKind::Tank && unit.is_complete && unit.hp > 0)
+                .count()
+                < 2
+        {
+            return None;
+        }
+        // `e2new`: the escort takes the newest free Tank, fresh from the Factory, and the older one
+        // stays where it holds. Nearest the site, the Tank holding The River's natural left at
+        // 4:23 as the second came out of the main, which reached the natural at 4:45; the wave
+        // came at 4:31.
+        let tank = if super::off("e2new") {
+            nearest(EntityKind::Tank, 1)?
+        } else {
+            vec![observation
+                .owned
+                .iter()
+                .filter(|unit| unit.kind == EntityKind::Tank)
+                .filter(free)
+                .map(|unit| unit.id)
+                .max()?]
+        };
         let mut riflemen: Vec<&AiEntitySummary> = observation
             .owned
             .iter()
