@@ -330,3 +330,28 @@ the unit's previous attack-move to the same point, a median 10.2 s later. That i
 10 s repeat window (`apmref`), so the repeat rule does not catch them. `frontal` is the same,
 69% identical every 2.1 s, but those are caught. `pfpack` orders really move (42% by 2-4 tiles,
 every 1.8 s).
+
+## 11. A 15 s repeat window on Doppelganger (2026-12-14): noise
+
+The W22 line (ship/v212.exe, `cfg-apsmo`, `T22`) with only `apmref` 10 -> 15, on the 30
+Doppelganger Pressure games, seeds 5-19 both sides (`runs/WR15`). Tool: `tools/mechcmp.mjs`,
+`tools/budgetcmp.mjs sub/allP-U runs/W22 runs/WR15`.
+
+**Mechanism (minutes 6-16, W22 -> WR15):** repeat drops 159 -> 189 a minute: AttackMove +14/min
+(the natural guards' ~10.2 s repeats), Move +17/min. Sends 227 -> 221 a minute, army wait
+1.92 -> 1.68 s (minutes 5-12: 0.91 -> 0.71 s), lines 24 -> 21 a minute, time at the cap
+81% -> 76%.
+
+| Doppelganger | Uncapped | W22 | 15 s window | Window - W22 | Window - uncapped |
+|---|---|---|---|---|---|
+| Score | 0.700 | 0.550 | 0.617 | +0.067 ± 0.071 | -0.083 ± 0.064 |
+| W-L-D | 12-0-18 | 9-6-15 | 11-4-15 | | |
+| Tanks lost minutes 6-11 | 1.5 | 4.0 | 4.6 | | |
+
+- Under one standard error, and the games moved like noise: of the 13 the cap made worse than
+  uncapped, 6 got better and none worse; of the 6 the cap made better, 4 got worse.
+- The losses that stay are side-1 openings (s8, s12, s17 p1 lose in both). Tanks lost in
+  minutes 6-11 did not fall (4.0 -> 4.6 against 1.5 uncapped), so what is left on Doppelganger is
+  the early Tank fight from the three-map review (pressure-maps.md: trap breach), not order waits.
+
+**Verdict:** not adopted; not scaled to the other maps (no clear win on its target map).
