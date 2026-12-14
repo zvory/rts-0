@@ -551,7 +551,10 @@ pub(crate) fn is_live_jeff(id: &str) -> bool {
 /// +0.08, Rush AI -0.01 on main 77df9d1df), and the Scout Car meeting and leading the launched push
 /// with care (`scoutmeet`, `scoutcare`, `meetonly`, `jeff_v1_1::scout`: it leads 53% of the launched
 /// push's decisions, was 19%; vs Eco AI -0.004, Pressure AI -0.025, Rush AI +0.014, all noise, on
-/// main 3a0f79060).
+/// main 3a0f79060), and the base-3 escort waiting for a second Tank and taking the newer one
+/// (`escort2`, `e2new`, `jeff_v1_1::third_base::escort`: Meth at 150 Oil let Pressure AI's first
+/// wave take The River's natural while the only Tank escorted base 3; River vs Pressure AI
+/// 0.20 -> 1.00, all opponents +0.046 uncapped / +0.021 under the 200 APM cap, on main d5a8fc9b2).
 /// Every other V1.1 switch stays off.
 const JEFF_V1_1_FEATURES: &str = "meth,earlyrifles,factoryfirst,natforward,natsupport,tankcharge,\
 surplus,committed,tankraid,scout,smokecover,raidcar,raidwindow,deny,tankplus,base3,tug,tug2,mghome,\
@@ -561,7 +564,7 @@ thirdguard,noschoneraid,southhold,keepspotter,natclear,resume,spareworker,keepgu
 ncskipguards,sitewalk,stations,pushstation,wayhalf,riflestations,natseat,siteclear,openfight,\
 breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,fieldgate,mm,\
 standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
-dedupe,masspush,scoutmeet,scoutcare,meetonly";
+dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new";
 /// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
 const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over
