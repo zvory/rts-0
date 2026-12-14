@@ -109,7 +109,8 @@ Pressure (−0.053 over seeds 5-19) is the cost, mostly Chokes, Doppelganger and
 Review of those maps: pressure-maps.md (Doppelganger early trap breach; Chokes and Crossroads
 thinner, slower pushes). Action report + budget test: apm-actions.md (capped Jeff sends 184/min,
 built-in mechanics could free 16-27%; apm=275 on those 90 games +0.133 ± 0.046 vs 200, ~73% of
-the gap: budget matters on v211, so savings are worth building).
+the gap; apm=240 +0.067 ± 0.049, about half: budget matters on v211, so savings are worth
+building, but only as a bundle).
 
 ### Phase 1 — Army registry
 

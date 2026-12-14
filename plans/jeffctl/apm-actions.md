@@ -162,3 +162,33 @@ again. Per-decision savings of 16-27% equal a cap of ~240-275 at today's sending
 apm=240 run on the same 90 games, to see how much of the gain the realistic ~30/min of savings
 would buy. Then, in order: `apmthere` (~12/min, already written), formation lines for the frontal
 push and scouts, then production repeat (~9/min).
+
+## 7. Dose check: apm=240 (2026-12-13)
+
+Same 90 games, same build and line with apm=240 (40 commands per 10 s; `runs/R240`). The
+escort change adopted the same day (escort2 + e2new, 947ea949a) is not in v211 and not in these
+runs, so all four columns pair exactly.
+
+| Map | Uncapped | Cap 200 | Cap 240 | Cap 275 | 240 - 200 | 240 - 275 |
+|---|---|---|---|---|---|---|
+| Chokes | 0.967 | 0.733 | 0.867 | 0.950 | +0.133 ± 0.093 | -0.083 ± 0.076 |
+| Crossroads | 0.883 | 0.750 | 0.733 | 0.833 | -0.017 ± 0.094 | -0.100 ± 0.097 |
+| Doppelganger | 0.700 | 0.517 | 0.600 | 0.617 | +0.083 ± 0.068 | -0.017 ± 0.081 |
+| **All 90** | 0.850 | 0.667 | 0.733 | 0.800 | **+0.067 ± 0.049** | -0.067 ± 0.049 |
+
+- Points: 200 -> 0.667, 240 -> 0.733, 275 -> 0.800, uncapped 0.850. Each +36 APM buys about
+  +0.07 here; 240 gets about half of 275's gain. The 240-275 difference is 1.4 SE.
+- 240 wins back as many of the 29 games the cap made worse as 275 does (17 each; 10 the same
+  games, 7 only by 240, 7 only by 275, 5 by neither). It loses more of the rest: of the 54 the cap
+  did not change, 3 up and 8 down (275: 6 up, 5 down); of the 7 the cap made better, 3 fall back
+  (275: 2).
+- Tanks lost in minutes 6-11: Chokes 5.8 -> 4.5, Doppelganger 6.1 -> 4.4, Crossroads 4.7 -> 5.4
+  (cap 200 -> 240). Mean APM 164, peak 240.
+
+What it means for the built-in savings: the realistic ~30/min (16%, a ~240-equivalent cap) is
+worth roughly +0.07 on these maps, with wide error; the 27% upper bound (~275) roughly +0.13. No
+single piece is measurable alone on 90 games (`apmthere` ~12/min would be worth ~+0.02), so a
+test needs the pieces together: `apmthere` + formation lines for the movement sources (frontal
+push, natural guards, scouts), at apm=200, on these 90 games, against the 240 and 275 points.
+Merged orders are not identical to more budget (lines assign slots their own way, dropped repeats
+lose their nudge), so the bundle has to be measured, not inferred.
