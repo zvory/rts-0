@@ -279,3 +279,54 @@ byte-identical to cap 200 (Chokes s15 p1 = C9, Doppelganger s7 p2 = C7). Run `ru
 `CAP_WINDOW_SECONDS` 5 (v213). apm=200,apmwin=10 replays the old cap. The bench's capped
 baseline is now W22 (`T22` in tools/env.sh); `TT1` keeps the old cap, pinned with apmwin=10. The
 cap (`apmcap`) is still a bench switch, not in the shipped feature list.
+
+## 10. Which waiting orders the 275 cap gets out (2026-12-14, traced)
+
+The 46 traced games of the three-map review (all 30 Doppelganger, plus the 16 Chokes and
+Crossroads games cap 200 lost) were already traced at cap 200 (`runs/tC`) and uncapped (`tU`).
+They were traced again at apm=275 (`runs/tR275`, same v211 line). Every traced 275 game replays
+its untraced R275 game exactly. New tool `tools/srcwait.mjs` gives each sent command the source
+of the latest traced decision for its first unit, and its wait from the queue log; all 242,382
+sends paired.
+
+**Minutes 5-12, all 46 games, cap 200 -> 275:**
+
+| Source | What it is | Sent/min | Mean wait | Unit-wait s/min |
+|---|---|---|---|---|
+| `matchup` | fight micro | 31.1 -> 42.4 | 1.11 -> 0.50 s | 58 -> 39 |
+| `frontal` | the push | 23.5 -> 30.3 | 2.32 -> 1.06 s | 135 -> 73 |
+| `natural` | Rifleman stations, natural guards | 27.6 -> 33.9 | 3.52 -> 1.29 s | 158 -> 65 |
+| `pfpack` | Panzerfausts with the push | 13.9 -> 18.1 | 2.18 -> 0.98 s | 211 -> 118 |
+| `homestage` | home staging | 10.3 -> 13.5 | 2.98 -> 1.31 s | 52 -> 29 |
+| `scout` | scouting | 7.5 -> 10.6 | 2.78 -> 1.52 s | 21 -> 16 |
+| `localdef` | home defense | 7.1 -> 7.0 | 2.71 -> 1.23 s | 45 -> 23 |
+
+(Unit-wait = each sent order's wait times the units it moves, summed per minute.)
+
+- 275 sends ~39 more orders a minute here, spread over all army sources. Fight micro gets the
+  most extra (+11/min), then the push (+7), natural (+6) and Panzerfausts (+4). Every source's
+  wait about halves. No single source carries the difference.
+- At cap 200, fight-now orders (tier 0) waited about as long as the rest (`matchup` 1.3 s,
+  `localdef` 3.2 s), because a unit's wait runs from its oldest unsent order.
+- Games 275 won that 200 did not (22) against the rest (19 unchanged, 5 worse): the same sources
+  sped up in both groups. The one outlier is home defense, `localdef` 59 -> 17 in the flipped
+  games against 37 -> 30 in the unchanged ones. That is a hint, not a test.
+
+**The adopted cap already gets this.** Army order wait, minutes 6-16 on the full 90 games:
+
+| Map | Cap 200 | Cap 275 | 22 per 5 s (W22) |
+|---|---|---|---|
+| Chokes | 2.03 s | 0.75 s | 0.73 s |
+| Crossroads | 1.83 s | 0.60 s | 0.94 s |
+| Doppelganger | 4.26 s | 1.88 s | 1.92 s |
+
+W22 waits as little as 275 and scores within noise of it (-0.033 ± 0.042). So "send these first"
+would mostly redo what the new cap already did. What is left is the gap from W22 to uncapped
+(-0.083: Chokes -0.133, Doppelganger -0.150, Crossroads +0.033).
+
+**What still waits at that level (Doppelganger, 275, minutes 6-16):** `natural` 2.6 s (55 sent a
+minute, its largest source), `pfpack` 1.7 s, `frontal` 2.3 s. 65% of `natural` re-orders repeat
+the unit's previous attack-move to the same point, a median 10.2 s later. That is just past the
+10 s repeat window (`apmref`), so the repeat rule does not catch them. `frontal` is the same,
+69% identical every 2.1 s, but those are caught. `pfpack` orders really move (42% by 2-4 tiles,
+every 1.8 s).
