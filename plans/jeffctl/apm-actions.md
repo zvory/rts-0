@@ -192,3 +192,60 @@ test needs the pieces together: `apmthere` + formation lines for the movement so
 push, natural guards, scouts), at apm=200, on these 90 games, against the 240 and 275 points.
 Merged orders are not identical to more budget (lines assign slots their own way, dropped repeats
 lose their nudge), so the bundle has to be measured, not inferred.
+
+## 8. Savings bundle at apm=200 (2026-12-13/14): lines lose, `apmthere` is noise
+
+Same 90 games, v211, TT1 at apm=200 plus `apmthere=1.5` (drop a move/attack-move like the unit's
+last one to a point it already stands within 1.5 tiles of, units in a fight excluded) and
+`apmpad=2` (padded formation lines, Tanks and Scout Cars in lines of their own). `runs/B1`.
+Production repeat was left out (shared training helper, hands spend timing to the game).
+
+**The mechanism worked.** Minutes 6-16, cap 200 -> bundle on the same games:
+
+| Map | Army order wait | Time at cap | Lines/min | Units/cmd | Dropped as "already there"/min |
+|---|---|---|---|---|---|
+| Chokes | 2.03 -> 1.01 s | 68% -> 52% | 12.7 -> 29.0 | 1.78 -> 2.24 | 9.6 -> 47.3 |
+| Crossroads | 1.83 -> 1.12 s | 64% -> 48% | 7.9 -> 20.6 | 1.86 -> 2.22 | 10.0 -> 38.5 |
+| Doppelganger | 4.26 -> 1.32 s | 69% -> 51% | 20.6 -> 39.7 | 2.13 -> 2.72 | 10.5 -> 36.5 |
+
+Army orders waited less than at apm=275 (1.43 s on the 8-game check).
+
+**The games did not.** The bundle scored 0.639: -0.028 ± 0.046 vs cap 200, -0.094 ± 0.051 vs
+240, -0.161 ± 0.053 vs 275. Chokes 0.767 (+0.033), Doppelganger 0.583 (+0.067 ± 0.057),
+Crossroads 0.567 (-0.183 ± 0.081). On Crossroads it killed fewer enemy Tanks for the same
+losses from minute 8 on (by minute 12: 19.4 vs 21.7 killed, 6.1 lost both).
+
+**Crossroads split** (30 games each, same seeds):
+
+| Arm | Score | vs 200 | Jeff Tanks lost by 12:00 | Enemy Tanks killed by 12:00 | Army wait |
+|---|---|---|---|---|---|
+| Cap 200 | 0.750 | – | 6.1 | 21.7 | 1.83 s |
+| `apmthere` alone | 0.817 | +0.067 ± 0.067 | 4.5 | 22.0 | 1.94 s |
+| `apmpad=2` alone | 0.617 | -0.133 ± 0.107 | 7.5 | 20.9 | 1.34 s |
+| `apmthere` + `apmpad=1` (infantry lines) | 0.683 | -0.067 ± 0.092 | 6.3 | 21.2 | 1.32 s |
+| Bundle | 0.567 | -0.183 ± 0.081 | 6.1 | 19.4 | 1.12 s |
+
+- **Lines are the loss, even infantry-only ones.** They cut the wait, but units no longer land
+  where Jeff sent them: the game assigns slots itself, a vehicle in a line goes to its tile
+  centre instead of its exact point, and with `apmpad` on, kinds share a line (Tanks with Scout
+  Cars, Riflemen with Panzerfausts and guns), so a swap is not a swap of equals. Only 10% of
+  lines were fight-now orders (tier 0); 90% were joining and other army orders (tiers 1-2),
+  so "lines outside fights only" would not remove the problem. This matches the earlier
+  `apmpad` screen (no gain).
+- **`apmthere` alone, all 90 games:** 0.706, +0.039 ± 0.042 vs 200, -0.028 ± 0.046 vs 240,
+  -0.094 ± 0.047 vs 275. Chokes 0.700 (-0.033 ± 0.089), Crossroads 0.817 (+0.067 ± 0.067),
+  Doppelganger 0.600 (+0.083 ± 0.059). It drops 20-32 more orders a minute, but the freed
+  slots go to the backlog: army wait 2.03 -> 1.91 s (Chokes), 1.83 -> 1.94 s (Crossroads),
+  4.26 -> 3.87 s (Doppelganger), time at cap 2 points lower. So whatever it does is not a budget
+  effect; the likely one is that a Tank already at its spot no longer gets a fresh order that
+  restarts its path and weapon teardown. Tank losses minutes 6-11: Crossroads 4.7 -> 3.9,
+  Doppelganger 6.1 -> 5.9, Chokes 5.8 -> 7.5.
+- Every variant "wins back" some of the 29 games the cap made worse (bundle 10, `apmthere` 13,
+  240 and 275 17 each): that is partly regression to the mean, so only the means are compared.
+
+**Verdict:** adopt nothing. Merged orders are not the same as more budget: the line route buys
+back wait time but costs placement, which costs fights. `apmthere` is within noise and not a
+saving. Production repeat (~9/min, econ tier) would not touch the army wait either. The 275 gain
+came from movement orders getting out sooner (~42 more a minute); to get it at 200, the next
+step is to find which waiting army orders those are (by source, from traced games) and send
+those first, rather than to merge orders.
