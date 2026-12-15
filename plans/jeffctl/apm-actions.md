@@ -405,3 +405,16 @@ M16). v214+ lines add `apmcast=0` to pair with v213. Runs in `fight-bench-fourth
 (reordering, pacing and reserves move results like noise, savings are ~3%). What is left of the
 gap is demand: the Tank class (~1 order per Tank every 3 s) and decisions per unit, which only
 fewer or larger orders at the source can cut.
+
+**Out-of-sample check of matchup `reorder=30` (2026-12-15).** The other session's Eco-4 gain at 16
+per 5 s (+0.094 ± 0.039: the matchup re-targets every 1 s, not 0.5 s; `refresh` follows at 4x)
+on these 90 Pressure games, v213 `cfg-apsmo`, MM + `reorder=30` (`runs/RW16`, `runs/RW22`):
+
+| Pressure 90 | Base | reorder=30 | Paired, games | Paired, per opening (24) |
+|---|---|---|---|---|
+| 16 per 5 s (vs W16) | 0.706 | 0.689 | -0.017 ± 0.050 | +0.080 ± 0.079 (8 better, 7 worse) |
+| 22 per 5 s (vs W22) | 0.767 | 0.728 | -0.039 ± 0.040 | -0.016 ± 0.044 (2 better, 5 worse) |
+
+Crossroads -0.133 at 16 per 5 s (3 of 4 openings worse); Tanks lost minutes 6-11 4.7 -> 5.8. No
+gain on Pressure at either cap. Per-opening scoring is the honest unit here but coarse: even
+uncapped vs W16 is only +0.197 ± 0.073 over the 24 openings, so this set resolves ~0.15 at best.
