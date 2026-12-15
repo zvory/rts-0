@@ -276,6 +276,26 @@ impl JeffApm {
                 return;
             }
         }
+        // `apmcast` (on; apmcast=0 turns it off): Jeff decides a cast again every 1.5 s while the game still shows the charge
+        // ready (in 312 capped games of 2026-12-13 a waiting Smoke was cast up to 11 times in 9 s),
+        // so a newer cast by the same units with the same ability takes the waiting one's place,
+        // keeping its wait. Casts given in one decision all stay.
+        if param("apmcast", 1.0) > 0.0 {
+            if let SimCommand::UseAbility { units, ability, .. } = &command {
+                let (units, ability) = (units.clone(), *ability);
+                if let Some(waiting) = self.queue.iter_mut().find(|q| {
+                    q.at < tick
+                        && matches!(
+                            &q.command,
+                            SimCommand::UseAbility { units: u, ability: a, .. }
+                                if *u == units && *a == ability
+                        )
+                }) {
+                    waiting.command = command;
+                    return;
+                }
+            }
+        }
         let sup = param("apmsup", 0.0);
         if sup > 0.0 && replacing_units(&command).is_none() {
             // A queued follower of a dropped repeat goes with it.
@@ -481,7 +501,10 @@ impl JeffApm {
         // `apmage` (s): how long an order waits before it moves up a tier (default `AGING_TICKS`).
         let aging = (param("apmage", (AGING_TICKS / TICK_HZ) as f32).max(0.5) * TICK_HZ as f32) as u32;
         let forget = param("apmforget", 0.0) > 0.0;
-        let has_tank = |command: &SimCommand, view: &View<'_>| {
+        // `apmcast`: casts (Jeff's are the Scout Car's Smoke) go out with the Tank orders fighting
+        // now instead of waiting behind every Tank and economy order (p50 9 s, p90 26 s).
+        let cast_first = param("apmcast", 1.0) > 0.0;
+        let has_tank =|command: &SimCommand, view: &View<'_>| {
             command_units(command).iter().any(|id| {
                 view.frame
                     .owned()
@@ -544,6 +567,8 @@ impl JeffApm {
                 );
                 let (order, sub) = if inf_fight > 0 && tank_first && ability {
                     (0, 0)
+                } else if cast_first && ability {
+                    (1, 0)
                 } else if econ_first && is_econ(&q.command) {
                     (0, usize::from(inf_fight > 0 && tank_first))
                 } else if tank_first
