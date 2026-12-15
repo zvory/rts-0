@@ -60,6 +60,8 @@ const PAD_EDGE_PX: f32 = 0.05;
 #[derive(Debug)]
 struct Queued {
     at: u32,
+    /// Bench log only: when Jeff last gave this order (`at` keeps the oldest wait it took over).
+    fresh: u32,
     seq: u64,
     command: SimCommand,
 }
@@ -244,6 +246,7 @@ impl JeffApm {
             self.seq += 1;
             self.queue.push_back(Queued {
                 at,
+                fresh: tick,
                 seq: self.seq,
                 command,
             });
@@ -273,6 +276,7 @@ impl JeffApm {
                 .find(|q| econ_key(&q.command).as_deref() == Some(key.as_str()))
             {
                 waiting.command = command;
+                waiting.fresh = tick;
                 return;
             }
         }
@@ -292,6 +296,7 @@ impl JeffApm {
                         )
                 }) {
                     waiting.command = command;
+                    waiting.fresh = tick;
                     return;
                 }
             }
@@ -365,6 +370,7 @@ impl JeffApm {
             {
                 retarget(&mut queued.command, &command);
                 queued.at = queued.at.min(at);
+                queued.fresh = tick;
                 if let (Some(into), Some(from)) = (
                     units_mut(&mut queued.command),
                     units_mut(&mut command),
@@ -379,6 +385,7 @@ impl JeffApm {
         self.seq += 1;
         self.queue.push_back(Queued {
             at,
+            fresh: tick,
             seq: self.seq,
             command,
         });
@@ -527,12 +534,39 @@ impl JeffApm {
             4 => tank,
             _ => false,
         };
+        // `apmpace` (own tier, 0 = off): army orders of this own tier and below (1 = joining and
+        // elsewhere, 2 = elsewhere only), outside the economy, Tank and cast classes, go out only
+        // while the last `apmpsec` seconds (default 1) hold fewer sends than that stretch's share of
+        // the window (rounded up), so a burst of them cannot fill the window just before a fight.
+        // `apmjres` (slots, 0 = off): while the fight reserve holds, every order below the fight
+        // tier (infantry joining, other army, repeats) also leaves this many slots of the window
+        // free. Without it orders to units walking to a fight may take the last slot, and a burst
+        // of them just before contact left the fight's own orders waiting up to 4.4 s.
+        let join_res = if reserve.0 > 0 || reserve.1 > 0 {
+            param("apmjres", 0.0).max(0.0) as usize
+        } else {
+            0
+        };
+        let pace_from = param("apmpace", 0.0).max(0.0) as usize;
+        let pace_ticks = (param("apmpsec", 1.0).max(0.1) * TICK_HZ as f32) as u32;
+        let pace_cap = ((allowed * pace_ticks as usize) as f32
+            / (window_secs() * TICK_HZ).max(1) as f32)
+            .ceil() as usize;
         while !self.queue.is_empty() {
             let full = self.sent.len() >= allowed;
             if full && free == 0 {
                 break;
             }
             let left = allowed.saturating_sub(self.sent.len());
+            let recent = if pace_from > 0 {
+                self.sent
+                    .iter()
+                    .rev()
+                    .take_while(|t| **t + pace_ticks > tick)
+                    .count()
+            } else {
+                0
+            };
             let mut best_free = false;
             let mut best: Option<(usize, usize, u32, u64, usize)> = None;
             // Bench log only: the picked order's own tier before waiting moved it up.
@@ -595,7 +629,14 @@ impl JeffApm {
                 if full && !is_free {
                     continue;
                 }
-                if (full || (room(tier, left, reserve) && (order < 2 || left > tank_res)))
+                // `apmpace`: with `apmtank`, order 2 and up is the army outside the Tank class.
+                if pace_from > 0 && base >= pace_from && order >= 2 && recent >= pace_cap {
+                    continue;
+                }
+                if (full
+                    || (room(tier, left, reserve)
+                        && (tier == 0 || left > join_res)
+                        && (order < 2 || left > tank_res)))
                     && best.is_none_or(|b| (order, sub, q.at, q.seq) < (b.0, b.1, b.2, b.3))
                 {
                     best = Some((order, sub, q.at, q.seq, i));
@@ -660,14 +701,21 @@ impl JeffApm {
             if !best_free {
                 self.sent.push_back(tick);
             }
+            // Bench log: ... own wait (since Jeff last gave it), Tank (0/1), free slots before it,
+            // hot (0/1).
+            let tank = self.log.is_some() && has_tank(&q.command, view);
+            let hot = self.hot;
             if let Some(log) = self.log.as_mut() {
                 use std::io::Write as _;
                 let _ = writeln!(
                     log,
-                    "S {tick} {} {picked_tier} {} {} {best_base}",
+                    "S {tick} {} {picked_tier} {} {} {best_base} {} {} {left} {}",
                     kind_name(&q.command),
                     tick.saturating_sub(picked_at),
-                    command_units(&q.command).len()
+                    command_units(&q.command).len(),
+                    tick.saturating_sub(q.fresh),
+                    u8::from(tank),
+                    u8::from(hot)
                 );
             }
             out.push(q.command);

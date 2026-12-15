@@ -355,3 +355,53 @@ Doppelganger Pressure games, seeds 5-19 both sides (`runs/WR15`). Tool: `tools/m
   the early Tank fight from the three-map review (pressure-maps.md: trap breach), not order waits.
 
 **Verdict:** not adopted; not scaled to the other maps (no clear win on its target map).
+
+## 12. Toward 200: 16 in any 5 s (2026-12-14/15), queue changes are noise
+
+The ~200 level in the adopted shape: `apm=200` on the 5 s window = 16 per 5 s = 192 a minute.
+Bench builds v213 (cap default), v214 (bench log: own wait, Tank, slots left, hot), v215
+(`apmpace`), v216 (`apmjres`); all off = v213 byte for byte (M16 = W16 on 12 games, PI and JI =
+M16). v214+ lines add `apmcast=0` to pair with v213. Runs in `fight-bench-fourth/runs`, tools in
+`tools/` and the session scratchpad (`freshwait.mjs`, `openings.mjs`, `early.mjs`).
+
+| 90 Pressure games (Chokes/Crossroads/Doppelganger s5-19) | Score | vs W16 |
+|---|---|---|
+| Uncapped (U, no queue) | 0.850 | +0.144 ± 0.048 |
+| 22 per 5 s (W22, adopted) | 0.767 | +0.061 ± 0.047 |
+| 16 per 5 s (W16) | 0.706 | |
+| 33 per 10 s (C7-9, the old cap) | 0.667 | -0.039 ± 0.048 |
+| W16 + `apmjres=6` (J6) | 0.722 | +0.017 ± 0.051 |
+
+- **The 90 games are about 24 openings.** Hashing Jeff's commands to 2:00, Crossroads and
+  Doppelganger have two openings per side (7-8 seeds each, alike to about 6 minutes) and Chokes
+  16. Every capped run takes the same early branch, so a chance event repeats in all capped runs:
+  the worst Doppelganger opening (side 1, seeds 8/9/12/14/15/17/19: uncapped 0.64, every cap
+  0.00-0.14) is Pressure's 6:13 wave leaving 4.5 s later with its Tank in it, which then kills
+  Jeff's lone forward Tank. Treat ± on this set as too small.
+- **Where the window goes (M16, minutes 5-12, a minute):** Tank orders 66 of 192 (mostly one Tank
+  each: Move, AttackMove, PointTanks, Hold), other army 52, joining 26, economy 18, infantry
+  fighting now 11. Late urgent orders (fight now or Tank, own wait > 0.5 s): 25 a minute; the
+  window from 5 s before they arrived until they went out held Tank 55%, other army 18%, economy
+  11%, joining 10%.
+- **Early fights:** minutes 2-4, enemy army killed per opening 4.8 uncapped, 4.0 with the queue
+  and no limit (NQ24), 2.8 at 16 per 5 s, for about the same Jeff losses (4.9 / 4.8 / 5.2). One
+  traced home raid (Crossroads s5 p1, 3:41): 15 joining/other-army orders filled the window just
+  before contact and the fight's own orders waited up to 4.4 s.
+- **`apmpace`** (army orders outside the Tank, economy and cast classes go out only at their
+  share of each second; 1 = joining and other army, 2 = other army; 12 games each): late urgent
+  orders unchanged (24-27 a minute), fight-now p90 unchanged (~1.5 s), only p99 shorter; early
+  kills unchanged; results 5 flips each way. Not scaled.
+- **`apmjres`** (while the fight reserve holds, everything below the fight tier leaves N slots
+  free; Tank, economy and fight-now orders can still use every slot): one game per opening (24),
+  vs W16 0.708: N=3 0.833, N=6 0.875 (+0.167 ± 0.098), N=10 0.833; at 22 per 5 s, N=6 0.896 vs
+  W22 0.854. But W22 (+0.146) and NQ24 (+0.188) gain as much on those 24 games, and on the other
+  66 J6 is 0.667 vs 0.705. Full 90: +0.017 ± 0.051; Tanks lost minutes 6-11 4.7 -> 5.5. Early
+  kills only 2.8 -> 3.4. Mechanism: fight-now p99 11.8 -> 4.9 s, joining p90 3.0 -> 5.0 s.
+- **Drops left to take:** walking infantry re-aimed to near their old point (same kind, within
+  20 s) are 4-6 whole commands a minute at 16 per 5 s (uncapped: 110-160); the queue already
+  merges or replaces the rest while they wait.
+
+**Verdict:** nothing adopted; both switches stay off. At 16 per 5 s the queue's levers are spent
+(reordering, pacing and reserves move results like noise, savings are ~3%). What is left of the
+gap is demand: the Tank class (~1 order per Tank every 3 s) and decisions per unit, which only
+fewer or larger orders at the source can cut.
