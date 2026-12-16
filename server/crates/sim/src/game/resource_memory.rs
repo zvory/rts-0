@@ -21,7 +21,7 @@ pub(in crate::game) struct ResourceKnowledge {
     pub(in crate::game) kind: Option<EntityKind>,
     pub(in crate::game) x: f32,
     pub(in crate::game) y: f32,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(in crate::game) golden: bool,
     pub(in crate::game) initial_remaining: u32,
     pub(in crate::game) observations: BTreeMap<u32, ResourceObservation>,
