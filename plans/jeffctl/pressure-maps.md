@@ -79,3 +79,59 @@ uncapped), `fwdtank` 12, `localdef` 9. Why the launch waits is not yet isolated.
   ordered it most in its last 20 s.
 - `lossmin.mjs` (fixed for deaths after minute 20), `tankmade.mjs`, `timeline.mjs`, `gamecmp.mjs`,
   `flips.mjs`.
+
+## Doppelganger under the 22-per-5 s cap (2026-12-15)
+
+The 30 W22 Doppelganger games traced (`runs/tW22`, ship/v212.exe, `cfg-apsmo` + `$T22`; every
+traced game replays its W22 game command for command), against `tU` (uncapped) and `tC` (cap 200).
+
+**Where the gap is.** Jeff Tanks lost in minutes 6-11: uncapped 46, W22 120, cap 200 183. The
+breach owns 37 of W22's 120 (uncapped 2 of 46). The losses sit on one start corner: Jeff
+bottom-right as side 1 (seeds 7, 8, 9, 12, 14, 15, 17, 19), where W22 goes 0-6-2 (uncapped 3-0-5).
+There W22 loses 9-12 Tanks in minutes 6-11 and kills 7-14; uncapped loses 0-5 and kills 16-21.
+From the other corner W22 starts the breach at 10:00 or later and loses no game.
+
+**What the bad breaches look like** (`tools/breachst.mjs`, `brsig.mjs`, `brroom.mjs`):
+
+| | W22 bottom-right starts | Uncapped starts before 9:00 |
+|---|---|---|
+| Start | 8:05-8:48 | 7:54-8:58 |
+| Jeff Tanks / taken | 9-12 / 8-9 | 11-14 / 9-10 |
+| Pressure Tanks alive | 4-5 | 0-1 |
+| `enemy_tanks_known` | 0-4 (mostly 1) | 0-1 |
+| Next 3 min, lost / killed | 5-13 / 2-16 | 0-2 / 0-14 |
+
+The line is Pressure's natural line, 3 traps at (36, 39-43), on the enemy's half, so the start
+only needs `superior` (own Tanks ≥ 1.2 × known + 2). Jeff remembers 1 of Pressure's 4-5 Tanks,
+so it passes. The push's own `enemy_army` does not separate good and bad starts either (0-1,430
+in bad ones, 0-1,505 in good ones). (The trace prints positions in Jeff's mirrored frame on this
+corner: x, y = 166 - real.)
+
+Two ways the bad breaches lose:
+
+1. **No room for a volley, Tanks parked in front of the line** (W22 s8, s14, s17; cap 200 s8,
+   s14, s15, s17). In `clear_step`'s Look stage every Tank is first sent to `rest`, 21 tiles
+   back from the trap along the route, here about (50-56, 55-62), in front of Pressure's natural.
+   Then `concave_posts`/`fire_posts` find no room (remembered enemy Tanks), the trap is "passed
+   over", and with all three passed over `pick_target` returns nothing and no new order goes out.
+   The Tanks stay parked there. Every 20 s (`SKIP_TICKS`) the cycle sends them to `rest` again,
+   until the 90 s stall hands them back. Pressure's Tanks pick them off there (deaths at
+   51-56, 59-63), and new Tanks walk in one at a time from home. These breaches never form a
+   volley (`contested 0`). Every breach that went well formed at least one.
+2. **Volley line formed in front of an intact army** (W22 s12, s15): one trap had room, the
+   concave formed, Pressure's 4-5 Tanks plus new ones came at it: 10 lost for 2 killed, and
+   13 for 10.
+
+The breach start resets the push (`memory.containment = Default`), so the push's own retreat
+rules no longer apply to those Tanks. Why uncapped Jeff waits to about 9:40-10:20 on the same
+seeds is not traced (the breach logs nothing while idle). When it does start, Pressure has 0-2
+Tanks left.
+
+**Fix candidates (Jeff-only switches, not built):**
+- Room check before starting: an enemy-half breach starts only if some trap in the line has room
+  for a volley, so the push is not reset for nothing; and in Clear, no Tanks go to `rest` before
+  the room check, and a line with no room anywhere and nothing shot hands the Tanks back. Covers 3 of
+  the 5 W22 breach losses (cap 200: 4 of 6).
+- A stronger start gate for the volley-into-army case: a higher Tank minimum for enemy-half
+  starts, for example 12 taken. W22's bad starts took 8-9; uncapped's good early starts took 9-10,
+  so those would wait a minute or two too.
