@@ -31,6 +31,7 @@ export class TrenchDecalLayer {
     this.snapshotSignature = null;
     this.sourceRef = null;
     this.sourceTileSize = null;
+    this.excludedIds = null;
     this.visibleCount = 0;
     this.totalStamped = 0;
     this.textureUpdateCount = 0;
@@ -41,6 +42,7 @@ export class TrenchDecalLayer {
     this.snapshotSignature = null;
     this.sourceRef = null;
     this.sourceTileSize = null;
+    this.excludedIds = null;
     this.visibleCount = 0;
     this.totalStamped = 0;
     this.textureUpdateCount = 0;
@@ -66,19 +68,20 @@ export class TrenchDecalLayer {
     return true;
   }
 
-  drawSnapshot(trenches, { tileSize = 32 } = {}) {
+  drawSnapshot(trenches, { tileSize = 32, excludedIds = null } = {}) {
     if (!this.ctx || !this.canvas) return 0;
-    if (trenches === this.sourceRef && tileSize === this.sourceTileSize) {
-      this.recordDiagnostic?.("renderer.trenches.visible", this.visibleCount);
+    if (trenches === this.sourceRef && tileSize === this.sourceTileSize && excludedIds === this.excludedIds) {
+      this.recordDiagnostic?.("renderer.trenches.visible", this.visibleCount + (excludedIds?.size ?? 0));
       return this.visibleCount;
     }
 
-    const normalized = normalizedTrenches(trenches, tileSize);
+    const normalized = normalizedTrenches(trenches, tileSize).filter(trench => !excludedIds?.has(trench.id));
     const signature = trenchSnapshotSignature(normalized);
     this.sourceRef = trenches;
     this.sourceTileSize = tileSize;
+    this.excludedIds = excludedIds;
     this.visibleCount = normalized.length;
-    this.recordDiagnostic?.("renderer.trenches.visible", normalized.length);
+    this.recordDiagnostic?.("renderer.trenches.visible", normalized.length + (excludedIds?.size ?? 0));
     if (signature === this.snapshotSignature) return normalized.length;
 
     this.ctx.clearRect(0, 0, this.canvas.width || 0, this.canvas.height || 0);
@@ -115,6 +118,7 @@ export class TrenchDecalLayer {
     this.snapshotSignature = null;
     this.sourceRef = null;
     this.sourceTileSize = null;
+    this.excludedIds = null;
     this.visibleCount = 0;
     this.totalStamped = 0;
     if (this.sprite) {
@@ -141,6 +145,7 @@ export class TrenchDecalLayer {
 }
 
 export function _initTrenchesForMap(map) {
+  this._trenchSprites?.reset();
   this._trenchDecals?.resetForMap(map);
 }
 
@@ -152,7 +157,23 @@ export function _drawTrenches(state) {
   if (!layer.ctx && state?.map) {
     layer.resetForMap(state.map);
   }
-  return layer.drawSnapshot(state?.trenches, { tileSize });
+  const map = this._map ?? state?.map;
+  const excludedIds = this._trenchSprites?.draw(state?.trenches, map, tileSize);
+  return layer.drawSnapshot(state?.trenches, { tileSize, excludedIds }) + (excludedIds?.size ?? 0);
+}
+
+export function trenchDiagnostics() {
+  const procedural = this._trenchDecals?.diagnostics?.() || {
+    visibleTrenches: 0,
+    totalStamped: 0,
+    textureUpdateCount: 0,
+    textureWidth: 0,
+    textureHeight: 0,
+    downsample: 0,
+    layerChildCount: 0,
+  };
+  const spriteTrenches = this._trenchSprites?.drawnIds.size ?? 0;
+  return { ...procedural, visibleTrenches: procedural.visibleTrenches + spriteTrenches, spriteTrenches };
 }
 
 export function _drawOccupiedTrenches(entities, state) {
@@ -160,10 +181,16 @@ export function _drawOccupiedTrenches(entities, state) {
   const trenches = normalizedTrenches(state?.trenches, tileSize);
   const trenchById = new Map(trenches.map((trench) => [trench.id, trench]));
   let drawn = 0;
+  const sprites = this._trenchSprites;
+  sprites?.beginOccupants();
 
   for (const entity of entities || []) {
     const trenchId = occupiedTrenchId(entity);
     if (trenchId == null) continue;
+    if (sprites?.drawOccupant(trenchId, entity)) {
+      drawn += 1;
+      continue;
+    }
     const trench = trenchById.get(trenchId);
     if (!trench) continue;
     const seed = occupiedTrenchSeed(entity, trench);
