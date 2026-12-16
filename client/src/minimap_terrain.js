@@ -10,6 +10,7 @@ const hash2 = (x, y) => {
 
 export const minimapTerrainStyleSignature = () => [
   COLORS.cliffTop, COLORS.water, COLORS.road, COLORS.roadAlt, COLORS.minimapRoadLine,
+  COLORS.minimapSand, COLORS.minimapSandAlt,
   COLORS.field, COLORS.mud, COLORS.grass, COLORS.grassAlt,
   ...Object.values(TERRAIN_VARIANT_PALETTES).flatMap(({ base, alt }) => [base, alt]),
 ].join(",");
@@ -38,6 +39,9 @@ export function paintMinimapRoadMarkings(ctx, map, scale, worldToCanvas) {
 
 // Per-terrain fill matching the production world palette.
 export const minimapTerrainColor = (code, tx, ty) => {
+  if (code === TERRAIN.DIRT_C) {
+    return hash2(tx, ty) > 0.54 ? COLORS.minimapSandAlt : COLORS.minimapSand;
+  }
   const variant = TERRAIN_VARIANT_PALETTES[code];
   if (variant) {
     const frost = variant.pattern === "frost";
