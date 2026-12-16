@@ -35,7 +35,7 @@ for (let hull = 0; hull < count; hull++) for (let weapon = 0; weapon < count; we
     { poolName: 'units', layerName: 'units', renderContext: { teamColor: 0x0072b2 } });
   assert.equal(instance.sprite.texture, instance.frameTextures[hull]);
   assert.equal(instance.tankTurret.sprite.texture, instance.frameTextures[count + weapon]);
-  assert.equal(instance.container.children.length, 3, 'hull, contact shadow and one reused turret');
+  assert.equal(instance.container.children.length, 2, 'hull and one reused turret');
   assert(Number.isFinite(instance.visualTopY));
   const offset = tankEightTurretOffset(strip, e);
   const point = tankEightMuzzle(strip, e, 'tank_cannon');
