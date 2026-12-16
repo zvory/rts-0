@@ -7,6 +7,8 @@ use crate::config;
 pub struct BaseResourceCounts {
     pub steel_patches: u32,
     pub oil_patches: u32,
+    pub golden_steel_patches: u32,
+    pub golden_oil_patches: u32,
 }
 
 impl Default for BaseResourceCounts {
@@ -14,6 +16,8 @@ impl Default for BaseResourceCounts {
         Self {
             steel_patches: config::STEEL_PATCHES_PER_BASE,
             oil_patches: config::OIL_PATCHES_PER_BASE,
+            golden_steel_patches: 0,
+            golden_oil_patches: 0,
         }
     }
 }

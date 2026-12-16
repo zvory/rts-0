@@ -784,20 +784,24 @@ export function updateSymmetricDraftBasePatchCount(draft, {
 } = {}) {
   const index = Math.trunc(Number(baseIndex));
   const source = draft?.baseSites?.[index];
-  const max = fieldName === "oilPatches"
-    ? MAP_EDITOR_MAX_OIL_PATCHES
-    : fieldName === "steelPatches"
-      ? MAP_EDITOR_MAX_STEEL_PATCHES
-      : null;
-  if (!source || max === null) return draftEditError("Choose a valid base resource field.");
-  const count = boundedPatchCount(value, max, 0);
+  const limits = {
+    steelPatches: MAP_EDITOR_MAX_STEEL_PATCHES,
+    oilPatches: MAP_EDITOR_MAX_OIL_PATCHES,
+    goldenSteelPatches: source?.steelPatches,
+    goldenOilPatches: source?.oilPatches,
+  };
+  if (!source || !Object.prototype.hasOwnProperty.call(limits, fieldName)) {
+    return draftEditError("Choose a valid base resource field.");
+  }
+  const count = boundedPatchCount(value, limits[fieldName], 0);
   const plannedIndices = new Set();
   for (const transform of symmetryTransforms(draftDimensions(draft), symmetry)) {
     const location = transformMapTile(source, draftDimensions(draft), transform);
     const symmetricIndex = transformedLocationIndex(draft.baseSites, location, plannedIndices, symmetry);
     if (symmetricIndex < 0) continue;
     plannedIndices.add(symmetricIndex);
-    draft.baseSites[symmetricIndex][fieldName] = count;
+    const site = draft.baseSites[symmetricIndex];
+    setBaseSiteResources(site, { ...site, [fieldName]: count });
   }
   return { ok: true, count: plannedIndices.size };
 }
@@ -1118,11 +1122,7 @@ function normalizeBaseSiteRecords(baseSites, dimensions) {
     const valid = validMapTile(site, dimensions);
     if (!valid || seen.has(locationKey(valid))) continue;
     seen.add(locationKey(valid));
-    out.push({
-      ...valid,
-      steelPatches: boundedPatchCount(site?.steelPatches, MAP_EDITOR_MAX_STEEL_PATCHES, MAP_EDITOR_DEFAULT_STEEL_PATCHES),
-      oilPatches: boundedPatchCount(site?.oilPatches, MAP_EDITOR_MAX_OIL_PATCHES, MAP_EDITOR_DEFAULT_OIL_PATCHES),
-    });
+    out.push(setBaseSiteResources(valid, site));
   }
   return out;
 }
@@ -1209,11 +1209,7 @@ function locationKey(location) { return `${location?.x},${location?.y}`; }
 function sameLocation(a, b) { return !!a && !!b && a.x === b.x && a.y === b.y; }
 function copyLocation(location) { return { x: Number(location?.x), y: Number(location?.y) }; }
 function copyBaseSite(site) {
-  return {
-    ...copyLocation(site),
-    steelPatches: boundedPatchCount(site?.steelPatches, MAP_EDITOR_MAX_STEEL_PATCHES, MAP_EDITOR_DEFAULT_STEEL_PATCHES),
-    oilPatches: boundedPatchCount(site?.oilPatches, MAP_EDITOR_MAX_OIL_PATCHES, MAP_EDITOR_DEFAULT_OIL_PATCHES),
-  };
+  return setBaseSiteResources(copyLocation(site), site);
 }
 function copyDoodad(record) {
   const copy = { id: record.id, typeId: record.typeId, x: record.x, y: record.y };
@@ -1235,6 +1231,12 @@ function setBaseSiteResources(site, resources) {
     MAP_EDITOR_MAX_OIL_PATCHES,
     MAP_EDITOR_DEFAULT_OIL_PATCHES,
   );
+  const goldenSteel = boundedPatchCount(resources?.goldenSteelPatches, site.steelPatches, 0);
+  const goldenOil = boundedPatchCount(resources?.goldenOilPatches, site.oilPatches, 0);
+  if (goldenSteel) site.goldenSteelPatches = goldenSteel;
+  else delete site.goldenSteelPatches;
+  if (goldenOil) site.goldenOilPatches = goldenOil;
+  else delete site.goldenOilPatches;
   return site;
 }
 function movedBaseSite(site, location) { return { ...copyBaseSite(site), ...copyLocation(location) }; }
@@ -1246,7 +1248,7 @@ function sameLocationSet(left, right) {
   return a.size === b.size && [...a].every((key) => b.has(key));
 }
 function sameBaseSiteSet(left, right) {
-  const record = (site) => `${locationKey(site)}:${site?.steelPatches}:${site?.oilPatches}`;
+  const record = (site) => `${locationKey(site)}:${site?.steelPatches}:${site?.oilPatches}:${site?.goldenSteelPatches || 0}:${site?.goldenOilPatches || 0}`;
   const a = new Set((left || []).map(record)); const b = new Set((right || []).map(record));
   return a.size === b.size && [...a].every((key) => b.has(key));
 }

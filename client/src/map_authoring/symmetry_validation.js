@@ -220,7 +220,9 @@ function boundedRecord(record, dimensions) {
 }
 
 function baseResourcesEqual(left, right) {
-  return left.steelPatches === right.steelPatches && left.oilPatches === right.oilPatches;
+  return left.steelPatches === right.steelPatches && left.oilPatches === right.oilPatches
+    && (left.goldenSteelPatches || 0) === (right.goldenSteelPatches || 0)
+    && (left.goldenOilPatches || 0) === (right.goldenOilPatches || 0);
 }
 
 function doodadKey(record) {

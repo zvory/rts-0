@@ -905,6 +905,7 @@ mod tests {
         let game = Game::new_without_ai_controllers(&players(), 41);
         let mut start = game.start_payload();
         start.map.resources.push(rts_sim::protocol::ResourceNode {
+            golden: false,
             id: 999_999,
             kind: rts_sim::protocol::kinds::OIL.to_string(),
             x: start.map.tile_size as f32 * 0.5,

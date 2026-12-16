@@ -544,6 +544,8 @@ mod map_doodad_tests {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ResourceNode {
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub golden: bool,
     pub id: u32,
     pub kind: String,
     pub x: f32,

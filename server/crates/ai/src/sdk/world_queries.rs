@@ -817,6 +817,7 @@ mod tests {
         ]
         .into_iter()
         .map(|(id, x, y)| ResourceNode {
+            golden: false,
             id,
             kind: kinds::STEEL.to_string(),
             x,
@@ -855,6 +856,7 @@ mod tests {
         let resource_id = 999_999;
         let resource_position = (pump_x + 24.0, pump_y);
         start.map.resources.push(ResourceNode {
+            golden: false,
             id: resource_id,
             kind: protocol::kinds::OIL.to_string(),
             x: resource_position.0,
@@ -897,6 +899,7 @@ mod tests {
         let resource_id = 999_997;
         let position = (160.0, 160.0);
         start.map.resources.push(ResourceNode {
+            golden: false,
             id: resource_id,
             kind: protocol::kinds::STEEL.to_string(),
             x: position.0,
@@ -928,6 +931,7 @@ mod tests {
         let resource_id = 999_995;
         let position = (160.0, 160.0);
         start.map.resources.push(ResourceNode {
+            golden: false,
             id: resource_id,
             kind: protocol::kinds::STEEL.to_string(),
             x: position.0,

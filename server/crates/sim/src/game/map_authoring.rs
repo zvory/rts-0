@@ -36,6 +36,8 @@ pub struct AuthoredBaseSummary {
     pub is_start_location: bool,
     pub steel_patches: u32,
     pub oil_patches: u32,
+    pub golden_steel_patches: u32,
+    pub golden_oil_patches: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -217,6 +219,8 @@ fn check_from_materialized(map: &AuthoredMapData) -> AuthoredMapCheck {
                     is_start_location: map.starts.contains(&tile),
                     steel_patches: counts.steel_patches,
                     oil_patches: counts.oil_patches,
+                    golden_steel_patches: counts.golden_steel_patches,
+                    golden_oil_patches: counts.golden_oil_patches,
                 }
             })
             .collect(),

@@ -58,6 +58,7 @@ fn fixture_analysis(map_name: &str) -> AiMapAnalysisDebugSnapshot {
 fn resource_at(id: u32, kind: &str, tile_x: u32, tile_y: u32) -> ResourceNode {
     let tile_size = config::TILE_SIZE as f32;
     ResourceNode {
+        golden: false,
         id,
         kind: kind.to_string(),
         x: (tile_x as f32 + 0.5) * tile_size,

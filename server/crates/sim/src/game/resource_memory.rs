@@ -21,6 +21,8 @@ pub(in crate::game) struct ResourceKnowledge {
     pub(in crate::game) kind: Option<EntityKind>,
     pub(in crate::game) x: f32,
     pub(in crate::game) y: f32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(in crate::game) golden: bool,
     pub(in crate::game) initial_remaining: u32,
     pub(in crate::game) observations: BTreeMap<u32, ResourceObservation>,
 }
@@ -42,6 +44,10 @@ impl ResourceMemory {
                     kind: Some(entity.kind),
                     x: entity.pos_x(),
                     y: entity.pos_y(),
+                    golden: entity
+                        .resource_node
+                        .as_ref()
+                        .is_some_and(|node| node.golden),
                     initial_remaining: entity.remaining().unwrap_or(0),
                     observations: BTreeMap::new(),
                 });

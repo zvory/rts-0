@@ -603,6 +603,8 @@ fn authored_base_resource_counts_control_spawned_patch_totals() {
         crate::game::map::BaseResourceCounts {
             steel_patches: 36,
             oil_patches: 9,
+            golden_steel_patches: 2,
+            golden_oil_patches: 1,
         },
     );
     let mut entities = EntityStore::new();
@@ -621,12 +623,31 @@ fn authored_base_resource_counts_control_spawned_patch_totals() {
             .count(),
         9
     );
+    for (kind, golden_count) in [(EntityKind::Steel, 2), (EntityKind::Oil, 1)] {
+        let mut golden = 0;
+        for node in entities.iter().filter(|entity| entity.kind == kind) {
+            let normal_reserve = crate::rules::economy::node_amount(kind);
+            if node
+                .resource_node
+                .as_ref()
+                .is_some_and(|resource| resource.golden)
+            {
+                golden += 1;
+                assert_eq!(node.remaining(), Some(normal_reserve * 2));
+            } else {
+                assert_eq!(node.remaining(), Some(normal_reserve));
+            }
+        }
+        assert_eq!(golden, golden_count);
+    }
 
     map.base_resource_counts.insert(
         site,
         crate::game::map::BaseResourceCounts {
             steel_patches: 0,
             oil_patches: 0,
+            golden_steel_patches: 0,
+            golden_oil_patches: 0,
         },
     );
     let mut empty = EntityStore::new();

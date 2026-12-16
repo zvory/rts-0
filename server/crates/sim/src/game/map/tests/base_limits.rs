@@ -120,7 +120,7 @@ fn authored_map_accepts_zero_and_maximum_per_base_resource_counts() {
           "startLocations": [{{"x": 8, "y": 8}}],
           "baseSites": [
             {{"x": 8, "y": 8, "steelPatches": 0, "oilPatches": 0}},
-            {{"x": 31, "y": 31, "steelPatches": 36, "oilPatches": 9}}
+            {{"x": 31, "y": 31, "steelPatches": 36, "oilPatches": 9, "goldenSteelPatches": 2, "goldenOilPatches": 1}}
           ],
           "doodads": [],
           "forestSpans": [],
@@ -135,6 +135,9 @@ fn authored_map_accepts_zero_and_maximum_per_base_resource_counts() {
     assert_eq!(map.resource_counts_at((8, 8)).oil_patches, 0);
     assert_eq!(map.resource_counts_at((31, 31)).steel_patches, 36);
     assert_eq!(map.resource_counts_at((31, 31)).oil_patches, 9);
+    assert_eq!(map.resource_counts_at((8, 8)).golden_oil_patches, 0);
+    assert_eq!(map.resource_counts_at((31, 31)).golden_steel_patches, 2);
+    assert_eq!(map.resource_counts_at((31, 31)).golden_oil_patches, 1);
 }
 
 #[test]
@@ -143,6 +146,12 @@ fn authored_map_rejects_per_base_resource_counts_above_the_limits() {
     for (field, value, expected) in [
         ("steelPatches", 37, "steelPatches must be between 0 and 36"),
         ("oilPatches", 10, "oilPatches must be between 0 and 9"),
+        (
+            "goldenSteelPatches",
+            13,
+            "goldenSteelPatches exceeds steelPatches",
+        ),
+        ("goldenOilPatches", 4, "goldenOilPatches exceeds oilPatches"),
     ] {
         let mut site = serde_json::json!({
             "x": 8,

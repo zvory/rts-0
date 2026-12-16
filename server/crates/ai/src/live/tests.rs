@@ -24,6 +24,7 @@ pub(super) fn cache_test_start_payload() -> StartPayload {
             elevation: vec![0; 8 * 8],
             sun: None,
             resources: vec![ResourceNode {
+                golden: false,
                 id: 10,
                 kind: rts_sim::protocol::kinds::STEEL.to_string(),
                 x: crate::config::TILE_SIZE as f32 * 5.5,
