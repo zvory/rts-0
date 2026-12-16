@@ -274,6 +274,14 @@ pub(super) fn plan_live(
             BTreeSet::new()
         };
     let home_attacked = defense::local_defense_contact(observation).is_some();
+    // `brmin` (Jeff's AI V1.1, testing, off): a breach starts only once Jeff has this many Tanks.
+    // At 8 spare Tanks a capped Jeff started it at 7:17-8:23 into Pressure's unbeaten army on
+    // Doppelganger (all 7 capped side-1 losses); uncapped Jeff starts it with 11-17, after winning.
+    let min_own = if memory.profile_id().is_some_and(is_jeff_v1_1) {
+        crate::ai_core::profiles::jeff_v1_1_param("brmin").map_or(0, |n| n.max(0.0) as usize)
+    } else {
+        0
+    };
     let breach = &mut memory.trap_breach;
     let owned_ok = |id: &u32| {
         observation
@@ -332,7 +340,7 @@ pub(super) fn plan_live(
                     .get(id)
                     .is_some_and(|pos| !on_enemy_half(&route, world(*pos)))
             });
-        if spare.len() < START_TANKS || home_attacked || !workable {
+        if spare.len() < START_TANKS || own_tanks < min_own || home_attacked || !workable {
             return;
         }
         breach.notes.push(format!(
