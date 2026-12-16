@@ -485,6 +485,53 @@ impl JeffApm {
                 keep
             });
         }
+        // Bench only, both off by default.
+        // `apmostale` (s): an order away from every fight (tier 2), not to a Tank, that Jeff has
+        // not given again for this long is dropped instead of going out late; its queued
+        // followers (the Hold after a Move) go with it.
+        // `apmpoint` (tier): turret aims to Tanks of this tier and up (1 joining or elsewhere,
+        // 2 elsewhere only) are not sent.
+        let own_stale = (param("apmostale", 0.0).max(0.0) * TICK_HZ as f32) as u32;
+        let point_from = param("apmpoint", 0.0).max(0.0) as usize;
+        if own_stale > 0 || point_from > 0 {
+            let mut gone: Vec<(usize, &'static str)> = Vec::new();
+            let mut dropped_units: BTreeSet<u32> = BTreeSet::new();
+            for (i, q) in self.queue.iter().enumerate() {
+                let units = command_units(&q.command);
+                let aim = matches!(q.command, SimCommand::PointTanks { .. });
+                if aim && point_from > 0 && self.tier(&q.command, view) >= point_from {
+                    gone.push((i, "point"));
+                } else if own_stale > 0
+                    && replacing_units(&q.command).is_none()
+                    && !units.is_empty()
+                    && units.iter().all(|id| dropped_units.contains(id))
+                {
+                    gone.push((i, "follow"));
+                } else if own_stale > 0
+                    && !aim
+                    && units_of_movement(&q.command).is_some()
+                    && tick.saturating_sub(q.fresh) > own_stale
+                    && !units.iter().any(|id| self.tanks.contains(id))
+                    && self.tier(&q.command, view) >= 2
+                {
+                    dropped_units.extend(units.iter().copied());
+                    gone.push((i, "ostale"));
+                }
+            }
+            for (i, rule) in gone.into_iter().rev() {
+                if let Some(q) = self.queue.remove(i) {
+                    if let Some(log) = self.log.as_mut() {
+                        use std::io::Write as _;
+                        let _ = writeln!(
+                            log,
+                            "X {tick} {} {} {rule}",
+                            kind_name(&q.command),
+                            tick.saturating_sub(q.fresh)
+                        );
+                    }
+                }
+            }
+        }
         let econ_first = param("apmeco", 0.0) > 0.0;
         let fight_floor = param("apmfloor", 0.0) > 0.0;
         let group = param("apmgroup", 0.0) > 0.0;
