@@ -1,9 +1,9 @@
 # Author a Rust AI strategy
 
 The supported authoring seam is `rts_ai::sdk`. A strategy implements the object-safe `AiStrategy`
-lifecycle and is passed to `AiController::with_strategy`; the ordinary
-`CanonicalAiTickDriver` then supplies fog-filtered frames and enqueues emitted actions through the
-same simulation validation and replay path as built-in AIs.
+lifecycle and is passed to `AiController::with_strategy`. Both live workers and the offline
+`CanonicalAiTickDriver` supply fog-filtered frames and enqueue emitted actions through the same
+simulation validation and replay path as built-in AIs.
 
 The runnable specimen is
 [`server/crates/ai/examples/reference_strategy/strategy.rs`](../server/crates/ai/examples/reference_strategy/strategy.rs).
@@ -17,8 +17,10 @@ cargo run --manifest-path server/Cargo.toml -p rts-ai --example reference_strate
 
 ## Lifecycle and knowledge
 
-`initialize` runs once, immediately before the first `step`; both run only on the player's
-nine-tick staggered decision cadence. Keep deterministic cross-tick memory in the strategy object,
+`initialize` runs once, immediately before the first `step`. The standard decision cadence is
+nine staggered ticks. A live worker that misses a decision takes the latest available state as its
+next input. Its CPU budget can skip observations after an expensive call. See the
+[live AI contract](design/ai.md#typed-authoring-sdk). Keep deterministic cross-tick memory in the strategy object,
 as the specimen does for its public enemy-start point, step count, and one-time scout dispatch.
 Frames and their collections are owned and stable-id ordered, so preserve that ordering or add an
 explicit stable tie-break when selecting candidates.

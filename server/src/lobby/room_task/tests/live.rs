@@ -10,14 +10,7 @@ fn ai_slot_names(task: &RoomTask) -> Vec<String> {
 }
 
 fn launched_ai_profiles(task: &RoomTask) -> Vec<&'static str> {
-    if let Some(ai) = &task.async_ai {
-        ai.profiles().collect()
-    } else {
-        task.ai_controllers
-            .iter()
-            .map(rts_ai::AiController::profile_id)
-            .collect()
-    }
+    task.async_ai.iter().flat_map(|ai| ai.profiles()).collect()
 }
 
 #[test]
@@ -1399,7 +1392,6 @@ fn ai_decision_all_chat_reaches_players_spectators_and_replay() {
     };
     ai.observe(game);
     task.async_ai = Some(ai);
-    task.ai_controllers.clear();
     while human.reliable_rx.try_recv().is_ok() {}
     while spectator.reliable_rx.try_recv().is_ok() {}
     let deadline = TokioInstant::now() + Duration::from_secs(3);

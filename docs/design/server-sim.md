@@ -858,15 +858,20 @@ RNG replacement, replay checksums, and platform replay parity tests are outside 
 
 ### 3.2 Concurrency model
 - One tokio task per **room** owns its `Game` and runs the tick loop (`tokio::time::interval`). Room registry handles carry per-room identity tokens; registry disposal removes only the matching identity and signals that room task to shut down.
-- By default, each live AI seat gets one worker for its controller, including
-  worker retreats. The room publishes owned fog-filtered observations after committing ticks and
-  polls for completed orders before advancing. One replaceable observation and a bounded completion
-  channel limit backlogs. Workers submit a batch only when they have orders or chat to deliver.
-  Workers cannot access `Game`. The room applies their orders through normal
-  validation and records application ticks in replays. Set `RTS_ASYNC_AI=0` to run the synchronous
-  driver for diagnostics. With performance tracing on, `async_ai_summary` logs cumulative submitted batches received
-  by the room, their planner time, and command age from observation to application every 300 ticks
-  and at match finish.
+- Each live AI seat has one worker for its controller, including worker retreats. The room publishes
+  owned fog-filtered observations after committing ticks and polls for orders before advancing. A
+  replaceable observation and a bounded completion channel limit backlogs. Each bot earns 2 ms of
+  planning CPU time per committed tick and can bank up to 8 ms. Four bots therefore earn a combined
+  8 ms per tick at steady state. Planning is charged even when a decision produces no actions. If a
+  worker spends its credit, it drops the pending view and the room skips capturing further views
+  for that seat until credit is positive. Its first new view then comes from the current committed
+  state. The budget controls average work between decisions. A decision already running can continue
+  to use CPU. Planning is charged to the worker's thread CPU clock, with elapsed time used if the clock
+  fails. Workers cannot access `Game`. The room validates their orders normally and records application
+  ticks in replays. It returns to the lobby if it cannot start the workers. Offline deterministic tools
+  use the canonical synchronous driver. With performance tracing on, `async_ai_summary` logs
+  cumulative planning time, view drops and skips, completed batches, and order age every 300 ticks and at
+  match finish.
 - Each **connection** is a task with an `mpsc::Sender<ServerMessage>` for reliable server messages
   and dedicated latest-only slots for room-time state, snapshots, and observer-analysis payloads.
   Full room-time state coalesces because newer cursor/control state supersedes unsent older state;

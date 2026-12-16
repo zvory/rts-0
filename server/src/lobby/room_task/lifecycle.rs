@@ -447,7 +447,9 @@ impl RoomTask {
     }
 
     fn clear_finished_match_identity(&mut self) {
-        self.finish_async_ai();
+        if let Some(ai) = self.async_ai.take() {
+            ai.log_summary(&self.room, self.match_run_id.as_deref(), None);
+        }
         self.match_started_at = None;
         self.match_run_id = None;
         self.match_map_name.clear();
@@ -480,7 +482,6 @@ impl RoomTask {
         self.dev_driver = None;
         self.dev_view_player_id = None;
         self.lab_driver = None;
-        self.ai_controllers.clear();
         self.pending_client_command_acks.clear();
         self.reset_room_time_state();
         self.clear_finished_match_identity();
