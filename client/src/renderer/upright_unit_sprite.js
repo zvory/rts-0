@@ -25,7 +25,7 @@ export function uprightWorldPoint(renderer, anchor, point) {
     y: anchor.y + (corner.y - rawAnchor.y) / zoom } : point;
 }
 
-export function updateUprightUnitSprite(renderer, instance) {
+export function updateUprightUnitSprite(renderer, instance, transformY) {
   const enabled = renderer._mapTiltDegrees
     && instance.strip.uprightBillboard && !instance.silhouetteShadow;
   if (!enabled) {
@@ -45,10 +45,11 @@ export function updateUprightUnitSprite(renderer, instance) {
   };
   const width = instance.strip.frameWidth;
   const height = instance.strip.frameHeight;
-  const offsets = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => ({
-    x: ((x - sprite.anchor.x) * width * sprite.scale.x + sprite.x) * scale * zoom,
-    y: ((y - sprite.anchor.y) * height * sprite.scale.y + sprite.y) * scale * zoom,
-  }));
+  const offsets = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => {
+    const localX = (x - sprite.anchor.x) * width * sprite.scale.x + sprite.x;
+    const localY = (y - sprite.anchor.y) * height * sprite.scale.y + sprite.y;
+    return { x: localX * scale * zoom, y: (transformY ? transformY(localX, localY) : localY) * scale * zoom };
+  });
   const corners = uprightBodyCorners(view, anchor, offsets);
   if (!corners) return;
   if (!instance.uprightMesh) {

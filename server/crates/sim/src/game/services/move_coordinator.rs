@@ -164,6 +164,10 @@ impl<'a> MoveCoordinator<'a> {
         players: impl IntoIterator<Item = u32>,
         active_vision_players: &BTreeSet<u32>,
     ) {
+        if trenches.all().is_empty() {
+            self.known_trenches.clear();
+            return;
+        }
         self.known_trenches = players
             .into_iter()
             .map(|player| {

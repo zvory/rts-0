@@ -243,6 +243,7 @@ const ALLOWED_CROSS_AREA_IMPORTS = new Map(Object.entries({
   "renderer/map_editor_worker_renderer.js -> map_editor_presentation.js": "The worker-owned Pixi Map Editor renderer validates the detached editor record it consumes.",
   "renderer/map_editor_worker_renderer.js -> map_authoring/layers.js": "The Map Editor worker consumes the pure shared UI/CLI layer vocabulary to classify presentation-only visibility without importing editor state.",
   "renderer/pixi_worker_host.js -> presentation/submission.js": "The sole main-thread Pixi host exposes the renderer-neutral asynchronous presentation lifecycle.",
+  "renderer/rigs/animation.js -> weapon_recoil_cycle.js": "The visual rig samples the same pure recoil curve for the shorter hull cycle.",
   "presentation/projection_record.js -> camera_projection.js": "RendererProjectionV2 reconstruction reuses the pure projection math used by the semantic camera.",
 }));
 

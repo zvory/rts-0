@@ -180,15 +180,27 @@ import { textWithin } from "./dom_text.mjs";
     });
     assert(findFakes(fractional, (el) => el.getAttribute("data-player-id")).length === 6,
       "fractional per-second collection values retain every multiplayer timeline");
+    const deliveryHistory = new ResourceCollectionHistory();
+    for (let second = 0; second <= 36; second += 1) {
+      deliveryHistory.record({ tick: second * 30, players: rows.slice(0, 2).map(({ id }) => ({
+        id,
+        resources: { lifetime: { steel: id === 1 && second >= 31 ? 1200 : 0, oil: 0 } },
+      })) });
+    }
+    const smoothed = renderMetricAdvantage({ rows: rows.slice(0, 2), samples: deliveryHistory.samples });
+    const steelChart = findFakes(smoothed, (el) => el.classList.contains("replay-resource-advantage-chart"))[0];
+    assert(textWithin(steelChart).includes("+50"),
+      "a 1200-steel delivery over a 30-second window peaks at 40 steel per second");
+
     for (const metric of ["collection", "alive", "lost", "units"]) {
       for (const count of [3, 4]) {
         const chart = renderMetricAdvantage({ rows: rows.slice(0, count), samples: replay.samples, currentTick: 300, metric });
         if (metric === "collection") {
           assert(textWithin(chart).includes(String(count * 30)),
-            "multiplayer collection axis divides five-second totals by five");
+            "multiplayer collection axis uses elapsed time for the rate");
           const captions = findFakes(chart, (el) => el.tagName === "FIGCAPTION");
-          assert(captions.every((caption) => caption.innerHTML.includes("/s") && caption.title.includes("last 5 seconds")),
-            "collection headings label per-second rates and explain five-second smoothing");
+          assert(captions.every((caption) => caption.innerHTML.includes("/s") && caption.title.includes("up to 30 seconds")),
+            "collection headings label per-second rates and explain the averaging window");
         }
         const paths = findFakes(chart, (el) => el.getAttribute("data-player-id"));
         assert(paths.length === count * 2 && paths.every((path) => !/NaN|undefined/.test(path.getAttribute("d"))),
@@ -870,7 +882,7 @@ import { textWithin } from "./dom_text.mjs";
     ] });
     assert(findFakes(root, (el) => el.classList.contains("replay-resource-advantage-chart")).length === 0,
       "backward seek replaces alive history and clears future charts without a new analysis message");
-    for (const [tab, metric] of [["resources-lost", "resources lost"], ["units", "current army value"]]) {
+    for (const [tab, metric] of [["units-lost", "resources lost"], ["units", "current army value"]]) {
       restored.selectedTab = tab;
       overlay.render();
       const sample = (tick, value) => ({ tick, steel: 0, oil: 0, lostSteel: value, lostOil: -value, unitSteel: -value, unitOil: value });
@@ -912,20 +924,21 @@ import { textWithin } from "./dom_text.mjs";
       "alive resources subtracts destroyed unit and building value from lifetime mined resources, including negative results",
     );
 
-    restored.selectedTab = "resources-lost";
+    restored.selectedTab = "units-lost";
     overlay.render();
     const resourcesLostText = textWithin(root);
     assert(
-      !resourcesLostText.includes("Destroyed resource value")
+      resourcesLostText.includes("Destroyed units and buildings")
+        && resourcesLostText.includes("Resources lost")
         && !resourcesLostText.includes("Spent steel and oil value of units and buildings that were destroyed")
         && resourcesLostText.includes("Total")
         && resourcesLostText.includes("550")
         && resourcesLostText.includes("150"),
-      "resources lost tab omits excessive explanation and totals destroyed entity value",
+      "Losses combines the destroyed entity breakdown with the resource totals",
     );
     assert(
       resourcesLostText.includes("Red") && resourcesLostText.includes("Blue"),
-      "resources lost tab renders per-player killed unit value",
+      "Losses renders per-player killed unit value",
     );
 
     const tabButtons = root.querySelectorAll(".replay-analysis-tab");
@@ -936,7 +949,7 @@ import { textWithin } from "./dom_text.mjs";
       preventDefault() {},
       stopPropagation() {},
     });
-    assert(restored.selectedTab === "resources-lost", "observer analysis keyboard End selects the last tab");
+    assert(restored.selectedTab === "units-lost", "observer analysis keyboard End selects the last tab");
     assert(tabButtons[tabButtons.length - 1].focused === true, "observer analysis keyboard navigation focuses the selected tab");
 
     overlay.destroy();

@@ -11,12 +11,12 @@ impl Fog {
         for player in players {
             if let Some(grid) = self.grids.get(player) {
                 for (dst, src) in union.iter_mut().zip(grid.iter()) {
-                    *dst = *dst || *src;
+                    *dst |= *src;
                 }
             }
             if let Some(grid) = self.explored_grids.get(player) {
                 for (dst, src) in explored_union.iter_mut().zip(grid.iter()) {
-                    *dst = *dst || *src;
+                    *dst |= *src;
                 }
             }
         }
@@ -39,13 +39,13 @@ impl Fog {
             if let Some(grid) = self.grids.get(player) {
                 for (index, (dst, src)) in union.iter_mut().zip(grid.iter()).enumerate() {
                     if !reveal_only_tiles.contains(&(index as u32)) {
-                        *dst = *dst || *src;
+                        *dst |= *src;
                     }
                 }
             }
             if let Some(grid) = self.explored_grids.get(player) {
                 for (dst, src) in explored_union.iter_mut().zip(grid.iter()) {
-                    *dst = *dst || *src;
+                    *dst |= *src;
                 }
             }
         }
@@ -71,7 +71,7 @@ impl Fog {
                 let reveal_only_tiles = self.terrain_reveal_only_tiles(*source);
                 for (index, (dst, src)) in current_union.iter_mut().zip(grid.iter()).enumerate() {
                     if !reveal_only_tiles.contains(&(index as u32)) {
-                        *dst = *dst || *src;
+                        *dst |= *src;
                     }
                 }
             }
@@ -83,7 +83,7 @@ impl Fog {
                 *explored = vec![false; cells];
             }
             for (dst, src) in explored.iter_mut().zip(current_union.iter()) {
-                *dst = *dst || *src;
+                *dst |= *src;
             }
         }
     }

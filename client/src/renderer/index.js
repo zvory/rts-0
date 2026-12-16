@@ -1,3 +1,4 @@
+import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
 import { ensureGraphicsModeAssets } from "./graphics_mode_assets.js";
 import { destroySandLayer } from "./sand.js";
@@ -27,7 +28,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 //   → feedback/miss-toasts → placement-ghost → drag-box
 //
 // Terrain is drawn once into a cached RenderTexture (it never changes mid-match).
-// Snapshot-backed ground decals and trench terrain stamp into persistent textures.
+// Snapshot-backed ground decals and classic trenches stamp into persistent textures.
 // Per-entity Graphics are pooled and reconciled by entity id so we never churn the
 // scene graph: each frame we touch the live ids, then hide any pooled object whose
 // id was not seen.
@@ -87,9 +88,11 @@ import { createEntityPools, LAYERS, _sweep } from "./layers.js";
 import { GroundDecalLayer, _drawGroundDecals, _initGroundDecalsForMap } from "./decals.js";
 import {
   TrenchDecalLayer,
+  normalizedTrenches,
   _drawOccupiedTrenches,
   _drawTrenches,
   _initTrenchesForMap,
+  trenchDiagnostics,
 } from "./trenches.js";
 import { VisualSampleLayer, _drawVisualSamples } from "./visual_samples.js";
 import { createLiveRigDefinitions, liveRigKeyForEntity } from "./rigs/live_routing.js";
@@ -245,6 +248,7 @@ export class Renderer {
       pixi: PIXI,
       recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
     });
+    this._trenchSprites = new TrenchSpriteLayer({ renderer: this, pixi: PIXI, normalize: normalizedTrenches });
     this._projectedUnitShadows = castShadowsEnabled === false ? null : new UnifiedGpuShadowLayer({
       pixi: PIXI,
       renderer: this.app.renderer,
@@ -949,18 +953,6 @@ export class Renderer {
     };
   }
 
-  trenchDiagnostics() {
-    return this._trenchDecals?.diagnostics?.() || {
-      visibleTrenches: 0,
-      totalStamped: 0,
-      textureUpdateCount: 0,
-      textureWidth: 0,
-      textureHeight: 0,
-      downsample: 0,
-      layerChildCount: 0,
-    };
-  }
-
   visualSampleDiagnostics() {
     return this._visualSamples?.diagnostics?.() || {
       visibleSamples: 0,
@@ -1347,6 +1339,7 @@ export class Renderer {
     this._dragGfx.destroy();
     this._groundDecals?.destroy();
     this._groundDecals = null;
+    this._trenchSprites?.destroy();
     this._trenchDecals?.destroy();
     this._trenchDecals = null;
     this._visualSamples?.destroy();
@@ -1429,6 +1422,7 @@ Object.assign(Renderer.prototype, {
   _initTrenchesForMap,
   _drawGroundDecals,
   _drawTrenches,
+  trenchDiagnostics,
   _drawOccupiedTrenches,
   _drawVisualSamples,
   _ownerColors,

@@ -66,8 +66,11 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
     mapTiltDegrees: renderer._mapTiltDegrees || 0,
     diagnostics: (label, amount = 1) => renderer._recordRenderDiagnostic?.(label, amount),
   });
-  updateUprightUnitSprite(renderer, instance);
-  updateTankEightParts(renderer, instance, entity, renderContext);
+  if (strip.tankDirectionalParts && !instance.silhouetteShadow) {
+    updateTankEightParts(renderer, instance, entity, renderContext);
+  } else {
+    updateUprightUnitSprite(renderer, instance);
+  }
   updateTrenchMask(instance, renderContext);
   return instance;
 }

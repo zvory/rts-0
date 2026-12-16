@@ -669,8 +669,7 @@ impl Game {
         }
         self.refresh_building_memory(player_ids);
         self.refresh_anti_tank_gun_memory(player_ids);
-        self.refresh_trench_memory(player_ids);
-        self.refresh_ground_decal_memory(player_ids);
+        self.refresh_terrain_memories(player_ids);
     }
 
     pub(in crate::game) fn refresh_trench_memory(&mut self, player_ids: &[u32]) {
@@ -680,9 +679,10 @@ impl Game {
         }
     }
 
-    fn refresh_ground_decal_memory(&mut self, player_ids: &[u32]) {
+    fn refresh_terrain_memories(&mut self, player_ids: &[u32]) {
         for &player in player_ids {
             let fog = self.team_current_fog_for(player, &self.state.fog);
+            self.state.trenches.refresh_memory_for_player(player, &fog);
             self.state
                 .ground_decals
                 .refresh_memory_for_player(player, &fog, &self.state.map);
