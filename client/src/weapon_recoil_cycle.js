@@ -1,6 +1,7 @@
 import { KIND, WEAPON_KIND } from "./protocol.js";
 
 const DEFAULT_RECOIL_DURATION_MS = 300;
+export const TANK_TURRET_RECOIL_DURATION_SCALE = 2;
 
 const RECOIL_DURATION_MS_BY_KIND = Object.freeze({
   [KIND.RIFLEMAN]: 420,
@@ -26,7 +27,7 @@ const RECOIL_DURATION_MS_BY_WEAPON_KIND = Object.freeze({
   [WEAPON_KIND.TANK_COAX]: RECOIL_DURATION_MS_BY_KIND[KIND.SCOUT_CAR],
   [WEAPON_KIND.SCOUT_CAR_MG]: RECOIL_DURATION_MS_BY_KIND[KIND.SCOUT_CAR],
   [WEAPON_KIND.PANZERFAUST_LOADED_SHOT]: 620,
-  [WEAPON_KIND.TANK_CANNON]: RECOIL_DURATION_MS_BY_KIND[KIND.TANK],
+  [WEAPON_KIND.TANK_CANNON]: RECOIL_DURATION_MS_BY_KIND[KIND.TANK] * TANK_TURRET_RECOIL_DURATION_SCALE,
   [WEAPON_KIND.WARRIOR_SWORD]: RECOIL_DURATION_MS_BY_KIND[KIND.WARRIOR],
   [WEAPON_KIND.DISCIPLE_ARROW]: 400,
   [WEAPON_KIND.DISCIPLE_ORB]: 400,
@@ -49,11 +50,12 @@ export function sampleWeaponRecoilCycle(kind, elapsedMs, weaponKind) {
   }
   if (elapsedMs < 0) return { active: true, phase: 0, progress: 1 };
   const phase = clamp01(elapsedMs / durationMs);
-  return { active: true, phase, progress: recoilCurve(phase) };
+  return { active: true, phase, progress: sampleRecoilProgress(phase) };
 }
 
-function recoilCurve(phase) {
-  const progress = phase < 0 ? 0 : phase > 1 ? 1 : phase;
+export function sampleRecoilProgress(phase) {
+  if (phase >= 1) return 0;
+  const progress = Math.max(0, phase);
   if (progress < 0.18) {
     return 1 - progress * 0.12;
   }
