@@ -35,8 +35,10 @@ impl GroundDecalSpatialIndex {
         }
     }
 
-    pub(super) fn candidates(&self, tx: u32, ty: u32) -> Option<&[u32]> {
-        self.tiles.get(&tile_key(tx, ty)).map(Vec::as_slice)
+    pub(super) fn tiles(&self) -> impl Iterator<Item = ((u32, u32), &[u32])> {
+        self.tiles
+            .iter()
+            .map(|(&key, ids)| ((key & 0xffff, key >> 16), ids.as_slice()))
     }
 }
 

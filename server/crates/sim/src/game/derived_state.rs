@@ -3,6 +3,7 @@
 //! This shell keeps cache/index state explicit without making it authoritative checkpoint state.
 
 use crate::game::entity::EntityStore;
+use crate::game::fog::SightCache;
 use crate::game::map::Map;
 use crate::game::services::pathing::PathingService;
 use crate::game::services::spatial::SpatialIndex;
@@ -11,6 +12,7 @@ use crate::game::services::spatial::SpatialIndex;
 pub(in crate::game) struct DerivedState {
     final_spatial: SpatialIndex,
     pathing: PathingService,
+    pub(in crate::game) sight_cache: SightCache,
 }
 
 impl DerivedState {
@@ -27,6 +29,7 @@ impl DerivedState {
                 pathing_cache_capacity,
                 map,
             ),
+            sight_cache: SightCache::default(),
         }
     }
 
@@ -72,6 +75,7 @@ impl DerivedState {
         entities: &EntityStore,
     ) {
         self.pathing.clear_rebuildable_state();
+        self.sight_cache = SightCache::default();
         self.rebuild_final_spatial(map, entities);
     }
 

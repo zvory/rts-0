@@ -29,14 +29,17 @@ use crate::game::services::line_of_sight::LineOfSight;
 use crate::game::services::occupancy::building_footprint;
 use crate::game::smoke::SmokeCloudStore;
 use crate::game::teams::TeamRelations;
-use crate::rules::terrain::elevation_sight_bonus_tiles;
 use serde::{Deserialize, Serialize};
 
 mod concealment_detection;
 mod presentation;
 mod reveal_provenance;
+mod sight;
+mod sight_cache;
 mod smoke_melee;
 pub(in crate::game) use reveal_provenance::FiringRevealVisibility;
+use sight::{sight_tiles_at_elevation, stamp_sight, stamp_sight_at};
+pub(in crate::game) use sight_cache::SightCache;
 
 /// Temporary sight left behind by an owned unit/building after it dies.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -77,7 +80,7 @@ impl LingeringSightSource {
     }
 }
 
-/// Visible-tile grids, one per player. Recomputed from scratch at 15 Hz and held between samples.
+/// Visible-tile grids, one per player. Rebuilt at 15 Hz and held between samples.
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Fog {
     width: u32,
@@ -186,7 +189,7 @@ impl Fog {
     /// Players with no entities get an all-dark grid.
     #[allow(dead_code)]
     pub fn recompute(&mut self, players: &[u32], store: &EntityStore, map: &Map) {
-        self.recompute_inner(players, store, map, None);
+        self.recompute_inner(players, store, map, None, None);
     }
 
     pub(crate) fn recompute_with_smoke(
@@ -196,7 +199,18 @@ impl Fog {
         map: &Map,
         smokes: &SmokeCloudStore,
     ) {
-        self.recompute_inner(players, store, map, Some(smokes));
+        self.recompute_inner(players, store, map, Some(smokes), None);
+    }
+
+    pub(in crate::game) fn recompute_with_sight_cache(
+        &mut self,
+        players: &[u32],
+        store: &EntityStore,
+        map: &Map,
+        smokes: &SmokeCloudStore,
+        cache: &mut SightCache,
+    ) {
+        self.recompute_inner(players, store, map, Some(smokes), Some(cache));
     }
 
     fn recompute_inner(
@@ -205,6 +219,7 @@ impl Fog {
         store: &EntityStore,
         map: &Map,
         smokes: Option<&SmokeCloudStore>,
+        mut cache: Option<&mut SightCache>,
     ) {
         self.firing_reveal_visibility.clear();
         let width = self.width;
@@ -245,6 +260,10 @@ impl Fog {
             None => LineOfSight::new(map),
         }
         .with_concealment_mask(concealment_mask.as_deref());
+        if let Some(cache) = cache.as_deref_mut() {
+            cache.begin_refresh(map, &building_mask.blockers, smokes);
+        }
+        let mut fresh_sources = Vec::new();
         for e in store.iter() {
             if e.owner == 0 {
                 continue; // neutral world entities do not grant player vision
@@ -262,12 +281,28 @@ impl Fog {
             let Some(grid) = self.grids.get_mut(&e.owner) else {
                 continue;
             };
-            let entity_los = if e.kind == EntityKind::ObservationPost || e.has_observation_post() {
-                &observation_post_los
-            } else {
-                &los
-            };
+            let is_post = e.kind == EntityKind::ObservationPost || e.has_observation_post();
+            if let Some(cache) = cache.as_deref_mut() {
+                let sight = sight_tiles_at_elevation(map, e.pos_x(), e.pos_y(), e.sight_tiles());
+                if sight > 0 {
+                    cache.seed(e, is_post, sight, grid);
+                    fresh_sources.push((e, is_post, sight));
+                }
+                continue;
+            }
+            let entity_los = if is_post { &observation_post_los } else { &los };
             stamp_sight(grid, width, height, e, map, entity_los);
+        }
+        if let Some(cache) = cache {
+            // Merging cached contributions first makes fresh rays skip more visible destinations.
+            for (e, is_post, sight) in fresh_sources {
+                let Some(grid) = self.grids.get_mut(&e.owner) else {
+                    continue;
+                };
+                let entity_los = if is_post { &observation_post_los } else { &los };
+                cache.stamp(e, is_post, sight, map, entity_los, grid);
+            }
+            cache.finish_refresh();
         }
         if let Some(smokes) = smokes {
             smoke_melee::stamp_visibility(&mut self.grids, width, height, store, smokes, map);
@@ -534,116 +569,6 @@ fn world_tile_index(width: u32, height: u32, x: f32, y: f32) -> Option<u32> {
         return None;
     }
     Some(ty as u32 * width + tx as u32)
-}
-
-/// Mark every tile within an entity's sight area as visible.
-fn stamp_sight(
-    grid: &mut [bool],
-    width: u32,
-    height: u32,
-    e: &Entity,
-    map: &Map,
-    los: &LineOfSight<'_>,
-) {
-    let sight_tiles = sight_tiles_at_elevation(map, e.pos_x(), e.pos_y(), e.sight_tiles());
-    if e.is_building() && e.kind != EntityKind::ObservationPost && !e.has_observation_post() {
-        stamp_building_sight(grid, width, height, e, map, sight_tiles, los);
-        return;
-    }
-    stamp_sight_at(grid, width, height, e.pos_x(), e.pos_y(), sight_tiles, los);
-}
-
-fn sight_tiles_at_elevation(map: &Map, x: f32, y: f32, base_sight_tiles: u32) -> u32 {
-    if base_sight_tiles == 0 {
-        return 0;
-    }
-    let (tx, ty) = map.tile_of(x, y);
-    let elevation = map.elevation.get(map.index(tx, ty)).copied().unwrap_or(0);
-    base_sight_tiles.saturating_add(elevation_sight_bonus_tiles(elevation))
-}
-
-fn stamp_building_sight(
-    grid: &mut [bool],
-    width: u32,
-    height: u32,
-    e: &Entity,
-    map: &Map,
-    sight_tiles: u32,
-    los: &LineOfSight<'_>,
-) {
-    let r = sight_tiles as i32;
-    if r <= 0 {
-        return;
-    }
-    let footprint = building_footprint(map, e);
-    for (origin_tx, origin_ty) in footprint {
-        if origin_tx >= width || origin_ty >= height {
-            continue;
-        }
-        let origin = map.tile_center(origin_tx, origin_ty);
-        for dy in -r..=r {
-            for dx in -r..=r {
-                let tx = origin_tx as i32 + dx;
-                let ty = origin_ty as i32 + dy;
-                if tx < 0 || ty < 0 || tx as u32 >= width || ty as u32 >= height {
-                    continue;
-                }
-                let index = (ty as u32 * width + tx as u32) as usize;
-                // Sight stamping only adds to this union. An earlier footprint/source already
-                // proved visible cells, so another ray cannot change their final value.
-                if grid.get(index).copied().unwrap_or(false) {
-                    continue;
-                }
-                if !los.tile_visible_from_world(origin, (tx as u32, ty as u32)) {
-                    continue;
-                }
-                if let Some(visible) = grid.get_mut(index) {
-                    *visible = true;
-                }
-            }
-        }
-    }
-}
-
-fn stamp_sight_at(
-    grid: &mut [bool],
-    width: u32,
-    height: u32,
-    x: f32,
-    y: f32,
-    sight_tiles: u32,
-    los: &LineOfSight<'_>,
-) {
-    let r = sight_tiles as i32;
-    if r <= 0 {
-        return;
-    }
-    let ts = config::TILE_SIZE as f32;
-    let cx = (x / ts).floor() as i32;
-    let cy = (y / ts).floor() as i32;
-    let r2 = r * r;
-    for dy in -r..=r {
-        for dx in -r..=r {
-            if dx * dx + dy * dy > r2 {
-                continue;
-            }
-            let tx = cx + dx;
-            let ty = cy + dy;
-            if tx < 0 || ty < 0 || tx as u32 >= width || ty as u32 >= height {
-                continue;
-            }
-            let index = (ty as u32 * width + tx as u32) as usize;
-            if grid.get(index).copied().unwrap_or(false) {
-                continue;
-            }
-            if !los.tile_visible_from_world((x, y), (tx as u32, ty as u32)) {
-                continue;
-            }
-            if let Some(visible) = grid.get_mut(index) {
-                *visible = true;
-            }
-        }
-    }
 }
 
 struct BuildingLosMask {
