@@ -186,6 +186,12 @@ pub(crate) struct TrapBreach {
     defending: bool,
     /// Tanks told to hold where they stand since they last moved.
     held: BTreeSet<u32>,
+    /// `brroom` (Jeff's AI V1.1, testing, off): only traps with room to work them.
+    room: bool,
+    /// This breach has formed a concave or manned shooting posts.
+    worked: bool,
+    /// This decision found no trap to work on.
+    idle_pick: bool,
     /// This decision's trace notes.
     pub(super) notes: Vec<String>,
 }
@@ -288,12 +294,14 @@ pub(super) fn plan_live(
     };
     let min_own = param("brmin") as usize;
     let odds = param("brodds");
+    let room = param("brroom") > 0.0;
     let enemy_value = if odds > 0.0 {
         jeff_v1_1::push::remembered_army(memory) as f32
     } else {
         0.0
     };
     let breach = &mut memory.trap_breach;
+    breach.room = room;
     let owned_ok = |id: &u32| {
         observation
             .owned
@@ -360,6 +368,35 @@ pub(super) fn plan_live(
             || !workable
         {
             return;
+        }
+        // `brroom`: no start without a trap that can be worked now, so the push is not reset
+        // for a breach that would only park its Tanks before the line.
+        if breach.room {
+            let from = group_center(&spare);
+            let b: &TrapBreach = breach;
+            let any_room = lines.iter().flatten().any(|id| {
+                b.traps.get(id).is_some_and(|pos| {
+                    let p = world(*pos);
+                    (b.superior || !on_enemy_half(&route, p))
+                        && has_room(
+                            observation,
+                            map_analysis,
+                            b,
+                            (&lines, &route, &enemy_tanks, &zones),
+                            from,
+                            p,
+                        )
+                })
+            });
+            if !any_room {
+                if tick % 300 < 9 {
+                    breach
+                        .notes
+                        .push("start held: no trap with room to work".to_string());
+                }
+                return;
+            }
+            breach.worked = false;
         }
         breach.notes.push(format!(
             "start: {} trap lines across the route, {} traps",
@@ -683,7 +720,19 @@ fn run(
                     &tanks,
                     (&mut moved, &mut attacked),
                 );
-                if tick.saturating_sub(breach.last_progress) >= STALL_TICKS {
+                if breach.room && breach.idle_pick && !breach.worked {
+                    // `brroom`: nothing to work and nothing worked yet: the Tanks go back to the
+                    // push instead of waiting where the last look sent them.
+                    breach
+                        .notes
+                        .push("no trap with room to work: hands the Tanks back".to_string());
+                    breach.stalled_at = Some(tick);
+                    let units: Vec<u32> = tanks.iter().map(|tank| tank.id).collect();
+                    set_phase(breach, Phase::Done, tick);
+                    if !units.is_empty() {
+                        intents.push(AiIntent::Assemble { units });
+                    }
+                } else if tick.saturating_sub(breach.last_progress) >= STALL_TICKS {
                     breach
                         .notes
                         .push("no trap safe to shoot for long: hands the Tanks back".to_string());
@@ -769,6 +818,7 @@ fn clear_step(
 ) {
     let tick = observation.tick;
     let ts = observation.map.tile_size as f32;
+    breach.idle_pick = false;
     breach
         .skipped
         .retain(|_, since| tick.saturating_sub(*since) < SKIP_TICKS);
@@ -810,6 +860,7 @@ fn clear_step(
             tanks,
             &standing,
         ) else {
+            breach.idle_pick = true;
             return;
         };
         breach.notes.push(format!("target trap {pick}"));
@@ -837,6 +888,25 @@ fn clear_step(
 
     match breach.stage {
         Stage::Look => {
+            // `brroom`: a trap with no room to work it is passed over before any Tank moves; the
+            // Tanks used to be sent to `rest` first and left there.
+            if breach.room
+                && !has_room(
+                    observation,
+                    map_analysis,
+                    breach,
+                    (lines, route, enemy_tanks, zones),
+                    group_center(tanks),
+                    trap,
+                )
+            {
+                breach
+                    .notes
+                    .push(format!("trap {target}: no room to work it, passed over unmoved"));
+                breach.skipped.insert(target, tick);
+                breach.target = None;
+                return;
+            }
             // The Scout Car looks from just inside its sight, so a parked army behind the trap is
             // known before any Tank stands within its reach.
             let peek = (
@@ -921,7 +991,9 @@ fn clear_step(
                     .notes
                     .push(format!("trap {target} contested: forming the concave"));
                 breach.stage = Stage::Form;
+                breach.worked = true;
             } else {
+                breach.worked = true;
                 assign_posts(breach, tanks, &posts);
                 breach.notes.push(format!(
                     "trap {target} clear of enemies: {} posts",
@@ -1110,6 +1182,48 @@ fn pick_target(
 
 /// How far volley posts keep from known enemy Tanks: out of every charged Tank's reach, unless
 /// Jeff is ahead.
+/// `brroom`: whether `trap` can be worked now: on Jeff's half from posts out of every known enemy
+/// Tank's reach, or by a volley (a concave reachable from `from`, and firing posts). Without one
+/// the Look stage parked every Tank 21 tiles before the line (in front of Pressure's natural on
+/// Doppelganger) and left it there.
+fn has_room(
+    observation: &AiObservation,
+    map_analysis: Option<&AiMapAnalysis>,
+    breach: &TrapBreach,
+    (_, route, enemy_tanks, zones): Field<'_>,
+    from: Option<(f32, f32)>,
+    trap: (f32, f32),
+) -> bool {
+    let ts = observation.map.tile_size as f32;
+    let standing: Vec<(f32, f32)> = breach.traps.values().map(|t| world(*t)).collect();
+    if !on_enemy_half(route, trap)
+        && !safe_posts(
+            observation,
+            map_analysis,
+            route,
+            enemy_tanks,
+            zones,
+            &standing,
+            trap,
+        )
+        .is_empty()
+    {
+        return true;
+    }
+    let back = back_direction(route, trap, ts);
+    !concave_posts(observation, map_analysis, trap, back, &standing, enemy_tanks, from).is_empty()
+        && !fire_posts(
+            observation,
+            map_analysis,
+            trap,
+            back,
+            &standing,
+            (enemy_tanks, volley_clearance(breach)),
+            ts,
+        )
+        .is_empty()
+}
+
 fn volley_clearance(breach: &TrapBreach) -> f32 {
     if breach.superior {
         FIRE_AHEAD_CLEARANCE_TILES
