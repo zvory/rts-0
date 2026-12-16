@@ -221,16 +221,30 @@ impl Fog {
         }
 
         let building_mask = BuildingLosMask::new(store, map);
+        // All sight rays in this pass use the same canonical concealment tiles.
+        let concealment_mask = (!map.concealment_tiles.is_empty()).then(|| {
+            let mut mask = vec![false; map.width.saturating_mul(map.height) as usize];
+            for &(x, y) in &map.concealment_tiles {
+                if x < map.width && y < map.height {
+                    if let Some(concealed) = mask.get_mut(map.index(x, y)) {
+                        *concealed = true;
+                    }
+                }
+            }
+            mask
+        });
         let los = match smokes {
             Some(smokes) => {
                 LineOfSight::with_smoke_and_building_blockers(map, smokes, &building_mask.blockers)
             }
             None => LineOfSight::with_building_blockers(map, &building_mask.blockers),
-        };
+        }
+        .with_concealment_mask(concealment_mask.as_deref());
         let observation_post_los = match smokes {
             Some(smokes) => LineOfSight::with_smoke(map, smokes),
             None => LineOfSight::new(map),
-        };
+        }
+        .with_concealment_mask(concealment_mask.as_deref());
         for e in store.iter() {
             if e.owner == 0 {
                 continue; // neutral world entities do not grant player vision

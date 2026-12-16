@@ -270,7 +270,7 @@ fn game_checkpoint_round_trip_preserves_marks_and_discovery_revisions() {
             source.weapon_facing(),
         )
         .unwrap();
-    game.refresh_ground_decal_memory(&[1, 2]);
+    game.refresh_terrain_memories(&[1, 2]);
     let before_player = game.ground_decals_for_player(1, 0);
     let before_full = game.ground_decals_for_observer(&ObserverView::Omniscient, 0);
     assert_eq!(before_player.1.len(), 1);

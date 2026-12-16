@@ -16,6 +16,7 @@ pub(crate) struct LineOfSight<'a> {
     map: &'a Map,
     smokes: Option<&'a SmokeCloudStore>,
     building_blockers: Option<&'a [bool]>,
+    concealment_mask: Option<&'a [bool]>,
     static_blockers: bool,
 }
 
@@ -32,6 +33,7 @@ impl<'a> LineOfSight<'a> {
             map,
             smokes: None,
             building_blockers: None,
+            concealment_mask: None,
             static_blockers: true,
         }
     }
@@ -41,6 +43,7 @@ impl<'a> LineOfSight<'a> {
             map,
             smokes: Some(smokes),
             building_blockers: None,
+            concealment_mask: None,
             static_blockers: true,
         }
     }
@@ -50,6 +53,7 @@ impl<'a> LineOfSight<'a> {
             map,
             smokes: Some(smokes),
             building_blockers: None,
+            concealment_mask: None,
             static_blockers: false,
         }
     }
@@ -59,6 +63,7 @@ impl<'a> LineOfSight<'a> {
             map,
             smokes: None,
             building_blockers: Some(building_blockers),
+            concealment_mask: None,
             static_blockers: true,
         }
     }
@@ -72,8 +77,14 @@ impl<'a> LineOfSight<'a> {
             map,
             smokes: Some(smokes),
             building_blockers: Some(building_blockers),
+            concealment_mask: None,
             static_blockers: true,
         }
+    }
+
+    pub(in crate::game) fn with_concealment_mask(mut self, mask: Option<&'a [bool]>) -> Self {
+        self.concealment_mask = mask;
+        self
     }
 
     /// True when no opaque terrain lies on the segment between two world-pixel points.
@@ -155,7 +166,7 @@ impl<'a> LineOfSight<'a> {
         let mut t_max_x = first_boundary_t(x0, tx, dx, step_x);
         let mut t_max_y = first_boundary_t(y0, ty, dy, step_y);
         let mut concealment_tiles = 0u32;
-        let mut was_in_forest = self.map.is_concealment_tile(start.0, start.1);
+        let mut was_in_forest = self.is_concealment_tile(start);
         let mut entered_forest_from_open = false;
         let t_delta_x = if step_x == 0 {
             f32::INFINITY
@@ -199,7 +210,7 @@ impl<'a> LineOfSight<'a> {
             if step == RaycastStep::Blocked {
                 return false;
             }
-            let in_forest = self.map.is_concealment_tile(tx as u32, ty as u32);
+            let in_forest = self.is_concealment_tile((tx as u32, ty as u32));
             if in_forest {
                 entered_forest_from_open |= !was_in_forest;
                 concealment_tiles = concealment_tiles.saturating_add(1);
@@ -238,6 +249,14 @@ impl<'a> LineOfSight<'a> {
             RaycastStep::Blocked
         } else {
             RaycastStep::Clear
+        }
+    }
+
+    #[inline]
+    fn is_concealment_tile(&self, (x, y): (u32, u32)) -> bool {
+        match self.concealment_mask {
+            Some(mask) => mask.get(self.map.index(x, y)).copied().unwrap_or(false),
+            None => self.map.is_concealment_tile(x, y),
         }
     }
 
