@@ -74,6 +74,15 @@ fn turn_gap() -> u32 {
 fn float_steel() -> u32 {
     param("atfloat", 0.0).max(0.0) as u32
 }
+/// `atoil` (on): the Steelworks and each gun wait for a bank that covers a Tank besides.
+fn float_only() -> bool {
+    param("atoil", 1.0) > 0.0
+}
+/// `athome` (on): the battery stands behind the front one of the two Depots nearest the main,
+/// not at a far base (on Classic the guns walked to a third base and died on the way).
+fn home_only() -> bool {
+    param("athome", 1.0) > 0.0
+}
 
 pub(in crate::ai_core::decision) fn active(profile_id: &str) -> bool {
     is_jeff_v1_1(profile_id) && param("atbat", 0.0) > 0.0
@@ -138,9 +147,18 @@ pub(in crate::ai_core::decision) fn wants_works(
         return false;
     }
     let (works_steel, works_oil) = rts_rules::economy::cost(EntityKind::Steelworks);
-    let (tank_steel, _) = rts_rules::economy::cost(EntityKind::Tank);
-    observation.economy.steel >= works_steel + tank_steel + float_steel()
-        && observation.economy.oil >= works_oil
+    let factories = facts.production_buildings(EntityKind::Factory);
+    (!float_only() || factories.iter().all(|factory| factory.queue_len > 0))
+        && float_covers(observation, works_steel + float_steel(), works_oil)
+}
+
+/// Whether the bank covers `steel`/`oil` and, under `atoil` (on), a Tank besides: the battery is
+/// paid from a float. Against Pressure AI a Steel-only rule spent the Oil of the next Tanks: Tanks
+/// 5-8 came 25-50 s later and the main fell at 8:46 instead of 12:03 (The River).
+fn float_covers(observation: &AiObservation, steel: u32, oil: u32) -> bool {
+    let (tank_steel, tank_oil) = rts_rules::economy::cost(EntityKind::Tank);
+    let (tank_steel, tank_oil) = if float_only() { (tank_steel, tank_oil) } else { (0, 0) };
+    observation.economy.steel >= steel + tank_steel && observation.economy.oil >= oil + tank_oil
 }
 
 fn own_tanks(observation: &AiObservation) -> usize {
@@ -173,9 +191,22 @@ pub(in crate::ai_core::decision) fn train(
     }
     let state = &memory.jeff_v1_1.at_guns;
     let queued = queued_guns(observation);
-    let have = state.guns.len() + queued;
+    // Counted from the units, not the battery's list: a gun finished since the last decision is
+    // not on it yet (the first games trained a third gun that way).
+    let alive: Vec<u32> = observation
+        .owned
+        .iter()
+        .filter(|u| u.kind == EntityKind::AntiTankGun && u.is_complete && u.hp > 0)
+        .map(|u| u.id)
+        .collect();
+    let unlisted = alive.iter().filter(|id| !state.guns.contains_key(id)).count() as u32;
+    let have = alive.len() + queued;
     let target = guns().min(own_tanks(observation));
-    if have >= target || state.adopted + queued as u32 >= max_trained() {
+    let (gun_steel, gun_oil) = rts_rules::economy::cost(EntityKind::AntiTankGun);
+    if have >= target
+        || state.adopted + unlisted + queued as u32 >= max_trained()
+        || !float_covers(observation, gun_steel, gun_oil)
+    {
         return;
     }
     let _ = actions::train_units(
@@ -299,10 +330,21 @@ pub(in crate::ai_core::decision) fn finish(
         state.tank_seen = Some(tick);
     }
     // The battery's post: behind the front Depot, across the enemy's walk in.
-    let front = observation
+    let mut depots: Vec<&AiEntitySummary> = observation
         .owned
         .iter()
         .filter(|u| u.kind == EntityKind::ResourceDepot && u.is_complete && u.hp > 0)
+        .collect();
+    if home_only() {
+        depots.sort_by(|a, b| {
+            dist2(a.x, a.y, main.0, main.1)
+                .total_cmp(&dist2(b.x, b.y, main.0, main.1))
+                .then(a.id.cmp(&b.id))
+        });
+        depots.truncate(2);
+    }
+    let front = depots
+        .into_iter()
         .min_by_key(|u| (field_at(&state, (u.x, u.y), ts), u.id));
     state.centre = None;
     state.face = None;
