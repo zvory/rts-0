@@ -857,13 +857,13 @@ RNG replacement, replay checksums, and platform replay parity tests are outside 
 
 ### 3.2 Concurrency model
 - One tokio task per **room** owns its `Game` and runs the tick loop (`tokio::time::interval`). Room registry handles carry per-room identity tokens; registry disposal removes only the matching identity and signals that room task to shut down.
-- The local `RTS_ASYNC_AI=1` prototype gives each live AI seat one worker for its controller, including
+- By default, each live AI seat gets one worker for its controller, including
   worker retreats. The room publishes owned fog-filtered observations after committing ticks and
   polls for completed orders before advancing. One replaceable observation and a bounded completion
   channel limit backlogs. Workers submit a batch only when they have orders or chat to deliver.
   Workers cannot access `Game`. The room applies their orders through normal
-  validation and records application ticks in replays. Without the flag, the room runs the synchronous
-  driver. With performance tracing on, `async_ai_summary` logs cumulative submitted batches received
+  validation and records application ticks in replays. Set `RTS_ASYNC_AI=0` to run the synchronous
+  driver for diagnostics. With performance tracing on, `async_ai_summary` logs cumulative submitted batches received
   by the room, their planner time, and command age from observation to application every 300 ticks
   and at match finish.
 - Each **connection** is a task with an `mpsc::Sender<ServerMessage>` for reliable server messages

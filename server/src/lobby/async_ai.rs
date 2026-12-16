@@ -44,6 +44,8 @@ struct Inbox {
 
 struct AiWorker {
     player_id: u32,
+    #[cfg(test)]
+    profile_id: &'static str,
     inbox: Arc<Inbox>,
     thread: Thread,
     completed: Receiver<Completed>,
@@ -53,6 +55,8 @@ struct AiWorker {
 impl AiWorker {
     fn start(controller: AiController) -> io::Result<Self> {
         let player_id = controller.player_id();
+        #[cfg(test)]
+        let profile_id = controller.profile_id();
         let (sender, completed) = mpsc::sync_channel(1);
         let inbox = Arc::new(Inbox::default());
         let compute_inbox = inbox.clone();
@@ -63,6 +67,8 @@ impl AiWorker {
         // finish on its own thread, without delaying teardown or a new match on the room task.
         Ok(Self {
             player_id,
+            #[cfg(test)]
+            profile_id,
             inbox,
             thread: handle.thread().clone(),
             completed,
@@ -136,7 +142,7 @@ fn run_worker(mut controller: AiController, inbox: Arc<Inbox>, sender: SyncSende
 
 impl AsyncAi {
     pub(super) fn enabled() -> bool {
-        std::env::var("RTS_ASYNC_AI").as_deref() == Ok("1")
+        std::env::var("RTS_ASYNC_AI").as_deref() != Ok("0")
     }
 
     pub(super) fn configure(
@@ -160,7 +166,7 @@ impl AsyncAi {
         }
     }
 
-    fn start(controllers: Vec<AiController>, policy: AiAlivePolicy) -> io::Result<Self> {
+    pub(super) fn start(controllers: Vec<AiController>, policy: AiAlivePolicy) -> io::Result<Self> {
         let workers = controllers
             .into_iter()
             .map(AiWorker::start)
@@ -170,6 +176,11 @@ impl AsyncAi {
             stats: AsyncAiStats::default(),
             policy,
         })
+    }
+
+    #[cfg(test)]
+    pub(super) fn profiles(&self) -> impl Iterator<Item = &'static str> + '_ {
+        self.workers.iter().map(|worker| worker.profile_id)
     }
 
     /// Capture fog-filtered inputs after a committed tick, or once at launch for tick zero.
@@ -418,6 +429,7 @@ mod tests {
             stats: AsyncAiStats::default(),
             workers: vec![AiWorker {
                 player_id: 1,
+                profile_id: rts_ai::DEFAULT_LIVE_PROFILE_ID,
                 inbox: Arc::new(Inbox::default()),
                 thread: thread::current(),
                 completed,

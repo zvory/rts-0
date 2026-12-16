@@ -9,6 +9,17 @@ fn ai_slot_names(task: &RoomTask) -> Vec<String> {
     task.ai_slot_display_names()
 }
 
+fn launched_ai_profiles(task: &RoomTask) -> Vec<&'static str> {
+    if let Some(ai) = &task.async_ai {
+        ai.profiles().collect()
+    } else {
+        task.ai_controllers
+            .iter()
+            .map(rts_ai::AiController::profile_id)
+            .collect()
+    }
+}
+
 #[test]
 fn paused_replay_viewer_does_not_advance_on_scheduled_tick() {
     let players = replay_test_players(2);
@@ -243,8 +254,7 @@ fn player_lobby_replaces_internal_ai_profile_with_supported_opponent() {
 
         task.start_match();
 
-        assert_eq!(task.ai_controllers.len(), 1);
-        assert_eq!(task.ai_controllers[0].profile_id(), "jeffs_ai_v1_1");
+        assert_eq!(launched_ai_profiles(&task), ["jeffs_ai_v1_1"]);
     }
 }
 
@@ -270,8 +280,7 @@ fn player_lobby_launches_jeffs_ai_as_a_supported_opponent() {
 
     task.start_match();
 
-    assert_eq!(task.ai_controllers.len(), 1);
-    assert_eq!(task.ai_controllers[0].profile_id(), "jeffs_ai_v1_1");
+    assert_eq!(launched_ai_profiles(&task), ["jeffs_ai_v1_1"]);
 }
 
 #[test]
@@ -300,8 +309,7 @@ fn player_lobby_launches_jeffs_cult_as_cultivators() {
 
     task.start_match();
 
-    assert_eq!(task.ai_controllers.len(), 1);
-    assert_eq!(task.ai_controllers[0].profile_id(), "jeffs_cult");
+    assert_eq!(launched_ai_profiles(&task), ["jeffs_cult"]);
 }
 
 #[test]
@@ -332,8 +340,7 @@ fn player_lobby_cannot_select_jeffs_ai_v1_0() {
 
     task.start_match();
 
-    assert_eq!(task.ai_controllers.len(), 1);
-    assert_eq!(task.ai_controllers[0].profile_id(), "jeffs_ai_v1_1");
+    assert_eq!(launched_ai_profiles(&task), ["jeffs_ai_v1_1"]);
 }
 
 #[test]
@@ -355,7 +362,7 @@ fn match_start_cannot_launch_internal_ai_profile_against_human() {
     task.start_match();
 
     assert_eq!(task.ai_players[0].profile_id, "jeffs_ai_v1_1");
-    assert_eq!(task.ai_controllers[0].profile_id(), "jeffs_ai_v1_1");
+    assert_eq!(launched_ai_profiles(&task), ["jeffs_ai_v1_1"]);
 }
 
 #[test]
@@ -377,13 +384,7 @@ fn internal_ai_profiles_remain_available_to_observer_only_sessions() {
     assert_eq!(ai_slot_names(&task), vec!["AI 2.1", "AI Turtle"]);
 
     task.start_match();
-    assert_eq!(
-        task.ai_controllers
-            .iter()
-            .map(|controller| controller.profile_id())
-            .collect::<Vec<_>>(),
-        vec!["ai_2_1", "ai_turtle"]
-    );
+    assert_eq!(launched_ai_profiles(&task), ["ai_2_1", "ai_turtle"]);
 }
 
 #[test]
@@ -1367,8 +1368,10 @@ fn replay_phase_ignores_gameplay_commands() {
 
 #[test]
 fn ai_decision_all_chat_reaches_players_spectators_and_replay() {
+    use crate::lobby::async_ai::AsyncAi;
     use crate::protocol::{ChatChannel, ChatScope};
     use rts_ai::sdk::{AiActions, AiChatTag, AiFrame, AiStrategy};
+    use rts_ai::{AiAlivePolicy, AiController};
     struct Announcer;
     impl AiStrategy for Announcer {
         fn step(&mut self, _: &AiFrame, actions: &mut AiActions) {
@@ -1388,15 +1391,21 @@ fn ai_decision_all_chat_reaches_players_spectators_and_replay() {
     task.host_id = Some(10_001);
     task.on_add_ai(10_001, Some(2), Some("eco_ai".into()));
     task.start_match();
-    let ai_id = task.ai_controllers.first().unwrap().player_id();
-    task.ai_controllers = vec![rts_ai::AiController::with_strategy(
-        ai_id,
-        Box::new(Announcer),
-    )];
+    let ai_id = task.ai_players[0].id;
+    let controller = AiController::with_strategy(ai_id, Box::new(Announcer));
+    let mut ai = AsyncAi::start(vec![controller], AiAlivePolicy::Normal).unwrap();
+    let Phase::InGame(game) = &task.phase else {
+        panic!("expected live game");
+    };
+    ai.observe(game);
+    task.async_ai = Some(ai);
+    task.ai_controllers.clear();
     while human.reliable_rx.try_recv().is_ok() {}
     while spectator.reliable_rx.try_recv().is_ok() {}
-    for _ in 0..10 {
+    let deadline = TokioInstant::now() + Duration::from_secs(3);
+    while task.match_chat_log.is_empty() && TokioInstant::now() < deadline {
         task.on_tick(TokioInstant::now());
+        std::thread::sleep(Duration::from_millis(1));
     }
     let sender_name = match &task.phase {
         Phase::InGame(game) => {
@@ -1422,13 +1431,14 @@ fn ai_decision_all_chat_reaches_players_spectators_and_replay() {
     let Phase::InGame(game) = &task.phase else {
         panic!("expected game")
     };
+    let end_tick = game.tick_count();
     let artifact = task
         .finalize_replay_artifact(game, None, game.scores(), None)
         .unwrap();
     assert_eq!(artifact.chat_log, task.match_chat_log);
     let mut replay = ReplaySession::new(artifact).unwrap();
     let mut played = Vec::new();
-    while replay.current_tick() < 10 {
+    while replay.current_tick() < end_tick {
         replay.enqueue_for_current_tick().unwrap();
         replay.tick(None);
         played.extend(replay.take_chat_through_current_tick());
