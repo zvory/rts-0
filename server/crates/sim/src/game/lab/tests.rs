@@ -63,6 +63,8 @@ fn map_draft() -> LabMapDraft {
             y: 32,
             steel_patches: 7,
             oil_patches: 2,
+            golden_steel_patches: 0,
+            golden_oil_patches: 0,
         }],
         concealment_tiles: Vec::new(),
         no_vehicle_tiles: Vec::new(),
@@ -178,6 +180,8 @@ fn lab_map_draft_rejects_duplicate_base_resource_records() {
         y: 32,
         steel_patches: 8,
         oil_patches: 1,
+        golden_steel_patches: 0,
+        golden_oil_patches: 0,
     });
 
     let error = game

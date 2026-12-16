@@ -263,73 +263,78 @@ fn direct_gatherer_cannot_share_a_steel_patch_with_an_extractor() {
 
 #[test]
 fn completed_pump_jack_mines_overlapping_oil_at_worker_rate() {
-    let map = flat_map(24);
-    let mut entities = EntityStore::new();
-    let (pump_x, pump_y) = footprint_center(&map, EntityKind::PumpJack, 4, 4);
-    let oil = entities
-        .spawn_node(EntityKind::Oil, pump_x, pump_y)
-        .expect("oil node should spawn");
-    entities
-        .spawn_building(1, EntityKind::PumpJack, pump_x, pump_y, true)
-        .expect("pump jack should spawn");
-    spawn_completed_mining_anchor(&mut entities, 1, pump_x, pump_y);
-    let teams = team_relations(&[(1, 1)]);
-    let oil_before = entities
-        .get(oil)
-        .and_then(|node| node.remaining())
-        .expect("oil node remaining");
+    for golden in [false, true] {
+        let load = config::OIL_LOAD * if golden { 2 } else { 1 };
+        let map = flat_map(24);
+        let mut entities = EntityStore::new();
+        let (pump_x, pump_y) = footprint_center(&map, EntityKind::PumpJack, 4, 4);
+        let oil = entities
+            .spawn_base_node(EntityKind::Oil, pump_x, pump_y, golden)
+            .expect("oil node should spawn");
+        entities
+            .spawn_building(1, EntityKind::PumpJack, pump_x, pump_y, true)
+            .expect("pump jack should spawn");
+        spawn_completed_mining_anchor(&mut entities, 1, pump_x, pump_y);
+        let teams = team_relations(&[(1, 1)]);
+        let oil_before = entities
+            .get(oil)
+            .and_then(|node| node.remaining())
+            .expect("oil node remaining");
 
-    let mut payouts = Vec::new();
+        let mut payouts = Vec::new();
 
-    for _ in 0..config::HARVEST_TICKS {
-        payouts.extend(pump_jack::tick(&mut entities, &teams));
+        for _ in 0..config::HARVEST_TICKS {
+            payouts.extend(pump_jack::tick(&mut entities, &teams));
+        }
+
+        assert_eq!(payouts.len(), 1);
+        assert_eq!(payouts[0].owner, 1);
+        assert_eq!(
+            payouts[0].amount, load,
+            "Pump Jack should pay the same oil load as one worker harvest"
+        );
+        assert_eq!(
+            entities.get(oil).and_then(|node| node.remaining()),
+            Some(oil_before - load),
+            "Pump Jack income should deplete the oil node by the paid amount"
+        );
     }
-
-    assert_eq!(payouts.len(), 1);
-    assert_eq!(payouts[0].owner, 1);
-    assert_eq!(
-        payouts[0].amount,
-        config::OIL_LOAD,
-        "Pump Jack should pay the same oil load as one worker harvest"
-    );
-    assert_eq!(
-        entities.get(oil).and_then(|node| node.remaining()),
-        Some(oil_before - config::OIL_LOAD),
-        "Pump Jack income should deplete the oil node by the paid amount"
-    );
 }
 
 #[test]
 fn completed_steel_mine_mines_overlapping_steel_at_extractor_rate() {
-    let map = flat_map(24);
-    let mut entities = EntityStore::new();
-    let (mine_x, mine_y) = footprint_center(&map, EntityKind::SteelMine, 4, 4);
-    let steel = entities
-        .spawn_node(EntityKind::Steel, mine_x, mine_y)
-        .expect("steel node should spawn");
-    entities
-        .spawn_building(1, EntityKind::SteelMine, mine_x, mine_y, true)
-        .expect("steel mine should spawn");
-    spawn_completed_mining_anchor(&mut entities, 1, mine_x, mine_y);
-    let teams = team_relations(&[(1, 1)]);
-    let steel_before = entities
-        .get(steel)
-        .and_then(|node| node.remaining())
-        .expect("steel node remaining");
+    for golden in [false, true] {
+        let load = config::STEEL_LOAD * if golden { 2 } else { 1 };
+        let map = flat_map(24);
+        let mut entities = EntityStore::new();
+        let (mine_x, mine_y) = footprint_center(&map, EntityKind::SteelMine, 4, 4);
+        let steel = entities
+            .spawn_base_node(EntityKind::Steel, mine_x, mine_y, golden)
+            .expect("steel node should spawn");
+        entities
+            .spawn_building(1, EntityKind::SteelMine, mine_x, mine_y, true)
+            .expect("steel mine should spawn");
+        spawn_completed_mining_anchor(&mut entities, 1, mine_x, mine_y);
+        let teams = team_relations(&[(1, 1)]);
+        let steel_before = entities
+            .get(steel)
+            .and_then(|node| node.remaining())
+            .expect("steel node remaining");
 
-    let mut payouts = Vec::new();
-    for _ in 0..config::HARVEST_TICKS {
-        payouts.extend(pump_jack::tick(&mut entities, &teams));
+        let mut payouts = Vec::new();
+        for _ in 0..config::HARVEST_TICKS {
+            payouts.extend(pump_jack::tick(&mut entities, &teams));
+        }
+
+        assert_eq!(payouts.len(), 1);
+        assert_eq!(payouts[0].owner, 1);
+        assert_eq!(payouts[0].kind, EntityKind::Steel);
+        assert_eq!(payouts[0].amount, load);
+        assert_eq!(
+            entities.get(steel).and_then(|node| node.remaining()),
+            Some(steel_before - load)
+        );
     }
-
-    assert_eq!(payouts.len(), 1);
-    assert_eq!(payouts[0].owner, 1);
-    assert_eq!(payouts[0].kind, EntityKind::Steel);
-    assert_eq!(payouts[0].amount, config::STEEL_LOAD);
-    assert_eq!(
-        entities.get(steel).and_then(|node| node.remaining()),
-        Some(steel_before - config::STEEL_LOAD)
-    );
 }
 
 #[test]

@@ -360,7 +360,7 @@ fn gather_harvesting(
     let load_cap = gather_load_cap(gatherer_kind, node_kind_amount.0);
     let taken = entities
         .get_mut(node)
-        .map(|n| n.harvest_resources(load_cap))
+        .map(|n| n.harvest_cycle(load_cap))
         .unwrap_or(0);
 
     if taken > 0 {

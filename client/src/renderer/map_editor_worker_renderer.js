@@ -260,7 +260,7 @@ export class MapEditorWorkerRenderer {
       if (this.resourcePatches.has(key)) continue;
       const graphic = new PIXI.Graphics();
       graphic.position.set(patch.x, patch.y);
-      drawResourceNodeGraphic(graphic, patch.kind === "oil" ? KIND.OIL : KIND.STEEL);
+      drawResourceNodeGraphic(graphic, patch.kind === "oil" ? KIND.OIL : KIND.STEEL, { golden: patch.golden });
       this.renderer.layers.resources.addChild(graphic);
       this.resourcePatches.set(key, graphic);
     }

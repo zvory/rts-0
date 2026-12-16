@@ -98,8 +98,24 @@ impl EntityStore {
 
     /// Spawn a neutral resource node of `kind` (`steel` | `oil`) at a world position.
     pub fn spawn_node(&mut self, kind: EntityKind, x: f32, y: f32) -> Option<u32> {
-        let e = Entity::new_node(kind, x, y)?;
-        Some(self.insert(e))
+        self.spawn_base_node(kind, x, y, false)
+    }
+
+    pub(in crate::game) fn spawn_base_node(
+        &mut self,
+        kind: EntityKind,
+        x: f32,
+        y: f32,
+        golden: bool,
+    ) -> Option<u32> {
+        let mut entity = Entity::new_node(kind, x, y)?;
+        if let Some(node) = entity.resource_node.as_mut() {
+            node.golden = golden;
+            if golden {
+                node.remaining = node.remaining.saturating_mul(2);
+            }
+        }
+        Some(self.insert(entity))
     }
 
     pub fn get(&self, id: u32) -> Option<&Entity> {

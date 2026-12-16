@@ -20,7 +20,9 @@ export function normalizeDiagnostics(diagnostics) {
 
 export function normalizeResource(node, index) {
   const kind = node.kind === KIND.OIL ? KIND.OIL : KIND.STEEL;
+  const golden = node.golden === true;
   return {
+    golden,
     id: typeof node.id === "number" ? node.id : -(index + 1),
     owner: 0,
     kind,
@@ -29,7 +31,7 @@ export function normalizeResource(node, index) {
     hp: 1,
     maxHp: 1,
     state: "idle",
-    remaining: node.remaining ?? RESOURCE_AMOUNTS[kind] ?? 0,
+    remaining: node.remaining ?? (RESOURCE_AMOUNTS[kind] ?? 0) * (golden ? 2 : 1),
   };
 }
 

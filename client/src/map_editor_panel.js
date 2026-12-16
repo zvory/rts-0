@@ -832,6 +832,15 @@ export class MapEditorPanel {
         }, !addingLocation && !base),
       );
     }
+    if (!addingLocation && resourceBase) {
+      const siteIndex = this.locationContent === "start" ? startBaseIndex : base?.index;
+      section.append(
+        patchCountField("Quality steel patches", resourceBase.goldenSteelPatches, resourceBase.steelPatches,
+          (value) => this.updateBasePatchCount(siteIndex, "goldenSteelPatches", value)),
+        patchCountField("Rich oil patches", resourceBase.goldenOilPatches, resourceBase.oilPatches,
+          (value) => this.updateBasePatchCount(siteIndex, "goldenOilPatches", value)),
+      );
+    }
     return section;
   }
 

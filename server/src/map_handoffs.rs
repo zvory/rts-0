@@ -299,7 +299,9 @@ fn base_sites_match(
                 x == site.x
                     && y == site.y
                     && counts.is_some_and(|counts| {
-                        counts.steel_patches == site.steel_patches
+                        counts.golden_steel_patches == site.golden_steel_patches
+                            && counts.golden_oil_patches == site.golden_oil_patches
+                            && counts.steel_patches == site.steel_patches
                             && counts.oil_patches == site.oil_patches
                     })
             })
@@ -352,6 +354,8 @@ mod tests {
                 y: value["y"].as_u64().expect("y") as u32,
                 steel_patches: value["steelPatches"].as_u64().expect("steel patches") as u32,
                 oil_patches: value["oilPatches"].as_u64().expect("oil patches") as u32,
+                golden_steel_patches: 0,
+                golden_oil_patches: 0,
             })
             .collect();
         CreateMapHandoffRequest {
@@ -568,6 +572,8 @@ mod tests {
                     y: tile.y,
                     steel_patches: 12,
                     oil_patches: 3,
+                    golden_steel_patches: 0,
+                    golden_oil_patches: 0,
                 })
                 .collect(),
             doodads: Vec::new(),

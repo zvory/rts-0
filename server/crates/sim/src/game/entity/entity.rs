@@ -283,6 +283,7 @@ impl Entity {
             construction: None,
             worker: None,
             resource_node: Some(ResourceNodeState {
+                golden: false,
                 remaining: amount,
                 miner: None,
             }),
@@ -1226,6 +1227,15 @@ impl Entity {
 
     pub fn remaining(&self) -> Option<u32> {
         self.resource_node.as_ref().map(|n| n.remaining)
+    }
+
+    pub(crate) fn harvest_cycle(&mut self, load: u32) -> u32 {
+        let multiplier = if self.resource_node.as_ref().is_some_and(|node| node.golden) {
+            2
+        } else {
+            1
+        };
+        self.harvest_resources(load.saturating_mul(multiplier))
     }
 
     pub fn harvest_resources(&mut self, amount: u32) -> u32 {
