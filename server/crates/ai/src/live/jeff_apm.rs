@@ -558,6 +558,7 @@ impl JeffApm {
         // `apmcast`: casts (Jeff's are the Scout Car's Smoke) go out with the Tank orders fighting
         // now instead of waiting behind every Tank and economy order (p50 9 s, p90 26 s).
         let cast_first = param("apmcast", 1.0) > 0.0;
+        let aim_first = param("apmaim", 0.0).max(0.0) as usize;
         let has_tank =|command: &SimCommand, view: &View<'_>| {
             command_units(command).iter().any(|id| {
                 view.frame
@@ -660,6 +661,20 @@ impl JeffApm {
                         (0, _) => 0,
                         (_, 0) => base,
                         _ => 2 * base,
+                    };
+                    // Bench only, `apmaim` (with `apmttier`, off by default): turret aims are the
+                    // Tank orders that wait longest, and leaving them out costs Tanks. 1 = aims go
+                    // ahead of every other Tank order; 2 = ahead of Tank orders of their own tier.
+                    let sub = if aim_first > 0 && tank_tier > 0 && inf_fight == 0 {
+                        let aim = matches!(q.command, SimCommand::PointTanks { .. });
+                        match (aim_first, aim) {
+                            (1, true) => 0,
+                            (1, false) => base + 1,
+                            (_, true) => 2 * base,
+                            (_, false) => 2 * base + 1,
+                        }
+                    } else {
+                        sub
                     };
                     (1, sub)
                 } else if tank_first && base < inf_fight.min(2) {

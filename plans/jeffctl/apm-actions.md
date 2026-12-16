@@ -467,3 +467,22 @@ command for command, so main 39eade0cc does not change play). 24 one-per-opening
   `apmtres` on the 60 s window: infantry fight orders cannot be made to wait for Tanks.
 - What is left on the queue side is the order inside the Tank class itself (aims wait longest and
   matter most), not budget for infantry.
+
+## 15. Aims first inside the Tank class (2026-12-16): screen gain, no mechanism
+
+v219 = v218 + `apmaim` (bench, off; off replays 2 M33 games command for command). 1 = turret aims
+ahead of every other Tank order; 2 = ahead of Tank orders of their own tier. Same 24 games and
+line as section 14, vs C 0.750.
+
+| Arm | Score vs C | Tanks lost 6-12 (far) | Enemy Tanks lost | Aim wait (joining / elsewhere) |
+|---|---|---|---|---|
+| C (M33 waits) | – | 6.50 (2.25) | 21.33 | 0.70 / 0.91 s |
+| `apmaim=1` (AF1) | +0.104 ± 0.080 | 6.63 (2.38) | 21.46 | 0.56 / 0.47 s |
+| `apmaim=2` (AF2) | +0.063 ± 0.076 | 6.58 (1.67) | 22.50 | 0.62 / 0.75 s |
+
+- Aims go out sooner and a little more often (13.8 -> 16.4 a minute), other orders wait a bit
+  longer (away from fights 1.82 -> 2.16 s), and Tank losses do not move.
+- The score gain is the same games every variant wins back here (Chokes s10 p1/p2, Doppelganger
+  s10 p1, s12 p1/p2; F4 and NQ24 flip the same ones): AF1 5 up / 1 down, AF2 3 up / 1 down. On
+  this set J6 also screened +0.125 and was worse on the other 66. Not adopted on the screen alone;
+  the test would be the other 66 games.
