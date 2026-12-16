@@ -116,11 +116,15 @@ fn run_worker(mut controller: AiController, inbox: Arc<Inbox>, sender: SyncSende
             previous_tick,
         );
         previous_tick = Some(observed_tick);
+        let chat = controller.take_chat_messages();
+        if commands.is_empty() && chat.is_empty() {
+            continue;
+        }
         if sender
             .send(Completed {
                 observed_tick,
                 commands,
-                chat: controller.take_chat_messages(),
+                chat,
                 think_us: u64::try_from(think_start.elapsed().as_micros()).unwrap_or(u64::MAX),
             })
             .is_err()
@@ -320,7 +324,7 @@ impl AsyncAiStats {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rts_ai::sdk::{AiActions, AiFrame, AiStrategy};
+    use rts_ai::sdk::{AiActions, AiFrame, AiStrategy, UnitGroup};
     use rts_sim::game::PlayerInit;
     use std::time::Duration;
 
@@ -345,11 +349,19 @@ mod tests {
     }
 
     impl AiStrategy for BlockFirstDecision {
-        fn step(&mut self, frame: &AiFrame, _actions: &mut AiActions) {
+        fn step(&mut self, frame: &AiFrame, actions: &mut AiActions) {
             self.ticks.send(frame.tick()).unwrap();
             if let Some(permit) = self.permit.take() {
                 permit.recv_timeout(TIMEOUT).unwrap();
+                return;
             }
+            let worker = frame
+                .owned()
+                .iter()
+                .find(|unit| unit.kind == EntityKind::Worker)
+                .unwrap();
+            let group = UnitGroup::new([worker.id]).unwrap();
+            actions.hold_position(&group, false).unwrap();
         }
     }
 
@@ -391,6 +403,9 @@ mod tests {
 
         unblock.send(()).unwrap();
         assert_eq!(seen.recv_timeout(TIMEOUT).unwrap(), 20);
+        let first_batch = ai.workers[0].completed.recv_timeout(TIMEOUT).unwrap();
+        assert_eq!(first_batch.observed_tick, 20);
+        assert_eq!(first_batch.commands.len(), 1);
         drop(ai);
         watch_exit.recv_timeout(TIMEOUT).unwrap();
     }
