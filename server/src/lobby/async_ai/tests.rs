@@ -20,6 +20,7 @@ fn game() -> Game {
 struct BlockFirstDecision {
     ticks: mpsc::Sender<u32>,
     permit: Option<Receiver<()>>,
+    finish_order: Receiver<()>,
     exited: mpsc::Sender<()>,
 }
 
@@ -30,6 +31,7 @@ impl AiStrategy for BlockFirstDecision {
             permit.recv_timeout(TIMEOUT).unwrap();
             return;
         }
+        self.finish_order.recv_timeout(TIMEOUT).unwrap();
         let worker = frame
             .owned()
             .iter()
@@ -50,12 +52,14 @@ impl Drop for BlockFirstDecision {
 fn busy_worker_coalesces_input_and_catches_the_missed_decision() {
     let (ticks, seen) = mpsc::channel();
     let (unblock, permit) = mpsc::channel();
+    let (complete, finish_order) = mpsc::channel();
     let (exited, watch_exit) = mpsc::channel();
     let controller = AiController::with_strategy(
         1,
         Box::new(BlockFirstDecision {
             ticks,
             permit: Some(permit),
+            finish_order,
             exited,
         }),
     );
@@ -77,18 +81,37 @@ fn busy_worker_coalesces_input_and_catches_the_missed_decision() {
     assert_eq!(game.tick_count(), 20);
 
     unblock.send(()).unwrap();
-    assert_eq!(seen.recv_timeout(TIMEOUT).unwrap(), 20);
+    let deadline = Instant::now() + TIMEOUT;
+    while ai.workers[0].inbox.think_ns.load(Ordering::Relaxed) == 0 {
+        assert!(Instant::now() < deadline, "empty decision was not charged");
+        thread::yield_now();
+    }
+    // The first worker call can include controller initialization. If it spends the bank,
+    // wait for the actual recorded debt to refill before expecting the next decision.
+    while !ai.workers[0]
+        .inbox
+        .state
+        .lock()
+        .unwrap()
+        .budget
+        .can_observe()
+    {
+        game.tick();
+        ai.observe(&game);
+    }
+    let observed_tick = game.tick_count();
+    assert_eq!(seen.recv_timeout(TIMEOUT).unwrap(), observed_tick);
+    complete.send(()).unwrap();
     let first_batch = ai.workers[0].completed.recv_timeout(TIMEOUT).unwrap();
-    assert_eq!(first_batch.observed_tick, 20);
+    assert_eq!(first_batch.observed_tick, observed_tick);
     assert_eq!(first_batch.commands.len(), 1);
     drop(ai);
     watch_exit.recv_timeout(TIMEOUT).unwrap();
 }
 
-#[test]
-fn completed_orders_use_authoritative_tick_and_defeated_orders_are_discarded() {
+fn manual_ai() -> (SyncSender<Completed>, AsyncAi) {
     let (sender, completed) = mpsc::sync_channel(1);
-    let mut ai = AsyncAi {
+    let ai = AsyncAi {
         policy: AiAlivePolicy::Normal,
         stats: AsyncAiStats::default(),
         workers: vec![AiWorker {
@@ -100,6 +123,37 @@ fn completed_orders_use_authoritative_tick_and_defeated_orders_are_discarded() {
             disconnected: false,
         }],
     };
+    (sender, ai)
+}
+
+#[test]
+fn cpu_debt_discards_a_pending_view_and_resumes_from_the_current_tick() {
+    let (_sender, mut ai) = manual_ai();
+    let mut game = game();
+    for _ in 0..8 {
+        game.tick();
+    }
+    ai.observe(&game);
+    assert_eq!(ai.stats.observations_published, 1);
+    ai.workers[0].inbox.charge(12_000_000);
+    assert!(ai.workers[0].inbox.state.lock().unwrap().latest.is_none());
+
+    for _ in 0..2 {
+        game.tick();
+        ai.observe(&game);
+        assert_eq!(ai.stats.observations_published, 1);
+    }
+    assert_eq!(ai.stats.observations_skipped_budget, 2);
+    game.tick();
+    ai.observe(&game);
+    let state = ai.workers[0].inbox.state.lock().unwrap();
+    assert_eq!(state.latest.as_ref().unwrap().snapshot.tick, 11);
+    assert_eq!(ai.stats.observations_published, 2);
+}
+
+#[test]
+fn completed_orders_use_authoritative_tick_and_defeated_orders_are_discarded() {
+    let (sender, mut ai) = manual_ai();
     let mut game = game();
     let worker_id = ai_observation_snapshot(&game, 1)
         .entities
@@ -116,7 +170,6 @@ fn completed_orders_use_authoritative_tick_and_defeated_orders_are_discarded() {
             queued: false,
         }],
         chat: Vec::new(),
-        think_us: 100,
     };
     game.tick();
     sender.send(batch()).unwrap();

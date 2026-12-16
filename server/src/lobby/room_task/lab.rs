@@ -614,7 +614,6 @@ impl RoomTask {
         );
         let mut payload = game.start_payload();
         payload.match_run_id = self.match_run_id.clone();
-        self.ai_controllers.clear();
         self.dev_driver = None;
         self.dev_view_player_id = None;
         self.lab_driver = launch_driver;

@@ -416,9 +416,23 @@ impl RoomTask {
             seed,
             match_run_id,
         } = prepared;
+        let match_player_count = inits.len();
+        let alive_policy = live_ai_alive_policy(match_player_count, self.ai_players.len());
+        let controllers = live_ai_controllers(&inits, &self.ai_players);
+        let async_ai = match AsyncAi::configure(&game, alive_policy, controllers) {
+            Ok(ai) => ai,
+            Err(error) => {
+                crate::log_warn!(room = %self.room, %error, "async AI worker startup failed");
+                self.clear_match_preparation();
+                self.broadcast_lobby();
+                self.broadcast(&ServerMessage::Error {
+                    msg: "Could not start the AI players. Try starting the match again.".into(),
+                });
+                return;
+            }
+        };
         self.prepare_live_match_launch();
         self.capture_replay_start_for(&game);
-        let match_player_count = inits.len();
         let match_human_count = inits.iter().filter(|p| !p.is_ai).count();
         let match_map_name = self.selected_map.clone();
         let match_participants = inits.iter().map(|p| p.name.clone()).collect();
@@ -429,10 +443,7 @@ impl RoomTask {
             match_participants,
         );
         let mut payload = game.start_payload();
-        let alive_policy = live_ai_alive_policy(match_player_count, self.ai_players.len());
-        (self.ai_controllers, self.async_ai) = AsyncAi::configure(&game, alive_policy, || {
-            live_ai_controllers(&inits, &self.ai_players)
-        });
+        self.async_ai = async_ai;
 
         self.match_run_id = Some(match_run_id);
         payload.match_run_id = self.match_run_id.clone();
@@ -456,12 +467,6 @@ impl RoomTask {
         self.phase = Phase::InGame(game);
         self.broadcast_live_ai_room_time_state();
         self.broadcast_live_pause_state();
-    }
-
-    pub(super) fn finish_async_ai(&mut self) {
-        if let Some(ai) = self.async_ai.take() {
-            ai.log_summary(&self.room, self.match_run_id.as_deref(), None);
-        }
     }
 
     fn live_ai_room_time_state(&self) -> Option<RoomTimeState> {
@@ -539,7 +544,6 @@ impl RoomTask {
             order: &self.order,
             outcome_sent: &mut self.outcome_sent,
             branch_live_seat_by_connection: &self.branch_live_seat_by_connection,
-            ai_controllers: &mut self.ai_controllers,
             async_ai: self.async_ai.as_mut(),
             match_chat_log: &mut self.match_chat_log,
             pending_client_command_acks: &mut self.pending_client_command_acks,

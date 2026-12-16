@@ -112,7 +112,6 @@ impl RoomTask {
         self.match_player_count = 2;
         self.dev_driver = Some(driver);
         self.dev_view_player_id = Some(view_player_id);
-        self.ai_controllers.clear();
         let recipients = self.order.clone();
         for player_id in recipients {
             self.send_dev_start_to(player_id);

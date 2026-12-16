@@ -1,11 +1,12 @@
 use std::collections::BTreeMap;
 use std::io;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender, TryRecvError};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, Thread};
 use std::time::Instant;
 
+use cpu_time::ThreadTime;
 use rts_ai::{sdk::AiResourceTotals, AiAlivePolicy, AiController, AiThinkContext};
 use rts_rules::EntityKind;
 use rts_sim::game::{replay::ChatLogEntry, Game, SimCommand, WorkerRetreatObservation};
@@ -33,13 +34,72 @@ struct Completed {
     observed_tick: u32,
     commands: Vec<SimCommand>,
     chat: Vec<ChatLogEntry>,
-    think_us: u64,
 }
 
 #[derive(Default)]
 struct Inbox {
-    latest: Mutex<Option<Observation>>,
+    state: Mutex<InboxState>,
     closed: AtomicBool,
+    think_ns: AtomicU64,
+    clock_fallbacks: AtomicU64,
+    observations_discarded_budget: AtomicU64,
+}
+
+#[derive(Default)]
+struct InboxState {
+    latest: Option<Observation>,
+    budget: CpuBudget,
+}
+
+// Four bots earn 8 ms of CPU time per 33 ms of simulation time. Banking four ticks
+// allows a short strategic turn to use idle credit from cheaper observations.
+const CPU_NS_PER_TICK: i64 = 2_000_000;
+const CPU_CREDIT_CAP_NS: i64 = 4 * CPU_NS_PER_TICK;
+
+struct CpuBudget {
+    credit_ns: i64,
+    refill_tick: u32,
+}
+
+impl Default for CpuBudget {
+    fn default() -> Self {
+        Self {
+            credit_ns: CPU_NS_PER_TICK,
+            refill_tick: 0,
+        }
+    }
+}
+
+impl CpuBudget {
+    fn refill(&mut self, tick: u32) {
+        let earned = i64::from(tick.saturating_sub(self.refill_tick)) * CPU_NS_PER_TICK;
+        self.credit_ns = self.credit_ns.saturating_add(earned).min(CPU_CREDIT_CAP_NS);
+        self.refill_tick = tick;
+    }
+
+    fn can_observe(&self) -> bool {
+        self.credit_ns > 0
+    }
+}
+
+impl Inbox {
+    fn charge(&self, think_ns: u64) {
+        let Ok(mut state) = self.state.lock() else {
+            return;
+        };
+        let cost = i64::try_from(think_ns).unwrap_or(i64::MAX);
+        state.budget.credit_ns = state.budget.credit_ns.saturating_sub(cost);
+        let discarded = if state.budget.can_observe() {
+            None
+        } else {
+            state.latest.take()
+        };
+        drop(state);
+        self.observations_discarded_budget
+            .fetch_add(u64::from(discarded.is_some()), Ordering::Relaxed);
+        drop(discarded);
+        self.think_ns.fetch_add(think_ns, Ordering::Relaxed);
+    }
 }
 
 struct AiWorker {
@@ -76,13 +136,18 @@ impl AiWorker {
         })
     }
 
-    fn observe(&self, observation: Observation, stats: &mut AsyncAiStats) {
-        let Ok(mut slot) = self.inbox.latest.try_lock() else {
+    fn observe(&self, tick: u32, stats: &mut AsyncAiStats, capture: impl FnOnce() -> Observation) {
+        let Ok(mut state) = self.inbox.state.try_lock() else {
             stats.publish_contention += 1;
             return;
         };
-        let replaced = slot.replace(observation);
-        drop(slot);
+        state.budget.refill(tick);
+        if !state.budget.can_observe() {
+            stats.observations_skipped_budget += 1;
+            return;
+        }
+        let replaced = state.latest.replace(capture());
+        drop(state);
         stats.observations_published += 1;
         stats.observations_replaced += u64::from(replaced.is_some());
         self.thread.unpark();
@@ -99,30 +164,49 @@ impl Drop for AiWorker {
 fn run_worker(mut controller: AiController, inbox: Arc<Inbox>, sender: SyncSender<Completed>) {
     let mut previous_tick = None;
     while !inbox.closed.load(Ordering::Acquire) {
-        let observation = match inbox.latest.lock() {
-            Ok(mut slot) => slot.take(),
+        let observation = match inbox.state.lock() {
+            Ok(mut state) => state.latest.take(),
             Err(_) => return,
         };
         let Some(observation) = observation else {
             thread::park();
             continue;
         };
-        let observed_tick = observation.snapshot.tick;
         let think_start = Instant::now();
-        let commands = controller.think_latest(
-            AiThinkContext {
-                own_lifetime_mined: observation.mined,
-                match_seed: observation.match_seed,
-                start: &observation.start,
-                snapshot: &observation.snapshot,
-                alive_player_ids: &observation.alive_players,
-                known_losses: observation.known_losses,
-                retreat_commands: observation.retreat.into_commands(),
-            },
-            previous_tick,
-        );
+        let cpu_start = ThreadTime::try_now().ok();
+        let (observed_tick, commands) = {
+            let Observation {
+                start,
+                snapshot,
+                alive_players,
+                match_seed,
+                mined,
+                known_losses,
+                retreat,
+            } = observation;
+            let commands = controller.think_latest(
+                AiThinkContext {
+                    own_lifetime_mined: mined,
+                    match_seed,
+                    start: &start,
+                    snapshot: &snapshot,
+                    alive_player_ids: &alive_players,
+                    known_losses,
+                    retreat_commands: retreat.into_commands(),
+                },
+                previous_tick,
+            );
+            (snapshot.tick, commands)
+        };
         previous_tick = Some(observed_tick);
         let chat = controller.take_chat_messages();
+        let think_time = cpu_start
+            .and_then(|start| start.try_elapsed().ok())
+            .unwrap_or_else(|| {
+                inbox.clock_fallbacks.fetch_add(1, Ordering::Relaxed);
+                think_start.elapsed()
+            });
+        inbox.charge(u64::try_from(think_time.as_nanos()).unwrap_or(u64::MAX));
         if commands.is_empty() && chat.is_empty() {
             continue;
         }
@@ -131,7 +215,6 @@ fn run_worker(mut controller: AiController, inbox: Arc<Inbox>, sender: SyncSende
                 observed_tick,
                 commands,
                 chat,
-                think_us: u64::try_from(think_start.elapsed().as_micros()).unwrap_or(u64::MAX),
             })
             .is_err()
         {
@@ -141,29 +224,17 @@ fn run_worker(mut controller: AiController, inbox: Arc<Inbox>, sender: SyncSende
 }
 
 impl AsyncAi {
-    pub(super) fn enabled() -> bool {
-        std::env::var("RTS_ASYNC_AI").as_deref() != Ok("0")
-    }
-
     pub(super) fn configure(
         game: &Game,
         policy: AiAlivePolicy,
-        controllers: impl Fn() -> Vec<AiController>,
-    ) -> (Vec<AiController>, Option<Self>) {
-        let synchronous = controllers();
-        if synchronous.is_empty() || !Self::enabled() {
-            return (synchronous, None);
+        controllers: Vec<AiController>,
+    ) -> io::Result<Option<Self>> {
+        if controllers.is_empty() {
+            return Ok(None);
         }
-        match Self::start(synchronous, policy) {
-            Ok(mut asynchronous) => {
-                asynchronous.observe(game);
-                (Vec::new(), Some(asynchronous))
-            }
-            Err(error) => {
-                crate::log_warn!(%error, "async AI worker startup failed");
-                (controllers(), None)
-            }
-        }
+        let mut ai = Self::start(controllers, policy)?;
+        ai.observe(game);
+        Ok(Some(ai))
     }
 
     pub(super) fn start(controllers: Vec<AiController>, policy: AiAlivePolicy) -> io::Result<Self> {
@@ -189,16 +260,19 @@ impl AsyncAi {
             return;
         }
         let alive_players: Arc<[u32]> = ai_alive_players(game, self.policy).into();
-        let start = Arc::new(game.start_payload());
+        let mut start: Option<Arc<StartPayload>> = None;
+        let tick = game.tick_count();
         for worker in &self.workers {
             let player_id = worker.player_id;
             if worker.disconnected || !alive_players.contains(&player_id) {
                 continue;
             }
-            let mined = game.lifetime_mined_for(player_id);
-            worker.observe(
+            worker.observe(tick, &mut self.stats, || {
+                let mined = game.lifetime_mined_for(player_id);
                 Observation {
-                    start: start.clone(),
+                    start: start
+                        .get_or_insert_with(|| Arc::new(game.start_payload()))
+                        .clone(),
                     snapshot: ai_observation_snapshot(game, player_id),
                     alive_players: alive_players.clone(),
                     match_seed: game.seed(),
@@ -208,9 +282,8 @@ impl AsyncAi {
                     },
                     known_losses: game.known_losses_for(player_id),
                     retreat: game.worker_retreat_observation_for(player_id),
-                },
-                &mut self.stats,
-            );
+                }
+            });
         }
     }
 
@@ -226,7 +299,6 @@ impl AsyncAi {
             match worker.completed.try_recv() {
                 Ok(batch) => {
                     self.stats.completed_batches += 1;
-                    self.stats.think_us += batch.think_us;
                     if !alive_players.contains(&worker.player_id) {
                         self.stats.batches_after_defeat += 1;
                         continue;
@@ -258,6 +330,26 @@ impl AsyncAi {
 
     pub(super) fn log_summary(&self, room: &str, match_run_id: Option<&str>, tick: Option<u32>) {
         let stats = &self.stats;
+        let think_us = self
+            .workers
+            .iter()
+            .map(|worker| worker.inbox.think_ns.load(Ordering::Relaxed) / 1_000)
+            .sum::<u64>();
+        let clock_fallbacks = self
+            .workers
+            .iter()
+            .map(|worker| worker.inbox.clock_fallbacks.load(Ordering::Relaxed))
+            .sum::<u64>();
+        let observations_discarded_budget = self
+            .workers
+            .iter()
+            .map(|worker| {
+                worker
+                    .inbox
+                    .observations_discarded_budget
+                    .load(Ordering::Relaxed)
+            })
+            .sum::<u64>();
         crate::log_info!(
             event = "async_ai_summary",
             room,
@@ -265,12 +357,17 @@ impl AsyncAi {
             tick = tick.unwrap_or_default(),
             finished = tick.is_none(),
             workers = self.workers.len(),
+            cpu_budget_us_per_tick = CPU_NS_PER_TICK / 1_000,
+            cpu_credit_cap_us = CPU_CREDIT_CAP_NS / 1_000,
             observations_published = stats.observations_published,
             observations_replaced = stats.observations_replaced,
+            observations_skipped_budget = stats.observations_skipped_budget,
+            observations_discarded_budget,
             publish_contention = stats.publish_contention,
             completed_batches = stats.completed_batches,
             batches_after_defeat = stats.batches_after_defeat,
-            think_us = stats.think_us,
+            think_us,
+            clock_fallbacks,
             commands_enqueued = stats.commands_enqueued,
             command_age_mean_ticks =
                 stats.total_age_ticks as f64 / stats.commands_enqueued.max(1) as f64,
@@ -294,10 +391,10 @@ const AGE_OVERFLOW: usize = 31;
 struct AsyncAiStats {
     observations_published: u64,
     observations_replaced: u64,
+    observations_skipped_budget: u64,
     publish_contention: u64,
     completed_batches: u64,
     batches_after_defeat: u64,
-    think_us: u64,
     commands_enqueued: u64,
     total_age_ticks: u64,
     max_age_ticks: u32,
