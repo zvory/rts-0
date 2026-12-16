@@ -12,6 +12,7 @@ const HISTORY_METRICS = Object.freeze({
 const HISTORY_FIELDS = Object.values(HISTORY_METRICS).flatMap((metric) => metric.fields);
 const SVG_NS = "http://www.w3.org/2000/svg";
 export const RESOURCE_COLLECTION_WINDOW_SECONDS = 5;
+const COLLECTION_RATE_WINDOW_SECONDS = 30;
 const COLLECTION_WINDOW_TICKS = TICK_HZ * RESOURCE_COLLECTION_WINDOW_SECONDS;
 const STEEL_LOAD = 2;
 const STEEL_PATCHES_PER_BASE = 12;
@@ -194,8 +195,7 @@ export function renderAliveResourcesMetric({ analysis, players, collectionHistor
 }
 
 export function renderResourcesLostMetric({ analysis, players, collectionHistory = [] }) {
-  const wrap = document.createElement("div");
-  wrap.className = "replay-analysis-metric replay-resources-lost";
+  const wrap = renderAnalysisMetric("replay-resources-lost", "Resources lost");
   wrap.title = "Destroyed unit and building value. Higher graph values mean more resources lost.";
 
   const rows = playerAnalysisRows({ analysis, players });
@@ -241,17 +241,43 @@ const RESOURCE_WINDOWS = [
   { label: "Lifetime", resourceKey: "lifetime" },
 ];
 
+function collectionRateSamples(samples) {
+  let start = 0;
+  return samples.map((sample, index) => {
+    const cutoff = sample.tick - COLLECTION_RATE_WINDOW_SECONDS * TICK_HZ;
+    while (samples[start].tick < cutoff) start += 1;
+    const baseline = samples[start];
+    const seconds = (sample.tick - baseline.tick) / TICK_HZ;
+    const players = sample.players || [];
+    const priorPlayers = baseline.players || [];
+    // Older history may contain only the five-second collection totals.
+    if (start === index || players.length < 2 || players.length !== priorPlayers.length
+      || !players.every((player, slot) => player.id === priorPlayers[slot].id
+        && [player, priorPlayers[slot]].every((row) =>
+          Number.isSafeInteger(row.lifetimeSteel) && Number.isSafeInteger(row.lifetimeOil)))) {
+      const perSecond = (row) => ({
+        ...row,
+        steel: row.steel / RESOURCE_COLLECTION_WINDOW_SECONDS,
+        oil: row.oil / RESOURCE_COLLECTION_WINDOW_SECONDS,
+      });
+      return { ...perSecond(sample), players: players.map(perSecond) };
+    }
+    const rates = players.map((player, slot) => ({
+      ...player,
+      steel: (player.lifetimeSteel - priorPlayers[slot].lifetimeSteel) / seconds,
+      oil: (player.lifetimeOil - priorPlayers[slot].lifetimeOil) / seconds,
+    }));
+    return { ...sample, players: rates, steel: rates[0].steel - rates[1].steel, oil: rates[0].oil - rates[1].oil };
+  });
+}
+
 export function renderMetricAdvantage({ rows, samples, currentTick, metric = "collection" }) {
   const descriptor = HISTORY_METRICS[metric];
   const metricLabel = descriptor.label;
   const divisor = metric === "collection" ? RESOURCE_COLLECTION_WINDOW_SECONDS : 1;
   const unit = metric === "collection" ? " /s" : "";
   samples = (samples || []).filter((sample) => descriptor.fields.every((field) => Number.isSafeInteger(sample[field])));
-  // Wire/history values remain integer five-second totals; convert only the chart projection.
-  if (metric === "collection") {
-    const perSecond = (row) => ({ ...row, steel: row.steel / divisor, oil: row.oil / divisor });
-    samples = samples.map((sample) => ({ ...perSecond(sample), players: sample.players?.map(perSecond) }));
-  }
+  if (metric === "collection") samples = collectionRateSamples(samples);
   const section = document.createElement("section");
   section.className = "replay-resource-advantage";
 
@@ -298,7 +324,7 @@ function renderPlayerHistoryChart({ rows, samples, currentTick, resource, field,
   caption.className = "replay-resource-advantage-chart-heading";
   const label = resource === "steel" ? "Steel" : "Oil";
   caption.innerHTML = `${resourceIconHtml(resource)}<span>${label}${unit}</span>`;
-  if (unit) caption.title = `Per second, averaged over the last ${RESOURCE_COLLECTION_WINDOW_SECONDS} seconds`;
+  if (unit) caption.title = `Per second, averaged over up to ${COLLECTION_RATE_WINDOW_SECONDS} seconds`;
   figure.appendChild(caption);
   // Require matching player ids; roster order and observer vision may change independently.
   const timeline = samples.filter((sample) => rows.every((row) =>
@@ -400,7 +426,7 @@ function renderAdvantageChart({ resource, label, rows, samples, currentTick, met
   const caption = document.createElement("figcaption");
   caption.className = "replay-resource-advantage-chart-heading";
   caption.innerHTML = `${resourceIconHtml(resource)}<span>${label}${unit}</span>`;
-  if (unit) caption.title = `Per second, averaged over the last ${RESOURCE_COLLECTION_WINDOW_SECONDS} seconds`;
+  if (unit) caption.title = `Per second, averaged over up to ${COLLECTION_RATE_WINDOW_SECONDS} seconds`;
   figure.appendChild(caption);
 
   const svg = svgElement("svg", {
