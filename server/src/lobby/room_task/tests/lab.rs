@@ -89,6 +89,8 @@ fn map_editor_handoff_materializes_before_the_first_lab_start_payload() {
             y: size / 2,
             steel_patches: 12,
             oil_patches: 3,
+            golden_steel_patches: 0,
+            golden_oil_patches: 0,
         }],
         doodads: Vec::new(),
         concealment_tiles: Vec::new(),

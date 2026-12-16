@@ -396,6 +396,7 @@ impl Game {
             .iter()
             .filter_map(|(&id, node)| {
                 Some(ResourceNode {
+                    golden: node.golden,
                     id,
                     kind: crate::protocol::kind_to_wire(node.kind?).to_string(),
                     x: node.x,
@@ -571,7 +572,12 @@ fn spawn_base_resources(entities: &mut EntityStore, map: &Map, tile: (u32, u32))
                 config::START_RESOURCE_MIN_DIST_TILES,
                 config::START_RESOURCE_MAX_DIST_TILES
             );
-            if let Some(id) = entities.spawn_node(EntityKind::Steel, px, py) {
+            if let Some(id) = entities.spawn_base_node(
+                EntityKind::Steel,
+                px,
+                py,
+                patch_index < counts.golden_steel_patches,
+            ) {
                 spawned.push(id);
             }
             patch_index += 1;
@@ -609,7 +615,9 @@ fn spawn_base_resources(entities: &mut EntityStore, map: &Map, tile: (u32, u32))
             config::START_RESOURCE_MIN_DIST_TILES,
             config::START_RESOURCE_MAX_DIST_TILES
         );
-        if let Some(id) = entities.spawn_node(EntityKind::Oil, px, py) {
+        if let Some(id) =
+            entities.spawn_base_node(EntityKind::Oil, px, py, i < counts.golden_oil_patches)
+        {
             spawned.push(id);
         }
     }

@@ -427,7 +427,8 @@ export class HudSelectionPanel {
     const resource = selectionResourceDetails(e, this.state);
     const resourceRemainingHtml = resource
       ? `<div class="sel-stat sel-resource-remaining"><span>${resource.label} Remaining:</span>` +
-        `<strong>${formatResourceRemaining(resource.remaining)}</strong></div>`
+        `<strong>${formatResourceRemaining(resource.remaining)}</strong></div>` +
+        (resource.golden ? `<div class="sel-stat">Double yield per cycle</div>` : "")
       : "";
     const hpHtml = isResourceNodeKind(e.kind)
       ? ""
@@ -456,7 +457,7 @@ export class HudSelectionPanel {
       : "";
 
     node.innerHTML =
-      `<div class="sel-name">${st.label || e.kind}</div>` +
+      `<div class="sel-name">${resourcePatchName(e) || st.label || e.kind}</div>` +
       hpHtml +
       (isDiscipleKind(e.kind) && e.daoMaster ? `<div class="sel-stat">Master · Dao of ${e.dao[0].toUpperCase() + e.dao.slice(1)}</div>` : isDiscipleKind(e.kind) && Number.isFinite(e.insight) ? `<div class="sel-stat">Insight: ${e.insight ?? 0} / ${e.dao ? DISCIPLE_EVOLVED_INSIGHT_CAP : DISCIPLE_INSIGHT_REQUIRED}${e.dao ? ` · Dao of ${e.dao[0].toUpperCase() + e.dao.slice(1)}` : e.chosenDao ? ` · Following ${e.chosenDao[0].toUpperCase() + e.chosenDao.slice(1)}` : ""}</div>` : "") +
       (unitsKilledHtml || (entityIdHtml ? `<div class="sel-stat">${entityIdHtml}</div>` : "")) +
@@ -528,7 +529,7 @@ function selectionDetailSignature(entity, state = null) {
     sigValue(entity.unitsKilled), sigValue(entity.insight), sigValue(entity.dao), sigValue(entity.daoMaster), sigValue(entity.chosenDao),
     sigValue(entity.occupiedTrenchId),
     entrenchment ? `${entrenchment.label}:${entrenchment.value}` : "",
-    resource ? `${resource.kind}:${formatResourceRemaining(resource.remaining)}` : "",
+    resource ? `${resource.kind}:${resource.golden}:${formatResourceRemaining(resource.remaining)}` : "",
     sigValue(entity.prodQueue),
     sigValue(entity.prodKind),
     sigValue(entity.tournamentEntrants),
@@ -538,6 +539,13 @@ function selectionDetailSignature(entity, state = null) {
     entity.prodWaiting ? 1 : 0,
     entity.optimisticProduction ? 1 : 0,
   ].join(":");
+}
+
+function resourcePatchName(entity) {
+  if (!entity?.golden) return "";
+  if (entity.kind === KIND.OIL) return "Rich Oil Patch";
+  if (entity.kind === KIND.STEEL) return "Quality Steel Patch";
+  return "";
 }
 
 function isResourceNodeKind(kind) {
@@ -551,6 +559,7 @@ function selectionResourceDetails(entity, state = null) {
     return {
       kind: resourceKind,
       label: STATS[resourceKind]?.label || resourceKind,
+      golden: entity.golden,
       remaining: entity.remaining,
     };
   }
@@ -565,6 +574,7 @@ function selectionResourceDetails(entity, state = null) {
   return {
     kind: resourceKind,
     label: STATS[resourceKind]?.label || resourceKind,
+    golden: resource.golden,
     remaining: resource.remaining,
   };
 }

@@ -290,9 +290,11 @@ async function inspectStarted(client, { screenshot = false } = {}) {
 try {
   // Two ordinary humans; one asset stays unavailable beyond the three-second deadline.
   const room = `client-smoke-countdown-${Date.now()}`;
-  // Two software WebGL contexts share CI GPU time. Keep this deadline test at
-  // desktop 720p; solo coverage below retains the larger fractional-DPR surface.
-  const viewport = { width: 1280, height: 720 };
+  // Two software WebGL contexts share CI GPU time, including during readback and resize.
+  // Keep both concurrent surfaces in the compact desktop layout. Solo coverage below
+  // still exercises the larger fractional-DPR surface.
+  const viewport = { width: 1024, height: 576 };
+  const resizedViewport = { width: 1000, height: 552 };
   const host = await openClient("countdown-host", { viewport });
   const guest = await openClient("countdown-guest", { holdAsset: true, viewport });
   // Keep the server gate independent from the bounded real-asset delay.
@@ -332,7 +334,7 @@ try {
     globalThis.__beforeCountdownResize = { owner, world: owner.battlefield,
       renderer: owner.renderer, surface: owner.countdownSurface, workerCount: __countdownWorkers.length };
   });
-  await host.page.setViewport({ width: 1240, height: 680, deviceScaleFactor: 1 });
+  await host.page.setViewport({ ...resizedViewport, deviceScaleFactor: 1 });
   await host.page.waitForFunction(() => __countdownLog.loadReadiness.some(entry => entry.ready === false), { timeout });
   await waitForPreparation(host, 2);
   const resized = await host.page.evaluate(() => {
@@ -345,7 +347,7 @@ try {
   assert.ok(resized.sameOwner && resized.sameWorld && resized.sameRenderer && resized.sameSurface,
     'viewport-only preparation retains the frozen world, renderer and surface');
   assert.equal(resized.workerCount, resized.previousWorkers, 'viewport resize creates no replacement WebGL context');
-  assert.deepEqual(resized.dimensions, { width: 1240, height: 680 });
+  assert.deepEqual(resized.dimensions, resizedViewport);
   await guest.released;
   await waitForPreparation(guest);
   assert.ok(guest.assetGate.releasedAt >= checkAt, "real asset stayed delayed beyond the three-second countdown");
