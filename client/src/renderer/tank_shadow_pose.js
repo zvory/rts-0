@@ -5,7 +5,8 @@ import { TANK_EIGHT_STRIP } from './rigs/tank_eight_metadata.js';
 import { tankEightDirection } from './rigs/tank_eight_animation.js';
 import { TANK_SHADOW_MODEL } from './rigs/tank_shadow_metadata.js';
 
-const ppu = TANK_EIGHT_STRIP.worldPerMetre;
+const TANK_SHADOW_SCALE = 0.9;
+const ppu = TANK_EIGHT_STRIP.worldPerMetre * TANK_SHADOW_SCALE;
 const parts = TANK_SHADOW_MODEL.parts.map(part => ({
   ...part, center: part.center.map(n => n * ppu), size: part.size.map(n => n * ppu),
 }));
