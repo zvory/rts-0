@@ -5,6 +5,7 @@ use super::*;
 use crate::ai_core::decision::geometry::{dist2, squared};
 use crate::ai_core::facts::{OpeningOrder, ProductionBuildingFact};
 
+pub(super) mod at_guns;
 pub(super) mod base_line;
 pub(super) mod breakout;
 pub(super) mod charge;
@@ -78,6 +79,7 @@ pub(super) struct V1_1Memory {
     pub(super) faust_pack: faust_pack::FaustPackMemory,
     pub(super) home_duel: home_duel::HomeDuelMemory,
     pub(super) nat_guns: nat_guns::NatGunsMemory,
+    pub(super) at_guns: at_guns::AtGunsMemory,
     /// Enemy fighters seen dying and Jeff's fighters lost so far (`AiDecisionMemory::note_losses`).
     pub(super) kills: u32,
     pub(super) deaths: u32,

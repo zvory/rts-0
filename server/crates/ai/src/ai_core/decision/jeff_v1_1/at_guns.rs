@@ -1,0 +1,538 @@
+//! Jeff's AI V1.1's home Anti-Tank Gun battery (`atbat=1` in `JEFF_V11_LINE`, testing, off).
+//!
+//! The AT gun review (2026-12-14/16) found two guns that turn toward the Tank they see paying back
+//! about +1,450 Steel-equivalent a long game against human Tank pushes, for a 6 s median delay to
+//! the next Tank, while guns that never turn paid back little (+235) and guns without Tanks lost.
+//! So the battery is small and stands behind the front Depot, beside the Tanks, not in their place.
+//!
+//! - **Trigger**: from `atfrom` (4:00), once an enemy Tank has been seen and two Depots and the
+//!   Engineering Complex stand, a Steelworks goes up on a Steel float (a Steelworks and a Tank in the
+//!   bank, the Steelworks' Oil too).
+//! - **Guns**: the Steelworks keeps `atn` (2) guns, never more than Jeff has Tanks, and rebuilds
+//!   lost ones up to `atmax` (6) in a game. They train ahead of the other production.
+//! - **Post**: `atback` (6) tiles behind the front Depot (the finished Depot fewest walking steps
+//!   from the enemy start), `atsp` (3) tiles apart, across the enemy's walk in. Each sets up facing
+//!   down that walk (range 22, arc +-20 degrees).
+//! - **Turning** (`atturn`, on): a gun with no enemy Tank in its arc re-faces toward the nearest
+//!   enemy Tank in range outside it, at most every `atgap` (8) s: 1 s teardown and 4 s setup. With no
+//!   Tank seen near for `RESET_TICKS` it turns back down the walk.
+//! - **Moving**: when the front Depot changes the guns walk to the new post, but not while an enemy
+//!   Tank is near them.
+
+use super::nat_guns::{descend, enemy_start};
+use super::*;
+use crate::ai_core::decision::geometry::{clamp_to_map, dist2, normalized_direction, squared};
+use crate::ai_core::observation::AiEntityState;
+use rts_rules::math::GameplayMath as _;
+use rts_sim::game::command::SimCommand as Command;
+
+/// Deployed AT gun range and half its arc.
+const RANGE_TILES: f32 = 22.0;
+const HALF_ARC_RAD: f32 = 20.0 * std::f32::consts::PI / 180.0;
+/// Walking steps from the front Depot toward the enemy that set the way it comes in.
+const WALK_STEPS: u32 = 14;
+/// The default facing point stands this far out from the post, down the walk.
+const FACE_OUT_TILES: f32 = 20.0;
+const ON_SLOT_TILES: f32 = 1.5;
+const REORDER_TICKS: u32 = config::TICK_HZ * 6;
+/// No turning back to the default facing until no enemy Tank was seen this near for this long.
+const RESET_NEAR_TILES: f32 = 30.0;
+const RESET_TICKS: u32 = config::TICK_HZ * 20;
+/// Turning back only past this much off the default facing.
+const RESET_OFF_RAD: f32 = 30.0 * std::f32::consts::PI / 180.0;
+/// No walking to a new post while an enemy Tank was seen this near a gun this recently.
+const MOVE_SAFE_TILES: f32 = 26.0;
+const MOVE_SAFE_TICKS: u32 = config::TICK_HZ * 15;
+/// A post this far from the gun's current one counts as a new post.
+const NEW_POST_TILES: f32 = 4.0;
+
+fn param(name: &str, default: f32) -> f32 {
+    crate::ai_core::profiles::jeff_v1_1_param(name).unwrap_or(default)
+}
+fn guns() -> usize {
+    param("atn", 2.0).max(0.0) as usize
+}
+fn max_trained() -> u32 {
+    param("atmax", 6.0).max(0.0) as u32
+}
+fn from_tick() -> u32 {
+    (param("atfrom", 240.0).max(0.0) * config::TICK_HZ as f32) as u32
+}
+fn back_tiles() -> f32 {
+    param("atback", 6.0)
+}
+fn spacing() -> f32 {
+    param("atsp", 3.0)
+}
+fn turning() -> bool {
+    param("atturn", 1.0) > 0.0
+}
+fn turn_gap() -> u32 {
+    (param("atgap", 8.0).max(0.0) * config::TICK_HZ as f32) as u32
+}
+/// Extra Steel past a Steelworks and a Tank before the Steelworks goes up.
+fn float_steel() -> u32 {
+    param("atfloat", 0.0).max(0.0) as u32
+}
+
+pub(in crate::ai_core::decision) fn active(profile_id: &str) -> bool {
+    is_jeff_v1_1(profile_id) && param("atbat", 0.0) > 0.0
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Gun {
+    /// The post (pixels) it was last sent to and the point it was told to face.
+    post: (i32, i32),
+    face: (i32, i32),
+    /// When it was last ordered, and when it was seen set on its post.
+    ordered_at: u32,
+    set_at: Option<u32>,
+    turned_at: u32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(in crate::ai_core::decision) struct AtGunsMemory {
+    /// Walking steps from the enemy start, row-major; empty until worked out.
+    field: Vec<u32>,
+    width: u32,
+    /// When an enemy Tank was first seen, and when one was last seen near the battery.
+    tank_seen: Option<u32>,
+    tank_near_at: Option<u32>,
+    guns: BTreeMap<u32, Gun>,
+    adopted: u32,
+    lost: u32,
+    turns: u32,
+    resets: u32,
+    moves: u32,
+    /// The battery's centre and default facing point (pixels), this decision.
+    centre: Option<(i32, i32)>,
+    face: Option<(i32, i32)>,
+}
+
+impl AtGunsMemory {
+    pub(in crate::ai_core::decision) fn units(&self) -> impl Iterator<Item = u32> + '_ {
+        self.guns.keys().copied()
+    }
+}
+
+/// Whether the battery is armed: its time, an enemy Tank seen, two Depots and the Engineering
+/// Complex up.
+fn armed(observation: &AiObservation, facts: &AiFacts, memory: &AiDecisionMemory) -> bool {
+    observation.tick >= from_tick()
+        && memory.jeff_v1_1.at_guns.tank_seen.is_some()
+        && facts.complete_building_count(EntityKind::ResourceDepot) >= 2
+        && facts.complete_building_count(EntityKind::EngineeringComplex) > 0
+}
+
+/// Whether V1.1 places the battery's Steelworks this decision.
+pub(in crate::ai_core::decision) fn wants_works(
+    profile_id: &str,
+    observation: &AiObservation,
+    facts: &AiFacts,
+    memory: &AiDecisionMemory,
+) -> bool {
+    if !active(profile_id)
+        || facts.building_count(EntityKind::Steelworks) > 0
+        || !armed(observation, facts, memory)
+    {
+        return false;
+    }
+    let (works_steel, works_oil) = rts_rules::economy::cost(EntityKind::Steelworks);
+    let (tank_steel, _) = rts_rules::economy::cost(EntityKind::Tank);
+    observation.economy.steel >= works_steel + tank_steel + float_steel()
+        && observation.economy.oil >= works_oil
+}
+
+fn own_tanks(observation: &AiObservation) -> usize {
+    observation
+        .owned
+        .iter()
+        .filter(|u| u.kind == EntityKind::Tank && u.is_complete && u.hp > 0)
+        .count()
+}
+
+fn queued_guns(observation: &AiObservation) -> usize {
+    observation
+        .owned
+        .iter()
+        .filter(|b| b.is_complete && b.production_kind == Some(EntityKind::AntiTankGun))
+        .map(|b| b.production_queue_len.unwrap_or(0))
+        .sum()
+}
+
+/// Trains the battery's guns at the Steelworks, ahead of the other production.
+pub(in crate::ai_core::decision) fn train(
+    actions: &mut AiActionContext<'_>,
+    observation: &AiObservation,
+    facts: &AiFacts,
+    memory: &AiDecisionMemory,
+    profile_id: &str,
+) {
+    if !active(profile_id) || !armed(observation, facts, memory) {
+        return;
+    }
+    let state = &memory.jeff_v1_1.at_guns;
+    let queued = queued_guns(observation);
+    let have = state.guns.len() + queued;
+    let target = guns().min(own_tanks(observation));
+    if have >= target || state.adopted + queued as u32 >= max_trained() {
+        return;
+    }
+    let _ = actions::train_units(
+        actions,
+        TrainUnitsRequest {
+            buildings: facts.production_buildings(EntityKind::Steelworks),
+            unit_priorities: &[EntityKind::AntiTankGun],
+            completed_building_kinds: facts.complete_building_kinds(),
+            completed_upgrades: facts.completed_upgrades(),
+            max_queue_depth: 1,
+            save_for_tech: false,
+            current_counts: &[(EntityKind::AntiTankGun, have)],
+            max_counts: &[(EntityKind::AntiTankGun, target)],
+            balance_unit_priorities: false,
+        },
+    );
+}
+
+fn field_at(state: &AtGunsMemory, p: (f32, f32), ts: f32) -> u32 {
+    if p.0 < 0.0 || p.1 < 0.0 {
+        return u32::MAX;
+    }
+    let (tx, ty) = ((p.0 / ts) as u32, (p.1 / ts) as u32);
+    if tx >= state.width {
+        return u32::MAX;
+    }
+    state
+        .field
+        .get((ty * state.width + tx) as usize)
+        .copied()
+        .unwrap_or(u32::MAX)
+}
+
+/// The nearest passable tile centre to `p` within 4 tiles, else `p`.
+fn passable_near(
+    analysis: &AiMapAnalysis,
+    observation: &AiObservation,
+    p: (f32, f32),
+) -> (f32, f32) {
+    let ts = observation.map.tile_size as f32;
+    let (w, h) = (observation.map.width as i32, observation.map.height as i32);
+    let (cx, cy) = ((p.0 / ts) as i32, (p.1 / ts) as i32);
+    (0..=4_i32)
+        .flat_map(|r| (-r..=r).flat_map(move |dy| (-r..=r).map(move |dx| (dx, dy))))
+        .map(|(dx, dy)| (cx + dx, cy + dy))
+        .find(|(x, y)| {
+            *x >= 0
+                && *y >= 0
+                && *x < w
+                && *y < h
+                && analysis.tile_is_passable(*x as u32, *y as u32)
+        })
+        .map(|(x, y)| {
+            crate::ai_core::decision::geometry::tile_center(
+                (x as u32, y as u32),
+                observation.map.tile_size,
+            )
+        })
+        .unwrap_or(p)
+}
+
+fn angle(from: (f32, f32), to: (f32, f32)) -> f32 {
+    (to.1 - from.1).det_atan2(to.0 - from.0)
+}
+
+fn angle_off(a: f32, b: f32) -> f32 {
+    let mut d = (a - b) % std::f32::consts::TAU;
+    if d > std::f32::consts::PI {
+        d -= std::f32::consts::TAU;
+    } else if d < -std::f32::consts::PI {
+        d += std::f32::consts::TAU;
+    }
+    d.abs()
+}
+
+fn setup(commands: &mut Vec<Command>, id: u32, face: (f32, f32), queued: bool) {
+    commands.push(Command::SetupAntiTankGuns {
+        units: vec![id],
+        x: face.0,
+        y: face.1,
+        queued,
+    });
+}
+
+/// Runs the battery over V1.1's finished decision; its guns lose every other order.
+pub(in crate::ai_core::decision) fn finish(
+    decision: &mut crate::ai_core::decision::AiDecision,
+    observation: &AiObservation,
+    map_analysis: Option<&AiMapAnalysis>,
+    memory: &mut AiDecisionMemory,
+) {
+    if !active(decision.profile_id) {
+        return;
+    }
+    let Some(analysis) = map_analysis else {
+        return;
+    };
+    let ts = observation.map.tile_size as f32;
+    let tick = observation.tick;
+    let (width, height) = (observation.map.width, observation.map.height);
+    let main = crate::ai_core::decision::geometry::tile_center(
+        observation.own_start_tile,
+        observation.map.tile_size,
+    );
+    let mut state = std::mem::take(&mut memory.jeff_v1_1.at_guns);
+    if state.field.is_empty() {
+        let Some(enemy) = enemy_start(observation) else {
+            memory.jeff_v1_1.at_guns = state;
+            return;
+        };
+        state.field = super::spotters::walk_field(analysis, width, height, enemy);
+        state.width = width;
+    }
+    let enemy_tanks: Vec<(f32, f32)> = observation
+        .visible_enemies
+        .iter()
+        .filter(|e| e.kind == EntityKind::Tank && e.hp > 0)
+        .map(|e| (e.x, e.y))
+        .collect();
+    if state.tank_seen.is_none() && !enemy_tanks.is_empty() {
+        state.tank_seen = Some(tick);
+    }
+    // The battery's post: behind the front Depot, across the enemy's walk in.
+    let front = observation
+        .owned
+        .iter()
+        .filter(|u| u.kind == EntityKind::ResourceDepot && u.is_complete && u.hp > 0)
+        .min_by_key(|u| (field_at(&state, (u.x, u.y), ts), u.id));
+    state.centre = None;
+    state.face = None;
+    if let Some(depot) = front {
+        let at = (depot.x, depot.y);
+        let tile = ((at.0 / ts) as u32, (at.1 / ts) as u32);
+        let walk = descend(&state.field, width, height, tile, WALK_STEPS, 0)
+            .map(|t| {
+                crate::ai_core::decision::geometry::tile_center(t, observation.map.tile_size)
+            })
+            .and_then(|p| normalized_direction(at, p))
+            .or_else(|| normalized_direction(main, at))
+            .unwrap_or((1.0, 0.0));
+        let centre = clamp_to_map(
+            (
+                at.0 - walk.0 * back_tiles() * ts,
+                at.1 - walk.1 * back_tiles() * ts,
+            ),
+            observation.map,
+        );
+        let face = clamp_to_map(
+            (
+                centre.0 + walk.0 * FACE_OUT_TILES * ts,
+                centre.1 + walk.1 * FACE_OUT_TILES * ts,
+            ),
+            observation.map,
+        );
+        state.centre = Some((centre.0 as i32, centre.1 as i32));
+        state.face = Some((face.0 as i32, face.1 as i32));
+    }
+    // Every own gun is the battery's (V1.1 trains no other).
+    let own_guns: BTreeMap<u32, &AiEntitySummary> = observation
+        .owned
+        .iter()
+        .filter(|u| u.kind == EntityKind::AntiTankGun && u.is_complete && u.hp > 0)
+        .map(|u| (u.id, u))
+        .collect();
+    let before = state.guns.len();
+    state.guns.retain(|id, _| own_guns.contains_key(id));
+    state.lost += (before - state.guns.len()) as u32;
+    for id in own_guns.keys() {
+        if !state.guns.contains_key(id) {
+            state.guns.insert(*id, Gun::default());
+            state.adopted += 1;
+        }
+    }
+    let near_battery = own_guns.values().any(|gun| {
+        enemy_tanks
+            .iter()
+            .any(|t| dist2(t.0, t.1, gun.x, gun.y) <= squared(MOVE_SAFE_TILES * ts))
+    });
+    if near_battery {
+        state.tank_near_at = Some(tick);
+    }
+    let move_safe = state
+        .tank_near_at
+        .is_none_or(|t| tick.saturating_sub(t) >= MOVE_SAFE_TICKS);
+    let mut commands: Vec<Command> = Vec::new();
+    if let (Some(centre), Some(face)) = (state.centre, state.face) {
+        let centre = (centre.0 as f32, centre.1 as f32);
+        let face = (face.0 as f32, face.1 as f32);
+        let Some(dir) = normalized_direction(centre, face) else {
+            memory.jeff_v1_1.at_guns = state;
+            return;
+        };
+        let across = (-dir.1, dir.0);
+        let n = guns().max(state.guns.len()).max(1);
+        let slots: Vec<(i32, i32)> = (0..n)
+            .map(|i| {
+                let offset = (i as f32 - (n as f32 - 1.0) / 2.0) * spacing() * ts;
+                let p = (centre.0 + across.0 * offset, centre.1 + across.1 * offset);
+                let p = passable_near(analysis, observation, clamp_to_map(p, observation.map));
+                (p.0 as i32, p.1 as i32)
+            })
+            .collect();
+        let ids: Vec<u32> = state.guns.keys().copied().collect();
+        // Each gun keeps the slot nearest its post; new guns take the free slot nearest them.
+        let mut taken: BTreeSet<(i32, i32)> = BTreeSet::new();
+        let mut wanted: BTreeMap<u32, (i32, i32)> = BTreeMap::new();
+        let mut order = ids.clone();
+        order.sort_by_key(|id| (state.guns[id].set_at.is_none(), *id));
+        for id in &order {
+            let Some(unit) = own_guns.get(id) else {
+                continue;
+            };
+            let gun = &state.guns[id];
+            let from = if gun.ordered_at > 0 {
+                (gun.post.0 as f32, gun.post.1 as f32)
+            } else {
+                (unit.x, unit.y)
+            };
+            if let Some(slot) = slots
+                .iter()
+                .filter(|s| !taken.contains(*s))
+                .min_by(|a, b| {
+                    dist2(from.0, from.1, a.0 as f32, a.1 as f32)
+                        .total_cmp(&dist2(from.0, from.1, b.0 as f32, b.1 as f32))
+                })
+            {
+                taken.insert(*slot);
+                wanted.insert(*id, *slot);
+            }
+        }
+        for id in ids {
+            let (Some(unit), Some(slot)) = (own_guns.get(&id).copied(), wanted.get(&id).copied())
+            else {
+                continue;
+            };
+            let at = (unit.x, unit.y);
+            let gun = state.guns.get_mut(&id).expect("gun listed");
+            let slot_f = (slot.0 as f32, slot.1 as f32);
+            let new_post = gun.ordered_at == 0
+                || dist2(gun.post.0 as f32, gun.post.1 as f32, slot_f.0, slot_f.1)
+                    > squared(NEW_POST_TILES * ts);
+            // Walk to the post (a new gun, or the front moved and no Tank is near).
+            if new_post && (gun.ordered_at == 0 || move_safe) {
+                if gun.ordered_at > 0 {
+                    state.moves += 1;
+                }
+                commands.push(Command::Move {
+                    units: vec![id],
+                    x: slot_f.0,
+                    y: slot_f.1,
+                    queued: false,
+                });
+                setup(&mut commands, id, face_from(slot_f, dir, ts), true);
+                gun.post = slot;
+                gun.face = to_i(face_from(slot_f, dir, ts));
+                gun.ordered_at = tick;
+                gun.set_at = None;
+                continue;
+            }
+            let post = (gun.post.0 as f32, gun.post.1 as f32);
+            let on_post = dist2(at.0, at.1, post.0, post.1) <= squared(ON_SLOT_TILES * ts);
+            if gun.set_at.is_none() {
+                if on_post && unit.state != AiEntityState::Move {
+                    gun.set_at = Some(tick);
+                } else if unit.state == AiEntityState::Idle
+                    && !on_post
+                    && tick.saturating_sub(gun.ordered_at) >= REORDER_TICKS
+                {
+                    // Stopped short (blocked, or another order got through): send it again.
+                    let face = (gun.face.0 as f32, gun.face.1 as f32);
+                    commands.push(Command::Move {
+                        units: vec![id],
+                        x: post.0,
+                        y: post.1,
+                        queued: false,
+                    });
+                    setup(&mut commands, id, face, true);
+                    gun.ordered_at = tick;
+                }
+                continue;
+            }
+            // Set on its post: turn toward a Tank outside its arc, or back down the walk.
+            let facing = angle(at, (gun.face.0 as f32, gun.face.1 as f32));
+            let in_range: Vec<(f32, f32)> = enemy_tanks
+                .iter()
+                .copied()
+                .filter(|t| dist2(t.0, t.1, at.0, at.1) <= squared(RANGE_TILES * ts))
+                .collect();
+            let in_arc = in_range
+                .iter()
+                .any(|t| angle_off(angle(at, *t), facing) <= HALF_ARC_RAD);
+            let gap_ok = tick.saturating_sub(gun.turned_at) >= turn_gap()
+                && tick.saturating_sub(gun.ordered_at) >= turn_gap();
+            if turning() && !in_arc && gap_ok {
+                if let Some(target) = in_range.iter().copied().min_by(|a, b| {
+                    dist2(a.0, a.1, at.0, at.1).total_cmp(&dist2(b.0, b.1, at.0, at.1))
+                }) {
+                    setup(&mut commands, id, target, false);
+                    gun.face = to_i(target);
+                    gun.turned_at = tick;
+                    state.turns += 1;
+                    continue;
+                }
+            }
+            let default_face = face_from(post, dir, ts);
+            let quiet = state
+                .tank_near_at
+                .is_none_or(|t| tick.saturating_sub(t) >= RESET_TICKS)
+                && !enemy_tanks
+                    .iter()
+                    .any(|t| dist2(t.0, t.1, at.0, at.1) <= squared(RESET_NEAR_TILES * ts));
+            if quiet && gap_ok && angle_off(facing, angle(at, default_face)) > RESET_OFF_RAD {
+                setup(&mut commands, id, default_face, false);
+                gun.face = to_i(default_face);
+                gun.turned_at = tick;
+                state.resets += 1;
+            }
+        }
+    }
+    // The battery owns its guns: every other system's order for them goes.
+    let held: BTreeSet<u32> = state.units().collect();
+    if !held.is_empty() {
+        decision
+            .commands
+            .retain_mut(|command| super::matchup::strip(command, &held));
+    }
+    decision.commands.extend(commands);
+    decision.trace.notes.insert(
+        0,
+        format!(
+            "atbat tank_seen={} centre={} guns={} set={} q={} adopted={} lost={} turns={} resets={} moves={}",
+            state.tank_seen.map_or("-".to_string(), |t| t.to_string()),
+            state.centre.map_or("-".to_string(), |c| format!(
+                "{:.0},{:.0}",
+                c.0 as f32 / ts,
+                c.1 as f32 / ts
+            )),
+            state.guns.len(),
+            state.guns.values().filter(|g| g.set_at.is_some()).count(),
+            queued_guns(observation),
+            state.adopted,
+            state.lost,
+            state.turns,
+            state.resets,
+            state.moves,
+        ),
+    );
+    memory.jeff_v1_1.at_guns = state;
+}
+
+fn face_from(post: (f32, f32), dir: (f32, f32), ts: f32) -> (f32, f32) {
+    (
+        post.0 + dir.0 * FACE_OUT_TILES * ts,
+        post.1 + dir.1 * FACE_OUT_TILES * ts,
+    )
+}
+
+fn to_i(p: (f32, f32)) -> (i32, i32) {
+    (p.0 as i32, p.1 as i32)
+}

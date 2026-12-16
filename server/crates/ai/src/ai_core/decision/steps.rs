@@ -244,6 +244,8 @@ pub(super) fn train_units(
     } = input;
     // Jeff's AI V1.1's natural guns (`natguns`) train ahead of the other production.
     jeff_v1_1::nat_guns::train(actions, observation, facts, memory, profile.id);
+    // Jeff's AI V1.1's home AT gun battery (`atbat`) trains ahead too.
+    jeff_v1_1::at_guns::train(actions, observation, facts, memory, profile.id);
     for building_kind in production_building_order(effective_unit_priorities) {
         let buildings = facts.production_buildings(building_kind);
         if buildings.is_empty() {
@@ -645,6 +647,8 @@ pub(super) fn finish_trace(
     jeff_v1_1::faust_pack::finish(decision, observation, memory);
     // Jeff's AI V1.1's natural guns (`natguns`) own their guns and watcher, over every other order.
     jeff_v1_1::nat_guns::finish(decision, observation, map_analysis, memory);
+    // Jeff's AI V1.1's home AT gun battery (`atbat`) owns its guns.
+    jeff_v1_1::at_guns::finish(decision, observation, map_analysis, memory);
     if memory.profile_id().is_some_and(is_jeff_v1_1) {
         // Which system holds each Tank, for the decision trace: two short lines, under the
         // trace's line cap.
