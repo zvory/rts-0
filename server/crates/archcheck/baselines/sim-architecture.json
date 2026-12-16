@@ -1,5 +1,5 @@
 {
-  "reason": "Observation Post fog regression coverage for circular range and building bypass while retaining terrain and smoke blockers",
+  "reason": "Give the line-of-sight service an exact dense concealment lookup for fog raycasts",
   "line_counts": [
     {
       "path": "ability.rs",
@@ -683,7 +683,7 @@
     },
     {
       "path": "services/line_of_sight.rs",
-      "lines": 408
+      "lines": 506
     },
     {
       "path": "services/mod.rs",
