@@ -418,3 +418,28 @@ on these 90 Pressure games, v213 `cfg-apsmo`, MM + `reorder=30` (`runs/RW16`, `r
 Crossroads -0.133 at 16 per 5 s (3 of 4 openings worse); Tanks lost minutes 6-11 4.7 -> 5.8. No
 gain on Pressure at either cap. Per-opening scoring is the honest unit here but coarse: even
 uncapped vs W16 is only +0.197 ± 0.073 over the 24 openings, so this set resolves ~0.15 at best.
+
+## 13. The user's 200: 33 in any 10 s (2026-12-16): Tanks die on pushes
+
+User decision 2026-12-16: the 200 cap means 33 commands in any 10 s, the game's own meter
+(`apm=200,apmwin=10`, `TT1`). The bench default stays 22 per 5 s until the user says otherwise.
+Newest main 641a3da6a merged into zvorygin/jeff-apm-pace (v217): byte-identical to C7 on 12
+games at 33/10s and to M16 on 2 at 16/5s, so every baseline carries over.
+
+- **Waits at 33/10s (M33, minutes 5-12)** are a little better than at 16/5s: fight-now mean
+  0.50 s (p99 6.1 s; 16/5s 0.73 s, 11.8 s), late urgent 21 a minute (25). The longer window
+  does not stall fights, so `apmjres` was not re-run.
+- **Tanks (90 games, minutes 6-12, Jeff Tanks lost per game):** uncapped 3.67, no-limit queue
+  3.63 (24 games), 22/5s 4.36, 16/5s 5.61, 33/10s 6.47. Nearly all to enemy Tanks; Jeff's Tanks
+  kill as many enemy Tanks either way. The extra losses are far forward (70+ tiles from home
+  2.94 vs 1.19) and less concentrated (own Tanks within 8 tiles at death 2.5 vs 3.5).
+- **What the cap cuts (minutes 8-12, no-limit queue -> 33/10s, a minute):** Rifleman orders
+  ~100 -> 37, Scout Car moves 24 -> 13, Panzerfaust holds 12 -> 4, Tank orders 104 -> 83 (per
+  Tank-minute 8.4 -> 7.9; the queue alone already halves uncapped 16.2).
+- **Free-class diagnostic (`apmfree`, bench only, 24 one-per-opening games, vs C 0.750):**
+  Tank orders free (F4) +0.125 ± 0.062, Tanks lost 6.50 -> 5.54; fight-now + joining free (F2)
+  +0.021 ± 0.088, Tanks lost 4.83; uncapped +0.167. Freeing a class also frees its ~80-96 sends
+  a minute for everyone, so this localises only loosely: Tank orders are worth the most per
+  slot, and neither class alone restores the Tank losses.
+- The other session found every capped Pressure Doppelganger loss starts a trap breach with
+  7-9 Tanks (uncapped never below 11) and is testing `brmin` / `brodds` (breach start gates).
