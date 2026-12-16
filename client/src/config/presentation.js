@@ -43,6 +43,8 @@ export const COLORS = Object.freeze({
   roadShoulderDark: 0x40352a,
   roadLine: 0xd0aa32,
   minimapRoadLine: 0xf1cb43,
+  minimapSand: 0xc3a76c, // dry sand shader's neutral ground color
+  minimapSandAlt: 0xc9ad72,
   minimapForestCanopy: 0x263e22,
   minimapForestTrunk: 0x5a4330,
   minimapForestOutline: 0x172819,
