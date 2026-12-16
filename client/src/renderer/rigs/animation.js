@@ -1,6 +1,7 @@
 import { unitRecoilProgress } from "./unit_animation_timing.js";
 import { HARVEST_TICKS, STATS, TICK_HZ, EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
 import { ABILITY, KIND, SETUP, STATE, WEAPON_KIND } from "../../protocol.js";
+import { sampleRecoilProgress, TANK_TURRET_RECOIL_DURATION_SCALE } from "../../weapon_recoil_cycle.js";
 import { angleLerp, clamp01, hexToInt, polar, recoilVector, smoothstep01, tankBodyVisual, weaponRecoilOffset } from "../shared.js";
 import { normalizedPartSet } from "./part_selection.js";
 
@@ -49,14 +50,20 @@ export function createRigRenderContext(entity, {
   const rawRecoilProgress = typeof state.weaponRecoil === "function"
     ? clamp01(state.weaponRecoil(entity.id, entity.kind, now))
     : clamp01(entity.recoilProgress ?? 0);
-  const recoilPhase = typeof state.weaponRecoilPhase === "function"
+  const sampledRecoilPhase = typeof state.weaponRecoilPhase === "function"
     ? clamp01(state.weaponRecoilPhase(entity.id, entity.kind, now))
     : clamp01(entity.recoilPhase ?? (rawRecoilProgress > 0 ? 1 - rawRecoilProgress : 0));
-  // Keep event phase raw for shot reconstruction; vary only the drawn recovery.
-  const recoilProgress = unitRecoilProgress(entity, rawRecoilProgress, recoilPhase);
   const recoilWeaponKind = typeof state.weaponRecoilKind === "function"
     ? state.weaponRecoilKind(entity.id)
     : undefined;
+  const tankCannon = entity.kind === KIND.TANK && recoilWeaponKind === WEAPON_KIND.TANK_CANNON;
+  // The turret uses the full cannon cycle. The hull and legacy rig keep the original timing.
+  const tankTurretRecoilProgress = tankCannon
+    ? unitRecoilProgress(entity, rawRecoilProgress, sampledRecoilPhase) : 0;
+  const recoilPhase = tankCannon ? Math.min(1, sampledRecoilPhase * TANK_TURRET_RECOIL_DURATION_SCALE) : sampledRecoilPhase;
+  const bodyRecoilProgress = tankCannon && rawRecoilProgress > 0 ? sampleRecoilProgress(recoilPhase) : rawRecoilProgress;
+  // Keep event phase raw for shot reconstruction; vary only the drawn recovery.
+  const recoilProgress = unitRecoilProgress(entity, bodyRecoilProgress, recoilPhase);
   const recoilPx = weaponRecoilOffset(entity.kind, recoilProgress);
   const commanderFacing = finite(entity.commanderFacing, weaponFacing);
   const coaxProgress = entity.kind === KIND.TANK
@@ -96,6 +103,7 @@ export function createRigRenderContext(entity, {
     now,
     teamColor: colorByOwner.get(entity.owner) ?? hexToInt(entity.teamColor),
     recoilProgress,
+    tankTurretRecoilProgress,
     recoilPhase,
     recoilWeaponKind,
     recoilPx,

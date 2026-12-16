@@ -149,7 +149,6 @@ export const TANK_EIGHT_STRIP = {
       176
     ]
   ],
-  "groundContactShadow": true,
   "tankDirectionalParts": true,
   "rotationPivot": [
     0.25,

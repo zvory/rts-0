@@ -30,7 +30,6 @@ const UNITS_TAB_ID = "units";
 const RESOURCES_TAB_ID = "resources";
 const ALIVE_RESOURCES_TAB_ID = "alive-resources";
 const UNITS_LOST_TAB_ID = "units-lost";
-const RESOURCES_LOST_TAB_ID = "resources-lost";
 
 export { createObserverAnalysisOverlayPreferences, OBSERVER_ANALYSIS_TABS };
 export { calculateViewportArmyValue };
@@ -282,7 +281,6 @@ export class ObserverAnalysisOverlay {
       || selected === RESOURCES_TAB_ID
       || selected === ALIVE_RESOURCES_TAB_ID
       || selected === UNITS_LOST_TAB_ID
-      || selected === RESOURCES_LOST_TAB_ID
     ) {
       const tab = OBSERVER_ANALYSIS_TABS.find((item) => item.id === selected);
       this.renderBody(tab);
@@ -291,7 +289,7 @@ export class ObserverAnalysisOverlay {
 
   applyReplayResourceHistory(payload) {
     this.resourceCollectionHistory.applyReplaySamples(payload);
-    if (this.bodyEl && !this.bodyEl.hidden && [RESOURCES_TAB_ID, ALIVE_RESOURCES_TAB_ID, RESOURCES_LOST_TAB_ID, UNITS_TAB_ID].includes(this.preferences.selectedTab)) {
+    if (this.bodyEl && !this.bodyEl.hidden && [RESOURCES_TAB_ID, ALIVE_RESOURCES_TAB_ID, UNITS_LOST_TAB_ID, UNITS_TAB_ID].includes(this.preferences.selectedTab)) {
       this.renderBody(OBSERVER_ANALYSIS_TABS.find((tab) => tab.id === this.preferences.selectedTab));
     }
   }
@@ -305,7 +303,6 @@ export class ObserverAnalysisOverlay {
       resources: RESOURCES_TAB_ID,
       aliveResources: ALIVE_RESOURCES_TAB_ID,
       unitsLost: UNITS_LOST_TAB_ID,
-      resourcesLost: RESOURCES_LOST_TAB_ID,
       calculateViewportArmyValue,
     }, { profiler });
     profiler?.recordDiagnosticCounter?.(
@@ -472,6 +469,19 @@ export class ObserverAnalysisOverlay {
     });
   }
 
+  renderLosses(analysis) {
+    if (!analysis) return this.renderUnitsLost(analysis);
+    const wrap = document.createElement("div");
+    wrap.className = "replay-analysis-metric";
+    wrap.append(
+      renderResourcesLostMetric({
+        analysis, players: this.getPlayers(), collectionHistory: this.resourceCollectionHistory.samples,
+      }),
+      this.renderUnitsLost(analysis),
+    );
+    return wrap;
+  }
+
   renderUnitsLost(analysis) {
     const wrap = this.renderAnalysisMetric("replay-units-lost", "Destroyed units and buildings");
     const rows = playerAnalysisRows({ analysis, players: this.getPlayers() });
@@ -527,12 +537,6 @@ export class ObserverAnalysisOverlay {
       }
     }
     return wrap;
-  }
-
-  renderResourcesLost(analysis) {
-    return renderResourcesLostMetric({
-      analysis, players: this.getPlayers(), collectionHistory: this.resourceCollectionHistory.samples,
-    });
   }
 
   renderAnalysisMetric(className, headingText) {

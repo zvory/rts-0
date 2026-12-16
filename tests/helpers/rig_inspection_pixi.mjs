@@ -53,6 +53,7 @@ class FakeSprite extends FakeContainer {
     this.anchorX = 0;
     this.anchorY = 0;
     this.anchor = makePointSetter(this, "anchorX", "anchorY");
+    this.skew = { x: 0, y: 0 };
     this.destroyOptions = null;
   }
 

@@ -7,6 +7,7 @@ import {
 } from "./worker_messages.js";
 import { PIXI_WORKER_URL, configurePixiForWorker, installPixiWorkerEnvironment } from "./worker_environment.js";
 import { readFramebufferPixels } from "./framebuffer_readback.js";
+import { installPixiBatchBufferStreaming } from "./pixi_streamed_batch_buffers.js";
 import { compatibilityState, createWorkerPresentationState } from "./worker_rehydration.js";
 
 let renderer = null;
@@ -162,6 +163,7 @@ async function initialize(message) {
     renderer.setExperimentalGraphicsEnabled(true);
     adapter = new MapEditorWorkerRenderer(renderer);
   } else {
+    installPixiBatchBufferStreaming(renderer.app.renderer, pixi.VERSION);
     adapter = new PixiPresentationAdapter(parent, {
       state: () => compatibility,
       profiler: () => null,

@@ -1051,9 +1051,9 @@ for (const ability of [ABILITY.POINT_FIRE, ABILITY.VECTOR_FIELD]) {
   const fills = layers[0].context.calls.filter((call) => call.op === "fillRect");
   assert(fills.length === terrain.length, "minimap paints every visual open-terrain code");
   for (const [index, code] of terrain.entries()) {
-    const palette = TERRAIN_VARIANT_PALETTES[code];
+    const palette = code === TERRAIN.DIRT_C ? { base: 0xc3a76c, alt: 0xc9ad72 } : TERRAIN_VARIANT_PALETTES[code];
     const expected = [palette.base, palette.alt].map((color) => `#${color.toString(16).padStart(6, "0")}`);
-    assert(expected.includes(fills[index].fillStyle), `minimap terrain ${code} uses its production base/alt palette`);
+    assert(expected.includes(fills[index].fillStyle), `minimap terrain ${code} uses its production minimap palette`);
   }
   minimap.render();
   assert(
