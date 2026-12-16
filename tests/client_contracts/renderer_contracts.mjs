@@ -9,6 +9,7 @@ import { liveUnitIconMarkupFor } from "../../client/src/renderer/rigs/unit_icon_
 import { inlineSvgImageSources } from "../../client/src/minimap_icon_image.js";
 import { TrenchDecalLayer, _drawOccupiedTrenches, _drawTrenches } from "../../client/src/renderer/trenches.js";
 import { Renderer } from "../../client/src/renderer/index.js";
+import { installPixiBatchBufferStreaming } from "../../client/src/renderer/pixi_streamed_batch_buffers.js";
 import {
   groundTransitionEdges,
   isImpassableTerrain,
@@ -28,6 +29,49 @@ import { installFakePixi, RecordingGraphics } from "./pixi_fakes.mjs";
 function restoreGlobal(name, value) {
   if (value === undefined) delete globalThis[name];
   else globalThis[name] = value;
+}
+
+{
+  const data = new Float32Array(32);
+  const buffer = { descriptor: { label: "attribute-batch-buffer" }, data, _updateSize: 24, _updateID: 1 };
+  const native = { type: 1, buffer: {}, byteLength: 0, updateID: 0 };
+  const uploads = [];
+  const fallback = [];
+  const originalUpdate = (value) => { fallback.push(value); return native; };
+  const renderer = {
+    context: { webGLVersion: 1 },
+    buffer: { getGlBuffer: () => native, updateBuffer: originalUpdate },
+    gl: { ARRAY_BUFFER: 1, STREAM_DRAW: 2, bindBuffer() {}, bufferData: (...args) => uploads.push(args) },
+  };
+  installPixiBatchBufferStreaming(renderer, "8.19.0");
+  assert(renderer.buffer.updateBuffer === originalUpdate, "Pixi batch uploads preserve the WebGL1 implementation");
+  renderer.context.webGLVersion = 2;
+  installPixiBatchBufferStreaming(renderer, "8.20.0");
+  assert(renderer.buffer.updateBuffer === originalUpdate, "Pixi batch uploads preserve an unaudited Pixi implementation");
+  installPixiBatchBufferStreaming(renderer, "8.19.0");
+
+  assert(renderer.buffer.updateBuffer(buffer) === native, "streaming preserves the bound buffer handle");
+  renderer.buffer.updateBuffer(buffer);
+  const uploaded = uploads[0];
+  assert(uploads.length === 1 && uploaded[0] === 1 && uploaded[1] === data
+    && uploaded[2] === 2 && uploaded[3] === 0 && uploaded[4] === 6
+    && native.byteLength === 24 && native.updateID === 1, "streaming replaces only the live batch prefix once per revision");
+
+  const unmatched = { ...buffer, descriptor: { label: "other" } };
+  const misaligned = { ...buffer, _updateSize: 23 };
+  const invalidView = { ...buffer, data: new Uint32Array(32) };
+  for (const value of [unmatched, misaligned, invalidView]) renderer.buffer.updateBuffer(value);
+  assert(uploads.length === 1 && fallback[0] === unmatched && fallback[1] === misaligned
+    && fallback[2] === invalidView, "streaming preserves the original upload for unmatched or invalid buffers");
+
+  const indexData = new Uint16Array(16);
+  renderer.gl.ELEMENT_ARRAY_BUFFER = 3;
+  native.type = renderer.gl.ELEMENT_ARRAY_BUFFER;
+  renderer.buffer.updateBuffer({
+    descriptor: { label: "index-batch-buffer" }, data: indexData, _updateSize: 12, _updateID: 2,
+  });
+  assert(uploads[1][0] === 3 && uploads[1][1] === indexData && uploads[1][4] === 6,
+    "index uploads convert the live byte prefix to the index view’s element size");
 }
 
 assert(rigContainerScale({ visualScale: 0.75, occupiedTrench: true }) === 0.75 * 0.85,

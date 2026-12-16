@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
 
 use rts_rules::EntityKind;
 
@@ -98,6 +99,7 @@ pub struct WorldQueries<'a> {
     enemy_by_id: BTreeMap<u32, usize>,
     remembered_by_id: BTreeMap<u32, usize>,
     resource_by_id: BTreeMap<u32, usize>,
+    resource_tiles: OnceLock<Vec<bool>>,
 }
 
 impl<'a> WorldQueries<'a> {
@@ -109,6 +111,7 @@ impl<'a> WorldQueries<'a> {
             enemy_by_id: id_index(frame.visible_enemies(), |entity| entity.id),
             remembered_by_id: id_index(frame.remembered_contacts(), |contact| contact.id),
             resource_by_id: id_index(frame.resources(), |resource| resource.id),
+            resource_tiles: OnceLock::new(),
         }
     }
 
@@ -443,7 +446,7 @@ impl<'a> WorldQueries<'a> {
                 if self.frame.map().no_building_tiles.contains(&(x, y)) {
                     return KnownBuildSite::KnownBlocked(KnownBuildSiteBlocker::KnownTerrain);
                 }
-                if self.resource_at_tile(x, y) {
+                if self.resource_at_tile_index(index) {
                     return KnownBuildSite::KnownBlocked(KnownBuildSiteBlocker::KnownResource);
                 }
             }
@@ -505,7 +508,7 @@ impl<'a> WorldQueries<'a> {
                 .unwalkable_tiles
                 .contains(&(spawn_x, spawn_y))
                 || !is_passable(self.frame.map().terrain[index])
-                || self.resource_at_tile(spawn_x, spawn_y)
+                || self.resource_at_tile_index(index)
                 || self
                     .current_buildings()
                     .any(|existing| self.tile_within_building_clearance(spawn_x, spawn_y, existing))
@@ -630,12 +633,21 @@ impl<'a> WorldQueries<'a> {
             })
     }
 
-    fn resource_at_tile(&self, x: u32, y: u32) -> bool {
-        self.resources().iter().any(|resource| {
-            self.world_point(resource.position.0, resource.position.1)
-                .and_then(|point| self.world_to_tile(point))
-                .is_some_and(|tile| tile.x == x && tile.y == y)
-        })
+    fn resource_at_tile_index(&self, index: usize) -> bool {
+        let tiles = self.resource_tiles.get_or_init(|| {
+            let mut tiles = vec![false; self.frame.map().terrain.len()];
+            for resource in self.resources() {
+                let index = self
+                    .world_point(resource.position.0, resource.position.1)
+                    .and_then(|point| self.world_to_tile(point))
+                    .and_then(|tile| tile_index(self.frame, tile.x, tile.y));
+                if let Some(index) = index {
+                    tiles[index] = true;
+                }
+            }
+            tiles
+        });
+        tiles[index]
     }
 
     fn building_top_left(&self, entity: &AiEntity) -> Option<AiTile> {
@@ -786,6 +798,49 @@ mod tests {
             queries.world_to_tile(queries.tile_center(tile).unwrap()),
             Some(tile)
         );
+    }
+
+    #[test]
+    fn placement_resource_tiles_include_exhausted_nodes_and_exclude_invalid_positions() {
+        let game = Game::new_without_ai_controllers(&players(), 51);
+        let mut start = game.start_payload();
+        let mut snapshot = game.snapshot_for(1);
+        let size = start.map.tile_size as f32;
+        let right = start.map.width as f32 * size;
+        start.map.resources = [
+            (1001, size, size),
+            (1002, size + 1.0, size),
+            (1003, 3.0 * size, 2.0 * size),
+            (1004, -1.0, 0.0),
+            (1005, right, 0.0),
+            (1006, f32::NAN, 0.0),
+        ]
+        .into_iter()
+        .map(|(id, x, y)| ResourceNode {
+            id,
+            kind: kinds::STEEL.to_string(),
+            x,
+            y,
+        })
+        .collect();
+        snapshot.entities.clear();
+        snapshot.resource_deltas = vec![protocol::ResourceDelta {
+            id: 1003,
+            remaining: 0,
+        }];
+
+        let frame = AiFrame::from_host(&start, &snapshot, 1, [], Some(&[1, 2])).unwrap();
+        let queries = WorldQueries::new(&frame);
+        for y in 0..start.map.height {
+            for x in 0..start.map.width {
+                let index = tile_index(&frame, x, y).unwrap();
+                assert_eq!(
+                    queries.resource_at_tile_index(index),
+                    matches!((x, y), (1, 1) | (3, 2)),
+                    "resource occupancy at ({x}, {y})"
+                );
+            }
+        }
     }
 
     #[test]

@@ -161,6 +161,13 @@ phase; Rifleman shot reconstruction retains the raw event clock. Attack trails a
 body lunges follow the body clip, including its existing hold deadline. Server
 shots, damage, projectiles, windup and deployment clocks remain authoritative.
 
+Experimental Graphics uses painted trench sprites on grass and sand. The authoritative trench
+center and diameter align the sprite with the same excavation in both occupancy states. The
+trench ID chooses one of four designs deterministically, and the center tile chooses the material.
+The base sits in the ground layer, and the front lip draws just ahead of the occupant in the
+world-Y-sorted unit layer. The procedural trench remains available for other terrain, classic
+graphics, and missing assets.
+
 Occupied experimental Riflemen use the approved shallow trench presentation: lower the body
 15 local pixels and clip it at ground-local Y=4 after upright prewarping. Keep all sixteen
 headings, hold the rifle-level aimed pose even without a target, and retain recoil/bolt-cycle

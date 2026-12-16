@@ -32,9 +32,7 @@ export function renderObserverAnalysisBody(overlay, tab, frameViews, ids, { prof
   } else if (tab.id === ids.aliveResources) {
     replace(`${analysisSig}|history:${overlay.resourceCollectionHistory.revision}`, () => overlay.renderAliveResources(overlay.analysis));
   } else if (tab.id === ids.unitsLost) {
-    replace(analysisSig, () => overlay.renderUnitsLost(overlay.analysis));
-  } else if (tab.id === ids.resourcesLost) {
-    replace(`${analysisSig}|history:${overlay.resourceCollectionHistory.revision}`, () => overlay.renderResourcesLost(overlay.analysis));
+    replace(`${analysisSig}|history:${overlay.resourceCollectionHistory.revision}`, () => overlay.renderLosses(overlay.analysis));
   } else {
     replace("placeholder", () => overlay.renderPlaceholder(tab));
   }
