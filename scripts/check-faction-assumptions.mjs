@@ -474,6 +474,8 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/sim/src/game/lab/orientation.rs",
   "server/crates/sim/src/game/lab/scenario.rs",
   "server/crates/sim/src/game/mod.rs",
+  // The existing Worker-only retreat reflex moved out of game/mod.rs for the owned AI observation.
+  "server/crates/sim/src/game/worker_retreat.rs",
   "server/crates/sim/src/game/mortar.rs",
   // Mortar-only aim/reload/safety policy; research availability remains in the faction catalog.
   "server/crates/sim/src/game/mortar_autocast.rs",
@@ -710,6 +712,7 @@ const approvedSpecialCaseBudgets = new Map([
   ["server/crates/rules/src/faction.rs", 139],
   ["server/crates/rules/src/economy.rs", 109],
   ["server/crates/sim/src/game/setup.rs", 30],
+  ["server/crates/sim/src/game/worker_retreat.rs", 1],
   ["server/crates/sim/src/game/services/ability_orders.rs", 18],
   // Tank Trap deconstruction adds worker-only command validation and trap target admission.
   ["server/crates/sim/src/game/services/commands.rs", 259],
