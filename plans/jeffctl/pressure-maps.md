@@ -135,3 +135,38 @@ Tanks left.
 - A stronger start gate for the volley-into-army case: a higher Tank minimum for enemy-half
   starts, for example 12 taken. W22's bad starts took 8-9; uncapped's good early starts took 9-10,
   so those would wait a minute or two too.
+
+### `brroom` test (2026-12-16): fixes the parking, no outcome change
+
+Switch `brroom` (Jeff's AI V1.1, off; branch zvorygin/jeff-breach-room 61af93aea on top of
+jeff-apm-cast f3b3ab763 = newest main 641a3da6a + apmcast on + the other session's `brmin`/`brodds`,
+both off; exe ship/spbr1): (1) no breach start unless some trap of the line has room to work it
+(on Jeff's half: safe posts; anywhere: a concave reachable from the group and firing posts);
+(2) in the Look stage the room check comes before any Tank moves; (3) with nothing to work and
+nothing worked yet, the Tanks go back to the push (Assemble, 60 s restart wait). Off = sp224
+command for command (runs/idR: Pressure Doppelganger s17 p1 = BA33, Eco s15 p1 = FA).
+
+At the user's 200 cap (33 per 10 s, `TT1`, cfg-apsmoe), runs/R33 traced, against the other
+session's switches-off bases (BA33 + A for Pressure, A + FA for Eco; sub/B33D):
+
+| Doppelganger | n | Base | brroom | Diff | Tanks lost 6-12 |
+|---|---|---|---|---|---|
+| vs Pressure, s5-19 | 30 | 0.967 | 1.000 | +0.033 ± 0.033 | 5.37 -> 4.93 |
+| vs Eco, s10-19 | 20 | 0.700 | 0.675 | -0.025 ± 0.077 | 10.90 -> 10.15 |
+
+- Mechanism works: 0 "no room for a volley" parkings (447 traps passed over before moving,
+  64 hand-backs, 308 held starts).
+- On this build Pressure Doppelganger is already near the ceiling. The W22 side-1 losses
+  (v212, no escort, no apmcast) do not happen here. Pressure s5-19 has only 4 openings, so
+  ±0.04 is about the resolution.
+- Eco Doppelganger's early breaches (other session's traced BB33) lose 7-12 Tanks for 1-5. Only
+  3 of the 8 bad ones are the no-room parking; 5 form a volley line about 20 tiles from Eco's natural
+  line and lose it to Eco Tanks and machine gunners Jeff did not remember (Jeff remembers ~1,000
+  value while Eco has ~9 Tanks). Remembered-army gates (`brodds`) cannot see that either.
+- Side effect to fix before any reuse: the start check is looser than `pick_target` (one firing
+  post instead of `SHOOTERS_TO_FIRE`, no skip filter). So several breaches start, hand back after
+  1-16 s and restart a minute later (130 starts in 50 games), and every start resets the push.
+
+**Verdict:** not adopted. The real Eco Doppelganger loss is the volley into an army Jeff has not
+seen. The next candidate there is a look before a contested volley on the enemy's half: no Scout
+Car look, no concave.
