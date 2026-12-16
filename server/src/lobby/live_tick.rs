@@ -13,7 +13,7 @@ use super::snapshots::union_events;
 use crate::protocol::{
     ChatScope, Event, MatchConclusion, MatchConclusionReason, PlayerScore, ServerMessage,
 };
-use rts_ai::{AiAlivePolicy, AiController, CanonicalAiTickDriver};
+use rts_ai::AiAlivePolicy;
 use rts_sim::game::replay::{ChatLogEntry, ReplayStartComposition};
 use rts_sim::game::Game;
 use rts_sim::game::ObserverView;
@@ -46,7 +46,6 @@ pub(super) struct LiveTickDriver<'a> {
     pub(super) outcome_sent: &'a mut HashSet<u32>,
     pub(super) branch_live_seat_by_connection: &'a HashMap<u32, u32>,
     pub(super) match_chat_log: &'a mut Vec<rts_sim::game::replay::ChatLogEntry>,
-    pub(super) ai_controllers: &'a mut [AiController],
     pub(super) async_ai: Option<&'a mut AsyncAi>,
     pub(super) pending_client_command_acks: &'a mut Vec<PendingClientCommandAck>,
     pub(super) pending_recipient_notices: &'a mut HashMap<u32, Vec<Event>>,
@@ -216,23 +215,7 @@ impl LiveTickDriver<'_> {
         if let Some(ai) = self.async_ai.as_mut() {
             let chat = rts_sim::perf::timed(perf, "ai_apply_ready", || ai.apply_ready(game));
             send_ai_chat(self.room, self.players, self.match_chat_log, chat);
-            return;
         }
-        rts_sim::perf::timed(perf, "ai_think", || {
-            if self.ai_controllers.is_empty() {
-                return;
-            }
-            let alive_policy = live_ai_alive_policy(self.match_player_count, self.ai_player_count);
-            CanonicalAiTickDriver::run(game, self.ai_controllers, alive_policy);
-            send_ai_chat(
-                self.room,
-                self.players,
-                self.match_chat_log,
-                self.ai_controllers
-                    .iter_mut()
-                    .flat_map(AiController::take_chat_messages),
-            );
-        });
     }
 
     fn outcome_alive_players(&self, game: &Game) -> Vec<u32> {
@@ -475,7 +458,7 @@ fn send_ai_chat(
     room: &str,
     players: &HashMap<u32, RoomPlayer>,
     match_chat_log: &mut Vec<ChatLogEntry>,
-    entries: impl IntoIterator<Item = ChatLogEntry>,
+    entries: Vec<ChatLogEntry>,
 ) {
     for entry in entries {
         let message = ServerMessage::Chat {

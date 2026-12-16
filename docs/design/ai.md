@@ -106,14 +106,15 @@ Internal observer launch URLs may still use both IDs. For example, a spectator c
 
 ### Where it runs
 
-rts-ai owns one AiController per AI player, while Game remains AI-free. The
-`CanonicalAiTickDriver` is the one normal live/offline profile host: before `game.tick()` it chooses
-the host-requested normal or starting-primary-base alive policy, captures each controller's public
+rts-ai owns one AiController per AI player, while Game remains AI-free. The offline
+`CanonicalAiTickDriver` chooses the host-requested normal or starting-primary-base alive policy
+before `game.tick()`, captures each controller's public
 start payload, fog-filtered `snapshot_for(player)`, and worker-retreat input in stable controller
 order, collects every result before enqueueing any, then enqueues ordinary `SimCommand`s in that
 same order. The driver does not tick the game or own outcome, networking, replay, scoring, or
 artifact policy. AI actions therefore go through the same validation, costs, supply, placement,
-and fog rules as human commands; the AI has no simulation authority of its own.
+and fog rules as human commands; the AI has no simulation authority of its own. The live room
+uses the same controller and validation with asynchronous observations and orders.
 
 Outbound attacks use public enemy start tiles. Direct attack targets are limited to currently
 visible entities. The worker direct-hit retreat reflex projects recent own-worker damage into
@@ -126,14 +127,17 @@ observations must be added as a public fog-respecting Game or snapshot surface.
 ### Typed authoring SDK
 
 `rts_ai::sdk` is the supported Rust authoring seam for custom strategies. An `AiController` built
-with `AiController::with_strategy(player, Box<dyn AiStrategy>)` runs in the same canonical driver
-as profile controllers. The object-safe `AiStrategy: Send` lifecycle calls `initialize` exactly
+with `AiController::with_strategy(player, Box<dyn AiStrategy>)` can run in the same hosts as
+profile controllers. The object-safe `AiStrategy: Send` lifecycle calls `initialize` exactly
 once immediately before the first `step`; both calls occur only on the player's normal nine-tick,
 staggered decision cadence. Strategies have no required constructor, async lifecycle, associated
 types, checkpoint contract, or direct simulation access.
 
-Live AI runs on workers by default. The host may replace an unprocessed observation with a newer one.
-If that skips a scheduled decision tick, the worker makes one decision on the newest available
+Live AI runs on workers. The host may replace an unprocessed observation with a newer one. Each
+bot earns 2 ms of CPU time per simulation tick and may bank up to 8 ms. Every processed observation
+uses its actual planning cost, including decisions that produce no actions. If the bot spends its
+credit, the host drops its pending observation and skips new ones until credit is positive again.
+If either rule skips a scheduled decision tick, the worker makes one decision on the newest available
 observation. Strategy timers use its actual tick, and missed decisions do not run in a burst.
 Worker retreats and all other orders come back through the same queue. The room applies completed
 batches at its next tick boundary. Replay playback consumes recorded orders at their application
