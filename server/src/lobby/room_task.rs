@@ -98,6 +98,7 @@ pub(super) struct RoomTask {
     dev_view_player_id: Option<u32>,
     lab_driver: Option<LabScenarioDriver>,
     ai_controllers: Vec<AiController>,
+    async_ai: Option<super::async_ai::AsyncAi>,
     room_time_speed: f32,
     /// Room-time pause flag. Kept separate from room_time_speed so interval creation never divides
     /// by zero and resume can restore the previous non-zero multiplier.
@@ -179,6 +180,7 @@ impl RoomTask {
             dev_view_player_id: None,
             lab_driver: None,
             ai_controllers: Vec::new(),
+            async_ai: None,
             room_time_speed: 1.0,
             room_time_paused: false,
             lab_room_time_controller_id: None,

@@ -5,11 +5,11 @@ use tokio::time::Instant as TokioInstant;
 
 use super::super::connection::{send_or_log, CommandLifecycleSample, ConnectionSink};
 use super::super::launch::{LaunchRecipient, StartPayloadBuilder};
-use super::super::live_tick::{LiveTickDriver, LiveTickResult};
+use super::super::live_tick::{live_ai_alive_policy, LiveTickDriver, LiveTickResult};
 use super::super::participants::late_spectator_notice_name;
 use super::super::projection::RecipientRole;
 use super::super::session_policy::{RoomTimeSource, SessionPhase};
-use super::super::CommandLifecycleTiming;
+use super::super::{async_ai::AsyncAi, CommandLifecycleTiming};
 use super::helpers::live_ai_controllers;
 use super::types::{PendingClientCommandAck, Phase, RoomPlayer};
 use super::RoomTask;
@@ -429,7 +429,10 @@ impl RoomTask {
             match_participants,
         );
         let mut payload = game.start_payload();
-        self.ai_controllers = live_ai_controllers(&inits, &self.ai_players);
+        let alive_policy = live_ai_alive_policy(match_player_count, self.ai_players.len());
+        (self.ai_controllers, self.async_ai) = AsyncAi::configure(&game, alive_policy, || {
+            live_ai_controllers(&inits, &self.ai_players)
+        });
 
         self.match_run_id = Some(match_run_id);
         payload.match_run_id = self.match_run_id.clone();
@@ -453,6 +456,12 @@ impl RoomTask {
         self.phase = Phase::InGame(game);
         self.broadcast_live_ai_room_time_state();
         self.broadcast_live_pause_state();
+    }
+
+    pub(super) fn finish_async_ai(&mut self) {
+        if let Some(ai) = self.async_ai.take() {
+            ai.log_summary(&self.room, self.match_run_id.as_deref(), None);
+        }
     }
 
     fn live_ai_room_time_state(&self) -> Option<RoomTimeState> {
@@ -531,6 +540,7 @@ impl RoomTask {
             outcome_sent: &mut self.outcome_sent,
             branch_live_seat_by_connection: &self.branch_live_seat_by_connection,
             ai_controllers: &mut self.ai_controllers,
+            async_ai: self.async_ai.as_mut(),
             match_chat_log: &mut self.match_chat_log,
             pending_client_command_acks: &mut self.pending_client_command_acks,
             pending_recipient_notices: &mut self.pending_recipient_notices,

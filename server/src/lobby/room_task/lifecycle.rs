@@ -447,6 +447,7 @@ impl RoomTask {
     }
 
     fn clear_finished_match_identity(&mut self) {
+        self.finish_async_ai();
         self.match_started_at = None;
         self.match_run_id = None;
         self.match_map_name.clear();

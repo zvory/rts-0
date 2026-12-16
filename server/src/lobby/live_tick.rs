@@ -1,3 +1,4 @@
+use super::async_ai::AsyncAi;
 use super::connection::send_or_log;
 use super::connection::CommandSimAckSample;
 use super::crash_replay::{dump_crash_replay, panic_reason};
@@ -13,7 +14,7 @@ use crate::protocol::{
     ChatScope, Event, MatchConclusion, MatchConclusionReason, PlayerScore, ServerMessage,
 };
 use rts_ai::{AiAlivePolicy, AiController, CanonicalAiTickDriver};
-use rts_sim::game::replay::ReplayStartComposition;
+use rts_sim::game::replay::{ChatLogEntry, ReplayStartComposition};
 use rts_sim::game::Game;
 use rts_sim::game::ObserverView;
 use std::collections::{HashMap, HashSet};
@@ -46,6 +47,7 @@ pub(super) struct LiveTickDriver<'a> {
     pub(super) branch_live_seat_by_connection: &'a HashMap<u32, u32>,
     pub(super) match_chat_log: &'a mut Vec<rts_sim::game::replay::ChatLogEntry>,
     pub(super) ai_controllers: &'a mut [AiController],
+    pub(super) async_ai: Option<&'a mut AsyncAi>,
     pub(super) pending_client_command_acks: &'a mut Vec<PendingClientCommandAck>,
     pub(super) pending_recipient_notices: &'a mut HashMap<u32, Vec<Event>>,
     pub(super) critical_events: &'a mut super::critical_events::CriticalEventTracker,
@@ -193,7 +195,16 @@ impl LiveTickDriver<'_> {
         let game_tick_start = StdInstant::now();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             self.enqueue_ai_commands(game, perf.as_deref_mut());
-            game.tick_with_perf(perf.as_deref_mut())
+            let events = game.tick_with_perf(perf.as_deref_mut());
+            if let Some(async_ai) = self.async_ai.as_mut() {
+                let tick = game.current_tick();
+                let report = perf.is_some() && tick.is_multiple_of(300);
+                rts_sim::perf::timed(perf.as_deref_mut(), "ai_observe", || async_ai.observe(game));
+                if report {
+                    async_ai.log_summary(self.room, self.match_run_id, Some(tick));
+                }
+            }
+            events
         }));
         if let Some(perf) = perf {
             perf.record_phase("game_tick", game_tick_start.elapsed());
@@ -202,34 +213,25 @@ impl LiveTickDriver<'_> {
     }
 
     fn enqueue_ai_commands(&mut self, game: &mut Game, perf: Option<&mut rts_sim::perf::TickPerf>) {
+        if let Some(ai) = self.async_ai.as_mut() {
+            let chat = rts_sim::perf::timed(perf, "ai_apply_ready", || ai.apply_ready(game));
+            send_ai_chat(self.room, self.players, self.match_chat_log, chat);
+            return;
+        }
         rts_sim::perf::timed(perf, "ai_think", || {
             if self.ai_controllers.is_empty() {
                 return;
             }
-            let alive_policy = if ai_only_match(self.match_player_count, self.ai_player_count) {
-                AiAlivePolicy::StartingPrimaryBase
-            } else {
-                AiAlivePolicy::Normal
-            };
+            let alive_policy = live_ai_alive_policy(self.match_player_count, self.ai_player_count);
             CanonicalAiTickDriver::run(game, self.ai_controllers, alive_policy);
-            for controller in self.ai_controllers.iter_mut() {
-                for entry in controller.take_chat_messages() {
-                    let message = ServerMessage::Chat {
-                        scope: ChatScope::Game,
-                        channel: entry.channel,
-                        tick: Some(entry.tick),
-                        sender_id: entry.sender_id,
-                        sender_name: entry.sender_name.clone(),
-                        text: entry.text.clone(),
-                    };
-                    for (id, player) in self.players.iter() {
-                        send_or_log(self.room, *id, &player.msg_tx, message.clone());
-                    }
-                    if self.match_chat_log.len() < rts_protocol::MAX_REPLAY_CHAT_ENTRIES {
-                        self.match_chat_log.push(entry);
-                    }
-                }
-            }
+            send_ai_chat(
+                self.room,
+                self.players,
+                self.match_chat_log,
+                self.ai_controllers
+                    .iter_mut()
+                    .flat_map(AiController::take_chat_messages),
+            );
         });
     }
 
@@ -469,6 +471,30 @@ impl LiveTickDriver<'_> {
     }
 }
 
+fn send_ai_chat(
+    room: &str,
+    players: &HashMap<u32, RoomPlayer>,
+    match_chat_log: &mut Vec<ChatLogEntry>,
+    entries: impl IntoIterator<Item = ChatLogEntry>,
+) {
+    for entry in entries {
+        let message = ServerMessage::Chat {
+            scope: ChatScope::Game,
+            channel: entry.channel,
+            tick: Some(entry.tick),
+            sender_id: entry.sender_id,
+            sender_name: entry.sender_name.clone(),
+            text: entry.text.clone(),
+        };
+        for (id, player) in players {
+            send_or_log(room, *id, &player.msg_tx, message.clone());
+        }
+        if match_chat_log.len() < rts_protocol::MAX_REPLAY_CHAT_ENTRIES {
+            match_chat_log.push(entry);
+        }
+    }
+}
+
 fn automatic_match_conclusion(
     game: &Game,
     winner_id: Option<u32>,
@@ -513,6 +539,17 @@ fn automatic_match_conclusion_reason(
 
 fn duration_ms_u32(duration: Duration) -> u32 {
     duration.as_millis().min(u32::MAX as u128) as u32
+}
+
+pub(super) fn live_ai_alive_policy(
+    match_player_count: usize,
+    ai_player_count: usize,
+) -> AiAlivePolicy {
+    if ai_only_match(match_player_count, ai_player_count) {
+        AiAlivePolicy::StartingPrimaryBase
+    } else {
+        AiAlivePolicy::Normal
+    }
 }
 
 fn ai_only_match(match_player_count: usize, ai_player_count: usize) -> bool {
