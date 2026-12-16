@@ -48,6 +48,10 @@ pub struct LabBaseSite {
     pub y: u32,
     pub steel_patches: u32,
     pub oil_patches: u32,
+    #[serde(default, skip_serializing_if = "is_zero_patch_count")]
+    pub golden_steel_patches: u32,
+    #[serde(default, skip_serializing_if = "is_zero_patch_count")]
+    pub golden_oil_patches: u32,
 }
 
 pub const MAX_STEEL_PATCHES_PER_BASE: u32 = 36;
@@ -135,6 +139,10 @@ pub struct LabScenarioBaseSite {
     pub y: u32,
     pub steel_patches: u32,
     pub oil_patches: u32,
+    #[serde(default, skip_serializing_if = "is_zero_patch_count")]
+    pub golden_steel_patches: u32,
+    #[serde(default, skip_serializing_if = "is_zero_patch_count")]
+    pub golden_oil_patches: u32,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
@@ -191,6 +199,8 @@ mod tests {
                 y: 12,
                 steel_patches: 36,
                 oil_patches: 9,
+                golden_steel_patches: 0,
+                golden_oil_patches: 0,
             }],
             doodads: Vec::new(),
             concealment_tiles: Vec::new(),
@@ -257,4 +267,8 @@ mod tests {
 
         assert!(map.doodads.is_empty());
     }
+}
+
+fn is_zero_patch_count(count: &u32) -> bool {
+    *count == 0
 }

@@ -83,6 +83,10 @@ pub struct LabScenarioBaseSite {
     pub y: u32,
     pub steel_patches: u32,
     pub oil_patches: u32,
+    #[serde(default)]
+    pub golden_steel_patches: u32,
+    #[serde(default)]
+    pub golden_oil_patches: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -131,6 +135,8 @@ impl LabCheckpointScenarioMap {
                             y,
                             steel_patches: counts.steel_patches,
                             oil_patches: counts.oil_patches,
+                            golden_steel_patches: counts.golden_steel_patches,
+                            golden_oil_patches: counts.golden_oil_patches,
                         }
                     })
                     .collect(),
@@ -163,6 +169,8 @@ impl LabCheckpointScenarioMap {
                     BaseResourceCounts {
                         steel_patches: site.steel_patches,
                         oil_patches: site.oil_patches,
+                        golden_steel_patches: site.golden_steel_patches,
+                        golden_oil_patches: site.golden_oil_patches,
                     },
                 )
             })
@@ -325,6 +333,8 @@ impl LabCheckpointScenarioMap {
             }
             if site.steel_patches > MAX_STEEL_PATCHES_PER_BASE
                 || site.oil_patches > MAX_OIL_PATCHES_PER_BASE
+                || site.golden_steel_patches > site.steel_patches
+                || site.golden_oil_patches > site.oil_patches
             {
                 return Err(LabError::InvalidMap {
                     name: self.name.clone(),

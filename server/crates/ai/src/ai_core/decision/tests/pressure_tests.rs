@@ -537,6 +537,7 @@ fn pressure_ranked_sites_skip_occupied_or_exhausted_clusters_and_original_starts
     let ts = start.map.tile_size as f32;
     start.map.resources = [(1000, 20.5, 30.5), (1001, 50.5, 30.5)]
         .map(|(id, x, y)| ResourceNode {
+            golden: false,
             id,
             kind: "steel".into(),
             x: x * ts,

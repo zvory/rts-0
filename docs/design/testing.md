@@ -21,11 +21,12 @@ deterministic simulation ordering. Preserved schema 2 incident replay files are 
 not supported replay fixtures; current replay workloads use schema 3 captures. Entity iteration and
 A* tie-breaking must remain stable; avoid hash-order-dependent simulation behavior.
 
-The production room, matchup/arena/balance tools, `LiveSelfPlay`, normal real-AI tests, and the
-live-AI performance host share `CanonicalAiTickDriver`. Offline harnesses retain tick, outcome,
+The matchup/arena/balance tools, `LiveSelfPlay`, normal real-AI tests, and the offline live-AI
+performance harness share `CanonicalAiTickDriver`. These harnesses retain tick, outcome,
 scorecard, replay, metrics, and artifact ownership; the driver owns only alive-policy selection,
 immutable pre-tick AI inputs, retreat injection, collect-before-enqueue ordering, and stable enqueue
-order.
+order. Production rooms instead apply completed work from budgeted AI workers at authoritative tick
+boundaries. Their recorded commands capture the resulting application ticks.
 
 **Derived-state rebuild coverage.** The test-only `Game` rebuild seam clears the persistent
 `PathingService` cache and rebuilds the final spatial index from authoritative entities at a tick

@@ -472,6 +472,8 @@ pub struct WorkerState {
 /// Resource-node state. Present only on steel/oil nodes.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResourceNodeState {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub golden: bool,
     /// Remaining resource amount.
     pub remaining: u32,
     /// The single worker currently occupying this node's harvest slot.

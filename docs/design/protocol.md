@@ -622,7 +622,7 @@ Sent when a live match begins and when replay playback is rebuilt, including aft
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
     // All neutral resource nodes (static, never move). Sent so the client can
     // render them on the minimap before fog-of-war reveals them.
-    resources: [ { id: u32, kind: "steel"|"oil", x: f32, y: f32 } ],
+    resources: [ { id: u32, kind: "steel"|"oil", x: f32, y: f32, golden?: boolean } ],
     // Static authored map objects, canonicalized by ascending nonzero id. Tree records have
     // authoritative tiny trunk collision and wildflowers are inert. Entity-backed authored
     // objects such as unit.tank_trap are omitted so their positions arrive only through
@@ -1663,7 +1663,7 @@ POST /api/map-handoffs
     elevation: u8[],
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
     starts: LabMapTile[],
-    baseSites: { x: u32, y: u32, steelPatches: u32, oilPatches: u32 }[],
+    baseSites: { x: u32, y: u32, steelPatches: u32, oilPatches: u32, goldenSteelPatches?: u32, goldenOilPatches?: u32 }[],
     doodads: { id: u32, typeId: string, x: u32, y: u32, color?: string }[],
     concealmentTiles: LabMapTile[],
     noVehicleTiles: LabMapTile[],
@@ -1708,7 +1708,10 @@ maps hold explicit positions rather than lobby assignment policy; returning a ma
 to the editor does not reconstruct authored groups.
 Every base site is a permanent resource location, including unoccupied
 start locations. Each base site carries authoritative `steelPatches` (0–36) and `oilPatches` (0–9)
-counts. Doodads use unique nonzero `u32` ids and integer world-pixel positions, are canonicalized
+counts. Optional `goldenSteelPatches` and `goldenOilPatches` default to zero and cannot exceed
+the respective patch totals. The first patches in each resource's deterministic placement order
+receive the golden variant. It doubles both initial reserves and payout per harvest cycle.
+Client labels are Quality Steel Patch and Rich Oil Patch. Doodads use unique nonzero `u32` ids and integer world-pixel positions, are canonicalized
 by ascending id, and are capped at 4,096 entries. The server allowlist is `tree.oak`, `tree.pine`,
 `tree.spruce`, `tree.alder`, `tree.birch`, `wildflower.single`, `wildflower.cluster`, and `unit.tank_trap`. Every tree id has the
 same `Tree` semantic class and authoritative 4.5-world-pixel circular trunk; species affects
@@ -1756,7 +1759,7 @@ validation previews, imports, and bundled catalog assets use `LabCheckpointScena
       height: u32,
       terrain: u8[],
       starts: [{ x: u32, y: u32 }],
-      baseSites: [{ x: u32, y: u32, steelPatches: u32, oilPatches: u32 }],
+      baseSites: [{ x: u32, y: u32, steelPatches: u32, oilPatches: u32, goldenSteelPatches?: u32, goldenOilPatches?: u32 }],
       doodads: [{ id: u32, typeId: string, x: u32, y: u32, color?: string }],
       concealmentTiles: [{ x: u32, y: u32 }],
       noVehicleTiles: [{ x: u32, y: u32 }],

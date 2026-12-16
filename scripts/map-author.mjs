@@ -48,7 +48,7 @@ const MAP_FIELDS = new Set([
 ]);
 const START_FIELDS = new Set(["x", "y"]);
 const GROUPED_START_FIELDS = new Set(["x", "y", "teamGroup"]);
-const BASE_FIELDS = new Set(["x", "y", "steelPatches", "oilPatches"]);
+const BASE_FIELDS = new Set(["x", "y", "steelPatches", "oilPatches", "goldenSteelPatches", "goldenOilPatches"]);
 const DOODAD_FIELDS = new Set(["id", "typeId", "x", "y", "color"]);
 const SVG_COLORS = Object.freeze({
   ".": "#668b4b",
@@ -235,6 +235,13 @@ export function validateMap(map, { symmetry = "none" } = {}) {
     for (const [field, maximum] of [["steelPatches", MAX_STEEL_PATCHES_PER_BASE], ["oilPatches", MAX_OIL_PATCHES_PER_BASE]]) {
       if (!isUint32(site[field]) || site[field] > maximum) {
         warnings.push(`base site ${index} ${field} must be an unsigned integer from 0 to ${maximum}`);
+      }
+    }
+  }
+  for (const [index, site] of bases.entries()) {
+    for (const [field, totalField] of [["goldenSteelPatches", "steelPatches"], ["goldenOilPatches", "oilPatches"]]) {
+      if (site?.[field] !== undefined && (!isUint32(site[field]) || site[field] > site[totalField])) {
+        warnings.push(`base site ${index} ${field} must be an unsigned integer from 0 to ${totalField}`);
       }
     }
   }

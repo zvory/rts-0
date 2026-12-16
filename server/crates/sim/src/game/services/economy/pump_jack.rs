@@ -73,7 +73,7 @@ pub(super) fn tick(entities: &mut EntityStore, teams: &TeamRelations) -> Vec<Pum
                 config::STEEL_LOAD
             };
             let kind = node.kind;
-            let taken = node.harvest_resources(amount);
+            let taken = node.harvest_cycle(amount);
             (kind, taken, node.remaining().unwrap_or(0) == 0)
         }) else {
             let _ = entities.remove(pump_id);
