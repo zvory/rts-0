@@ -2,7 +2,6 @@ import { WEAPON_KIND } from '../../protocol.js';
 import { updateUprightUnitSprite } from '../upright_unit_sprite.js';
 import { rigContainerScale } from './animation.js';
 import { SCOUT_SHADOW_MODEL } from './scout_shadow_metadata.js';
-import { TANK_SHADOW_MODEL } from './tank_shadow_metadata.js';
 
 const GROUND_Y_PROJECTION = Math.sin(55 * Math.PI / 180);
 const TURRET_RECOIL_PX = 3;
@@ -73,8 +72,8 @@ export function updateTankEightParts(renderer, instance, entity, context) {
   const strip = instance.strip;
   const count = strip.directional.directionCount;
   const body = tankEightDirection(entity.facing, count);
-  if (instance.groundShadow) {
-    const hull = strip.unit==='scout_car' ? SCOUT_SHADOW_MODEL.contact : TANK_SHADOW_MODEL.parts[0];
+  if (strip.unit === 'scout_car' && instance.groundShadow) {
+    const hull = SCOUT_SHADOW_MODEL.contact;
     if (instance.tankContactScale !== strip.worldPerMetre) {
       instance.groundShadow.clear().ellipse(0, 0,
         hull.size[0] * strip.worldPerMetre / 2,

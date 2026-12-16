@@ -9,7 +9,6 @@ export const OBSERVER_ANALYSIS_TABS = Object.freeze([
   { id: "resources", label: "Resources" },
   { id: "alive-resources", label: "Alive resources" },
   { id: "units-lost", label: "Losses" },
-  { id: "resources-lost", label: "Resources lost" },
 ]);
 
 export function createObserverAnalysisOverlayPreferences(storage = safeLocalStorage()) {
@@ -66,6 +65,7 @@ export function isObserverAnalysisTabId(id) {
 }
 
 function normalizePreferences(state, fallback) {
+  if (state.selectedTab === "resources-lost") state.selectedTab = "units-lost";
   if (!isObserverAnalysisTabId(state.selectedTab)) state.selectedTab = fallback.selectedTab;
   state.visible = state.visible !== false;
   state.collapsed = state.collapsed === true;

@@ -19,7 +19,7 @@ for(const part of record.parts){
 }
 const rotate=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
 const worldCenter=(v,e)=>{const p=rotate(v.center[0],v.center[1],v.facing);return[e.x+p[0],e.y+p[1],v.center[2]];};
-const ppu=strip.worldPerMetre;
+const ppu=strip.worldPerMetre*0.9;
 const harness={_liveRigPools:{units:new Map()},_seen:{units:new Set()},layers:{units:new FakeContainer()},_rigPixiFactory:createInspectionPngPixiFactory()};
 const texture={source:{}};
 const count=strip.directional.directionCount;
@@ -28,6 +28,8 @@ for(let b=0;b<count;b++)for(let w=0;w<count;w++){
  const entity={kind:'tank',x:240,y:350,facing:body,weaponFacing:weapon};
  const volumes=experimentalTankShadowVolumes(entity),ring=rotate(model.rotationPivot[0]*ppu,model.rotationPivot[1]*ppu,body);
  assert.equal(volumes[0].facing,body);assert.equal(volumes[1].facing,weapon);
+ assert.deepEqual(volumes[0].center,model.parts[0].center.map(value=>value*ppu));
+ for(let i=0;i<3;i++)assert.deepEqual(volumes[i].size,model.parts[i].size.map(value=>value*ppu));
  for(let i=1;i<3;i++){
   const p=model.parts[i],around=rotate((p.center[0]-model.rotationPivot[0])*ppu,(p.center[1]-model.rotationPivot[1])*ppu,weapon),actual=worldCenter(volumes[i],entity);
   assert(Math.abs(actual[0]-(entity.x+ring[0]+around[0]))<1e-8);
@@ -36,11 +38,7 @@ for(let b=0;b<count;b++)for(let w=0;w<count;w++){
  }
  assert.deepEqual(volumes,experimentalTankShadowVolumes({...entity,facing:body+.1,weaponFacing:weapon-.1}), 'shadow uses same snapped direction as art between 22.5-degree steps');
  const instance=renderFrameStripUnit(harness,{...entity,id:1},strip,texture,{poolName:'units',layerName:'units',renderContext:{}});
- const ellipse=instance.groundShadow.commands.find(c=>c.op==='drawEllipse');
- assert.equal(ellipse.rx,model.parts[0].size[0]*ppu/2);
- assert.equal(ellipse.ry,model.parts[0].size[1]*ppu/2);
- assert.equal(instance.groundShadow.rotation,body,'contact shadow follows the hull when no sun-driven shadow is available');
- assert.equal(instance.groundShadow.clearCount,1,'unchanged contact dimensions reuse their geometry while turning');
+ assert.equal(instance.groundShadow,undefined,'the tank strip has no oval contact shadow');
 }
 harness._liveRigPools.units.get(1).destroy();
 console.log('tank shadow: source geometry, three-box budget and all256 independent rotations passed');
