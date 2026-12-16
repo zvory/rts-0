@@ -59,6 +59,7 @@ mod systems;
 pub mod teams;
 pub(crate) mod trench;
 pub mod upgrade;
+mod worker_retreat;
 mod world_combat;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -76,7 +77,7 @@ use serde::{Deserialize, Serialize};
 pub(crate) use auto_build::AutoBuildSettings;
 use building_memory::BuildingMemoryEntry;
 use derived_state::DerivedState;
-use entity::{BuildPhase, EntityKind, EntityStore};
+use entity::{EntityKind, EntityStore};
 use fog::Fog;
 use map::Map;
 pub use map::MapMetadata;
@@ -89,6 +90,7 @@ use state::GameState;
 
 pub use crate::game::command::SimCommand;
 pub use teams::TeamId;
+pub use worker_retreat::WorkerRetreatObservation;
 
 struct MapOverlayTiles<T> {
     concealment: Vec<T>,
@@ -100,7 +102,6 @@ struct MapOverlayTiles<T> {
     unwalkable: Vec<T>,
 }
 
-const AI_WORKER_RETREAT_TILES: f32 = 5.0;
 const FOG_UPDATE_INTERVAL_TICKS: u32 = 2;
 
 fn primary_base_kind(kind: EntityKind) -> bool {
@@ -379,49 +380,6 @@ impl Game {
                 .ground_decals
                 .views_for_players_after(players, after_revision),
         }
-    }
-
-    /// Ordinary retreat commands for AI-owned workers hit on the previous tick.
-    ///
-    /// This exposes the former live-AI direct-hit reflex without letting the AI crate read private
-    /// entity state. Callers still enqueue the returned commands through [`Game::enqueue`], so the
-    /// normal command validation and replay logging path applies.
-    pub fn worker_retreat_commands_for(&self, player: u32) -> Vec<SimCommand> {
-        let last_tick = self.state.tick.checked_sub(1);
-        let world_max_x = self.state.map.world_width_px() - 0.01;
-        let world_max_y = self.state.map.world_height_px() - 0.01;
-        let retreat_px = AI_WORKER_RETREAT_TILES * config::TILE_SIZE as f32;
-        let mut commands = Vec::new();
-        for entity in self.state.entities.iter() {
-            if entity.owner != player || entity.kind != EntityKind::Worker || entity.hp == 0 {
-                continue;
-            }
-            if matches!(entity.build_phase(), Some(BuildPhase::Constructing { .. })) {
-                continue;
-            }
-            if entity.last_damage_tick() != last_tick {
-                continue;
-            }
-            let Some((ax, ay)) = entity.last_damage_pos() else {
-                continue;
-            };
-            let (vx, vy) = (entity.pos_x(), entity.pos_y());
-            let dx = vx - ax;
-            let dy = vy - ay;
-            let dist = (dx * dx + dy * dy).det_sqrt();
-            let (ux, uy) = if dist > f32::EPSILON && dist.is_finite() {
-                (dx / dist, dy / dist)
-            } else {
-                (1.0, 0.0)
-            };
-            commands.push(SimCommand::Move {
-                units: vec![entity.id],
-                x: (vx + ux * retreat_px).clamp(0.0, world_max_x),
-                y: (vy + uy * retreat_px).clamp(0.0, world_max_y),
-                queued: false,
-            });
-        }
-        commands
     }
 
     pub fn perf_entity_counts(&self) -> crate::perf::EntityCounts {

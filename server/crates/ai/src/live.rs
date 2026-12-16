@@ -456,8 +456,36 @@ impl AiController {
     }
 
     pub fn think(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
+        let decision_due = context
+            .snapshot
+            .tick
+            .wrapping_add(self.player)
+            .is_multiple_of(DECISION_INTERVAL);
+        self.think_at_cadence(context, decision_due)
+    }
+
+    /// Run at most one overdue strategic decision on the newest available observation.
+    /// The observation's real tick still governs every strategy timer and emitted trace.
+    pub fn think_latest(
+        &mut self,
+        context: AiThinkContext<'_>,
+        previous_observation_tick: Option<u32>,
+    ) -> Vec<SimCommand> {
+        let tick = context.snapshot.tick;
+        let since_due = tick.wrapping_add(self.player) % DECISION_INTERVAL;
+        let decision_due = previous_observation_tick.map_or(since_due <= tick, |previous| {
+            since_due < tick.wrapping_sub(previous)
+        });
+        self.think_at_cadence(context, decision_due)
+    }
+
+    fn think_at_cadence(
+        &mut self,
+        context: AiThinkContext<'_>,
+        decision_due: bool,
+    ) -> Vec<SimCommand> {
         let (start, snapshot, alive) = (context.start, context.snapshot, context.alive_player_ids);
-        let commands = self.think_uncapped(context);
+        let commands = self.think_uncapped(context, decision_due);
         if self.behavior_profile_id == JEFFS_CULT_ID {
             self.apm.pass(self.player, start, snapshot, alive, commands)
         } else {
@@ -465,7 +493,11 @@ impl AiController {
         }
     }
 
-    fn think_uncapped(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
+    fn think_uncapped(
+        &mut self,
+        context: AiThinkContext<'_>,
+        decision_due: bool,
+    ) -> Vec<SimCommand> {
         self.select_for_match(context.match_seed);
         if self.mirror.is_none() {
             let on = crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id)
@@ -477,13 +509,13 @@ impl AiController {
             });
         }
         if let Some(Some(mirror)) = self.mirror.clone() {
-            return self.think_mirrored(&mirror, context);
+            return self.think_mirrored(&mirror, context, decision_due);
         }
         if matches!(self.behavior_profile_id, RUSH_AI_ID | PRESSURE_AI_ID) {
             self.opening.observe(context.snapshot, self.player);
         }
         let mut commands = self.handoff_rush(&context);
-        commands.extend(self.think_active(context));
+        commands.extend(self.think_active(context, decision_due));
         commands.retain_mut(|command| match command {
             SimCommand::Train { building, .. } => !self.retired_barracks.contains(building),
             SimCommand::AdjustProductionRepeat {
@@ -504,13 +536,10 @@ impl AiController {
         &mut self,
         mirror: &mirror::Mirror,
         context: AiThinkContext<'_>,
+        decision_due: bool,
     ) -> Vec<SimCommand> {
         let mut commands = context.retreat_commands;
-        let tick = context.snapshot.tick;
-        if !tick
-            .wrapping_add(self.player)
-            .is_multiple_of(DECISION_INTERVAL)
-        {
+        if !decision_due {
             return commands;
         }
         let snapshot = mirror.frame.snapshot(context.snapshot);
@@ -523,7 +552,7 @@ impl AiController {
             known_losses: context.known_losses,
             retreat_commands: Vec::new(),
         };
-        let mut decided = self.think_active(inner);
+        let mut decided = self.think_active(inner, decision_due);
         decided.retain_mut(|command| match command {
             SimCommand::Train { building, .. } => !self.retired_barracks.contains(building),
             SimCommand::AdjustProductionRepeat {
@@ -542,7 +571,7 @@ impl AiController {
         commands
     }
 
-    fn think_active(&mut self, context: AiThinkContext<'_>) -> Vec<SimCommand> {
+    fn think_active(&mut self, context: AiThinkContext<'_>, decision_due: bool) -> Vec<SimCommand> {
         // Rush deliberately keeps its Engineer advancing, including under fire.
         let mut commands = if self.behavior_profile_id == RUSH_AI_ID {
             Vec::new()
@@ -560,10 +589,7 @@ impl AiController {
             } else {
                 None
             };
-        if !tick
-            .wrapping_add(self.player)
-            .is_multiple_of(DECISION_INTERVAL)
-        {
+        if !decision_due {
             return commands;
         }
 

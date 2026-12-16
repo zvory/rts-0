@@ -9,6 +9,11 @@ use crate::protocol::{
 use rts_sim::game::{Game, ObserverView, SnapshotOptions};
 use std::collections::HashMap;
 
+/// Own-seat fog projection used to capture immutable inputs for the experimental AI worker.
+pub(super) fn ai_observation_snapshot(game: &Game, player_id: u32) -> Snapshot {
+    game.snapshot_for(player_id)
+}
+
 pub(super) fn observer_view_or_all(view: Option<&ObserverView>, game: &Game) -> ObserverView {
     view.cloned().unwrap_or_else(|| {
         ObserverView::Players(game.player_inits().iter().map(|player| player.id).collect())

@@ -13,8 +13,7 @@
 //!    room sends `gameOver`, transitions connected humans into post-match replay playback, and
 //!    returns to `Lobby` only after every replay viewer has left.
 //!
-//! `room_task` owns lifecycle and phase changes; `live_tick`, `replay_session`, `replay_branch`,
-//! and `snapshot_fanout` hold the extracted tick, replay, branch, and delivery plumbing.
+//! `room_task` owns lifecycle. Focused modules handle ticks, AI, replay, branch sessions, and delivery.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -38,6 +37,7 @@ use rts_sim::game::command::SimCommand;
 use rts_sim::game::replay::ReplayArtifactV1;
 use rts_sim::game::{Game, PlayerInit};
 
+mod async_ai;
 mod connection;
 mod crash_replay;
 mod critical_events;

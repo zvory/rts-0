@@ -132,6 +132,13 @@ once immediately before the first `step`; both calls occur only on the player's 
 staggered decision cadence. Strategies have no required constructor, async lifecycle, associated
 types, checkpoint contract, or direct simulation access.
 
+Live AI runs on workers by default. The host may replace an unprocessed observation with a newer one.
+If that skips a scheduled decision tick, the worker makes one decision on the newest available
+observation. Strategy timers use its actual tick, and missed decisions do not run in a burst.
+Worker retreats and all other orders come back through the same queue. The room applies completed
+batches at its next tick boundary. Replay playback consumes recorded orders at their application
+ticks.
+
 `AiFrame` is an owned, read-only normalization of public start data, the player's
 `snapshot_for(player)` result, the host-selected alive-player set, and controller-inferred
 submitted-build bookkeeping. The frame adapter is the only production path that parses raw
