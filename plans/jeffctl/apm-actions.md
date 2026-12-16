@@ -443,3 +443,27 @@ games at 33/10s and to M16 on 2 at 16/5s, so every baseline carries over.
   slot, and neither class alone restores the Tank losses.
 - The other session found every capped Pressure Doppelganger loss starts a trap breach with
   7-9 Tanks (uncapped never below 11) and is testing `brmin` / `brodds` (breach start gates).
+
+## 14. Three skip/delay candidates at 33/10s (2026-12-16): all rejected
+
+v218 = v217 + newest main 39eade0cc + two bench switches (both off; off replays 4 M33 games
+command for command, so main 39eade0cc does not change play). 24 one-per-opening Pressure games,
+`TT1` + `apmcast=0`, paired vs C (0.750 on these games, Jeff Tanks lost minutes 6-12 6.50).
+
+| Arm | What it does | Score vs C | Tanks lost 6-12 (far) | Enemy Tanks lost | Orders cut |
+|---|---|---|---|---|---|
+| `apmostale=3` (OS3) | drop orders away from fights (tier 2), not to Tanks, that Jeff has not re-given for 3 s, and their queued followers | -0.042 ± 0.095 | 6.13 (2.17) | 18.46 | ~29/min (AttackMove 21) |
+| `apmpoint=1` (PT1) | no turret aims except to Tanks fighting now | +0.021 ± 0.093 | **8.58** (2.33) | 21.63 | 16/min aims |
+| `apmtres=4` (TR4) | orders outside economy/Tank/cast classes leave 4 of 33 slots free | **-0.167 ± 0.078** | **8.17** (3.13) | 19.54 | none (reorders) |
+
+- **Stale drop:** orders away from fights stop waiting (mean 1.82 -> 0.67 s, p99 10.1 -> 2.9 s),
+  but Tank waits do not move (0.50 -> 0.48 s): when a Tank or fight order waits, the slots ahead
+  of it went to other Tank orders 55% of the time. Fewer enemy Tanks killed; no gain.
+- **Aim skip:** turret aims are worth far more than their count suggests: without aims to Tanks
+  joining or elsewhere, Tank losses rise a third. Aims are also the Tank orders that wait longest
+  (M33: mean 0.70-0.91 s, against 0.35-0.61 s for Tank moves and holds).
+- **Tank slots:** Tank waits fall (0.50 -> 0.29 s) but infantry fight orders double theirs
+  (0.58 -> 1.13 s, p99 6.2 -> 11.0 s) and joining infantry too; Tank losses rise. Same verdict as
+  `apmtres` on the 60 s window: infantry fight orders cannot be made to wait for Tanks.
+- What is left on the queue side is the order inside the Tank class itself (aims wait longest and
+  matter most), not budget for infantry.
