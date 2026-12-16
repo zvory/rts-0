@@ -42,7 +42,6 @@ const RESET_TICKS: u32 = config::TICK_HZ * 20;
 const RESET_OFF_RAD: f32 = 30.0 * std::f32::consts::PI / 180.0;
 /// No walking to a new post while an enemy Tank was seen this near a gun this recently.
 const MOVE_SAFE_TILES: f32 = 26.0;
-const MOVE_SAFE_TICKS: u32 = config::TICK_HZ * 15;
 /// A post this far from the gun's current one counts as a new post.
 const NEW_POST_TILES: f32 = 4.0;
 
@@ -83,6 +82,32 @@ fn float_only() -> bool {
 fn home_only() -> bool {
     param("athome", 1.0) > 0.0
 }
+/// `atfollow` (testing, off): the battery stands `atfback` tiles behind Jeff's lead Tank (fewest
+/// walking steps from the enemy start) among those within `atnear` tiles of a finished Depot, and
+/// moves only when that point is `atrepost` tiles from where it stands. At home, 6 tiles behind
+/// the front Depot, deployed guns had an enemy Tank within range for 36 of 3,556 s against Pressure
+/// AI: 63% of what Pressure's Tanks hit is Jeff's Tanks, a median 10 tiles from the nearest one and
+/// 35 from the home post. Replayed over 12 games, this post covers 26% of Pressure's Tank damage
+/// (home 15-18%), guns ready 79% of the time, 3-4 moves a game.
+fn follow() -> bool {
+    param("atfollow", 0.0) > 0.0
+}
+fn follow_back() -> f32 {
+    param("atfback", 8.0)
+}
+fn follow_near() -> f32 {
+    param("atnear", 25.0)
+}
+fn move_gap() -> u32 {
+    (param("atmovegap", 30.0).max(0.0) * config::TICK_HZ as f32) as u32
+}
+fn repost_tiles() -> f32 {
+    param("atrepost", 20.0)
+}
+/// No walking to a new post while an enemy Tank was seen near a gun this many seconds ago.
+fn safe_ticks() -> u32 {
+    (param("atsafe", 15.0).max(0.0) * config::TICK_HZ as f32) as u32
+}
 
 pub(in crate::ai_core::decision) fn active(profile_id: &str) -> bool {
     is_jeff_v1_1(profile_id) && param("atbat", 0.0) > 0.0
@@ -97,6 +122,8 @@ struct Gun {
     ordered_at: u32,
     set_at: Option<u32>,
     turned_at: u32,
+    /// Times it was sent again without reaching its post.
+    resent: u32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -116,6 +143,10 @@ pub(in crate::ai_core::decision) struct AtGunsMemory {
     /// The battery's centre and default facing point (pixels), this decision.
     centre: Option<(i32, i32)>,
     face: Option<(i32, i32)>,
+    /// `atfollow`: the centre and facing point the battery holds until its lead Tank moves on.
+    held: Option<((i32, i32), (i32, i32))>,
+    /// When the held centre last moved (`atfollow`).
+    held_at: u32,
 }
 
 impl AtGunsMemory {
@@ -375,6 +406,62 @@ pub(in crate::ai_core::decision) fn finish(
         state.centre = Some((centre.0 as i32, centre.1 as i32));
         state.face = Some((face.0 as i32, face.1 as i32));
     }
+    if follow() {
+        let near_depot = |x: f32, y: f32| {
+            observation.owned.iter().any(|d| {
+                d.kind == EntityKind::ResourceDepot
+                    && d.is_complete
+                    && d.hp > 0
+                    && dist2(d.x, d.y, x, y) <= squared(follow_near() * ts)
+            })
+        };
+        let lead = observation
+            .owned
+            .iter()
+            .filter(|u| u.kind == EntityKind::Tank && u.is_complete && u.hp > 0)
+            .filter(|u| near_depot(u.x, u.y))
+            .min_by_key(|u| (field_at(&state, (u.x, u.y), ts), u.id));
+        if let Some(tank) = lead {
+            let at = (tank.x, tank.y);
+            if let Some(home) = normalized_direction(at, main) {
+                let centre = clamp_to_map(
+                    (
+                        at.0 + home.0 * follow_back() * ts,
+                        at.1 + home.1 * follow_back() * ts,
+                    ),
+                    observation.map,
+                );
+                let face = clamp_to_map(
+                    (
+                        at.0 - home.0 * 12.0 * ts,
+                        at.1 - home.1 * 12.0 * ts,
+                    ),
+                    observation.map,
+                );
+                state.centre = Some((centre.0 as i32, centre.1 as i32));
+                state.face = Some((face.0 as i32, face.1 as i32));
+            }
+        }
+        // Hold the last centre until the new one is `atrepost` tiles away.
+        if let (Some(c), Some(f)) = (state.centre, state.face) {
+            // ... and at most every `atmovegap` s: with two Tank groups near different bases
+            // the lead flipped between them and the guns turned back mid-walk.
+            match state.held {
+                Some((hc, _))
+                    if dist2(hc.0 as f32, hc.1 as f32, c.0 as f32, c.1 as f32)
+                        <= squared(repost_tiles() * ts)
+                        || tick.saturating_sub(state.held_at) < move_gap() => {}
+                _ => {
+                    state.held = Some((c, f));
+                    state.held_at = tick;
+                }
+            }
+            if let Some((hc, hf)) = state.held {
+                state.centre = Some(hc);
+                state.face = Some(hf);
+            }
+        }
+    }
     // Every own gun is the battery's (V1.1 trains no other).
     let own_guns: BTreeMap<u32, &AiEntitySummary> = observation
         .owned
@@ -401,7 +488,7 @@ pub(in crate::ai_core::decision) fn finish(
     }
     let move_safe = state
         .tank_near_at
-        .is_none_or(|t| tick.saturating_sub(t) >= MOVE_SAFE_TICKS);
+        .is_none_or(|t| tick.saturating_sub(t) >= safe_ticks());
     let mut commands: Vec<Command> = Vec::new();
     if let (Some(centre), Some(face)) = (state.centre, state.face) {
         let centre = (centre.0 as f32, centre.1 as f32);
@@ -475,6 +562,7 @@ pub(in crate::ai_core::decision) fn finish(
                 gun.face = to_i(face_from(slot_f, dir, ts));
                 gun.ordered_at = tick;
                 gun.set_at = None;
+                gun.resent = 0;
                 continue;
             }
             let post = (gun.post.0 as f32, gun.post.1 as f32);
@@ -485,7 +573,20 @@ pub(in crate::ai_core::decision) fn finish(
                 } else if unit.state == AiEntityState::Idle
                     && !on_post
                     && tick.saturating_sub(gun.ordered_at) >= REORDER_TICKS
+                    && gun.resent >= 2
                 {
+                    // Its post can't be reached (a building or blocked ground on it): set up where
+                    // it stands. On Crossroads two guns were sent to theirs every 6 s for 4 minutes.
+                    gun.post = to_i(at);
+                    let face = (gun.face.0 as f32, gun.face.1 as f32);
+                    setup(&mut commands, id, face, false);
+                    gun.ordered_at = tick;
+                    gun.set_at = Some(tick);
+                } else if unit.state == AiEntityState::Idle
+                    && !on_post
+                    && tick.saturating_sub(gun.ordered_at) >= REORDER_TICKS
+                {
+                    gun.resent += 1;
                     // Stopped short (blocked, or another order got through): send it again.
                     let face = (gun.face.0 as f32, gun.face.1 as f32);
                     commands.push(Command::Move {
