@@ -222,7 +222,7 @@ pub(crate) struct ResourceIncomeRecord {
 pub struct Game {
     /// Durable authoritative state plus setup/replay compatibility metadata.
     pub(in crate::game) state: GameState,
-    /// Rebuildable cache and index state: final post-tick spatial index plus pathing cache.
+    /// Rebuildable spatial indexes, pathing state, and ordinary sight cache.
     pub(in crate::game) derived: DerivedState,
 }
 
@@ -649,11 +649,12 @@ impl Game {
 
     fn recompute_live_fog(&mut self, player_ids: &[u32]) {
         self.retain_active_visibility_sources();
-        self.state.fog.recompute_with_smoke(
+        self.state.fog.recompute_with_sight_cache(
             player_ids,
             &self.state.entities,
             &self.state.map,
             &self.state.smokes,
+            &mut self.derived.sight_cache,
         );
         let teams = self.team_relations();
         self.state

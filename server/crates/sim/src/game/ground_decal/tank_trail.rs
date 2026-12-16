@@ -3,6 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
+use super::marks_on_visible_tiles;
 use crate::game::entity::EntityStore;
 use crate::game::fog::Fog;
 use crate::game::map::Map;
@@ -371,18 +372,15 @@ impl TankTrailStore {
         self.spatial_index.ensure(&self.finalized, map);
         let mut candidates = BTreeSet::new();
         if let Some((width, visible)) = fog.visible_grid_for(player) {
-            for (index, is_visible) in visible.iter().copied().enumerate() {
-                if !is_visible {
-                    continue;
-                }
-                let Ok(index) = u32::try_from(index) else {
-                    continue;
-                };
-                let key = (index % width, index / width);
-                if let Some(ids) = self.spatial_index.by_tile.get(&key) {
-                    candidates.extend(ids.iter().copied());
-                }
-            }
+            let occupied = self
+                .spatial_index
+                .by_tile
+                .iter()
+                .map(|(&tile, ids)| (tile, ids.as_slice()));
+            candidates.extend(
+                marks_on_visible_tiles(width, visible, occupied)
+                    .filter(|id| !known.contains_key(id)),
+            );
         }
         // Product-approved cosmetic exception: a disclosed historical chunk may expose nearby
         // hidden tread geometry, but never live entities or commands. The client still clips every
@@ -391,7 +389,6 @@ impl TankTrailStore {
         // whole swept AABB and reintroducing visible pop-in.
         candidates
             .into_iter()
-            .filter(|id| !known.contains_key(id))
             .filter(|id| self.owner(*id) != Some(player))
             .collect()
     }

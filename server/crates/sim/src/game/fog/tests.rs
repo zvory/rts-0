@@ -23,6 +23,80 @@ fn map_with_rock_at(tile: (u32, u32)) -> Map {
 }
 
 #[test]
+fn cached_sight_matches_fresh_rays_through_movement_blockers_and_smoke() {
+    let mut map = open_map(48);
+    let mut entities = EntityStore::new();
+    let worker_pos = map.tile_center(4, 9);
+    let worker = entities
+        .spawn_unit(1, EntityKind::Worker, worker_pos.0, worker_pos.1)
+        .unwrap();
+    let friendly_pos = footprint_center(&map, EntityKind::Depot, 3, 11);
+    let friendly = entities
+        .spawn_building(1, EntityKind::Depot, friendly_pos.0, friendly_pos.1, true)
+        .unwrap();
+    let distant_pos = map.tile_center(36, 27);
+    let distant = entities
+        .spawn_unit(2, EntityKind::Worker, distant_pos.0, distant_pos.1)
+        .unwrap();
+    let mut smokes = SmokeCloudStore::new();
+    let mut cache = SightCache::default();
+    let mut cached = Fog::new(map.width, map.height);
+    let mut fresh = cached.clone();
+    let mut blocker = None;
+
+    for sample in 0..48 {
+        match sample {
+            8 => {
+                let pos = footprint_center(&map, EntityKind::Depot, 6, 8);
+                blocker = entities.spawn_building(2, EntityKind::Depot, pos.0, pos.1, true);
+                assert!(blocker.is_some());
+            }
+            16 => {
+                entities.remove(blocker.take().unwrap());
+            }
+            24 => {
+                let pos = map.tile_center(6, 9);
+                assert!(smokes.spawn(pos.0, pos.1, 1.25, 8, sample).is_some());
+            }
+            38 => {
+                entities
+                    .get_mut(worker)
+                    .unwrap()
+                    .set_position(worker_pos.0 + 4.0, worker_pos.1 + 7.0);
+                entities.remove(friendly);
+            }
+            44 => {
+                map.terrain[(9 * map.width + 5) as usize] = terrain::ROCK;
+            }
+            _ => {}
+        }
+        smokes.retain_active(sample);
+        cached.recompute_with_sight_cache(&[1, 2], &entities, &map, &smokes, &mut cache);
+        fresh.recompute_with_smoke(&[1, 2], &entities, &map, &smokes);
+        assert_eq!(
+            cached.checkpoint_grids(),
+            fresh.checkpoint_grids(),
+            "sample {sample}"
+        );
+        assert_eq!(
+            cached.checkpoint_explored_grids(),
+            fresh.checkpoint_explored_grids(),
+            "sample {sample}"
+        );
+
+        if [7, 15, 23, 31, 37].contains(&sample) {
+            assert!(cache.has_mask(worker) && cache.has_mask(friendly));
+        }
+        if [8, 16, 24, 32, 38, 44].contains(&sample) {
+            assert!(!cache.has_mask(worker));
+        }
+        if (4..44).contains(&sample) {
+            assert!(cache.has_mask(distant));
+        }
+    }
+}
+
+#[test]
 fn stone_blocks_authoritative_fog_behind_it() {
     let map = map_with_rock_at((3, 2));
     let mut entities = EntityStore::new();
