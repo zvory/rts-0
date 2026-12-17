@@ -577,7 +577,7 @@ pub(in crate::ai_core::decision) fn finish(
                 {
                     // Its post can't be reached (a building or blocked ground on it): set up where
                     // it stands. On Crossroads two guns were sent to theirs every 6 s for 4 minutes.
-                    gun.post = to_i(at);
+                    // Its slot stays its post, so the next decision does not send it again.
                     let face = (gun.face.0 as f32, gun.face.1 as f32);
                     setup(&mut commands, id, face, false);
                     gun.ordered_at = tick;
