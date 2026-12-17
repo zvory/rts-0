@@ -59,6 +59,9 @@ const NEAR_TILES: f32 = 25.0;
 const PEEK_TILES: f32 = 9.0;
 const PEEK_TICKS: u32 = 20;
 const LOOK_TIMEOUT_TICKS: u32 = config::TICK_HZ * 20;
+/// `brlook`: after a Scout Car is killed on a look, no trap on the enemy's half is volleyed
+/// without a car for this long.
+const BLIND_BAN_TICKS: u32 = config::TICK_HZ * 180;
 /// The concave keeps this far from every enemy Tank seen lately, and the way to each post keeps
 /// out of their reach: the whole group once drove past a parked pile to a concave 9 tiles from it
 /// and lost 18 Tanks.
@@ -201,6 +204,11 @@ pub(crate) struct TrapBreach {
     look_wait: u32,
     /// The Scout Car this look started with.
     look_car: Option<u32>,
+    /// When a Scout Car was last killed on a look. The breach then stopped: on Eco Doppelganger
+    /// it used to volley the next trap of the same line blind at once and lose 6-8 Tanks.
+    car_lost_at: Option<u32>,
+    /// This decision's look ended the breach.
+    give_up: bool,
     /// This decision's trace notes.
     pub(super) notes: Vec<String>,
 }
@@ -413,6 +421,26 @@ pub(super) fn plan_live(
                         .notes
                         .push("start held: no trap with room to work".to_string());
                 }
+                return;
+            }
+        }
+        // `brlook`: a Scout Car was just killed looking at the line and there is no car to look
+        // again: no start on the enemy's half, where it could only volley blind.
+        if breach.look
+            && breach
+                .car_lost_at
+                .is_some_and(|at| tick.saturating_sub(at) < BLIND_BAN_TICKS)
+            && !observation.owned.iter().any(|unit| {
+                unit.kind == EntityKind::ScoutCar && unit.is_complete && unit.hp > 0
+            })
+        {
+            let b: &TrapBreach = breach;
+            let home_line = lines.iter().flatten().any(|id| {
+                b.traps
+                    .get(id)
+                    .is_some_and(|pos| !on_enemy_half(&route, world(*pos)))
+            });
+            if !home_line {
                 return;
             }
         }
@@ -739,7 +767,16 @@ fn run(
                     &tanks,
                     (&mut moved, &mut attacked),
                 );
-                if (breach.room || breach.look) && breach.idle_pick && !breach.worked {
+                if breach.give_up {
+                    // `brlook`: the look found the line covered (the car was killed on it).
+                    breach.give_up = false;
+                    breach.stalled_at = Some(tick);
+                    let units: Vec<u32> = tanks.iter().map(|tank| tank.id).collect();
+                    set_phase(breach, Phase::Done, tick);
+                    if !units.is_empty() {
+                        intents.push(AiIntent::Assemble { units });
+                    }
+                } else if (breach.room || breach.look) && breach.idle_pick && !breach.worked {
                     // `brroom`/`brlook`: nothing to work and nothing worked yet: the Tanks go back
                     // to the push instead of waiting where the last look sent them.
                     breach.notes.push(
@@ -952,13 +989,29 @@ fn clear_step(
                         .any(|unit| unit.id == id && unit.hp > 0)
                 });
                 if lost {
-                    breach
-                        .notes
-                        .push(format!("trap {target}: Scout Car lost on the look, passed over"));
+                    breach.notes.push(format!(
+                        "trap {target}: Scout Car lost on the look: hands the Tanks back"
+                    ));
+                    breach.car_lost_at = Some(tick);
                     breach.skipped.insert(target, tick);
                     breach.target = None;
                     breach.peeked_since = None;
                     breach.look_car = None;
+                    breach.give_up = true;
+                    return;
+                }
+                // No car left to look since one was killed looking: no blind volley.
+                if scout.is_none()
+                    && breach
+                        .car_lost_at
+                        .is_some_and(|at| tick.saturating_sub(at) < BLIND_BAN_TICKS)
+                {
+                    breach.notes.push(format!(
+                        "trap {target}: no Scout Car to look since one was killed: hands the Tanks back"
+                    ));
+                    breach.skipped.insert(target, tick);
+                    breach.target = None;
+                    breach.give_up = true;
                     return;
                 }
             }
