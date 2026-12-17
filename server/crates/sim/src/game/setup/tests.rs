@@ -543,7 +543,7 @@ fn authored_tank_trap_doodads_spawn_completed_neutral_entities() {
         color: None,
     });
 
-    let mut game = Game::new_with_random_ai_profiles_and_map(&players, 0x7a4a_7001, map);
+    let game = Game::new_with_random_ai_profiles_and_map(&players, 0x7a4a_7001, map);
     let trap = game
         .state
         .entities
@@ -576,21 +576,9 @@ fn authored_tank_trap_doodads_spawn_completed_neutral_entities() {
 
     let occupied =
         crate::game::services::occupancy::Occupancy::build(&game.state.map, &game.state.entities);
-    assert!(!occupied.passable_for_kind(
-        trap_tile.0 as i32,
-        trap_tile.1 as i32,
-        EntityKind::ScoutCar
-    ));
-    game.state.entities.remove(trap_id);
-    let after_destroy =
-        crate::game::services::occupancy::Occupancy::build(&game.state.map, &game.state.entities);
     assert!(
-        after_destroy.passable_for_kind(
-            trap_tile.0 as i32,
-            trap_tile.1 as i32,
-            EntityKind::ScoutCar
-        ),
-        "destroyed authored trap must disappear from rebuilt live occupancy"
+        occupied.passable_for_kind(trap_tile.0 as i32, trap_tile.1 as i32, EntityKind::ScoutCar),
+        "authored Tank Traps must stay passable for vehicles"
     );
 }
 

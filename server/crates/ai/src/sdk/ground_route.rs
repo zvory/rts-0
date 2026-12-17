@@ -431,12 +431,8 @@ impl RouteGrid {
             .iter()
             .chain(query.visible_allies())
             .chain(query.visible_enemies())
-            .chain(query.frame.tank_traps())
         {
-            let class = rts_rules::static_blocker_class(entity.kind);
-            if class == rts_rules::StaticBlockerClass::None
-                || class == rts_rules::StaticBlockerClass::VehicleBodyOnly && !vehicle
-            {
+            if rts_rules::static_blocker_class(entity.kind) == rts_rules::StaticBlockerClass::None {
                 continue;
             }
             let Some(stats) = rts_rules::balance::building_stats(entity.kind) else {

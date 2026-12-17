@@ -138,7 +138,7 @@ export const BALLISTIC_TABLES_RESEARCH_TICKS = TICK_HZ * 15;
 export const TANK_UNLOCK_RESEARCH_TICKS = TICK_HZ * 20;
 export const MORTAR_AUTOCAST_RESEARCH_TICKS = TICK_HZ * 40;
 export const SCOUT_PLANE_UNLOCK_RESEARCH_TICKS = TICK_HZ * 20;
-export const ROCKETS_RESEARCH_TICKS = TICK_HZ * 25;
+export const ROCKETS_RESEARCH_TICKS = TICK_HZ * 35;
 export const ROCKET_BARRAGE_ROCKETS = 18;
 export const ROCKET_BARRAGE_MIN_RANGE_TILES = 10;
 export const ROCKET_BARRAGE_MAX_RANGE_TILES = 44;
@@ -240,7 +240,7 @@ export const STATS = Object.freeze({
     upgradeRequiresText: "Requires research in Engineering Complex" },
   [KIND.ROCKET_LAUNCHER]: { armored: false, label: "Rocket Truck", icon: "RT", size: 21.6, sight: 8, body: ROCKET_LAUNCHER_BODY,
     rangeTiles: 0, minRangeTiles: 10,
-    cost: { steel: 225, oil: 100 }, supply: 3, buildTicks: TICK_HZ * 20,
+    cost: { steel: 225, oil: 150 }, supply: 3, buildTicks: TICK_HZ * 20,
     requires: [KIND.STEELWORKS], upgradeRequires: UPGRADE.ROCKETS,
     upgradeRequiresText: "Requires Rockets research in Engineering Complex",
     description: "Long distance area barrages. Costs lots of oil." },
@@ -826,7 +826,7 @@ export const UPGRADES = Object.freeze({
     upgrade: UPGRADE.ROCKETS,
     label: "Rockets",
     icon: "RKT+",
-    cost: Object.freeze({ steel: 75, oil: 125 }),
+    cost: Object.freeze({ steel: 100, oil: 200 }),
     researchTicks: ROCKETS_RESEARCH_TICKS,
     description: "Unlock Rocket Truck training at the Gun Works",
     researchedAt: KIND.ENGINEERING_COMPLEX,
