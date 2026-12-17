@@ -12,6 +12,7 @@ export {
   CAMERA,
   INFANTRY_SELECTION_OVAL_FLATTENING,
   DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER,
+  infantrySpriteTuning,
   unitSelectionPadding,
   directionalInfantryGroundOffset,
   EXPERIMENTAL_RIFLEMAN_TRENCH,

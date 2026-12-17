@@ -108,6 +108,7 @@ for (const excludedPath of [
   "client/vendor/sim-wasm/rts_sim_wasm.js",
   "client/vendor/sim-wasm/rts_sim_wasm_bg.wasm",
   "client/assets/rigs/**/*.*",
+  "client/assets/entrenchments/**/*.*",
 ]) {
   if (!dockerignoreEntries.has(excludedPath)) {
     throw new Error(`.dockerignore must exclude deploy-irrelevant path ${excludedPath}`);
@@ -192,12 +193,12 @@ const clientRuntimeSourceFiles = [
   path.join(repoRoot, "client/styles.css"),
   ...gameplaySourceFiles,
 ];
-const runtimeRigAssets = new Set();
+const runtimeSpriteAssets = new Set();
 for (const sourceFile of clientRuntimeSourceFiles) {
   const source = fs.readFileSync(sourceFile, "utf8");
-  for (const match of source.matchAll(/["'`(](\/assets\/rigs\/[^"'`)\s?#]+)/g)) {
+  for (const match of source.matchAll(/["'`(](\/assets\/(?:rigs|entrenchments)\/[^"'`)\s?#]+)/g)) {
     if (match[1].endsWith("/")) continue;
-    runtimeRigAssets.add(`./client${match[1]}`);
+    runtimeSpriteAssets.add(`./client${match[1]}`);
   }
 }
 const liveStripPages = [...createLiveFrameStrips().values()].flatMap(strip => strip.directionalStrips || [strip]);
@@ -206,7 +207,7 @@ for (const page of liveStripPages) {
   for (const url of [page.image, page.teamPaint?.baseImage, page.teamPaint?.paintImage]) {
     if (!url) continue;
     const asset = `./client${new URL(url, "http://localhost").pathname}`;
-    runtimeRigAssets.add(asset);
+    runtimeSpriteAssets.add(asset);
     if (page.teamPaint?.baseImage) separatedStripLayers.set(asset, page);
   }
 }
@@ -217,7 +218,7 @@ for (const kind of Object.values(KIND)) {
     if (!pathname.startsWith("/assets/rigs/")) {
       throw new Error(`${kind} unit icon must use a deployed /assets/rigs/ image URL, got ${match[1]}`);
     }
-    runtimeRigAssets.add(`./client${pathname}`);
+    runtimeSpriteAssets.add(`./client${pathname}`);
   }
 }
 // Stacked authoring rows are decoded on the CPU; separate fixed/paint images
@@ -225,7 +226,7 @@ for (const kind of Object.values(KIND)) {
 const paintSources = new Map([...liveStripPages, ...createLivePngRigAtlases().values()]
   .filter(asset => asset.teamPaint && !asset.teamPaint.baseImage).map(asset => [`./client${new URL(asset.image, "http://localhost").pathname}`, asset]));
 const checkedInRuntimeAssets = [
-  ...Array.from(runtimeRigAssets).sort(),
+  ...Array.from(runtimeSpriteAssets).sort(),
 ];
 for (const asset of checkedInRuntimeAssets) {
   const localAsset = path.join(repoRoot, asset);
@@ -238,7 +239,7 @@ for (const asset of checkedInRuntimeAssets) {
     `test -s ${asset}`,
     `Dockerfile must fail the image build when ${asset} is absent from the filtered context`,
   );
-  if (asset.includes("/assets/rigs/")) {
+  if (asset.includes("/assets/rigs/") || asset.includes("/assets/entrenchments/")) {
     const png = readPngHeader(localAsset);
     const separatedPage = separatedStripLayers.get(asset);
     if (separatedPage) {
@@ -273,7 +274,7 @@ for (const asset of checkedInRuntimeAssets) {
     }
     const allowlistEntry = `!${asset.slice(2)}`;
     if (!dockerignoreEntries.has(allowlistEntry)) {
-      throw new Error(`.dockerignore must retain runtime rig texture ${allowlistEntry}`);
+      throw new Error(`.dockerignore must retain runtime sprite texture ${allowlistEntry}`);
     }
   }
 }

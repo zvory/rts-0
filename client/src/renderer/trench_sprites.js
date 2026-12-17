@@ -2,10 +2,11 @@ import { TERRAIN } from "../protocol.js";
 import { loadWorkerSafeTexture } from "./raster_primitives.js";
 import { uprightBodyCorners } from "./upright_unit_sprite.js";
 
-const ATLAS_URL = "/assets/entrenchments/earthworks-v1.png";
+const ATLAS_URL = "/assets/entrenchments/model-earthworks-v1.png";
 const CELL_WIDTH = 276;
 const CELL_HEIGHT = 210;
-const VARIANT_COUNT = 4;
+const VARIANT_COUNT = 3;
+const ATLAS_ROWS = 2;
 const AUTHORED_DIAMETER = 24;
 const CELL_CORNERS = [[-22, -20], [24, -20], [24, 15], [-22, 15]];
 
@@ -17,7 +18,7 @@ export function trenchSpriteCell(map, trench, tileSize) {
   if (terrain !== TERRAIN.GRASS && terrain !== TERRAIN.DIRT_C) return null;
   return {
     col: ((trench.id - 1) >>> 0) % VARIANT_COUNT,
-    row: terrain === TERRAIN.GRASS ? 0 : 2,
+    row: 0,
   };
 }
 
@@ -65,13 +66,13 @@ export class TrenchSpriteLayer {
           atlas.destroy(true);
           return null;
         }
-        if (atlas.width !== CELL_WIDTH * VARIANT_COUNT || atlas.height !== CELL_HEIGHT * 4) {
+        if (atlas.width !== CELL_WIDTH * VARIANT_COUNT || atlas.height !== CELL_HEIGHT * ATLAS_ROWS) {
           atlas.destroy(true);
           throw new Error("Invalid trench sprite atlas dimensions.");
         }
         atlas.source.scaleMode = "linear";
         this.atlas = atlas;
-        for (let row = 0; row < 4; row += 1) {
+        for (let row = 0; row < ATLAS_ROWS; row += 1) {
           for (let col = 0; col < VARIANT_COUNT; col += 1) {
             const frame = new this.pixi.Rectangle(col * CELL_WIDTH, row * CELL_HEIGHT, CELL_WIDTH, CELL_HEIGHT);
             this.cells.push(new this.pixi.Texture({ source: atlas.source, frame }));
