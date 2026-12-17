@@ -2218,12 +2218,12 @@ populate static occupancy layers, so units and vehicles can stand on and path th
 footprints.
 Tank Trap footprints and gaps remain passable for all movement bodies and are absent from
 route planning, local steering, and static path-cache fingerprints. Each tick the movement speed
-calculation halves vehicle-body speed while the current collision body intersects the footprint
-of any living, completed Tank Trap. This uses the vehicle's current position and facing and the
-trap's one-tile rectangle. Multiple overlapping traps apply the same single 50% reduction.
-The same overlap halves Tank hull turn rate during path following, Point Tanks orders, and
-stationary armor reactions. Turrets retain their separate aim rate. Scaffolds and infantry
-travel are unaffected by the slowdown.
+calculation halves vehicle-body speed while the current collision body intersects a slowdown tile.
+Each living, completed Tank Trap covers its footprint. Two such traps on the same row or column
+with exactly one tile between them also cover the intervening tile, matching straight drag
+placement. Multiple overlaps apply a single 50% reduction. The same overlap halves Tank hull turn
+rate during path following, Point Tanks orders, and stationary armor reactions. Turrets retain their
+separate aim rate. Scaffolds contribute no slowdown tiles. Infantry cross at ordinary speed.
 `services::standability` owns reusable legality predicates for unit bodies and building sites.
 Its tick-local `UnitBlockers` index tracks current living unit bodies, updating after each accepted
 move or push. Units belonging to different teams block one another: ordinary motion, hull turns,

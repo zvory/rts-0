@@ -302,7 +302,7 @@ remain confined under `target/interact/scenario/<session-id>/`.
 
 The Tank Trap pathing matrix scenarios exercise direct vehicle crossings, including sparse gaps,
 infantry pass-through, and explicit attacks. Vehicle routes and standability ignore Tank Traps.
-A vehicle crosses at half speed only while its body intersects a completed trap footprint.
+A vehicle crosses at half speed while its body intersects a completed trap footprint or a one-tile gap bridged by a completed trap pair on the same row or column.
 Ordinary autonomous combat acquisition ignores neutral Tank Traps.
 
 ## 11. Package-aware test selection policy
