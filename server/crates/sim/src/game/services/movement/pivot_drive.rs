@@ -182,6 +182,15 @@ fn forward_traffic_heading(entity: &Entity, facing: f32) -> Option<(f32, f32)> {
         .then_some((to_next.0 / distance, to_next.1 / distance))
 }
 
+pub(super) fn hull_turn_rate(e: &Entity, trap_multiplier: f32) -> f32 {
+    let rate = vehicle_body_turn_rate(e.kind) * e.tank_turn_multiplier();
+    if e.kind == EntityKind::Tank {
+        rate * trap_multiplier
+    } else {
+        rate
+    }
+}
+
 pub(super) fn vehicle_body_turn_rate(kind: EntityKind) -> f32 {
     pivot_drive_profile(kind).body_turn_rate_rad_per_tick
 }

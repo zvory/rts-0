@@ -148,19 +148,25 @@ pub(crate) fn movement_system_with_context(
     let teams = crate::game::teams::TeamRelations::from_player_teams(
         players.iter().map(|p| (p.id, p.team_id)),
     );
-    tank_point::advance(map, entities, occ, &teams);
+    tank_point::advance(map, entities, occ, spatial, &teams);
     let mut turn_blockers = crate::game::services::standability::UnitBlockers::new(entities);
-    armor_reaction::turn_stationary_tanks_toward_locked_ap_source(entities, tick, |e, facing| {
-        let allowed =
-            standability::unit_static_standable(occ, map, e.kind, e.pos_x(), e.pos_y(), facing)
-                && turn_blockers.motion_clear(e, (e.pos_x(), e.pos_y()), facing, &teams);
-        if allowed {
-            let mut turned = e.clone();
-            turned.set_facing(facing);
-            turn_blockers.update(&turned);
-        }
-        allowed
-    });
+    armor_reaction::turn_stationary_tanks_toward_locked_ap_source(
+        map,
+        entities,
+        spatial,
+        tick,
+        |e, facing| {
+            let allowed =
+                standability::unit_static_standable(occ, map, e.kind, e.pos_x(), e.pos_y(), facing)
+                    && turn_blockers.motion_clear(e, (e.pos_x(), e.pos_y()), facing, &teams);
+            if allowed {
+                let mut turned = e.clone();
+                turned.set_facing(facing);
+                turn_blockers.update(&turned);
+            }
+            allowed
+        },
+    );
     waypoints::advance_moving_units(map, entities, players, occ, spatial, tick);
     apply_magic_anchor_pull(map, entities, players, occ, tick, ability_runtime);
     barbed_wire::apply_entries(map, entities, &wire_positions);
@@ -266,14 +272,20 @@ fn apply_magic_anchor_pull(
                     .is_some_and(|id| entities.get(*id).is_some_and(|wire| wire.hp > 0));
                 // Sample one tile along the push, independent of overlap strength.
                 let lookahead = config::TILE_SIZE as f32 / dx.det_hypot(dy).max(f32::EPSILON);
-                let field_speed =
-                    speed::movement_speed(map, entities, players, spatial, e, on_wire)
-                        * map.elevation_movement_multiplier_at(
-                            x,
-                            y,
-                            (dx * lookahead, dy * lookahead),
-                        )
-                        * config::VECTOR_FIELD_UNIT_SPEED_MULTIPLIER;
+                let trap_multiplier = speed::tank_trap_multiplier(map, entities, spatial, e);
+                let field_speed = speed::movement_speed(
+                    map,
+                    entities,
+                    players,
+                    spatial,
+                    e,
+                    on_wire,
+                    trap_multiplier,
+                ) * map.elevation_movement_multiplier_at(
+                    x,
+                    y,
+                    (dx * lookahead, dy * lookahead),
+                ) * config::VECTOR_FIELD_UNIT_SPEED_MULTIPLIER;
                 offset.0 += dx * field_speed;
                 offset.1 += dy * field_speed;
             }

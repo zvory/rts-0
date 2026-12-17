@@ -1,0 +1,48 @@
+{
+  "source": "Editable low-poly geometry rendered directly with the repository pose-guide rasterizer",
+  "atlas": "model-earthworks-v1.png",
+  "rebuild": "node scripts/art/pack-entrenchment-models.mjs",
+  "camera": {
+    "projection": "orthographic",
+    "elevationAboveGroundDegrees": 55,
+    "tiltFromVerticalDegrees": 35,
+    "heading": "east"
+  },
+  "registration": "6 atlas pixels per world pixel, anchor (132, 120) in each 276×210 cell",
+  "rows": [
+    "depth-tested excavation",
+    "near rim and cavity shadow ahead of the occupant"
+  ],
+  "columns": [
+    "sod-scoop",
+    "horseshoe-berm",
+    "fieldstone-collar"
+  ],
+  "models": {
+    "sod-scoop": {
+      "model": "references/sod-scoop.json",
+      "reviewSourceSha256": "21f139b838c12b5dae4154f476eaa6f44aaf2d91e3f6108dd50eb20244527545",
+      "basedOn": "Sod Scoop, earthworks-v1 atlas column 1"
+    },
+    "horseshoe-berm": {
+      "model": "references/horseshoe-berm.json",
+      "reviewSourceSha256": "e8e00f1f3090ff7c6bb9c141565f1a6e763473c829492626d75835c67a5e508e",
+      "basedOn": "Horseshoe Berm, earthworks-v1 atlas column 2"
+    },
+    "fieldstone-collar": {
+      "model": "references/fieldstone-collar.json",
+      "reviewSourceSha256": "8f04ad2c40e0b7688c0e5948dd67c53bedcd244463ea516dafb9f2b804ab838c",
+      "basedOn": "Fieldstone Collar, earthworks-v1 atlas column 3"
+    }
+  },
+  "atlasSha256": "528ba058002596ddbe5f1d7b6da7ca8a97b4cef3b6a853f36031e35267e40916",
+  "approval": {
+    "date": "2026-12-17",
+    "selection": "Deep in-game comparison with the MG gunner deployed",
+    "scope": "Model-rendered trench atlas and the reviewed infantry presentation",
+    "riflemanSizeMultiplier": 1.15,
+    "riflemanAdditionalTrenchSinkWorldPixels": 7,
+    "entrenchedMachineGunnerSizeMultiplier": 1.34,
+    "machineGunnerAdditionalTrenchSinkWorldPixels": 15
+  }
+}
