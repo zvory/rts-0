@@ -486,3 +486,16 @@ line as section 14, vs C 0.750.
   s10 p1, s12 p1/p2; F4 and NQ24 flip the same ones): AF1 5 up / 1 down, AF2 3 up / 1 down. On
   this set J6 also screened +0.125 and was worse on the other 66. Not adopted on the screen alone;
   the test would be the other 66 games.
+
+**Confirmation on the other 66 games (2026-12-17): not confirmed, not adopted.** Newest main
+c3a46d57a (Tank Traps slow overlapping vehicles #2231, Rocket Truck costs #2230) merged as v220.
+It changes the Doppelganger games (2 of 2 differ) but not Chokes or Crossroads (6 of 6 replay
+command for command), so Doppelganger got a new plain-cap baseline (`runs/C220`, 26 games) and
+Chokes/Crossroads kept C7-9. `apmaim=1` (`runs/AF66`) vs plain cap on the 66 games outside the
+screen: +0.008 ± 0.044 (0.682 -> 0.689); Chokes +0.036 ± 0.111, Crossroads -0.058 ± 0.075,
+Doppelganger +0.058 ± 0.058. Jeff Tanks lost minutes 6-12 5.45 -> 5.79. On all 60 Chokes and
+Crossroads games (screen + confirmation, same main) the two tie at 0.742. The screen's +0.104 was
+the usual false gain on the one-per-opening set.
+
+Side note: the trap change alone lifts the plain cap on those 26 Doppelganger games from 0.538 to
+0.654. Doppelganger baselines from before c3a46d57a are stale.
