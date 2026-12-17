@@ -6,6 +6,19 @@ import { entityBodyRadius } from "./rules_mirror.js";
 
 // Approved readability enlargement; physical radii are mirrored separately in STATS.
 export const DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER = 1.1;
+
+// Multipliers relative to the base infantry art. Extra sink is measured in
+// upright world pixels before the common occupied rig scale.
+const RIFLEMAN_SPRITE_TUNING = Object.freeze({ size: 1.15, sink: 7 });
+const ENTRENCHED_MG_SPRITE_TUNING = Object.freeze({ size: 1.34, sink: 15 });
+const DEFAULT_INFANTRY_TUNING = Object.freeze({ size: 1, sink: 0 });
+
+export function infantrySpriteTuning(kind, occupiedTrench = false) {
+  if (kind === KIND.RIFLEMAN) return RIFLEMAN_SPRITE_TUNING;
+  if (kind === KIND.MACHINE_GUNNER && occupiedTrench) return ENTRENCHED_MG_SPRITE_TUNING;
+  return DEFAULT_INFANTRY_TUNING;
+}
+
 export function unitSelectionPadding(entity) {
   return 6 * ([KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER].includes(entity?.kind)
     ? DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER : 1);

@@ -1,3 +1,4 @@
+import { infantrySpriteTuning } from '../../client/src/config.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -17,7 +18,7 @@ await import('../rifleman_alpha_contracts.mjs');
 const renderer = { _experimentalGraphicsEnabled: true, _visualFrameStripTextureFor: () => ({}) };
 const routedStrip = _experimentalRiflemanFrameStrip.call(renderer).strip;
 assert.equal(routedStrip.image, selectedStrip.image, 'opt-in selects the approved artwork');
-assert.equal(routedStrip.worldScale, selectedStrip.worldScale * (0.7 * 1.1), 'directional infantry uses the approved 77% calibration');
+assert.equal(routedStrip.worldScale, selectedStrip.worldScale * (0.7 * 1.1 * infantrySpriteTuning('rifleman').size), 'directional Rifleman uses the tuned sprite scale');
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer).strip, routedStrip, 'calibrated metadata is cached');
 renderer._experimentalGraphicsEnabled = false;
 assert.equal(_experimentalRiflemanFrameStrip.call(renderer), null, 'opt-out restores the normal route');

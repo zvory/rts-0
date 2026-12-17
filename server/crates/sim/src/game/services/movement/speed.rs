@@ -94,17 +94,36 @@ fn overlaps_tank_trap(
     let bounds = body.aabb();
     let (min_x, min_y) = map.tile_of(bounds.min_x, bounds.min_y);
     let (max_x, max_y) = map.tile_of(bounds.max_x, bounds.max_y);
+    let overlaps_tile = |tx, ty| unit_body_intersects_rect(body, tile_rect(tx, ty));
+    // A gap can be hit with neither endpoint touching the vehicle. Include the possible
+    // west and north endpoints, then look east and south for each pair only once.
     spatial
-        .ids_in_rect(min_x as i32, min_y as i32, max_x as i32, max_y as i32)
+        .ids_in_rect(
+            min_x as i32 - 1,
+            min_y as i32 - 1,
+            max_x as i32,
+            max_y as i32,
+        )
         .filter_map(|id| entities.get(id))
-        .filter(|trap| {
-            trap.kind == EntityKind::TankTrap && trap.hp > 0 && !trap.under_construction()
-        })
+        .filter(|trap| is_completed_tank_trap(trap))
         .any(|trap| {
-            // Tank Traps have a single-tile footprint.
             let (tx, ty) = map.tile_of(trap.pos_x(), trap.pos_y());
-            unit_body_intersects_rect(body, tile_rect(tx as i32, ty as i32))
+            let (tx, ty) = (tx as i32, ty as i32);
+            overlaps_tile(tx, ty)
+                || [(1, 0), (0, 1)].into_iter().any(|(dx, dy)| {
+                    let end = (tx + 2 * dx, ty + 2 * dy);
+                    map.in_bounds(end.0, end.1)
+                        && overlaps_tile(tx + dx, ty + dy)
+                        && spatial
+                            .ids_in_rect(end.0, end.1, end.0, end.1)
+                            .filter_map(|id| entities.get(id))
+                            .any(is_completed_tank_trap)
+                })
         })
+}
+
+fn is_completed_tank_trap(entity: &Entity) -> bool {
+    entity.kind == EntityKind::TankTrap && entity.hp > 0 && !entity.under_construction()
 }
 
 /// Return the strongest current Command Car speed effect for an owned unit.

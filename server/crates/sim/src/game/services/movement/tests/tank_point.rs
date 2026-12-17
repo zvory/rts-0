@@ -114,3 +114,47 @@ fn trap_overlap_halves_tank_hull_turns_for_move_point_and_armor_reaction() {
         }
     }
 }
+
+#[test]
+fn one_tile_tank_trap_gap_slows_travel_and_turns_without_blocking() {
+    let map = flat_map(1);
+    let start = map.tile_center(11, 12);
+    let goal = map.tile_center(16, 12);
+    for (second_row, completed, scale) in [(13, true, 0.5), (13, false, 1.0), (14, true, 1.0)] {
+        let mut entities = EntityStore::new();
+        for (ty, complete) in [(11, true), (second_row, completed)] {
+            let (x, y) = map.tile_center(12, ty);
+            entities
+                .spawn_building(2, EntityKind::TankTrap, x, y, complete)
+                .unwrap();
+        }
+        let unit = entities
+            .spawn_unit(1, EntityKind::Tank, start.0, start.1)
+            .unwrap();
+        let tank = entities.get_mut(unit).unwrap();
+        tank.set_facing(0.0);
+        let body = unit_body_for_entity(tank).unwrap();
+        assert!(unit_body_intersects_rect(body, tile_rect(12, 12)));
+        for ty in [11, second_row] {
+            assert!(!unit_body_intersects_rect(body, tile_rect(12, ty as i32)));
+        }
+        mark_moving(&mut entities, unit, goal);
+        let occ = Occupancy::build(&map, &entities);
+        assert!(occ.passable_for_kind(12, 12, EntityKind::Tank));
+        let spatial = SpatialIndex::build(&entities, map.width, map.height);
+        movement_system(&map, &mut entities, &[], &occ, &spatial, 1);
+
+        let tank = entities.get_mut(unit).unwrap();
+        let step = tank.pos_x() - start.0;
+        let expected_speed = config::unit_stats(EntityKind::Tank).unwrap().speed * scale;
+        assert!((step - expected_speed).abs() < 0.01);
+        tank.clear_path();
+        tank.set_order(Order::Point {
+            facing: std::f32::consts::FRAC_PI_2,
+        });
+        let spatial = SpatialIndex::build(&entities, map.width, map.height);
+        movement_system(&map, &mut entities, &[], &occ, &spatial, 2);
+        let expected_turn = TANK_BODY_TURN_RATE_RAD_PER_TICK * scale;
+        assert!((entities.get(unit).unwrap().facing() - expected_turn).abs() < 0.0001);
+    }
+}

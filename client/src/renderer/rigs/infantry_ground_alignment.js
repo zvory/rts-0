@@ -8,9 +8,11 @@ export function isDirectionalInfantryStrip(strip) {
 }
 
 // Align the source sole when annotated, otherwise the visible lower edge. Authored
-// X registration and physical scale remain intact. Trench sinking stays separate.
+// X registration and physical scale remain intact. The common trench sink is
+// applied separately from the pose's correction to exposed helmet height.
 export function infantryFrameAlignmentY(strip, frame, context = {}) {
-  if (!isDirectionalInfantryStrip(strip) || context.occupiedTrench) return 0;
+  if (!isDirectionalInfantryStrip(strip)) return 0;
+  if (context.occupiedTrench) return trenchHelmetAlignmentY(strip, frame);
   if (strip.mgHumanAnimation) {
     const spec = strip.directional;
     if (frame >= spec.firingStart && frame < spec.setupStart) return 0;
@@ -21,6 +23,32 @@ export function infantryFrameAlignmentY(strip, frame, context = {}) {
   const pivot = strip.frameOrigins?.[frame]?.[1] ?? strip.frameHeight * strip.anchorY;
   const sole = strip.bowFull16 ? strip.poseGeometry?.soleByFrame?.[frame]?.[1] : null;
   return (pivot - (sole ?? (bounds.y + bounds.height))) * strip.worldScale;
+}
+
+// Helmet crown differences at the authored sprite scale, measured against
+// the loaded Panzerfaust's occupied aiming pose. Order is S, SSW, SW, …, SSE.
+// Use one correction per ready pose so recoil still moves the sprite naturally.
+const RIFLE_AIM_LIFT = [9.5, 20, 9, 18, 11, 17.5, 3.5, 17.5, 12, 22, 11.5, 14, 17.5, 12.5, 2, 13.5];
+const MG_AIM_LIFT = [1, 7, 4.5, 9, 13, 3.5, 6, 16, 14.5, 15, 2, 12, 19, -2.5, -1, 4];
+const MG_PACKED_LIFT = [8.5, 10, 5, 8, 9.5, 15, 8, 19, 18, 18, 10, 11.5, 15, 4.5, -4.5, 3];
+const MG_TRENCH_DEPLOYMENT = [1 / 3, 2 / 3, 1, 1];
+
+function trenchHelmetAlignmentY(strip, frame) {
+  if (!strip.trenchOccupant || strip.directional?.directionCount !== 16) return 0;
+  const visualScale = strip.infantryVisualScale ?? 1;
+  if (strip.riflemanEightAnimation) {
+    const { firingStart, firingFrames } = strip.directional;
+    const heading = Math.floor((frame - firingStart) / firingFrames);
+    return (strip.extraTrenchSink ?? 0) - (RIFLE_AIM_LIFT[heading] ?? 0) * visualScale;
+  }
+  if (strip.infantryAnimation === "machine_gunner") {
+    const heading = Math.floor(frame / 16);
+    const deployment = MG_TRENCH_DEPLOYMENT[frame % 16 - 12] ?? 0;
+    const packed = MG_PACKED_LIFT[heading] ?? 0;
+    const aimed = MG_AIM_LIFT[heading] ?? packed;
+    return (strip.extraTrenchSink ?? 0) - (packed + (aimed - packed) * deployment) * visualScale;
+  }
+  return 0;
 }
 
 export function infantryGroundAnchor(entity, context = {}, strip = null) {
