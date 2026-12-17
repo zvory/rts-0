@@ -178,10 +178,9 @@ fn progress_baseline_matches_entity(
 
 fn is_visible_prediction_obstacle(entity: &EntityView) -> bool {
     entity.owner != 0
-        || entity
-            .kind
-            .parse()
-            .is_ok_and(|kind| static_blocker_class(kind) != StaticBlockerClass::None)
+        || entity.kind.parse().is_ok_and(|kind| {
+            kind == EntityKind::TankTrap || static_blocker_class(kind) != StaticBlockerClass::None
+        })
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

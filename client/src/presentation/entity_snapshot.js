@@ -1,6 +1,6 @@
 export const PRESENTATION_ENTITY_FIELDS = Object.freeze([
   "id", "kind", "observationPost", "owner", "x", "y", "facing", "weaponFacing", "commanderFacing", "state", "targetId",
-  "hp", "maxHp", "insight", "dao", "daoMaster", "chosenDao", "daoReady", "daoAdvanceTicks", "remaining", "latchedNode", "occupiedTrenchId",
+  "hp", "maxHp", "insight", "dao", "daoMaster", "chosenDao", "daoReady", "daoAdvanceTicks", "remaining", "golden", "latchedNode", "occupiedTrenchId",
   "tournamentEntrants", "daoTrainingQueue", "prodKind", "buildProgress", "deconstructProgress", "prodProgress", "prodQueue", "prodWaiting", "prodRepeatKinds",
   "setupState", "setupFacing", "recoilPhase", "recoilProgress",
   "panzerfaustLoaded", "panzerfaustWindupProgress", "rocketRackCount",

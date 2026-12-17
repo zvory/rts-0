@@ -1,5 +1,5 @@
 {
-  "reason": "Give the line-of-sight service an exact dense concealment lookup for fog raycasts",
+  "reason": "Movement speed uses shared vehicle body geometry to test Tank Trap footprint overlap",
   "line_counts": [
     {
       "path": "ability.rs",
@@ -1590,6 +1590,12 @@
       "target": "geometry",
       "path": "services/movement/pivot_drive.rs",
       "line": 6
+    },
+    {
+      "source": "movement",
+      "target": "geometry",
+      "path": "services/movement/speed.rs",
+      "line": 5
     },
     {
       "source": "movement",

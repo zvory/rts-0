@@ -47,7 +47,7 @@ export function mapEditorResourcePatches(draft) {
       };
       const tile = nearestOilTile(draft, desired, { x: anchorX, y: anchorY }, occupiedOilTiles, blockedPumpJackTiles);
       occupiedOilTiles.push(tile);
-      patches.push({ kind: "oil", x: (tile.x + 0.5) * TILE_SIZE, y: (tile.y + 0.5) * TILE_SIZE });
+      patches.push({ kind: "oil", ...(index < site.goldenOilPatches && { golden: true }), x: (tile.x + 0.5) * TILE_SIZE, y: (tile.y + 0.5) * TILE_SIZE });
     }
   }
   return patches;
@@ -97,6 +97,7 @@ function steelPatchRecords(site, anchorX, anchorY, baseAngle) {
       const lateral = (row - rowCenter) * rowSpacing;
       records.push({
         kind: "steel",
+        ...(records.length < site.goldenSteelPatches && { golden: true }),
         x: blockX + inward * inwardX + lateral * lateralX,
         y: blockY + inward * inwardY + lateral * lateralY,
       });

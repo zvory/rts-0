@@ -11,6 +11,9 @@ pub const DISCIPLE_ENGAGEMENT_RANGE_TILES: f32 = 5.0;
 /// A contextual clear-area order prioritizes completed Tank Traps inside this objective radius.
 pub const TANK_TRAP_CLUSTER_ATTACK_RADIUS_TILES: f32 = 4.0;
 
+/// Vehicle movement speed while the body overlaps one or more completed Tank Traps.
+pub const TANK_TRAP_SPEED_MULTIPLIER: f32 = 0.5;
+
 #[derive(Debug, Clone, Copy)]
 pub struct UnitStats {
     pub hp: u32,

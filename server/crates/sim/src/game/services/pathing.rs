@@ -900,308 +900,42 @@ mod tests {
     }
 
     #[test]
-    fn tank_trap_pathing_blocks_vehicle_body_but_not_infantry() {
+    fn tank_trap_pathing_and_cache_ignore_traps_and_gaps() {
         let map = flat_test_map(12);
         let mut entities = EntityStore::new();
-        let (tx, ty) =
-            crate::game::services::occupancy::footprint_center(&map, EntityKind::TankTrap, 5, 5);
-        entities
-            .spawn_building(1, EntityKind::TankTrap, tx, ty, true)
-            .expect("tank trap should spawn");
-        let occ = Occupancy::build(&map, &entities);
-        let mut service = PathingService::new(8_192, 256);
-        let start = (2, 5);
-        let goal = (8, 5);
-
-        let infantry_path = service.request_tile_path(
-            &map,
-            &occ,
-            PathRequest {
-                kind: EntityKind::Rifleman,
-                start,
-                goal,
-                radius_tiles: config::unit_radius_tiles(EntityKind::Rifleman),
-                initial_direction: None,
-                route_shape: RouteShape::Normal,
-                budget: None,
-            },
-        );
-        assert_eq!(infantry_path.last().copied(), Some(goal));
-        assert!(
-            infantry_path.contains(&(5, 5)),
-            "infantry should be able to path through the Tank Trap tile: {infantry_path:?}"
-        );
-
-        let tank_path = service.request_tile_path(
-            &map,
-            &occ,
-            PathRequest {
-                kind: EntityKind::Tank,
-                start,
-                goal,
-                radius_tiles: config::unit_radius_tiles(EntityKind::Tank),
-                initial_direction: None,
-                route_shape: RouteShape::Normal,
-                budget: None,
-            },
-        );
-        assert_eq!(tank_path.last().copied(), Some(goal));
-        assert!(
-            !tank_path.contains(&(5, 5)),
-            "vehicle-body path should route around the Tank Trap tile: {tank_path:?}"
-        );
-    }
-
-    #[test]
-    fn enemy_tank_trap_pathing_routes_vehicle_body_around_obstacle() {
-        let map = flat_test_map(12);
-        let mut entities = EntityStore::new();
-        let (tx, ty) =
-            crate::game::services::occupancy::footprint_center(&map, EntityKind::TankTrap, 5, 5);
-        entities
-            .spawn_building(2, EntityKind::TankTrap, tx, ty, true)
-            .expect("enemy tank trap should spawn");
-        let occ = Occupancy::build(&map, &entities);
-        let mut service = PathingService::new(8_192, 256);
-        let start = (2, 5);
-        let goal = (8, 5);
-
-        let tank_path = service.request_tile_path(
-            &map,
-            &occ,
-            PathRequest {
-                kind: EntityKind::Tank,
-                start,
-                goal,
-                radius_tiles: config::unit_radius_tiles(EntityKind::Tank),
-                initial_direction: None,
-                route_shape: RouteShape::Normal,
-                budget: None,
-            },
-        );
-        assert_eq!(tank_path.last().copied(), Some(goal));
-        assert!(
-            !tank_path.contains(&(5, 5)),
-            "vehicle-body path should route around enemy Tank Trap tiles: {tank_path:?}"
-        );
-    }
-
-    #[test]
-    fn tank_trap_vehicle_fingerprint_does_not_invalidate_infantry_cache() {
-        let map = flat_test_map(12);
-        let start = (2, 5);
-        let goal = (8, 5);
-        let empty_entities = EntityStore::new();
-        let empty_occ = Occupancy::build(&map, &empty_entities);
-        let mut service = PathingService::new(8_192, 256);
-        let infantry_req = PathRequest {
-            kind: EntityKind::Worker,
-            start,
-            goal,
-            radius_tiles: config::unit_radius_tiles(EntityKind::Worker),
-            initial_direction: None,
-            route_shape: RouteShape::Normal,
-            budget: None,
-        };
-        let vehicle_req = PathRequest {
-            kind: EntityKind::Tank,
-            start,
-            goal,
-            radius_tiles: config::unit_radius_tiles(EntityKind::Tank),
-            initial_direction: None,
-            route_shape: RouteShape::Normal,
-            budget: None,
-        };
-
-        assert_eq!(
-            service
-                .request_tile_path(&map, &empty_occ, infantry_req.clone())
-                .last()
-                .copied(),
-            Some(goal)
-        );
-        assert_eq!(
-            service
-                .request_tile_path(&map, &empty_occ, vehicle_req.clone())
-                .last()
-                .copied(),
-            Some(goal)
-        );
-        assert_eq!(service.cache_len(), 2);
-
-        let mut trap_entities = EntityStore::new();
-        let (tx, ty) =
-            crate::game::services::occupancy::footprint_center(&map, EntityKind::TankTrap, 5, 5);
-        trap_entities
-            .spawn_building(1, EntityKind::TankTrap, tx, ty, true)
-            .expect("tank trap should spawn");
-        let trap_occ = Occupancy::build(&map, &trap_entities);
-
-        assert_eq!(
-            service
-                .request_tile_path(&map, &trap_occ, infantry_req)
-                .last()
-                .copied(),
-            Some(goal)
-        );
-        assert_eq!(
-            service
-                .request_tile_path(&map, &trap_occ, vehicle_req)
-                .last()
-                .copied(),
-            Some(goal)
-        );
-        assert_eq!(
-            service.cache_len(),
-            3,
-            "Tank Trap should add a new vehicle-body cache entry without duplicating infantry"
-        );
-    }
-
-    #[test]
-    fn vehicle_path_does_not_cut_between_diagonal_touching_tank_traps() {
-        let map = flat_test_map(12);
-        let mut entities = EntityStore::new();
-        for (tile_x, tile_y) in [(5, 4), (6, 5)] {
-            let (x, y) = crate::game::services::occupancy::footprint_center(
-                &map,
-                EntityKind::TankTrap,
-                tile_x,
-                tile_y,
-            );
-            entities
-                .spawn_building(1, EntityKind::TankTrap, x, y, true)
-                .expect("tank trap should spawn");
-        }
-        let occ = Occupancy::build(&map, &entities);
-        let mut service = PathingService::new(8_192, 256);
-        let start = (4, 5);
-        let goal = (7, 4);
-        let tank_path = service.request_tile_path(
-            &map,
-            &occ,
-            PathRequest {
-                kind: EntityKind::Tank,
-                start,
-                goal,
-                radius_tiles: config::unit_radius_tiles(EntityKind::Tank),
-                initial_direction: None,
-                route_shape: RouteShape::Normal,
-                budget: None,
-            },
-        );
-
-        assert_eq!(tank_path.last().copied(), Some(goal));
-        let mut prev = start;
-        for next in tank_path {
-            assert_ne!(
-                (prev, next),
-                ((5, 5), (6, 4)),
-                "vehicle path should not cut the diagonal corner between touching Tank Traps"
-            );
-            prev = next;
-        }
-    }
-
-    #[test]
-    fn one_tile_enemy_tank_trap_gap_blocks_vehicle_pathing_but_not_infantry() {
-        let map = flat_test_map(12);
-        let mut entities = EntityStore::new();
-        for tile_y in [4, 6] {
-            let (x, y) = crate::game::services::occupancy::footprint_center(
-                &map,
-                EntityKind::TankTrap,
-                5,
-                tile_y,
-            );
+        let before = Occupancy::build(&map, &entities);
+        for (tx, ty) in [(5, 3), (5, 5), (5, 7), (6, 8)] {
+            let (x, y) =
+                super::super::occupancy::footprint_center(&map, EntityKind::TankTrap, tx, ty);
             entities
                 .spawn_building(2, EntityKind::TankTrap, x, y, true)
                 .expect("tank trap should spawn");
         }
-        let occ = Occupancy::build(&map, &entities);
-        let mut service = PathingService::new(8_192, 256);
-        let start = (2, 5);
-        let goal = (8, 5);
-
-        let infantry_path = service.request_tile_path(
-            &map,
-            &occ,
-            PathRequest {
-                kind: EntityKind::Rifleman,
-                start,
-                goal,
-                radius_tiles: config::unit_radius_tiles(EntityKind::Rifleman),
-                initial_direction: None,
-                route_shape: RouteShape::Normal,
-                budget: None,
-            },
-        );
-        assert!(
-            infantry_path.contains(&(5, 5)),
-            "infantry should still path through the one-tile Tank Trap gap: {infantry_path:?}"
-        );
-
-        for kind in [EntityKind::ScoutCar, EntityKind::Tank] {
-            let path = service.request_tile_path(
-                &map,
-                &occ,
-                PathRequest {
+        let after = Occupancy::build(&map, &entities);
+        let mut cached = PathingService::new(8_192, 256);
+        let mut uncached = PathingService::new(8_192, 256);
+        for kind in [EntityKind::Rifleman, EntityKind::Tank, EntityKind::ScoutCar] {
+            // Cross a trap tile and then the gap between two traps.
+            for y in [5, 6] {
+                let request = PathRequest {
                     kind,
-                    start,
-                    goal,
+                    start: (2, y),
+                    goal: (8, y),
                     radius_tiles: config::unit_radius_tiles(kind),
                     initial_direction: None,
                     route_shape: RouteShape::Normal,
                     budget: None,
-                },
-            );
-            assert_eq!(path.last().copied(), Some(goal));
-            assert!(
-                !path.contains(&(5, 5)),
-                "{kind:?} should route around the closed Tank Trap pair gap: {path:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn two_tile_tank_trap_gap_remains_vehicle_pathable() {
-        let map = flat_test_map(14);
-        let mut entities = EntityStore::new();
-        for tile_x in [5, 8] {
-            let (x, y) = crate::game::services::occupancy::footprint_center(
-                &map,
-                EntityKind::TankTrap,
-                tile_x,
-                6,
-            );
-            entities
-                .spawn_building(1, EntityKind::TankTrap, x, y, true)
-                .expect("tank trap should spawn");
-        }
-        let occ = Occupancy::build(&map, &entities);
-        let mut service = PathingService::new(8_192, 256);
-        let start = (6, 2);
-        let goal = (6, 10);
-
-        for kind in [EntityKind::Worker, EntityKind::Tank] {
-            let path = service.request_tile_path(
-                &map,
-                &occ,
-                PathRequest {
-                    kind,
-                    start,
-                    goal,
-                    radius_tiles: config::unit_radius_tiles(kind),
-                    initial_direction: None,
-                    route_shape: RouteShape::Normal,
-                    budget: None,
-                },
-            );
-            assert_eq!(
-                path.last().copied(),
-                Some(goal),
-                "{kind:?} should path through a two-tile Tank Trap gap: {path:?}"
-            );
+                };
+                let expected = cached.request_tile_path(&map, &before, request.clone());
+                assert!(expected.contains(&(5, y)));
+                assert_eq!(
+                    uncached.request_tile_path(&map, &after, request.clone()),
+                    expected
+                );
+                let cache_len = cached.cache_len();
+                assert_eq!(cached.request_tile_path(&map, &after, request), expected);
+                assert_eq!(cached.cache_len(), cache_len);
+            }
         }
     }
 

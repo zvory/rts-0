@@ -438,6 +438,8 @@ fn lab_replay_artifact_rejects_duplicate_base_resource_records() {
         y: 0,
         steel_patches: 12,
         oil_patches: 3,
+        golden_steel_patches: 0,
+        golden_oil_patches: 0,
     };
     artifact.initial_setup.map.data.base_sites = vec![site, site];
 

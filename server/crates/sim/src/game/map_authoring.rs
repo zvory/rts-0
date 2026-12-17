@@ -36,6 +36,8 @@ pub struct AuthoredBaseSummary {
     pub is_start_location: bool,
     pub steel_patches: u32,
     pub oil_patches: u32,
+    pub golden_steel_patches: u32,
+    pub golden_oil_patches: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -217,6 +219,8 @@ fn check_from_materialized(map: &AuthoredMapData) -> AuthoredMapCheck {
                     is_start_location: map.starts.contains(&tile),
                     steel_patches: counts.steel_patches,
                     oil_patches: counts.oil_patches,
+                    golden_steel_patches: counts.golden_steel_patches,
+                    golden_oil_patches: counts.golden_oil_patches,
                 }
             })
             .collect(),
@@ -339,7 +343,7 @@ mod tests {
     }
 
     #[test]
-    fn authored_tank_trap_entities_block_vehicle_routes_but_not_infantry() {
+    fn authored_tank_traps_leave_routes_open_for_infantry_and_vehicles() {
         let tank_trap_wall: Vec<_> = (0..25)
             .map(|y| {
                 json!({
@@ -358,8 +362,8 @@ mod tests {
         .expect("tank-trap fixture should analyze");
 
         assert!(route(&report, "infantry").reachable);
-        assert!(!route(&report, "vehicle").reachable);
-        assert_eq!(route(&report, "vehicle").failure_reason, Some("no_route"));
+        assert!(route(&report, "vehicle").reachable);
+        assert_eq!(report.unreachable_route_count, 0);
     }
 
     #[test]
