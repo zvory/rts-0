@@ -101,6 +101,8 @@ pub(super) struct JeffApm {
     hold_at: BTreeMap<u32, (f32, f32)>,
     /// `apmwalk`: own units walking at the last observation.
     moving: BTreeSet<u32>,
+    /// `apmtile`: own Riflemen, machine gunners and Panzerfausts at the last observation.
+    infantry: BTreeSet<u32>,
     /// `apmwalk`/`apmthere`: own units in a fight at the last observation (in weapon range + 2
     /// tiles of an armed enemy, or hit in the last 3 s): their orders are never kept back.
     fighting: BTreeSet<u32>,
@@ -396,10 +398,17 @@ impl JeffApm {
         self.tile = frame.map().tile_size as f32;
         let mut seen = BTreeSet::new();
         self.tanks.clear();
+        self.infantry.clear();
         for unit in frame.owned().iter().filter(|e| e.kind.is_unit()) {
             seen.insert(unit.id);
             if unit.kind == EntityKind::Tank {
                 self.tanks.insert(unit.id);
+            }
+            if matches!(
+                unit.kind,
+                EntityKind::Rifleman | EntityKind::MachineGunner | EntityKind::Panzerfaust
+            ) {
+                self.infantry.insert(unit.id);
             }
             self.pos.insert(unit.id, unit.position);
             let hp = unit.health.current;
@@ -427,7 +436,10 @@ impl JeffApm {
         for enemy in frame.visible_enemies().iter().filter(|e| armed(e)) {
             self.contacts.insert(enemy.id, (enemy.position, tick));
         }
-        if param("apmwalk", 0.0) > 0.0 || param("apmthere", 0.0) > 0.0 {
+        if param("apmwalk", 0.0) > 0.0
+            || param("apmthere", 0.0) > 0.0
+            || param("apmtile", 0.0) > 0.0
+        {
             let tile = self.tile;
             let enemies: Vec<&AiEntity> =
                 frame.visible_enemies().iter().filter(|e| armed(e)).collect();
@@ -855,6 +867,26 @@ impl JeffApm {
                     ..
                 },
             ) => gm && a == b && dist2((*ax, *ay), (*bx, *by)) <= near * near,
+            // `apmaimgrp` (tiles, bench, off): turret aims to points within that distance share one
+            // command. The game turns every Tank of one aim to the same facing (from the Tanks'
+            // centre to the point), a few degrees off each Tank's own aim when they stand close.
+            (
+                SimCommand::PointTanks {
+                    x: ax,
+                    y: ay,
+                    queued: a,
+                    ..
+                },
+                SimCommand::PointTanks {
+                    x: bx,
+                    y: by,
+                    queued: b,
+                    ..
+                },
+            ) => {
+                let aim = param("apmaimgrp", 0.0).max(0.0) * tile;
+                aim > 0.0 && a == b && dist2((*ax, *ay), (*bx, *by)) <= aim * aim
+            }
             _ => false,
         });
         if !taken.is_empty() {
@@ -1241,6 +1273,25 @@ impl JeffApm {
         let hold = param("apmhold", 0.0) > 0.0;
         let there = param("apmthere", 0.0).max(0.0) * self.tile;
         let walk = param("apmwalk", 0.0).max(0.0) * self.tile;
+        // `apmtile` (bench, off): one Rifleman, gun or Panzerfaust sent the same move or
+        // attack-move into the same tile as its last one already has that goal: the game puts an
+        // infantry unit's goal on the centre of the tile clicked, so the re-send only restarts its
+        // path. 1: not to units in a fight; 2: to them too.
+        let same_tile = param("apmtile", 0.0);
+        if same_tile > 0.0 && units.len() == 1 && self.infantry.contains(&units[0]) {
+            let id = units[0];
+            let cell = |x: f32, y: f32| ((x / self.tile).floor(), (y / self.tile).floor());
+            let same = self.last_sent.get(&id).is_some_and(|(_, last)| match (*last, sig) {
+                (Sig::Move(ox, oy), Sig::Move(nx, ny))
+                | (Sig::AttackMove(ox, oy), Sig::AttackMove(nx, ny)) => {
+                    cell(ox, oy) == cell(nx, ny)
+                }
+                _ => false,
+            });
+            if same && (same_tile >= 2.0 || !self.fighting.contains(&id)) {
+                return true;
+            }
+        }
         if units.is_empty() || !hold && there <= 0.0 && walk <= 0.0 {
             return false;
         }
