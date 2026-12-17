@@ -1,7 +1,8 @@
 use crate::game::entity::{AttackPhase, Entity, EntityStore, MovePhase, Order};
 use rts_rules::math::GameplayMath as _;
 
-use super::pivot_drive::{angle_delta, rotate_toward, vehicle_body_turn_rate};
+use super::pivot_drive::{angle_delta, hull_turn_rate, rotate_toward};
+use super::{speed, Map, SpatialIndex};
 
 const FACING_EPS_RAD: f32 = 1.0e-4;
 
@@ -10,7 +11,9 @@ pub(super) fn facing_preference_within_pivot_cap(current: f32, desired: f32) -> 
 }
 
 pub(super) fn turn_stationary_tanks_toward_locked_ap_source<F>(
+    map: &Map,
     entities: &mut EntityStore,
+    spatial: &SpatialIndex,
     tick: u32,
     mut turn_is_allowed: F,
 ) where
@@ -26,23 +29,20 @@ pub(super) fn turn_stationary_tanks_toward_locked_ap_source<F>(
             }
         }
 
-        let Some((kind, current, desired)) = entities.get(id).and_then(|tank| {
-            tank_can_react(tank).then(|| {
-                locked_source_facing(tank).map(|desired| (tank.kind, tank.facing(), desired))
-            })?
-        }) else {
+        let Some(tank) = entities.get(id).filter(|tank| tank_can_react(tank)) else {
             continue;
         };
+        let Some(desired) = locked_source_facing(tank) else {
+            continue;
+        };
+        let current = tank.facing();
         if !facing_preference_within_pivot_cap(current, desired) {
             continue;
         }
 
-        let multiplier = entities.get(id).map_or(1.0, |e| e.tank_turn_multiplier());
-        let rotated = rotate_toward(current, desired, vehicle_body_turn_rate(kind) * multiplier);
-        if angle_delta(current, rotated).abs() <= FACING_EPS_RAD
-            || !entities
-                .get(id)
-                .is_some_and(|e| turn_is_allowed(e, rotated))
+        let trap_multiplier = speed::tank_trap_multiplier(map, entities, spatial, tank);
+        let rotated = rotate_toward(current, desired, hull_turn_rate(tank, trap_multiplier));
+        if angle_delta(current, rotated).abs() <= FACING_EPS_RAD || !turn_is_allowed(tank, rotated)
         {
             continue;
         }
@@ -88,9 +88,12 @@ mod tests {
     use crate::config;
     use crate::game::entity::EntityKind;
     use crate::game::entity::EntityStore;
+    use crate::game::services::movement::pivot_drive::vehicle_body_turn_rate;
 
     fn turn_once(entities: &mut EntityStore, tick: u32) {
-        turn_stationary_tanks_toward_locked_ap_source(entities, tick, |_, _| true);
+        let map = Map::generate(1, 9);
+        let spatial = SpatialIndex::build(entities, map.width, map.height);
+        turn_stationary_tanks_toward_locked_ap_source(&map, entities, &spatial, tick, |_, _| true);
     }
 
     #[test]
@@ -254,7 +257,9 @@ mod tests {
         let before = (tank.pos_x(), tank.pos_y(), tank.facing());
 
         let mut checked_legality = false;
-        turn_stationary_tanks_toward_locked_ap_source(&mut entities, 11, |e, _| {
+        let map = Map::generate(1, 9);
+        let spatial = SpatialIndex::build(&entities, map.width, map.height);
+        turn_stationary_tanks_toward_locked_ap_source(&map, &mut entities, &spatial, 11, |e, _| {
             let (owner, kind, x, y) = (e.owner, e.kind, e.pos_x(), e.pos_y());
             checked_legality = true;
             assert_eq!((owner, kind, x, y), (1, EntityKind::Tank, 15.0, 300.0));
