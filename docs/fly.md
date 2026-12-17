@@ -220,7 +220,8 @@ detached worktree for that revision, deploys it, and removes the worktree afterw
 
 The deployed commit is written into the runtime image as `COMMIT_HASH`, so `/version` and client
 asset cache-busting reflect the selected revision without baking the SHA into Rust compile
-artifacts.
+artifacts. `deploy.sh` also passes the deploy time (Unix seconds) as `RTS_DEPLOYED_AT_UNIX`, which
+`/api/server-status` reports and the desktop shell shows as each channel's "Updated" time.
 
 The stable public destinations are direct game origins:
 

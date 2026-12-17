@@ -202,6 +202,13 @@ h1 {
   white-space: nowrap;
 }
 
+.profile-details {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+}
+
 .profile-url {
   min-width: 0;
   margin: 0;
@@ -210,6 +217,28 @@ h1 {
   font-size: 14px;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.profile-build,
+.profile-players {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.profile-build {
+  color: var(--ink-faint);
+}
+
+.profile-option[data-server-status="ok"] .profile-build {
+  color: var(--ink-dim);
+}
+
+.profile-players {
+  color: var(--ink);
 }
 
 .profile-action {

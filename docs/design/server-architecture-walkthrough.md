@@ -66,6 +66,12 @@ normal lobby name with create-only semantics. If the requested name exists, the 
 reserves the first free numbered variant and returns it; invalid, reserved/internal, and deploy-drain
 attempts fail instead of routing through the normal join-or-create WebSocket path.
 
+`GET /api/server-status` (`server/src/server_status.rs`) returns the build id, the deploy time
+(`RTS_DEPLOYED_AT_UNIX`, set by `deploy.sh`), the process start time, and connected humans across
+every room split into `inLobby` and `inGame` (`RoomEvent::Occupancy`; AI seats are not counted). The
+desktop shell's channel picker fetches it cross-origin from its bundled page, so the response sends
+`Access-Control-Allow-Origin: *`; it carries no names or per-room data.
+
 `main.rs` does not own a `Game`. It is the edge of the server, not the
 simulation.
 

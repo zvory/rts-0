@@ -139,6 +139,7 @@ deploy_cmd=(
   --app "$app"
   --config "$config_path"
   --build-arg "COMMIT_HASH=$short_commit"
+  --build-arg "DEPLOYED_AT_UNIX=$(date -u +%s)"
   --ha=false
   --now
 )
