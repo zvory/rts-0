@@ -382,7 +382,37 @@ pub(super) fn issue_expansion_containment_wave(
                 && mass_gathered
         };
         if !assembly_ready {
-            if formation_command_due(memory, observation.tick) {
+            // `fbhold` (Jeff's AI V1.1, testing, off): a push re-forming after it fell back, with
+            // enemies within `fbtiles` (14) of its Tanks, sends its Tanks no slot moves: 1 holds
+            // them where they stand (one command, none for those already holding); 2 leaves them
+            // on their last order (the one fall-back move, or the fight micro's). Its infantry
+            // still takes its slots. At 33 commands in 10 s the per-Tank slot moves (~16 in the
+            // first 10 s after a fall) took the budget while the fight micro waited (p90 6 s), and
+            // Tanks died strung out; uncapped Jeff sends 57 Tank orders in those 10 s.
+            let fb_hold = if memory.profile_id().is_some_and(is_jeff_v1_1)
+                && memory.containment.recovery_active
+            {
+                let level = crate::ai_core::profiles::jeff_v1_1_param("fbhold").unwrap_or(0.0);
+                let reach = crate::ai_core::profiles::jeff_v1_1_param("fbtiles").unwrap_or(14.0);
+                if level > 0.0
+                    && visible_combat_target_within_tiles(observation, &tanks, reach).is_some()
+                {
+                    level as u32
+                } else {
+                    0
+                }
+            } else {
+                0
+            };
+            if fb_hold > 0 && formation_command_due(memory, observation.tick) {
+                if fb_hold == 1 {
+                    hold_containment_tanks(actions, observation, memory, tanks.iter().copied());
+                }
+                let mut infantry = formation.clone();
+                infantry.tanks.clear();
+                send_formation(actions, observation, memory, &infantry, false);
+                note_formation_command(memory, observation.tick);
+            } else if formation_command_due(memory, observation.tick) {
                 send_formation(actions, observation, memory, &formation, false);
                 if river_opening_guard && assembled {
                     hold_containment_tanks(actions, observation, memory, tanks.iter().copied());
