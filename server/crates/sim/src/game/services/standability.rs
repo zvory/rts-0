@@ -620,7 +620,7 @@ mod tests {
     }
 
     #[test]
-    fn infantry_can_stand_on_tank_trap_but_vehicle_bodies_cannot() {
+    fn infantry_and_vehicle_bodies_can_stand_on_completed_tank_traps() {
         let map = flat_map(12);
         let mut entities = EntityStore::new();
         let (x, y) = footprint_center(&map, EntityKind::TankTrap, 5, 5);
@@ -646,14 +646,14 @@ mod tests {
             EntityKind::CommandCar,
         ] {
             assert!(
-                !unit_static_standable(&map, &occ, kind, x, y),
-                "{kind:?} should reject Tank Trap footprint"
+                unit_static_standable(&map, &occ, kind, x, y),
+                "{kind:?} should be able to stand on a Tank Trap"
             );
         }
     }
 
     #[test]
-    fn tank_trap_scaffold_blocks_vehicle_body_standability() {
+    fn tank_trap_scaffold_allows_vehicle_body_standability() {
         let map = flat_map(12);
         let mut entities = EntityStore::new();
         let (x, y) = footprint_center(&map, EntityKind::TankTrap, 5, 5);
@@ -663,7 +663,7 @@ mod tests {
         let occ = Occupancy::build(&map, &entities);
 
         assert!(unit_static_standable(&map, &occ, EntityKind::Worker, x, y,));
-        assert!(!unit_static_standable(&map, &occ, EntityKind::Tank, x, y,));
+        assert!(unit_static_standable(&map, &occ, EntityKind::Tank, x, y,));
     }
 
     #[test]

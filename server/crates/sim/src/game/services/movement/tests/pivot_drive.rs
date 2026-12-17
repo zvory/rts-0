@@ -77,6 +77,7 @@ fn long_pivot_route_preserves_movement_trace_with_obstacles_and_traffic() {
             width: 64,
             height: 64,
             terrain: vec![crate::protocol::terrain::GRASS; 64 * 64],
+            no_vehicle_tiles: if blocked { vec![(20, 20)] } else { Vec::new() },
             ..Default::default()
         };
         let mut entities = EntityStore::new();
@@ -94,10 +95,6 @@ fn long_pivot_route_preserves_movement_trace_with_obstacles_and_traffic() {
         }
         set_path_direct(&mut entities, tank, route);
         if blocked {
-            let obstacle = footprint_center(&map, EntityKind::TankTrap, 20, 20);
-            entities
-                .spawn_building(2, EntityKind::TankTrap, obstacle.0, obstacle.1, true)
-                .expect("static obstacle should spawn");
             entities
                 .spawn_unit(1, EntityKind::Tank, start.0 + 48.0, start.1 + 48.0)
                 .expect("stationary traffic should spawn");

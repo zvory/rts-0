@@ -28,7 +28,6 @@ struct OccupancyData {
     topology: OccupancyTopology,
     all_ground_blocked: Vec<bool>,
     vehicle_body_blocked: Vec<bool>,
-    building_blocked: Vec<bool>,
     tree_path_cost: Vec<bool>,
     tree_trunks_by_tile: Vec<Vec<(f32, f32)>>,
     all_ground_clearance_tiles: Vec<u16>,
@@ -46,7 +45,9 @@ impl<'a> Occupancy<'a> {
                 entities,
                 entities
                     .iter()
-                    .filter(|entity| entity.is_building())
+                    .filter(|entity| {
+                        static_blocker_class(entity.kind) == StaticBlockerClass::AllGround
+                    })
                     .map(|entity| {
                         (
                             entity.id,
@@ -66,8 +67,6 @@ impl OccupancyData {
         let cells = map.width.saturating_mul(map.height) as usize;
         let mut all_ground_blocked = vec![false; cells];
         let mut vehicle_body_blocked = vec![false; cells];
-        let mut building_blocked = vec![false; cells];
-        let mut tank_trap_tiles = vec![false; cells];
         let mut tree_path_cost = vec![false; cells];
         let mut tree_trunks_by_tile = vec![Vec::new(); cells];
         for &(tx, ty) in &map.no_vehicle_tiles {
@@ -88,36 +87,16 @@ impl OccupancyData {
             tree_path_cost[idx] = true;
             tree_trunks_by_tile[idx].push((doodad.x as f32, doodad.y as f32));
         }
-        for e in entities.iter() {
-            if !e.is_building() {
-                continue;
-            }
+        for e in entities
+            .iter()
+            .filter(|e| static_blocker_class(e.kind) == StaticBlockerClass::AllGround)
+        {
             for (tx, ty) in building_footprint(map, e) {
                 if tx < map.width && ty < map.height {
-                    let idx = (ty * map.width + tx) as usize;
-                    match static_blocker_class(e.kind) {
-                        StaticBlockerClass::AllGround => {
-                            all_ground_blocked[idx] = true;
-                            building_blocked[idx] = true;
-                        }
-                        StaticBlockerClass::VehicleBodyOnly => {
-                            vehicle_body_blocked[idx] = true;
-                            building_blocked[idx] = true;
-                        }
-                        StaticBlockerClass::None => {}
-                    }
-                    if e.kind == EntityKind::TankTrap {
-                        tank_trap_tiles[idx] = true;
-                    }
+                    all_ground_blocked[(ty * map.width + tx) as usize] = true;
                 }
             }
         }
-        close_tank_trap_vehicle_gaps(
-            map.width,
-            map.height,
-            &tank_trap_tiles,
-            &mut vehicle_body_blocked,
-        );
         let mut all_ground_static_blocked = vec![false; cells];
         let mut vehicle_body_static_blocked = vec![false; cells];
         for ty in 0..map.height {
@@ -148,7 +127,6 @@ impl OccupancyData {
             topology,
             all_ground_blocked,
             vehicle_body_blocked,
-            building_blocked,
             tree_path_cost,
             tree_trunks_by_tile,
             all_ground_clearance_tiles,
@@ -272,7 +250,7 @@ impl Occupancy<'_> {
             return false;
         }
         let idx = (ty as u32 * self.map.width + tx as u32) as usize;
-        self.data.building_blocked[idx]
+        self.data.all_ground_blocked[idx]
     }
 
     pub(crate) fn passable_for_kind(&self, tx: i32, ty: i32, kind: EntityKind) -> bool {
@@ -322,35 +300,6 @@ impl Occupancy<'_> {
         match movement_body_class {
             MovementBodyClass::InfantryLike => true,
             MovementBodyClass::VehicleBody => !self.data.vehicle_body_blocked[idx],
-        }
-    }
-}
-
-fn close_tank_trap_vehicle_gaps(
-    width: u32,
-    height: u32,
-    tank_trap_tiles: &[bool],
-    vehicle_body_blocked: &mut [bool],
-) {
-    for ty in 0..height {
-        for tx in 0..width {
-            let source_idx = (ty * width + tx) as usize;
-            if !tank_trap_tiles[source_idx] {
-                continue;
-            }
-            for (target, midpoint) in [
-                ((tx.saturating_add(2), ty), (tx.saturating_add(1), ty)),
-                ((tx, ty.saturating_add(2)), (tx, ty.saturating_add(1))),
-            ] {
-                if target.0 >= width || target.1 >= height {
-                    continue;
-                }
-                let target_idx = (target.1 * width + target.0) as usize;
-                if tank_trap_tiles[target_idx] {
-                    let midpoint_idx = (midpoint.1 * width + midpoint.0) as usize;
-                    vehicle_body_blocked[midpoint_idx] = true;
-                }
-            }
         }
     }
 }
@@ -552,39 +501,30 @@ mod tests {
     }
 
     #[test]
-    fn tank_trap_occupancy_blocks_vehicle_body_only() {
+    fn tank_traps_do_not_change_static_occupancy_or_routing_topology() {
         let map = flat_test_map(12);
-        let empty = EntityStore::new();
-        let before = Occupancy::build(&map, &empty);
         let mut entities = EntityStore::new();
-        let (bx, by) = footprint_center(&map, EntityKind::TankTrap, 5, 5);
-        entities
-            .spawn_building(1, EntityKind::TankTrap, bx, by, true)
-            .expect("tank trap should spawn");
+        let before = Occupancy::build(&map, &entities);
+        for (tx, ty, completed) in [(5, 5, true), (5, 7, true), (6, 6, false)] {
+            let (x, y) = footprint_center(&map, EntityKind::TankTrap, tx, ty);
+            entities
+                .spawn_building(1, EntityKind::TankTrap, x, y, completed)
+                .expect("tank trap should spawn");
+        }
         let after = Occupancy::build(&map, &entities);
 
-        assert!(after.passable_for_kind(5, 5, EntityKind::Worker));
-        assert!(after.passable_for_kind(5, 5, EntityKind::Rifleman));
-        for kind in [
-            EntityKind::AntiTankGun,
-            EntityKind::MortarTeam,
-            EntityKind::Artillery,
-            EntityKind::ScoutCar,
-            EntityKind::Tank,
-            EntityKind::CommandCar,
-        ] {
-            assert!(!after.passable_for_kind(5, 5, kind), "{kind:?}");
+        for (tx, ty) in [(5, 5), (5, 6), (5, 7), (6, 6)] {
+            assert!(after.passable_for_kind(tx, ty, EntityKind::Tank));
+            assert!(after.passable_for_kind(tx, ty, EntityKind::Rifleman));
+            assert!(!after.building_blocked_at_tile(tx, ty));
         }
-        assert_eq!(
-            before.static_fingerprint(),
-            after.static_fingerprint(),
-            "infantry/all-ground fingerprint should ignore vehicle-only blockers"
-        );
-        assert_ne!(
-            before.static_fingerprint_for_kind(EntityKind::Tank),
-            after.static_fingerprint_for_kind(EntityKind::Tank),
-            "vehicle-body fingerprint should include Tank Trap blockers"
-        );
+        for kind in [EntityKind::Rifleman, EntityKind::Tank] {
+            assert_eq!(
+                before.static_fingerprint_for_kind(kind),
+                after.static_fingerprint_for_kind(kind),
+            );
+        }
+        assert_eq!(before.path_graph_topology(), after.path_graph_topology());
     }
 
     #[test]
@@ -639,74 +579,6 @@ mod tests {
             after.static_fingerprint_for_kind(EntityKind::Tank),
             "pump jack should not change vehicle-body static pathing"
         );
-    }
-
-    #[test]
-    fn enemy_tank_traps_block_vehicle_pathing_like_friendly_traps() {
-        let map = flat_test_map(12);
-        let mut entities = EntityStore::new();
-        let (bx, by) = footprint_center(&map, EntityKind::TankTrap, 5, 5);
-        entities
-            .spawn_building(2, EntityKind::TankTrap, bx, by, true)
-            .expect("tank trap should spawn");
-        let occ = Occupancy::build(&map, &entities);
-        assert!(!occ.passable_for_kind(5, 5, EntityKind::Tank));
-    }
-
-    #[test]
-    fn under_construction_tank_trap_blocks_vehicle_body_occupancy() {
-        let map = flat_test_map(12);
-        let mut entities = EntityStore::new();
-        let (bx, by) = footprint_center(&map, EntityKind::TankTrap, 5, 5);
-        entities
-            .spawn_building(1, EntityKind::TankTrap, bx, by, false)
-            .expect("tank trap scaffold should spawn");
-        let occ = Occupancy::build(&map, &entities);
-
-        assert!(occ.passable_for_kind(5, 5, EntityKind::Worker));
-        assert!(!occ.passable_for_kind(5, 5, EntityKind::Tank));
-    }
-
-    #[test]
-    fn tank_trap_pairs_close_one_tile_vehicle_gap_only() {
-        let map = flat_test_map(12);
-        let mut entities = EntityStore::new();
-        for (tile_x, tile_y) in [(5, 5), (5, 7), (8, 4), (10, 4)] {
-            let (x, y) = footprint_center(&map, EntityKind::TankTrap, tile_x, tile_y);
-            entities
-                .spawn_building(1, EntityKind::TankTrap, x, y, true)
-                .expect("tank trap should spawn");
-        }
-        let occ = Occupancy::build(&map, &entities);
-
-        for (gap_x, gap_y) in [(5, 6), (9, 4)] {
-            assert!(
-                occ.passable_for_kind(gap_x, gap_y, EntityKind::Worker),
-                "infantry should still pass through Tank Trap pair gap"
-            );
-            assert!(
-                !occ.passable_for_kind(gap_x, gap_y, EntityKind::ScoutCar),
-                "Scout Car should not pass through Tank Trap pair gap"
-            );
-            assert!(
-                !occ.passable_for_kind(gap_x, gap_y, EntityKind::Tank),
-                "Tank should not pass through Tank Trap pair gap"
-            );
-        }
-    }
-
-    #[test]
-    fn enemy_tank_trap_pairs_close_one_tile_vehicle_gaps() {
-        let map = flat_test_map(12);
-        let mut enemy_entities = EntityStore::new();
-        for tile_y in [4, 6] {
-            let (x, y) = footprint_center(&map, EntityKind::TankTrap, 5, tile_y);
-            enemy_entities
-                .spawn_building(2, EntityKind::TankTrap, x, y, true)
-                .expect("enemy tank trap should spawn");
-        }
-        let enemy_occ = Occupancy::build(&map, &enemy_entities);
-        assert!(!enemy_occ.passable_for_kind(5, 5, EntityKind::ScoutCar));
     }
 
     #[test]

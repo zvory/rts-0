@@ -365,17 +365,17 @@ fn phase2_release_rich_edge_benchmark() {
     };
     assert_eq!((candidate.1, candidate.2), (reference.1, reference.2));
 
-    let center = footprint_center(&map, EntityKind::TankTrap, 20, 20);
+    let center = footprint_center(&map, EntityKind::Depot, 20, 20);
     let building = entities
-        .spawn_building(1, EntityKind::TankTrap, center.0, center.1, true)
-        .expect("benchmark trap should spawn");
+        .spawn_building(1, EntityKind::Depot, center.0, center.1, true)
+        .expect("benchmark depot should spawn");
     for iteration in 0..101u32 {
         let tx = 20 + iteration % 10;
         let ty = 20 + iteration / 10;
-        let position = footprint_center(&map, EntityKind::TankTrap, tx, ty);
+        let position = footprint_center(&map, EntityKind::Depot, tx, ty);
         entities
             .get_mut(building)
-            .expect("benchmark trap should remain")
+            .expect("benchmark depot should remain")
             .set_position(position.0, position.1);
         let changed = Occupancy::build(&map, &entities);
         for &(kind, route_shape) in &profiles {

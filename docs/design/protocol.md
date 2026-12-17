@@ -896,7 +896,7 @@ this authored-map knowledge. Completion
 changes it to owner `0`, making it a neutral field obstacle. It grants no owner-private projection:
 outside current team vision no player receives its live entity, HP changes, attack alert, or death
 event. Any recipient with current vision receives its exact visible HP and ordinary visible impact
-feedback. Neutral Tank Traps remain explicit attack/deconstruct targets and vehicle breach targets,
+feedback. Neutral Tank Traps remain explicit attack/deconstruct targets,
 but a shot against one never creates a victim-owner firing reveal or under-attack alert.
 
 `worldCombatPosition` is the narrow global exception to fog-filtered combat detail. The server sets
