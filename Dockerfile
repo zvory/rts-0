@@ -56,6 +56,7 @@ COPY docs/wiki ./docs/wiki
 
 RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/vendor/sim-wasm/rts_sim_wasm_bg.wasm \
+    && test -s ./client/assets/entrenchments/model-earthworks-v1.png \
     && test -s ./client/assets/rigs/anti-tank-gun-noshield-lowdetail/anti-tank-gun-noshield-lowdetail-white-v1-alpha.png \
     && test -s ./client/assets/rigs/artillery-a19-pass-03/generated/artillery-a19-components-pass-03-alpha.png \
     && test -s ./client/assets/rigs/building-emblems-preview/barracks-atlas-m14-team-tint.png \

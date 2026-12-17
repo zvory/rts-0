@@ -161,22 +161,26 @@ phase; Rifleman shot reconstruction retains the raw event clock. Attack trails a
 body lunges follow the body clip, including its existing hold deadline. Server
 shots, damage, projectiles, windup and deployment clocks remain authoritative.
 
-Experimental Graphics uses painted trench sprites on grass and sand. The authoritative trench
-center and diameter align the sprite with the same excavation in both occupancy states. The
-trench ID chooses one of four designs deterministically, and the center tile chooses the material.
-The base sits in the ground layer, and the front lip draws just ahead of the occupant in the
-world-Y-sorted unit layer. The procedural trench remains available for other terrain, classic
-graphics, and missing assets.
+Experimental Graphics uses three model-rendered trench sprites on grass and sand. The
+authoritative trench center and diameter register both layers, and the trench ID chooses the
+shape. The model sources and packing command are recorded with the
+[atlas provenance](../../client/assets/entrenchments/model-earthworks-v1.json). The base sits in the ground layer. The front rim and a soft cavity shadow draw just
+ahead of the occupant in the world-Y-sorted unit layer. The procedural trench handles the
+other terrain, classic graphics and missing assets.
 
-Occupied experimental Riflemen use the approved shallow trench presentation: lower the body
-15 local pixels and clip it at ground-local Y=4 after upright prewarping. Keep all sixteen
-headings, hold the rifle-level aimed pose even without a target, and retain recoil/bolt-cycle
-animation when firing (skip the lowered raise and return-to-idle poses). Apply this only while
-the authoritative occupied-trench flag is active. Leaving restores the complete body and releases the mask on rig teardown. Muzzle
-and health-bar offsets follow the lowered body, and click proxies cover its exposed portion.
-Contact shadows, collision/marquee footprints and selection rings remain on the ground.
-The MG uses abdomen registration and a grounded 40×10×2.5 box shadow when prone;
-its trench setup/firing uses upright poses and the same shallow clipping as Riflemen.
+Occupied experimental infantry use the Panzerfaust's ready-pose helmet height as a reference.
+The shared trench placement sinks the body by 15 authored pixels, scaled with the art, and
+clips it at ground-local Y=4 after upright prewarping. The Rifleman and the MG gunner add a
+heading-specific correction based on the Panzerfaust reference. The MG gunner blends its packed
+and deployed corrections through the setup drawings. The Rifleman sprite is enlarged by 15%.
+The MG gunner's occupied-trench strip is enlarged by 34%, and its deployed prone sprite uses the
+regular scale on open ground. The enlarged trench poses sit lower to hide the legs. Point-click
+bounds, muzzles and health bars follow the sprite offsets. Riflemen keep their occupied aiming pose
+and recoil/bolt cycle.
+MG trench setup uses upright poses. Leaving the trench restores the standing offsets.
+Contact shadows, collision/marquee footprints and selection rings stay on the ground.
+The MG uses abdomen registration and a grounded 40×10×2.5 box shadow when prone.
+
 Loaded Panzerfausts keep their launcher for movement and rifle fire, equip it during
 authoritative windup, and return to Rifleman art after launch recovery. New frame origins
 and muzzle points are explicit packed metadata. Only the experimental preference selects

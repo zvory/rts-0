@@ -59,6 +59,10 @@ scripts/*
 client/vendor/sim-wasm/rts_sim_wasm.js
 client/vendor/sim-wasm/rts_sim_wasm_bg.wasm
 
+# Ship the active trench atlas and keep its authoring sources in the repository.
+client/assets/entrenchments/**/*.*
+!client/assets/entrenchments/model-earthworks-v1.png
+
 # Ship only runtime rig textures. This file-only rule leaves parent directories
 # traversable without making Fly's context scanner count their ignored contents.
 client/assets/rigs/**/*.*
