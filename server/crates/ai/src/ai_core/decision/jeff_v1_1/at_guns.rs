@@ -18,6 +18,9 @@
 //!   Tank seen near for `RESET_TICKS` it turns back down the walk.
 //! - **Moving**: when the front Depot changes the guns walk to the new post, but not while an enemy
 //!   Tank is near them.
+//! - **Holding** (`athold`, off): with an enemy Tank near, a gun packs up or keeps walking only if
+//!   the Tank will shoot other things first, the gun can get out of its reach in time, and the
+//!   battery has nothing it can kill now or soon. Otherwise it stays set up, or stops and sets up.
 
 use super::nat_guns::{descend, enemy_start};
 use super::*;
@@ -105,6 +108,17 @@ fn repost_tiles() -> f32 {
     param("atrepost", 20.0)
 }
 /// No walking to a new post while an enemy Tank was seen near a gun this many seconds ago.
+fn hold() -> bool {
+    param("athold", 0.0) > 0.0
+}
+/// How far ahead (s) `athold` counts the battery's shots when asking what it can kill.
+fn hold_horizon() -> u32 {
+    (param("athor", 10.0).max(0.0) * config::TICK_HZ as f32) as u32
+}
+/// An enemy Tank this far (tiles) past gun range and closing counts as coming into range soon.
+fn soon_tiles() -> f32 {
+    param("atsoon", 4.0).max(0.0)
+}
 fn safe_ticks() -> u32 {
     (param("atsafe", 15.0).max(0.0) * config::TICK_HZ as f32) as u32
 }
@@ -124,7 +138,23 @@ struct Gun {
     turned_at: u32,
     /// Times it was sent again without reaching its post.
     resent: u32,
+    /// `athold`: it stopped off its post to fight and goes back once it may move.
+    stand: bool,
 }
+
+/// `athold`'s verdict on one gun.
+#[derive(Clone, Copy, Debug)]
+struct Verdict {
+    /// It may pack up or keep walking.
+    mobile: bool,
+    /// The enemy Tank to set up against when it stays.
+    face: Option<(f32, f32)>,
+}
+
+const FREE: Verdict = Verdict {
+    mobile: true,
+    face: None,
+};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(in crate::ai_core::decision) struct AtGunsMemory {
@@ -147,6 +177,11 @@ pub(in crate::ai_core::decision) struct AtGunsMemory {
     held: Option<((i32, i32), (i32, i32))>,
     /// When the held centre last moved (`atfollow`).
     held_at: u32,
+    /// `athold`: enemy Tank positions last decision (to tell a closing Tank), guns stopped off their
+    /// post to fight, and moves held back because a gun had to stay.
+    last_seen: BTreeMap<u32, (i32, i32)>,
+    stands: u32,
+    holds: u32,
 }
 
 impl AtGunsMemory {
@@ -357,6 +392,11 @@ pub(in crate::ai_core::decision) fn finish(
         .filter(|e| e.kind == EntityKind::Tank && e.hp > 0)
         .map(|e| (e.x, e.y))
         .collect();
+    let tanks_seen: Vec<&AiEntitySummary> = observation
+        .visible_enemies
+        .iter()
+        .filter(|e| e.kind == EntityKind::Tank && e.hp > 0)
+        .collect();
     if state.tank_seen.is_none() && !enemy_tanks.is_empty() {
         state.tank_seen = Some(tick);
     }
@@ -535,6 +575,24 @@ pub(in crate::ai_core::decision) fn finish(
                 wanted.insert(*id, *slot);
             }
         }
+        let verdicts: BTreeMap<u32, Verdict> = if hold() {
+            let battery: Vec<(&AiEntitySummary, &Gun)> = state
+                .guns
+                .iter()
+                .filter_map(|(id, g)| own_guns.get(id).map(|u| (*u, g)))
+                .collect();
+            battery
+                .iter()
+                .map(|(u, g)| {
+                    (
+                        u.id,
+                        judge(u, g, tick, observation, &tanks_seen, &battery, &state.last_seen, ts),
+                    )
+                })
+                .collect()
+        } else {
+            BTreeMap::new()
+        };
         for id in ids {
             let (Some(unit), Some(slot)) = (own_guns.get(&id).copied(), wanted.get(&id).copied())
             else {
@@ -543,11 +601,37 @@ pub(in crate::ai_core::decision) fn finish(
             let at = (unit.x, unit.y);
             let gun = state.guns.get_mut(&id).expect("gun listed");
             let slot_f = (slot.0 as f32, slot.1 as f32);
+            let verdict = verdicts.get(&id).copied().unwrap_or(FREE);
             let new_post = gun.ordered_at == 0
+                || gun.stand
                 || dist2(gun.post.0 as f32, gun.post.1 as f32, slot_f.0, slot_f.1)
                     > squared(NEW_POST_TILES * ts);
+            if !verdict.mobile {
+                let walking = gun.set_at.is_none() || (unit.state == AiEntityState::Move && !gun.stand);
+                let on_post = gun.ordered_at > 0
+                    && dist2(at.0, at.1, gun.post.0 as f32, gun.post.1 as f32)
+                        <= squared(ON_SLOT_TILES * ts);
+                if walking && !(on_post && unit.state != AiEntityState::Move) {
+                    // Stop and set up here, facing the Tank.
+                    if let Some(face) = verdict.face {
+                        setup(&mut commands, id, face, false);
+                        gun.face = to_i(face);
+                        if gun.ordered_at == 0 {
+                            gun.post = to_i(at);
+                        }
+                        gun.ordered_at = tick;
+                        gun.set_at = Some(tick);
+                        gun.turned_at = tick;
+                        gun.stand = true;
+                        state.stands += 1;
+                        continue;
+                    }
+                } else if new_post && gun.set_at.is_some() {
+                    state.holds += 1;
+                }
+            }
             // Walk to the post (a new gun, or the front moved and no Tank is near).
-            if new_post && (gun.ordered_at == 0 || move_safe) {
+            if new_post && verdict.mobile && (gun.ordered_at == 0 || move_safe) {
                 if gun.ordered_at > 0 {
                     state.moves += 1;
                 }
@@ -563,6 +647,7 @@ pub(in crate::ai_core::decision) fn finish(
                 gun.ordered_at = tick;
                 gun.set_at = None;
                 gun.resent = 0;
+                gun.stand = false;
                 continue;
             }
             let post = (gun.post.0 as f32, gun.post.1 as f32);
@@ -646,10 +731,14 @@ pub(in crate::ai_core::decision) fn finish(
             .retain_mut(|command| super::matchup::strip(command, &held));
     }
     decision.commands.extend(commands);
+    state.last_seen = tanks_seen
+        .iter()
+        .map(|t| (t.id, (t.x as i32, t.y as i32)))
+        .collect();
     decision.trace.notes.insert(
         0,
         format!(
-            "atbat tank_seen={} centre={} guns={} set={} q={} adopted={} lost={} turns={} resets={} moves={}",
+            "atbat tank_seen={} centre={} guns={} set={} q={} adopted={} lost={} turns={} resets={} moves={} stands={} holds={}",
             state.tank_seen.map_or("-".to_string(), |t| t.to_string()),
             state.centre.map_or("-".to_string(), |c| format!(
                 "{:.0},{:.0}",
@@ -664,9 +753,151 @@ pub(in crate::ai_core::decision) fn finish(
             state.turns,
             state.resets,
             state.moves,
+            state.stands,
+            state.holds,
         ),
     );
     memory.jeff_v1_1.at_guns = state;
+}
+
+/// `athold`: with enemy Tanks near, a gun packs up or keeps walking only if all three hold:
+/// 1. every such Tank has other targets it shoots first. A Tank shoots an AT gun inside its range
+///    before anything else, nearest first; a gun outside its range is safe while the Tank has other
+///    Jeff units in its range.
+/// 2. the gun gets out of that Tank's reach (its range plus 2 tiles) before the Tank is done with
+///    them and could drive up, stop 3 s and fire.
+/// 3. the battery has nothing it can kill now or soon: an enemy Tank in range, or closing from up to
+///    `atsoon` tiles past it, whose HP the guns that reach it can take in `athor` s.
+/// Otherwise it stays, facing the Tank to kill, or else the Tank it can't get away from.
+#[allow(clippy::too_many_arguments)]
+fn judge(
+    gun: &AiEntitySummary,
+    gun_state: &Gun,
+    tick: u32,
+    observation: &AiObservation,
+    tanks: &[&AiEntitySummary],
+    battery: &[(&AiEntitySummary, &Gun)],
+    last_seen: &BTreeMap<u32, (i32, i32)>,
+    ts: f32,
+) -> Verdict {
+    let (Some(tank), Some(stats)) = (
+        config::unit_stats(EntityKind::Tank),
+        config::unit_stats(EntityKind::AntiTankGun),
+    ) else {
+        return FREE;
+    };
+    let at = (gun.x, gun.y);
+    let dist = |x: f32, y: f32, p: (f32, f32)| dist2(x, y, p.0, p.1).sqrt();
+    let gun_reach = RANGE_TILES * ts;
+    let soon_reach = gun_reach + soon_tiles() * ts;
+    let near: Vec<&AiEntitySummary> = tanks
+        .iter()
+        .copied()
+        .filter(|t| dist(t.x, t.y, at) <= soon_reach)
+        .collect();
+    if near.is_empty() {
+        return FREE;
+    }
+    let setup_ticks = u32::from(rts_rules::balance::ANTI_TANK_GUN_SETUP_TICKS);
+    let teardown_ticks = u32::from(rts_rules::balance::ANTI_TANK_GUN_TEARDOWN_TICKS);
+    let horizon = hold_horizon();
+    // Shots a battery gun gets at a point within `horizon`: set and facing it now, after a turn
+    // (teardown and setup), or after setting up from packed.
+    let shots = |g: &AiEntitySummary, gs: &Gun, p: (f32, f32), reach: f32| -> u32 {
+        if dist(g.x, g.y, p) > reach {
+            return 0;
+        }
+        let ready = match gs.set_at {
+            Some(set) if g.state != AiEntityState::Move => {
+                let face = angle((g.x, g.y), (gs.face.0 as f32, gs.face.1 as f32));
+                if angle_off(angle((g.x, g.y), p), face) <= HALF_ARC_RAD {
+                    let turned = if gs.turned_at > 0 {
+                        gs.turned_at + teardown_ticks + setup_ticks
+                    } else {
+                        0
+                    };
+                    (set + setup_ticks).max(turned).saturating_sub(tick)
+                } else {
+                    teardown_ticks + setup_ticks
+                }
+            }
+            _ => setup_ticks,
+        };
+        if ready > horizon {
+            0
+        } else {
+            1 + (horizon - ready) / stats.cooldown.max(1)
+        }
+    };
+    // 3. Something to kill now or soon.
+    let kill = near
+        .iter()
+        .filter(|t| {
+            let d = dist(t.x, t.y, at);
+            d <= gun_reach
+                || last_seen
+                    .get(&t.id)
+                    .is_some_and(|p| dist(p.0 as f32, p.1 as f32, at) > d + 0.25 * ts)
+        })
+        .filter(|t| {
+            let total: u32 = battery
+                .iter()
+                .map(|(g, gs)| shots(g, gs, (t.x, t.y), soon_reach))
+                .sum();
+            total * stats.dmg >= t.hp
+        })
+        .min_by(|a, b| dist(a.x, a.y, at).total_cmp(&dist(b.x, b.y, at)));
+    if let Some(t) = kill {
+        return Verdict {
+            mobile: false,
+            face: Some((t.x, t.y)),
+        };
+    }
+    let tank_reach = tank.range_tiles * ts;
+    let packed = gun_state.set_at.is_none() || gun.state == AiEntityState::Move;
+    let teardown = if packed { 0 } else { teardown_ticks };
+    for t in &near {
+        let stay = Verdict {
+            mobile: false,
+            face: Some((t.x, t.y)),
+        };
+        if t.target_id == Some(gun.id) {
+            return stay;
+        }
+        let d = dist(t.x, t.y, at);
+        // 1. What it shoots before this gun.
+        let first: Vec<&AiEntitySummary> = observation
+            .owned
+            .iter()
+            .filter(|u| u.id != gun.id && u.hp > 0 && u.is_complete)
+            .filter(|u| dist(u.x, u.y, (t.x, t.y)) <= tank_reach)
+            .filter(|u| {
+                if d <= tank_reach + ts {
+                    u.kind == EntityKind::AntiTankGun && dist(u.x, u.y, (t.x, t.y)) < d
+                } else {
+                    config::unit_stats(u.kind).is_some()
+                }
+            })
+            .collect();
+        if first.is_empty() {
+            return stay;
+        }
+        // 2. Out of its reach before it is free.
+        let busy: u32 = first
+            .iter()
+            .map(|u| u.hp.div_ceil(tank.dmg.max(1)) * tank.cooldown.max(1))
+            .sum();
+        let drive = if d > tank_reach {
+            ((d - tank_reach) / tank.speed.max(0.01)) as u32 + 3 * config::TICK_HZ
+        } else {
+            0
+        };
+        let leave = teardown + ((tank_reach + 2.0 * ts - d).max(0.0) / stats.speed.max(0.01)) as u32;
+        if leave + config::TICK_HZ >= busy + drive {
+            return stay;
+        }
+    }
+    FREE
 }
 
 fn face_from(post: (f32, f32), dir: (f32, f32), ts: f32) -> (f32, f32) {
