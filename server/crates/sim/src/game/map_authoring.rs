@@ -343,7 +343,7 @@ mod tests {
     }
 
     #[test]
-    fn authored_tank_trap_entities_block_vehicle_routes_but_not_infantry() {
+    fn authored_tank_traps_leave_routes_open_for_infantry_and_vehicles() {
         let tank_trap_wall: Vec<_> = (0..25)
             .map(|y| {
                 json!({
@@ -362,8 +362,8 @@ mod tests {
         .expect("tank-trap fixture should analyze");
 
         assert!(route(&report, "infantry").reachable);
-        assert!(!route(&report, "vehicle").reachable);
-        assert_eq!(route(&report, "vehicle").failure_reason, Some("no_route"));
+        assert!(route(&report, "vehicle").reachable);
+        assert_eq!(report.unreachable_route_count, 0);
     }
 
     #[test]

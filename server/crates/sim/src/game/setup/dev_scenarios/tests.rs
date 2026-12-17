@@ -687,7 +687,7 @@ fn tank_trap_pathing_scenarios_spawn_prebuilt_walls_and_expected_units() {
 }
 
 #[test]
-fn tank_trap_friendly_reroute_wall_uses_neutral_blockers() {
+fn tank_trap_friendly_scenario_uses_passable_neutral_traps() {
     let setup = Game::new_tank_trap_pathing_scenario(
         "friendly_vehicle_reroute",
         EntityKind::Tank,
@@ -716,8 +716,8 @@ fn tank_trap_friendly_reroute_wall_uses_neutral_blockers() {
         .expect("scenario should spawn Tank Traps");
     let (tx, ty) = setup.game.state.map.tile_of(trap.pos_x(), trap.pos_y());
     assert!(
-        !occ.passable_for_kind(tx as i32, ty as i32, EntityKind::Tank),
-        "neutral Tank Traps should remain physical vehicle-body blockers"
+        occ.passable_for_kind(tx as i32, ty as i32, EntityKind::Tank),
+        "neutral Tank Traps should let vehicles pass"
     );
     assert!(
         occ.passable_for_kind(tx as i32, ty as i32, EntityKind::Rifleman),
@@ -726,7 +726,7 @@ fn tank_trap_friendly_reroute_wall_uses_neutral_blockers() {
 }
 
 #[test]
-fn tank_trap_enemy_reroute_scenario_closes_sparse_vehicle_gaps() {
+fn tank_trap_enemy_scenario_leaves_sparse_vehicle_gaps_open() {
     let setup = Game::new_tank_trap_pathing_scenario(
         "enemy_vehicle_reroute",
         EntityKind::ScoutCar,
@@ -764,16 +764,16 @@ fn tank_trap_enemy_reroute_scenario_closes_sparse_vehicle_gaps() {
         .find(|&(tx, ty)| enemy_trap_tiles.contains(&(tx, ty + 2)))
         .expect("scenario should spawn an enemy Tank Trap pair with one gap tile");
     assert!(
-        !occ.passable_for_kind(tx as i32, ty as i32, EntityKind::ScoutCar),
-        "enemy Tank Traps should remain physical vehicle-body blockers"
+        occ.passable_for_kind(tx as i32, ty as i32, EntityKind::ScoutCar),
+        "enemy Tank Traps should let vehicles pass"
     );
     assert!(
-        !occ.passable_for_kind(tx as i32, ty as i32 + 1, EntityKind::ScoutCar),
-        "sparse enemy Tank Trap pairs should still be physically too tight for vehicles"
+        occ.passable_for_kind(tx as i32, ty as i32 + 1, EntityKind::ScoutCar),
+        "sparse Tank Trap pairs should leave the gap open"
     );
     assert!(
         occ.passable_for_kind(tx as i32, ty as i32 + 1, EntityKind::Rifleman),
-        "closed Tank Trap pair gaps should remain infantry-passable"
+        "Tank Trap pair gaps should remain infantry-passable"
     );
 }
 

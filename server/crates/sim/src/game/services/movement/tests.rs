@@ -2966,56 +2966,71 @@ fn moving_unit_steers_around_braced_unit_when_space_exists() {
 }
 
 #[test]
-fn moving_infantry_skirting_tank_trap_line_gets_small_lateral_bias() {
+fn movement_through_tank_traps_halves_vehicle_speed_only_during_body_overlap() {
     let map = flat_map(1);
     let mut entities = EntityStore::new();
-    let (sx, sy) = map.tile_center(8, 12);
-    let (trap_x, _) = map.tile_center(12, 12);
-    for dy in [-1.0_f32, 0.0, 1.0] {
+    let (trap_x, trap_y) = map.tile_center(12, 12);
+    let ts = config::TILE_SIZE as f32;
+    for ty in [12, 13] {
+        let (x, y) = map.tile_center(12, ty);
         entities
-            .spawn_building(
-                2,
-                EntityKind::TankTrap,
-                trap_x,
-                sy + dy * config::TILE_SIZE as f32,
-                true,
-            )
-            .expect("tank trap spawn");
+            .spawn_building(2, EntityKind::TankTrap, x, y, true)
+            .expect("completed Tank Trap");
     }
-    let mover = entities
-        .spawn_unit(1, EntityKind::Rifleman, sx, sy)
-        .expect("mover spawn");
-    let goal = (sx + config::TILE_SIZE as f32 * 8.0, sy);
-    set_path_direct(&mut entities, mover, vec![goal]);
-    if let Some(e) = entities.get_mut(mover) {
-        e.set_order(Order::move_to(goal.0, goal.1));
-    }
+    entities
+        .spawn_building(2, EntityKind::TankTrap, trap_x - ts * 2.0, trap_y, false)
+        .expect("Tank Trap scaffold");
 
-    let mut max_lateral = 0.0_f32;
-    for tick in 0..120 {
+    // The Tank straddles the two live trap footprints and intersects the scaffold on approach.
+    // The Rifleman crosses a trap center on a separate run with identical static geometry.
+    for (kind, y) in [
+        (EntityKind::Tank, trap_y + ts * 0.5),
+        (EntityKind::Rifleman, trap_y),
+    ] {
+        let start = (trap_x - ts * 4.0, y);
+        let goal = (trap_x + ts * 4.0, y);
+        let unit = entities
+            .spawn_unit(1, kind, start.0, start.1)
+            .expect("unit");
+        entities.get_mut(unit).unwrap().set_facing(0.0);
+        mark_moving(&mut entities, unit, goal);
         let occ = Occupancy::build(&map, &entities);
-        let spatial = SpatialIndex::build(&entities, map.width, map.height);
-        movement_system(&map, &mut entities, &mut [], &occ, &spatial, tick);
-        let after = pos(&entities, mover);
-        max_lateral = max_lateral.max((after.1 - sy).abs());
-        if after.0 > trap_x + config::TILE_SIZE as f32 {
-            break;
-        }
-    }
+        let normal_speed = config::unit_stats(kind).unwrap().speed;
+        let mut slowed_before_center_entry = false;
+        let mut recovered_after_exit = false;
 
-    let after = pos(&entities, mover);
-    assert!(
-        after.0 > trap_x + config::TILE_SIZE as f32,
-        "infantry should still pass through the vehicle-only trap line, pos={after:?}"
-    );
-    assert!(
-        max_lateral > 1.0,
-        "infantry should visibly skirt the tank trap line, max lateral {max_lateral:.3}px"
-    );
-    assert!(
-        max_lateral < config::TILE_SIZE as f32,
-        "tank trap steering should stay cosmetic, max lateral {max_lateral:.3}px"
-    );
+        for tick in 0..400 {
+            let before = pos(&entities, unit);
+            if before.0 >= goal.0 - ts {
+                break;
+            }
+            let body = unit_body_for_entity(entities.get(unit).unwrap()).unwrap();
+            let overlaps = [12, 13]
+                .into_iter()
+                .any(|ty| unit_body_intersects_rect(body, tile_rect(12, ty)));
+            let expected_speed = if kind == EntityKind::Tank && overlaps {
+                slowed_before_center_entry |= before.0 < trap_x - ts * 0.5;
+                normal_speed * 0.5
+            } else {
+                recovered_after_exit |= before.0 > trap_x + ts;
+                normal_speed
+            };
+            let spatial = SpatialIndex::build(&entities, map.width, map.height);
+            movement_system(&map, &mut entities, &mut [], &occ, &spatial, tick);
+
+            let after = pos(&entities, unit);
+            assert!(
+                (after.0 - before.0 - expected_speed).abs() <= 0.01,
+                "{kind:?} at {before:?} traveled to {after:?}, expected {expected_speed} px"
+            );
+            assert_eq!(after.1, y, "{kind:?} should follow the direct route");
+        }
+
+        assert!(pos(&entities, unit).0 >= goal.0 - ts);
+        assert!(recovered_after_exit);
+        assert_eq!(slowed_before_center_entry, kind == EntityKind::Tank);
+        entities.remove(unit);
+    }
 }
 
 #[test]

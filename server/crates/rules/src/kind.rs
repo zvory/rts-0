@@ -292,7 +292,6 @@ pub enum MovementBodyClass {
 pub enum StaticBlockerClass {
     None,
     AllGround,
-    VehicleBodyOnly,
 }
 
 pub fn movement_body_class(kind: EntityKind) -> MovementBodyClass {
@@ -304,11 +303,10 @@ pub fn movement_body_class(kind: EntityKind) -> MovementBodyClass {
 }
 
 pub fn static_blocker_class(kind: EntityKind) -> StaticBlockerClass {
-    if kind == EntityKind::TankTrap {
-        StaticBlockerClass::VehicleBodyOnly
-    } else if matches!(
+    if matches!(
         kind,
         EntityKind::HealingSeal
+            | EntityKind::TankTrap
             | EntityKind::BarbedWire
             | EntityKind::SteelMine
             | EntityKind::PumpJack
@@ -438,7 +436,7 @@ mod tests {
     fn special_field_buildings_keep_static_and_los_blocking_explicit() {
         assert_eq!(
             static_blocker_class(EntityKind::TankTrap),
-            StaticBlockerClass::VehicleBodyOnly
+            StaticBlockerClass::None
         );
         assert_eq!(
             static_blocker_class(EntityKind::Depot),

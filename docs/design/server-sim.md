@@ -1815,8 +1815,7 @@ General rules:
   obstacles on completion. Neutral obstacles keep attack/deconstruct, area-damage, and cleanup
   behavior without owner vision, alerts, scoring, or elimination survival. Idle units and ordinary
   Attack Move exclude neutral obstacles from autonomous acquisition; direct Attack and an active
-  ClearObstacleArea objective can still target them. Infantry Move steering treats Tank Traps as passable but applies a small local avoidance
-  bias when open space exists; vehicles remain hard-blocked by Tank Traps. Attack-move target
+  ClearObstacleArea objective can still target them. Attack-move target
   acquisition defaults to currently fireable targets inside weapon range; Disciples use the
   separate engagement policy below. Setup weapons that
   stopped to engage during an unfinished attack-move keep their
@@ -1850,8 +1849,8 @@ General rules:
   candidates that cannot win. Candidate construction stores a `rules::target::TargetFacts`
   snapshot so ranking consumes explicit facts instead of re-classifying kind-specific fields. The
   ranker selects one named `rules::combat::TargetPriorityPolicyId` and applies that policy's
-  declarative terms: default-weapon fit, Tank cannon immediate-threat order, vehicle Tank Trap route
-  obstruction, shoot-while-moving target retention, target-group preference, and nearest/id
+  declarative terms: default-weapon fit, Tank cannon immediate-threat order,
+  shoot-while-moving target retention, target-group preference, and nearest/id
   tie-breaks. Auto-acquisition only ranks candidates inside the current engagement range, which
   defaults to weapon range. Explicit `Attack` orders keep their commanded target while it remains
   legal and visible and use the direct-attack pursuit policy above. The
@@ -1898,11 +1897,6 @@ General rules:
   policy. Within a target group, small-arms weapons prefer soft targets while keeping armored
   targets as fallbacks. Default anti-armor weapons prefer anti-armor threats and
   armored units, with Tanks treating in-range Anti-Tank Guns as the top immediate threat.
-  Vehicle-body units rank neutral Tank Traps as high-priority breach targets only when
-  `services::occupancy` reports that the trap is on the current bounded route segment or forms a
-  closed-gap pinch across that route; irrelevant nearby traps remain legal fallback targets but lose
-  to real combat targets. The obstruction query is read-only, uses the current waypoint, `path_goal`,
-  or movement intent, and does not run pathfinding during target ranking.
   Default-weapon acquisition is cycle-based. A full spatial candidate pass runs when a ready weapon
   has no target, immediately after a shot to prepare the next target during reload, or on the ready
   tick when that prepared target fails current hostile, visibility, smoke, range, line-of-sight,
@@ -2218,16 +2212,16 @@ which views one browser previously rendered.
 body `facing`, configured length/width, and a small clearance margin, building bodies are
 axis-aligned rectangles derived from footprint tiles, and resource node bodies are circles for
 build-site blocking. `services::occupancy` separates terrain, all-ground static blockers, and
-physical vehicle-body-only blockers.
+authored vehicle-exclusion tiles.
 Pump Jacks remain buildings for placement, targeting, economy, and fog memory, but they do not
 populate static occupancy layers, so units and vehicles can stand on and path through their
 footprints.
-Tank Trap pairs exactly two tiles apart close the single tile between them for physical vehicle body
-legality while remaining infantry-passable and shot-transparent. Vehicle path planning uses that
-same blocker layer for every Tank Trap regardless of owner, team, visibility, or prior scouting, so
-vehicles route around enemy walls even when their player has never seen the traps. Path-cache
-fingerprints include the vehicle-only blocker layer. Movement, collision, and standability use the
-same physical legality.
+Tank Trap footprints and gaps remain passable for all movement bodies and are absent from
+route planning, local steering, and static path-cache fingerprints. Each tick the movement speed
+calculation halves vehicle-body speed while the current collision body intersects the footprint
+of any living, completed Tank Trap. This uses the vehicle's current position and facing and the
+trap's one-tile rectangle. Multiple overlapping traps apply the same single 50% reduction.
+Scaffolds and infantry travel are unaffected by the slowdown.
 `services::standability` owns reusable legality predicates for unit bodies and building sites.
 Its tick-local `UnitBlockers` index tracks current living unit bodies, updating after each accepted
 move or push. Units belonging to different teams block one another: ordinary motion, hull turns,

@@ -42,9 +42,9 @@ pub const SMOKE_PLUS_RESEARCH_TICKS: u32 = TICK_HZ * 20;
 pub const SCOUT_PLANE_UNLOCK_COST_STEEL: u32 = 100;
 pub const SCOUT_PLANE_UNLOCK_COST_OIL: u32 = 200;
 pub const SCOUT_PLANE_UNLOCK_RESEARCH_TICKS: u32 = TICK_HZ * 20;
-pub const ROCKETS_COST_STEEL: u32 = 75;
-pub const ROCKETS_COST_OIL: u32 = 125;
-pub const ROCKETS_RESEARCH_TICKS: u32 = TICK_HZ * 25;
+pub const ROCKETS_COST_STEEL: u32 = 100;
+pub const ROCKETS_COST_OIL: u32 = 200;
+pub const ROCKETS_RESEARCH_TICKS: u32 = TICK_HZ * 35;
 
 // Research unlocks paid Dao training; combat-earned evolution requires insight only.
 pub const DAO_TRAINING_COST_OIL: u32 = 100;

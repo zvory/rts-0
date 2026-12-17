@@ -300,12 +300,10 @@ not expose arbitrary spawning or map editing through client commands. The Intera
 namespace may observe, frame, screenshot, record, and time-lapse these watcher rooms; its artifacts
 remain confined under `target/interact/scenario/<session-id>/`.
 
-The Tank Trap pathing matrix scenarios are harnesses for owner-independent vehicle pathing, infantry
-pass-through, explicit infantry attacks, and attack-move acquisition filtering. Vehicle path
-planning, physical movement, and standability treat every live Tank Trap footprint and closed
-one-tile gap as a vehicle-body blocker regardless of ownership or visibility.
-Combat acquisition should prioritize a Tank Trap only when that trap lies on the vehicle's bounded
-route window or closes a gap across it; irrelevant nearby traps should lose to combat targets.
+The Tank Trap pathing matrix scenarios exercise direct vehicle crossings, including sparse gaps,
+infantry pass-through, and explicit attacks. Vehicle routes and standability ignore Tank Traps.
+A vehicle crosses at half speed only while its body intersects a completed trap footprint.
+Ordinary autonomous combat acquisition ignores neutral Tank Traps.
 
 ## 11. Package-aware test selection policy
 
@@ -427,8 +425,8 @@ canary runs own a private server; the browser shard passes its existing loopback
 - `rts-sim`: run sim package tests, deterministic replay coverage, and live-server integration for
   changed behavior that crosses the room/network boundary. Run
   `node scripts/check-lobby-architecture.mjs` when changing lobby room-task ownership or mutation
-  boundaries. Tank Trap blocker/pathing changes should include the focused gap/pathability
-  regression and constructible horizontal, vertical, and diagonal dev scenario coverage.
+  boundaries. Tank Trap changes should exercise body-overlap slowdown, pathing through footprints
+  and gaps, and constructible horizontal, vertical, and diagonal dev scenarios.
 - Pathfinding storage changes additionally use the versioned release corpus documented by the
   active pathing performance plan. It reports stable workload and semantic hashes, complete
   tile-path reconstruction and world-waypoint time, expansions, and output bits. Wall-clock
