@@ -379,7 +379,7 @@ pub const UNITS: &[UnitDef] = &[
             speed: 2.0,
             sight_tiles: 8,
             cost_steel: 225,
-            cost_oil: 100,
+            cost_oil: 150,
             supply: 3,
             build_ticks: balance::TICK_HZ * 20,
             radius: 21.6,
@@ -1095,7 +1095,7 @@ mod tests {
             .expect("rocket launcher def")
             .stats;
 
-        assert_eq!((stats.cost_steel, stats.cost_oil), (225, 100));
+        assert_eq!((stats.cost_steel, stats.cost_oil), (225, 150));
     }
 
     #[test]
