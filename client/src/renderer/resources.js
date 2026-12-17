@@ -54,7 +54,7 @@ export function _drawResource(e, fog) {
 
   const mined = !!(this._miningNodes && this._miningNodes.has(e.id));
   const remainingKey = Number.isFinite(e.remaining) ? e.remaining : "full";
-  const renderKey = `${e.kind}|${remainingKey}|${mined ? 1 : 0}`;
+  const renderKey = `${e.kind}|${e.golden ? 1 : 0}|${remainingKey}|${mined ? 1 : 0}`;
   const g = this._staticSlot?.(
     "resources",
     e.id,
@@ -64,25 +64,23 @@ export function _drawResource(e, fog) {
   g.alpha = alpha;
   if (g.rtsStaticRedraw === false) return;
 
-  drawResourceNodeGraphic(g, e.kind, { remaining: e.remaining, mined });
+  drawResourceNodeGraphic(g, e.kind, { remaining: e.remaining, mined, golden: e.golden });
   g.rtsStaticRenderKey = renderKey;
 }
 
 /** Draw one resource node at a Graphics object's local origin. */
-export function drawResourceNodeGraphic(graphics, kind, { remaining = null, mined = false } = {}) {
+export function drawResourceNodeGraphic(graphics, kind, { remaining = null, mined = false, golden = false } = {}) {
   const stat = STATS[kind] || {};
   const base = stat.size || 11;
   // Scale a little with remaining amount (clamped) so depleted nodes shrink.
-  const full = RESOURCE_AMOUNTS[kind] || 1;
+  const full = (RESOURCE_AMOUNTS[kind] || 1) * (golden ? 2 : 1);
   const frac = remaining == null ? 1 : clamp01(remaining / full);
   const radius = base * (0.55 + 0.45 * frac);
 
   if (kind === KIND.OIL) {
-    drawOilSpring(graphics, radius);
+    drawOilSpring(graphics, radius, golden);
   } else {
-    // Steel stockpile: three staggered bars with top/side faces so the pile reads
-    // as overlapping metal instead of flat crates.
-    drawSteelBarStack(graphics, radius);
+    drawSteelBarStack(graphics, radius, golden);
   }
 
   if (!mined) return;
@@ -97,16 +95,47 @@ export function drawResourceNodeGraphic(graphics, kind, { remaining = null, mine
   }
 }
 
-function drawOilSpring(g, r) {
+const OIL_POOL_CIRCLES = [
+  [-0.32, 0.33, 0.42], [0.18, 0.35, 0.46], [0.5, 0.28, 0.26],
+];
+const OIL_JET_CIRCLES = [
+  [0, -0.58, 0.15], [-0.09, -0.22, 0.14], [0.11, 0.03, 0.13],
+];
+const OIL_DROPLETS = [
+  [-0.42, -0.45, 0.12], [0.36, -0.36, 0.1], [-0.26, -0.73, 0.09],
+  [0.22, -0.78, 0.08], [0.55, -0.08, 0.075],
+];
+const OIL_POOL_RECT = [-0.55, 0.12, 1.16, 0.36];
+const OIL_JET_RECT = [-0.15, -0.58, 0.3, 0.95];
+
+function drawOilCircles(g, circles, r, padding = 0) {
+  for (const [x, y, radius] of circles) gfxCircle(g, r * x, r * y, r * radius + padding);
+}
+
+function drawPaddedRect(g, x, y, width, height, padding) {
+  gfxRect(g, x - padding, y - padding, width + 2 * padding, height + 2 * padding);
+}
+
+function drawOilSpring(g, r, golden) {
   // Original drum fill area was roughly 1.514r². Scale the spring to 125%,
   // landing near 2.37r² so the gusher reads clearly at gameplay zoom.
   r *= 1.25;
   gfxStroke(g, 0);
-  gfxFill(g, 0xffffff, 0.9);
-  gfxCircle(g, -r * 0.32, r * 0.33, r * 0.42);
-  gfxCircle(g, r * 0.18, r * 0.35, r * 0.46);
-  gfxCircle(g, r * 0.5, r * 0.28, r * 0.26);
-  gfxRect(g, -r * 0.55, r * 0.12, r * 1.16, r * 0.36);
+  if (golden) {
+    // Draw expanded copies of the artwork behind the original so the visible rim
+    // follows the combined silhouette, including the individual droplets.
+    for (const [padding, color] of [[1.55, 0x53340f], [1.05, 0xffcd54]]) {
+      gfxFill(g, color);
+      drawOilCircles(g, OIL_POOL_CIRCLES, r, padding);
+      drawPaddedRect(g, ...OIL_POOL_RECT.map((value) => value * r), padding);
+      drawPaddedRect(g, ...OIL_JET_RECT.map((value) => value * r), padding);
+      drawOilCircles(g, OIL_JET_CIRCLES, r, padding);
+      drawOilCircles(g, OIL_DROPLETS, r, padding);
+    }
+  }
+  gfxFill(g, golden ? 0xbd812a : 0xffffff, 0.9);
+  drawOilCircles(g, OIL_POOL_CIRCLES, r);
+  drawPaddedRect(g, ...OIL_POOL_RECT.map((value) => value * r), 0);
 
   gfxFill(g, 0x0f1512, 0.98);
   gfxCircle(g, -r * 0.32, r * 0.33, r * 0.38);
@@ -115,10 +144,8 @@ function drawOilSpring(g, r) {
   gfxRect(g, -r * 0.54, r * 0.12, r * 1.14, r * 0.34);
 
   gfxFill(g, COLORS.oil, 1);
-  gfxRect(g, -r * 0.15, -r * 0.58, r * 0.3, r * 0.95);
-  gfxCircle(g, 0, -r * 0.58, r * 0.15);
-  gfxCircle(g, -r * 0.09, -r * 0.22, r * 0.14);
-  gfxCircle(g, r * 0.11, r * 0.03, r * 0.13);
+  drawPaddedRect(g, ...OIL_JET_RECT.map((value) => value * r), 0);
+  drawOilCircles(g, OIL_JET_CIRCLES, r);
 
   gfxFill(g, 0x263225, 0.72);
   gfxRect(g, r * 0.04, -r * 0.49, r * 0.08, r * 0.76);
@@ -126,11 +153,7 @@ function drawOilSpring(g, r) {
   gfxRect(g, -r * 0.44, r * 0.26, r * 0.78, r * 0.1);
 
   gfxFill(g, COLORS.oil, 0.96);
-  gfxCircle(g, -r * 0.42, -r * 0.45, r * 0.12);
-  gfxCircle(g, r * 0.36, -r * 0.36, r * 0.1);
-  gfxCircle(g, -r * 0.26, -r * 0.73, r * 0.09);
-  gfxCircle(g, r * 0.22, -r * 0.78, r * 0.08);
-  gfxCircle(g, r * 0.55, -r * 0.08, r * 0.075);
+  drawOilCircles(g, OIL_DROPLETS, r);
 
   gfxFill(g, 0x0a0d0b, 0.58);
   gfxCircle(g, -r * 0.08, r * 0.38, r * 0.18);
@@ -138,15 +161,29 @@ function drawOilSpring(g, r) {
   gfxNoFill(g);
 }
 
-function drawSteelBarStack(g, r) {
+const STEEL_BARS = [
+  [-0.18, -0.16, 1.2, 0.26, 0.12, 0.96],
+  [0.13, 0.09, 1.22, 0.27, 0.12, 1],
+  [-0.05, 0.34, 1.24, 0.28, 0.13, 1],
+];
+
+function drawSteelBarStack(g, r, golden) {
   // Original crate fill area was 0.63 * (0.65² + 0.70² + 0.80²) = 0.978075r².
   // These front faces total 0.9886r², keeping the resource footprint in the same visual weight.
   drawSteelCastShadow(g, -r * 0.18, -r * 0.16, r * 1.2, r * 0.26, r * 0.08, 0.38);
   drawSteelCastShadow(g, r * 0.13, r * 0.09, r * 1.22, r * 0.27, r * 0.09, 0.44);
   drawSteelCastShadow(g, -r * 0.05, r * 0.34, r * 1.24, r * 0.28, r * 0.1, 0.5);
-  drawSteelBar(g, -r * 0.18, -r * 0.16, r * 1.2, r * 0.26, r * 0.12, 0.96);
-  drawSteelBar(g, r * 0.13, r * 0.09, r * 1.22, r * 0.27, r * 0.12, 1);
-  drawSteelBar(g, -r * 0.05, r * 0.34, r * 1.24, r * 0.28, r * 0.13, 1);
+  if (golden) {
+    for (const [padding, color] of [[1.8, 0x53340f], [1.2, 0xffcd54]]) {
+      gfxFill(g, color);
+      for (const [cx, cy, width, height] of STEEL_BARS) {
+        drawPaddedRect(g, cx * r - (width * r) / 2, cy * r - (height * r) / 2, width * r, height * r, padding);
+      }
+    }
+  }
+  for (const [cx, cy, width, height, depth, alpha] of STEEL_BARS) {
+    drawSteelBar(g, cx * r, cy * r, width * r, height * r, depth * r, alpha);
+  }
 
   gfxStrokePaths(g, [
     [[-r * 0.72, -r * 0.17], [r * 0.32, -r * 0.17]],

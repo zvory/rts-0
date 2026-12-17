@@ -171,6 +171,11 @@ impl Map {
             let counts = self.resource_counts_at((x, y));
             hash = fnv_bytes(hash, &counts.steel_patches.to_le_bytes());
             hash = fnv_bytes(hash, &counts.oil_patches.to_le_bytes());
+            if counts.golden_steel_patches != 0 || counts.golden_oil_patches != 0 {
+                hash = fnv_bytes(hash, b"golden-patches");
+                hash = fnv_bytes(hash, &counts.golden_steel_patches.to_le_bytes());
+                hash = fnv_bytes(hash, &counts.golden_oil_patches.to_le_bytes());
+            }
         }
         hash = doodads::hash_materialized(hash, &self.doodads);
         hash = hash_tiles(hash, b"concealment", &self.concealment_tiles);

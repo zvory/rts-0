@@ -345,6 +345,8 @@ fn lab_checkpoint_scenario_restore_bounds_map_site_lists() {
         y: start.y,
         steel_patches: 12,
         oil_patches: 3,
+        golden_steel_patches: 0,
+        golden_oil_patches: 0,
     };
     while too_many_base_sites.map.data.base_sites.len() <= 64 {
         too_many_base_sites.map.data.base_sites.push(base_site);

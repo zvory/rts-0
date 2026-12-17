@@ -153,6 +153,7 @@ const EXPECTED_CONFIG_EXPORT_NAMES = Object.freeze([
   "entityAttackRangeTiles",
   "entityBodyRadius",
   "factionCatalog",
+  "infantrySpriteTuning",
   "isProducerBuilding",
   "researchDefinition",
   "researchableUpgradesForFaction",

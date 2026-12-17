@@ -21,11 +21,12 @@ deterministic simulation ordering. Preserved schema 2 incident replay files are 
 not supported replay fixtures; current replay workloads use schema 3 captures. Entity iteration and
 A* tie-breaking must remain stable; avoid hash-order-dependent simulation behavior.
 
-The production room, matchup/arena/balance tools, `LiveSelfPlay`, normal real-AI tests, and the
-live-AI performance host share `CanonicalAiTickDriver`. Offline harnesses retain tick, outcome,
+The matchup/arena/balance tools, `LiveSelfPlay`, normal real-AI tests, and the offline live-AI
+performance harness share `CanonicalAiTickDriver`. These harnesses retain tick, outcome,
 scorecard, replay, metrics, and artifact ownership; the driver owns only alive-policy selection,
 immutable pre-tick AI inputs, retreat injection, collect-before-enqueue ordering, and stable enqueue
-order.
+order. Production rooms instead apply completed work from budgeted AI workers at authoritative tick
+boundaries. Their recorded commands capture the resulting application ticks.
 
 **Derived-state rebuild coverage.** The test-only `Game` rebuild seam clears the persistent
 `PathingService` cache and rebuilds the final spatial index from authoritative entities at a tick
@@ -299,12 +300,10 @@ not expose arbitrary spawning or map editing through client commands. The Intera
 namespace may observe, frame, screenshot, record, and time-lapse these watcher rooms; its artifacts
 remain confined under `target/interact/scenario/<session-id>/`.
 
-The Tank Trap pathing matrix scenarios are harnesses for owner-independent vehicle pathing, infantry
-pass-through, explicit infantry attacks, and attack-move acquisition filtering. Vehicle path
-planning, physical movement, and standability treat every live Tank Trap footprint and closed
-one-tile gap as a vehicle-body blocker regardless of ownership or visibility.
-Combat acquisition should prioritize a Tank Trap only when that trap lies on the vehicle's bounded
-route window or closes a gap across it; irrelevant nearby traps should lose to combat targets.
+The Tank Trap pathing matrix scenarios exercise direct vehicle crossings, including sparse gaps,
+infantry pass-through, and explicit attacks. Vehicle routes and standability ignore Tank Traps.
+A vehicle crosses at half speed while its body intersects a completed trap footprint or a one-tile gap bridged by a completed trap pair on the same row or column.
+Ordinary autonomous combat acquisition ignores neutral Tank Traps.
 
 ## 11. Package-aware test selection policy
 
@@ -426,8 +425,8 @@ canary runs own a private server; the browser shard passes its existing loopback
 - `rts-sim`: run sim package tests, deterministic replay coverage, and live-server integration for
   changed behavior that crosses the room/network boundary. Run
   `node scripts/check-lobby-architecture.mjs` when changing lobby room-task ownership or mutation
-  boundaries. Tank Trap blocker/pathing changes should include the focused gap/pathability
-  regression and constructible horizontal, vertical, and diagonal dev scenario coverage.
+  boundaries. Tank Trap changes should exercise body-overlap slowdown, pathing through footprints
+  and gaps, and constructible horizontal, vertical, and diagonal dev scenarios.
 - Pathfinding storage changes additionally use the versioned release corpus documented by the
   active pathing performance plan. It reports stable workload and semantic hashes, complete
   tile-path reconstruction and world-waypoint time, expansions, and output bits. Wall-clock
@@ -570,9 +569,10 @@ The dev-scenario `experimental_*_clear_time_matrix` tests are manual measurement
 print clear-time tables without asserting behavior; invoke them explicitly through their ignored-test
 filter when collecting movement measurements. The browser shards divide
 the current PR coverage into client smoke plus phase 0.5, and phases 2.5 plus 5; each shard gets an
-isolated prebuilt server. The split jobs run `tests/run-all.sh` sub-modes under CI so the required
-aggregate gate preserves client smoke plus tri-state browser coverage without serializing every suite
-in one runner. Within the live Node job, simulation-heavy suites run in parallel; the AI lobby and
+isolated prebuilt server. The CI launcher opts headless Chrome into SwiftShader so the Pixi WebGL
+worker can initialize on GPU-less runners. Chrome 159 disabled the automatic software fallback.
+The split jobs run `tests/run-all.sh` sub-modes under CI so the required aggregate gate preserves
+client smoke plus tri-state browser coverage without serializing every suite in one runner. Within the live Node job, simulation-heavy suites run in parallel; the AI lobby and
 lobby-browser suites run afterward so room-state convergence checks are not distorted by artificial
 same-runner simulation contention. The server-build job uploads generated sim-WASM browser assets,
 and both browser shards download them into `client/vendor/sim-wasm` before client smoke runs from

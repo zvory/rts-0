@@ -221,32 +221,17 @@ impl GroundDecalStore {
         self.spatial_index.ensure(&self.decals);
         let mut newly_visible = BTreeSet::new();
         if let Some((width, visible)) = fog.visible_grid_for(player) {
-            for (index, is_visible) in visible.iter().copied().enumerate() {
-                if !is_visible {
+            let known = self.discovered_by_player.get(&player);
+            for id in marks_on_visible_tiles(width, visible, self.spatial_index.tiles()) {
+                if known.is_some_and(|known| known.contains_key(&id)) || newly_visible.contains(&id)
+                {
                     continue;
                 }
-                let Ok(index) = u32::try_from(index) else {
+                let Some(decal) = decal_for_id(&self.decals, id) else {
                     continue;
                 };
-                let tx = index % width;
-                let ty = index / width;
-                let Some(candidates) = self.spatial_index.candidates(tx, ty) else {
-                    continue;
-                };
-                for &id in candidates {
-                    if self
-                        .discovered_by_player
-                        .get(&player)
-                        .is_some_and(|known| known.contains_key(&id))
-                    {
-                        continue;
-                    }
-                    let Some(decal) = decal_for_id(&self.decals, id) else {
-                        continue;
-                    };
-                    if decal_visible_to_player(decal, player, fog) {
-                        newly_visible.insert(id);
-                    }
+                if decal_visible_to_player(decal, player, fog) {
+                    newly_visible.insert(id);
                 }
             }
         }
@@ -264,14 +249,14 @@ impl GroundDecalStore {
                 .insert(id, revision);
         }
 
+        let empty = BTreeMap::new();
         let known_trails = self
             .discovered_trails_by_player
             .get(&player)
-            .cloned()
-            .unwrap_or_default();
+            .unwrap_or(&empty);
         let newly_visible_trails =
             self.tank_trails
-                .newly_partially_visible(player, fog, map, &known_trails);
+                .newly_partially_visible(player, fog, map, known_trails);
         for id in newly_visible_trails {
             let Some(revision) = self.record_revision(GroundDecalRevisionEntry::TrailDiscovered {
                 player,
@@ -405,6 +390,20 @@ fn decal_seed(id: u32, x: f32, y: f32) -> u32 {
         hash = hash.wrapping_mul(0x0100_0193);
     }
     hash
+}
+
+// Discovery only depends on occupied index tiles. Iterate those rather than probing the sparse
+// index once for each visible world tile, keeping the callers' stable discovery order.
+fn marks_on_visible_tiles<'a>(
+    width: u32,
+    visible: &'a [bool],
+    occupied: impl Iterator<Item = ((u32, u32), &'a [u32])> + 'a,
+) -> impl Iterator<Item = u32> + 'a {
+    occupied
+        .filter(move |&((x, y), _)| {
+            x < width && visible.get(y as usize * width as usize + x as usize) == Some(&true)
+        })
+        .flat_map(|(_, ids)| ids.iter().copied())
 }
 
 fn decal_visible_to_player(decal: &GroundDecal, player: u32, fog: &Fog) -> bool {

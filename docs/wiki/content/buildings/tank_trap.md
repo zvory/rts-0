@@ -1,4 +1,5 @@
-- Blocks vehicles only: infantry walk through.
-- A finished trap belongs to no one, so it blocks your own vehicles too.
+- Vehicles travel at half speed while their bodies overlap a completed Tank Trap or the one-tile gap between two completed traps in a straight row. Tank hulls also turn at half speed during overlap.
+- The slowdown applies once, even across several traps or gaps, and affects your own vehicles too.
+- Pathfinding ignores Tank Traps. Use waypoints around them to keep full speed. Infantry cross at full speed.
 - Doesn't block sight.
 - Units attacking a trap move on to the other visible traps within {{TANK_TRAP_CLUSTER_ATTACK_RADIUS_TILES}} tiles.

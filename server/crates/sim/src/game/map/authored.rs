@@ -162,6 +162,8 @@ pub(super) fn materialize(player_count: usize, json: &str) -> Result<AuthoredMap
                 BaseResourceCounts {
                     steel_patches: site.steel_patches,
                     oil_patches: site.oil_patches,
+                    golden_steel_patches: site.golden_steel_patches,
+                    golden_oil_patches: site.golden_oil_patches,
                 },
             )
         })
@@ -286,6 +288,10 @@ struct AuthoredBaseSite {
     y: u32,
     steel_patches: u32,
     oil_patches: u32,
+    #[serde(default)]
+    golden_steel_patches: u32,
+    #[serde(default)]
+    golden_oil_patches: u32,
 }
 
 fn parse_terrain(rows: &[String]) -> Result<(u32, u32, Vec<u8>), String> {
@@ -431,6 +437,16 @@ fn parse_base_sites(
             return Err(format!(
                 "baseSites[{index}] duplicates an earlier location at ({},{})",
                 site.x, site.y
+            ));
+        }
+        if site.golden_steel_patches > site.steel_patches {
+            return Err(format!(
+                "baseSites[{index}].goldenSteelPatches exceeds steelPatches"
+            ));
+        }
+        if site.golden_oil_patches > site.oil_patches {
+            return Err(format!(
+                "baseSites[{index}].goldenOilPatches exceeds oilPatches"
             ));
         }
         if site.steel_patches > MAX_STEEL_PATCHES_PER_BASE {

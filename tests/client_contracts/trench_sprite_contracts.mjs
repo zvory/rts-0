@@ -6,12 +6,12 @@ import { trenchSpriteCell, TrenchSpriteLayer } from "../../client/src/renderer/t
 const map = { width: 3, height: 1, tileSize: 32, terrain: [TERRAIN.GRASS, TERRAIN.DIRT_C, TERRAIN.WATER] };
 const trenches = [
   { id: 1, x: 16, y: 16 },
-  { id: 4, x: 48, y: 16 },
+  { id: 3, x: 48, y: 16 },
   { id: 5, x: 80, y: 16 },
 ];
 assert.deepEqual(trenchSpriteCell(map, trenches[0], 32), { col: 0, row: 0 });
-assert.deepEqual(trenchSpriteCell(map, trenches[1], 32), { col: 3, row: 2 });
-assert.deepEqual(trenchSpriteCell(map, { ...trenches[0], id: 5 }, 32), { col: 0, row: 0 });
+assert.deepEqual(trenchSpriteCell(map, trenches[1], 32), { col: 2, row: 0 });
+assert.deepEqual(trenchSpriteCell(map, { ...trenches[0], id: 4 }, 32), { col: 0, row: 0 });
 assert.equal(trenchSpriteCell(map, trenches[2], 32), null);
 assert.equal(trenchSpriteCell(map, { id: 1, x: 96, y: 16 }, 32), null);
 
@@ -32,7 +32,7 @@ class PerspectiveMesh {
 }
 
 const atlas = new Texture({});
-Object.assign(atlas, { width: 1104, height: 840, source: {} });
+Object.assign(atlas, { width: 828, height: 420, source: {} });
 const meshes = [];
 const renderer = {
   _experimentalGraphicsEnabled: true,
@@ -53,9 +53,9 @@ const sprites = new TrenchSpriteLayer({
 assert.equal(sprites.draw(trenches, map, 32), null, "the procedural layer still owns unready assets");
 await sprites.loadPromise;
 const painted = sprites.draw(trenches, map, 32);
-assert.deepEqual([...painted], [1, 4]);
+assert.deepEqual([...painted], [1, 3]);
 const [grass, grassLip, sand, sandLip] = meshes;
-assert.deepEqual([grass.texture.frame.y, grassLip.texture.frame.y, sand.texture.frame.y, sandLip.texture.frame.y], [0, 210, 420, 630]);
+assert.deepEqual([grass.texture.frame.y, grassLip.texture.frame.y, sand.texture.frame.y, sandLip.texture.frame.y], [0, 210, 0, 210]);
 assert.deepEqual(grass.corners, grassLip.corners);
 assert.equal(grass.visible, true);
 assert.equal(grassLip.visible, false, "empty trench draws just its base");

@@ -543,7 +543,7 @@ fn authored_tank_trap_doodads_spawn_completed_neutral_entities() {
         color: None,
     });
 
-    let mut game = Game::new_with_random_ai_profiles_and_map(&players, 0x7a4a_7001, map);
+    let game = Game::new_with_random_ai_profiles_and_map(&players, 0x7a4a_7001, map);
     let trap = game
         .state
         .entities
@@ -576,21 +576,9 @@ fn authored_tank_trap_doodads_spawn_completed_neutral_entities() {
 
     let occupied =
         crate::game::services::occupancy::Occupancy::build(&game.state.map, &game.state.entities);
-    assert!(!occupied.passable_for_kind(
-        trap_tile.0 as i32,
-        trap_tile.1 as i32,
-        EntityKind::ScoutCar
-    ));
-    game.state.entities.remove(trap_id);
-    let after_destroy =
-        crate::game::services::occupancy::Occupancy::build(&game.state.map, &game.state.entities);
     assert!(
-        after_destroy.passable_for_kind(
-            trap_tile.0 as i32,
-            trap_tile.1 as i32,
-            EntityKind::ScoutCar
-        ),
-        "destroyed authored trap must disappear from rebuilt live occupancy"
+        occupied.passable_for_kind(trap_tile.0 as i32, trap_tile.1 as i32, EntityKind::ScoutCar),
+        "authored Tank Traps must stay passable for vehicles"
     );
 }
 
@@ -603,6 +591,8 @@ fn authored_base_resource_counts_control_spawned_patch_totals() {
         crate::game::map::BaseResourceCounts {
             steel_patches: 36,
             oil_patches: 9,
+            golden_steel_patches: 2,
+            golden_oil_patches: 1,
         },
     );
     let mut entities = EntityStore::new();
@@ -621,12 +611,31 @@ fn authored_base_resource_counts_control_spawned_patch_totals() {
             .count(),
         9
     );
+    for (kind, golden_count) in [(EntityKind::Steel, 2), (EntityKind::Oil, 1)] {
+        let mut golden = 0;
+        for node in entities.iter().filter(|entity| entity.kind == kind) {
+            let normal_reserve = crate::rules::economy::node_amount(kind);
+            if node
+                .resource_node
+                .as_ref()
+                .is_some_and(|resource| resource.golden)
+            {
+                golden += 1;
+                assert_eq!(node.remaining(), Some(normal_reserve * 2));
+            } else {
+                assert_eq!(node.remaining(), Some(normal_reserve));
+            }
+        }
+        assert_eq!(golden, golden_count);
+    }
 
     map.base_resource_counts.insert(
         site,
         crate::game::map::BaseResourceCounts {
             steel_patches: 0,
             oil_patches: 0,
+            golden_steel_patches: 0,
+            golden_oil_patches: 0,
         },
     );
     let mut empty = EntityStore::new();

@@ -161,6 +161,9 @@ impl Game {
     /// Ordinary retreat commands for AI-owned workers hit on the previous tick.
     pub fn worker_retreat_commands_for(&self, player: u32) -> Vec<SimCommand>;
 
+    /// Owned hit facts for resolving the same worker retreat response off the room task.
+    pub fn worker_retreat_observation_for(&self, player: u32) -> WorkerRetreatObservation;
+
     /// Advance the simulation by one tick. Returns per-player transient events.
     pub fn tick(&mut self) -> Vec<(u32 /*player*/, Vec<Event>)>;
 
@@ -392,10 +395,11 @@ architecture failures.
 | `starting_loadout` | `compatibility metadata` | Serialize until legacy/global-starting-resource compatibility constructors are retired. Checkpoint import should prefer `starting_loadouts` for per-player setup facts. | The field is set by setup constructors and dev scenarios but does not feed the per-tick systems after match creation. |
 | `rng` | `authoritative/serialized` | Serialize the exact current generator state or an equivalent deterministic draw-stream state. Re-seeding from `seed` is not valid after any random draw. | `systems::run_tick` passes `&mut self.state.rng` into combat damage/miss logic; Phase 0.5 probes cloned RNG output as semantic state. |
 | `final_spatial` | `derived/rebuildable` | Do not serialize. Rebuild with `SpatialIndex::build(&entities, map.width, map.height)` after import, after lab mutations that change entity positions/existence, and after any derived-state wipe. | `DerivedState` owns the final post-tick spatial index used by snapshots. `tick_inner` stores the final `systems::run_tick` spatial result, and Phase 0.5/2/4 checkpoint proofs compare snapshots after clearing and rebuilding it. |
+| `sight_cache` | `derived/rebuildable` | Start empty on import, keyframe clone, map replacement, or derived-state wipe. The sampled visibility and explored grids continue to be serialized under `fog`. | Seed visible tiles and skip blocked rays already tested for stationary ordinary sight sources. Check exact position, sight radius, mode and terrain, and discard results affected by changed building blockers or smoke. Resolve remaining rays at the usual refresh boundary, then run the existing footprint reveal and special vision passes. Fog tests compare cache hits and invalidations to uncached stamps. |
 | `pathing` | `derived/rebuildable` | Do not serialize reusable pathing cache/search entries or precomputed graph tables. Recreate `PathingService` with the live map content key, default budget, cache capacity, and current tick alignment during import, map replacement, or a full derived-state rebuild. | `PathingService` owns cache/search bookkeeping plus `PathGraph`: immutable authored-map/profile edges, page-COW dynamic edge tables, the exact ordered building topology key `(id, kind, pos_x_bits, pos_y_bits)`, and a monotonic table generation. Chosen unit paths, movement phases, waypoints, path goals, and throttling remain serialized on entities. Entity-only Lab repair retains graph pages but clears route-cache/search residency at the legacy boundary; map replacement clears the graph. Phase 0.5/2/4 tests prove clearing this derived owner does not change semantic state or fog-filtered snapshots. |
 
-The Phase 0.5 and Phase 2 derived-state wipe harnesses confirm the current derived boundary: only
-`final_spatial` and `pathing` are cleared and rebuilt. Every current `GameState` field is treated as
+The derived-state wipe harnesses clear and rebuild `final_spatial`, `pathing`, and `sight_cache`.
+Every current `GameState` field is treated as
 authoritative or compatibility metadata until a later phase adds a deterministic rebuild proof and
 updates this registry. No current field has an unresolved ownership category or checkpoint-policy
 blocker.
@@ -854,6 +858,20 @@ RNG replacement, replay checksums, and platform replay parity tests are outside 
 
 ### 3.2 Concurrency model
 - One tokio task per **room** owns its `Game` and runs the tick loop (`tokio::time::interval`). Room registry handles carry per-room identity tokens; registry disposal removes only the matching identity and signals that room task to shut down.
+- Each live AI seat has one worker for its controller, including worker retreats. The room publishes
+  owned fog-filtered observations after committing ticks and polls for orders before advancing. A
+  replaceable observation and a bounded completion channel limit backlogs. Each bot earns 2 ms of
+  planning CPU time per committed tick and can bank up to 8 ms. Four bots therefore earn a combined
+  8 ms per tick at steady state. Planning is charged even when a decision produces no actions. If a
+  worker spends its credit, it drops the pending view and the room skips capturing further views
+  for that seat until credit is positive. Its first new view then comes from the current committed
+  state. The budget controls average work between decisions. A decision already running can continue
+  to use CPU. Planning is charged to the worker's thread CPU clock, with elapsed time used if the clock
+  fails. Workers cannot access `Game`. The room validates their orders normally and records application
+  ticks in replays. It returns to the lobby if it cannot start the workers. Offline deterministic tools
+  use the canonical synchronous driver. With performance tracing on, `async_ai_summary` logs
+  cumulative planning time, view drops and skips, completed batches, and order age every 300 ticks and at
+  match finish.
 - Each **connection** is a task with an `mpsc::Sender<ServerMessage>` for reliable server messages
   and dedicated latest-only slots for room-time state, snapshots, and observer-analysis payloads.
   Full room-time state coalesces because newer cursor/control state supersedes unsent older state;
@@ -1797,8 +1815,7 @@ General rules:
   obstacles on completion. Neutral obstacles keep attack/deconstruct, area-damage, and cleanup
   behavior without owner vision, alerts, scoring, or elimination survival. Idle units and ordinary
   Attack Move exclude neutral obstacles from autonomous acquisition; direct Attack and an active
-  ClearObstacleArea objective can still target them. Infantry Move steering treats Tank Traps as passable but applies a small local avoidance
-  bias when open space exists; vehicles remain hard-blocked by Tank Traps. Attack-move target
+  ClearObstacleArea objective can still target them. Attack-move target
   acquisition defaults to currently fireable targets inside weapon range; Disciples use the
   separate engagement policy below. Setup weapons that
   stopped to engage during an unfinished attack-move keep their
@@ -1832,8 +1849,8 @@ General rules:
   candidates that cannot win. Candidate construction stores a `rules::target::TargetFacts`
   snapshot so ranking consumes explicit facts instead of re-classifying kind-specific fields. The
   ranker selects one named `rules::combat::TargetPriorityPolicyId` and applies that policy's
-  declarative terms: default-weapon fit, Tank cannon immediate-threat order, vehicle Tank Trap route
-  obstruction, shoot-while-moving target retention, target-group preference, and nearest/id
+  declarative terms: default-weapon fit, Tank cannon immediate-threat order,
+  shoot-while-moving target retention, target-group preference, and nearest/id
   tie-breaks. Auto-acquisition only ranks candidates inside the current engagement range, which
   defaults to weapon range. Explicit `Attack` orders keep their commanded target while it remains
   legal and visible and use the direct-attack pursuit policy above. The
@@ -1880,11 +1897,6 @@ General rules:
   policy. Within a target group, small-arms weapons prefer soft targets while keeping armored
   targets as fallbacks. Default anti-armor weapons prefer anti-armor threats and
   armored units, with Tanks treating in-range Anti-Tank Guns as the top immediate threat.
-  Vehicle-body units rank neutral Tank Traps as high-priority breach targets only when
-  `services::occupancy` reports that the trap is on the current bounded route segment or forms a
-  closed-gap pinch across that route; irrelevant nearby traps remain legal fallback targets but lose
-  to real combat targets. The obstruction query is read-only, uses the current waypoint, `path_goal`,
-  or movement intent, and does not run pathfinding during target ranking.
   Default-weapon acquisition is cycle-based. A full spatial candidate pass runs when a ready weapon
   has no target, immediately after a shot to prepare the next target during reload, or on the ready
   tick when that prepared target fails current hostile, visibility, smoke, range, line-of-sight,
@@ -2200,16 +2212,18 @@ which views one browser previously rendered.
 body `facing`, configured length/width, and a small clearance margin, building bodies are
 axis-aligned rectangles derived from footprint tiles, and resource node bodies are circles for
 build-site blocking. `services::occupancy` separates terrain, all-ground static blockers, and
-physical vehicle-body-only blockers.
+authored vehicle-exclusion tiles.
 Pump Jacks remain buildings for placement, targeting, economy, and fog memory, but they do not
 populate static occupancy layers, so units and vehicles can stand on and path through their
 footprints.
-Tank Trap pairs exactly two tiles apart close the single tile between them for physical vehicle body
-legality while remaining infantry-passable and shot-transparent. Vehicle path planning uses that
-same blocker layer for every Tank Trap regardless of owner, team, visibility, or prior scouting, so
-vehicles route around enemy walls even when their player has never seen the traps. Path-cache
-fingerprints include the vehicle-only blocker layer. Movement, collision, and standability use the
-same physical legality.
+Tank Trap footprints and gaps remain passable for all movement bodies and are absent from
+route planning, local steering, and static path-cache fingerprints. Each tick the movement speed
+calculation halves vehicle-body speed while the current collision body intersects a slowdown tile.
+Each living, completed Tank Trap covers its footprint. Two such traps on the same row or column
+with exactly one tile between them also cover the intervening tile, matching straight drag
+placement. Multiple overlaps apply a single 50% reduction. The same overlap halves Tank hull turn
+rate during path following, Point Tanks orders, and stationary armor reactions. Turrets retain their
+separate aim rate. Scaffolds contribute no slowdown tiles. Infantry cross at ordinary speed.
 `services::standability` owns reusable legality predicates for unit bodies and building sites.
 Its tick-local `UnitBlockers` index tracks current living unit bodies, updating after each accepted
 move or push. Units belonging to different teams block one another: ordinary motion, hull turns,

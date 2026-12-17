@@ -17,7 +17,7 @@ import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
 const scaledAntiTankPages=Object.freeze(AT_APPROVED_PAGES.map(strip=>scaleAntiTankStrip(strip)));
 const scaledRifleman=scaleDirectionalInfantryStrip(rifleman);
 const scaledMachineGunner=scaleDirectionalInfantryStrip(machineGunner);
-const scaledMachineGunnerTrench=scaleDirectionalInfantryStrip(machineGunnerTrench);
+const scaledMachineGunnerTrench=scaleDirectionalInfantryStrip(machineGunnerTrench, true);
 
 export function setExperimentalGraphicsEnabled(enabled){
  const changed=this._experimentalGraphicsEnabled!==(enabled===true);

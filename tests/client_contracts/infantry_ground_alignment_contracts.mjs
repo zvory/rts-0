@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {STRIP as rifleman} from '../../client/src/renderer/rigs/rifleman_sixteen_metadata.js';
+import {STRIP as trenchMg} from '../../client/src/renderer/rigs/infantry_machine_gunner_55_metadata.js';
+import {EXPERIMENTAL_RIFLEMAN_TRENCH, infantrySpriteTuning} from '../../client/src/config.js';
 import {STRIP as mg} from '../../client/src/renderer/rigs/machine_gunner_sixteen_metadata.js';
 import {PANZERFAUST_COMBINED_PAGES} from '../../client/src/renderer/rigs/panzerfaust_combined_review.js';
 import {scaleDirectionalInfantryStrip} from '../../client/src/renderer/rigs/infantry_visual_scale.js';
@@ -15,7 +17,8 @@ import {tiltScreen} from '../../client/src/camera_tilt.js';
 const families=[['rifleman',rifleman],['machine_gunner',mg],...PANZERFAUST_COMBINED_PAGES.map(s=>['panzerfaust',s])];
 for(const [kind,source] of families){
  const strip=scaleDirectionalInfantryStrip(source);
- assert.equal(strip.worldScale,source.worldScale*(.7*1.1),'approved 10% enlargement retains the base calibration');
+ const tuning=infantrySpriteTuning(kind);
+ assert.equal(strip.worldScale,source.worldScale*(.7*1.1*tuning.size),'sprite scale follows the role calibration');
  const entity={id:1,kind,x:400,y:300,state:'idle',panzerfaustLoaded:true,setupState:'packed'};
  const ring=_ringRadius.call({_experimentalRiflemanFrameStrip:()=>({strip})},entity);
  const anchor=infantryGroundAnchor(entity);
@@ -25,10 +28,12 @@ for(const [kind,source] of families){
  assert(Math.abs(proxy.footprint.radiusPx-previousRadius*1.1)<1e-9,'marquee footprint follows enlarged physical radius');
  const bounds=points=>({width:Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x)),height:Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))});
  const close=(actual,expected)=>assert(Math.abs(actual-expected)<1e-9);
- for(const [extras,width,height] of [[{},28,52],[{occupiedTrenchId:1},28*.85,(46-15+4)*.85],...(kind==='machine_gunner'?[[{setupState:'deployed',facing:0,weaponFacing:0},58,22]]:[])]){
+ const trenchTuning=infantrySpriteTuning(kind,true);
+ const trenchClickHeight=((46-15)*1.1*trenchTuning.size+4*1.1-trenchTuning.sink)*.85;
+ for(const [extras,width,height] of [[{},28,52*1.1*tuning.size],[{occupiedTrenchId:1},28*.85,trenchClickHeight],...(kind==='machine_gunner'?[[{setupState:'deployed',facing:0,weaponFacing:0},58,22*1.1*tuning.size]]:[])]){
   const click=selectionProxyForEntity({...entity,...extras},32,null,true);
   const box=bounds(click.clickFootprint.points);
-  close(box.width,width*1.1);close(box.height,height*1.1);
+  close(box.width,width*1.1*(extras.occupiedTrenchId?trenchTuning.size:tuning.size));close(box.height,height);
  }
  assert.equal(frameStripRuntimeColorAdjustment(strip).brightness,kind==='machine_gunner'?85:kind==='panzerfaust'?115:100,'approved role brightness reaches the texture pipeline');
  assert.equal(anchor.y,entity.y+ring.cy+ring.ry,'body ground anchor is the lower edge of the unchanged oval');
@@ -64,10 +69,33 @@ for(const [kind,source] of families){
  }
  const trench={occupiedTrench:true},frame=frameStripFrameIndex(strip,entity,trench,{});
  assert.equal(infantryGroundAnchor(entity,trench).y,entity.y,'trench anchor retains authored sink/clip policy');
- assert.equal(frameStripSpriteOffset(strip,frame,trench).y,(strip.anchorY*strip.frameHeight-strip.frameOrigins[frame][1])*strip.worldScale);
+ if (kind !== 'rifleman') {
+  assert.equal(frameStripSpriteOffset(strip,frame,trench).y,(strip.anchorY*strip.frameHeight-strip.frameOrigins[frame][1])*strip.worldScale);
+ }
  assert.equal(source.frameCount,strip.frameCount,'authored idle frames remain in the assets');
 }
-console.log('Infantry: static idle playback, preserved motion/assets/77% scale, all-frame oval-bottom projection and muzzle alignment passed.');
+console.log('Infantry: static idle playback, preserved motion and per-role scale, all-frame oval-bottom projection and muzzle alignment passed.');
+
+// East-facing helmet landmarks in the aiming frames, excluding raised equipment.
+const aimingStrips = [rifleman, trenchMg, PANZERFAUST_COMBINED_PAGES[0]];
+const eastHelmetTop = [34.5, 33, 52];
+const occupied = { occupiedTrench: true };
+const helmetOffsets = aimingStrips.map((source, index) => {
+ const strip = scaleDirectionalInfantryStrip(source, true);
+ const entity = {kind: source.unit, x: 0, y: 0, facing: 0, setupState: 'deployed', panzerfaustLoaded: true};
+ const frame = frameStripFrameIndex(strip, entity, occupied, { strip });
+ const pivotOffset = (strip.anchorY * strip.frameHeight - strip.frameOrigins[frame][1]) * strip.worldScale;
+ const poseOffset = frameStripSpriteOffset(strip, frame, occupied).y - pivotOffset;
+ const sink = EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * strip.infantryVisualScale;
+ const muzzle = experimentalInfantryMuzzle(strip, entity, frame, 1, true, EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx, occupied);
+ assert(Math.abs(muzzle.y - (strip.poseGeometry.muzzleByFrame[frame].y + poseOffset + sink)) < 1e-9);
+ return -eastHelmetTop[index] * strip.infantryVisualScale + poseOffset + sink;
+});
+for (const [index, source] of aimingStrips.entries()) {
+ const tuning = infantrySpriteTuning(source.unit, true);
+ const expected = helmetOffsets[2] * tuning.size + tuning.sink;
+ assert(Math.abs(helmetOffsets[index] - expected) < 0.5, 'occupied helmets follow size and sink at the same ground anchor');
+}
 
 for (const setupState of ['deployed','setting_up','tearing_down']) {
  const e={id:1,kind:'machine_gunner',x:400,y:300,setupState};
@@ -77,12 +105,21 @@ for (const setupState of ['deployed','setting_up','tearing_down']) {
  }
 }
 
+const { _experimentalRiflemanFrameStrip: infantryRoute } = await import('../../client/src/renderer/experimental_graphics.js');
+const infantryRenderer = { _experimentalGraphicsEnabled: true, _visualFrameStripTextureFor: () => ({}) };
+const deployedMg = { kind: 'machine_gunner', setupState: 'deployed', facing: 0 };
+const { strip: proneStrip } = infantryRoute.call(infantryRenderer, deployedMg);
+const { strip: occupiedStrip } = infantryRoute.call(infantryRenderer, { ...deployedMg, occupiedTrenchId: 1 });
+assert.equal(proneStrip.worldScale, mg.worldScale * (.7 * 1.1), 'open ground retains the regular prone scale');
+assert.equal(occupiedStrip.worldScale, trenchMg.worldScale * (.7 * 1.1 * infantrySpriteTuning('machine_gunner', true).size));
+assert.equal(frameStripFrameIndex(proneStrip, deployedMg, {}), mg.directional.firingStart + 12 * mg.directional.firingFrames);
+assert.equal(frameStripFrameIndex(occupiedStrip, deployedMg, occupied), 12 * 16 + 14, 'the enlarged trench strip uses the ready pose');
+
 // Sword Disciples use their unchanged legacy oval, including its offset centre.
-const {_experimentalRiflemanFrameStrip:swordRoute}=await import('../../client/src/renderer/experimental_graphics.js');
 const {WARRIOR_PNG_FRAME_STRIP:classicSword}=await import('../../client/src/renderer/rigs/warrior_png_strip.js');
 const {infantryFrameAlignmentY,infantryGroundShadowAlignmentY,isDirectionalInfantryStrip}=await import('../../client/src/renderer/rigs/infantry_ground_alignment.js');
 const swordsman={id:1,kind:'warrior',x:400,y:300,state:'idle'};
-const {strip:sword}=swordRoute.call({_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>({})},swordsman);
+const {strip:sword}=infantryRoute.call({_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>({})},swordsman);
 assert(sword.frameCount>=48,'grounding covers the active production attack family as well as idle/run');
 const swordRing=_ringRadius.call({_experimentalRiflemanFrameStrip:()=>({strip:sword})},swordsman);
 const swordGround=infantryGroundAnchor(swordsman);

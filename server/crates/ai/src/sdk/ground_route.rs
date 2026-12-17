@@ -431,12 +431,8 @@ impl RouteGrid {
             .iter()
             .chain(query.visible_allies())
             .chain(query.visible_enemies())
-            .chain(query.frame.tank_traps())
         {
-            let class = rts_rules::static_blocker_class(entity.kind);
-            if class == rts_rules::StaticBlockerClass::None
-                || class == rts_rules::StaticBlockerClass::VehicleBodyOnly && !vehicle
-            {
+            if rts_rules::static_blocker_class(entity.kind) == rts_rules::StaticBlockerClass::None {
                 continue;
             }
             let Some(stats) = rts_rules::balance::building_stats(entity.kind) else {
@@ -773,6 +769,7 @@ mod tests {
     fn route_avoids_blocking_buildings_but_passes_resources_and_unit_bodies() {
         let (mut start, mut s) = fixture();
         start.map.resources.push(ResourceNode {
+            golden: false,
             id: 900,
             kind: "steel".into(),
             x: 176.,
@@ -1120,6 +1117,7 @@ mod tests {
         start.map.unwalkable_tiles.clear();
         // A public resource blocks the old bottom-center heuristic. Other sides have valid exits.
         start.map.resources.push(ResourceNode {
+            golden: false,
             id: 99999,
             kind: "steel".into(),
             x: 11. * 32. + 16.,
@@ -1173,6 +1171,7 @@ mod tests {
     fn rotated_resource_and_future_extractor_remain_walk_through() {
         let (mut start, mut s, specimen) = layout_fixture();
         start.map.resources.push(ResourceNode {
+            golden: false,
             id: 99999,
             kind: "steel".into(),
             x: 317.,

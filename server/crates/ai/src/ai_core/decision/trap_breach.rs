@@ -1,7 +1,6 @@
-//! Opening Tank Trap lines that close the live Jeff's way to the enemy. A completed trap is a
-//! neutral obstacle whether the map placed it or a player built it, and it blocks vehicles, while
-//! the path planner may still route Tanks into a line they cannot pass (diagonal trap lines look
-//! porous to it), where they stick. Schone Tage's V is such a line; an opponent can build others.
+//! Clearing Tank Trap lines across the live Jeff's route to the enemy. Completed traps are
+//! neutral and slow vehicles whose bodies overlap them. Schone Tage's V is one such line.
+//! Opponents can build other lines across the route.
 //!
 //! The breach finds the trap lines across Jeff's route to the enemy and takes each one down, all
 //! of it, from Jeff's side: Tanks stand at posts within sight of a trap (so it can be targeted),
@@ -21,7 +20,7 @@ use posts::*;
 const START_TANKS: usize = 8;
 /// At most this many Tanks join the breach; the rest stay with the regular plans.
 const MAX_TANKS: usize = 30;
-/// Traps this close to the route block it...
+/// Traps this close to the route are candidates for clearing...
 const ROUTE_TILES: f32 = 3.0;
 /// ...and every trap linked to one of them this closely belongs to the same line.
 const LINE_LINK_TILES: f32 = 3.3;
