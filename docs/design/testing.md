@@ -569,9 +569,10 @@ The dev-scenario `experimental_*_clear_time_matrix` tests are manual measurement
 print clear-time tables without asserting behavior; invoke them explicitly through their ignored-test
 filter when collecting movement measurements. The browser shards divide
 the current PR coverage into client smoke plus phase 0.5, and phases 2.5 plus 5; each shard gets an
-isolated prebuilt server. The split jobs run `tests/run-all.sh` sub-modes under CI so the required
-aggregate gate preserves client smoke plus tri-state browser coverage without serializing every suite
-in one runner. Within the live Node job, simulation-heavy suites run in parallel; the AI lobby and
+isolated prebuilt server. The CI launcher opts headless Chrome into SwiftShader so the Pixi WebGL
+worker can initialize on GPU-less runners. Chrome 159 disabled the automatic software fallback.
+The split jobs run `tests/run-all.sh` sub-modes under CI so the required aggregate gate preserves
+client smoke plus tri-state browser coverage without serializing every suite in one runner. Within the live Node job, simulation-heavy suites run in parallel; the AI lobby and
 lobby-browser suites run afterward so room-state convergence checks are not distorted by artificial
 same-runner simulation contention. The server-build job uploads generated sim-WASM browser assets,
 and both browser shards download them into `client/vendor/sim-wasm` before client smoke runs from

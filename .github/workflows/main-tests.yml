@@ -383,11 +383,17 @@ jobs:
         env:
           RTS_RUN_MEDIA_TESTS: ${{ needs.changed-files.outputs.run_media == 'true' && '1' || '0' }}
           BROWSER_SCENARIOS: ${{ matrix.scenarios }}
-          CHROME: /usr/bin/google-chrome-stable
           RTS_RUN_WASM_TRI_STATE: "0"
         run: |
-          chmod +x .ci-server/rts-server
-          RTS_SERVER_BIN="$PWD/.ci-server/rts-server" ./tests/run-all.sh --only-browser-scenarios="$BROWSER_SCENARIOS"
+          # Chrome 159 requires explicit permission for headless software WebGL.
+          # Scope SwiftShader to the browser processes running these local tests.
+          chrome="$RUNNER_TEMP/rts-chrome"
+          cat > "$chrome" <<'SH'
+          #!/bin/sh
+          exec /usr/bin/google-chrome-stable --enable-unsafe-swiftshader "$@"
+          SH
+          chmod +x "$chrome" .ci-server/rts-server
+          CHROME="$chrome" RTS_SERVER_BIN="$PWD/.ci-server/rts-server" ./tests/run-all.sh --only-browser-scenarios="$BROWSER_SCENARIOS"
 
   aggregate:
     name: ./tests/run-all.sh
