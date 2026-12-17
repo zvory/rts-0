@@ -170,3 +170,67 @@ session's switches-off bases (BA33 + A for Pressure, A + FA for Eco; sub/B33D):
 **Verdict:** not adopted. The real Eco Doppelganger loss is the volley into an army Jeff has not
 seen. The next candidate there is a look before a contested volley on the enemy's half: no Scout
 Car look, no concave.
+
+### `brlook` test (2026-12-17): the look works, the Eco losses are elsewhere
+
+**Why the bad Eco volleys happened** (`tools/brlook.mjs` on the other session's BB33 and R33
+traces, every Look stage end before 14:00; Tanks lost / killed in the next 2 min):
+
+| Look outcome | vs Pressure | vs Eco |
+|---|---|---|
+| Car at the peek, sees Tanks | 0.70 / 6.96 (23) | 0.25 / 3.25 (4) |
+| Car short, peek would have seen Tanks | 1.94 / 7.06 (36) | 5.86 / 6.21 (28) |
+| Car at the peek, empty | 0.38 / 3.27 | 0.64 / 2.41 |
+| Car short, empty | 0.64 / 3.68 | 2.82 / 3.23 |
+| No car, Tanks remembered | 2.82 / 8.03 | 1.08 / 2.38 |
+
+The 20 s look timed out with the Scout Car 20-30 tiles short. It started up to 45 tiles away,
+idled ~4 s, and the fight micro (`matchup`) gave it attack orders that stopped it: the breach's car
+is not in matchup's reserved set. Then the concave formed blind into Eco Tanks a real look would
+have seen.
+
+**Switch `brlook`** (Jeff's AI V1.1, off; zvorygin/jeff-breach-room c60690527 + fix 08de4c302, on
+top of newest main c3a46d57a, which makes Tank Traps slow overlapping vehicles):
+- A trap on the enemy's half is volleyed only after the Scout Car really stood at the peek.
+- No 20 s timeout volley: 40 s wait (`brlook=N` for N s), then the trap is passed over.
+- The fight micro leaves the breach car alone while it looks.
+- Nothing looked at and workable: the Tanks are handed back.
+- Fix (08de4c302): a car killed on the look ends the breach. The first version passed to the
+  next trap of the same line and volleyed it blind (6-8 Tanks lost each, Eco s17-p1, s19-p2).
+  For 180 s after, with no car left, no blind enemy-half volley and no enemy-half-only start.
+- With no car at all, the old blind look still applies. Off is identical: runs/idK and runs/idM
+  (Pressure s17 p1, Eco s15 p1) match runs/L2 byte for byte.
+
+The main change means old baselines don't apply. Fresh base runs/L2 = spbr2 off; runs/K1 =
+first brlook (spbr2); runs/M1 = with the fix (spbr3). All TT1 (33 per 10 s), cfg-apsmoe, traced,
+Pressure Doppelganger s5-19 and Eco Doppelganger s10-19, both sides.
+
+| Doppelganger | n | Base | brlook | brlook + fix | Tanks lost 6-12 (base / fix) |
+|---|---|---|---|---|---|
+| vs Pressure | 30 | 1.000 | 1.000 | 0.983 (-0.017 ± 0.017) | 4.67 / 5.20 |
+| vs Eco | 20 | 0.850 | 0.875 | 0.875 (+0.025 ± 0.057) | 9.25 / 9.30 |
+
+Volleys started before 14:00 (count, Tanks lost, Tanks killed in the next 2 min):
+
+| | Base | brlook | brlook + fix |
+|---|---|---|---|
+| vs Pressure | 110, 58 lost, 363 killed | 66, 34, 268 | 55, 16, 195 |
+| vs Eco | 26, 30 lost, 62 killed | 15, 22, 17 | 14, 0, 24 |
+
+- Mechanism works: no "car short" volley is left, and Eco volleys lose nothing. Notes in M1:
+  57 "no look in 40 s", 32 cars killed on the look, 7 "no car since one was killed".
+- Pressure volleys become far cheaper (0.29 lost per volley against 0.53) but half as many, so
+  fewer kills. Pressure Doppelganger is at the ceiling on this main (30/30 base).
+- **The Eco losses are not the volley.** In minutes 6-12, Eco costs Jeff 9.3 Tanks per game:
+  6.75 outside any breach and 2.55 during breach time. During breach time they now die at the
+  rest point while the car looks: 28 of 51 deaths come right after "enemy Tanks close: standing to
+  fight". Eco's larger Tank army comes out through the line wherever the Tanks wait.
+- On this main the bad volley was already rarer: base Eco volleys lost 30 Tanks over 20 games
+  before 14:00, against 5.9 per bad look on the older build.
+- Per game it is a wash. Eco s14-p2 went from losing to winning; s19-p2 (now a loss) and s16-p1
+  (extractors 0/25) went worse. Pressure s13-p1 went from a win to mixed.
+
+**Verdict:** not adopted. `brlook` is correct behaviour and cheaper per volley, but outcome-neutral.
+The Eco Doppelganger gap is the Tank fight outside the breach (6.75 of 9.3 Tanks lost in minutes
+6-12). Tools: `tools/brlook.mjs` (look outcomes, mirror-aware), `tools/pairall.mjs` (paired score
+plus Tanks lost 6-12).
