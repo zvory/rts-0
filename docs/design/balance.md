@@ -420,11 +420,10 @@ then buildings and other non-unit cleanup targets. Small-arms default weapons pr
 (`ArmorClass::Small`) over armored targets within the same target group, but they
 still fire at armor or buildings when no better legal target exists. Completed Tank Traps are
 excluded from ordinary automatic acquisition for every unit and weapon, including ground Attack
-Move and route obstruction. A contextual A-click on a visible or remembered completed Tank Trap
+Move. A contextual A-click on a visible or remembered completed Tank Trap
 creates a four-tile clear-area objective: units retain normal Attack Move engagement against enemies
 on the approach, but currently actionable traps inside that objective preempt ordinary targets.
-Hidden traps remain ineligible until revealed, while vehicle pathfinding continues routing around
-the obstacles. Anti-armor default weapons
+Hidden traps remain ineligible until revealed. Anti-armor default weapons
 prefer anti-armor threats and armored units over ordinary soft units. Anti-Tank Guns cannot
 auto-acquire or accept direct Attack orders against Workers, Golems, Novices,
 Riflemen, Panzerfausts, and Machine Gunners. Crewed support weapons, including Mortar Teams,
@@ -814,7 +813,7 @@ centered on the post and ignore building blockers. Sight 0 buildings do not reve
 | engineering_complex           | Engineering Complex        | 98 | 1     | 100 steel + 100 oil | 3x3  | 450       | research-only building for Artillery, Rockets, Tank Production, Tank Plus, Smoke Plus, and Scout Plane; its first command-card slot remains empty to preserve existing research hotkeys; requires a Resource Depot and Training Centre |
 | factory                    | Vehicle Works      | 120 | 1     | 125 steel + 125 oil | 3x3  | 749       | Mobile Warfare path building; trains scout_car immediately, command_car after a completed Engineering Complex, and tank after Tank Production research; requires a Resource Depot and Training Centre |
 | steelworks                 | Gun Works          | 120 | 1     | 150 steel + 100 oil | 3x3  | 599       | Superior Firepower path building; trains mortar_team immediately, Anti-Tank Guns after ever owning a completed Engineering Complex (temporary hack), Artillery after Artillery research, and Rocket Trucks after Rockets research; requires a Resource Depot and Training Centre |
-| tank_trap                  | Tank Trap          | 72 | 0     | 5 steel + 0 oil | 1x1  | 120       | engineer-built vehicle obstacle available from the worker build card after a completed Training Centre; A-clicking a visible or remembered completed trap creates a four-tile clear-area Attack Move objective whose actionable traps outrank ordinary enemies; workers deconstruct completed traps in 60 ticks and refund the cost to the deconstructing player; sparse orthogonal pairs close the single tile between them for vehicle movement only; armored, no trains, no supply, no weapon, no fog reveal, not an elimination building |
+| tank_trap                  | Tank Trap          | 72 | 0     | 5 steel + 0 oil | 1x1  | 120       | engineer-built vehicle obstacle available from the worker build card after a completed Training Centre; A-clicking a visible or remembered completed trap creates a four-tile clear-area Attack Move objective whose actionable traps outrank ordinary enemies; workers deconstruct completed traps in 60 ticks and refund the cost to the deconstructing player; completed traps halve movement speed while a vehicle body overlaps the footprint, with a single slowdown for multiple overlaps and no route cost or collision blocker; armored, no trains, no supply, no weapon, no fog reveal, not an elimination building |
 | steel_mine                 | Steel Mine         | 37  | 1     | 0 | 1x1  | 720       | free permanent Resource Depot background job on in-range Steel patches; mines 2 steel per 40 ticks; unarmored, immobile, no trains, no supply, and no weapon |
 | pump_jack                  | Pump Jack          | 56  | 1     | 150 steel | 1x1  | 300      | manual Engineer or Serf construction; also a free 1080-tick permanent Resource Depot background job on in-range Oil patches; mines 2 oil per 40 ticks; unarmored, immobile, no trains, no supply, no weapon, and does not block shots or line of sight |
 

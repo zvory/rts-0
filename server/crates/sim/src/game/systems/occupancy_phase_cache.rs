@@ -1,4 +1,4 @@
-use crate::game::entity::EntityStore;
+use crate::game::entity::{static_blocker_class, EntityStore, StaticBlockerClass};
 use crate::game::map::Map;
 use crate::game::services::occupancy::Occupancy;
 
@@ -18,7 +18,7 @@ impl OccupancyTopology {
         Self(
             entities
                 .iter()
-                .filter(|entity| entity.is_building())
+                .filter(|entity| static_blocker_class(entity.kind) == StaticBlockerClass::AllGround)
                 .map(|entity| OccupancyTopologyEntry {
                     id: entity.id,
                     kind: entity.kind,
@@ -129,9 +129,9 @@ mod tests {
         let mut cache = OccupancyPhaseCache::new(&map);
 
         cache.snapshot(&entities);
-        let (x, y) = footprint_center(&map, EntityKind::TankTrap, 6, 6);
+        let (x, y) = footprint_center(&map, EntityKind::Depot, 6, 6);
         let building = entities
-            .spawn_building(1, EntityKind::TankTrap, x, y, false)
+            .spawn_building(1, EntityKind::Depot, x, y, false)
             .expect("building scaffold should spawn");
         let after_construction = cache.snapshot(&entities);
 
@@ -153,25 +153,25 @@ mod tests {
     fn exact_key_detects_position_changes_but_ignores_owner_changes() {
         let map = flat_map(24);
         let mut entities = EntityStore::new();
-        let (old_x, old_y) = footprint_center(&map, EntityKind::TankTrap, 5, 5);
-        let trap = entities
-            .spawn_building(1, EntityKind::TankTrap, old_x, old_y, true)
-            .expect("tank trap should spawn");
+        let (old_x, old_y) = footprint_center(&map, EntityKind::Depot, 5, 5);
+        let building = entities
+            .spawn_building(1, EntityKind::Depot, old_x, old_y, true)
+            .expect("building should spawn");
         let mut cache = OccupancyPhaseCache::new(&map);
         cache.snapshot(&entities);
 
-        let (new_x, new_y) = footprint_center(&map, EntityKind::TankTrap, 10, 10);
+        let (new_x, new_y) = footprint_center(&map, EntityKind::Depot, 10, 10);
         entities
-            .get_mut(trap)
-            .expect("tank trap should remain")
+            .get_mut(building)
+            .expect("building should remain")
             .set_position(new_x, new_y);
         let moved = cache.snapshot(&entities);
         assert!(!moved.building_blocked_at_tile(5, 5));
         assert!(moved.building_blocked_at_tile(10, 10));
 
         entities
-            .get_mut(trap)
-            .expect("tank trap should remain")
+            .get_mut(building)
+            .expect("building should remain")
             .owner = 2;
         cache.snapshot(&entities);
         assert_eq!(

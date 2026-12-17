@@ -845,7 +845,7 @@ const DEV_SCENARIOS: &[DevScenarioSpec] = &[
     DevScenarioSpec {
         id: "tank_trap_pathing_matrix",
         title: "Tank Trap Pathing Matrix",
-        description: "Prebuilt Tank Trap walls with selectable owner/pathing and attack cases.",
+        description: "Prebuilt Tank Trap lines with vehicle slowdown, infantry crossings, and explicit attack cases.",
         launches: &TANK_TRAP_PATHING_MATRIX_LAUNCHES,
     },
     DevScenarioSpec {
@@ -995,8 +995,8 @@ pub fn dev_scenario_case_label(case: &str) -> &'static str {
         DYNAMIC_CONSTRUCTION_PATH_BLOCK_CASE_HEAD_ON => "head-on",
         DYNAMIC_CONSTRUCTION_PATH_BLOCK_CASE_SLIGHT_ANGLE => "slight angle",
         DYNAMIC_CONSTRUCTION_PATH_BLOCK_CASE_MAJOR_ANGLE => "major angle",
-        TANK_TRAP_PATHING_CASE_FRIENDLY_VEHICLE_REROUTE => "friendly vehicle reroute",
-        TANK_TRAP_PATHING_CASE_ENEMY_VEHICLE_REROUTE => "enemy vehicle reroute",
+        TANK_TRAP_PATHING_CASE_FRIENDLY_VEHICLE_REROUTE => "vehicle crossing (allied setup)",
+        TANK_TRAP_PATHING_CASE_ENEMY_VEHICLE_REROUTE => "vehicle crossing (opposed setup)",
         TANK_TRAP_PATHING_CASE_INFANTRY_PASS_THROUGH => "infantry pass-through",
         TANK_TRAP_PATHING_CASE_EXPLICIT_INFANTRY_ATTACK => "explicit infantry attack",
         warrior_portal_duel::CASE_ENTRENCHED_RIFLEMEN => "entrenched Riflemen",

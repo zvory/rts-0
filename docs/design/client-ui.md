@@ -1884,10 +1884,9 @@ multiple queued building placements; releasing Shift or losing window focus clea
 Tank Trap placement uses the same local placement intent, with optional `lineSites`
 preview data: the first valid sites dispatch as one immediate single-worker build per selected
 worker, and any remaining valid sites dispatch as queued standard build commands against the
-selected worker set. Line placement only offers vehicle-closing Tank Trap steps: exact diagonal adjacency `(1,1)` or
-one-tile orthogonal gaps `(2,0)` / `(0,2)`. Invalid intermediate sites break the line instead of
+selected worker set. Line placement offers exact diagonal adjacency `(1,1)` or one-tile orthogonal gaps `(2,0)` / `(0,2)`. Invalid intermediate sites break the line instead of
 letting dispatch skip ahead across a larger gap. Normal graphics draws Tank Traps larger than their 1x1 build footprint. Experimental graphics
-uses a full-tile visible sprite span with stable per-id views; the placement and collision rules are unchanged.
+uses a full-tile visible sprite span with stable per-id views. The authoritative slowdown uses the one-tile footprint in either graphics mode.
 
 `command_composer.js` owns command-target arming lifetime for command-card targets. HUD, input, and
 minimap receive `ClientIntent` from `Match`; input and minimap clicks call
