@@ -15,6 +15,7 @@ pub(super) fn movement_speed(
     spatial: &SpatialIndex,
     e: &Entity,
     on_wire: bool,
+    trap_multiplier: f32,
 ) -> f32 {
     let (kind, owner, x, y) = (e.kind, e.owner, e.pos_x(), e.pos_y());
     let has_meth = players
@@ -57,16 +58,25 @@ pub(super) fn movement_speed(
         }
         * terrain_speed_multiplier
         * map.slow_movement_multiplier_at(x, y)
-        * if overlaps_tank_trap(map, entities, spatial, e) {
-            config::TANK_TRAP_SPEED_MULTIPLIER
-        } else {
-            1.0
-        }
+        * trap_multiplier
         * if rts_rules::barbed_wire_affects(kind) && on_wire {
             0.7
         } else {
             1.0
         }
+}
+
+pub(super) fn tank_trap_multiplier(
+    map: &Map,
+    entities: &EntityStore,
+    spatial: &SpatialIndex,
+    e: &Entity,
+) -> f32 {
+    if overlaps_tank_trap(map, entities, spatial, e) {
+        config::TANK_TRAP_SPEED_MULTIPLIER
+    } else {
+        1.0
+    }
 }
 
 fn overlaps_tank_trap(

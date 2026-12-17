@@ -32,7 +32,7 @@ constants: STUCK_, TOLERANT_ARRIVAL_, SIDESTEP_, STATIC_BLOCKED_, ARRIVE_RADIUS_
 
 ## Vehicles and obstacles
 
-- {{building:tank_trap|Tank Traps}} halve the movement speed of vehicles ({{units:movementBody=VehicleBody}}) while their bodies overlap a completed trap. Routes can run straight through the trap, and infantry cross at full speed.
+- {{building:tank_trap|Tank Traps}} halve the movement speed of vehicles ({{units:movementBody=VehicleBody}}) while their bodies overlap a completed trap. Tank hulls turn at half speed during overlap. Routes can run straight through the trap, and infantry cross at full speed.
 - Finished Tank Traps and Barbed Wire belong to no one. Your own units are subject to their effects.
 
 The values below are the movement code's arrival, unsticking and repathing settings. Turn on **Show code** to see the function that uses each one.

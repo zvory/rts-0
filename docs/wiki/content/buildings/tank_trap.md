@@ -1,4 +1,4 @@
-- A completed Tank Trap halves a vehicle's movement speed while its body overlaps the trap footprint. This applies to your own vehicles too.
+- A completed Tank Trap halves a vehicle's movement speed while its body overlaps the trap footprint. Tank hulls also turn at half speed during overlap. This applies to your own vehicles too.
 - Pathfinding ignores Tank Traps. Use waypoints around them to keep full speed. Infantry cross at full speed.
 - Doesn't block sight.
 - Units attacking a trap move on to the other visible traps within {{TANK_TRAP_CLUSTER_ATTACK_RADIUS_TILES}} tiles.
