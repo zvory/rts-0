@@ -191,6 +191,16 @@ pub(crate) struct TrapBreach {
     worked: bool,
     /// This decision found no trap to work on.
     idle_pick: bool,
+    /// `brlook` (Jeff's AI V1.1, testing, off): a trap on the enemy's half is worked only once the
+    /// Scout Car has really looked at it, and the fight micro leaves the car alone meanwhile.
+    /// Capped Jeff formed 23 of 28 Eco Doppelganger volleys after the 20 s look timed out with
+    /// the car 20-30 tiles short (the micro stopped it to fight), into Tanks a look would have
+    /// seen: 5.9 Tanks lost each, against 0.3 after real looks.
+    look: bool,
+    /// How long such a look may take before the trap is passed over.
+    look_wait: u32,
+    /// The Scout Car this look started with.
+    look_car: Option<u32>,
     /// This decision's trace notes.
     pub(super) notes: Vec<String>,
 }
@@ -208,6 +218,12 @@ impl TrapBreach {
 
     pub(super) fn is_reserved(&self, id: u32) -> bool {
         self.reserved().any(|unit| unit == id)
+    }
+
+    /// `brlook`: the breach's Scout Car, which the fight micro leaves alone.
+    pub(super) fn looking_scout(&self) -> Option<u32> {
+        self.scout
+            .filter(|_| self.look && !self.paused && self.phase == Phase::Clear)
     }
 }
 
@@ -294,6 +310,8 @@ pub(super) fn plan_live(
     let min_own = param("brmin") as usize;
     let odds = param("brodds");
     let room = param("brroom") > 0.0;
+    // `brlook=1` waits 40 s for a look; a larger value is the wait in seconds.
+    let look = param("brlook");
     let enemy_value = if odds > 0.0 {
         jeff_v1_1::push::remembered_army(memory) as f32
     } else {
@@ -301,6 +319,8 @@ pub(super) fn plan_live(
     };
     let breach = &mut memory.trap_breach;
     breach.room = room;
+    breach.look = look > 0.0;
+    breach.look_wait = config::TICK_HZ * if look > 1.0 { look as u32 } else { 40 };
     let owned_ok = |id: &u32| {
         observation
             .owned
@@ -395,8 +415,8 @@ pub(super) fn plan_live(
                 }
                 return;
             }
-            breach.worked = false;
         }
+        breach.worked = false;
         breach.notes.push(format!(
             "start: {} trap lines across the route, {} traps",
             lines.len(),
@@ -719,12 +739,17 @@ fn run(
                     &tanks,
                     (&mut moved, &mut attacked),
                 );
-                if breach.room && breach.idle_pick && !breach.worked {
-                    // `brroom`: nothing to work and nothing worked yet: the Tanks go back to the
-                    // push instead of waiting where the last look sent them.
-                    breach
-                        .notes
-                        .push("no trap with room to work: hands the Tanks back".to_string());
+                if (breach.room || breach.look) && breach.idle_pick && !breach.worked {
+                    // `brroom`/`brlook`: nothing to work and nothing worked yet: the Tanks go back
+                    // to the push instead of waiting where the last look sent them.
+                    breach.notes.push(
+                        if breach.room {
+                            "no trap with room to work: hands the Tanks back"
+                        } else {
+                            "no trap looked at and workable: hands the Tanks back"
+                        }
+                        .to_string(),
+                    );
                     breach.stalled_at = Some(tick);
                     let units: Vec<u32> = tanks.iter().map(|tank| tank.id).collect();
                     set_phase(breach, Phase::Done, tick);
@@ -871,6 +896,7 @@ fn clear_step(
         breach.fire_posts.clear();
         breach.stage = Stage::Look;
         breach.stage_since = tick;
+        breach.look_car = None;
     }
     let Some((target, _)) = breach.target else {
         return;
@@ -912,6 +938,30 @@ fn clear_step(
                 trap.0 + back.0 * PEEK_TILES * ts,
                 trap.1 + back.1 * PEEK_TILES * ts,
             );
+            // `brlook`: on the enemy's half the look must really happen. The car it started with
+            // dying on the way means the line is covered.
+            let strict = breach.look && on_enemy_half(route, trap);
+            if strict {
+                if let Some(scout) = scout {
+                    breach.look_car.get_or_insert(scout.id);
+                }
+                let lost = breach.look_car.is_some_and(|id| {
+                    !observation
+                        .owned
+                        .iter()
+                        .any(|unit| unit.id == id && unit.hp > 0)
+                });
+                if lost {
+                    breach
+                        .notes
+                        .push(format!("trap {target}: Scout Car lost on the look, passed over"));
+                    breach.skipped.insert(target, tick);
+                    breach.target = None;
+                    breach.peeked_since = None;
+                    breach.look_car = None;
+                    return;
+                }
+            }
             let looked = match scout {
                 None => true,
                 Some(scout) => {
@@ -934,10 +984,30 @@ fn clear_step(
                     send(actions, tank, rest, tick, moved);
                 }
             }
-            if !looked && tick.saturating_sub(breach.stage_since) < LOOK_TIMEOUT_TICKS {
-                return;
+            if !looked {
+                let waited = tick.saturating_sub(breach.stage_since);
+                if strict && scout.is_some() {
+                    // `brlook`: no volley without the look; a trap the car cannot reach in time is
+                    // passed over.
+                    if waited < breach.look_wait {
+                        return;
+                    }
+                    breach.notes.push(format!(
+                        "trap {target}: no look in {} s, passed over",
+                        waited / config::TICK_HZ
+                    ));
+                    breach.skipped.insert(target, tick);
+                    breach.target = None;
+                    breach.peeked_since = None;
+                    breach.look_car = None;
+                    return;
+                }
+                if waited < LOOK_TIMEOUT_TICKS {
+                    return;
+                }
             }
             breach.peeked_since = None;
+            breach.look_car = None;
             // On Jeff's half, posts in sight of the trap and out of every known enemy Tank's reach
             // are used whenever there are any. A trap on the enemy's half always gets the volley:
             // a line there is likely covered by Tanks parked out of sight behind it, which a look
