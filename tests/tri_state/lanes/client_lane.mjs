@@ -18,6 +18,7 @@ export class ClientLane {
     this.chrome = chrome;
     this.browser = null;
     this.page = null;
+    this.rendererWarmupError = null;
     this.profileDir = null;
     this.selection = [];
     this.issuedCommands = [];
@@ -38,7 +39,13 @@ export class ClientLane {
     this.page = await this.browser.newPage();
     this.page.on("console", (message) => {
       if (message.type() === "error") {
-        this.artifacts.client({ event: "console.error", text: message.text() });
+        const text = message.text();
+        if (text.startsWith("[rts-app] match renderer warmup failed")) {
+          const error = message.args()[1];
+          this.rendererWarmupError = error?.evaluate(value => value?.message)
+            .then(detail => detail || text, () => text) ?? Promise.resolve(text);
+        }
+        this.artifacts.client({ event: "console.error", text });
       }
     });
     this.page.on("pageerror", (error) => {
@@ -226,8 +233,20 @@ export class ClientLane {
     // Product Ready/Start controls exist only after the join acknowledgement.
     // Complete generic renderer setup before arming the separate frozen-world
     // countdown; command-sequence scenarios do not measure cold GPU startup.
-    await this.page.waitForFunction(() => window.__rts?.lobby?._joined
-      && !!window.__rts.rendererPreparationSlot.current?.preparation, { timeout: 30000 });
+    try {
+      await this.page.waitForFunction(() => window.__rts?.lobby?._joined
+        && !!window.__rts.rendererPreparationSlot.current?.preparation, { timeout: 30000 });
+    } catch (error) {
+      const diagnostics = await this.page.evaluate(() => ({
+        joined: !!window.__rts?.lobby?._joined,
+        preparing: !!window.__rts?.rendererPreparationSlot?.current,
+        workerError: window.__rtsRenderWorkerStats?.lastError,
+      })).catch(() => null);
+      console.error("Lobby startup diagnostics", JSON.stringify({
+        ...diagnostics, rendererWarmupError: await this.rendererWarmupError,
+      }));
+      throw error;
+    }
     await this.page.evaluate(() => {
       const app = window.__rts;
       app.net.ready(true);
