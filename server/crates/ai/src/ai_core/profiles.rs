@@ -564,7 +564,7 @@ thirdguard,noschoneraid,southhold,keepspotter,natclear,resume,spareworker,keepgu
 ncskipguards,sitewalk,stations,pushstation,wayhalf,riflestations,natseat,siteclear,openfight,\
 breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,fieldgate,mm,\
 standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
-dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new";
+dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive";
 /// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
 const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over
