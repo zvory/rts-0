@@ -238,6 +238,15 @@ pub(super) fn plan_live(
     {
         return;
     }
+    // Jeff's AI V1.1 (`trapdrive`, testing) drives through trap lines. Since traps stopped blocking
+    // vehicles (#2231) and only halve the speed of a vehicle whose body overlaps one, the route
+    // runs straight through them, and the breach took every line beside it for a wall: on
+    // Doppelganger the bottom-right Jeff sent its Tanks at a line by the enemy's main, and against
+    // Pressure AI lost 14-19 Tanks a game in minutes 5-12, most on the breach's orders (4 traced
+    // games on main 04c7568ab, 2026-12-18; 3 before the change).
+    if is_jeff_v1_1(profile_id) && !jeff_v1_1::off("trapdrive") {
+        return;
+    }
     memory.trap_breach.notes.clear();
     let tick = observation.tick;
     let ts = observation.map.tile_size as f32;
