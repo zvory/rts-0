@@ -40,6 +40,14 @@ fn units_of(command: &Command) -> &[u32] {
 /// Returns false when the order no longer orders anyone.
 pub(in crate::ai_core::decision) fn strip(command: &mut Command, held: &BTreeSet<u32>) -> bool {
     match command {
+        // A squad line (`ctlnat`, testing) is a drawn line, not one point per unit: the units left
+        // keep the line, and the squad seats them again on its next order.
+        Command::FormationMove { units, points, .. }
+            if points.len() != units.len() && super::super::squad::on("ctlnat") =>
+        {
+            units.retain(|unit| !held.contains(unit));
+            !units.is_empty()
+        }
         Command::FormationMove { units, points, .. } => {
             let pairs: Vec<(u32, (f32, f32))> = units
                 .iter()

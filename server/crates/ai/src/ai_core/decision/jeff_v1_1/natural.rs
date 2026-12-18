@@ -317,6 +317,9 @@ pub(in crate::ai_core::decision) fn support(
     }
     let charging = memory.jeff_v1_1.charge.riflemen.clone();
     let mut sent = Vec::new();
+    // `ctlnat` (squad orders, testing): the same decisions, sent as squad commands below.
+    let ctl = super::squad::on("ctlnat");
+    let mut squad = SupportOrders::default();
     for (id, post) in seated.iter().map(|(id, post)| (id, *post)) {
         let last = previous.get(id).copied().unwrap_or(0);
         memory.jeff_v1_1.natural.support.insert(*id, last);
@@ -336,10 +339,10 @@ pub(in crate::ai_core::decision) fn support(
             // A Rifleman not shooting closes on the nearest enemy (`natfight`). Held on its post
             // it stood at the edge of its reach while Panzerfausts, with the same 5 tiles, and a
             // Tank shot the line apart: The River against Pressure AI, 19 Riflemen to 6 in 20 s.
-            let idle_under_fire = !super::off("natfight")
+            let idle = !super::off("natfight")
                 && unit.kind == EntityKind::Rifleman
-                && unit.state != AiEntityState::Attack
-                && tick.saturating_sub(last) >= FIGHT_REORDER_TICKS;
+                && unit.state != AiEntityState::Attack;
+            let idle_under_fire = idle && tick.saturating_sub(last) >= FIGHT_REORDER_TICKS;
             let nearest = observation
                 .visible_enemies
                 .iter()
@@ -354,7 +357,19 @@ pub(in crate::ai_core::decision) fn support(
                 .filter(|enemy| {
                     dist2(enemy.x, enemy.y, unit.x, unit.y) <= squared(FIGHT_TILES * ts)
                 });
-            if let Some(enemy) = nearest.filter(|_| idle_under_fire) {
+            if ctl {
+                if let Some(enemy) = nearest.filter(|_| idle) {
+                    let group = squad
+                        .fights
+                        .entry(enemy.id)
+                        .or_insert_with(|| ((enemy.x, enemy.y), Vec::new(), Vec::new()));
+                    if idle_under_fire {
+                        group.1.push(*id);
+                    } else if tick.saturating_sub(last) >= FIGHT_REORDER_TICKS / 2 {
+                        group.2.push(*id);
+                    }
+                }
+            } else if let Some(enemy) = nearest.filter(|_| idle_under_fire) {
                 if actions::attack_move_units(actions, [*id], enemy.x, enemy.y).is_some() {
                     memory.jeff_v1_1.natural.support.insert(*id, tick);
                     sent.push(*id);
@@ -362,14 +377,23 @@ pub(in crate::ai_core::decision) fn support(
             }
             continue;
         }
-        let on_post = dist2(unit.x, unit.y, post.0, post.1) <= squared(ON_POST_TILES * ts);
+        let to_post = dist2(unit.x, unit.y, post.0, post.1);
+        // Under `ctlnat` an idle supporter that stopped a little short (its post's tile blocked,
+        // the game sent it to the next free one) has arrived.
+        let on_post = to_post <= squared(ON_POST_TILES * ts)
+            || ctl && unit.state == AiEntityState::Idle && to_post <= squared(STOPPED_TILES * ts);
         if on_post {
             if unit.kind == EntityKind::Rifleman && unit.state != AiEntityState::Idle {
-                actions::hold_position_units(actions, [*id]);
+                if ctl {
+                    squad.holds.push(*id);
+                } else {
+                    actions::hold_position_units(actions, [*id]);
+                }
             }
             continue;
         }
-        if previous.contains_key(id) && tick.saturating_sub(last) < REORDER_TICKS {
+        let recent = previous.contains_key(id) && tick.saturating_sub(last) < REORDER_TICKS;
+        if recent && !ctl {
             continue;
         }
         // `natkeep` (testing, off): a supporter still walking to the same seat is left walking for
@@ -377,20 +401,116 @@ pub(in crate::ai_core::decision) fn support(
         let same_seat = previous_seats.get(id).is_some_and(|seat| {
             dist2(seat.0 as f32, seat.1 as f32, post.0, post.1) <= squared(ts)
         });
-        if !super::off("natkeep")
+        let kept = !super::off("natkeep")
             && previous.contains_key(id)
             && same_seat
             && unit.state == AiEntityState::Move
-            && tick.saturating_sub(last) < WALK_KEEP_TICKS
-        {
+            && tick.saturating_sub(last) < WALK_KEEP_TICKS;
+        if ctl {
+            squad
+                .off
+                .push((*id, unit.kind, (unit.x, unit.y), post, !recent && !kept));
+            continue;
+        }
+        if kept {
             continue;
         }
         actions::attack_move_units(actions, [*id], post.0, post.1);
         memory.jeff_v1_1.natural.support.insert(*id, tick);
         sent.push(*id);
     }
+    if ctl {
+        send_support(actions, observation, memory, squad, &mut sent);
+    }
     if !sent.is_empty() {
         intents.push(AiIntent::Assemble { units: sent });
+    }
+}
+
+/// `ctlnat`: an idle supporter that stopped this close to its post has arrived.
+const STOPPED_TILES: f32 = 1.75;
+
+/// `ctlnat` (squad orders, testing): the support's orders of one decision, sent as squad commands
+/// (`send_support`). Uncapped against Pressure AI (minutes 6-12, 46 traced games, 2026-12-17) the
+/// natural's orders came to about 175 a minute, almost all naming one Rifleman: an attack-move at
+/// the nearest enemy every 2 s for each Rifleman not shooting, a move to its post every 3-8 s for
+/// each one off it, and a Hold for each one on it.
+#[derive(Default)]
+struct SupportOrders {
+    /// The nearest enemy -> its position, the idle Riflemen due an attack-move at it, and those half
+    /// due (they go along, so the line's Riflemen fall in step).
+    fights: BTreeMap<u32, ((f32, f32), Vec<u32>, Vec<u32>)>,
+    /// Riflemen on their posts to hold there.
+    holds: Vec<u32>,
+    /// Supporters off their posts: id, kind, position, post, and whether it is due an order.
+    off: Vec<OffPost>,
+}
+
+type OffPost = (u32, EntityKind, (f32, f32), (f32, f32), bool);
+
+/// `ctlnat`: one attack-move per enemy for the Riflemen not shooting at it, one Hold for the
+/// Riflemen on their posts, and, once any supporter off its post is due an order, one line per unit
+/// kind that seats every one off its post (each on the post the game will hand it, which becomes
+/// its seat). A kind with one supporter off, or whose posts make no line, is sent one by one as
+/// before.
+fn send_support(
+    actions: &mut AiActionContext<'_>,
+    observation: &AiObservation,
+    memory: &mut AiDecisionMemory,
+    squad: SupportOrders,
+    sent: &mut Vec<u32>,
+) {
+    let tick = observation.tick;
+    let ts = observation.map.tile_size as f32;
+    for (at, due, half) in squad.fights.into_values() {
+        if due.is_empty() {
+            continue;
+        }
+        let units = due.into_iter().chain(half);
+        if let Some(units) = actions::attack_move_units(actions, units, at.0, at.1) {
+            for id in &units {
+                memory.jeff_v1_1.natural.support.insert(*id, tick);
+            }
+            sent.extend(units);
+        }
+    }
+    actions::hold_position_units(actions, squad.holds);
+    if !squad.off.iter().any(|off| off.4) {
+        return;
+    }
+    let bounds = (
+        observation.map.width as f32 * ts - 1.0,
+        observation.map.height as f32 * ts - 1.0,
+    );
+    let kinds: BTreeSet<EntityKind> = squad.off.iter().map(|off| off.1).collect();
+    for kind in kinds {
+        let group: Vec<&OffPost> = squad.off.iter().filter(|off| off.1 == kind).collect();
+        if !group.iter().any(|off| off.4) {
+            continue;
+        }
+        let members: Vec<(u32, (f32, f32))> = group.iter().map(|off| (off.0, off.2)).collect();
+        let posts: Vec<(f32, f32)> = group
+            .iter()
+            .map(|off| super::squad::tile_centre(off.3, ts))
+            .collect();
+        let spacing = super::squad::spacing(kind, ts);
+        if let Some(line) = super::squad::line(&members, &posts, spacing, bounds, ts) {
+            let ids = members.iter().map(|(id, _)| *id);
+            if let Some(units) = actions::formation_move_units(actions, ids, line.points, true) {
+                for (id, seat) in &line.seats {
+                    let seat = (seat.0.round() as i32, seat.1.round() as i32);
+                    memory.jeff_v1_1.natural.support.insert(*id, tick);
+                    memory.jeff_v1_1.natural.seats.insert(*id, seat);
+                }
+                sent.extend(units);
+            }
+            continue;
+        }
+        for off in group.iter().filter(|off| off.4) {
+            actions::attack_move_units(actions, [off.0], off.3 .0, off.3 .1);
+            memory.jeff_v1_1.natural.support.insert(off.0, tick);
+            sent.push(off.0);
+        }
     }
 }
 

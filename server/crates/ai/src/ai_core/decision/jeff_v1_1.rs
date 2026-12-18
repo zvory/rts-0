@@ -37,6 +37,7 @@ pub(super) mod screen;
 pub(super) mod smoke_cover;
 pub(super) mod south_route;
 pub(super) mod spotters;
+pub(super) mod squad;
 pub(super) mod squad_keep;
 pub(super) mod stations;
 pub(super) mod strike;

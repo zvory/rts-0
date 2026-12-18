@@ -818,6 +818,29 @@ pub(crate) fn move_units_with_queue(
     Some(units)
 }
 
+/// One drawn line for `units`: the game lays its slots along `points` and hands them out by unit id,
+/// each to the free slot nearest it (Jeff's AI V1.1's squad lines, `jeff_v1_1::squad`).
+pub(crate) fn formation_move_units(
+    ctx: &mut AiActionContext<'_>,
+    units: impl IntoIterator<Item = u32>,
+    points: Vec<(f32, f32)>,
+    attack_move: bool,
+) -> Option<Vec<u32>> {
+    let mut units: Vec<u32> = units.into_iter().collect();
+    units.sort_unstable();
+    units.dedup();
+    if units.is_empty() || points.len() < 2 {
+        return None;
+    }
+    ctx.emit_action(AiActionRequest::FormationMove {
+        units: units.clone(),
+        points,
+        attack_move,
+        queued: false,
+    });
+    Some(units)
+}
+
 pub(crate) fn setup_anti_tank_guns(
     ctx: &mut AiActionContext<'_>,
     units: impl IntoIterator<Item = u32>,

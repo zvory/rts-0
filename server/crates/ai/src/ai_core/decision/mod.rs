@@ -1220,6 +1220,7 @@ where
         let held = &(&local_defense_assigned | &route_line_reserved) | &push_units;
         // Jeff's AI V1.1 splits its free Riflemen over its bases first (`riflestations`).
         jeff_v1_1::stations::place_riflemen(live, memory, profile.id, &held);
+        actions.mark("stations");
         let live = (&mut actions, observation, map_analysis, &mut intents);
         jeff_v1_1::natural::support(
             live,
