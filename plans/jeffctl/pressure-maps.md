@@ -234,3 +234,51 @@ Volleys started before 14:00 (count, Tanks lost, Tanks killed in the next 2 min)
 The Eco Doppelganger gap is the Tank fight outside the breach (6.75 of 9.3 Tanks lost in minutes
 6-12). Tools: `tools/brlook.mjs` (look outcomes, mirror-aware), `tools/pairall.mjs` (paired score
 plus Tanks lost 6-12).
+
+### Eco Doppelganger Tank losses (2026-12-17): the push's first-anchor fall-back
+
+Read-only study of the traced runs/L2 (base, switches off) and runs/M1 (brlook), TT1 33/10, newest
+main c3a46d57a. 20 Eco Doppelganger games (s10-19, both sides), 30 Pressure Doppelganger games as
+the comparison. New bench tools: `tankkill.mjs`, `launches.mjs`, `tankctx.mjs`, `pushend.mjs`.
+
+**Where the Tanks die.** Eco costs Jeff 9.25 Tanks per game in minutes 6-12, Pressure 4.67.
+- Inside a launched push it is the same against both: 3.25 against 3.33 per game.
+- Outside it, 6.00 against 1.33. That is the whole gap.
+- At each Eco death there are 8.3 Machine Gunners, 4.1 Tanks and 3.2 Panzerfausts within 10
+  tiles (Pressure: 1.3 Tanks, 0.7 Panzerfausts). Eco Tanks fire 79% of the killing shots, MGs 17%.
+- The deaths are 0.64 of the way to Eco's start, and 47% of the dead Tanks last had an order from
+  the frontal push (a `move`, 0-2 s before death).
+
+**What happens.** The push launches at ~6:40-6:50 and again at ~9:00. About a minute later it turns
+round: 26 of 41 Eco push ends are the `anchor` fall-back (`outweighed` in push.rs), against 2 of 34
+in Pressure games. The fall-back moves every Tank and Rifleman to the regroup point with plain move
+orders, and Eco's army follows.
+
+| 41 Eco push ends, minutes 6-14 | n | In the push: lost / killed | Next 60 s: Tanks lost / killed | Next 60 s: value lost / killed |
+|---|---|---|---|---|
+| `anchor` fall-back | 26 | 0.54 / 0.96 | 5.50 / 3.23 | 4,114 / 3,111 |
+| Other ends | 15 | 0.93 / 3.53 | 1.20 / 1.47 | 1,018 / 2,274 |
+
+- 62% of all Eco Tank losses in minutes 6-12 (5.70 of 9.25 per game) come in the 60 s after an
+  anchor fall-back. Against Pressure it is 0.27 of 4.67 (6%). M1 is the same (5.70 of 9.30).
+- **Every one of the 26 falls was a near-even sighting.** The enemy the push saw (spotters
+  included) was 1.00-1.29 times its own weight. In 17 of 26, the enemy within the push's own sight
+  was *smaller* than the push (own-sight / ours 0.07-0.99).
+- The rule: at the first anchor the push falls back at front > ours (ratio 1.0, `holdfirst` off),
+  and `front` counts what spotters see up to 16 tiles out (`contactfront` off). Raids and forced
+  waves wait for ROUT_RATIO 1.5. The shipped V1.1 push has no anchors, so "first anchor" is the
+  whole march. Neither switch is in JEFF_V1_1_FEATURES, so live Jeff behaves like the bench.
+- This is the November Classic-vs-Pressure finding ([[jeff-field-gate]]: 19 of 21 first-anchor
+  falls at f/o 1.0-1.3) reappearing against Eco. `holdfirst` was then noise-level vs Pressure and
+  never tried against Eco, which did not exist yet.
+- The cap makes it worse (the APM session's Eco fight study: capped Tanks lost in the 45 s after
+  a fall 5.77 against 4.36 uncapped). `fbhold` (hold under fire while re-forming, 53fb5869a) did not
+  help: standing still under fire trades no better than walking away.
+
+**Candidates** (none built; both switches already exist in push.rs):
+1. `holdfirst`: fall back only at 1.5x. All 26 Eco falls were below 1.29.
+2. `contactfront`: weigh only enemies in the push's own sight. That would have kept 17 of 26.
+3. Launch side: no launch into a fight it would turn round from (ours against the remembered
+   enemy at launch). Needs code.
+Test 1 and 2 on the same 50 Doppelganger games (Pressure s5-19, Eco s10-19) against runs/L2, then
+the wider Eco set, since `holdfirst` cost Classic vs Pressure in November.
