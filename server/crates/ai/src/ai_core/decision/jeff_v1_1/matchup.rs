@@ -137,6 +137,25 @@ pub(crate) struct Params {
     /// Tanks a game from 5.4 tiles while the Tank's focus was on an enemy Tank (75% of their hits),
     /// with every own Rifleman behind the Tank (95%).
     pub(crate) pf_snipe: f32,
+    /// `atdodge`: a Tank within an enemy AT gun's 22-tile range plus this many tiles, seen or
+    /// remembered (`atgmem`), shells the gun if it is in the Tank's own reach and otherwise backs
+    /// out of the gun's range in reverse hops, front armor to the gun (0 = off). In 20 human games
+    /// (Dec 2026) AT guns killed 32 of Jeff's Tanks in tomis's four AT gun games, all lost: 2-3 hits
+    /// from 15-22 tiles in 5-10 s, the Tank parked, firing at the gun in 2 of the 32.
+    pub(crate) at_dodge: f32,
+    /// How long (s) a seen AT gun's place counts for `atdodge`.
+    pub(crate) at_memory: f32,
+    /// `atcharge`: under `atdodge`, a Tank charges a visible gun instead of backing out when own
+    /// Tanks within 12 tiles of it outnumber the guns and enemy Tanks within 12 tiles of the gun by
+    /// at least this many (0 = never charge). A gun has 45 HP: one Tank shell kills it.
+    pub(crate) at_charge: f32,
+    /// `atblind`: a Tank that loses at least 60 HP between decisions with no visible enemy that
+    /// could have hit it (Tank, AT gun or Panzerfaust within 16 tiles) while parked (idle) backs
+    /// toward home for this many seconds (0 = off).
+    pub(crate) at_blind: f32,
+    /// `athunt`: Riflemen within this many tiles of a visible enemy AT gun that no enemy Tank
+    /// covers attack it (a gun cannot hurt infantry much) (0 = off).
+    pub(crate) at_hunt: f32,
     /// Focus slack applies to soft targets that outrange infantry too (off: infantry steps past
     /// its reach only toward targets it outranges or matches; lab and in-game neutral).
     pub(crate) slack_outranged: bool,
@@ -234,6 +253,11 @@ impl Default for Params {
             pzf_screen: 0,
             bare: 0.0,
             pf_snipe: 0.0,
+            at_dodge: 0.0,
+            at_memory: 20.0,
+            at_charge: 0.0,
+            at_blind: 0.0,
+            at_hunt: 0.0,
             slack_outranged: true,
             siege: 0.0,
             pull_tank: 0.0,
@@ -329,6 +353,11 @@ impl Params {
                 "nearp" => params.pzf_screen = number as u32,
                 "bare" => params.bare = number,
                 "pfsnipe" => params.pf_snipe = number,
+                "atdodge" => params.at_dodge = number,
+                "atgmem" => params.at_memory = number,
+                "atcharge" => params.at_charge = number,
+                "atblind" => params.at_blind = number,
+                "athunt" => params.at_hunt = number,
                 "fso" => params.slack_outranged = flag,
                 "siege" => params.siege = number,
                 "pullt" => params.pull_tank = number,
@@ -451,6 +480,14 @@ pub(crate) struct MatchupMemory {
     retreats: u32,
     /// Orders given per tactic over the game, for the trace.
     pub(crate) orders: BTreeMap<Mode, u32>,
+    /// `atdodge`: enemy AT guns seen, where and when last.
+    guns: BTreeMap<u32, ((f32, f32), u32)>,
+    /// `atblind`: own Tanks' HP last decision, and the Tanks backing off after a hit from out of
+    /// sight (until which tick).
+    tank_hp: BTreeMap<u32, u32>,
+    blind: BTreeMap<u32, u32>,
+    /// AT gun counter orders over the game: backing out, blind backing, shells at guns, hunts.
+    at_counts: [u32; 4],
 }
 
 // Positions are never NaN, so equality is total.
@@ -473,11 +510,15 @@ impl MatchupMemory {
             })
             .collect();
         format!(
-            "v1_1_mm held={} {} rt{} dir{}",
+            "v1_1_mm held={} {} rt{} dir{} atd{} atb{} ats{} ath{}",
             self.held.len(),
             counts.join(" "),
             self.retreats,
-            self.directed.len()
+            self.directed.len(),
+            self.at_counts[0],
+            self.at_counts[1],
+            self.at_counts[2],
+            self.at_counts[3]
         )
     }
 }
@@ -648,6 +689,52 @@ pub(crate) fn plan(
     let ts = observation.map.tile_size.max(1) as f32;
     let tick = observation.tick;
     track(observation, memory, ts);
+    // `atdodge` / `atblind`: where enemy AT guns were seen, and which own Tanks just took a big
+    // hit from nothing in sight.
+    let mut blind_hit: BTreeSet<u32> = BTreeSet::new();
+    if params.at_dodge > 0.0 || params.at_blind > 0.0 || params.at_hunt > 0.0 {
+        for gun in observation
+            .visible_enemies
+            .iter()
+            .filter(|e| e.kind == EntityKind::AntiTankGun && e.hp > 0)
+        {
+            memory.guns.insert(gun.id, ((gun.x, gun.y), tick));
+        }
+        let keep = (params.at_memory.max(0.0) * TICK_HZ) as u32;
+        memory
+            .guns
+            .retain(|_, (_, seen)| tick.saturating_sub(*seen) <= keep);
+        for tank in observation
+            .owned
+            .iter()
+            .filter(|u| u.kind == EntityKind::Tank && u.hp > 0 && u.is_complete)
+        {
+            let before = memory.tank_hp.insert(tank.id, tank.hp).unwrap_or(tank.hp);
+            // Only a parked Tank: one that is driving or shooting is already doing something.
+            if params.at_blind > 0.0 && before >= tank.hp + 60 && tank.state == AiEntityState::Idle {
+                let shooter_seen = observation.visible_enemies.iter().any(|e| {
+                    e.hp > 0
+                        && matches!(
+                            e.kind,
+                            EntityKind::Tank | EntityKind::AntiTankGun | EntityKind::Panzerfaust
+                        )
+                        && dist((e.x, e.y), (tank.x, tank.y)) <= 16.0 * ts
+                });
+                if !shooter_seen {
+                    blind_hit.insert(tank.id);
+                }
+            }
+        }
+        let alive: BTreeSet<u32> = observation.owned.iter().map(|u| u.id).collect();
+        memory.tank_hp.retain(|id, _| alive.contains(id));
+        for id in &blind_hit {
+            memory
+                .blind
+                .insert(*id, tick + (params.at_blind * TICK_HZ) as u32);
+        }
+        memory.blind.retain(|id, until| *until > tick && alive.contains(id));
+    }
+    let mut at_counts = [0u32; 4];
     let enemies: Vec<&AiEntitySummary> = observation
         .visible_enemies
         .iter()
@@ -729,6 +816,11 @@ pub(crate) fn plan(
             && eligible(unit.id)
     }) {
         let pos = (unit.x, unit.y);
+        if let Some((choice, counter)) = at_counter(&ctx, unit, &enemies) {
+            at_counts[counter] += 1;
+            decisions.push((unit.id, Some(choice)));
+            continue;
+        }
         let contact: Vec<&AiEntitySummary> = enemies
             .iter()
             .copied()
@@ -821,6 +913,9 @@ pub(crate) fn plan(
         decisions.push((unit.id, decide(&ctx, unit, &contact, &mut assigned)));
     }
     let mut plan = Plan::default();
+    for (i, n) in at_counts.iter().enumerate() {
+        memory.at_counts[i] += n;
+    }
     for id in &retreating {
         // Held until now: its retreat order may have been stripped, so it gets it back.
         if memory.held.remove(id).is_some() {
@@ -891,6 +986,80 @@ pub(crate) fn plan(
 
 /// One unit's tactic: `None` leaves it to its other orders; `Some((mode, None))` keeps it held on
 /// its current order.
+/// The AT gun counter (`atdodge`, `atblind`, `athunt`) for one own unit: its tactic and order,
+/// and which counter it is (0 back out, 1 blind backing, 2 shell the gun, 3 hunt).
+fn at_counter(
+    ctx: &Ctx<'_>,
+    unit: &AiEntitySummary,
+    enemies: &[&AiEntitySummary],
+) -> Option<((Mode, Option<Order>), usize)> {
+    let params = ctx.params;
+    let ts = ctx.ts;
+    let pos = (unit.x, unit.y);
+    if unit.kind == EntityKind::Tank && params.at_dodge > 0.0 {
+        let own_still = still_ticks(ctx.memory, unit.id, ctx.observation.tick);
+        let reach_now = reach(unit.kind, EntityKind::AntiTankGun, own_still);
+        let gun = ctx
+            .memory
+            .guns
+            .iter()
+            .map(|(id, (at, _))| (*id, *at, dist(pos, *at)))
+            .filter(|(_, _, d)| *d <= (22.0 + params.at_dodge) * ts)
+            .min_by(|a, b| a.2.total_cmp(&b.2));
+        if let Some((id, at, d)) = gun {
+            let visible = enemies.iter().any(|e| e.id == id);
+            let charge = visible && params.at_charge > 0.0 && {
+                let own = ctx
+                    .own_tanks
+                    .iter()
+                    .filter(|tank| dist(**tank, pos) <= 12.0 * ts)
+                    .count() as f32;
+                let threats = enemies
+                    .iter()
+                    .filter(|e| {
+                        matches!(e.kind, EntityKind::AntiTankGun | EntityKind::Tank)
+                            && dist((e.x, e.y), at) <= 12.0 * ts
+                    })
+                    .count() as f32;
+                own >= threats + params.at_charge
+            };
+            if visible && (charge || d <= reach_now * ts) {
+                let order = (unit.target_id != Some(id)).then_some(Order::Attack(id));
+                return Some(((Mode::Focus, order), 2));
+            }
+            let point = ctx.away(pos, at, REVERSE_HOP_TILES, 0.0);
+            // Kite mode: the tracker then reads the reverse hop as the hull still facing the gun.
+            return Some(((Mode::Kite, Some(Order::Move(point.0, point.1))), 0));
+        }
+    }
+    if unit.kind == EntityKind::Tank && params.at_blind > 0.0 && ctx.memory.blind.contains_key(&unit.id) {
+        // The shooter is out of sight, most likely on the enemy side: back toward home, 6 tiles
+        // a hop (a gun reaches 22, a Tank sees 9).
+        let enemy_side = (2.0 * pos.0 - ctx.home.0, 2.0 * pos.1 - ctx.home.1);
+        let point = ctx.away(pos, enemy_side, 6.0, 0.0);
+        return Some(((Mode::Avoid, Some(Order::Move(point.0, point.1))), 1));
+    }
+    if unit.kind == EntityKind::Rifleman && params.at_hunt > 0.0 {
+        let gun = enemies
+            .iter()
+            .filter(|e| {
+                e.kind == EntityKind::AntiTankGun
+                    && dist(pos, (e.x, e.y)) <= params.at_hunt * ts
+                    && !enemies.iter().any(|tank| {
+                        tank.kind == EntityKind::Tank
+                            && dist((tank.x, tank.y), (e.x, e.y))
+                                <= (ctx.enemy_reach(tank, unit.kind) + params.avoid_margin) * ts
+                    })
+            })
+            .min_by(|a, b| dist(pos, (a.x, a.y)).total_cmp(&dist(pos, (b.x, b.y))));
+        if let Some(gun) = gun {
+            let order = (unit.target_id != Some(gun.id)).then_some(Order::Attack(gun.id));
+            return Some(((Mode::Focus, order), 3));
+        }
+    }
+    None
+}
+
 fn decide(
     ctx: &Ctx<'_>,
     unit: &AiEntitySummary,
