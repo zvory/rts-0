@@ -1,6 +1,6 @@
 # Phase 1: Movement Squads
 
-Status: not started (rewritten 2026-12-17; the old registry phase moved to the backlog in plan.md)
+Status: step 2 (`ctlnat`) measured 2026-12-17, see Results; paused for a decision
 
 ## Goal
 
@@ -154,3 +154,63 @@ Give Phase 2:
 - the capped army wait;
 - scores and Tank losses;
 - what is left of the budget for fights.
+
+## Results (2026-12-17)
+
+**Built** (local `cb6ca9190`, bench v222, all off):
+- `jeff_v1_1/squad.rs`: squad lines through posts, seats worked out the game's way.
+- `ctlnat`.
+- The trace label `stations`, split out of `natural`.
+
+**Slot prediction.** In the lab test (`squad/tests.rs`), Riflemen were sent with one line on Open
+Basin, Crossroads and Chokes:
+- 33 of 33 went to the post `line` predicted for them;
+- 4 stopped one tile off, where the game moved a blocked tile.
+
+**Identity.** With `ctlnat` off, v222 replays v221 on 2 games (`runs/IDn` against `runs/N221`).
+
+**Mechanism.** 8 traced games: Chokes s6/s8 and Crossroads s10/s12, both sides.
+
+- **No limit** (`runs/MN1` against the traced part of `N221`, minutes 6-12):
+
+  | | `ctlnat` off | `ctlnat` on |
+  |---|---|---|
+  | army commands received | 292/min | 266/min |
+  | natural plus stations | 25/min (17 from the stations) | 23/min |
+  | natural support line | about 8/min | 6/min |
+  | score | 0.875 | 0.875 |
+  | Tank losses | 5.4 | 3.8 |
+
+  The no-limit queue had already merged the natural's repeats: the 175 a minute uncapped
+  (`runs/tU`, no queue) is 25 after the queue. So `ctlnat` frees almost nothing.
+- **Capped** (`runs/CM1` against C7 on the same 8 games):
+  - sends 184 -> 185 a minute, at the cap either way;
+  - score 0.938 -> 0.625 (-0.31 ± 0.16 on 8 games);
+  - Tank losses 5.8 -> 8.6.
+
+  This does not meet the stop rule's 40 freed a minute. Not adopted.
+
+**What is left after the no-limit queue.** In the 8 traced games, Jeff's received commands come to
+307 a minute (meter mean 307 APM), carrying 546 unit orders a minute. Of those unit orders, 47%
+(256) are replaced by a different order within 3 s.
+
+| Source | Unit orders/min | Replaced within 3 s |
+|---|---|---|
+| matchup Tank aims (`PointTanks`) | 25 | 63% |
+| matchup Tank Holds | 20 | 68% |
+| matchup Tank Attacks | 11 | 87% |
+| local defence Rifleman Moves | 16 | 76% |
+| Tank micro Tank Moves | 9 | 81% |
+| Tank micro Scout Car Moves | 8 | 92% |
+| frontal Tank attack-moves | 26 | 41% |
+| frontal Rifleman lines | 20 | 59% |
+| fight sources together (matchup, tankmicro, pfpack) | 295 | 47% (139) |
+
+**Reading.** The plan's movement numbers came from `runs/tU` (uncapped, no queue). After the no-limit
+queue, Jeff's waste is not repeats, which the queue already merges. It is orders overturned within
+seconds:
+- systems taking units from each other;
+- fight micro switching a Tank between hold, aim and attack.
+
+Squad lines do not touch that. One owner per unit and a dwell on fight modes do, which is Phase 2's
+design.
