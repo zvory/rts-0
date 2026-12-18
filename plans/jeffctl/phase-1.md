@@ -214,3 +214,22 @@ seconds:
 
 Squad lines do not touch that. One owner per unit and a dwell on fight modes do, which is Phase 2's
 design.
+
+**Baselines on v221** (newest main 04c7568ab, finished 2026-12-17):
+
+| Map | No limit (`N221`) | Capped (`sub/b221`) | Uncapped |
+|---|---|---|---|
+| Chokes | 0.917 | 0.733 | 0.967 (U7-9; v221 replays them) |
+| Crossroads | 0.767 | 0.750 | 0.883 (U7-9) |
+| Doppelganger | 0.750 | 0.667 | **0.400** (`U221`, W2 D20 L8) |
+| All 90 | 0.811 | 0.717 | 0.750 |
+
+- Uncapped Jeff regressed on Doppelganger with the new main's Tank Trap changes (#2232, #2233).
+  On v211 it was W12 D18 L0. It now loses 10.0 Tanks in minutes 6-12, 8.3 of them 70+ tiles
+  forward, against 4.8 (3.0 forward) capped. Paired against capped on those 30 games:
+  -0.267 ± 0.062.
+- Live Jeff plays uncapped, so this is a regression in the shipped bot, not only a bench effect.
+- On the current build the cap gap on the 90 is -0.033. It is all on Chokes and Crossroads:
+  -0.183 over those 60 games, while Doppelganger favours the capped build.
+- From here on, the gap set for squad orders is Chokes and Crossroads, until uncapped Doppelganger
+  is fixed.
