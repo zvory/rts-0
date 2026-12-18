@@ -125,6 +125,18 @@ pub(crate) struct Params {
     /// An avoiding unit stays when at least this many own Panzerfausts are within `near` tiles
     /// of it: it screens them while they hit the Tank (0 = off).
     pub(crate) pzf_screen: u32,
+    /// `bare`: the own-Tank screen and building-defence exceptions to avoid hold only while an
+    /// enemy this unit can hurt (infantry, an AT gun crew, a worker) is within this many tiles
+    /// (0 = off). Over 32 battery games vs Pressure and Eco AI (2026-12-18) 14 Riflemen a game died
+    /// to Tanks with no enemy infantry within 8 tiles, 10 of them walking beside an own Tank: a
+    /// Rifleman does 1 HP a hit to a Tank, so those deaths bought nothing.
+    pub(crate) bare: f32,
+    /// `pfsnipe`: a Tank shells the nearest enemy Panzerfaust within this many tiles and in its
+    /// current reach before anything else (0 = off). One shell (60) kills a Panzerfaust (45 HP);
+    /// over 32 battery games vs Pressure and Eco AI (2026-12-18) 3-6 Panzerfausts killed 1.4 Jeff
+    /// Tanks a game from 5.4 tiles while the Tank's focus was on an enemy Tank (75% of their hits),
+    /// with every own Rifleman behind the Tank (95%).
+    pub(crate) pf_snipe: f32,
     /// Focus slack applies to soft targets that outrange infantry too (off: infantry steps past
     /// its reach only toward targets it outranges or matches; lab and in-game neutral).
     pub(crate) slack_outranged: bool,
@@ -220,6 +232,8 @@ impl Default for Params {
             facing_focus: true,
             face: 16.0,
             pzf_screen: 0,
+            bare: 0.0,
+            pf_snipe: 0.0,
             slack_outranged: true,
             siege: 0.0,
             pull_tank: 0.0,
@@ -313,6 +327,8 @@ impl Params {
                 "ff" => params.facing_focus = flag,
                 "face" => params.face = number,
                 "nearp" => params.pzf_screen = number as u32,
+                "bare" => params.bare = number,
+                "pfsnipe" => params.pf_snipe = number,
                 "fso" => params.slack_outranged = flag,
                 "siege" => params.siege = number,
                 "pullt" => params.pull_tank = number,
@@ -979,6 +995,16 @@ fn decide(
             .count()
             >= params.pzf_screen as usize;
     let free_scout = params.scout_free && unit.kind == EntityKind::ScoutCar;
+    // `bare`: with nothing this unit can hurt close by, no screen or defence keeps it in a
+    // Tank's reach.
+    let bare = params.bare > 0.0
+        && !ctx.observation.visible_enemies.iter().any(|enemy| {
+            enemy.hp > 0
+                && (infantry(enemy.kind)
+                    || matches!(enemy.kind, EntityKind::AntiTankGun | EntityKind::Worker))
+                && d(enemy) <= params.bare * ts
+        });
+    let defending = defending && !bare;
     if params.avoid && (free_scout || (!defending && !pzf_screened)) {
         let danger: Vec<&&AiEntitySummary> = contact
             .iter()
@@ -1000,6 +1026,7 @@ fn decide(
             let threat = (enemy.x, enemy.y);
             wary = params.avoid_hold > 0.0
                 && (free_scout
+                    || bare
                     || !((params.support > 0.0
                         && ctx.own_tanks.iter().any(|tank| {
                             dist(*tank, pos) <= 10.0 * ts
@@ -1023,7 +1050,7 @@ fn decide(
                         .own_tanks
                         .iter()
                         .any(|tank| dist(*tank, pos) <= params.near * ts));
-            if free_scout || !screened {
+            if free_scout || bare || !screened {
                 let (sx, sy, n) = danger.iter().fold((0.0, 0.0, 0.0), |acc, enemy| {
                     (acc.0 + enemy.x, acc.1 + enemy.y, acc.2 + 1.0)
                 });
@@ -1072,6 +1099,28 @@ fn decide(
                 let point = ctx.away(pos, centroid, REVERSE_HOP_TILES, 0.0);
                 return Some((Mode::Pull, Some(Order::Move(point.0, point.1))));
             }
+        }
+    }
+
+    // `pfsnipe`: a Tank shells a Panzerfaust closing on it before the Tank it duels.
+    if params.pf_snipe > 0.0 && unit.kind == EntityKind::Tank {
+        let pzf = contact
+            .iter()
+            .filter(|enemy| {
+                enemy.kind == EntityKind::Panzerfaust
+                    && enemy.hp > 0
+                    && d(enemy) <= params.pf_snipe * ts
+                    && d(enemy) <= reach(unit.kind, enemy.kind, own_still) * ts
+                    && assigned.get(&enemy.id).copied().unwrap_or(0.0) < enemy.hp as f32
+            })
+            .min_by(|a, b| d(a).total_cmp(&d(b)));
+        if let Some(pzf) = pzf {
+            // Booked dead: the next Tank takes the next one.
+            *assigned.entry(pzf.id).or_default() += pzf.hp as f32;
+            if unit.target_id == Some(pzf.id) {
+                return Some((Mode::Focus, None));
+            }
+            return Some((Mode::Focus, Some(Order::Attack(pzf.id))));
         }
     }
 
