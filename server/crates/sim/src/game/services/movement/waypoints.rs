@@ -18,9 +18,8 @@ use super::car_drive::{
     barrage_maneuver_target, barrage_pose_ready, plan_barrage_maneuver, plan_scout_car_motion,
 };
 use super::pivot_drive::{
-    angle_delta, close_nudge_hull_axis_motion, distance_between, normalize_angle,
-    pivot_drive_intent, pivot_drive_speed_scale, rotate_toward, vehicle_body_turn_rate,
-    vehicle_traffic_adjustment,
+    angle_delta, close_nudge_hull_axis_motion, distance_between, hull_turn_rate, normalize_angle,
+    pivot_drive_intent, pivot_drive_speed_scale, rotate_toward, vehicle_traffic_adjustment,
 };
 use super::standability::{
     footing_profile, requires_weapon_setup, unit_static_standable, FootingProfile,
@@ -135,8 +134,17 @@ pub(super) fn advance_moving_units(
         let on_wire = wire_tiles
             .get(&map.tile_of(x, y))
             .is_some_and(|id| entities.get(*id).is_some_and(|wire| wire.hp > 0));
-        let mut speed =
-            super::speed::movement_speed(map, entities, players, spatial, &motion_entity, on_wire);
+        let trap_multiplier =
+            super::speed::tank_trap_multiplier(map, entities, spatial, &motion_entity);
+        let mut speed = super::speed::movement_speed(
+            map,
+            entities,
+            players,
+            spatial,
+            &motion_entity,
+            on_wire,
+            trap_multiplier,
+        );
         let directional_multiplier =
             |direction| map.elevation_movement_multiplier_at(x, y, direction);
         let directional_speed =
@@ -207,7 +215,7 @@ pub(super) fn advance_moving_units(
                         let rotated = rotate_toward(
                             e.facing(),
                             intent.desired_facing,
-                            vehicle_body_turn_rate(kind) * e.tank_turn_multiplier(),
+                            hull_turn_rate(e, trap_multiplier),
                         );
                         if rotated.is_finite() {
                             let error = angle_delta(rotated, intent.desired_facing).abs();
