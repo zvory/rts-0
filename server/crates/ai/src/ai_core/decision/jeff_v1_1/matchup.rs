@@ -149,9 +149,10 @@ pub(crate) struct Params {
     /// Tanks within 12 tiles of it outnumber the guns and enemy Tanks within 12 tiles of the gun by
     /// at least this many (0 = never charge). A gun has 45 HP: one Tank shell kills it.
     pub(crate) at_charge: f32,
-    /// `atblind`: a Tank that loses at least 60 HP between decisions with no visible enemy that
-    /// could have hit it (Tank, AT gun or Panzerfaust within 16 tiles) while parked (idle) backs
-    /// toward home for this many seconds (0 = off).
+    /// `atblind`: a parked (idle) Tank that loses at least 60 HP between decisions with no visible
+    /// enemy it could fight back (a Tank within 15 tiles, a Panzerfaust within 7) backs away from the
+    /// nearest AT gun seen lately, else toward home, for this many seconds (0 = off). In tomis's AT
+    /// gun games this matches 30 of 102 gun hits on Jeff's Tanks (59 hits came while idle).
     pub(crate) at_blind: f32,
     /// `athunt`: Riflemen within this many tiles of a visible enemy AT gun that no enemy Tank
     /// covers attack it (a gun cannot hurt infantry much) (0 = off).
@@ -712,13 +713,17 @@ pub(crate) fn plan(
             let before = memory.tank_hp.insert(tank.id, tank.hp).unwrap_or(tank.hp);
             // Only a parked Tank: one that is driving or shooting is already doing something.
             if params.at_blind > 0.0 && before >= tank.hp + 60 && tank.state == AiEntityState::Idle {
+                // A visible enemy it can fight back: a Tank in cannon reach or a Panzerfaust close by.
+                // A visible AT gun does not count: at 15-22 tiles it outranges a parked Tank.
                 let shooter_seen = observation.visible_enemies.iter().any(|e| {
                     e.hp > 0
-                        && matches!(
-                            e.kind,
-                            EntityKind::Tank | EntityKind::AntiTankGun | EntityKind::Panzerfaust
-                        )
-                        && dist((e.x, e.y), (tank.x, tank.y)) <= 16.0 * ts
+                        && match e.kind {
+                            EntityKind::Tank => dist((e.x, e.y), (tank.x, tank.y)) <= 15.0 * ts,
+                            EntityKind::Panzerfaust => {
+                                dist((e.x, e.y), (tank.x, tank.y)) <= 7.0 * ts
+                            }
+                            _ => false,
+                        }
                 });
                 if !shooter_seen {
                     blind_hit.insert(tank.id);
@@ -1033,10 +1038,18 @@ fn at_counter(
         }
     }
     if unit.kind == EntityKind::Tank && params.at_blind > 0.0 && ctx.memory.blind.contains_key(&unit.id) {
-        // The shooter is out of sight, most likely on the enemy side: back toward home, 6 tiles
-        // a hop (a gun reaches 22, a Tank sees 9).
+        // Away from the nearest AT gun seen lately, else toward home (the shooter is most likely
+        // on the enemy side), 6 tiles a hop: a gun reaches 22, a Tank sees 9.
         let enemy_side = (2.0 * pos.0 - ctx.home.0, 2.0 * pos.1 - ctx.home.1);
-        let point = ctx.away(pos, enemy_side, 6.0, 0.0);
+        let threat = ctx
+            .memory
+            .guns
+            .values()
+            .map(|(at, _)| *at)
+            .filter(|at| dist(*at, pos) <= 26.0 * ts)
+            .min_by(|a, b| dist(*a, pos).total_cmp(&dist(*b, pos)))
+            .unwrap_or(enemy_side);
+        let point = ctx.away(pos, threat, 6.0, 0.3);
         return Some(((Mode::Avoid, Some(Order::Move(point.0, point.1))), 1));
     }
     if unit.kind == EntityKind::Rifleman && params.at_hunt > 0.0 {
