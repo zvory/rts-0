@@ -21,6 +21,10 @@
 //! - **Holding** (`athold`, off): with an enemy Tank near, a gun packs up or keeps walking only if
 //!   the Tank will shoot other things first, the gun can get out of its reach in time, and the
 //!   battery has nothing it can kill now or soon. Otherwise it stays set up, or stops and sets up.
+//! - **Tank lead** (`atlead`, off): no Steelworks while Jeff has `atlead` more Tanks than the most
+//!   enemy Tanks seen together in the last 90 s. Against Pressure AI on Wald des Todes the battery's
+//!   Steelworks went up at 6:35 with Jeff 6 Tanks to 1, pushed the third Depot from 7:10 to 7:54,
+//!   and Pressure rebuilt from 1,655 army at 8:00 instead of falling at 10:27.
 
 use super::nat_guns::{descend, enemy_start};
 use super::*;
@@ -122,6 +126,17 @@ fn soon_tiles() -> f32 {
 fn safe_ticks() -> u32 {
     (param("atsafe", 15.0).max(0.0) * config::TICK_HZ as f32) as u32
 }
+/// `atlead` (testing, 0 = off): the Tank lead over the enemy that holds back the Steelworks.
+fn lead_gate() -> usize {
+    param("atlead", 0.0).max(0.0) as usize
+}
+
+/// Whether Jeff is far enough ahead on Tanks (`atlead`) that the battery's spend would only slow
+/// him down: his finished Tanks against the most enemy Tanks seen together lately.
+fn tank_lead(observation: &AiObservation, memory: &AiDecisionMemory) -> bool {
+    let lead = lead_gate();
+    lead > 0 && own_tanks(observation) >= memory.recent_enemy_tanks() + lead
+}
 
 pub(in crate::ai_core::decision) fn active(profile_id: &str) -> bool {
     is_jeff_v1_1(profile_id) && param("atbat", 0.0) > 0.0
@@ -182,6 +197,9 @@ pub(in crate::ai_core::decision) struct AtGunsMemory {
     last_seen: BTreeMap<u32, (i32, i32)>,
     stands: u32,
     holds: u32,
+    /// `atlead`: decisions the Steelworks was held back for the Tank lead, and the last one.
+    lead_held: u32,
+    lead_held_at: Option<u32>,
 }
 
 impl AtGunsMemory {
@@ -209,6 +227,7 @@ pub(in crate::ai_core::decision) fn wants_works(
     if !active(profile_id)
         || facts.building_count(EntityKind::Steelworks) > 0
         || !armed(observation, facts, memory)
+        || tank_lead(observation, memory)
     {
         return false;
     }
@@ -731,6 +750,16 @@ pub(in crate::ai_core::decision) fn finish(
             .retain_mut(|command| super::matchup::strip(command, &held));
     }
     decision.commands.extend(commands);
+    if state.tank_seen.is_some()
+        && !observation
+            .owned
+            .iter()
+            .any(|b| b.kind == EntityKind::Steelworks)
+        && tank_lead(observation, memory)
+    {
+        state.lead_held += 1;
+        state.lead_held_at = Some(tick);
+    }
     state.last_seen = tanks_seen
         .iter()
         .map(|t| (t.id, (t.x as i32, t.y as i32)))
@@ -738,7 +767,7 @@ pub(in crate::ai_core::decision) fn finish(
     decision.trace.notes.insert(
         0,
         format!(
-            "atbat tank_seen={} centre={} guns={} set={} q={} adopted={} lost={} turns={} resets={} moves={} stands={} holds={}",
+            "atbat tank_seen={} centre={} guns={} set={} q={} adopted={} lost={} turns={} resets={} moves={} stands={} holds={} tanks={}/{} lheld={}@{}",
             state.tank_seen.map_or("-".to_string(), |t| t.to_string()),
             state.centre.map_or("-".to_string(), |c| format!(
                 "{:.0},{:.0}",
@@ -755,6 +784,10 @@ pub(in crate::ai_core::decision) fn finish(
             state.moves,
             state.stands,
             state.holds,
+            own_tanks(observation),
+            memory.recent_enemy_tanks(),
+            state.lead_held,
+            state.lead_held_at.map_or("-".to_string(), |t| t.to_string()),
         ),
     );
     memory.jeff_v1_1.at_guns = state;
