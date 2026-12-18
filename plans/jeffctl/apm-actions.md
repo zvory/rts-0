@@ -499,3 +499,59 @@ the usual false gain on the one-per-opening set.
 
 Side note: the trap change alone lifts the plain cap on those 26 Doppelganger games from 0.538 to
 0.654. Doppelganger baselines from before c3a46d57a are stale.
+
+## 16. Why capped Tanks die, and a near-free savings bundle (2026-12-17)
+
+**Where capped Tanks lose (90 gap games, minutes 6-12; new tools in fight-bench-fourth/tools:
+leash, escortlead, pfcover, tankconc, tankface, deathord, outnum, ttk, sametile, tankshare,
+sendbreak, diverge2, mechq).** Uncapped U7-9 vs capped C7-9 (33/10s), with the no-limit queue
+NQ24 and the budget runs R240/R275/W22 for reference:
+
+- Tank orders are not the problem. Goals of pushing Tanks lie as far ahead of the Tank group
+  capped as uncapped (running ahead 15.7% vs 18.0% of Tank-seconds); Tank order ages match the
+  no-limit queue (p50 3.2 vs 3.1 s), which loses no more Tanks than uncapped.
+- Escort: fewer Riflemen/Panzerfausts stay with the pushing Tanks capped, but neither tracks
+  the losses: Panzerfausts kill almost no enemy Tanks (0.02-0.21/game) and are as rare beside a
+  dying Jeff Tank either way; the no-limit queue has half the uncapped rifle screen and the same
+  Tank losses.
+- Fights: Jeff is rarely outnumbered vs Pressure (about 5.5 Tanks to 1.5 within 10 tiles, 2-6%
+  of contact time outnumbered). Time-to-kill once in range is the same (3.5-3.9 s). Capped Jeff
+  has more local duels (contact time 139 vs 105 Tank-s/game; no-limit 93) at a worse exchange
+  (2.3 vs 3.6 kills per loss), and its dying Tanks have fewer Tanks near (1.8 vs 2.6 within 6).
+- In contact, capped Tanks hold less (37% vs 58%; no-limit 46%) and drive more (Move 12% vs 7%,
+  Moves older than 5 s 5% vs 1%). The extra deaths spread over every order kind (Hold, Attack,
+  aim, Move each +0.5-0.8/game). No single order type or source: budget everywhere.
+- The Eco session found the same on Eco (outnumbered entries 64% vs 41% of fight-seconds there).
+
+**Waste left in capped sends (181/min):** same-tile one-infantry re-aims 8/min (+3 vehicle),
+small goal shifts ~20/min, aims to the same point for several Tanks 4.9/min (but given one
+Tank at a time ~2 s apart, so nothing waits together to merge), Train 12.6/min, Scout Car route
+11.2/min. Most capped sends really change something.
+
+**Bundle (v221 = v220 + newest main 04c7568ab + `apmtile`/`apmaimgrp`, both off; local
+354bafe9c).** `apmtile=1`: drop a one-infantry move/attack-move into the same tile as its last
+(the game puts an infantry goal on the clicked tile's centre: the re-send only restarts the
+path). With `apmthere=1.5`. Mechanism (4 games, MT1 vs IDt): 38 more re-sends dropped a minute,
+sends 183 -> 153/min; `apmaimgrp` merged nothing (dropped). Identity: v221 off replays C7 on
+Chokes/Crossroads; Doppelganger changes from ~6:10 (trap changes #2232/#2233), new baseline
+`runs/B221` (30 games). Outcome run `runs/TB` (90 games) vs c90 + B221: see below.
+
+**Outcome: rejected.** `runs/TB` (`apmthere=1.5,apmtile=1`) vs plain cap (C7-9 for Chokes and
+Crossroads, `runs/B221` for Doppelganger) on all 90 games: 0.717 -> 0.644, **-0.072 ± 0.048**;
+Chokes -0.017 ± 0.091, Crossroads -0.117 ± 0.095, Doppelganger -0.083 ± 0.064. Jeff Tanks lost
+minutes 6-12 5.76 -> 6.13. On Doppelganger (same build both sides) the bundle dropped 63 more
+re-sends a minute (kept 11.9 -> 75.0), sends 185 -> 173/min, and waits fell only a little (Tank
+orders away from fights 1.22 -> 0.94 s, other army orders 3.36 -> 3.00 s). Second time that
+dropping re-sends to units already on their point costs games (see `apmthere` in section 8):
+those re-sends do work (restart a stuck path, pull back a unit that drifted), so they are not
+free budget. An early look at 38 games (+0.079) was wrong; only the full run counts.
+
+New main 04c7568ab also moved the plain cap on Doppelganger: C220 0.654 (26 games) -> B221 0.667
+(30); uncapped Doppelganger was 0.700 on v211 (not re-run on the new main).
+
+**State after section 16:** every queue-side lever is spent at 33/10s: reorders (Tank slots,
+aims first, infantry fight first, reserves), drops (stale, aims, near-repeats, same-tile,
+already-there) and merges (lines) are all neutral or worse; only more budget has ever helped
+(275: +0.133, 240: +0.067 on these games). What is left is the decision side: fewer per-unit
+orders by design (squad orders, `plans/jeffctl` phases 1-3) or tactics that need fewer orders
+under the cap.
