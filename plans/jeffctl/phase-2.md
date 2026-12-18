@@ -1,99 +1,97 @@
-# Phase 2 — Movement Through Squads
+# Phase 2: Tank Fight Squads
 
-Status: not started
+Status: not started (rewritten 2026-12-17; the old movement phase is now Phase 1)
 
 ## Goal
 
-Army movement fits its share of the budget (Phase 0's split: 70 commands a minute, 11 a 10-second
-window, in minutes 7-16, after the queue) without deciding worse with no limit.
+Tank fight orders fit 45 commands a minute received with no limit (uncapped today: about 74 from
+the matchup micro and Tank facing). Capped Tanks should fight as uncapped ones do:
+- Tank losses in minutes 6-12 on the gap set fall from 6.5 a game halfway or more toward
+  uncapped's 3.7;
+- the exchange rate (2.3 against 3.6 kills per loss) and contact time recover with them.
 
-Systems stop ordering units. They set their squad's goal, and the squad layer decides when one
-command goes out. The upper bound says this can fit: one command per source every 5 s is about 116
-a minute, all sources together.
+## Why Tanks
+
+- Tank losses are the measured cost of the cap.
+- Tank commands are the costliest per unit: about 190 a minute uncapped for 6-8 Tanks.
+- The matchup micro's Tank orders churn. Uncapped, its Holds, aims and Attacks are replaced within
+  3 s 50%, 87% and 83% of the time. Under the cap, its Tank Holds fall from 21 to 4 a minute, and
+  Tanks in contact hold 37% of the time instead of 58%.
+- The push and the matchup take Tanks from each other about 37 times a minute, the largest take-over
+  pair.
+- Caveat: the no-limit queue holds 46% and loses no extra Tanks, so holding alone does not explain
+  the losses. The lab and the mechanism runs must show what the squads change.
 
 ## Touch Points
 
-- **New:** `jeff_v1_1/army.rs` (goals and events) and `jeff_v1_1/army/line.rs`. The padded
-  formation line moves out of the queue into the squad layer: it is the `apmpad` construction in
-  `live/jeff_apm.rs`, exact slots with up to 64 units a command.
-- **Push:**
-  - `frontal.rs` (`issue_frontal_wave`);
-  - `jeff_v1_1/push.rs` and `push/march.rs` (formation re-issue, assembly);
-  - `jeff_v1_1/mass_push.rs`;
-  - `jeff_v1_1/tank_pause.rs`.
-- **Pack:** `jeff_v1_1/faust_pack.rs` and `faust_pack/safe.rs`.
-- **Defence and staging:**
-  - `decision/mod.rs` (`localdef`, `natural`);
-  - `steps::stage_home_defense` (`homestage`);
-  - `later_bases::issue_guard_orders` (`laterguard`);
-  - `jeff_v1_1/stations.rs`;
-  - convoy.
-- **Existing keep rules to retire as squads take over:** `jeff_v1_1/order_keep.rs` and
-  `squad_keep.rs` (`sqkeep`, off).
+- `jeff_v1_1/matchup.rs` and `matchup/live.rs`: `finish`, `strip`, the stand and focus tactics and
+  `Params`.
+- `tank_micro.rs` (`PointTanks`, facing) and `jeff_v1_1/home_duel.rs` (`homeduel`).
+- The push and frontal senders from Phase 1, which yield fight-squad Tanks.
+- The sim's `commands/tank_point.rs` `heading()`: every Tank in one aim gets the same facing, from
+  the Tanks' centre to the point.
+- `server/crates/ai/src/bin/ai-engage-lab.rs`: add commands per fight, and an optional APM cap
+  through the live queue (`live/jeff_apm.rs`).
 
 ## Design
 
-A **goal** has:
-- an anchor;
-- a shape: a blob, a rank line, or explicit slots;
-- an order kind: Move or AttackMove;
-- a tolerance: `max(tol_min, rel × distance to the anchor)`, capped at `tol_max`, set per role. A
-  far march tolerates more than a line in contact.
+**A contact group** is Jeff's Tanks within reach of enemy Tanks, and of one another. It is one
+squad, owned by the matchup micro while contact lasts. The push, frontal, Tank facing and staging
+may not re-order its members: this is the one new ownership rule.
 
-**Events** that send one command for the whole squad:
-- **Goal moved** past the tolerance.
-- **Members changed.** Joiners get the current order in one command, and the others get nothing.
-- **Arrival.** Most of the squad stands in its slot band, and the goal differs from where it stands
-  by more than a small amount.
-- **Fight edge.** Contact starts or ends within the squad's radius; Phase 3 owns what happens next.
-- **Stuck.** A unit off its slot and not moving for `stuck` ticks is sent again on its own.
-- **Refresh**, at most once every `refresh` ticks, as a safety net.
+**Modes**, kept for at least `ctldwell` ticks unless an emergency exit fires (a Tank below
+`ctlhp`, or the strength ratio crossing `ctlback`):
+- **Stand:** one Hold for the squad, plus one shared `PointTanks` when the squad's facing is off by
+  more than `ctlface` degrees from the threat.
+- **Focus:** targets shared out as today's `focus` does. Each target gets one Attack carrying every
+  Tank on it, kept until it dies or leaves reach.
+- **Advance:** one AttackMove toward the enemy.
+- **Back:** one Move to the squad's last safe anchor.
 
-**Shapes:**
-- A blob gets one AttackMove or Move to the anchor.
-- Slots get one padded FormationMove, so every unit lands exactly on its own slot.
+**Mode changes happen on fight events:**
+- a new enemy Tank in contact;
+- the focus target dead;
+- the ratio crossing a threshold;
+- contact ending, when the members go back to their Phase 1 squad as joiners.
 
-The pack becomes a sub-squad of the push. Its slots are fixed relative to the push's goal, so it
-re-slots on push events, not on Tank drift (today its slot jumps 2-4 tiles every ~4 s while the push
-walks).
-
-**Switches**, one role family each, in this order:
-1. `ctlpush`: frontal wave, march, mass push and Tank pause.
-2. `ctlpack`.
-3. `ctldef`: local defence, home and natural staging, later-base guards, stations and convoy.
+**Exceptions** come from `ctlex` commands per squad per 10 s. Pulling a wounded Tank back is the
+main one.
 
 ## Steps
 
-1. Build goals, events and the line command in `army.rs`, with no callers. Unit-test the event rules
-   on synthetic squads.
-2. Move one family at a time, behind its switch. After each, check:
-   - 24 traced no-limit games: demand by role after the queue, and `squadsim.mjs` per role;
-   - `lossmin.mjs`;
-   - a no-limit win-rate screen (240 games, seeds 5-9) only once the demand target and losses look
-     right.
-3. Run all three together: the no-limit screen first, then the capped check against Phase 0's gap.
+1. **Lab.**
+   - Add the command count and the cap to `ai-engage-lab`.
+   - Score today's per-unit micro against the squad modes in Tank against Tank (2v2, 4v4, 6v4) and in
+     mixed armies (Tanks and Riflemen against Tanks, Riflemen and Panzerfausts). Score each with no
+     limit and at 33 per 10 s: fight value and commands per fight.
+   - Tune `ctldwell`, `ctlface` and `ctlex` there.
+2. **Games behind `ctltank`.** The test protocol in plan.md. Measure:
+   - Tank orders a minute by kind, and churn within 3 s;
+   - Hold share in contact and contact time (`tankconc.mjs`, `tankface.mjs`);
+   - kills per loss, time to kill (`ttk.mjs`) and orders at death (`deathord.mjs`);
+   - Tank losses in minutes 6-12.
 
 ## Exit Criteria
 
-- **Demand:** army movement (push, defence, scout and special roles) is at most 70 commands a minute
-  in minutes 7-16 of Eco and Pressure (Phase 0: 227 received, 55 at one command per source per 2 s),
-  after the queue.
-- **No-limit win rate:** at least the Phase 1 result − 0.02 (240 fresh-seed games).
-- **Army lost** per 2-minute band is no worse than Phase 1's no-limit runs.
-- **Stop rule:** if movement squads cost more than −0.02 with no limit, and one round of fixes does
-  not recover it, stop and report.
+- **Lab:** with no limit, squad modes keep at least 95% of today's fight value in every listed
+  matchup. At 33 per 10 s they beat today's micro.
+- **Demand:** Tank fight orders are 45 or fewer a minute received with no limit.
+- **Outcome:** capped Tank losses in minutes 6-12 are 5.1 or fewer a game on the 90. The capped score
+  beats the Phase 1 result, and the no-limit score is within one standard error of it.
+- **Stop rule:** a matchup below 95% keeps per-unit Tank micro, with its orders first in the existing
+  Tank class.
 
 ## Check by Eye
 
-- The push still advances anchor to anchor, and still pulls back when outweighed.
-- The pack still screens the push and still charges.
-- Local defence still meets a raid at the right base.
-- Riflemen still hold their stations and lines.
+- Tanks still stop and fire at full range against Tanks, and turn together to face a new enemy Tank.
+- An outweighed Tank group still steps back, and a wounded Tank still leaves.
+- After contact, Tanks rejoin the push instead of standing where the fight ended.
 
 ## Handoff
 
 Give Phase 3:
-- which families moved and under which switches;
-- the tolerances;
-- the demand, loss and win-rate numbers;
-- the remaining demand table: what is left for fights.
+- the lab table;
+- the switches and values;
+- Tank demand;
+- the Tank-loss, exchange and score numbers;
+- what is left of the fight budget for infantry.
