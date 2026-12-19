@@ -696,6 +696,8 @@ pub(super) fn finish_trace(
         .chain(memory.jeff_v1_1.deny.units())
         // `brlook` (testing, off): the trap breach's Scout Car looks instead of fighting.
         .chain(memory.trap_breach.looking_scout())
+        // `fbkeep` (testing, off): the push falling back leaves instead of fighting.
+        .chain(jeff_v1_1::fb_face::kept(memory))
         .collect();
     let before = final_labels(decision);
     jeff_v1_1::matchup::finish(

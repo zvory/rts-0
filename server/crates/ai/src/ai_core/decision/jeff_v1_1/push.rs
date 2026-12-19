@@ -1296,7 +1296,7 @@ pub(in crate::ai_core::decision) fn trace_line(
         .count();
     Some(format!(
         // The trace keeps 256 characters a line: the aim comes before the unit ids.
-        "v1_1_push launched={launched} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} car={:?}{} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}",
+        "v1_1_push launched={launched} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} car={:?}{} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}{}",
         memory.containment.active_tanks.len(),
         enemy_army(observation, memory),
         push_army(observation, &units, 0),
@@ -1321,6 +1321,7 @@ pub(in crate::ai_core::decision) fn trace_line(
         push.forced_waves,
         push.enemies.len(),
         memory.jeff_v1_1.tank_pause.trace(),
+        super::fb_face::trace(memory),
     ))
 }
 
@@ -1390,7 +1391,16 @@ pub(in crate::ai_core::decision) fn outweighed(
         // would otherwise turn round at the first enemy it saw.
         ("forced", front > ours * ROUT_RATIO)
     } else if super::off("holdfirst") {
-        ("anchor", push.anchor == 0)
+        // `fbratio` (testing, off): the first anchor gives way only at this many times the push's
+        // weight. Against Eco AI every first-anchor fall back came at 1.00-1.29 times, and the
+        // minute after cost 5.5 Tanks for 3.2 (Doppelganger, 26 falls).
+        let ratio =
+            crate::ai_core::profiles::jeff_v1_1_param("fbratio").map_or(0.0, |n| n.max(0.0));
+        if ratio > 0.0 {
+            ("anchor", push.anchor == 0 && front > ours * ratio)
+        } else {
+            ("anchor", push.anchor == 0)
+        }
     } else {
         // `holdfirst`: at its first anchor, a choke with home behind it, the push too gives way
         // only when routed, as on a raid: it turned round at enemies 1.0-1.3 times its weight.

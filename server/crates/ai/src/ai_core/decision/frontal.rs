@@ -256,6 +256,8 @@ pub(super) fn issue_frontal_wave(
                 memory,
             );
             note_containment_holds(actions, memory, orders_start);
+            // Jeff's AI V1.1 (`fbface`, off): Tanks back from a fall back face the enemy.
+            jeff_v1_1::fb_face::face(actions, observation, memory, orders_start);
             if intent.is_some() {
                 return intent;
             }
