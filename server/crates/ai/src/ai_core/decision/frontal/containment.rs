@@ -1339,13 +1339,46 @@ fn gather_fight_point(
         })
         .map(|enemy| (enemy.x, enemy.y))
         .collect();
-    (!foes.is_empty()).then(|| {
-        let n = foes.len() as f32;
+    if foes.is_empty() {
+        return None;
+    }
+    let centre = |points: &[(f32, f32)]| {
+        let n = points.len() as f32;
         (
-            foes.iter().map(|p| p.0).sum::<f32>() / n,
-            foes.iter().map(|p| p.1).sum::<f32>() / n,
+            points.iter().map(|p| p.0).sum::<f32>() / n,
+            points.iter().map(|p| p.1).sum::<f32>() / n,
         )
-    })
+    };
+    let enemy = centre(&foes);
+    // `gpoint` 1: a screen point `gscreen` (4) tiles in front of the formation's Tanks toward the
+    // enemies; 2: the enemy nearest those Tanks. 0 (default): the centre of the enemies.
+    let mode = crate::ai_core::profiles::jeff_v1_1_param("gpoint").unwrap_or(0.0);
+    let tanks: Vec<(f32, f32)> = observation
+        .owned
+        .iter()
+        .filter(|unit| formation.tanks.iter().any(|t| t.0 == unit.id))
+        .map(|unit| (unit.x, unit.y))
+        .collect();
+    if mode <= 0.0 || tanks.is_empty() {
+        return Some(enemy);
+    }
+    let own = centre(&tanks);
+    if mode >= 2.0 {
+        return foes
+            .iter()
+            .copied()
+            .min_by(|a, b| {
+                dist2(own.0, own.1, a.0, a.1).total_cmp(&dist2(own.0, own.1, b.0, b.1))
+            });
+    }
+    let (dx, dy) = (enemy.0 - own.0, enemy.1 - own.1);
+    let len = (dx * dx + dy * dy).sqrt();
+    if len < 1.0 {
+        return Some(own);
+    }
+    let ahead = (crate::ai_core::profiles::jeff_v1_1_param("gscreen").unwrap_or(4.0) * tile_size)
+        .min(len);
+    Some((own.0 + dx / len * ahead, own.1 + dy / len * ahead))
 }
 
 /// `gather`/`gpush`: takes out of `formation` the Riflemen that join the gather order: all of
