@@ -579,6 +579,18 @@ impl JeffApm {
                     .any(|e| e.id == *id && e.kind == EntityKind::Tank)
             })
         };
+        // `apmpf` (with `apmtank`, testing, off): orders naming a Panzerfaust go out with the Tank
+        // orders, by the same tiers: the pack screens the Tanks, and at 16 per 5 s its orders waited
+        // p50 5 s (11 s in a decisive Classic fight) behind every Tank order.
+        let pf_first = param("apmpf", 0.0) > 0.0;
+        let has_pf = |command: &SimCommand, view: &View<'_>| {
+            command_units(command).iter().any(|id| {
+                view.frame
+                    .owned()
+                    .iter()
+                    .any(|e| e.id == *id && e.kind == EntityKind::Panzerfaust)
+            })
+        };
         // `apmroom`: everything waiting fits, so it goes out in Jeff's order, ungrouped.
         let plain = param("apmroom", 0.0) > 0.0
             && self.sent.len() + self.queue.len()
@@ -667,7 +679,7 @@ impl JeffApm {
                     (0, usize::from(inf_fight > 0 && tank_first))
                 } else if tank_first
                     && base <= if tank_tier >= 2 { 1 } else { 2 }
-                    && has_tank(&q.command, view)
+                    && (has_tank(&q.command, view) || (pf_first && has_pf(&q.command, view)))
                 {
                     let sub = match (tank_tier, inf_fight) {
                         (0, _) => 0,

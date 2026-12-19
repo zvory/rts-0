@@ -273,6 +273,25 @@ pub(super) fn plan_live(
             BTreeSet::new()
         };
     let home_attacked = defense::local_defense_contact(observation).is_some();
+    // `brmin` (Jeff's AI V1.1, testing, off): a breach starts only once Jeff has this many Tanks.
+    // At 8 spare Tanks a capped Jeff started it at 7:17-8:23 into Pressure's unbeaten army on
+    // Doppelganger (all 7 capped side-1 losses); uncapped Jeff starts it with 11-17, after winning.
+    // `brodds` (Jeff's AI V1.1, testing, off): ...and only while his Tanks are worth this many times
+    // every enemy fighter he remembers. On Eco Doppelganger a capped Jeff restarted it at 8:30-8:36
+    // with 12-13 Tanks against 25-33 remembered fighters (value 4,180-6,755) and lost 10-18 Tanks.
+    let v1_1 = memory.profile_id().is_some_and(is_jeff_v1_1);
+    let param = |name: &str| {
+        crate::ai_core::profiles::jeff_v1_1_param(name)
+            .filter(|_| v1_1)
+            .map_or(0.0, |n| n.max(0.0))
+    };
+    let min_own = param("brmin") as usize;
+    let odds = param("brodds");
+    let enemy_value = if odds > 0.0 {
+        jeff_v1_1::push::remembered_army(memory) as f32
+    } else {
+        0.0
+    };
     let breach = &mut memory.trap_breach;
     let owned_ok = |id: &u32| {
         observation
@@ -331,7 +350,14 @@ pub(super) fn plan_live(
                     .get(id)
                     .is_some_and(|pos| !on_enemy_half(&route, world(*pos)))
             });
-        if spare.len() < START_TANKS || home_attacked || !workable {
+        let tank_value = jeff_v1_1::push::unit_value(EntityKind::Tank) as f32;
+        let outmatched = own_tanks as f32 * tank_value < odds * enemy_value;
+        if spare.len() < START_TANKS
+            || own_tanks < min_own
+            || outmatched
+            || home_attacked
+            || !workable
+        {
             return;
         }
         breach.notes.push(format!(
