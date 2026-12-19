@@ -169,7 +169,7 @@ fn field_at(state: &NatGunsMemory, p: (f32, f32), ts: f32) -> u32 {
 
 /// From `from` (tile), down the walking field toward the enemy start: `steps` steps, or until the
 /// field reads `stop` or less.
-fn descend(
+pub(super) fn descend(
     field: &[u32],
     width: u32,
     height: u32,
@@ -233,7 +233,7 @@ fn passable_near(
         .unwrap_or(p)
 }
 
-fn enemy_start(observation: &AiObservation) -> Option<(u32, u32)> {
+pub(super) fn enemy_start(observation: &AiObservation) -> Option<(u32, u32)> {
     let main = tile_center(observation.own_start_tile, observation.map.tile_size);
     observation
         .players

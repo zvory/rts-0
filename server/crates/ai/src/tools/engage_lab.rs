@@ -268,7 +268,19 @@ impl AiStrategy for LabSide {
             .collect();
         if self.hold {
             if !self.started {
-                if let Ok(group) = UnitGroup::new(units.iter().map(|unit| unit.id)) {
+                // AT guns set up facing the other side; everyone else holds.
+                let guns = units
+                    .iter()
+                    .filter(|unit| unit.kind == EntityKind::AntiTankGun)
+                    .map(|unit| unit.id);
+                if let Ok(group) = UnitGroup::new(guns) {
+                    let _ = actions.setup_anti_tank_guns(&group, self.goal.0, self.goal.1, false);
+                }
+                let rest = units
+                    .iter()
+                    .filter(|unit| unit.kind != EntityKind::AntiTankGun)
+                    .map(|unit| unit.id);
+                if let Ok(group) = UnitGroup::new(rest) {
                     let _ = actions.hold_position(&group, false);
                     bump(&self.sent, 1);
                 }

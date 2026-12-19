@@ -721,6 +721,30 @@ where
         });
     }
 
+    // Jeff's AI V1.1's home AT gun battery (`atbat`) puts up its Steelworks on a Steel float.
+    if facts.building_count(EntityKind::Steelworks)
+        + planned_in_intents(&intents, EntityKind::Steelworks)
+        == 0
+        && !save_for_unplanned_expansion
+        && jeff_v1_1::at_guns::wants_works(profile.id, observation, &facts, memory)
+        && try_build_production(
+            observation,
+            &facts,
+            &mut actions,
+            &production_builders,
+            profile,
+            EntityKind::Steelworks,
+            build_search,
+            (map_analysis, &memory.tank_micro),
+            &mut placeable,
+        )
+        .is_some()
+    {
+        intents.push(AiIntent::Build {
+            kind: EntityKind::Steelworks,
+        });
+    }
+
     if !defensive_panic.active
         && !expansion_blocks_tech_path
         && !save_for_unplanned_expansion
@@ -1044,7 +1068,9 @@ where
     {
         let mut handled_local_defense = false;
         let mut local_defense_assigned = BTreeSet::new();
-        if profile.home_anti_tank.is_some() {
+        // Jeff's AI V1.1's battery (`atbat`) places its own guns: the shared line re-issues setup
+        // every decision, which tears a deployed gun down again.
+        if profile.home_anti_tank.is_some() && !jeff_v1_1::at_guns::active(profile.id) {
             if let Some(enemy_base) = facts.nearest_public_enemy_base {
                 if let Some(units) = stage_home_anti_tank_line(
                     &mut actions,
