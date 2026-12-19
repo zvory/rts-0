@@ -432,33 +432,7 @@ pub(super) fn issue_expansion_containment_wave(
                 0.0
             };
             let fight_point = if gather_level > 0.0 {
-                let reach = crate::ai_core::profiles::jeff_v1_1_param("gtiles").unwrap_or(16.0)
-                    * tile_size;
-                let ours: Vec<(f32, f32)> = observation
-                    .owned
-                    .iter()
-                    .filter(|unit| {
-                        tanks.contains(&unit.id) || formation.riflemen.iter().any(|r| r.0 == unit.id)
-                    })
-                    .map(|unit| (unit.x, unit.y))
-                    .collect();
-                let foes: Vec<(f32, f32)> = observation
-                    .visible_enemies
-                    .iter()
-                    .filter(|enemy| enemy.kind.is_unit() && enemy.kind != EntityKind::Worker)
-                    .filter(|enemy| {
-                        ours.iter()
-                            .any(|at| dist2(at.0, at.1, enemy.x, enemy.y) <= squared(reach))
-                    })
-                    .map(|enemy| (enemy.x, enemy.y))
-                    .collect();
-                (!foes.is_empty()).then(|| {
-                    let n = foes.len() as f32;
-                    (
-                        foes.iter().map(|p| p.0).sum::<f32>() / n,
-                        foes.iter().map(|p| p.1).sum::<f32>() / n,
-                    )
-                })
+                gather_fight_point(observation, &formation)
             } else {
                 None
             };
@@ -471,7 +445,7 @@ pub(super) fn issue_expansion_containment_wave(
                 rest.tanks.retain(|(id, _)| !in_contact.contains(id));
                 let mut gathered: Vec<u32> = Vec::new();
                 if let Some(point) = fight_point {
-                    gathered.extend(rest.riflemen.drain(..).map(|(id, _)| id));
+                    gathered.extend(take_gather_riflemen(observation, &mut rest, point));
                     if gather_level >= 3.0 {
                         gathered.extend(rest.tanks.drain(..).map(|(id, _)| id));
                     }
@@ -1154,7 +1128,8 @@ pub(super) fn issue_expansion_containment_wave(
             } else {
                 let reissued = formation_command_due(memory, observation.tick);
                 if reissued {
-                    send_formation(actions, observation, memory, &formation, true);
+                    let marching = gpush_split(actions, observation, memory, &formation);
+                    send_formation(actions, observation, memory, &marching, true);
                     note_formation_command(memory, observation.tick);
                 }
                 // Jeff's AI V1.1 (`tankpause`) stops Tanks that reach the back of its Riflemen.
@@ -1239,7 +1214,8 @@ pub(super) fn issue_expansion_containment_wave(
                 policy,
                 shape,
             )?;
-            send_formation(actions, observation, memory, &formation, true);
+            let marching = gpush_split(actions, observation, memory, &formation);
+            send_formation(actions, observation, memory, &marching, true);
             note_formation_command(memory, observation.tick);
             jeff_v1_1::tank_pause::pace(
                 actions,
@@ -1334,6 +1310,96 @@ pub(super) fn natural_is_gone(
                 && dist2(unit.x, unit.y, natural.0, natural.1)
                     <= squared(OWN_DEPOT_TILES * tile_size)
         })
+}
+
+/// `gather`/`gpush` (Jeff's AI V1.1, testing): the centre of the enemy units (not Workers) in sight
+/// within `gtiles` (16) of the formation's Tanks or Riflemen, if there are any.
+fn gather_fight_point(
+    observation: &AiObservation,
+    formation: &ContainmentFormation,
+) -> Option<(f32, f32)> {
+    let tile_size = observation.map.tile_size as f32;
+    let reach = crate::ai_core::profiles::jeff_v1_1_param("gtiles").unwrap_or(16.0) * tile_size;
+    let ours: Vec<(f32, f32)> = observation
+        .owned
+        .iter()
+        .filter(|unit| {
+            formation.tanks.iter().any(|t| t.0 == unit.id)
+                || formation.riflemen.iter().any(|r| r.0 == unit.id)
+        })
+        .map(|unit| (unit.x, unit.y))
+        .collect();
+    let foes: Vec<(f32, f32)> = observation
+        .visible_enemies
+        .iter()
+        .filter(|enemy| enemy.kind.is_unit() && enemy.kind != EntityKind::Worker)
+        .filter(|enemy| {
+            ours.iter()
+                .any(|at| dist2(at.0, at.1, enemy.x, enemy.y) <= squared(reach))
+        })
+        .map(|enemy| (enemy.x, enemy.y))
+        .collect();
+    (!foes.is_empty()).then(|| {
+        let n = foes.len() as f32;
+        (
+            foes.iter().map(|p| p.0).sum::<f32>() / n,
+            foes.iter().map(|p| p.1).sum::<f32>() / n,
+        )
+    })
+}
+
+/// `gather`/`gpush`: takes out of `formation` the Riflemen that join the gather order: all of
+/// them, or with `gnear` > 0 only those within `gnear` tiles of `point` (the rest keep their
+/// slots, so far Riflemen do not walk into the fight one by one).
+fn take_gather_riflemen(
+    observation: &AiObservation,
+    formation: &mut ContainmentFormation,
+    point: (f32, f32),
+) -> Vec<u32> {
+    let near = crate::ai_core::profiles::jeff_v1_1_param("gnear").unwrap_or(0.0);
+    if near <= 0.0 {
+        return formation.riflemen.drain(..).map(|(id, _)| id).collect();
+    }
+    let reach = near * observation.map.tile_size as f32;
+    let close: BTreeSet<u32> = observation
+        .owned
+        .iter()
+        .filter(|unit| {
+            formation.riflemen.iter().any(|r| r.0 == unit.id)
+                && dist2(unit.x, unit.y, point.0, point.1) <= squared(reach)
+        })
+        .map(|unit| unit.id)
+        .collect();
+    formation.riflemen.retain(|(id, _)| !close.contains(id));
+    close.into_iter().collect()
+}
+
+/// `gpush` (Jeff's AI V1.1, testing, off): a marching push with enemy units in sight within
+/// `gtiles` of its Tanks or Riflemen sends those Riflemen (`gnear` applies) one attack-move to the
+/// centre of the enemies instead of one slot order each; its Tanks keep their slots. Returns the
+/// formation left to send. On the fair Eco sample at 33 commands in 10 s, capped Jeff had 9.4
+/// Riflemen within 15 tiles of the enemy when a push fell back against uncapped's 12.0, and a
+/// marching push Rifleman got an order every 8.3 s against 1.3 s.
+fn gpush_split(
+    actions: &mut AiActionContext<'_>,
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+    formation: &ContainmentFormation,
+) -> ContainmentFormation {
+    let mut rest = formation.clone();
+    if !memory.profile_id().is_some_and(is_jeff_v1_1)
+        || crate::ai_core::profiles::jeff_v1_1_param("gpush").unwrap_or(0.0) <= 0.0
+    {
+        return rest;
+    }
+    let Some(point) = gather_fight_point(observation, formation) else {
+        return rest;
+    };
+    let gathered = take_gather_riflemen(observation, &mut rest, point);
+    if !gathered.is_empty() {
+        actions::attack_move_units(actions, gathered, point.0, point.1);
+    }
+    rest
 }
 
 /// Sends `formation`. Jeff's AI V1.1 (`marchkeep`, `jeff_v1_1::order_keep`) leaves out units still
