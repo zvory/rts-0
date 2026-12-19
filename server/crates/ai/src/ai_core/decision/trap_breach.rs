@@ -59,6 +59,9 @@ const NEAR_TILES: f32 = 25.0;
 const PEEK_TILES: f32 = 9.0;
 const PEEK_TICKS: u32 = 20;
 const LOOK_TIMEOUT_TICKS: u32 = config::TICK_HZ * 20;
+/// `brlook`: after a Scout Car is killed on a look, no trap on the enemy's half is volleyed
+/// without a car for this long.
+const BLIND_BAN_TICKS: u32 = config::TICK_HZ * 180;
 /// The concave keeps this far from every enemy Tank seen lately, and the way to each post keeps
 /// out of their reach: the whole group once drove past a parked pile to a concave 9 tiles from it
 /// and lost 18 Tanks.
@@ -185,6 +188,27 @@ pub(crate) struct TrapBreach {
     defending: bool,
     /// Tanks told to hold where they stand since they last moved.
     held: BTreeSet<u32>,
+    /// `brroom` (Jeff's AI V1.1, testing, off): only traps with room to work them.
+    room: bool,
+    /// This breach has formed a concave or manned shooting posts.
+    worked: bool,
+    /// This decision found no trap to work on.
+    idle_pick: bool,
+    /// `brlook` (Jeff's AI V1.1, testing, off): a trap on the enemy's half is worked only once the
+    /// Scout Car has really looked at it, and the fight micro leaves the car alone meanwhile.
+    /// Capped Jeff formed 23 of 28 Eco Doppelganger volleys after the 20 s look timed out with
+    /// the car 20-30 tiles short (the micro stopped it to fight), into Tanks a look would have
+    /// seen: 5.9 Tanks lost each, against 0.3 after real looks.
+    look: bool,
+    /// How long such a look may take before the trap is passed over.
+    look_wait: u32,
+    /// The Scout Car this look started with.
+    look_car: Option<u32>,
+    /// When a Scout Car was last killed on a look. The breach then stopped: on Eco Doppelganger
+    /// it used to volley the next trap of the same line blind at once and lose 6-8 Tanks.
+    car_lost_at: Option<u32>,
+    /// This decision's look ended the breach.
+    give_up: bool,
     /// This decision's trace notes.
     pub(super) notes: Vec<String>,
 }
@@ -202,6 +226,12 @@ impl TrapBreach {
 
     pub(super) fn is_reserved(&self, id: u32) -> bool {
         self.reserved().any(|unit| unit == id)
+    }
+
+    /// `brlook`: the breach's Scout Car, which the fight micro leaves alone.
+    pub(super) fn looking_scout(&self) -> Option<u32> {
+        self.scout
+            .filter(|_| self.look && !self.paused && self.phase == Phase::Clear)
     }
 }
 
@@ -287,12 +317,18 @@ pub(super) fn plan_live(
     };
     let min_own = param("brmin") as usize;
     let odds = param("brodds");
+    let room = param("brroom") > 0.0;
+    // `brlook=1` waits 40 s for a look; a larger value is the wait in seconds.
+    let look = param("brlook");
     let enemy_value = if odds > 0.0 {
         jeff_v1_1::push::remembered_army(memory) as f32
     } else {
         0.0
     };
     let breach = &mut memory.trap_breach;
+    breach.room = room;
+    breach.look = look > 0.0;
+    breach.look_wait = config::TICK_HZ * if look > 1.0 { look as u32 } else { 40 };
     let owned_ok = |id: &u32| {
         observation
             .owned
@@ -360,6 +396,55 @@ pub(super) fn plan_live(
         {
             return;
         }
+        // `brroom`: no start without a trap that can be worked now, so the push is not reset
+        // for a breach that would only park its Tanks before the line.
+        if breach.room {
+            let from = group_center(&spare);
+            let b: &TrapBreach = breach;
+            let any_room = lines.iter().flatten().any(|id| {
+                b.traps.get(id).is_some_and(|pos| {
+                    let p = world(*pos);
+                    (b.superior || !on_enemy_half(&route, p))
+                        && has_room(
+                            observation,
+                            map_analysis,
+                            b,
+                            (&lines, &route, &enemy_tanks, &zones),
+                            from,
+                            p,
+                        )
+                })
+            });
+            if !any_room {
+                if tick % 300 < 9 {
+                    breach
+                        .notes
+                        .push("start held: no trap with room to work".to_string());
+                }
+                return;
+            }
+        }
+        // `brlook`: a Scout Car was just killed looking at the line and there is no car to look
+        // again: no start on the enemy's half, where it could only volley blind.
+        if breach.look
+            && breach
+                .car_lost_at
+                .is_some_and(|at| tick.saturating_sub(at) < BLIND_BAN_TICKS)
+            && !observation.owned.iter().any(|unit| {
+                unit.kind == EntityKind::ScoutCar && unit.is_complete && unit.hp > 0
+            })
+        {
+            let b: &TrapBreach = breach;
+            let home_line = lines.iter().flatten().any(|id| {
+                b.traps
+                    .get(id)
+                    .is_some_and(|pos| !on_enemy_half(&route, world(*pos)))
+            });
+            if !home_line {
+                return;
+            }
+        }
+        breach.worked = false;
         breach.notes.push(format!(
             "start: {} trap lines across the route, {} traps",
             lines.len(),
@@ -682,7 +767,33 @@ fn run(
                     &tanks,
                     (&mut moved, &mut attacked),
                 );
-                if tick.saturating_sub(breach.last_progress) >= STALL_TICKS {
+                if breach.give_up {
+                    // `brlook`: the look found the line covered (the car was killed on it).
+                    breach.give_up = false;
+                    breach.stalled_at = Some(tick);
+                    let units: Vec<u32> = tanks.iter().map(|tank| tank.id).collect();
+                    set_phase(breach, Phase::Done, tick);
+                    if !units.is_empty() {
+                        intents.push(AiIntent::Assemble { units });
+                    }
+                } else if (breach.room || breach.look) && breach.idle_pick && !breach.worked {
+                    // `brroom`/`brlook`: nothing to work and nothing worked yet: the Tanks go back
+                    // to the push instead of waiting where the last look sent them.
+                    breach.notes.push(
+                        if breach.room {
+                            "no trap with room to work: hands the Tanks back"
+                        } else {
+                            "no trap looked at and workable: hands the Tanks back"
+                        }
+                        .to_string(),
+                    );
+                    breach.stalled_at = Some(tick);
+                    let units: Vec<u32> = tanks.iter().map(|tank| tank.id).collect();
+                    set_phase(breach, Phase::Done, tick);
+                    if !units.is_empty() {
+                        intents.push(AiIntent::Assemble { units });
+                    }
+                } else if tick.saturating_sub(breach.last_progress) >= STALL_TICKS {
                     breach
                         .notes
                         .push("no trap safe to shoot for long: hands the Tanks back".to_string());
@@ -768,6 +879,7 @@ fn clear_step(
 ) {
     let tick = observation.tick;
     let ts = observation.map.tile_size as f32;
+    breach.idle_pick = false;
     breach
         .skipped
         .retain(|_, since| tick.saturating_sub(*since) < SKIP_TICKS);
@@ -809,6 +921,7 @@ fn clear_step(
             tanks,
             &standing,
         ) else {
+            breach.idle_pick = true;
             return;
         };
         breach.notes.push(format!("target trap {pick}"));
@@ -820,6 +933,7 @@ fn clear_step(
         breach.fire_posts.clear();
         breach.stage = Stage::Look;
         breach.stage_since = tick;
+        breach.look_car = None;
     }
     let Some((target, _)) = breach.target else {
         return;
@@ -836,12 +950,71 @@ fn clear_step(
 
     match breach.stage {
         Stage::Look => {
+            // `brroom`: a trap with no room to work it is passed over before any Tank moves; the
+            // Tanks used to be sent to `rest` first and left there.
+            if breach.room
+                && !has_room(
+                    observation,
+                    map_analysis,
+                    breach,
+                    (lines, route, enemy_tanks, zones),
+                    group_center(tanks),
+                    trap,
+                )
+            {
+                breach
+                    .notes
+                    .push(format!("trap {target}: no room to work it, passed over unmoved"));
+                breach.skipped.insert(target, tick);
+                breach.target = None;
+                return;
+            }
             // The Scout Car looks from just inside its sight, so a parked army behind the trap is
             // known before any Tank stands within its reach.
             let peek = (
                 trap.0 + back.0 * PEEK_TILES * ts,
                 trap.1 + back.1 * PEEK_TILES * ts,
             );
+            // `brlook`: on the enemy's half the look must really happen. The car it started with
+            // dying on the way means the line is covered.
+            let strict = breach.look && on_enemy_half(route, trap);
+            if strict {
+                if let Some(scout) = scout {
+                    breach.look_car.get_or_insert(scout.id);
+                }
+                let lost = breach.look_car.is_some_and(|id| {
+                    !observation
+                        .owned
+                        .iter()
+                        .any(|unit| unit.id == id && unit.hp > 0)
+                });
+                if lost {
+                    breach.notes.push(format!(
+                        "trap {target}: Scout Car lost on the look: hands the Tanks back"
+                    ));
+                    breach.car_lost_at = Some(tick);
+                    breach.skipped.insert(target, tick);
+                    breach.target = None;
+                    breach.peeked_since = None;
+                    breach.look_car = None;
+                    breach.give_up = true;
+                    return;
+                }
+                // No car left to look since one was killed looking: no blind volley.
+                if scout.is_none()
+                    && breach
+                        .car_lost_at
+                        .is_some_and(|at| tick.saturating_sub(at) < BLIND_BAN_TICKS)
+                {
+                    breach.notes.push(format!(
+                        "trap {target}: no Scout Car to look since one was killed: hands the Tanks back"
+                    ));
+                    breach.skipped.insert(target, tick);
+                    breach.target = None;
+                    breach.give_up = true;
+                    return;
+                }
+            }
             let looked = match scout {
                 None => true,
                 Some(scout) => {
@@ -864,10 +1037,30 @@ fn clear_step(
                     send(actions, tank, rest, tick, moved);
                 }
             }
-            if !looked && tick.saturating_sub(breach.stage_since) < LOOK_TIMEOUT_TICKS {
-                return;
+            if !looked {
+                let waited = tick.saturating_sub(breach.stage_since);
+                if strict && scout.is_some() {
+                    // `brlook`: no volley without the look; a trap the car cannot reach in time is
+                    // passed over.
+                    if waited < breach.look_wait {
+                        return;
+                    }
+                    breach.notes.push(format!(
+                        "trap {target}: no look in {} s, passed over",
+                        waited / config::TICK_HZ
+                    ));
+                    breach.skipped.insert(target, tick);
+                    breach.target = None;
+                    breach.peeked_since = None;
+                    breach.look_car = None;
+                    return;
+                }
+                if waited < LOOK_TIMEOUT_TICKS {
+                    return;
+                }
             }
             breach.peeked_since = None;
+            breach.look_car = None;
             // On Jeff's half, posts in sight of the trap and out of every known enemy Tank's reach
             // are used whenever there are any. A trap on the enemy's half always gets the volley:
             // a line there is likely covered by Tanks parked out of sight behind it, which a look
@@ -920,7 +1113,9 @@ fn clear_step(
                     .notes
                     .push(format!("trap {target} contested: forming the concave"));
                 breach.stage = Stage::Form;
+                breach.worked = true;
             } else {
+                breach.worked = true;
                 assign_posts(breach, tanks, &posts);
                 breach.notes.push(format!(
                     "trap {target} clear of enemies: {} posts",
@@ -1109,6 +1304,48 @@ fn pick_target(
 
 /// How far volley posts keep from known enemy Tanks: out of every charged Tank's reach, unless
 /// Jeff is ahead.
+/// `brroom`: whether `trap` can be worked now: on Jeff's half from posts out of every known enemy
+/// Tank's reach, or by a volley (a concave reachable from `from`, and firing posts). Without one
+/// the Look stage parked every Tank 21 tiles before the line (in front of Pressure's natural on
+/// Doppelganger) and left it there.
+fn has_room(
+    observation: &AiObservation,
+    map_analysis: Option<&AiMapAnalysis>,
+    breach: &TrapBreach,
+    (_, route, enemy_tanks, zones): Field<'_>,
+    from: Option<(f32, f32)>,
+    trap: (f32, f32),
+) -> bool {
+    let ts = observation.map.tile_size as f32;
+    let standing: Vec<(f32, f32)> = breach.traps.values().map(|t| world(*t)).collect();
+    if !on_enemy_half(route, trap)
+        && !safe_posts(
+            observation,
+            map_analysis,
+            route,
+            enemy_tanks,
+            zones,
+            &standing,
+            trap,
+        )
+        .is_empty()
+    {
+        return true;
+    }
+    let back = back_direction(route, trap, ts);
+    !concave_posts(observation, map_analysis, trap, back, &standing, enemy_tanks, from).is_empty()
+        && !fire_posts(
+            observation,
+            map_analysis,
+            trap,
+            back,
+            &standing,
+            (enemy_tanks, volley_clearance(breach)),
+            ts,
+        )
+        .is_empty()
+}
+
 fn volley_clearance(breach: &TrapBreach) -> f32 {
     if breach.superior {
         FIRE_AHEAD_CLEARANCE_TILES

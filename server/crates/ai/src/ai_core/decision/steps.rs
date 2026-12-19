@@ -694,6 +694,8 @@ pub(super) fn finish_trace(
         .chain(memory.jeff_v1_1.rifle_raid.units())
         .chain(memory.jeff_v1_1.counter.units())
         .chain(memory.jeff_v1_1.deny.units())
+        // `brlook` (testing, off): the trap breach's Scout Car looks instead of fighting.
+        .chain(memory.trap_breach.looking_scout())
         .collect();
     let before = final_labels(decision);
     jeff_v1_1::matchup::finish(
