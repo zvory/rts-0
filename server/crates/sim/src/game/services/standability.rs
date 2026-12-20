@@ -30,7 +30,7 @@ mod extractor_site;
 mod tree_trunks;
 pub(super) use tree_trunks::segment_clear as unit_tree_segment_clear;
 
-use placement_policy::BuildPlacementPolicy;
+use placement_policy::{build_placement_policy, BuildPlacementPolicy};
 
 #[allow(dead_code)]
 const BUILD_SITE_SPATIAL_PADDING_TILES: i32 = 8;
@@ -376,22 +376,6 @@ fn building_site_status_with_ignored_unit(
     }
 
     classify_entity_blockers(entities.iter(), map, rect, ignored_unit, policy)
-}
-
-fn build_placement_policy(building: EntityKind) -> BuildPlacementPolicy {
-    match building {
-        EntityKind::HealingSeal => BuildPlacementPolicy::GroundField,
-        EntityKind::TankTrap | EntityKind::BarbedWire => BuildPlacementPolicy::VehicleBodyOnly,
-        EntityKind::PumpJack => BuildPlacementPolicy::Extractor {
-            resource: EntityKind::Oil,
-            building,
-        },
-        EntityKind::SteelMine => BuildPlacementPolicy::Extractor {
-            resource: EntityKind::Steel,
-            building,
-        },
-        _ => BuildPlacementPolicy::AllGround,
-    }
 }
 
 fn contextual_placement_status(
