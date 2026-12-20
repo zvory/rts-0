@@ -21,7 +21,6 @@ import {
   REPAIRABLE_UNIT_KINDS,
   TANK_TRAP_CLUSTER_ATTACK_RADIUS_TILES,
   isProducerBuilding,
-  workerBuildablesForFaction,
 } from "../config.js";
 import { DEFAULT_TILE_SIZE } from "./constants.js";
 import {
@@ -32,7 +31,7 @@ import {
 } from "./artillery_targeting.js";
 import {
   commandHotkeyCodeFromEvent,
-  extractorBuildIntentForResource,
+  pumpJackBuildIntentForResource,
 } from "./placement.js";
 import { armPostQuickCastSelectionGuard } from "./quick_cast_selection_guard.js";
 import {
@@ -321,7 +320,6 @@ function normalRightClickAction(input, p) {
       gatherers,
       workers,
       input.state.map,
-      input.state.localFactionId,
     );
     if (action) return action;
   }
@@ -338,7 +336,7 @@ function normalRightClickAction(input, p) {
     };
   }
   if (target && isResource(target.kind) && target.remaining !== 0) {
-    const action = resourceRightClickAction(target, world || target, gatherers, workers, input.state.map, input.state.localFactionId);
+    const action = resourceRightClickAction(target, world || target, gatherers, workers, input.state.map);
     if (action) return action;
     // Selection has no gatherers: fall through to a move onto the node's position.
   }
@@ -380,9 +378,9 @@ function attackTargetAtScreen(input, point, eligibleOwner) {
     .sort((a, b) => Math.hypot(world.x - a.x, world.y - a.y) - Math.hypot(world.x - b.x, world.y - b.y))[0] || null;
 }
 
-function resourceRightClickAction(resource, world, gatherers, workers, map, factionId) {
-  const build = workers.length > 0 ? extractorBuildIntentForResource(resource, map) : null;
-  if (build && workerBuildablesForFaction(factionId).includes(build.building)) {
+function resourceRightClickAction(resource, world, gatherers, workers, map) {
+  const build = workers.length > 0 ? pumpJackBuildIntentForResource(resource, map) : null;
+  if (build) {
     return {
       kind: "build",
       units: workers,
@@ -945,7 +943,7 @@ export function _refreshAttackTargetPreview() {
   intent.updateAttackTargetPreview(attackTargetPreviewForRightClickAction(action));
   // Share the command decision, including resource picking and attack priority.
   // This is a hover hint only; it must not arm left-click placement mode.
-  if (action?.kind === "build" && [KIND.PUMP_JACK, KIND.STEEL_MINE].includes(action.building)) {
+  if (action?.kind === "build" && action.building === KIND.PUMP_JACK) {
     intent.updateContextualBuildPreview?.({
       building: action.building,
       tileX: action.tileX,

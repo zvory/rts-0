@@ -855,7 +855,6 @@ for (const [kind, upgrade, slotIndex] of [
     KIND.STEELWORKS,
     KIND.TANK_TRAP,
     KIND.BARBED_WIRE,
-    KIND.STEEL_MINE,
   ]);
   for (const entry of catalog) {
     assert.equal(duplicateCommandIdsForCard(entry.card).length, 0, `${entry.id} has duplicate command ids`);
