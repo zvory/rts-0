@@ -121,6 +121,7 @@ const northwestMg = { ...deployedMg, id: 1, x: 400, y: 300, facing: -3 * Math.PI
 const northwestFrame = frameStripFrameIndex(occupiedStrip, northwestMg, occupied);
 const northwestScale = frameStripWorldScale(occupiedStrip, northwestMg, occupied, northwestFrame);
 assert(Math.abs(northwestScale - trenchMg.worldScale * (0.7 * 1.1 * 1.44)) < 1e-9);
+assert.equal(frameStripWorldScale(occupiedStrip, northwestMg, occupied), northwestScale);
 assert.equal(frameStripWorldScale(occupiedStrip, northwestMg, {}, northwestFrame), occupiedStrip.worldScale);
 const northwestClick = selectionProxyForEntity(northwestMg, 32, null, true).clickFootprint;
 const clickXs = northwestClick.points.map(point => point.x);
@@ -138,6 +139,29 @@ const pixelX = pivotX + sourceMuzzle.x / occupiedStrip.worldScale;
 const pixelY = pivotY + sourceMuzzle.y / occupiedStrip.worldScale;
 assert(Math.abs(muzzle.x - northwestMg.x - ((pixelX - occupiedStrip.anchorX * occupiedStrip.frameWidth) * northwestScale + offset.x) * scale) < 1e-9);
 assert(Math.abs(muzzle.y - northwestMg.y - ((pixelY - occupiedStrip.anchorY * occupiedStrip.frameHeight) * northwestScale + offset.y + sink) * scale) < 1e-9);
+
+// Residual interpolation after entering a trench must use the occupied heading.
+const recentMovement = { ...occupied, now: 100, frameStripMoving: true };
+const packedMg = { ...northwestMg, facing: 0, weaponFacing: -3 * Math.PI / 4, setupState: 'packed' };
+assert.equal(frameStripFrameIndex(occupiedStrip, packedMg, recentMovement), 6 * 16,
+  'packed MGs face the weapon heading and hold still immediately on occupation');
+
+const northeastFacing = -Math.PI / 4;
+const panzerfaust = { ...northwestMg, kind: 'panzerfaust', facing: 0, weaponFacing: northeastFacing };
+const { strip: panzerfaustStrip } = infantryRoute.call(infantryRenderer, panzerfaust, recentMovement);
+assert.equal(panzerfaustStrip.panzerfaustHeadingIndices[0], 10, 'the launcher selects the NE atlas page while occupied');
+for (const panzerfaustLoaded of [true, false]) {
+  const occupant = { ...panzerfaust, panzerfaustLoaded };
+  const frame = frameStripFrameIndex(panzerfaustStrip, occupant, recentMovement);
+  const hitXs = selectionProxyForEntity(occupant, 32, null, true).clickFootprint.points.map(point => point.x);
+  assert.equal(frame, panzerfaustLoaded ? 6 : 66);
+  assert.equal((Math.min(...hitXs) + Math.max(...hitXs)) / 2, occupant.x - 4.5);
+  const [pivotX] = panzerfaustStrip.frameOrigins[frame];
+  const shift = frameStripSpriteOffset(panzerfaustStrip, frame, recentMovement).x;
+  const pivotOffset = (panzerfaustStrip.anchorX * panzerfaustStrip.frameWidth - pivotX) * panzerfaustStrip.worldScale;
+  assert(Math.abs((shift - pivotOffset) * scale + 4.5) < 1e-9,
+    'loaded and unloaded poses share the click target’s NE translation');
+}
 
 // Sword Disciples use their unchanged legacy oval, including its offset centre.
 const {WARRIOR_PNG_FRAME_STRIP:classicSword}=await import('../../client/src/renderer/rigs/warrior_png_strip.js');

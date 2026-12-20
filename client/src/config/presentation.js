@@ -49,8 +49,8 @@ const TRENCH_POSE_TUNING = {
 };
 
 export function infantryTrenchHeading(entity) {
-  const facing = Number.isFinite(entity.weaponFacing) ? entity.weaponFacing : entity.facing;
-  if (!Number.isFinite(facing)) return null;
+  const facing = Number.isFinite(entity.weaponFacing) ? entity.weaponFacing
+    : Number.isFinite(entity.facing) ? entity.facing : 0;
   return (Math.round((facing - Math.PI / 2) / (Math.PI / 8)) % 16 + 16) % 16;
 }
 
@@ -59,7 +59,8 @@ export function infantryTrenchPoseTuning(kind, heading) {
 }
 
 export function infantryTrenchScaleRatio(kind, tuning) {
-  return 1 + (tuning?.sizePoints ?? 0) / (100 * infantrySpriteTuning(kind, true).size);
+  if (!tuning?.sizePoints) return 1;
+  return 1 + tuning.sizePoints / (100 * infantrySpriteTuning(kind, true).size);
 }
 
 export function unitSelectionPadding(entity) {

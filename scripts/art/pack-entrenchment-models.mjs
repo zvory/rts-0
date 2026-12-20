@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { renderGuide } from "./unit-pose-guide/geometry.mjs";
@@ -71,9 +72,16 @@ for (const [column, name] of names.entries()) {
   }
 }
 const atlasPath = new URL("model-earthworks-v1.png", assetDirectory);
+const provenancePath = new URL("model-earthworks-v1.json", assetDirectory);
+const provenance = JSON.parse(readFileSync(provenancePath, "utf8"));
 const bytes = PNG.sync.write(atlas);
+const atlasSha256 = createHash("sha256").update(bytes).digest("hex");
 if (process.argv.includes("--check")) {
   if (!readFileSync(atlasPath).equals(bytes)) throw new Error("The trench atlas needs to be repacked.");
+  if (provenance.atlasSha256 !== atlasSha256) throw new Error("The trench atlas provenance checksum is stale.");
 } else {
   writeFileSync(atlasPath, bytes);
+  if (provenance.atlasSha256 !== atlasSha256) {
+    writeFileSync(provenancePath, JSON.stringify({ ...provenance, atlasSha256 }, null, 2) + "\n");
+  }
 }

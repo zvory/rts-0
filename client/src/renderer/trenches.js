@@ -196,8 +196,7 @@ export function _drawOccupiedTrenches(entities, state) {
     const trench = trenchById.get(trenchId);
     if (!trench) continue;
     const seed = occupiedTrenchSeed(entity, trench);
-    // Both shapes are pure functions of radius and seed; keep their tessellated geometry
-    // until either changes instead of clearing and redrawing every frame.
+    // Rebuild the shadow when its variant changes. The rim can keep its geometry.
     const renderKey = `${trench.radius}|${seed}`;
     const shadowRenderKey = `${renderKey}|${lowerShadow}`;
 

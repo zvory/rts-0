@@ -1,11 +1,13 @@
 import { unitLoopFrame, unitFiringRate } from "./unit_animation_timing.js";
+import { infantryTrenchHeading } from "../../config.js";
 // Directional idle, locomotion and weapon-handling presentation.
 export function riflemanEightFrame(strip, entity, context, instance = {}) {
   const now = Number(context.now) || 0, spec = strip.directional;
   const moving = !context.occupiedTrench && context.frameStripMoving === true;
   const facing = moving ? entity.facing : entity.weaponFacing ?? entity.facing;
   const count = spec.directionCount, step = Math.PI * 2 / count;
-  const direction = ((Math.round(((facing || 0) - spec.firstFacing) / step) % count) + count) % count;
+  const direction = context.occupiedTrench && count === 16 ? infantryTrenchHeading(entity)
+    : ((Math.round(((facing || 0) - spec.firstFacing) / step) % count) + count) % count;
   if (context.recoilProgress > 0 && context.recoilWeaponKind === 'rifleman_rifle') {
     const shot = now - (context.recoilPhase || 0) * 420;
     if (instance.riflemanShot == null || shot > instance.riflemanShot + 150) instance.riflemanShot = shot;
