@@ -102,8 +102,12 @@ repo_root="$(git rev-parse --show-toplevel)"
 deploy_dir="$repo_root"
 cleanup_dir=""
 timing_log=""
+repair_dir=""
 
 cleanup() {
+  if [[ -n "$repair_dir" ]]; then
+    rmdir "$repair_dir" 2>/dev/null || true
+  fi
   if [[ -n "$timing_log" ]]; then
     rm -f "$timing_log"
   fi
@@ -112,6 +116,36 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
+
+# The official installer may have placed flyctl outside the inherited PATH.
+if ! command -v flyctl >/dev/null 2>&1; then
+  export PATH="$PATH:${FLYCTL_INSTALL:-$HOME/.fly}/bin"
+fi
+
+if ! command -v flyctl >/dev/null 2>&1; then
+  if ! command -v codex >/dev/null 2>&1; then
+    echo "error: flyctl and codex are missing from PATH. Install flyctl: https://fly.io/docs/flyctl/install/" >&2
+    exit 127
+  fi
+
+  repair_dir="$(mktemp -d "${TMPDIR:-/tmp}/rts-flyctl-repair.XXXXXX")"
+  echo "flyctl is missing from PATH. Asking Codex to restore it..."
+  if ! (
+    unset FLY_API_TOKEN
+    codex -a never exec --sandbox danger-full-access --skip-git-repo-check \
+      --ignore-user-config --ephemeral --cd "$repair_dir" \
+      'Restore the missing Fly.io CLI (flyctl) on this machine. On macOS with Homebrew, link the existing flyctl formula if installed, otherwise install it. On other systems use the official Fly.io installation instructions. Make flyctl available on the inherited PATH and verify flyctl version. Only repair the CLI. Do not inspect credentials, change Fly authentication or apps, edit project files, or run a deploy.' \
+      </dev/null
+  ); then
+    echo "error: Codex could not restore flyctl." >&2
+    exit 127
+  fi
+
+  if ! command -v flyctl >/dev/null 2>&1; then
+    echo "error: flyctl is still missing from PATH after Codex ran." >&2
+    exit 127
+  fi
+fi
 
 if [[ -n "$commit" ]]; then
   resolved_commit="$(git -C "$repo_root" rev-parse --verify "$commit^{commit}")"
