@@ -1,5 +1,5 @@
-//! Jeff's AI V1.1's push fall back, testing, both off: `fbkeep` lets the fallen push leave, and
-//! `fbface` turns its Tanks to the enemy once they stand.
+//! Jeff's AI V1.1's push fall back, both live (`JEFF_V1_1_FEATURES`): `fbkeep` lets the fallen
+//! push leave, and `fbface` turns its Tanks to the enemy once they stand.
 //!
 //! When the push falls back (`push::outweighed`), every unit gets a plain move home. Against Eco AI
 //! (2026-12-18, 80 traced games on four maps) Jeff's Tanks then lost 8.3 Tanks' worth of hit points

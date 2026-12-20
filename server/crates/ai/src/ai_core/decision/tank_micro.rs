@@ -86,7 +86,7 @@ pub(super) fn finish(
             .chain(memory.jeff_v1_1.front_line.units().filter(|_| line_exempt))
             .chain(memory.jeff_v1_1.home_guard.units())
             .chain(marching)
-            // `fbkeep` (testing, off): the push falling back leaves instead of stopping.
+            // `fbkeep` (live): the push falling back leaves instead of stopping.
             .chain(super::jeff_v1_1::fb_face::kept(memory))
             .collect();
         decision.trace.notes = govern(
