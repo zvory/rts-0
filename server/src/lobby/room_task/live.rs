@@ -385,7 +385,7 @@ impl RoomTask {
             let winner_id = alive_teams
                 .first()
                 .and_then(|team_id| game.first_alive_player_on_team(*team_id));
-            self.end_match(winner_id, scores, Some(&game), conclusion);
+            self.resolve_match(winner_id, scores, Some(&game), conclusion);
             return;
         }
 
@@ -394,7 +394,7 @@ impl RoomTask {
         }
 
         if self.match_player_count < 2 {
-            self.end_match(None, scores, Some(&game), conclusion);
+            self.resolve_match(None, scores, Some(&game), conclusion);
         } else {
             self.phase = Phase::InGame(game);
         }
@@ -577,10 +577,10 @@ impl RoomTask {
                 scores,
                 conclusion,
             } => {
-                self.end_match(winner_id, scores, Some(&game), conclusion);
+                self.resolve_match(winner_id, scores, Some(&game), conclusion);
             }
             LiveTickResult::PanicEnd { scores } => {
-                self.end_match(None, scores, None, None);
+                self.resolve_match(None, scores, None, None);
             }
         }
     }

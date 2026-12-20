@@ -188,12 +188,8 @@ impl RoomTask {
         self.reassign_host_if_needed();
         crate::log_debug!(room = %self.room, player_id, "left");
 
-        if self.branch_live_seat_by_connection.contains_key(&player_id) {
-            // Keep every army at the interruption so all players can resume together.
+        if !was_spectator && self.session_policy().uses_branch_live_attach() {
             self.finish_interrupted_branch();
-            if !self.players.is_empty() {
-                return;
-            }
         }
 
         // If the room emptied out, fully reset it so teardown bookkeeping is complete before any
@@ -210,21 +206,16 @@ impl RoomTask {
         }
 
         let mut broadcast_branch_staging = false;
-        let removed_live_seat_id = (!was_spectator).then(|| {
-            self.live_seat_id_for_connection(player_id)
-                .unwrap_or(player_id)
-        });
         match &mut self.phase {
             Phase::Lobby => self.broadcast_lobby(),
             Phase::InGame(game) => {
                 // Remove their army so the match can still resolve to a winner.
-                if let Some(seat_id) = removed_live_seat_id {
+                if !was_spectator {
                     if let Some(start) = self.replay_start.as_mut() {
-                        start.record_elimination(game, seat_id);
+                        start.record_elimination(game, player_id);
                     }
-                    game.eliminate(seat_id);
+                    game.eliminate(player_id);
                 }
-                self.branch_live_seat_by_connection.remove(&player_id);
             }
             Phase::ReplayViewer(_) => {}
             Phase::BranchStaging(staging) => {

@@ -279,7 +279,7 @@ fn end_match_transitions_all_connected_players_to_tick_zero_replay() {
         .msg_tx
         .try_send_snapshot(replay_transition_test_snapshot(100));
 
-    task.end_match(Some(players[0].id), game.scores(), Some(&game), None);
+    task.resolve_match(Some(players[0].id), game.scores(), Some(&game), None);
 
     let Phase::ReplayViewer(session) = &task.phase else {
         panic!("match should transition into replay viewer");
@@ -372,7 +372,7 @@ fn end_match_omits_a_defeat_conclusion_from_a_draw() {
     task.match_human_count = 2;
     task.replay_start = Some(replay_start);
 
-    task.end_match(
+    task.resolve_match(
         None,
         game.scores(),
         Some(&game),

@@ -1319,7 +1319,7 @@ fn replay_viewer_return_detaches_only_requesting_viewer() {
     task.match_human_count = 2;
     task.replay_start = Some(replay_start);
 
-    task.end_match(Some(players[0].id), game.scores(), Some(&game), None);
+    task.resolve_match(Some(players[0].id), game.scores(), Some(&game), None);
     assert!(matches!(task.phase, Phase::ReplayViewer(_)));
     let summary = task
         .lobby_summary()
@@ -1359,7 +1359,7 @@ fn replay_viewer_return_resets_room_when_last_viewer_leaves() {
     task.match_human_count = 2;
     task.replay_start = Some(replay_start);
 
-    task.end_match(Some(players[0].id), game.scores(), Some(&game), None);
+    task.resolve_match(Some(players[0].id), game.scores(), Some(&game), None);
     assert!(matches!(task.phase, Phase::ReplayViewer(_)));
 
     task.on_return_to_lobby(players[0].id);
