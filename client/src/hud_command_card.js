@@ -470,6 +470,11 @@ export function buildTrainCard(ctx, building, { underConstruction = false } = {}
         ? disabledReason
         : (disabledReason ? `${disabledReason}. ${repeatHelp}` : repeatHelp),
       tooltipKind: unit,
+      tooltipStats: automatic ? {
+        cost: {},
+        buildTicks: st.automaticBuildTicks,
+        description: st.automaticDescription ?? st.description,
+      } : undefined,
       ...(observationPost ? {} : productionRepeatAffordance(automatic, producerIds, repeatingIds, unit,
         !underConstruction && availability === "ready")),
       onUnavailableIntent: automatic || underConstruction || installedOrQueued

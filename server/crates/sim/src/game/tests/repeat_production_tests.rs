@@ -103,9 +103,7 @@ fn depot_extractor_scaffold_matches_front_queue_progress() {
     let depot = spawn_building(&mut game, 1, EntityKind::ResourceDepot, (10, 10));
     spawn_building(&mut game, 2, EntityKind::ResourceDepot, (50, 50));
     let patch = game.state.map.tile_center(15, 12);
-    let total = config::building_stats(EntityKind::SteelMine)
-        .expect("steel mine stats")
-        .build_ticks;
+    let total = config::AUTOMATIC_STEEL_MINE_BUILD_TICKS;
     spawn_node(&mut game, EntityKind::Steel, patch);
     game.state
         .entities
