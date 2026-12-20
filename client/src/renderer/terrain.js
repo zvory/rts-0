@@ -488,10 +488,7 @@ export function buildStaticMap(map, {
   destroyCliffLoam(this);
   const loamField = this._experimentalGraphicsEnabled ? cliffLoamField(this._map) : null;
   if (this._experimentalGraphicsEnabled) {
-    const ground = loamField ? { ...this._map, terrain: this._map.terrain.map(
-      (code, i) => loamField.painted.has(i) ? TERRAIN.GRASS : code,
-    ) } : this._map;
-    this._map.cliffGroundMap = buildCliffGroundMap(ground);
+    this._map.cliffGroundMap = buildCliffGroundMap(this._map, loamField?.painted);
   }
   const ts = map.tileSize;
   const textureTileSize = Math.max(1, Math.round(ts / TERRAIN_TEXTURE_DOWNSAMPLE));

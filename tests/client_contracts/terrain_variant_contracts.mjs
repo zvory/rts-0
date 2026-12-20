@@ -1,6 +1,7 @@
 import { assert } from "./assertions.mjs";
 import { TERRAIN_VARIANT_PALETTES } from "../../client/src/config.js";
 import { TERRAIN } from "../../client/src/protocol.js";
+import { buildCliffGroundMap } from "../../client/src/renderer/cliff_ground.js";
 import { cliffLoamField } from "../../client/src/renderer/cliff_loam_field.js";
 import {
   isImpassableTerrain,
@@ -36,4 +37,7 @@ assert(pixel(5, 4, 0) > 0 && pixel(5, 4, 3) === 255, "loam covers the cliff lip 
 assert(pixel(6, 4, 0) < 255 && pixel(6, 4, 3) === 0, "the narrow contact strip softens into the grass");
 assert(pixel(7, 4, 2) === 0, "the material mask protects the road");
 assert(pixel(8, 4, 1) > 0 && pixel(8, 4, 0) === 0, "scree may cross the authored grass boundary");
+const ground = buildCliffGroundMap(loamTestMap, field.painted);
+assert(ground.terrain[testIndex(6, 4)] === TERRAIN.GRASS, "animated grass underlies the painted transition");
+assert(ground.terrain[testIndex(21, 4)] === TERRAIN.DIRT_A, "standalone loam keeps its original underlay");
 assert(loamTestMap.terrain[testIndex(6, 4)] === TERRAIN.DIRT_A, "the preview mask leaves the source terrain untouched");

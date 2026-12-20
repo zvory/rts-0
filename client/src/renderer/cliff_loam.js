@@ -1,6 +1,7 @@
 import { fetchImageBitmap } from "./raster_primitives.js";
 
 const LOAM_ASSET = "/assets/terrain/damp-loam.webp";
+const LOAM_ASSET_ID = "cliff-loam";
 const PERIOD = 512;
 
 const vertex = `#version 300 es
@@ -41,6 +42,9 @@ vec4 field(vec2 p) {
 
 void main() {
   vec2 p = vWorld;
+  vec2 loamUv = p/${PERIOD}.;
+  // Compute mip gradients before branching on the per-pixel mask.
+  vec2 loamDx = dFdx(loamUv), loamDy = dFdy(loamUv);
   vec2 tileCenter = (floor(p/uTileSize)+.5)*uTileSize;
   if (field(tileCenter).b < .5) discard;
 
@@ -82,7 +86,7 @@ void main() {
   }
 
   if (soil <= 0. && chips.a <= 0.) discard;
-  vec3 loam = texture(uLoam,p/${PERIOD}.).rgb*uTint;
+  vec3 loam = textureGrad(uLoam,loamUv,loamDx,loamDy).rgb*uTint;
   finalColor = vec4(chips.rgb + loam*soil*(1.-chips.a),chips.a+soil*(1.-chips.a));
 }`;
 
@@ -93,12 +97,19 @@ function loadLoam(renderer) {
       bitmap.close();
       return null;
     }
-    const texture = PIXI.Texture.from(bitmap);
-    texture.source.addressMode = "repeat";
-    texture.source.scaleMode = "linear";
-    texture.source.autoGenerateMipmaps = true;
-    texture.source.style.mipmapFilter = "linear";
-    return { texture, destroy() { texture.destroy(true); bitmap.close(); } };
+    let texture;
+    try {
+      texture = PIXI.Texture.from(bitmap);
+      texture.source.addressMode = "repeat";
+      texture.source.scaleMode = "linear";
+      texture.source.autoGenerateMipmaps = true;
+      texture.source.style.mipmapFilter = "linear";
+      return { texture, destroy() { texture.destroy(true); bitmap.close(); } };
+    } catch (error) {
+      texture?.destroy(true);
+      bitmap.close();
+      throw error;
+    }
   }).catch(error => {
     if (renderer._cliffLoamTexture === promise) renderer._cliffLoamTexture = null;
     throw error;
@@ -113,32 +124,39 @@ function createMesh(map, field, texture, tint) {
   const x = left * tileSize, y = top * tileSize;
   const width = cols * tileSize, height = rows * tileSize;
   const r = x + width, b = y + height;
-  const mask = new PIXI.Texture({ source: new PIXI.BufferImageSource({
+  const mask = new PIXI.BufferImageSource({
     resource: pixels, width: cols, height: rows, format: "rgba8unorm",
     alphaMode: "no-premultiply-alpha", scaleMode: "linear",
-  }) });
-  const geometry = new PIXI.Geometry({attributes: {aPosition: {
-    buffer: new Float32Array([x,y,r,y,r,b,x,y,r,b,x,b]), format: "float32x2",
-  }}});
-  const uniforms = new PIXI.UniformGroup({
-    uOrigin: {value: new Float32Array([x,y]), type: "vec2<f32>"},
-    uExtent: {value: new Float32Array([width,height]), type: "vec2<f32>"},
-    uTileSize: {value: tileSize, type: "f32"},
-    uTint: {value: new Float32Array([
-      ((tint >> 16) & 255) / 255, ((tint >> 8) & 255) / 243, (tint & 255) / 226,
-    ]), type: "vec3<f32>"},
   });
-  const shader = PIXI.Shader.from({
-    gl: {vertex, fragment, name: "cliff-loam"},
-    resources: {loamUniforms: uniforms, uField: mask.source, uLoam: texture.source},
-  });
-  const mesh = new PIXI.Mesh({geometry, shader});
-  return {mesh, destroy() {
-    mesh.destroy();
-    shader.destroy();
-    geometry.destroy(true);
-    mask.destroy(true);
-  }};
+  let geometry, shader, mesh;
+  const destroy = () => {
+    mesh?.destroy();
+    shader?.destroy();
+    geometry?.destroy(true);
+    mask.destroy();
+  };
+  try {
+    geometry = new PIXI.Geometry({attributes: {aPosition: {
+      buffer: new Float32Array([x,y,r,y,r,b,x,y,r,b,x,b]), format: "float32x2",
+    }}});
+    const uniforms = new PIXI.UniformGroup({
+      uOrigin: {value: new Float32Array([x,y]), type: "vec2<f32>"},
+      uExtent: {value: new Float32Array([width,height]), type: "vec2<f32>"},
+      uTileSize: {value: tileSize, type: "f32"},
+      uTint: {value: new Float32Array([
+        ((tint >> 16) & 255) / 255, ((tint >> 8) & 255) / 243, (tint & 255) / 226,
+      ]), type: "vec3<f32>"},
+    });
+    shader = PIXI.Shader.from({
+      gl: {vertex, fragment, name: "cliff-loam"},
+      resources: {loamUniforms: uniforms, uField: mask, uLoam: texture.source},
+    });
+    mesh = new PIXI.Mesh({geometry, shader});
+    return {mesh, destroy};
+  } catch (error) {
+    destroy();
+    throw error;
+  }
 }
 
 /** Install below the cliff art so the terrain remains visible beneath its lip. */
@@ -148,6 +166,7 @@ export function addCliffLoam(renderer, map, field) {
   let model;
   const slot = {destroy() {
     model?.destroy();
+    container.parent?.removeChild(container);
     container.destroy();
   }};
   renderer._cliffLoam = slot;
@@ -157,12 +176,13 @@ export function addCliffLoam(renderer, map, field) {
     container.addChild(model.mesh);
     return true;
   });
-  renderer._trackVisualAsset?.("cliff-loam", load);
+  renderer._trackVisualAsset?.(LOAM_ASSET_ID, load);
 }
 
 export function destroyCliffLoam(renderer, { releaseTexture = false } = {}) {
   renderer._cliffLoam?.destroy();
   renderer._cliffLoam = null;
+  renderer._assetReadiness?.delete(LOAM_ASSET_ID);
   if (releaseTexture) {
     renderer._cliffLoamTexture?.then(asset => asset?.destroy(), () => {});
     renderer._cliffLoamTexture = null;

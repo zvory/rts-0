@@ -102,6 +102,12 @@ try {
   assert.equal(renderer._grassLayer,active,"Lab 9 and the normal default share the selected material");
   updateTerrainMaterials(renderer,2500);
   assert.equal(active.uniforms.uniforms.uTime,2.5,"the presentation clock animates editor and match grass alike");
+  const terrainLayer = renderer.layers.terrain;
+  const cliffArt = terrainLayer.addChild(new PIXI.Container());
+  reconcileGrassLayer(renderer, 3);
+  assert.deepEqual(terrainLayer.children, [renderer._grassLayer.mesh, cliffArt],
+    "replacing the grass material keeps it below previously built cliff art");
+  terrainLayer.removeChild(cliffArt);
   destroyGrassLayer(renderer);
   assert.equal(active.mesh.destroyed,true);
   assert.equal(renderer.layers.terrain.children.length,0);

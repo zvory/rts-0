@@ -331,10 +331,9 @@ fn classic_cliffs_have_loam_toes_and_no_single_tile_tips() {
                         continue;
                     }
                     let adjacent = map.terrain_at(nx as u32, ny as u32);
-                    assert_ne!(
-                        adjacent,
-                        terrain::GRASS,
-                        "grass touches cliff at ({x}, {y})"
+                    assert!(
+                        matches!(adjacent, terrain::ROCK | terrain::DIRT_A),
+                        "cliff at ({x}, {y}) touches non-loam terrain at ({nx}, {ny})"
                     );
                     if dx.abs() + dy.abs() == 1 && adjacent == terrain::ROCK {
                         cliff_sides += 1;

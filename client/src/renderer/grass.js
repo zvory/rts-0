@@ -102,7 +102,7 @@ void main(){
 
 /** Animated grass terrain; Lab profiles may override the selected material. */
 export class GrassLayer {
-  constructor(pixi, layer, map, technique, tint, lighting = null) {
+  constructor(pixi, layer, map, technique, tint, lighting = null, childIndex = -1) {
     const positions = [];
     const ts = map.tileSize;
     for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
@@ -144,7 +144,8 @@ export class GrassLayer {
       resources: { grassUniforms: this.uniforms, ...(this.matting ? { uPressure: this.matting.texture.source } : {}), ...this.material?.resources, ...(this.lightingTexture ? { uTerrainLight: this.lightingTexture.source } : {}) },
     });
     this.mesh = new pixi.Mesh({ geometry: this.geometry, shader: this.shader });
-    layer.addChild(this.mesh);
+    if (childIndex < 0) layer.addChild(this.mesh);
+    else layer.addChildAt(this.mesh, childIndex);
   }
   update(nowMs) { if (this.uniforms) this.uniforms.uniforms.uTime = nowMs / 1000; }
   destroy() {
@@ -170,10 +171,13 @@ export function reconcileGrassLayer(renderer, requestedTechnique = 0) {
     ? requestedTechnique : DEFAULT_GRASS_TECHNIQUE;
   if (!renderer._map) { destroyGrassLayer(renderer); return; }
   if (renderer._grassTechnique !== technique || !renderer._grassLayer) {
+    const layer = renderer.layers.terrain;
+    // Keep replacement grass beneath the loam and cliff art already in the scene.
+    const childIndex = layer.children?.indexOf(renderer._grassLayer?.mesh) ?? -1;
     destroyGrassLayer(renderer);
     renderer._grassTechnique = technique;
-    renderer._grassLayer = new GrassLayer(PIXI, renderer.layers.terrain, renderer._map, technique,
-      renderer.world.tint, renderer._grassLightingField);
+    renderer._grassLayer = new GrassLayer(PIXI, layer, renderer._map, technique,
+      renderer.world.tint, renderer._grassLightingField, childIndex);
   }
 }
 
