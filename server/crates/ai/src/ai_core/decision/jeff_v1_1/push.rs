@@ -196,6 +196,9 @@ pub(in crate::ai_core::decision) struct PushMemory {
     mg_seen: bool,
     /// `spassive`: the most enemy fighter value seen at once near a Jeff Depot.
     peak_home_threat: u32,
+    /// `spassive` with `spwin`: when the enemy last stood near a Jeff Depot with at least
+    /// `PASSIVE_VALUE`.
+    last_big_threat: Option<u32>,
 }
 
 impl PushMemory {
@@ -432,16 +435,32 @@ pub(in crate::ai_core::decision) fn note_enemy_army(
             .sum();
         let push = &mut memory.jeff_v1_1.push;
         push.peak_home_threat = push.peak_home_threat.max(threat);
+        if threat >= PASSIVE_VALUE {
+            push.last_big_threat = Some(tick);
+        }
     }
 }
 
 /// `spassive`: enemy fighters this close to a Jeff Depot count toward the home threat.
 const HOME_THREAT_TILES: f32 = 30.0;
+/// `spassive`: the most enemy value near a Jeff base at once that still counts as passive.
+pub(in crate::ai_core::decision) const PASSIVE_VALUE: u32 = 1500;
 
-/// `spassive`: the most enemy fighter value seen at once near a Jeff Depot so far.
-pub(in crate::ai_core::decision) fn peak_home_threat(memory: &AiDecisionMemory) -> u32 {
-    memory.jeff_v1_1.push.peak_home_threat
+/// `spassive`: whether the enemy has stayed passive: never near a Jeff base with
+/// `PASSIVE_VALUE` or more, or (`spwin` seconds, testing) not within that long.
+pub(in crate::ai_core::decision) fn enemy_passive(memory: &AiDecisionMemory, tick: u32) -> bool {
+    let window = crate::ai_core::profiles::jeff_v1_1_param("spwin").unwrap_or(0.0);
+    if window <= 0.0 {
+        return memory.jeff_v1_1.push.peak_home_threat < PASSIVE_VALUE;
+    }
+    let window = (window * config::TICK_HZ as f32) as u32;
+    memory
+        .jeff_v1_1
+        .push
+        .last_big_threat
+        .is_none_or(|last| tick.saturating_sub(last) >= window)
 }
+
 
 /// The enemy Tanks remembered (seen within `ARMY_FADE_TICKS` and not since seen gone).
 pub(in crate::ai_core::decision) fn remembered_tanks(memory: &AiDecisionMemory) -> usize {
