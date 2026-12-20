@@ -22,7 +22,6 @@ import {
   TANK_TRAP_CLUSTER_ATTACK_RADIUS_TILES,
   isProducerBuilding,
   workerBuildablesForFaction,
-
 } from "../config.js";
 import { DEFAULT_TILE_SIZE } from "./constants.js";
 import {
