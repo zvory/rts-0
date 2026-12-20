@@ -1,4 +1,4 @@
-import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH, directionalInfantryGroundOffset, infantrySpriteTuning } from "../config.js";
+import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH, directionalInfantryGroundOffset, infantrySpriteTuning, infantryTrenchHeading, infantryTrenchPoseTuning, infantryTrenchScaleRatio } from "../config.js";
 import { KIND, isBuilding, isResource, isUnit } from "../protocol.js";
 import { clickGeometry } from "./click_geometry.js";
 import { DEFAULT_HIT_RADIUS, DEFAULT_TILE_SIZE } from "./constants.js";
@@ -108,10 +108,13 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     }
     if (occupiedTrench) {
       const { sinkPx, clipY, scale } = EXPERIMENTAL_RIFLEMAN_TRENCH;
+      const pose = infantryTrenchPoseTuning(entity.kind, infantryTrenchHeading(entity));
+      const posedBodyScale = bodyScale * infantryTrenchScaleRatio(entity.kind, pose);
       const box = (width, height) => {
-        const top = ((-20 - height / 2 + sinkPx) * bodyScale + tuning.sink) * scale;
+        const top = ((-20 - height / 2) * posedBodyScale + sinkPx * bodyScale + tuning.sink) * scale + (pose?.y ?? 0);
         const bottom = clipY * scale * DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER;
-        return polygonFootprint(entity.x, entity.y + (top + bottom) / 2, width * scale * bodyScale, bottom - top, 0);
+        return polygonFootprint(entity.x + (pose?.x ?? 0), entity.y + (top + bottom) / 2,
+          width * scale * posedBodyScale, bottom - top, 0);
       };
       pointClick.clickFootprint = box(28, 52);
       pointClick.directClickFootprint = box(22, 46);

@@ -13,12 +13,12 @@ import { teamPaintTextureFor } from "./team_paint.js";
 import { supportWeaponTeamColor } from "./support_weapon_team_color.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
-import { EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
+import { EXPERIMENTAL_RIFLEMAN_TRENCH, infantryTrenchScaleRatio } from "../../config.js";
 import { SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
 import { applyWorldYDepth } from "../world_y_depth.js";
-import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGroundAnchor, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
+import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGroundAnchor, infantryTrenchFrameTuning, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
 
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
   if (!strip || !texture || !options.poolName || !options.layerName) return null;
@@ -286,11 +286,24 @@ export function frameStripWorldScale(strip, entity, renderContext = null, frameI
   if (frameStripUsesMovementFrames(strip, entity, renderContext)) {
     return Math.max(0.01, finite(strip?.movementWorldScale, baseScale));
   }
-  return baseScale;
+  if (!renderContext?.occupiedTrench || !strip?.trenchOccupant || !strip.infantryVisualScale) return baseScale;
+  const frame = frameIndex ?? frameStripFrameIndex(strip, entity, renderContext);
+  return baseScale * infantryTrenchScaleRatio(strip.unit, infantryTrenchFrameTuning(strip, frame, renderContext));
 }
 
 export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}, entity = null) {
-  if(strip?.frameOrigins){const p=strip.frameOrigins[frameIndex],kick=supportRecoilOffset(strip,frameIndex,renderContext);return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale+kick.x,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale+kick.y+infantryFrameAlignmentY(strip,frameIndex,renderContext)};}
+  if (strip?.frameOrigins) {
+    const [originX, originY] = strip.frameOrigins[frameIndex];
+    const kick = supportRecoilOffset(strip, frameIndex, renderContext);
+    const translation = infantryTrenchFrameTuning(strip, frameIndex, renderContext);
+    const worldScale = strip.worldScale * infantryTrenchScaleRatio(strip.unit, translation);
+    const containerScale = translation ? rigContainerScale(renderContext) : 1;
+    return {
+      x: (strip.frameWidth * strip.anchorX - originX) * worldScale + kick.x + (translation?.x ?? 0) / containerScale,
+      y: (strip.frameHeight * strip.anchorY - originY) * worldScale + kick.y
+        + infantryFrameAlignmentY(strip, frameIndex, renderContext) + (translation?.y ?? 0) / containerScale,
+    };
+  }
   const defaultForwardPx = finite(strip?.originForwardPx, 0);
   const windupFrames = validFrameList(strip, strip?.windupFrames);
   const forwardPx = windupFrames.includes(frameIndex)

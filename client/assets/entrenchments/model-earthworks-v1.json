@@ -11,7 +11,8 @@
   "registration": "6 atlas pixels per world pixel, anchor (132, 120) in each 276×210 cell",
   "rows": [
     "depth-tested excavation",
-    "near rim and cavity shadow ahead of the occupant"
+    "near rim and cavity shadow ahead of the occupant",
+    "near rim with a lower cavity shadow"
   ],
   "columns": [
     "sod-scoop",
@@ -35,9 +36,10 @@
       "basedOn": "Fieldstone Collar, earthworks-v1 atlas column 3"
     }
   },
-  "atlasSha256": "528ba058002596ddbe5f1d7b6da7ca8a97b4cef3b6a853f36031e35267e40916",
+  "atlasSha256": "e6f2db99f8946aaabc22e026f7e06ca4cf8c71bceec791efe026e51eafd259d1",
   "approval": {
     "date": "2026-12-17",
+    "atlasSha256": "528ba058002596ddbe5f1d7b6da7ca8a97b4cef3b6a853f36031e35267e40916",
     "selection": "Deep in-game comparison with the MG gunner deployed",
     "scope": "Model-rendered trench atlas and the reviewed infantry presentation",
     "riflemanSizeMultiplier": 1.15,

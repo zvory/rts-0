@@ -1,18 +1,20 @@
 import { unitLoopFrame, unitFiringPhase } from "./unit_animation_timing.js";
 import {SETUP,WEAPON_KIND} from '../../protocol.js';
+import {infantryTrenchHeading,infantryTrenchScaleRatio} from '../../config.js';
 import {riflemanPoseFrame} from './rifleman_pose_animation.js';
-import {infantryFrameAlignmentY,infantryGroundAnchor} from './infantry_ground_alignment.js';
+import {infantryFrameAlignmentY,infantryGroundAnchor,infantryTrenchFrameTuning} from './infantry_ground_alignment.js';
 const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
 export function infantryPoseFrame(instance,entity,context){
  const strip=instance.strip;
  if(strip.infantryAnimation==='rifleman')return riflemanPoseFrame(instance,entity,context);
- const moving=typeof context.frameStripMoving==="boolean"?context.frameStripMoving:entity.state==="move",now=Number(context.now)||0;
+ const trench=Boolean(context.occupiedTrench);
+ const moving=!trench&&(typeof context.frameStripMoving==="boolean"?context.frameStripMoving:entity.state==="move"),now=Number(context.now)||0;
  // Movement can linger briefly after stopping; launcher handling already owns the pose.
  const launching=Number.isFinite(entity.panzerfaustWindupProgress)
   || Number(context.recoilProgress)>0&&context.recoilWeaponKind===WEAPON_KIND.PANZERFAUST_LOADED_SHOT;
  const facing=(!moving||launching)&&Number.isFinite(entity.weaponFacing)?entity.weaponFacing:Number.isFinite(entity.facing)?entity.facing:0;
- const direction=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;instance.poseDirection=direction;
- const firing=Number(context.recoilProgress)>0,mg=strip.infantryAnimation==='machine_gunner',trench=Boolean(context.occupiedTrench);let pose=0;
+ const direction=trench?infantryTrenchHeading(entity):((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;instance.poseDirection=direction;
+ const firing=Number(context.recoilProgress)>0,mg=strip.infantryAnimation==='machine_gunner';let pose=0;
  if(mg){
   const setup=entity.setupState??SETUP.PACKED;
   if(moving&&setup===SETUP.PACKED)pose=1+unitLoopFrame(entity, now, 90, 6);
@@ -31,5 +33,11 @@ export function infantryPoseFrame(instance,entity,context){
 export function experimentalInfantryMuzzle(strip,entity,frame,scale=1,occupiedTrench=false,sinkPx=0,context={occupiedTrench}){
  const point=strip.poseGeometry.muzzleByFrame[frame]??{x:0,y:0};
  const ground=infantryGroundAnchor(entity,context);
- return{x:ground.x+point.x*scale,y:ground.y+(point.y+infantryFrameAlignmentY(strip,frame,context)+(occupiedTrench?sinkPx*(strip.infantryVisualScale??1):0))*scale};
+ const translation = infantryTrenchFrameTuning(strip, frame, context);
+ const poseScale = infantryTrenchScaleRatio(strip.unit, translation);
+ const sink = occupiedTrench ? sinkPx * (strip.infantryVisualScale ?? 1) : 0;
+ return {
+  x: ground.x + point.x * poseScale * scale + (translation?.x ?? 0),
+  y: ground.y + (point.y * poseScale + infantryFrameAlignmentY(strip, frame, context) + sink) * scale + (translation?.y ?? 0),
+ };
 }

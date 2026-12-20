@@ -5,8 +5,9 @@ import {EXPERIMENTAL_RIFLEMAN_TRENCH, infantrySpriteTuning} from '../../client/s
 import {STRIP as mg} from '../../client/src/renderer/rigs/machine_gunner_sixteen_metadata.js';
 import {PANZERFAUST_COMBINED_PAGES} from '../../client/src/renderer/rigs/panzerfaust_combined_review.js';
 import {scaleDirectionalInfantryStrip} from '../../client/src/renderer/rigs/infantry_visual_scale.js';
-import {frameStripFrameIndex,frameStripSpriteOffset} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
+import {frameStripFrameIndex,frameStripSpriteOffset,frameStripWorldScale} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {infantryGroundAnchor} from '../../client/src/renderer/rigs/infantry_ground_alignment.js';
+import {rigContainerScale} from '../../client/src/renderer/rigs/animation.js';
 import {experimentalInfantryMuzzle} from '../../client/src/renderer/rigs/infantry_pose_animation.js';
 import {uprightBodyCorners} from '../../client/src/renderer/upright_unit_sprite.js';
 import {selectionProxyForEntity} from '../../client/src/input/selection_projection.js';
@@ -114,6 +115,53 @@ assert.equal(proneStrip.worldScale, mg.worldScale * (.7 * 1.1), 'open ground ret
 assert.equal(occupiedStrip.worldScale, trenchMg.worldScale * (.7 * 1.1 * infantrySpriteTuning('machine_gunner', true).size));
 assert.equal(frameStripFrameIndex(proneStrip, deployedMg, {}), mg.directional.firingStart + 12 * mg.directional.firingFrames);
 assert.equal(frameStripFrameIndex(occupiedStrip, deployedMg, occupied), 12 * 16 + 14, 'the enlarged trench strip uses the ready pose');
+
+// NW uses a percentage-point scale adjustment and a translation in final upright pixels.
+const northwestMg = { ...deployedMg, id: 1, x: 400, y: 300, facing: -3 * Math.PI / 4, occupiedTrenchId: 1 };
+const northwestFrame = frameStripFrameIndex(occupiedStrip, northwestMg, occupied);
+const northwestScale = frameStripWorldScale(occupiedStrip, northwestMg, occupied, northwestFrame);
+assert(Math.abs(northwestScale - trenchMg.worldScale * (0.7 * 1.1 * 1.44)) < 1e-9);
+assert.equal(frameStripWorldScale(occupiedStrip, northwestMg, occupied), northwestScale);
+assert.equal(frameStripWorldScale(occupiedStrip, northwestMg, {}, northwestFrame), occupiedStrip.worldScale);
+const northwestClick = selectionProxyForEntity(northwestMg, 32, null, true).clickFootprint;
+const clickXs = northwestClick.points.map(point => point.x);
+assert.equal((Math.min(...clickXs) + Math.max(...clickXs)) / 2, northwestMg.x + 2);
+
+// Reconstruct the muzzle from sprite pixels using the same scale, offset and sink as the rig.
+const [pivotX, pivotY] = occupiedStrip.frameOrigins[northwestFrame];
+const sourceMuzzle = occupiedStrip.poseGeometry.muzzleByFrame[northwestFrame];
+const offset = frameStripSpriteOffset(occupiedStrip, northwestFrame, occupied, northwestMg);
+const scale = rigContainerScale(occupied);
+const sink = EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * occupiedStrip.infantryVisualScale;
+const muzzle = experimentalInfantryMuzzle(occupiedStrip, northwestMg, northwestFrame, scale, true,
+  EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx, occupied);
+const pixelX = pivotX + sourceMuzzle.x / occupiedStrip.worldScale;
+const pixelY = pivotY + sourceMuzzle.y / occupiedStrip.worldScale;
+assert(Math.abs(muzzle.x - northwestMg.x - ((pixelX - occupiedStrip.anchorX * occupiedStrip.frameWidth) * northwestScale + offset.x) * scale) < 1e-9);
+assert(Math.abs(muzzle.y - northwestMg.y - ((pixelY - occupiedStrip.anchorY * occupiedStrip.frameHeight) * northwestScale + offset.y + sink) * scale) < 1e-9);
+
+// Residual interpolation after entering a trench must use the occupied heading.
+const recentMovement = { ...occupied, now: 100, frameStripMoving: true };
+const packedMg = { ...northwestMg, facing: 0, weaponFacing: -3 * Math.PI / 4, setupState: 'packed' };
+assert.equal(frameStripFrameIndex(occupiedStrip, packedMg, recentMovement), 6 * 16,
+  'packed MGs face the weapon heading and hold still immediately on occupation');
+
+const northeastFacing = -Math.PI / 4;
+const panzerfaust = { ...northwestMg, kind: 'panzerfaust', facing: 0, weaponFacing: northeastFacing };
+const { strip: panzerfaustStrip } = infantryRoute.call(infantryRenderer, panzerfaust, recentMovement);
+assert.equal(panzerfaustStrip.panzerfaustHeadingIndices[0], 10, 'the launcher selects the NE atlas page while occupied');
+for (const panzerfaustLoaded of [true, false]) {
+  const occupant = { ...panzerfaust, panzerfaustLoaded };
+  const frame = frameStripFrameIndex(panzerfaustStrip, occupant, recentMovement);
+  const hitXs = selectionProxyForEntity(occupant, 32, null, true).clickFootprint.points.map(point => point.x);
+  assert.equal(frame, panzerfaustLoaded ? 6 : 66);
+  assert.equal((Math.min(...hitXs) + Math.max(...hitXs)) / 2, occupant.x - 4.5);
+  const [pivotX] = panzerfaustStrip.frameOrigins[frame];
+  const shift = frameStripSpriteOffset(panzerfaustStrip, frame, recentMovement).x;
+  const pivotOffset = (panzerfaustStrip.anchorX * panzerfaustStrip.frameWidth - pivotX) * panzerfaustStrip.worldScale;
+  assert(Math.abs((shift - pivotOffset) * scale + 4.5) < 1e-9,
+    'loaded and unloaded poses share the click target’s NE translation');
+}
 
 // Sword Disciples use their unchanged legacy oval, including its offset centre.
 const {WARRIOR_PNG_FRAME_STRIP:classicSword}=await import('../../client/src/renderer/rigs/warrior_png_strip.js');
