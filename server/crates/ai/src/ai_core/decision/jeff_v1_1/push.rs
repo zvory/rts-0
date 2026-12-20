@@ -610,6 +610,13 @@ pub(in crate::ai_core::decision) fn note_march_strike(
     let units = push_units(memory);
     let ours = push_army(observation, &units, 0);
     note_strike(observation, memory, ours);
+    // `sanswer` (testing, off): on Schone Tage's southern way a base under attack calls the push
+    // home as off it (`pushstation`). The strike rule alone wants the push 1.5 times the group:
+    // against Pressure AI (which drives through the V since #2231) 7 Tanks walked south at 6:50
+    // while 3 shelled the natural, turned back and lost 2,650 in 30 s (2026-12-19).
+    if !super::off("sanswer") {
+        answer_base(observation, memory, ours, &units);
+    }
 }
 
 /// The enemy fighters near a Jeff base forming a group the push outweighs `STRIKE_RATIO` times:
