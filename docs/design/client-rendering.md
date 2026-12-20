@@ -800,7 +800,7 @@ The simplified procedural umber-scree appearance was approved in the before/afte
 
 This replaces the offline bundled-map cache and the slow custom-map CPU fallback: no cliff pictures are shipped or downloaded. The approved local Schone Tage prototype measured 15–48 ms for generation plus GPU completion at 1200×800/DPR 1. Whole editor paint-to-preview updates were still approximately 0.67–0.72 seconds at DPR 2 because the broader terrain presentation rebuild remains; the generation measurement is not a claim about total editor latency.
 
-Minimap stone fills use `COLORS.cliffTop`, the same umber base RGB as the procedural cap shader. This applies to the in-game minimap and authoritative editor previews; bundled lobby thumbnails are regenerated through `scripts/map-preview.mjs`. Legacy flat world rock color, map lighting, cast shadows and directional cliff shading remain unchanged.
+The in-game minimap and authoritative editor previews draw cliffs with a warm sandstone fill and a softer, lighter rim along the cardinal edges. Bundled lobby thumbnails use the same renderer through `scripts/map-preview.mjs`. Cliffs use the standard visible, explored, and unexplored fog states in the battlefield and minimap. The server's line-of-sight rules still allow discovery of the first blocking rock tile and stop sight through it.
 
 ## Barracks and training-centre raster grounding
 
