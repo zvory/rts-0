@@ -1,4 +1,6 @@
 import { buildCliffGroundMap } from "./cliff_ground.js";
+import { cliffLoamField } from "./cliff_loam_field.js";
+import { addCliffLoam, destroyCliffLoam } from "./cliff_loam.js";
 import { rebuildCliffs } from "./cliff_contour.js";
 import { rebuildSandLayer, destroySandLayer } from "./sand.js";
 import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
@@ -483,7 +485,14 @@ export function buildStaticMap(map, {
     elevation: Array.from(map.elevation || new Uint8Array(map.width * map.height)),
     sun: map.sun ? { ...map.sun } : null,
   };
-  if(this._experimentalGraphicsEnabled) this._map.cliffGroundMap = buildCliffGroundMap(this._map);
+  destroyCliffLoam(this);
+  const loamField = this._experimentalGraphicsEnabled ? cliffLoamField(this._map) : null;
+  if (this._experimentalGraphicsEnabled) {
+    const ground = loamField ? { ...this._map, terrain: this._map.terrain.map(
+      (code, i) => loamField.painted.has(i) ? TERRAIN.GRASS : code,
+    ) } : this._map;
+    this._map.cliffGroundMap = buildCliffGroundMap(ground);
+  }
   const ts = map.tileSize;
   const textureTileSize = Math.max(1, Math.round(ts / TERRAIN_TEXTURE_DOWNSAMPLE));
   const reusable = this._terrainCanvas
@@ -526,6 +535,7 @@ export function buildStaticMap(map, {
   reconcileGrassLayer(this);
   rebuildSandLayer(this);
   reconcileShorelineLayer(this);
+  if (loamField) addCliffLoam(this, this._map, loamField);
   rebuildCliffs(this,this._experimentalGraphicsEnabled ? this._map : null);
   if (!preserveMapLayers) {
     this._initGroundDecalsForMap?.(map);

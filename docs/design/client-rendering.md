@@ -788,6 +788,12 @@ front remain full-color. `visionOnly` entities keep their existing dedicated abo
 
 Experimental cliffs also keep a renderer-only `cliffGroundMap`: its terrain array extends nearest non-ROCK materials beneath the clipped volume, leaving the actual map terrain and collision untouched. Base terrain, animated grass, sand and water share this underlay. Shoreline blue-channel suppression distinguishes cliff/water boundaries from ordinary shores; water depth-distance seeds exclude ROCK. Water meshes stay beneath the cliff art even when their assets finish asynchronously.
 
+Authored loam near rock draws a separate world-space material below the cliff art in experimental
+graphics. The loam is continuous along the rock lip. The underlying grass stays in the render pass
+so the outer loam mask can break into tufts and exposed clumps. The same mask guides sparse scree into neighboring turf while protecting other
+terrain such as roads or water. Classic's two central cliffs use authored soil fans and breaks,
+with the existing rock, movement, and cover rules.
+
 The simplified procedural umber-scree appearance was approved in the before/after WebM review. Cliffs retain ROCK code 1 and their existing collision/shot-blocking authority; one-tile formations remain valid. Experimental graphics and the Map Editor use the same 35° volume. The temporary ground-cell review grid and ROCK boundary strokes are absent from the cliff renderer; the editor owns its normal layer-controlled authoring overlays. Flat match graphics retain their existing terrain appearance.
 
 `renderer/cliff_field.js` builds an eight-world-pixel height/depth/plateau field with two smoothing passes. `cliff_contour.js` uploads packed, non-premultiplied field bytes and ray-marches the volume on the GPU (32 samples and four crossing refinements). Only ROCK tile quads are drawn, so faces and dust remain inside the authoritative footprint. Generation renders once into sparse, at-most-512×512 render targets at one texel per world pixel. Ordinary frames draw these sprites; they do not repeat the ray march. Terrain or sun changes rebuild the textures and static shadow input. Temporary field textures, shaders and geometry are released after baking; replacement, failure and renderer teardown release owned targets.
