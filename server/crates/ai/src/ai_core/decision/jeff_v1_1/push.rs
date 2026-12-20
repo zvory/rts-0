@@ -1296,7 +1296,9 @@ pub(in crate::ai_core::decision) fn trace_line(
         .count();
     Some(format!(
         // The trace keeps 256 characters a line: the aim comes before the unit ids.
-        "v1_1_push launched={launched} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} car={:?}{} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}",
+        "v1_1_push launched={launched} nat_dead={} main_dead={} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} car={:?}{} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}",
+        memory.enemy_natural_destroyed,
+        memory.enemy_main_destroyed,
         memory.containment.active_tanks.len(),
         enemy_army(observation, memory),
         push_army(observation, &units, 0),

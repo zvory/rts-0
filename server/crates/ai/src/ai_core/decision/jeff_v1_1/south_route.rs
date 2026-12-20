@@ -56,6 +56,9 @@ pub(in crate::ai_core::decision) struct SouthRouteMemory {
     returning: bool,
     /// Held beside the third base until then after falling back.
     hold_until: Option<u32>,
+    /// Strong at the third base, the push goes straight at the enemy instead of along the way
+    /// (`sdirect`); until it next leaves.
+    direct: bool,
 }
 
 /// The marching push is ordered on this often.
@@ -262,6 +265,7 @@ pub(in crate::ai_core::decision) fn marching(
     memory.containment.wave_launched
         && !memory.containment.recovery_active
         && !memory.jeff_v1_1.push.striking()
+        && !memory.jeff_v1_1.south.direct
         && memory.jeff_v1_1.south.leg < way.len()
 }
 
@@ -294,6 +298,7 @@ pub(in crate::ai_core::decision) fn start(
     if let (Some(way), Some(center)) = (way(profile, observation), center) {
         memory.jeff_v1_1.south.leg = nearest_leg(&way, center);
         memory.jeff_v1_1.south.returning = false;
+        memory.jeff_v1_1.south.direct = false;
     }
 }
 
@@ -312,7 +317,10 @@ pub(in crate::ai_core::decision) fn hold_way(
     let Some(profile) = memory.profile_id() else {
         return false;
     };
-    if super::off("southhold") || way(profile, observation).is_none() {
+    if super::off("southhold")
+        || way(profile, observation).is_none()
+        || memory.jeff_v1_1.south.direct
+    {
         return false;
     }
     let south = &mut memory.jeff_v1_1.south;
@@ -362,8 +370,12 @@ pub(in crate::ai_core::decision) fn push_waypoint(
     // guarding Tanks let 6 enemy Tanks shell the third's Depot down 16 tiles off. Past it, strong
     // and on its way, it leaves them to home defense.
     if !super::off("marchstrike") {
-        let strikes = memory.jeff_v1_1.south.leg <= GUARD_LEG;
+        let strikes = memory.jeff_v1_1.south.leg <= GUARD_LEG && !memory.jeff_v1_1.south.direct;
         super::push::note_march_strike(observation, memory, strikes);
+    }
+    if memory.jeff_v1_1.south.direct {
+        memory.jeff_v1_1.south.last_step = format!("t{} direct", observation.tick);
+        return None;
     }
     if memory.jeff_v1_1.push.striking() {
         let south_of_wall = |at: (f32, f32)| at.1 / ts > WALL_Y_TILES;
@@ -427,6 +439,16 @@ pub(in crate::ai_core::decision) fn push_waypoint(
             );
             return Some(at);
         }
+        // `sdirect` (testing, off): strong at the third base, the push goes straight at the enemy
+        // (its usual targeting) instead of along the way. Tank Traps only slow vehicles since
+        // #2231: Pressure AI drives through the V, and against it the way's 228 tiles left the
+        // natural or the third base bare; the hold beside the third base still killed 3.6 enemy
+        // Tanks a Tank lost (30 games, 2026-12-19).
+        if south.leg == GUARD_LEG && strong && !super::off("sdirect") {
+            south.direct = true;
+            south.last_step = format!("t{} strong at {}: direct", observation.tick, south.leg);
+            return None;
+        }
         if south.leg == GUARD_LEG && !strong {
             south.last_step = format!(
                 "t{} guarding at {} ({} Tanks, enemy {})",
@@ -455,6 +477,9 @@ pub(in crate::ai_core::decision) fn back_waypoint(
     let way = way(profile, observation)?;
     let ts = observation.map.tile_size as f32;
     let south = &mut memory.jeff_v1_1.south;
+    if south.direct {
+        return None;
+    }
     south.leg = south.leg.min(way.len());
     while south.leg > 0 {
         let at = way[south.leg - 1];
@@ -483,6 +508,9 @@ pub(in crate::ai_core::decision) fn convoy_waypoint(
     };
     let ts = observation.map.tile_size as f32;
     let south = &mut memory.jeff_v1_1.south;
+    if south.direct {
+        return push;
+    }
     if fresh {
         south.convoy_leg = nearest_leg(&way, center);
     }
@@ -514,6 +542,9 @@ pub(in crate::ai_core::decision) fn convoy_member_waypoint(
         .profile_id()
         .and_then(|profile| way(profile, observation))?;
     let ts = observation.map.tile_size as f32;
+    if memory.jeff_v1_1.south.direct {
+        return Some(push);
+    }
     let push_leg = memory.jeff_v1_1.south.leg.min(way.len());
     let mut leg = nearest_leg(&way, at);
     let between = |leg: usize| {
@@ -530,11 +561,12 @@ pub(in crate::ai_core::decision) fn convoy_member_waypoint(
 /// The trace note.
 pub(in crate::ai_core::decision) fn trace(memory: &AiDecisionMemory) -> String {
     format!(
-        "v1_1_south leg={} convoy_leg={} ret={} guard={} step=[{}]",
+        "v1_1_south leg={} convoy_leg={} ret={} guard={} direct={} step=[{}]",
         memory.jeff_v1_1.south.leg,
         memory.jeff_v1_1.south.convoy_leg,
         memory.jeff_v1_1.south.returning,
         memory.jeff_v1_1.south.guarding,
+        memory.jeff_v1_1.south.direct,
         memory.jeff_v1_1.south.last_step
     )
 }
