@@ -165,7 +165,8 @@ Experimental Graphics uses three model-rendered trench sprites on grass and sand
 authoritative trench center and diameter register both layers, and the trench ID chooses the
 shape. The model sources and packing command are recorded with the
 [atlas provenance](../../client/assets/entrenchments/model-earthworks-v1.json). The base sits in the ground layer. The front rim and a soft cavity shadow draw just
-ahead of the occupant in the world-Y-sorted unit layer. The procedural trench handles the
+ahead of the occupant in the world-Y-sorted unit layer. Selected unit headings use a lower
+cavity shadow so it covers less of the pose. The procedural trench handles the
 other terrain, classic graphics and missing assets.
 
 Occupied experimental infantry use the Panzerfaust's ready-pose helmet height as a reference.
@@ -173,9 +174,10 @@ The shared trench placement sinks the body by 15 authored pixels, scaled with th
 clips it at ground-local Y=4 after upright prewarping. The Rifleman and the MG gunner add a
 heading-specific correction based on the Panzerfaust reference. The MG gunner blends its packed
 and deployed corrections through the setup drawings. The Rifleman sprite is enlarged by 15%.
-The MG gunner's occupied-trench strip is enlarged by 34%, and its deployed prone sprite uses the
-regular scale on open ground. The enlarged trench poses sit lower to hide the legs. Point-click
-bounds, muzzles and health bars follow the sprite offsets. Riflemen keep their occupied aiming pose
+The MG gunner's occupied-trench strip has a base enlargement of 34%, and its deployed prone
+sprite uses the regular scale on open ground. The enlarged trench poses sit lower to hide the legs.
+Per-heading size and position adjustments keep the exposed body centered in the trench. Point-click
+bounds, muzzles and health bars follow the sprite adjustments. Riflemen keep their occupied aiming pose
 and recoil/bolt cycle.
 MG trench setup uses upright poses. Leaving the trench restores the standing offsets.
 Contact shadows, collision/marquee footprints and selection rings stay on the ground.

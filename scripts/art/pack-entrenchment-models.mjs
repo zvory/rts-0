@@ -14,7 +14,8 @@ const origin = [size / 2, size * 470 / 1024];
 const cropX = Math.round(origin[0] - 22 * pixelsPerUnit);
 const cropY = Math.round(origin[1] - 20 * pixelsPerUnit);
 const settings = { heading: "east", elevationAboveGround: 55, size, pixelsPerUnit };
-const atlas = new PNG({ width: cellWidth * names.length, height: cellHeight * 2 });
+const atlasRows = 3;
+const atlas = new PNG({ width: cellWidth * names.length, height: cellHeight * atlasRows });
 
 function lipMask(model) {
   // Color-code the same depth-tested mesh. Only the near slope and the stones
@@ -38,7 +39,7 @@ for (const [column, name] of names.entries()) {
   const model = JSON.parse(readFileSync(new URL("references/" + name + ".json", assetDirectory), "utf8"));
   const base = renderGuide(model, settings).png;
   const mask = lipMask(model);
-  for (const row of [0, 1]) {
+  for (let row = 0; row < atlasRows; row++) {
     for (let y = 0; y < cellHeight; y++) {
       for (let x = 0; x < cellWidth; x++) {
         const rgb = [0, 0, 0];
@@ -52,7 +53,8 @@ for (const [column, name] of names.entries()) {
             // Reuse the cavity's own pixels to fade the occupant into its shadow
             // ahead of the hard clip. Away from a unit, both layers look identical.
             const localY = (sy + 0.5 - origin[1]) / pixelsPerUnit;
-            const shadow = Math.max(0, Math.min(1, (localY + 5) / 7));
+            const shadowFeather = row === 2 ? 1 : 5;
+            const shadow = Math.max(0, Math.min(1, (localY + shadowFeather) / 7));
             const opacity = row === 0 || mask.data[source] ? 1 : shadow * shadow * (3 - 2 * shadow);
             for (let channel = 0; channel < 3; channel++) rgb[channel] += base.data[source + channel] * opacity;
             coverage += opacity;

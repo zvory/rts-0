@@ -1,10 +1,30 @@
 import { KIND } from '../../protocol.js';
-import { entityBodyRadius, unitSelectionPadding, INFANTRY_SELECTION_OVAL_FLATTENING, directionalInfantryGroundOffset } from '../../config.js';
+import { entityBodyRadius, unitSelectionPadding, INFANTRY_SELECTION_OVAL_FLATTENING, directionalInfantryGroundOffset, infantryTrenchPoseTuning, infantryTrenchScaleRatio } from '../../config.js';
 
 export function isDirectionalInfantryStrip(strip) {
   return Boolean(strip?.riflemanEightAnimation || strip?.mgHumanAnimation
     || strip?.panzerfaustCardinalAnimation || strip?.infantryAnimation
     || usesSwordDiscipleGroundAlignment(strip) || usesBowDiscipleGroundAlignment(strip));
+}
+
+// Use the heading of the actual pose, including the Panzerfaust's paged atlas.
+export function infantryTrenchFrameTuning(strip, frame, context) {
+  if (!context?.occupiedTrench || !strip?.trenchOccupant || !strip.infantryVisualScale) return;
+  let heading;
+  if (strip.riflemanEightAnimation) {
+    heading = Math.floor((frame - strip.directional.firingStart) / strip.directional.firingFrames);
+  } else if (strip.infantryAnimation === "machine_gunner") {
+    heading = Math.floor(frame / 16);
+  } else if (strip.panzerfaustCardinalAnimation) {
+    const direction = frame < 60 ? Math.floor(frame / 15) : Math.floor((frame - 60) / 9);
+    heading = strip.panzerfaustHeadingIndices?.[direction];
+  }
+  return infantryTrenchPoseTuning(strip.unit, heading);
+}
+
+export function infantryTrenchFrameScale(strip, frame, context) {
+  const tuning = infantryTrenchFrameTuning(strip, frame, context);
+  return tuning ? infantryTrenchScaleRatio(strip.unit, tuning) : 1;
 }
 
 // Align the source sole when annotated, otherwise the visible lower edge. Authored

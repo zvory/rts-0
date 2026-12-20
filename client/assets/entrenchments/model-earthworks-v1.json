@@ -11,7 +11,8 @@
   "registration": "6 atlas pixels per world pixel, anchor (132, 120) in each 276×210 cell",
   "rows": [
     "depth-tested excavation",
-    "near rim and cavity shadow ahead of the occupant"
+    "near rim and cavity shadow ahead of the occupant",
+    "near rim with a lower cavity shadow"
   ],
   "columns": [
     "sod-scoop",

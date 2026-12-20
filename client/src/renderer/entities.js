@@ -2,7 +2,7 @@ import { OBSERVATION_POST_VISUAL_TOP } from "./rigs/observation_post_shadow_geom
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { drawCarriedItemRosette } from "./carried_items.js";
 import { rigContainerScale } from "./rigs/animation.js";
-import { frameStripFrameIndex, frameStripSpriteOffset } from './rigs/frame_strip_runtime.js';
+import { frameStripFrameIndex, frameStripSpriteOffset, frameStripWorldScale } from './rigs/frame_strip_runtime.js';
 import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 import { createDaoCorona } from "./dao_corona.js";
 import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graphics.js";
@@ -333,7 +333,8 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     else if (isDirectionalInfantryStrip(experimental.strip) && experimental.strip.poseGeometry?.frameBounds) {
       const strip = experimental.strip, frame = frameStripFrameIndex(strip, e, context);
       const bounds = strip.poseGeometry.frameBounds[frame], offset = frameStripSpriteOffset(strip, frame, context, e);
-      topY = bodyAnchor.y + ((bounds.y - strip.anchorY * strip.frameHeight) * strip.worldScale + offset.y
+      const worldScale = frameStripWorldScale(strip, e, context, frame);
+      topY = bodyAnchor.y + ((bounds.y - strip.anchorY * strip.frameHeight) * worldScale + offset.y
         + (context.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) : 0)) * scale - 8;
     }
     else if (experimental.strip.poseGeometry) {

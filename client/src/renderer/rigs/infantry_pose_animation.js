@@ -1,7 +1,7 @@
 import { unitLoopFrame, unitFiringPhase } from "./unit_animation_timing.js";
 import {SETUP,WEAPON_KIND} from '../../protocol.js';
 import {riflemanPoseFrame} from './rifleman_pose_animation.js';
-import {infantryFrameAlignmentY,infantryGroundAnchor} from './infantry_ground_alignment.js';
+import {infantryFrameAlignmentY,infantryGroundAnchor,infantryTrenchFrameScale,infantryTrenchFrameTuning} from './infantry_ground_alignment.js';
 const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
 export function infantryPoseFrame(instance,entity,context){
  const strip=instance.strip;
@@ -31,5 +31,11 @@ export function infantryPoseFrame(instance,entity,context){
 export function experimentalInfantryMuzzle(strip,entity,frame,scale=1,occupiedTrench=false,sinkPx=0,context={occupiedTrench}){
  const point=strip.poseGeometry.muzzleByFrame[frame]??{x:0,y:0};
  const ground=infantryGroundAnchor(entity,context);
- return{x:ground.x+point.x*scale,y:ground.y+(point.y+infantryFrameAlignmentY(strip,frame,context)+(occupiedTrench?sinkPx*(strip.infantryVisualScale??1):0))*scale};
+ const poseScale = infantryTrenchFrameScale(strip, frame, context);
+ const translation = infantryTrenchFrameTuning(strip, frame, context);
+ const sink = occupiedTrench ? sinkPx * (strip.infantryVisualScale ?? 1) : 0;
+ return {
+  x: ground.x + point.x * poseScale * scale + (translation?.x ?? 0),
+  y: ground.y + (point.y * poseScale + infantryFrameAlignmentY(strip, frame, context) + sink) * scale + (translation?.y ?? 0),
+ };
 }
