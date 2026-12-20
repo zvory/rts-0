@@ -175,6 +175,46 @@ fn adjacent_oil_patch_edges_do_not_block_pump_jack_sites() {
 }
 
 #[test]
+fn adjacent_steel_mine_does_not_block_patch_on_tile_boundary() {
+    let map = flat_map(12);
+    let mut entities = EntityStore::new();
+    let (left_x, y) = map.tile_center(4, 4);
+    let boundary_x = 5.0 * config::TILE_SIZE as f32;
+    entities
+        .spawn_node(EntityKind::Steel, boundary_x, y)
+        .expect("boundary patch should spawn");
+    entities
+        .spawn_node(EntityKind::Steel, left_x, y)
+        .expect("neighboring patch should spawn");
+    entities
+        .spawn_building(1, EntityKind::SteelMine, left_x, y, true)
+        .expect("neighboring mine should spawn");
+
+    assert_eq!(
+        building_site_status_for_build_intent(
+            &map,
+            &entities,
+            EntityKind::SteelMine,
+            4,
+            4,
+            u32::MAX
+        ),
+        BuildSiteStatus::BlockedByBuilding
+    );
+    assert_eq!(
+        building_site_status_for_build_intent(
+            &map,
+            &entities,
+            EntityKind::SteelMine,
+            5,
+            4,
+            u32::MAX
+        ),
+        BuildSiteStatus::Clear
+    );
+}
+
+#[test]
 fn build_site_status_classifies_relevant_unit_blockers() {
     let map = flat_map(12);
     let mut entities = EntityStore::new();

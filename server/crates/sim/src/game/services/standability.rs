@@ -27,6 +27,7 @@ mod rank;
 mod unwalkable_tests;
 pub(crate) use rank::unit_spawn_standable_for_entity;
 mod extractor_site;
+pub(super) use extractor_site::steel_mine_position;
 mod tree_trunks;
 pub(super) use tree_trunks::segment_clear as unit_tree_segment_clear;
 
@@ -387,22 +388,7 @@ fn contextual_placement_status(
     let BuildPlacementPolicy::Extractor { resource, building } = policy else {
         return BuildSiteStatus::Clear;
     };
-    let node_ids = extractor_site::live_nodes_in_rect(
-        entities.iter(),
-        resource,
-        rect,
-        building == EntityKind::SteelMine,
-    );
-    if node_ids.is_empty() {
-        return BuildSiteStatus::InvalidFootprint;
-    }
-    if node_ids
-        .iter()
-        .all(|node_id| extractor_site::node_has_extractor(map, entities, *node_id, building))
-    {
-        return BuildSiteStatus::BlockedByBuilding;
-    }
-    BuildSiteStatus::Clear
+    extractor_site::placement_status(map, entities, resource, building, rect)
 }
 
 fn classify_entity_blockers<'a>(

@@ -1,44 +1,88 @@
-use super::{building_rect_for_entity, Entity, EntityKind, EntityStore, Map, RectBody};
+use super::{
+    building_rect_for_entity, building_rect_for_footprint, BuildSiteStatus, Entity, EntityKind,
+    EntityStore, Map, RectBody,
+};
+use crate::game::services::dist2;
 
 const POINT_IN_RECT_EPS_PX: f32 = 0.001;
 
-pub(super) fn live_nodes_in_rect<'a>(
-    entities: impl Iterator<Item = &'a Entity>,
+pub(super) fn placement_status(
+    map: &Map,
+    entities: &EntityStore,
+    resource: EntityKind,
+    building: EntityKind,
+    rect: RectBody,
+) -> BuildSiteStatus {
+    if building == EntityKind::SteelMine {
+        let Some(node) = nearest_patch_in_tile(entities, resource, rect) else {
+            return BuildSiteStatus::InvalidFootprint;
+        };
+        // A mine binds at the patch position. The ordinary building check handles footprint
+        // occupancy, which is independent of whether an extractor is attached to this patch.
+        return if entities.resource_extractor_for_node(node.id).is_some() {
+            BuildSiteStatus::BlockedByBuilding
+        } else {
+            BuildSiteStatus::Clear
+        };
+    }
+
+    let mut patches = live_patches(entities, resource)
+        .filter(|node| node_center_in_rect(node, rect))
+        .peekable();
+    if patches.peek().is_none() {
+        BuildSiteStatus::InvalidFootprint
+    } else if patches.all(|node| node_has_extractor(map, entities, node, building)) {
+        BuildSiteStatus::BlockedByBuilding
+    } else {
+        BuildSiteStatus::Clear
+    }
+}
+
+pub(in crate::game::services) fn steel_mine_position(
+    entities: &EntityStore,
+    tile_x: u32,
+    tile_y: u32,
+) -> Option<(f32, f32)> {
+    let building = EntityKind::SteelMine;
+    let rect = building_rect_for_footprint(building, tile_x, tile_y)?;
+    let node = nearest_patch_in_tile(entities, building.extracted_resource_kind()?, rect)?;
+    Some((node.pos_x(), node.pos_y()))
+}
+
+/// Build orders address tiles. Within one tile, prefer the nearest live patch, then lowest id.
+fn nearest_patch_in_tile(
+    entities: &EntityStore,
     resource: EntityKind,
     rect: RectBody,
-    tile_bound: bool,
-) -> Vec<u32> {
-    entities
-        .into_iter()
-        .filter_map(|entity| {
-            (entity.kind == resource
-                && entity.remaining().unwrap_or(0) > 0
-                && if tile_bound {
-                    entity.pos_x() >= rect.min_x
-                        && entity.pos_x() < rect.max_x
-                        && entity.pos_y() >= rect.min_y
-                        && entity.pos_y() < rect.max_y
-                } else {
-                    node_center_in_rect(entity, rect)
-                })
-            .then_some(entity.id)
+) -> Option<&Entity> {
+    let cx = (rect.min_x + rect.max_x) * 0.5;
+    let cy = (rect.min_y + rect.max_y) * 0.5;
+    live_patches(entities, resource)
+        .filter_map(|node| {
+            let (x, y) = (node.pos_x(), node.pos_y());
+            (x >= rect.min_x && x < rect.max_x && y >= rect.min_y && y < rect.max_y)
+                .then(|| (dist2(x, y, cx, cy), node))
         })
-        .collect()
+        .min_by(|(a_dist, a), (b_dist, b)| a_dist.total_cmp(b_dist).then_with(|| a.id.cmp(&b.id)))
+        .map(|(_, node)| node)
+}
+
+fn live_patches(entities: &EntityStore, resource: EntityKind) -> impl Iterator<Item = &Entity> {
+    entities
+        .iter()
+        .filter(move |node| node.kind == resource && node.remaining().unwrap_or(0) > 0)
 }
 
 pub(super) fn node_center_in_rect(entity: &Entity, rect: RectBody) -> bool {
     point_inside_rect((entity.pos_x(), entity.pos_y()), rect)
 }
 
-pub(super) fn node_has_extractor(
+fn node_has_extractor(
     map: &Map,
     entities: &EntityStore,
-    node_id: u32,
+    node: &Entity,
     building: EntityKind,
 ) -> bool {
-    let Some(node) = entities.get(node_id) else {
-        return false;
-    };
     entities.iter().any(|entity| {
         entity.kind == building
             && entity.hp > 0
