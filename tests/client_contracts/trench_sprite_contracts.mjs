@@ -32,7 +32,7 @@ class PerspectiveMesh {
 }
 
 const atlas = new Texture({});
-Object.assign(atlas, { width: 828, height: 420, source: {} });
+Object.assign(atlas, { width: 828, height: 630, source: {} });
 const meshes = [];
 const renderer = {
   _experimentalGraphicsEnabled: true,
@@ -62,6 +62,10 @@ assert.equal(grassLip.visible, false, "empty trench draws just its base");
 assert.equal(sprites.drawOccupant(1, { y: 16 }), true);
 assert.equal(grassLip.visible, true);
 assert(grassLip.zIndex > 16);
+assert.equal(sprites.drawOccupant(1, { y: 16 }, true), true);
+assert.equal(grassLip.texture.frame.y, 420, "the reduced shadow keeps the same rim mesh");
+assert.equal(sprites.drawOccupant(1, { y: 16 }), true);
+assert.equal(grassLip.texture.frame.y, 210, "the next occupant restores the regular shadow");
 assert.equal(sprites.drawOccupant(5, { y: 16 }), false, "unsupported terrain retains its procedural lip");
 
 sprites.beginOccupants();

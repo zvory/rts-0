@@ -26,7 +26,8 @@ mod rank;
 #[cfg(test)]
 mod unwalkable_tests;
 pub(crate) use rank::unit_spawn_standable_for_entity;
-mod pump_jack;
+mod extractor_site;
+pub(super) use extractor_site::steel_mine_position;
 mod tree_trunks;
 pub(super) use tree_trunks::segment_clear as unit_tree_segment_clear;
 
@@ -252,8 +253,9 @@ pub(crate) fn resource_node_building_overlap_allowed(
     rect: RectBody,
 ) -> bool {
     (building_kind == EntityKind::SteelMine && node.kind == EntityKind::Steel)
-        || (build_placement_policy(building_kind) == BuildPlacementPolicy::PumpJackOilOnly
-            && pump_jack::oil_node_center_in_rect(node, rect))
+        || (building_kind == EntityKind::PumpJack
+            && node.kind == EntityKind::Oil
+            && extractor_site::node_center_in_rect(node, rect))
 }
 
 pub(crate) fn unit_intersects_building_footprint(
@@ -383,20 +385,10 @@ fn contextual_placement_status(
     policy: BuildPlacementPolicy,
     rect: RectBody,
 ) -> BuildSiteStatus {
-    if policy != BuildPlacementPolicy::PumpJackOilOnly {
+    let BuildPlacementPolicy::Extractor { resource, building } = policy else {
         return BuildSiteStatus::Clear;
-    }
-    let oil_ids = pump_jack::live_oil_node_centers_in_rect(entities.iter(), rect);
-    if oil_ids.is_empty() {
-        return BuildSiteStatus::InvalidFootprint;
-    }
-    if oil_ids
-        .iter()
-        .all(|oil_id| pump_jack::oil_node_has_pump_jack(map, entities, *oil_id))
-    {
-        return BuildSiteStatus::BlockedByBuilding;
-    }
-    BuildSiteStatus::Clear
+    };
+    extractor_site::placement_status(map, entities, resource, building, rect)
 }
 
 fn classify_entity_blockers<'a>(
@@ -457,7 +449,8 @@ fn entity_build_site_status(
         if !circle_intersects_rect(entity_circle_body(e), rect) {
             return BuildSiteStatus::Clear;
         }
-        if policy == BuildPlacementPolicy::PumpJackOilOnly && e.kind == EntityKind::Oil {
+        if matches!(policy, BuildPlacementPolicy::Extractor { resource, .. } if e.kind == resource)
+        {
             return BuildSiteStatus::Clear;
         }
         return BuildSiteStatus::BlockedByResourceNode;

@@ -2,8 +2,8 @@ import { OBSERVATION_POST_VISUAL_TOP } from "./rigs/observation_post_shadow_geom
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { drawCarriedItemRosette } from "./carried_items.js";
 import { rigContainerScale } from "./rigs/animation.js";
-import { frameStripFrameIndex, frameStripSpriteOffset } from './rigs/frame_strip_runtime.js';
-import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
+import { frameStripFrameIndex, frameStripSpriteOffset, frameStripWorldScale } from './rigs/frame_strip_runtime.js';
+import { infantryGroundAnchor, infantryTrenchFrameTuning, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 import { createDaoCorona } from "./dao_corona.js";
 import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graphics.js";
 import {
@@ -289,6 +289,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
   const frac = clamp01(status ? status.fraction : e.hp / e.maxHp);
   const stat = STATS[e.kind] || {};
   let halfW;
+  let barX = e.x;
   let topY;
   if (isBuilding(e.kind)) {
     const ts = (this._map && this._map.tileSize) || 32;
@@ -328,23 +329,30 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     const pool = e.shotReveal || e.aboveFogReveal
       ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const instance = pool?.get?.(e.id);
-    if (isDirectionalInfantryStrip(experimental.strip)) bodyAnchor = instance?.groundAnchor || infantryGroundAnchor(e, context, experimental.strip);
-    if (Number.isFinite(instance?.visualTopY)) topY = instance.visualTopY - 8;
-    else if (isDirectionalInfantryStrip(experimental.strip) && experimental.strip.poseGeometry?.frameBounds) {
-      const strip = experimental.strip, frame = frameStripFrameIndex(strip, e, context);
-      const bounds = strip.poseGeometry.frameBounds[frame], offset = frameStripSpriteOffset(strip, frame, context, e);
-      topY = bodyAnchor.y + ((bounds.y - strip.anchorY * strip.frameHeight) * strip.worldScale + offset.y
-        + (context.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) : 0)) * scale - 8;
-    }
-    else if (experimental.strip.poseGeometry) {
-      const strip = experimental.strip;
+    const strip = experimental.strip;
+    const directionalInfantry = isDirectionalInfantryStrip(strip);
+    const renderedTop = Number.isFinite(instance?.visualTopY);
+    if (directionalInfantry) bodyAnchor = instance?.groundAnchor || infantryGroundAnchor(e, context, strip);
+    if (renderedTop) topY = instance.visualTopY - 8;
+    if (directionalInfantry && strip.poseGeometry?.frameBounds) {
+      const frame = renderedTop ? instance._frameIndex : frameStripFrameIndex(strip, e, context);
+      barX += infantryTrenchFrameTuning(strip, frame, context)?.x ?? 0;
+      if (!renderedTop) {
+        const bounds = strip.poseGeometry.frameBounds[frame];
+        const offset = frameStripSpriteOffset(strip, frame, context, e);
+        const worldScale = frameStripWorldScale(strip, e, context, frame);
+        const sink = context.occupiedTrench && strip.trenchOccupant
+          ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) : 0;
+        topY = bodyAnchor.y + ((bounds.y - strip.anchorY * strip.frameHeight) * worldScale + offset.y + sink) * scale - 8;
+      }
+    } else if (!renderedTop && strip.poseGeometry) {
       const facing = Number.isFinite(e.weaponFacing) ? e.weaponFacing : e.facing || 0;
       const count = strip.directional.directionCount;
       const step = Math.PI * 2 / count;
       const direction = ((Math.round((facing - strip.directional.firstFacing) / step) % count) + count) % count;
       topY = e.y + ((strip.poseGeometry.topByDirection?.[direction] ?? Math.min(...strip.poseGeometry.frameBounds.map((b,i)=>b.y + strip.anchorY*strip.frameHeight - strip.frameOrigins[i][1]))) - strip.anchorY * strip.frameHeight) * strip.worldScale * scale
         + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) * scale : 0) - 8;
-    } else topY = e.y - 48 * scale;
+    } else if (!renderedTop) topY = e.y - 48 * scale;
   }
   const barH = 4;
   if (isDiscipleKind(e.kind) || (e.kind === KIND.WORKER && ownerFactionId === "cultivators")) topY += barH / 2;
@@ -368,7 +376,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     if (dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
   const barOrigin = experimental || ((e.kind === KIND.OBSERVATION_POST || militaryRaster || depotLookout) && this._experimentalGraphicsEnabled)
-    ? uprightWorldPoint(this, bodyAnchor, { x: e.x, y: topY }) : { x: e.x, y: topY };
+    ? uprightWorldPoint(this, bodyAnchor, { x: barX, y: topY }) : { x: barX, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
   let color = Number.isFinite(ownerColor)

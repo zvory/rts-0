@@ -63,7 +63,7 @@ fn default_catalog_routes_current_tech_tree() {
     assert!(catalog.can_build(EntityKind::Worker, EntityKind::TankTrap));
     assert!(catalog.allows_building(EntityKind::PumpJack));
     assert!(catalog.can_build(EntityKind::Worker, EntityKind::PumpJack));
-    assert!(!catalog.can_build(EntityKind::Worker, EntityKind::SteelMine));
+    assert!(catalog.can_build(EntityKind::Worker, EntityKind::SteelMine));
     assert!(!catalog.can_act_as_production_anchor(EntityKind::TankTrap));
     assert!(!catalog.can_act_as_production_anchor(EntityKind::PumpJack));
     assert!(!catalog.can_act_as_production_anchor(EntityKind::SteelMine));

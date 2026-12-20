@@ -12,6 +12,7 @@ import {renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_r
 import {STRIP as mortarPrototype} from '../../client/src/renderer/rigs/mortar_prototype_metadata.js';
 import {createInspectionPngPixiFactory,FakeContainer} from '../helpers/rig_inspection_pixi.mjs';
 import { uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
+import { _experimentalRiflemanFrameStrip } from '../../client/src/renderer/experimental_graphics.js';
 
 const restorePixi = installFakePixi();
 try {
@@ -70,6 +71,31 @@ try {
   assert(mortarInstance.container.rotation===0,'deployed upright candidate keeps its authored orientation');
   assert(mortarBar.y===tubeTop-8,'static mortar HP bar clears the tube by eight world pixels');
   mortarInstance.destroy();
+
+  const gunner = { id: 78, kind: KIND.MACHINE_GUNNER, x: 100, y: 120, hp: 50, maxHp: 50,
+    occupiedTrenchId: 1, setupState: SETUP.DEPLOYED, facing: 0, weaponFacing: -3 * Math.PI / 4 };
+  const trenchContext = { occupiedTrench: true, frameStripMoving: true };
+  const infantryHarness = {
+    ...mortarHarness,
+    _liveRigPools: { liveUnitRigs: new Map() },
+    _unitRenderContexts: new Map([[gunner.id, trenchContext]]),
+    _experimentalGraphicsEnabled: true,
+    _visualFrameStripTextureFor: () => ({}),
+    _experimentalRiflemanFrameStrip,
+  };
+  const { strip, texture } = _experimentalRiflemanFrameStrip.call(infantryHarness, gunner, trenchContext);
+  const gunnerBar = makeBar();
+  _hpBar.call(infantryHarness, gunnerBar, gunner);
+  const fallbackY = gunnerBar.y;
+  assert(gunnerBar.x === gunner.x + 2, "fallback HP respects the NW trench translation");
+  const gunnerInstance = renderFrameStripUnit(infantryHarness, gunner, strip, texture,
+    { poolName: "liveUnitRigs", layerName: "units", renderContext: trenchContext });
+  _hpBar.call(infantryHarness, gunnerBar, gunner);
+  assert(gunnerBar.x === gunner.x + 2 && gunnerBar.y === gunnerInstance.visualTopY - 8,
+    "live HP follows the sprite translation and clears its scaled top");
+  assert(fallbackY === gunnerBar.y, "fallback and live HP agree for the same pose");
+  gunnerInstance.destroy();
+
   _hpBar.call({ _map: { tileSize: 32 } }, bar, {
     kind: KIND.RIFLEMAN,
     owner: 1,

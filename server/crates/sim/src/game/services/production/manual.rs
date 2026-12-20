@@ -52,7 +52,7 @@ pub(super) fn pay_and_protect(
                 !item.unit.is_resource_extractor()
                     || extractors::target(map, entities, id, item.unit).is_some()
             })
-            .map(|item| rules::economy::resource_cost(item.unit))
+            .map(|item| rules::economy::production_resource_cost(item.unit))
             .unwrap_or(ResourceCost::new(0, 0));
         let total = pending
             .entry(building.owner)
@@ -120,7 +120,7 @@ pub(super) fn pay_front(
         if unit.is_resource_extractor() && extractors::target(map, entities, id, unit).is_none() {
             return;
         }
-        let cost = rules::economy::resource_cost(unit);
+        let cost = rules::economy::production_resource_cost(unit);
         let supply = rules::economy::supply_cost(unit);
         if let Some(player) = players.iter_mut().find(|player| player.id == owner) {
             let supply_available = player.can_reserve_supply(supply);

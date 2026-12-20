@@ -1,10 +1,26 @@
 import { KIND } from '../../protocol.js';
-import { entityBodyRadius, unitSelectionPadding, INFANTRY_SELECTION_OVAL_FLATTENING, directionalInfantryGroundOffset } from '../../config.js';
+import { entityBodyRadius, unitSelectionPadding, INFANTRY_SELECTION_OVAL_FLATTENING, directionalInfantryGroundOffset, infantryTrenchPoseTuning } from '../../config.js';
+import { panzerfaustFrameHeading } from './panzerfaust_cardinal_animation.js';
 
 export function isDirectionalInfantryStrip(strip) {
   return Boolean(strip?.riflemanEightAnimation || strip?.mgHumanAnimation
     || strip?.panzerfaustCardinalAnimation || strip?.infantryAnimation
     || usesSwordDiscipleGroundAlignment(strip) || usesBowDiscipleGroundAlignment(strip));
+}
+
+// Use the heading of the actual pose, including the Panzerfaust's paged atlas.
+export function infantryTrenchFrameTuning(strip, frame, context) {
+  if (!context?.occupiedTrench || !strip?.trenchOccupant || !strip.infantryVisualScale) return;
+  return infantryTrenchPoseTuning(strip.unit, trenchFrameHeading(strip, frame));
+}
+
+function trenchFrameHeading(strip, frame) {
+  if (strip.riflemanEightAnimation) {
+    const { firingStart, firingFrames } = strip.directional;
+    return Math.floor((frame - firingStart) / firingFrames);
+  }
+  if (strip.infantryAnimation === "machine_gunner") return Math.floor(frame / 16);
+  if (strip.panzerfaustCardinalAnimation) return panzerfaustFrameHeading(strip, frame);
 }
 
 // Align the source sole when annotated, otherwise the visible lower edge. Authored
@@ -36,13 +52,11 @@ const MG_TRENCH_DEPLOYMENT = [1 / 3, 2 / 3, 1, 1];
 function trenchHelmetAlignmentY(strip, frame) {
   if (!strip.trenchOccupant || strip.directional?.directionCount !== 16) return 0;
   const visualScale = strip.infantryVisualScale ?? 1;
+  const heading = trenchFrameHeading(strip, frame);
   if (strip.riflemanEightAnimation) {
-    const { firingStart, firingFrames } = strip.directional;
-    const heading = Math.floor((frame - firingStart) / firingFrames);
     return (strip.extraTrenchSink ?? 0) - (RIFLE_AIM_LIFT[heading] ?? 0) * visualScale;
   }
   if (strip.infantryAnimation === "machine_gunner") {
-    const heading = Math.floor(frame / 16);
     const deployment = MG_TRENCH_DEPLOYMENT[frame % 16 - 12] ?? 0;
     const packed = MG_PACKED_LIFT[heading] ?? 0;
     const aimed = MG_AIM_LIFT[heading] ?? packed;

@@ -61,8 +61,9 @@ Replay artifacts live in `match_replays`, keyed one-to-one by `match_id`:
 
 `matches.score_screen` remains score data only. Replay playback never reads replay payloads from
 `score_screen`. New replay rows write `artifactSchemaVersion: 3`, whose `startState` carries the
-launch map binding and an embedded tick-zero `GameCheckpointV1` text payload. The authoritative
-command stream, bounded tick-timed in-game `chatLog`, `durationTicks`, `winnerId`, `winnerTeamId`, and `finalScores` are attached when
+launch map binding and an embedded `GameCheckpointV1` text payload. Ordinary matches start at tick
+zero and resumed matches start at the selected replay tick. The authoritative command stream,
+bounded tick-timed in-game `chatLog`, `durationTicks`, `winnerId`, `winnerTeamId`, and `finalScores` are attached when
 the artifact is finalized at match end. Schema 2 rows have no `startState` and are intentionally
 rejected by current replay compatibility checks. The replay `artifact_json` carries
 `players[].teamId`, `winnerId`, `winnerTeamId`, and `finalScores[].teamId`; `winner_name` remains
@@ -170,7 +171,7 @@ A row is written when **all** of these are true:
    matches record when they resolve. One-human, no-AI sandbox matches also record if they resolve,
    but write `debug_mode = true` so they are treated as debug sessions and stay out of Recent
    Matches.
-3. `is_dev_watch()` is false — dev scenario rooms never record.
+3. The room ran an ordinary live match or a launched replay branch.
 4. The room/participants do not match automated smoke/integration/regression test fingerprints:
    `itest-*`, `ai-itest-*`, `client-smoke-*`, `reg-*`, `smoke`, or the `Alpha`/`Bravo`
    integration pair. AI profile-label participants such as `AI 2.1` are allowed so
@@ -182,6 +183,16 @@ write. The simulation and lobby flow are unaffected. Replay artifacts use the sa
 match rows: if a match row is skipped, no replay row is written. Stored historical debug and
 AI-only rows, plus solo sandbox rows, are filtered from `/api/matches`, but the replay row remains
 linked to the owning `matches` row.
+
+### Resumed matches
+
+Each launch from **Resume play from here** gets a fresh match run ID and records from the chosen
+checkpoint. Its row and replay use the same recording gate and Recent Matches rules as a new match.
+The replay duration limit counts only the ticks played after that checkpoint.
+If a player controlling a seat disconnects, the server ends the resumed match as aborted with every
+army intact. Deploy drain also saves the current tick as an aborted match. Open the new replay, go
+to the end, and choose **Resume play from here** again to continue. Branches from local-only history
+or local replay files keep their replay records local-only.
 
 ## AI observation sessions
 
@@ -205,8 +216,8 @@ Outcome vocabulary:
 - `win`: normal match resolution produced a winner; `winner_name` is the display name of the first
   living winner represented by the replay winner id.
 - `draw`: normal match resolution produced no winner; `winner_name` is `null`.
-- `aborted`: server-controlled shutdown finalization captured the match before natural
-  resolution; `winner_name` is `null`.
+- `aborted`: server-controlled shutdown or a player leaving a resumed match ended the
+  match before natural resolution. `winner_name` is `null`.
 
 Public reads also suppress historical bot/test rows that were written before this eligibility
 filter existed, and migration `20260609000002_suppress_automated_match_history.sql` tags those
@@ -285,10 +296,6 @@ existing JSONB blob is unaffected.
   params. Index on `map_name` already exists.
 - **Leaderboard**: a separate aggregate query is fine; do not denormalize into `matches` until
   there's a real perf reason.
-- **Playable resume from replay**: keep this separate from replay staging. A resume contract needs
-  explicit original-seat claiming, faction/loadout validation for those seats, and a transition
-  from spectator replay playback to a playable branch/resume room. Group replay lobbies stay
-  spectator-only until that contract exists.
 - **Crash-safety**: if matches start dropping due to DB outages, add a small bounded
   in-memory outbox in `Db`. Not worth it today.
 

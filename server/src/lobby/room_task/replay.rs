@@ -601,7 +601,9 @@ impl RoomTask {
         if session.is_seeking() {
             return Err("Cannot branch replay while a seek is in progress.".to_string());
         }
-        session.branch_seed()
+        let mut seed = session.branch_seed()?;
+        seed.local_only = self.match_history_local_only;
+        Ok(seed)
     }
 
     /// Rewind room-controlled time by `ticks_back` ticks. Pass `u32::MAX` to reset to the start.

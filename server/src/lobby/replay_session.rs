@@ -190,13 +190,6 @@ impl ReplaySession {
             ));
         }
         replay_validation::validate_faction_loadouts(artifact)?;
-        if artifact.duration_ticks > Self::MAX_DURATION_TICKS {
-            return Err(format!(
-                "replay duration {} exceeds maximum {}",
-                artifact.duration_ticks,
-                Self::MAX_DURATION_TICKS
-            ));
-        }
         if artifact.command_log.len() > Self::MAX_COMMAND_LOG_ENTRIES {
             return Err(format!(
                 "replay command log has {} entries; maximum is {}",
@@ -222,6 +215,13 @@ impl ReplaySession {
             return Err(format!(
                 "replay duration {} is before start tick {}",
                 artifact.duration_ticks, start_tick
+            ));
+        }
+        let recorded_ticks = artifact.duration_ticks - start_tick;
+        if recorded_ticks > Self::MAX_DURATION_TICKS {
+            return Err(format!(
+                "replay duration {recorded_ticks} exceeds maximum {}",
+                Self::MAX_DURATION_TICKS
             ));
         }
         Self::validate_eliminations(artifact, start_tick)?;
@@ -430,6 +430,7 @@ impl ReplaySession {
             source_tick,
             game: Box::new(self.game.clone_for_replay_keyframe()),
             seats,
+            local_only: false,
         })
     }
 
@@ -1445,6 +1446,7 @@ mod tests {
         let (_live, mut artifact) = replay_test_artifact(&players, 0);
         artifact.duration_ticks = ReplaySession::MAX_DURATION_TICKS + 1;
 
+        assert!(ReplaySession::validate_artifact_timeline(&artifact, 1).is_ok());
         let err = match ReplaySession::new(artifact) {
             Ok(_) => panic!("oversized replay artifact should be rejected"),
             Err(err) => err,

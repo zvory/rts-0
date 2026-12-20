@@ -2,8 +2,10 @@ import { TERRAIN } from '../protocol.js';
 
 // Renderer-only underlay: continue the nearest surrounding material beneath the
 // clipped cliff. Keep the authoritative terrain/collision array untouched.
-export function buildCliffGroundMap(map) {
+export function buildCliffGroundMap(map, grassUnderlay = []) {
   const terrain=Array.from(map.terrain),owners=new Int32Array(terrain.length).fill(-1),queue=[];
+  // The warped loam edge reveals grass underneath its authored dirt cells.
+  for (const tile of grassUnderlay) terrain[tile] = TERRAIN.GRASS;
   for(let i=0;i<terrain.length;i++) if(terrain[i]!==TERRAIN.ROCK){owners[i]=i;queue.push(i);}
   for(let p=0;p<queue.length;p++) {
     const i=queue[p],x=i%map.width,y=Math.floor(i/map.width);

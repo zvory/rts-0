@@ -752,7 +752,7 @@ fn branch_live_late_join_start_payload_attaches_as_observer_without_resetting_st
 }
 
 #[test]
-fn branch_live_give_up_resolves_by_original_seat_and_skips_public_history() {
+fn branch_live_give_up_resolves_by_original_seat_and_is_eligible_for_history() {
     let players = replay_test_players(2);
     let seed = replay_branch_test_seed(&players, 0);
     let mut task = RoomTask::new(
@@ -772,7 +772,7 @@ fn branch_live_give_up_resolves_by_original_seat_and_skips_public_history() {
     task.live_pause.force_resume_due();
     task.on_tick(TokioInstant::now());
 
-    assert!(!task.should_persist_match_history());
+    assert!(task.should_persist_match_history());
     task.on_give_up(100);
 
     assert!(matches!(task.phase, Phase::ReplayViewer(_)));

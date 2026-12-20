@@ -1154,8 +1154,8 @@ function buttonByLabel(card, label) {
   input._onRightClick({ x: 100, y: 100 });
   assert(
     rightClickCommands.length === 1 &&
-      rightClickCommands[0].c === "move",
-    "Engineer right-click on Steel should move instead of issuing a gather command",
+      rightClickCommands[0].c === "build" && rightClickCommands[0].building === KIND.STEEL_MINE,
+    "Engineer right-click on Steel builds a Steel Mine even with an overlapping worker",
   );
 
   const overlappingOil = { id: 32, owner: 0, kind: KIND.OIL, x: 112, y: 112, remaining: 1000 };

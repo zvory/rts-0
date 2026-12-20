@@ -48,12 +48,6 @@ impl RoomTask {
         })
     }
 
-    pub(super) fn will_record_match_history(&self) -> bool {
-        self.match_history_writer.is_some()
-            && self.match_started_at.is_some()
-            && self.should_persist_match_history()
-    }
-
     pub(super) fn build_match_history_record(
         &self,
         input: MatchHistoryRecordInput<'_>,

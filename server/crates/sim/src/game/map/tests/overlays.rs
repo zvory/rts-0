@@ -293,7 +293,7 @@ fn classic_marks_exactly_the_land_disconnected_from_its_starts() {
             }
         }
     }
-    assert_eq!(expected.len(), 455);
+    assert_eq!(expected.len(), 386);
     assert_eq!(
         map.unwalkable_tiles
             .iter()
@@ -305,4 +305,42 @@ fn classic_marks_exactly_the_land_disconnected_from_its_starts() {
     assert!(reachable
         .iter()
         .all(|&(x, y)| map.is_passable(x as i32, y as i32)));
+}
+
+#[test]
+fn classic_cliffs_have_loam_toes_and_no_single_tile_tips() {
+    let map = Map::from_authored_json(
+        2,
+        include_str!("../../../../../../assets/maps/classic.json"),
+        0,
+    )
+    .expect("classic map");
+    for y in 0..map.height {
+        for x in 0..map.width {
+            if map.terrain_at(x, y) != terrain::ROCK {
+                continue;
+            }
+            let mut cliff_sides = 0;
+            for dy in -1i32..=1 {
+                for dx in -1i32..=1 {
+                    if (dx, dy) == (0, 0) {
+                        continue;
+                    }
+                    let (nx, ny) = (x as i32 + dx, y as i32 + dy);
+                    if !map.in_bounds(nx, ny) {
+                        continue;
+                    }
+                    let adjacent = map.terrain_at(nx as u32, ny as u32);
+                    assert!(
+                        matches!(adjacent, terrain::ROCK | terrain::DIRT_A),
+                        "cliff at ({x}, {y}) touches non-loam terrain at ({nx}, {ny})"
+                    );
+                    if dx.abs() + dy.abs() == 1 && adjacent == terrain::ROCK {
+                        cliff_sides += 1;
+                    }
+                }
+            }
+            assert!(cliff_sides >= 2, "single-tile cliff tip at ({x}, {y})");
+        }
+    }
 }
