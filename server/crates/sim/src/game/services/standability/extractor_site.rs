@@ -6,17 +6,18 @@ pub(super) fn live_nodes_in_rect<'a>(
     entities: impl Iterator<Item = &'a Entity>,
     resource: EntityKind,
     rect: RectBody,
-    centered: bool,
+    tile_bound: bool,
 ) -> Vec<u32> {
     entities
         .into_iter()
         .filter_map(|entity| {
             (entity.kind == resource
                 && entity.remaining().unwrap_or(0) > 0
-                && if centered {
-                    (entity.pos_x() - (rect.min_x + rect.max_x) * 0.5).abs() <= POINT_IN_RECT_EPS_PX
-                        && (entity.pos_y() - (rect.min_y + rect.max_y) * 0.5).abs()
-                            <= POINT_IN_RECT_EPS_PX
+                && if tile_bound {
+                    entity.pos_x() >= rect.min_x
+                        && entity.pos_x() < rect.max_x
+                        && entity.pos_y() >= rect.min_y
+                        && entity.pos_y() < rect.max_y
                 } else {
                     node_center_in_rect(entity, rect)
                 })

@@ -164,12 +164,25 @@ pub(crate) fn construction_system(
             }
         }
 
+        let (cx, cy) = if kind == EntityKind::SteelMine {
+            let Some(position) = node_position_in_tile(map, entities, EntityKind::Steel, (tx, ty))
+            else {
+                notice_build_failure(events, owner, "Cannot build there");
+                if let Some(w) = entities.get_mut(worker) {
+                    w.clear_active_order();
+                }
+                continue;
+            };
+            position
+        } else {
+            footprint_center(map, kind, tx, ty)
+        };
+
         if !players[player_index].spend_cost(cost) {
             mark_build_waiting_for_resources(entities, worker);
             continue;
         }
 
-        let (cx, cy) = footprint_center(map, kind, tx, ty);
         let site = match entities.spawn_building(owner, kind, cx, cy, false) {
             Some(id) => id,
             None => {
@@ -411,6 +424,30 @@ fn live_completed_tank_trap_position(entities: &EntityStore, target: u32) -> Opt
         .then_some((trap.pos_x(), trap.pos_y()))
 }
 
+/// Resolve a tile-addressed build to the nearest live patch within that tile.
+fn node_position_in_tile(
+    map: &Map,
+    entities: &EntityStore,
+    resource: EntityKind,
+    tile: (u32, u32),
+) -> Option<(f32, f32)> {
+    let (cx, cy) = map.tile_center(tile.0, tile.1);
+    entities
+        .iter()
+        .filter(|node| {
+            node.kind == resource
+                && node.remaining().unwrap_or(0) > 0
+                && map.tile_of(node.pos_x(), node.pos_y()) == tile
+        })
+        .map(|node| {
+            let dx = node.pos_x() - cx;
+            let dy = node.pos_y() - cy;
+            (dx * dx + dy * dy, node.id, node.pos_x(), node.pos_y())
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)))
+        .map(|(_, _, x, y)| (x, y))
+}
+
 /// Return the matching unfinished scaffold only while it has no active builder.
 pub(crate) fn unattended_site_for_build_intent(
     map: &Map,
@@ -427,9 +464,12 @@ pub(crate) fn unattended_site_for_build_intent(
             && entity.under_construction()
             && entity.construction_producer_id().is_none()
             && active_builder_for_site(entities, entity.id).is_none()
-            && (entity.pos_x() - cx).abs() <= 0.01
-            && (entity.pos_y() - cy).abs() <= 0.01)
-            .then_some(entity.id)
+            && if kind == EntityKind::SteelMine {
+                map.tile_of(entity.pos_x(), entity.pos_y()) == (tile_x, tile_y)
+            } else {
+                (entity.pos_x() - cx).abs() <= 0.01 && (entity.pos_y() - cy).abs() <= 0.01
+            })
+        .then_some(entity.id)
     })
 }
 

@@ -225,7 +225,9 @@ base's live Steel patches, plus one completed Pump Jack attached to one home-bas
 Steel Mine uses placeholder presentation. It is a 1x1 completed-capable
 building with 37 HP, Small/unarmored combat classification, 1-tile sight, no weapon, no supply,
 and no survival-building contribution. An Engineer can right-click a live Steel patch to build a
-Steel Mine for 75 Steel in 100 ticks (3⅓ seconds). Depot production is free and takes 720 ticks
+Steel Mine for 75 Steel in 100 ticks (3⅓ seconds). The site uses the exact patch position; if
+several live patches occupy the clicked tile, the mine uses the patch nearest the tile center.
+Depot production is free and takes 720 ticks
 (24 seconds), within the producing depot’s 11-tile mining coverage. A completed mine extracts
 `STEEL_LOAD = 2` Steel every `HARVEST_TICKS = 40` ticks while supported by a friendly mining anchor
 and disappears when its patch is depleted.

@@ -570,7 +570,7 @@ fn build_order_accepts_worker_steel_mine_on_steel() {
     let mut entities = EntityStore::new();
     let (site_x, site_y) = footprint_center(&map, EntityKind::SteelMine, 4, 4);
     entities
-        .spawn_node(EntityKind::Steel, site_x, site_y)
+        .spawn_node(EntityKind::Steel, site_x + 5.0, site_y - 7.0)
         .expect("steel node should spawn");
     let worker = entities
         .spawn_unit(1, EntityKind::Worker, 64.0, 64.0)
