@@ -194,6 +194,8 @@ pub(in crate::ai_core::decision) struct PushMemory {
     fell: String,
     /// `pairmg`: whether an enemy Machine Gunner was ever seen.
     mg_seen: bool,
+    /// `spassive`: the most enemy fighter value seen at once near a Jeff Depot.
+    peak_home_threat: u32,
 }
 
 impl PushMemory {
@@ -408,6 +410,37 @@ pub(in crate::ai_core::decision) fn note_enemy_army(
     }
     push.buildings
         .retain(|id, building| seen.contains(id) || !in_sight(building.at));
+    // `spassive`: the most enemy fighter value seen at once near a Jeff Depot.
+    if !super::off("spassive") {
+        let depots: Vec<(f32, f32)> = observation
+            .owned
+            .iter()
+            .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.hp > 0)
+            .map(|unit| (unit.x, unit.y))
+            .collect();
+        let threat: u32 = observation
+            .visible_enemies
+            .iter()
+            .filter(|enemy| {
+                is_fighter(enemy.kind)
+                    && enemy.hp > 0
+                    && depots.iter().any(|at| {
+                        dist2(enemy.x, enemy.y, at.0, at.1) <= squared(HOME_THREAT_TILES * ts)
+                    })
+            })
+            .map(|enemy| unit_value(enemy.kind))
+            .sum();
+        let push = &mut memory.jeff_v1_1.push;
+        push.peak_home_threat = push.peak_home_threat.max(threat);
+    }
+}
+
+/// `spassive`: enemy fighters this close to a Jeff Depot count toward the home threat.
+const HOME_THREAT_TILES: f32 = 30.0;
+
+/// `spassive`: the most enemy fighter value seen at once near a Jeff Depot so far.
+pub(in crate::ai_core::decision) fn peak_home_threat(memory: &AiDecisionMemory) -> u32 {
+    memory.jeff_v1_1.push.peak_home_threat
 }
 
 /// The enemy Tanks remembered (seen within `ARMY_FADE_TICKS` and not since seen gone).

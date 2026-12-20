@@ -489,6 +489,8 @@ pub(in crate::ai_core::decision) fn push_waypoint(
 /// 8:00-20:00 in each of its 7 non-wins in 30 games (2026-12-19).
 const THREAT_TILES: f32 = 30.0;
 const QUIET_TICKS: u32 = config::TICK_HZ * 60;
+/// `spassive`: the most enemy value near a Jeff base at once that still counts as passive.
+const PASSIVE_VALUE: u32 = 1500;
 
 /// Notes any enemy force near a Jeff base; whether there has been none for `QUIET_TICKS` since the
 /// push first held beside the third base.
@@ -518,6 +520,14 @@ fn home_quiet(observation: &AiObservation, memory: &mut AiDecisionMemory) -> boo
         .map(|enemy| super::push::unit_value(enemy.kind))
         .sum();
     let tick = observation.tick;
+    // `spassive` (testing, off): only against an enemy that never came at a Jeff base with more
+    // than `PASSIVE_VALUE`. Pressure AI brings ~1,900-3,000 by 8:00-10:00 in every game and its
+    // third-base hold is worth keeping (squiet alone lost 3 of its 16 first games); Eco AI brought
+    // at most 150 by 10:00 in 5 of its 7 non-wins (2026-12-19).
+    if !super::off("spassive") && super::push::peak_home_threat(memory) >= PASSIVE_VALUE {
+        return false;
+    }
+    let south = &mut memory.jeff_v1_1.south;
     if threat >= super::push::unit_value(EntityKind::Tank) || south.last_threat.is_none() {
         south.last_threat = Some(tick);
     }
