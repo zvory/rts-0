@@ -1,6 +1,17 @@
 import { unitLoopFrame, unitFiringPhase } from "./unit_animation_timing.js";
 import {WEAPON_KIND} from '../../protocol.js';
+import {infantryTrenchHeading} from '../../config.js';
 const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
+const LOADED_FRAMES_PER_HEADING = 15;
+const UNLOADED_FRAMES_PER_HEADING = 9;
+const UNLOADED_START = 4 * LOADED_FRAMES_PER_HEADING;
+
+export function panzerfaustFrameHeading(strip, frame) {
+  const direction = frame < UNLOADED_START ? Math.floor(frame / LOADED_FRAMES_PER_HEADING)
+    : Math.floor((frame - UNLOADED_START) / UNLOADED_FRAMES_PER_HEADING);
+  return strip.panzerfaustHeadingIndices?.[direction];
+}
+
 // Facing, page selection and animation share one snapshot-aware rule.
 export function panzerfaustVisualFacing(entity,context={}){
  const moving=typeof context.frameStripMoving==='boolean'?context.frameStripMoving:entity.state==='move';
@@ -8,6 +19,7 @@ export function panzerfaustVisualFacing(entity,context={}){
  return (!moving||launching)&&Number.isFinite(entity.weaponFacing)?entity.weaponFacing:Number.isFinite(entity.facing)?entity.facing:0;
 }
 export function panzerfaustHeading16(entity,context={}){
+ if(context.occupiedTrench)return infantryTrenchHeading(entity);
  return ((Math.round((panzerfaustVisualFacing(entity,context)-Math.PI/2)/(Math.PI/8))%16)+16)%16;
 }
 export function panzerfaustLocalDirection(strip,entity,context={}){
@@ -34,7 +46,7 @@ export function panzerfaustCardinalFrame(instance,entity,context={}){
  const winding=Number.isFinite(entity.panzerfaustWindupProgress),loaded=entity.panzerfaustLoaded===true||winding||launcherShot;
  const direction=panzerfaustLocalDirection(instance.strip,entity,context);
  instance.poseDirection=direction;
- const base=loaded?direction*15:60+direction*9;let pose=0;
+ const base=loaded?direction*LOADED_FRAMES_PER_HEADING:UNLOADED_START+direction*UNLOADED_FRAMES_PER_HEADING;let pose=0;
  if(winding)pose=9+Math.min(3,Math.floor(clamp(entity.panzerfaustWindupProgress)*4));
  else if(launcherShot)pose=unitFiringPhase(entity, context.recoilPhase)<.35?13:14;
  else if(moving&&!context.occupiedTrench)pose=1+unitLoopFrame(entity, now, 180, 4);

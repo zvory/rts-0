@@ -1,5 +1,5 @@
 import { gfxNoFill, gfxPoly, gfxStrokePaths, gfxFill, gfxStroke } from "./native_graphics.js";
-import { COLORS, ENTRENCHMENT_TRENCH_RADIUS_TILES } from "../config.js";
+import { COLORS, ENTRENCHMENT_TRENCH_RADIUS_TILES, infantryTrenchHeading, infantryTrenchPoseTuning } from "../config.js";
 import { finiteNumber } from "./shared.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 
@@ -187,23 +187,25 @@ export function _drawOccupiedTrenches(entities, state) {
   for (const entity of entities || []) {
     const trenchId = occupiedTrenchId(entity);
     if (trenchId == null) continue;
-    if (sprites?.drawOccupant(trenchId, entity)) {
+    const lowerShadow = this._experimentalGraphicsEnabled
+      && infantryTrenchPoseTuning(entity.kind, infantryTrenchHeading(entity))?.lowerShadow === true;
+    if (sprites?.drawOccupant(trenchId, entity, lowerShadow)) {
       drawn += 1;
       continue;
     }
     const trench = trenchById.get(trenchId);
     if (!trench) continue;
     const seed = occupiedTrenchSeed(entity, trench);
-    // Both shapes are pure functions of radius and seed; keep their tessellated geometry
-    // until either changes instead of clearing and redrawing every frame.
+    // Rebuild the shadow when its variant changes. The rim can keep its geometry.
     const renderKey = `${trench.radius}|${seed}`;
+    const shadowRenderKey = `${renderKey}|${lowerShadow}`;
 
-    const shadow = occupiedTrenchSlot(this, "trenchOccupantShadows", entity.id, renderKey);
+    const shadow = occupiedTrenchSlot(this, "trenchOccupantShadows", entity.id, shadowRenderKey);
     if (shadow) {
       shadow.position?.set?.(trench.x, trench.y);
       if (shadow.rtsStaticRedraw !== false) {
-        drawOccupiedTrenchShadow(shadow, trench.radius, seed);
-        shadow.rtsStaticRenderKey = renderKey;
+        drawOccupiedTrenchShadow(shadow, trench.radius, seed, lowerShadow);
+        shadow.rtsStaticRenderKey = shadowRenderKey;
       }
     }
 
@@ -247,18 +249,18 @@ export function normalizedTrenches(trenches, tileSize = 32) {
   return out;
 }
 
-export function drawOccupiedTrenchShadow(g, radius, seed = 1) {
+export function drawOccupiedTrenchShadow(g, radius, seed = 1, lowerShadow = false) {
   if (!g || !finiteNumber(radius) || radius <= 0) return;
   const rng = mulberry32(seed >>> 0);
   const r = Math.max(TRENCH_MIN_RADIUS_PX, radius) * OCCUPIED_BERM_SCALE;
 
-  gfxFill(g, COLORS.trenchShadow, 0.5);
+  gfxFill(g, COLORS.trenchShadow, lowerShadow ? 0.35 : 0.5);
   gfxPoly(g, irregularLocalPolygon(r * 0.76, {
     points: 18,
     jitter: 0.18,
     rng,
     offsetX: r * 0.03,
-    offsetY: r * 0.08,
+    offsetY: r * (lowerShadow ? 0.32 : 0.08),
   }));
   gfxNoFill(g);
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {buildDirectionalHorizonMask,supportsUnifiedGpuShadowPass} from "../../client/src/renderer/unified_gpu_shadows.js";
 import {rebuildCliffs} from "../../client/src/renderer/cliff_contour.js";
+import {addCliffLoam,destroyCliffLoam} from "../../client/src/renderer/cliff_loam.js";
 
 const field={width:129,height:129,step:2,data:new Float32Array(129*129)};
 for(let y=48;y<80;y++)for(let x=48;x<80;x++)field.data[y*129+x]=48;
@@ -120,3 +121,52 @@ try {
  assert.deepEqual(live,{texture:0,geometry:0,shader:0},"failed generation releases targets and temporary resources");
 } finally {if(savedPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=savedPixi;}
 console.log("Procedural cliff contracts: footprint, bounds, deterministic heights, light invalidation, and GPU cleanup passed");
+
+{
+  const savedFetch = globalThis.fetch;
+  const savedDecode = globalThis.createImageBitmap;
+  const display = new Display();
+  const assets = new Map();
+  const loamRenderer = {
+    layers: { terrain: display }, world: { tint: 0xffffff }, _assetReadiness: assets,
+    _trackVisualAsset(id, promise) { assets.set(id, promise); },
+  };
+  let finishFetch;
+  let closed = 0;
+  const field = { left: 0, top: 0, cols: 1, rows: 1, pixels: new Uint8Array(4) };
+  try {
+    globalThis.PIXI = {
+      Container: Display, Geometry, UniformGroup: class {},
+      BufferImageSource: class {
+        constructor() { live.texture++; }
+        destroy() { live.texture--; }
+      },
+      Texture: { from: () => new Texture({ source: { style: {} } }) },
+      Shader: { from() { throw new Error("injected loam shader failure"); } },
+    };
+    globalThis.fetch = () => new Promise(resolve => { finishFetch = resolve; });
+    globalThis.createImageBitmap = async () => ({ close() { closed++; } });
+    addCliffLoam(loamRenderer, scene, field);
+    const abandoned = assets.get("cliff-loam");
+    destroyCliffLoam(loamRenderer);
+    assert.equal(display.children.length, 0, "replacing a map removes the loading loam slot");
+    assert.equal(assets.size, 0, "the removed map no longer gates visual readiness");
+    addCliffLoam(loamRenderer, scene, field);
+    const active = assert.rejects(assets.get("cliff-loam"), /injected loam shader failure/);
+    finishFetch({ ok: true, blob: async () => ({}) });
+    await abandoned;
+    await active;
+    assert.deepEqual(live, { texture: 1, geometry: 0, shader: 0 },
+      "only the reusable source survives a late load and failed mesh allocation");
+    destroyCliffLoam(loamRenderer, { releaseTexture: true });
+    await Promise.resolve();
+    assert.deepEqual(live, { texture: 0, geometry: 0, shader: 0 });
+    assert.equal(closed, 1, "renderer teardown also releases the decoded bitmap");
+  } finally {
+    globalThis.fetch = savedFetch;
+    if (savedDecode === undefined) delete globalThis.createImageBitmap;
+    else globalThis.createImageBitmap = savedDecode;
+    if (savedPixi === undefined) delete globalThis.PIXI;
+    else globalThis.PIXI = savedPixi;
+  }
+}

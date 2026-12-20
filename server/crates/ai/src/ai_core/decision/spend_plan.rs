@@ -209,7 +209,7 @@ fn extractors(
             false,
             EntityKind::Steel,
             EntityKind::SteelMine,
-            build_ticks(EntityKind::SteelMine),
+            config::AUTOMATIC_STEEL_MINE_BUILD_TICKS,
         ),
         (true, EntityKind::Oil, EntityKind::PumpJack, FREE_PUMP_TICKS),
     ] {

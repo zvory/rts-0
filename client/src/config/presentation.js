@@ -19,6 +19,50 @@ export function infantrySpriteTuning(kind, occupiedTrench = false) {
   return DEFAULT_INFANTRY_TUNING;
 }
 
+// Compass indices start at S and advance clockwise by 22.5 degrees.
+// Sizes are percentage-point changes to the unit's authored size multiplier.
+// Offsets are upright world pixels after the occupied rig scale.
+const TRENCH_POSE_TUNING = {
+  [KIND.MACHINE_GUNNER]: {
+    0: { sizePoints: -5 }, // S
+    1: { sizePoints: -5 }, // SSW
+    6: { sizePoints: 10, x: 2 }, // NW
+    10: { sizePoints: -5, x: -8 }, // NE
+    11: { lowerShadow: true }, // ENE
+    14: { y: -6, lowerShadow: true }, // SE
+    15: { sizePoints: -5, lowerShadow: true }, // SSE
+  },
+  [KIND.PANZERFAUST]: {
+    0: { sizePoints: -5 }, // S
+    1: { x: 2, y: 1.5 }, // SSW
+    10: { x: -4.5, y: 2.5 }, // NE
+    11: { x: -6, y: 2.5 }, // ENE
+    14: { sizePoints: 5, y: -4, lowerShadow: true }, // SE
+    15: { x: 9.5, y: 2 }, // SSE, center the left-biased pose
+  },
+  [KIND.RIFLEMAN]: {
+    6: { sizePoints: 5 }, // NW
+    10: { sizePoints: 5 }, // NE
+    11: { sizePoints: 5 }, // ENE
+    14: { sizePoints: 5, y: -5, lowerShadow: true }, // SE
+  },
+};
+
+export function infantryTrenchHeading(entity) {
+  const facing = Number.isFinite(entity.weaponFacing) ? entity.weaponFacing
+    : Number.isFinite(entity.facing) ? entity.facing : 0;
+  return (Math.round((facing - Math.PI / 2) / (Math.PI / 8)) % 16 + 16) % 16;
+}
+
+export function infantryTrenchPoseTuning(kind, heading) {
+  return TRENCH_POSE_TUNING[kind]?.[heading];
+}
+
+export function infantryTrenchScaleRatio(kind, tuning) {
+  if (!tuning?.sizePoints) return 1;
+  return 1 + tuning.sizePoints / (100 * infantrySpriteTuning(kind, true).size);
+}
+
 export function unitSelectionPadding(entity) {
   return 6 * ([KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER].includes(entity?.kind)
     ? DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER : 1);

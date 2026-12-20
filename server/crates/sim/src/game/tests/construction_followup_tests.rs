@@ -68,6 +68,74 @@ fn move_command(worker: u32, x: f32, queued: bool) -> Command {
 }
 
 #[test]
+fn manual_steel_mine_build_uses_and_resumes_the_nearest_live_patch() {
+    let mut game = empty_flat_game(&[PlayerInit {
+        id: 1,
+        team_id: 1,
+        faction_id: "kriegsia".into(),
+        name: "Builder".into(),
+        color: "#fff".into(),
+        is_ai: false,
+    }]);
+    let initial_steel = 1_000;
+    game.state.players[0].set_resources(initial_steel, 0);
+    let (x, y) = game.state.map.tile_center(5, 4);
+    let entities = &mut game.state.entities;
+    entities
+        .spawn_node(EntityKind::Steel, x + 10.0, y - 7.0)
+        .unwrap();
+    let patch = entities
+        .spawn_node(EntityKind::Steel, x + 5.0, y - 7.0)
+        .unwrap();
+    entities
+        .spawn_node(EntityKind::Steel, x - 5.0, y - 7.0)
+        .unwrap();
+    let depleted = entities.spawn_node(EntityKind::Steel, x, y).unwrap();
+    entities
+        .get_mut(depleted)
+        .unwrap()
+        .harvest_resources(u32::MAX);
+    let (wx, wy) = game.state.map.tile_center(5, 3);
+    let worker = entities.spawn_unit(1, EntityKind::Worker, wx, wy).unwrap();
+    game.rebuild_final_spatial();
+
+    let build = || Command::Build {
+        units: vec![worker],
+        building: EntityKind::SteelMine,
+        tile_x: 5,
+        tile_y: 4,
+        queued: false,
+    };
+    game.enqueue(1, build());
+    game.tick();
+    let site = game
+        .state
+        .entities
+        .resource_extractor_for_node(patch)
+        .expect("mine should attach to the nearest live patch with the lowest id");
+    assert_eq!(
+        game.state.entities.get(worker).unwrap().build_phase(),
+        Some(BuildPhase::Constructing { site })
+    );
+
+    game.state
+        .entities
+        .get_mut(worker)
+        .unwrap()
+        .clear_active_order();
+    game.enqueue(1, build());
+    game.tick();
+    assert_eq!(
+        game.state.entities.get(worker).unwrap().build_phase(),
+        Some(BuildPhase::Constructing { site })
+    );
+    assert_eq!(
+        game.state.players[0].steel,
+        initial_steel - crate::rules::economy::resource_cost(EntityKind::SteelMine).steel
+    );
+}
+
+#[test]
 fn construction_followup_latest_click_replaces_queue_and_walks_after_completion() {
     let (mut game, worker, site) = fixture();
     let entity = game.state.entities.get(worker).unwrap();

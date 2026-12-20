@@ -2,11 +2,11 @@ import { TERRAIN } from "../protocol.js";
 import { loadWorkerSafeTexture } from "./raster_primitives.js";
 import { uprightBodyCorners } from "./upright_unit_sprite.js";
 
-const ATLAS_URL = "/assets/entrenchments/model-earthworks-v1.png";
+const ATLAS_URL = "/assets/entrenchments/model-earthworks-v1.png?v=lower-shadow";
 const CELL_WIDTH = 276;
 const CELL_HEIGHT = 210;
 const VARIANT_COUNT = 3;
-const ATLAS_ROWS = 2;
+const ATLAS_ROWS = 3;
 const AUTHORED_DIAMETER = 24;
 const CELL_CORNERS = [[-22, -20], [24, -20], [24, 15], [-22, 15]];
 
@@ -140,12 +140,15 @@ export class TrenchSpriteLayer {
     this.visibleLips.length = 0;
   }
 
-  drawOccupant(id, entity) {
+  drawOccupant(id, entity, lowerShadow = false) {
     const entry = this.entries.get(id);
     if (!entry) return false;
     if (entry.base.visible) {
       // Draw just in front of this body, so a unit farther south can still cover the rim.
       entry.lip.zIndex = entity.y + 0.001;
+      const row = lowerShadow ? 2 : 1;
+      const texture = this.cells[entry.key + row * VARIANT_COUNT];
+      if (entry.lip.texture !== texture) entry.lip.texture = texture;
       entry.lip.visible = true;
       this.visibleLips.push(entry.lip);
     }

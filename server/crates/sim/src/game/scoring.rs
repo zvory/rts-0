@@ -41,8 +41,9 @@ impl PlayerState {
 }
 
 pub(super) fn entity_score_value(kind: EntityKind) -> u32 {
-    let (steel, oil) = economy_rules::cost(kind);
-    steel.saturating_add(oil)
+    // Keep kind-based scoring on the existing depot valuation for Steel Mines.
+    let cost = economy_rules::production_resource_cost(kind);
+    cost.steel.saturating_add(cost.oil)
 }
 
 impl Game {

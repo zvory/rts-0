@@ -556,7 +556,7 @@ export class HUD {
       unaffordable: descriptor.unaffordable,
       title: descriptor.title,
       tooltipHtml: descriptor.tooltipKind
-        ? this._kindTooltipHtml(descriptor.tooltipKind)
+        ? this._kindTooltipHtml(descriptor.tooltipKind, descriptor.tooltipStats)
         : descriptor.tooltipUpgrade
           ? this._upgradeTooltipHtml(descriptor.tooltipUpgrade, descriptor.researchDefinition)
           : descriptor.tooltipHtml,
@@ -904,8 +904,9 @@ export class HUD {
   }
 
   /** Detailed command-card hover for any buildable or trainable kind. */
-  _kindTooltipHtml(kind) {
-    const st = statsForFaction(kind, this._commandFactionId());
+  _kindTooltipHtml(kind, overrides) {
+    const stats = statsForFaction(kind, this._commandFactionId());
+    const st = stats && { ...stats, ...overrides };
     if (!st) return "";
     const cost = st.cost || {};
     const requirements = this._requirementsOf(st);

@@ -295,13 +295,6 @@ impl PersistencePolicy {
         lab_operation_log: LabOperationLogPolicy::None,
     };
 
-    pub(super) const REPLAY_BRANCH_LIVE: Self = Self {
-        match_history: MatchHistoryPolicy::Suppressed,
-        post_match_replay: ReplayArtifactPolicy::Capture,
-        match_history_replay_artifact: ReplayArtifactPolicy::Suppressed,
-        lab_operation_log: LabOperationLogPolicy::None,
-    };
-
     pub(super) const LAB_ROOM_LOCAL: Self = Self {
         match_history: MatchHistoryPolicy::Suppressed,
         post_match_replay: ReplayArtifactPolicy::Suppressed,
@@ -541,7 +534,9 @@ impl SessionPolicy {
                     _ => AffordancePolicy::BranchStaging,
                 };
                 policy.persistence = match phase {
-                    SessionPhase::LiveMatch => PersistencePolicy::REPLAY_BRANCH_LIVE,
+                    SessionPhase::LiveMatch => {
+                        PersistencePolicy::MATCH_HISTORY_AND_REPLAY_ARTIFACTS
+                    }
                     _ => PersistencePolicy::SUPPRESSED,
                 };
                 policy.drain = SessionDrainPolicy::DrainTrackedAuthoritative;
@@ -950,7 +945,7 @@ mod tests {
                 diagnostics: DiagnosticPolicy::SPECTATOR_OBSERVER_ANALYSIS,
                 export: ExportPolicy::NONE,
                 affordance: AffordancePolicy::BranchLive,
-                persistence: PersistencePolicy::REPLAY_BRANCH_LIVE,
+                persistence: PersistencePolicy::MATCH_HISTORY_AND_REPLAY_ARTIFACTS,
                 start_payload: StartPayloadPolicy::ReplayBranchLive,
                 countdown_eligible: false,
             },
@@ -1089,9 +1084,9 @@ mod tests {
         assert!(!live.allows_lab_scenario_io());
 
         let branch_live = SessionPolicy::new(SessionMode::ReplayBranch, SessionPhase::LiveMatch);
-        assert!(!branch_live.allows_match_history());
+        assert!(branch_live.allows_match_history());
         assert!(branch_live.captures_post_match_replay());
-        assert!(!branch_live.attaches_match_history_replay_artifact());
+        assert!(branch_live.attaches_match_history_replay_artifact());
 
         let dev = SessionPolicy::new(SessionMode::DevScenario, SessionPhase::LiveMatch);
         assert!(!dev.allows_match_history());
@@ -1239,7 +1234,10 @@ mod tests {
         assert_eq!(live.authority, AuthorityPolicy::BranchLiveSeatAliases);
         assert_eq!(live.visibility, VisibilityPolicy::LiveFog);
         assert_eq!(live.mutation, MutationPolicy::BranchLiveSeatAliasGameplay);
-        assert_eq!(live.persistence, PersistencePolicy::REPLAY_BRANCH_LIVE);
+        assert_eq!(
+            live.persistence,
+            PersistencePolicy::MATCH_HISTORY_AND_REPLAY_ARTIFACTS
+        );
         assert_eq!(live.start_payload, StartPayloadPolicy::ReplayBranchLive);
         assert!(!live.countdown_eligible);
 
