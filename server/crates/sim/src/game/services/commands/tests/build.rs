@@ -565,6 +565,43 @@ fn build_order_accepts_worker_pump_jack_on_oil() {
 }
 
 #[test]
+fn build_order_accepts_worker_steel_mine_on_steel() {
+    let map = flat_map(16);
+    let mut entities = EntityStore::new();
+    let (site_x, site_y) = footprint_center(&map, EntityKind::SteelMine, 4, 4);
+    entities
+        .spawn_node(EntityKind::Steel, site_x, site_y)
+        .expect("steel node should spawn");
+    let worker = entities
+        .spawn_unit(1, EntityKind::Worker, 64.0, 64.0)
+        .expect("worker should spawn");
+    let mut players = vec![player_state(1)];
+
+    let events = apply_with_players(
+        &map,
+        &mut entities,
+        &mut players,
+        vec![(
+            1,
+            SimCommand::Build {
+                units: vec![worker],
+                building: EntityKind::SteelMine,
+                tile_x: 4,
+                tile_y: 4,
+                queued: false,
+            },
+        )],
+    );
+
+    let worker = entities.get(worker).expect("worker should remain alive");
+    assert_eq!(
+        worker.order().build_intent_tile(),
+        Some((EntityKind::SteelMine, 4, 4))
+    );
+    assert!(events.get(&1).is_none_or(Vec::is_empty));
+}
+
+#[test]
 fn build_order_rejects_pump_jack_off_oil() {
     let map = flat_map(16);
     let mut entities = EntityStore::new();

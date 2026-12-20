@@ -152,6 +152,22 @@ assert(
   "enemy Steel Mine accepts a contextual attack within one-sixth tile beyond its footprint",
 );
 
+input.state.selectedEntities = () => [worker];
+
+input.state.entitiesInterpolated = () => [worker, steel];
+input.selectionScene = buildSelectionScene({
+  entities: input.state.entitiesInterpolated(),
+  tileSize: map.tileSize,
+  projection,
+});
+commands.length = 0;
+input._onRightClick({ x: steel.x, y: steel.y });
+assert(commands.length === 1 && commands[0].c === "build" &&
+  commands[0].building === KIND.STEEL_MINE &&
+  commands[0].tileX === Math.floor(steel.x / map.tileSize) &&
+  commands[0].tileY === Math.floor(steel.y / map.tileSize),
+  "Engineer right-click on live steel builds a centered Steel Mine");
+
 const steelMineScaffold = {
   id: 4,
   owner: 1,

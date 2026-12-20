@@ -26,11 +26,11 @@ mod rank;
 #[cfg(test)]
 mod unwalkable_tests;
 pub(crate) use rank::unit_spawn_standable_for_entity;
-mod pump_jack;
+mod extractor_site;
 mod tree_trunks;
 pub(super) use tree_trunks::segment_clear as unit_tree_segment_clear;
 
-use placement_policy::{build_placement_policy, BuildPlacementPolicy};
+use placement_policy::BuildPlacementPolicy;
 
 #[allow(dead_code)]
 const BUILD_SITE_SPATIAL_PADDING_TILES: i32 = 8;
@@ -252,8 +252,9 @@ pub(crate) fn resource_node_building_overlap_allowed(
     rect: RectBody,
 ) -> bool {
     (building_kind == EntityKind::SteelMine && node.kind == EntityKind::Steel)
-        || (build_placement_policy(building_kind) == BuildPlacementPolicy::PumpJackOilOnly
-            && pump_jack::oil_node_center_in_rect(node, rect))
+        || (building_kind == EntityKind::PumpJack
+            && node.kind == EntityKind::Oil
+            && extractor_site::node_center_in_rect(node, rect))
 }
 
 pub(crate) fn unit_intersects_building_footprint(
@@ -377,22 +378,43 @@ fn building_site_status_with_ignored_unit(
     classify_entity_blockers(entities.iter(), map, rect, ignored_unit, policy)
 }
 
+fn build_placement_policy(building: EntityKind) -> BuildPlacementPolicy {
+    match building {
+        EntityKind::HealingSeal => BuildPlacementPolicy::GroundField,
+        EntityKind::TankTrap | EntityKind::BarbedWire => BuildPlacementPolicy::VehicleBodyOnly,
+        EntityKind::PumpJack => BuildPlacementPolicy::Extractor {
+            resource: EntityKind::Oil,
+            building,
+        },
+        EntityKind::SteelMine => BuildPlacementPolicy::Extractor {
+            resource: EntityKind::Steel,
+            building,
+        },
+        _ => BuildPlacementPolicy::AllGround,
+    }
+}
+
 fn contextual_placement_status(
     map: &Map,
     entities: &EntityStore,
     policy: BuildPlacementPolicy,
     rect: RectBody,
 ) -> BuildSiteStatus {
-    if policy != BuildPlacementPolicy::PumpJackOilOnly {
+    let BuildPlacementPolicy::Extractor { resource, building } = policy else {
         return BuildSiteStatus::Clear;
-    }
-    let oil_ids = pump_jack::live_oil_node_centers_in_rect(entities.iter(), rect);
-    if oil_ids.is_empty() {
+    };
+    let node_ids = extractor_site::live_nodes_in_rect(
+        entities.iter(),
+        resource,
+        rect,
+        building == EntityKind::SteelMine,
+    );
+    if node_ids.is_empty() {
         return BuildSiteStatus::InvalidFootprint;
     }
-    if oil_ids
+    if node_ids
         .iter()
-        .all(|oil_id| pump_jack::oil_node_has_pump_jack(map, entities, *oil_id))
+        .all(|node_id| extractor_site::node_has_extractor(map, entities, *node_id, building))
     {
         return BuildSiteStatus::BlockedByBuilding;
     }
@@ -457,7 +479,8 @@ fn entity_build_site_status(
         if !circle_intersects_rect(entity_circle_body(e), rect) {
             return BuildSiteStatus::Clear;
         }
-        if policy == BuildPlacementPolicy::PumpJackOilOnly && e.kind == EntityKind::Oil {
+        if matches!(policy, BuildPlacementPolicy::Extractor { resource, .. } if e.kind == resource)
+        {
             return BuildSiteStatus::Clear;
         }
         return BuildSiteStatus::BlockedByResourceNode;

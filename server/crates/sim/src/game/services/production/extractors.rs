@@ -63,9 +63,11 @@ pub(super) fn advance_automatic(
                     return false;
                 };
                 construction.producer_id = Some(producer_id);
-                if kind == EntityKind::PumpJack {
-                    construction.total = config::AUTOMATIC_PUMP_JACK_BUILD_TICKS;
-                }
+                construction.total = if kind == EntityKind::SteelMine {
+                    config::AUTOMATIC_STEEL_MINE_BUILD_TICKS
+                } else {
+                    config::AUTOMATIC_PUMP_JACK_BUILD_TICKS
+                };
                 let Some(extractor) = entity.resource_extractor.as_mut() else {
                     return false;
                 };
@@ -91,11 +93,11 @@ pub(super) fn advance_automatic(
 }
 
 pub(super) fn ensure_scaffold(map: &Map, entities: &mut EntityStore, producer_id: u32) -> bool {
-    let Some((owner, kind, paid)) = entities.get(producer_id).and_then(|producer| {
+    let Some((owner, kind, paid, total)) = entities.get(producer_id).and_then(|producer| {
         producer
             .prod_queue()
             .first()
-            .map(|front| (producer.owner, front.unit, front.paid))
+            .map(|front| (producer.owner, front.unit, front.paid, front.total))
     }) else {
         return true;
     };
@@ -120,6 +122,7 @@ pub(super) fn ensure_scaffold(map: &Map, entities: &mut EntityStore, producer_id
             return false;
         };
         construction.producer_id = Some(producer_id);
+        construction.total = total;
         let Some(extractor) = scaffold.resource_extractor.as_mut() else {
             return false;
         };

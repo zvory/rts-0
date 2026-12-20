@@ -224,10 +224,11 @@ base's live Steel patches, plus one completed Pump Jack attached to one home-bas
 
 Steel Mine uses placeholder presentation. It is a 1x1 completed-capable
 building with 37 HP, Small/unarmored combat classification, 1-tile sight, no weapon, no supply,
-and no survival-building contribution. It must be centered on one live Steel patch within the
-existing `MINING_ANCHOR_RANGE_TILES = 11` coverage of the producing Resource Depot. It extracts
-`STEEL_LOAD = 2` Steel every `HARVEST_TICKS = 40` ticks and disappears when its bound patch is
-depleted. It is free and takes 24 seconds to produce.
+and no survival-building contribution. An Engineer can right-click a live Steel patch to build a
+Steel Mine for 75 Steel in 100 ticks (3⅓ seconds). Depot production is free and takes 720 ticks
+(24 seconds), within the producing depot’s 11-tile mining coverage. A completed mine extracts
+`STEEL_LOAD = 2` Steel every `HARVEST_TICKS = 40` ticks while supported by a friendly mining anchor
+and disappears when its patch is depleted.
 
 Pump Jack keeps its existing 1x1 footprint, 56 HP, Small/unarmored classification, 1-tile sight,
 and `OIL_LOAD = 2` payout every 40 ticks. Depot production remains free and takes 36 seconds,
@@ -814,7 +815,7 @@ centered on the post and ignore building blockers. Sight 0 buildings do not reve
 | factory                    | Vehicle Works      | 120 | 1     | 125 steel + 125 oil | 3x3  | 749       | Mobile Warfare path building; trains scout_car immediately, command_car after a completed Engineering Complex, and tank after Tank Production research; requires a Resource Depot and Training Centre |
 | steelworks                 | Gun Works          | 120 | 1     | 150 steel + 100 oil | 3x3  | 599       | Superior Firepower path building; trains mortar_team immediately, Anti-Tank Guns after ever owning a completed Engineering Complex (temporary hack), Artillery after Artillery research, and Rocket Trucks after Rockets research; requires a Resource Depot and Training Centre |
 | tank_trap                  | Tank Trap          | 72 | 0     | 5 steel + 0 oil | 1x1  | 120       | engineer-built vehicle obstacle available from the worker build card after a completed Training Centre; A-clicking a visible or remembered completed trap creates a four-tile clear-area Attack Move objective whose actionable traps outrank ordinary enemies; workers deconstruct completed traps in 60 ticks and refund the cost to the deconstructing player; vehicle travel speed and Tank hull turn rate are halved during overlap with completed traps or a one-tile gap between two completed traps on the same row or column, with a single slowdown for multiple overlaps and no route cost or collision blocker; armored, no trains, no supply, no weapon, no fog reveal, not an elimination building |
-| steel_mine                 | Steel Mine         | 37  | 1     | 0 | 1x1  | 720       | free permanent Resource Depot background job on in-range Steel patches; mines 2 steel per 40 ticks; unarmored, immobile, no trains, no supply, and no weapon |
+| steel_mine                 | Steel Mine         | 37  | 1     | 75 steel | 1x1  | 100       | manual Engineer construction by right-click; also a free 720-tick Resource Depot background job on in-range Steel patches; mines 2 steel per 40 ticks; unarmored, immobile, no trains, no supply, and no weapon |
 | pump_jack                  | Pump Jack          | 56  | 1     | 150 steel | 1x1  | 300      | manual Engineer or Serf construction; also a free 1080-tick permanent Resource Depot background job on in-range Oil patches; mines 2 oil per 40 ticks; unarmored, immobile, no trains, no supply, no weapon, and does not block shots or line of sight |
 
 Win: a player is **eliminated** when they own zero elimination-counting buildings; units and

@@ -229,15 +229,22 @@ export function placementPolicyForBuilding(kind) {
 }
 
 export function pumpJackBuildIntentForResource(resource, map) {
-  if (!resource || resource.kind !== KIND.OIL || resource.remaining === 0 || !map) return null;
-  const stat = STATS[KIND.PUMP_JACK];
+  if (resource?.kind !== KIND.OIL) return null;
+  return extractorBuildIntentForResource(resource, map);
+}
+
+export function extractorBuildIntentForResource(resource, map) {
+  if (!resource || resource.remaining === 0 || !map) return null;
+  const building = resource.kind === KIND.OIL ? KIND.PUMP_JACK
+    : resource.kind === KIND.STEEL ? KIND.STEEL_MINE : null;
+  const stat = STATS[building];
   if (!stat?.footW || !stat?.footH) return null;
   const tileSize = map.tileSize || DEFAULT_TILE_SIZE;
   if (!(tileSize > 0)) return null;
   const tileX = Math.round(resource.x / tileSize - stat.footW * 0.5);
   const tileY = Math.round(resource.y / tileSize - stat.footH * 0.5);
   if (!Number.isFinite(tileX) || !Number.isFinite(tileY)) return null;
-  return { building: KIND.PUMP_JACK, tileX, tileY };
+  return { building, tileX, tileY };
 }
 
 export function nearestLiveOilPumpJackSite(entities, world, map) {
