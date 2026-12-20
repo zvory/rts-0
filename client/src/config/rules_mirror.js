@@ -340,7 +340,7 @@ export const STATS = Object.freeze({
     requiresText: "Requires Fortifications",
     description: "Vehicles can't pass through these." },
   [KIND.STEEL_MINE]: { label: "Steel Mine", icon: "SM", footW: 1, footH: 1, sight: 1,
-    cost: { steel: 75, oil: 0 }, buildTicks: TICK_HZ * 10 / 3, trains: [],
+    cost: { steel: 50, oil: 0 }, buildTicks: TICK_HZ * 10, trains: [],
     automaticBuildTicks: TICK_HZ * 24,
     automaticDescription: `Extracts 2 Steel every ${(HARVEST_TICKS / TICK_HZ).toFixed(1)}s.`,
     description:
