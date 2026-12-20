@@ -465,7 +465,8 @@ pub(in crate::ai_core::decision) fn push_waypoint(
             );
             return None;
         }
-        if south.leg == GUARD_LEG && !strong {
+        // `squiet` without `sdirect`: a quiet home sends the push on along the way.
+        if south.leg == GUARD_LEG && !strong && !quiet {
             south.last_step = format!(
                 "t{} guarding at {} ({} Tanks, enemy {})",
                 observation.tick,
@@ -483,8 +484,8 @@ pub(in crate::ai_core::decision) fn push_waypoint(
 }
 
 /// `squiet`: an enemy force this close to a Jeff Depot, worth at least a Tank, is a threat; with
-/// none for `QUIET_TICKS` while the push holds beside the third base, it goes on (`sdirect`)
-/// though not strong. Against Eco AI, which seldom comes, V1.1's push held there for 47-73% of
+/// none for `QUIET_TICKS` while the push holds beside the third base, it goes on though not strong:
+/// along the way, or direct with `sdirect`. Against Eco AI, which seldom comes, V1.1's push held there for 47-73% of
 /// 8:00-20:00 in each of its 7 non-wins in 30 games (2026-12-19).
 const THREAT_TILES: f32 = 30.0;
 const QUIET_TICKS: u32 = config::TICK_HZ * 60;
