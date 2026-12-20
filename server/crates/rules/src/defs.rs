@@ -841,11 +841,11 @@ pub const BUILDINGS: &[BuildingDef] = &[
         stats: balance::BuildingStats {
             hp: 37,
             sight_tiles: 1,
-            cost_steel: 75,
+            cost_steel: 50,
             cost_oil: 0,
             foot_w: 1,
             foot_h: 1,
-            build_ticks: balance::TICK_HZ * 10 / 3,
+            build_ticks: balance::TICK_HZ * 10,
             dmg: 0,
             range_tiles: 0.0,
             cooldown: 0,
@@ -1015,8 +1015,9 @@ mod tests {
         let steel_mine = building_def(EntityKind::SteelMine).expect("steel mine definition");
         assert_eq!(
             (steel_mine.stats.cost_steel, steel_mine.stats.cost_oil),
-            (75, 0)
+            (50, 0)
         );
+        assert_eq!(steel_mine.stats.build_ticks, balance::TICK_HZ * 10);
         assert_eq!(steel_mine.stats.hp, 37);
         assert_eq!(steel_mine.armor_class, ArmorClass::Small);
         assert_eq!(
