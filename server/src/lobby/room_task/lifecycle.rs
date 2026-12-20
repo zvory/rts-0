@@ -11,9 +11,23 @@ use super::helpers::{match_countdown_duration, MATCH_COUNTDOWN_WORDS};
 use super::match_history::MatchHistoryRecordInput;
 use super::types::Phase;
 use super::RoomTask;
+use crate::db::MatchOutcome;
 use crate::protocol::{MatchConclusion, PlayerScore, ServerMessage};
 use crate::structured_log::{self, MatchEndedLog};
 use rts_sim::game::Game;
+
+#[derive(PartialEq, Eq)]
+enum MatchEnd {
+    Resolved,
+    Disconnected,
+    Shutdown,
+}
+
+struct FinalizedMatch {
+    match_history_allowed: bool,
+    record_queued: bool,
+    replay_captured: bool,
+}
 
 impl RoomTask {
     pub(super) fn new_live_session_blocked_by_drain(&self) -> bool {
@@ -178,34 +192,92 @@ impl RoomTask {
     }
 
     /// Resolve a finished match: tell everyone who won and start post-match replay playback.
-    pub(super) fn end_match(
+    pub(super) fn resolve_match(
         &mut self,
         winner_id: Option<u32>,
         scores: Vec<PlayerScore>,
         game: Option<&Game>,
         conclusion: Option<MatchConclusion>,
     ) {
+        self.end_match(winner_id, scores, game, conclusion, MatchEnd::Resolved);
+    }
+
+    pub(super) fn finish_interrupted_branch(&mut self) {
+        if let Some(game) = self.take_live_game() {
+            self.end_match(
+                None,
+                game.scores(),
+                Some(&game),
+                None,
+                MatchEnd::Disconnected,
+            );
+        }
+    }
+
+    pub(super) fn finalize_for_shutdown(&mut self) -> ShutdownFinalizeResult {
+        self.clear_match_preparation();
+        let Some(game) = self.take_live_game() else {
+            return ShutdownFinalizeResult::default();
+        };
+        let finalized = self.end_match(None, game.scores(), Some(&game), None, MatchEnd::Shutdown);
+        ShutdownFinalizeResult {
+            had_active_match: true,
+            finalized_match: true,
+            match_history_allowed: finalized.match_history_allowed,
+            record_queued: finalized.record_queued,
+            replay_captured: finalized.replay_captured,
+        }
+    }
+
+    fn take_live_game(&mut self) -> Option<Box<Game>> {
+        match std::mem::replace(&mut self.phase, Phase::Lobby) {
+            Phase::InGame(game) => Some(game),
+            other => {
+                self.phase = other;
+                None
+            }
+        }
+    }
+
+    fn end_match(
+        &mut self,
+        winner_id: Option<u32>,
+        scores: Vec<PlayerScore>,
+        game: Option<&Game>,
+        conclusion: Option<MatchConclusion>,
+        end: MatchEnd,
+    ) -> FinalizedMatch {
         let conclusion = winner_id.and(conclusion);
         let winner_team_id =
             winner_id.and_then(|id| Self::team_id_for_score_seat(game, &scores, id));
         let ended_at = chrono::Utc::now();
         let duration_ms = self.match_duration_ms_for(ended_at);
-        let duration_ticks = game.map(Game::tick_count);
         let max_head_of_line_count = self
             .players
             .values()
             .map(|player| player.head_of_line_count)
             .max()
             .unwrap_or(0);
-        let replay_artifact = game
-            .filter(|_| self.should_capture_post_match_replay())
-            .and_then(|game| {
-                self.finalize_replay_artifact(game, winner_id, scores.clone(), conclusion.clone())
-            });
+        let match_history_allowed = self.should_persist_match_history();
+        let will_record_history = self.match_history_writer.is_some()
+            && self.match_started_at.is_some()
+            && match_history_allowed;
+        let capture_replay = if end == MatchEnd::Shutdown {
+            will_record_history && self.should_attach_match_history_replay_artifact()
+        } else {
+            self.should_capture_post_match_replay()
+                && (!self.players.is_empty() || will_record_history)
+        };
+        let replay_artifact = game.filter(|_| capture_replay).and_then(|game| {
+            self.finalize_replay_artifact(game, winner_id, scores.clone(), conclusion.clone())
+        });
         let winner_name =
             winner_id.and_then(|wid| scores.iter().find(|s| s.id == wid).map(|s| s.name.clone()));
-        let outcome = crate::db::MatchOutcome::from_winner_name(winner_name.as_deref());
-        let will_record_history = self.will_record_match_history();
+        let outcome = if end == MatchEnd::Resolved {
+            MatchOutcome::from_winner_name(winner_name.as_deref())
+        } else {
+            MatchOutcome::Aborted
+        };
         structured_log::log_match_ended(MatchEndedLog {
             room: &self.room,
             match_run_id: self.match_run_id.as_deref(),
@@ -214,7 +286,7 @@ impl RoomTask {
             winner_id,
             winner_team_id,
             duration_ms,
-            duration_ticks,
+            duration_ticks: game.map(Game::tick_count),
             slow_tick_count: self.slow_tick_count,
             max_head_of_line_count,
             score_count: scores.len(),
@@ -223,10 +295,7 @@ impl RoomTask {
             outcome: outcome.as_str(),
         });
 
-        // Persist replay-backed history for deploy-recorded matches. The Recent Matches endpoint
-        // filters debug, solo, and AI-only rows; persistence keeps their replay artifacts
-        // available for follow-up diagnostics without exposing them on the lobby front page.
-        if let (true, Some(started_at), Some(duration_ms)) =
+        let record_queued = if let (true, Some(started_at), Some(duration_ms)) =
             (will_record_history, self.match_started_at, duration_ms)
         {
             let rec = self.build_match_history_record(MatchHistoryRecordInput {
@@ -238,7 +307,30 @@ impl RoomTask {
                 outcome,
                 winner_name,
             });
-            self.queue_match_history_write(rec);
+            self.queue_match_history_write(rec)
+        } else {
+            false
+        };
+        let replay_captured = replay_artifact.is_some();
+        let finalized = FinalizedMatch {
+            match_history_allowed,
+            record_queued,
+            replay_captured,
+        };
+        if end == MatchEnd::Shutdown {
+            crate::log_info!(
+                room = %self.room,
+                match_run_id = self.match_run_id.as_deref().unwrap_or(""),
+                map = %self.match_map_name,
+                match_history_allowed,
+                record_queued,
+                replay_captured,
+                "shutdown finalized active match as aborted"
+            );
+            self.clear_finished_match_identity();
+            self.reset_after_live_match_for_room_phase();
+            self.mark_match_finished_for_drain();
+            return finalized;
         }
         self.clear_finished_match_identity();
 
@@ -280,11 +372,11 @@ impl RoomTask {
         }
 
         self.mark_match_finished_for_drain();
-        if let Some(artifact) = replay_artifact {
+        if let Some(artifact) = replay_artifact.filter(|_| !self.players.is_empty()) {
             match ReplaySession::new(artifact) {
                 Ok(session) => {
                     self.transition_to_replay_viewer(session);
-                    return;
+                    return finalized;
                 }
                 Err(err) => {
                     crate::log_warn!(room = %self.room, error = %err, "post-match replay setup failed");
@@ -295,99 +387,7 @@ impl RoomTask {
             }
         }
         self.return_to_lobby();
-    }
-
-    pub(super) fn finalize_for_shutdown(&mut self) -> ShutdownFinalizeResult {
-        self.clear_match_preparation();
-        let game = match std::mem::replace(&mut self.phase, Phase::Lobby) {
-            Phase::InGame(game) => game,
-            Phase::Lobby => {
-                self.phase = Phase::Lobby;
-                return ShutdownFinalizeResult::default();
-            }
-            Phase::ReplayViewer(session) => {
-                self.phase = Phase::ReplayViewer(session);
-                return ShutdownFinalizeResult::default();
-            }
-            Phase::BranchStaging(staging) => {
-                self.phase = Phase::BranchStaging(staging);
-                return ShutdownFinalizeResult::default();
-            }
-        };
-
-        let ended_at = chrono::Utc::now();
-        let duration_ms = self.match_duration_ms_for(ended_at);
-        let duration_ticks = Some(game.tick_count());
-        let scores = game.scores();
-        let max_head_of_line_count = self
-            .players
-            .values()
-            .map(|player| player.head_of_line_count)
-            .max()
-            .unwrap_or(0);
-        let match_history_allowed = self.should_persist_match_history();
-        let will_record_history = self.match_history_writer.is_some()
-            && self.match_started_at.is_some()
-            && match_history_allowed;
-        let replay_artifact = (will_record_history
-            && self.should_attach_match_history_replay_artifact())
-        .then(|| self.finalize_replay_artifact(&game, None, scores.clone(), None))
-        .flatten();
-        structured_log::log_match_ended(MatchEndedLog {
-            room: &self.room,
-            match_run_id: self.match_run_id.as_deref(),
-            map: &self.match_map_name,
-            participants: &self.match_participants,
-            winner_id: None,
-            winner_team_id: None,
-            duration_ms,
-            duration_ticks,
-            slow_tick_count: self.slow_tick_count,
-            max_head_of_line_count,
-            score_count: scores.len(),
-            replay_captured: replay_artifact.is_some(),
-            will_record_history,
-            outcome: crate::db::MatchOutcome::Aborted.as_str(),
-        });
-
-        let record_queued = if let (true, Some(started_at), Some(duration_ms)) =
-            (will_record_history, self.match_started_at, duration_ms)
-        {
-            let rec = self.build_match_history_record(MatchHistoryRecordInput {
-                started_at,
-                ended_at,
-                duration_ms: duration_ms as i32,
-                scores: &scores,
-                replay_artifact: replay_artifact.as_ref(),
-                outcome: crate::db::MatchOutcome::Aborted,
-                winner_name: None,
-            });
-            self.queue_match_history_write(rec)
-        } else {
-            false
-        };
-
-        crate::log_info!(
-            room = %self.room,
-            match_run_id = self.match_run_id.as_deref().unwrap_or(""),
-            map = %self.match_map_name,
-            match_history_allowed,
-            record_queued,
-            replay_captured = replay_artifact.is_some(),
-            "shutdown finalized active match as aborted"
-        );
-
-        self.clear_finished_match_identity();
-        self.reset_after_live_match_for_room_phase();
-        self.mark_match_finished_for_drain();
-
-        ShutdownFinalizeResult {
-            had_active_match: true,
-            finalized_match: true,
-            match_history_allowed,
-            record_queued,
-            replay_captured: replay_artifact.is_some(),
-        }
+        finalized
     }
 
     pub(super) fn return_to_lobby(&mut self) {

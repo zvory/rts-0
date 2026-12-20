@@ -58,6 +58,7 @@ mod reconstruction;
 mod replay_branch;
 mod replay_observer_delivery;
 mod replay_resource_history;
+mod replay_rooms;
 mod replay_seek;
 mod replay_session;
 mod replay_validation;
@@ -256,6 +257,7 @@ pub struct ReplayBranchSeed {
     pub source_tick: u32,
     pub game: Box<Game>,
     pub seats: Vec<ReplayBranchSeat>,
+    local_only: bool,
 }
 
 /// Browser-safe room state for the first-screen lobby list.
@@ -409,7 +411,7 @@ pub enum RoomEvent {
         player_id: u32,
         color: Option<String>,
     },
-    /// A player left (socket closed). During a match this eliminates them so it can resolve.
+    /// A player left (socket closed). During a match this normally eliminates their seat.
     Leave { player_id: u32 },
     /// A player toggled their lobby ready flag.
     Ready { player_id: u32, ready: bool },
@@ -973,7 +975,7 @@ impl Lobby {
         rooms: &mut HashMap<String, RoomHandle>,
         mode: RoomMode,
     ) -> RoomHandle {
-        self.create_room_locked_with_mode_and_match_id(room, rooms, mode, None)
+        self.create_room_locked_with_mode_and_match_id(room, rooms, mode, None, false)
     }
 
     fn create_room_locked_with_mode_and_match_id(
@@ -982,6 +984,7 @@ impl Lobby {
         rooms: &mut HashMap<String, RoomHandle>,
         mode: RoomMode,
         persisted_replay_match_id: Option<i64>,
+        source_local_only: bool,
     ) -> RoomHandle {
         let (event_tx, event_rx) = mpsc::channel(ROOM_EVENT_CHANNEL_CAP);
         let (shutdown_tx, shutdown_rx) = watch::channel(false);
@@ -996,7 +999,13 @@ impl Lobby {
 
         let name = room.to_string();
         let match_history_writer = self.match_history_writer.clone();
-        let match_history_local_only = self.match_history_local_only;
+        let match_history_local_only = self.match_history_local_only
+            || source_local_only
+            || match &mode {
+                RoomMode::ReplayBranch { seed } => seed.local_only,
+                RoomMode::ReplayArtifact { .. } => true,
+                _ => false,
+            };
         let drain = self.drain.clone();
         let lifecycle = RoomLifecycle::new(name.clone(), identity, self.disposal_tx.clone());
         tokio::spawn(async move {
@@ -1013,74 +1022,6 @@ impl Lobby {
         });
         crate::log_info!(room = %room, "room created");
         handle
-    }
-
-    /// Create an unguessable, spectator-only replay room backed by a persisted artifact.
-    pub async fn create_replay_room(&self, artifact: ReplayArtifactV1) -> String {
-        let mut rooms = self.rooms.lock().await;
-        loop {
-            let id = NEXT_MATCH_REPLAY_ROOM_ID.fetch_add(1, Ordering::Relaxed);
-            let room = format!("{MATCH_REPLAY_ROOM_PREFIX}:{id:08x}");
-            if rooms.contains_key(&room) {
-                continue;
-            }
-            self.create_room_locked_with_mode(
-                &room,
-                &mut rooms,
-                RoomMode::Replay {
-                    artifact: artifact.clone(),
-                },
-            );
-            return room;
-        }
-    }
-
-    /// Return the shared replay room for one persisted match, creating it when no viewer has an
-    /// active room for that match. The match id stays in this private registry rather than the
-    /// client-visible room name, so joining a persisted replay still requires an authorized HTTP
-    /// launch. Repeated permalink launches on one server process converge on the same room and
-    /// late viewers join its current tick.
-    pub async fn persisted_replay_room(&self, match_id: i64, artifact: ReplayArtifactV1) -> String {
-        let mut rooms = self.rooms.lock().await;
-        if let Some((room, _)) = rooms
-            .iter()
-            .find(|(_, handle)| handle.persisted_replay_match_id == Some(match_id))
-        {
-            return room.clone();
-        }
-        let room = loop {
-            let candidate = format!("{MATCH_REPLAY_ROOM_PREFIX}:{:032x}", rand::random::<u128>());
-            if !rooms.contains_key(&candidate) {
-                break candidate;
-            }
-        };
-        self.create_room_locked_with_mode_and_match_id(
-            &room,
-            &mut rooms,
-            RoomMode::Replay { artifact },
-            Some(match_id),
-        );
-        room
-    }
-
-    /// Create an unguessable room holding frozen state for a future replay practice branch.
-    pub async fn create_replay_branch_room(&self, seed: ReplayBranchSeed) -> String {
-        let mut rooms = self.rooms.lock().await;
-        loop {
-            let room = format!(
-                "{REPLAY_BRANCH_ROOM_PREFIX}:{:032x}",
-                rand::random::<u128>()
-            );
-            if rooms.contains_key(&room) {
-                continue;
-            }
-            self.create_room_locked_with_mode(
-                &room,
-                &mut rooms,
-                RoomMode::ReplayBranch { seed: seed.clone() },
-            );
-            return room;
-        }
     }
 
     /// Create a private Lab whose first authoritative start payload is materialized from a

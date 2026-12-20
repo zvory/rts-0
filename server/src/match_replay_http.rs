@@ -18,7 +18,7 @@ async fn load_visible_replay_artifact(
     state: &AppState,
     remote: &SocketAddr,
     match_id: i64,
-) -> Result<ReplayArtifactV1, Response> {
+) -> Result<(ReplayArtifactV1, bool), Response> {
     let Some(db) = state.db.clone() else {
         return Err((
             StatusCode::NOT_FOUND,
@@ -30,7 +30,7 @@ async fn load_visible_replay_artifact(
     };
     let include_local = request_allows_local_match_history(remote);
     match db.replay_artifact_for_match(match_id, include_local).await {
-        Ok(Some(artifact)) => Ok(artifact),
+        Ok(Some(replay)) => Ok(replay),
         Ok(None) => Err((
             StatusCode::NOT_FOUND,
             Json(ApiError {
@@ -60,7 +60,7 @@ pub(crate) async fn match_replay_artifact_handler(
     Path(match_id): Path<i64>,
 ) -> impl IntoResponse {
     match load_visible_replay_artifact(&state, &remote, match_id).await {
-        Ok(artifact) => (
+        Ok((artifact, _)) => (
             [(
                 header::CONTENT_DISPOSITION,
                 format!("attachment; filename=\"replay-{match_id}.json\""),
@@ -78,8 +78,9 @@ pub(crate) async fn match_replay_launch_handler(
     ConnectInfo(remote): ConnectInfo<SocketAddr>,
     Path(match_id): Path<i64>,
 ) -> impl IntoResponse {
-    let artifact = match load_visible_replay_artifact(&state, &remote, match_id).await {
-        Ok(artifact) => artifact,
+    let (artifact, local_only) = match load_visible_replay_artifact(&state, &remote, match_id).await
+    {
+        Ok(replay) => replay,
         Err(response) => return response,
     };
 
@@ -87,6 +88,9 @@ pub(crate) async fn match_replay_launch_handler(
         return (StatusCode::CONFLICT, Json(ApiError { error: reason })).into_response();
     }
 
-    let room = state.lobby.persisted_replay_room(match_id, artifact).await;
+    let room = state
+        .lobby
+        .persisted_replay_room(match_id, artifact, local_only)
+        .await;
     Json(MatchReplayLaunchResponse { room }).into_response()
 }
