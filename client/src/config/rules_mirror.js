@@ -341,11 +341,14 @@ export const STATS = Object.freeze({
     description: "Vehicles can't pass through these." },
   [KIND.STEEL_MINE]: { label: "Steel Mine", icon: "SM", footW: 1, footH: 1, sight: 1,
     cost: { steel: 75, oil: 0 }, buildTicks: TICK_HZ * 10 / 3, trains: [],
+    automaticBuildTicks: TICK_HZ * 24,
+    automaticDescription: `Extracts 2 Steel every ${(HARVEST_TICKS / TICK_HZ).toFixed(1)}s.`,
     description:
       "Right-click a Steel patch with an Engineer to build. Resource Depots also build mines for free. " +
       `Extracts 2 Steel every ${(HARVEST_TICKS / TICK_HZ).toFixed(1)}s.` },
   [KIND.PUMP_JACK]: { label: "Pump Jack", icon: "PJ", footW: 1, footH: 1, sight: 1,
     cost: { steel: 150, oil: 0 }, buildTicks: TICK_HZ * 10, trains: [],
+    automaticBuildTicks: TICK_HZ * 36,
     description: "Extracts two oil every 1.3 seconds." },
 
   [KIND.STEEL]: { label: "Steel", size: 22 },
