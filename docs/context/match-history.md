@@ -30,8 +30,9 @@ scope, or the lobby front-page table.
   Deployed player-vs-AI and AI-only matches get replay-backed rows unless they are
   dev/scenario/replay rooms or automated test fingerprints. One-human, no-AI sandbox matches are
   recorded as debug sessions so their replays stay available for diagnostics without appearing in
-  Recent Matches. Local `cargo run` with the gate off can read history but does not upload rows or
-  replay artifacts.
+  Recent Matches. Launched replay branches record as independent live matches, including aborted
+  replays if a player disconnects. Local `cargo run` with the gate off can read history but
+  does not upload rows or replay artifacts.
 - **Recent Matches visibility.** `/api/matches` returns only rows with `human_count >= 1` and
   `debug_mode = false`, and explicitly suppresses historical one-human, one-participant rows. Solo
   sandbox rows, AI-only rows, and historical debug rows can be stored for replay launch without

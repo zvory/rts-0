@@ -188,6 +188,14 @@ impl RoomTask {
         self.reassign_host_if_needed();
         crate::log_debug!(room = %self.room, player_id, "left");
 
+        if self.branch_live_seat_by_connection.contains_key(&player_id) {
+            // Keep every army at the interruption so all players can resume together.
+            self.finish_interrupted_branch();
+            if !self.players.is_empty() {
+                return;
+            }
+        }
+
         // If the room emptied out, fully reset it so teardown bookkeeping is complete before any
         // disposable registry handle is dropped.
         if self.players.is_empty() {

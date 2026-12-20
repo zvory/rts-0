@@ -11,6 +11,7 @@ use super::helpers::{match_countdown_duration, MATCH_COUNTDOWN_WORDS};
 use super::match_history::MatchHistoryRecordInput;
 use super::types::Phase;
 use super::RoomTask;
+use crate::db::MatchOutcome;
 use crate::protocol::{MatchConclusion, PlayerScore, ServerMessage};
 use crate::structured_log::{self, MatchEndedLog};
 use rts_sim::game::Game;
@@ -185,6 +186,34 @@ impl RoomTask {
         game: Option<&Game>,
         conclusion: Option<MatchConclusion>,
     ) {
+        self.finish_match(winner_id, scores, game, conclusion, None);
+    }
+
+    pub(super) fn finish_interrupted_branch(&mut self) {
+        let game = match std::mem::replace(&mut self.phase, Phase::Lobby) {
+            Phase::InGame(game) => game,
+            other => {
+                self.phase = other;
+                return;
+            }
+        };
+        self.finish_match(
+            None,
+            game.scores(),
+            Some(&game),
+            None,
+            Some(MatchOutcome::Aborted),
+        );
+    }
+
+    fn finish_match(
+        &mut self,
+        winner_id: Option<u32>,
+        scores: Vec<PlayerScore>,
+        game: Option<&Game>,
+        conclusion: Option<MatchConclusion>,
+        outcome_override: Option<MatchOutcome>,
+    ) {
         let conclusion = winner_id.and(conclusion);
         let winner_team_id =
             winner_id.and_then(|id| Self::team_id_for_score_seat(game, &scores, id));
@@ -197,15 +226,19 @@ impl RoomTask {
             .map(|player| player.head_of_line_count)
             .max()
             .unwrap_or(0);
+        let will_record_history = self.will_record_match_history();
         let replay_artifact = game
-            .filter(|_| self.should_capture_post_match_replay())
+            .filter(|_| {
+                self.should_capture_post_match_replay()
+                    && (!self.players.is_empty() || will_record_history)
+            })
             .and_then(|game| {
                 self.finalize_replay_artifact(game, winner_id, scores.clone(), conclusion.clone())
             });
         let winner_name =
             winner_id.and_then(|wid| scores.iter().find(|s| s.id == wid).map(|s| s.name.clone()));
-        let outcome = crate::db::MatchOutcome::from_winner_name(winner_name.as_deref());
-        let will_record_history = self.will_record_match_history();
+        let outcome = outcome_override
+            .unwrap_or_else(|| MatchOutcome::from_winner_name(winner_name.as_deref()));
         structured_log::log_match_ended(MatchEndedLog {
             room: &self.room,
             match_run_id: self.match_run_id.as_deref(),
@@ -280,7 +313,7 @@ impl RoomTask {
         }
 
         self.mark_match_finished_for_drain();
-        if let Some(artifact) = replay_artifact {
+        if let Some(artifact) = replay_artifact.filter(|_| !self.players.is_empty()) {
             match ReplaySession::new(artifact) {
                 Ok(session) => {
                     self.transition_to_replay_viewer(session);

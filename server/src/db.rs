@@ -422,10 +422,10 @@ impl Db {
         &self,
         match_id: i64,
         include_local: bool,
-    ) -> Result<Option<ReplayArtifactV1>, ReplayLoadError> {
+    ) -> Result<Option<(ReplayArtifactV1, bool)>, ReplayLoadError> {
         let row = sqlx::query(
             r#"
-            select r.artifact_json
+            select r.artifact_json, m.local_only
             from match_replays r
             join matches m on m.id = r.match_id
             where m.id = $1
@@ -443,7 +443,7 @@ impl Db {
         };
         let value: serde_json::Value = row.get("artifact_json");
         serde_json::from_value(value)
-            .map(Some)
+            .map(|artifact| Some((artifact, row.get("local_only"))))
             .map_err(ReplayLoadError::Decode)
     }
 }

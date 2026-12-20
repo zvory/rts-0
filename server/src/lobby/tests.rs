@@ -13,6 +13,8 @@ use crate::protocol::{kinds, EntityView, Event, ResourceDelta, DEFAULT_FACTION_I
 use rts_sim::game::replay::ReplayArtifactV1;
 use rts_sim::game::{Game, PlayerInit};
 
+mod replay_resume;
+
 fn join_test_player(task: &mut RoomTask, player_id: u32) {
     let (msg_tx, _writer) = ConnectionSink::new();
     let (ack, _ack_rx) = tokio::sync::oneshot::channel();
@@ -172,14 +174,14 @@ struct RecordingMatchHistoryWriter {
 }
 
 impl RecordingMatchHistoryWriter {
-    async fn next_record(&self) -> crate::db::MatchRecord {
+    async fn record_at(&self, index: usize) -> crate::db::MatchRecord {
         tokio::time::timeout(Duration::from_secs(1), async {
             loop {
                 if let Some(record) = self
                     .records
                     .lock()
                     .unwrap_or_else(|poisoned| poisoned.into_inner())
-                    .first()
+                    .get(index)
                     .cloned()
                 {
                     return record;
@@ -714,7 +716,7 @@ async fn deploy_drain_records_aborted_replay_backed_match_before_connection_shut
     .await
     .expect("deploy drain should complete with the local recording sink");
 
-    let record = writer.next_record().await;
+    let record = writer.record_at(0).await;
     assert_eq!(lobby.active_match_count(), 0);
     assert!(
         *shutdown_rx.borrow_and_update(),
@@ -1154,9 +1156,15 @@ async fn empty_persisted_replay_room_is_disposed_after_visible_staging_lobby() {
 async fn persisted_replay_permalink_reuses_the_active_match_room() {
     let lobby = Lobby::new();
     let artifact = registry_test_replay_artifact();
-    let first = lobby.persisted_replay_room(42, artifact.clone()).await;
-    let repeated = lobby.persisted_replay_room(42, artifact.clone()).await;
-    let other = lobby.persisted_replay_room(43, artifact.clone()).await;
+    let first = lobby
+        .persisted_replay_room(42, artifact.clone(), false)
+        .await;
+    let repeated = lobby
+        .persisted_replay_room(42, artifact.clone(), false)
+        .await;
+    let other = lobby
+        .persisted_replay_room(43, artifact.clone(), false)
+        .await;
 
     assert!(first.starts_with("__match_replay__:"));
     assert_eq!(first.len(), "__match_replay__:".len() + 32);
@@ -1176,7 +1184,7 @@ async fn persisted_replay_permalink_reuses_the_active_match_room() {
             .request_room_disposal_for_test(&first, first_identity)
             .await
     );
-    let recreated = lobby.persisted_replay_room(42, artifact).await;
+    let recreated = lobby.persisted_replay_room(42, artifact, false).await;
     assert_ne!(recreated, first);
     assert_ne!(
         lobby
