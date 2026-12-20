@@ -110,7 +110,7 @@ pub(crate) fn production_system(
                 let Some(build_ticks) = build_ticks else {
                     continue;
                 };
-                let cost = rules::economy::production_resource_cost(unit);
+                let cost = rules::economy::resource_cost(unit);
                 let supply = rules::economy::supply_cost(unit);
                 let supply_available = player.can_reserve_supply(supply);
                 let auto_build_allowed = player.can_auto_build(
@@ -332,10 +332,7 @@ fn completed_unit_kind(entities: &EntityStore, producer: u32, queued: EntityKind
         .unwrap_or(queued)
 }
 
-pub(super) fn production_ticks(kind: EntityKind) -> Option<u32> {
-    if kind == EntityKind::SteelMine {
-        return Some(config::AUTOMATIC_STEEL_MINE_BUILD_TICKS);
-    }
+fn production_ticks(kind: EntityKind) -> Option<u32> {
     config::unit_stats(kind)
         .map(|stats| stats.build_ticks)
         .or_else(|| config::building_stats(kind).map(|stats| stats.build_ticks))

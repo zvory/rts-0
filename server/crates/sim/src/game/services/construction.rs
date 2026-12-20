@@ -164,24 +164,12 @@ pub(crate) fn construction_system(
             }
         }
 
-        let (cx, cy) = if kind == EntityKind::SteelMine {
-            let Some(position) = standability::steel_mine_position(entities, tx, ty) else {
-                notice_build_failure(events, owner, "Cannot build there");
-                if let Some(w) = entities.get_mut(worker) {
-                    w.clear_active_order();
-                }
-                continue;
-            };
-            position
-        } else {
-            footprint_center(map, kind, tx, ty)
-        };
-
         if !players[player_index].spend_cost(cost) {
             mark_build_waiting_for_resources(entities, worker);
             continue;
         }
 
+        let (cx, cy) = footprint_center(map, kind, tx, ty);
         let site = match entities.spawn_building(owner, kind, cx, cy, false) {
             Some(id) => id,
             None => {
@@ -439,12 +427,9 @@ pub(crate) fn unattended_site_for_build_intent(
             && entity.under_construction()
             && entity.construction_producer_id().is_none()
             && active_builder_for_site(entities, entity.id).is_none()
-            && if kind == EntityKind::SteelMine {
-                map.tile_of(entity.pos_x(), entity.pos_y()) == (tile_x, tile_y)
-            } else {
-                (entity.pos_x() - cx).abs() <= 0.01 && (entity.pos_y() - cy).abs() <= 0.01
-            })
-        .then_some(entity.id)
+            && (entity.pos_x() - cx).abs() <= 0.01
+            && (entity.pos_y() - cy).abs() <= 0.01)
+            .then_some(entity.id)
     })
 }
 

@@ -340,15 +340,12 @@ export const STATS = Object.freeze({
     requiresText: "Requires Fortifications",
     description: "Vehicles can't pass through these." },
   [KIND.STEEL_MINE]: { label: "Steel Mine", icon: "SM", footW: 1, footH: 1, sight: 1,
-    cost: { steel: 50, oil: 0 }, buildTicks: TICK_HZ * 10, trains: [],
-    automaticBuildTicks: TICK_HZ * 24,
-    automaticDescription: `Extracts 2 Steel every ${(HARVEST_TICKS / TICK_HZ).toFixed(1)}s.`,
+    cost: { steel: 0, oil: 0 }, buildTicks: TICK_HZ * 24, trains: [],
     description:
-      "Right-click a Steel patch with an Engineer to build. Resource Depots also build mines for free. " +
+      "Resource Depots automatically build this for free on nearby Steel patches. " +
       `Extracts 2 Steel every ${(HARVEST_TICKS / TICK_HZ).toFixed(1)}s.` },
   [KIND.PUMP_JACK]: { label: "Pump Jack", icon: "PJ", footW: 1, footH: 1, sight: 1,
     cost: { steel: 150, oil: 0 }, buildTicks: TICK_HZ * 10, trains: [],
-    automaticBuildTicks: TICK_HZ * 36,
     description: "Extracts two oil every 1.3 seconds." },
 
   [KIND.STEEL]: { label: "Steel", size: 22 },
@@ -856,7 +853,6 @@ export const WORKER_BUILDABLE = Object.freeze([
   KIND.STEELWORKS,
   KIND.TANK_TRAP,
   KIND.BARBED_WIRE,
-  KIND.STEEL_MINE,
 ]);
 
 export const FIXTURE_FACTION_ID = "phase2_empty_fixture";
