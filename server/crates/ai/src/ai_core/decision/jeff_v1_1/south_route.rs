@@ -455,7 +455,12 @@ pub(in crate::ai_core::decision) fn push_waypoint(
         // #2231: Pressure AI drives through the V, and against it the way's 228 tiles left the
         // natural or the third base bare; the hold beside the third base still killed 3.6 enemy
         // Tanks a Tank lost (30 games, 2026-12-19).
-        if south.leg == GUARD_LEG && (strong || quiet) && !super::off("sdirect") {
+        // `sqdirect` (testing, off): only a quiet home sends the push direct; strong, it goes on
+        // along the way. sdirect lost against Pressure AI through its strong pushes, while the
+        // direct way won Eco and Rush games the way drew (2026-12-19).
+        let direct_now = (!super::off("sdirect") && (strong || quiet))
+            || (!super::off("sqdirect") && quiet && !strong);
+        if south.leg == GUARD_LEG && direct_now {
             south.direct = true;
             south.last_step = format!(
                 "t{} {} at {}: direct",
