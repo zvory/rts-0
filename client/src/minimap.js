@@ -7,6 +7,7 @@ import {
   KIND,
   ORDER_STAGE,
   PASSABLE,
+  TERRAIN,
   isBuilding,
   isResource,
   isUnit,
@@ -406,8 +407,7 @@ export class Minimap {
     const ch = ts * this._scale + 1;
     for (let ty = 0; ty < map.height; ty++) {
       for (let tx = 0; tx < map.width; tx++) {
-        const code = map.terrain[ty * map.width + tx];
-        ctx.fillStyle = hex(minimapTerrainColor(code, tx, ty));
+        ctx.fillStyle = hex(minimapTerrainColor(map, tx, ty));
         const p = this._worldToCanvas(tx * ts, ty * ts);
         ctx.fillRect(p.x, p.y, cw, ch);
       }
@@ -616,7 +616,7 @@ export class Minimap {
     const exploredFill = hex(COLORS.fogExplored);
     const unexploredFill = hex(COLORS.fogUnexplored);
 
-    // Stone/water tiles keep only a light wash of fog so the map's shape stays legible.
+    // Keep the lighter fog for other impassable terrain. Cliffs use ordinary fog.
     ctx.save();
     for (let ty = 0; ty < map.height; ty++) {
       let runStart = -1;
@@ -637,11 +637,12 @@ export class Minimap {
           flushRun(tx);
           continue;
         }
-        const impassable = isImpassableTerrainCode(map.terrain[i]);
+        const code = map.terrain[i];
+        const useLightFog = code !== TERRAIN.ROCK && isImpassableTerrainCode(code);
         const explored = useGrids ? exploredGrid[i] === 1 : fog.isExplored(tx, ty);
         const fillStyle = explored ? exploredFill : unexploredFill;
         const alpha = (explored ? MINIMAP_FOG_EXPLORED_ALPHA : MINIMAP_FOG_UNEXPLORED_ALPHA)
-          * (impassable ? IMPASSABLE_FOG_SCALE : 1);
+          * (useLightFog ? IMPASSABLE_FOG_SCALE : 1);
         if (runStart >= 0 && runFillStyle === fillStyle && runAlpha === alpha) {
           continue;
         }

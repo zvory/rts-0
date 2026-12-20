@@ -4,6 +4,7 @@ import {
   MAIN_MAP_FOG_EXPLORED_ALPHA,
   MAIN_MAP_FOG_UNEXPLORED_ALPHA,
 } from "../config.js";
+import { TERRAIN } from "../protocol.js";
 import { isImpassableAt } from "./terrain_palette.js";
 
 export function _drawFog(fog) {
@@ -82,7 +83,8 @@ function fogGeometryKey(fog) {
 
 export function _fogLevel(fog, tx, ty) {
   if (fog.isVisible(tx, ty)) return 0;
-  if (this._map && isImpassableAt(this._map, tx, ty)) {
+  const map = this._map;
+  if (map && isImpassableAt(map, tx, ty) && map.terrain[ty * map.width + tx] !== TERRAIN.ROCK) {
     return fog.isExplored(tx, ty) ? 0 : 3;
   }
   if (fog.isExplored(tx, ty)) return 1;
