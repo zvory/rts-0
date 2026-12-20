@@ -1,3 +1,4 @@
+import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
 import { ensureGraphicsModeAssets } from "./graphics_mode_assets.js";
@@ -1276,6 +1277,7 @@ export class Renderer {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    destroyCliffLoam(this, { releaseTexture: true });
     this._cliffs?.destroy();
     this._cliffs = null;
     this.app?.ticker?.stop?.();
