@@ -59,6 +59,9 @@ pub(in crate::ai_core::decision) struct SouthRouteMemory {
     /// Strong at the third base, the push goes straight at the enemy instead of along the way
     /// (`sdirect`); until it next leaves.
     direct: bool,
+    /// When an enemy force last stood near a Jeff base, while the push held beside the third base
+    /// (`squiet`); `None` until it first holds there.
+    last_threat: Option<u32>,
 }
 
 /// The marching push is ordered on this often.
@@ -299,6 +302,7 @@ pub(in crate::ai_core::decision) fn start(
         memory.jeff_v1_1.south.leg = nearest_leg(&way, center);
         memory.jeff_v1_1.south.returning = false;
         memory.jeff_v1_1.south.direct = false;
+        memory.jeff_v1_1.south.last_threat = None;
     }
 }
 
@@ -387,6 +391,13 @@ pub(in crate::ai_core::decision) fn push_waypoint(
         }
         return back_waypoint(observation, memory, center);
     }
+    let quiet = !super::off("squiet")
+        && home_quiet(observation, memory)
+        && memory
+            .jeff_v1_1
+            .south
+            .hold_until
+            .is_none_or(|until| observation.tick >= until);
     let enemy_tanks = super::push::peak_enemy_tanks(memory).max(memory.recent_enemy_tanks());
     let strong = tanks.len() >= MARCH_TANKS
         && tanks.len() as f32 >= enemy_tanks as f32 * MARCH_LEAD
@@ -444,9 +455,14 @@ pub(in crate::ai_core::decision) fn push_waypoint(
         // #2231: Pressure AI drives through the V, and against it the way's 228 tiles left the
         // natural or the third base bare; the hold beside the third base still killed 3.6 enemy
         // Tanks a Tank lost (30 games, 2026-12-19).
-        if south.leg == GUARD_LEG && strong && !super::off("sdirect") {
+        if south.leg == GUARD_LEG && (strong || quiet) && !super::off("sdirect") {
             south.direct = true;
-            south.last_step = format!("t{} strong at {}: direct", observation.tick, south.leg);
+            south.last_step = format!(
+                "t{} {} at {}: direct",
+                observation.tick,
+                if strong { "strong" } else { "quiet" },
+                south.leg
+            );
             return None;
         }
         if south.leg == GUARD_LEG && !strong {
@@ -464,6 +480,49 @@ pub(in crate::ai_core::decision) fn push_waypoint(
     }
     south.last_step = format!("t{} past the way", observation.tick);
     None
+}
+
+/// `squiet`: an enemy force this close to a Jeff Depot, worth at least a Tank, is a threat; with
+/// none for `QUIET_TICKS` while the push holds beside the third base, it goes on (`sdirect`)
+/// though not strong. Against Eco AI, which seldom comes, V1.1's push held there for 47-73% of
+/// 8:00-20:00 in each of its 7 non-wins in 30 games (2026-12-19).
+const THREAT_TILES: f32 = 30.0;
+const QUIET_TICKS: u32 = config::TICK_HZ * 60;
+
+/// Notes any enemy force near a Jeff base; whether there has been none for `QUIET_TICKS` since the
+/// push first held beside the third base.
+fn home_quiet(observation: &AiObservation, memory: &mut AiDecisionMemory) -> bool {
+    let south = &mut memory.jeff_v1_1.south;
+    if south.leg != GUARD_LEG {
+        return false;
+    }
+    let ts = observation.map.tile_size as f32;
+    let depots: Vec<(f32, f32)> = observation
+        .owned
+        .iter()
+        .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.hp > 0)
+        .map(|unit| (unit.x, unit.y))
+        .collect();
+    let threat: u32 = observation
+        .visible_enemies
+        .iter()
+        .filter(|enemy| {
+            enemy.kind.is_unit()
+                && !matches!(enemy.kind, EntityKind::Worker | EntityKind::Golem)
+                && enemy.hp > 0
+                && depots
+                    .iter()
+                    .any(|at| dist2(enemy.x, enemy.y, at.0, at.1) <= squared(THREAT_TILES * ts))
+        })
+        .map(|enemy| super::push::unit_value(enemy.kind))
+        .sum();
+    let tick = observation.tick;
+    if threat >= super::push::unit_value(EntityKind::Tank) || south.last_threat.is_none() {
+        south.last_threat = Some(tick);
+    }
+    south
+        .last_threat
+        .is_some_and(|last| tick.saturating_sub(last) >= QUIET_TICKS)
 }
 
 /// The waypoint behind the push, for falling back or striking home along the way; `None` at the
