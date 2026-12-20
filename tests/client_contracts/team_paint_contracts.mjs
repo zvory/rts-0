@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { composeTeamPaintRgba, loadTeamPaintTexture, teamPaintTextureFor, destroyTeamPaintTextures } from '../../client/src/renderer/rigs/team_paint.js';
-import { createLiveFrameStrips } from '../../client/src/renderer/rigs/frame_strip_routing.js';
+import { scaleDirectionalInfantryStrip } from '../../client/src/renderer/rigs/infantry_visual_scale.js';
+import { createLiveFrameStrips, loadFrameStripTexture } from '../../client/src/renderer/rigs/frame_strip_routing.js';
 import { liveUnitIconMarkupFor, mountLiveUnitIcon } from '../../client/src/renderer/rigs/unit_icon_sources.js';
 import { renderFrameStripUnit } from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import { installFakePixi } from './pixi_fakes.mjs';
@@ -175,6 +176,38 @@ try {
   assert.equal(atlas.source.resource.height, 1, 'component atlases allocate only their rendered row');
   assert.equal(atlasBlue.source.resource.height, 1);
   assert.equal(teamPaintTextureFor(atlas, 0x0000ff), atlasBlue, 'component palettes share the strip cache contract');
+  // Directional infantry use separate fixed and paint PNGs in the match renderer.
+  const fixture = new Map([
+    ['/neutral.png', new Uint8ClampedArray([100, 110, 120, 255, 120, 120, 120, 255])],
+    ['/fixed.png', new Uint8ClampedArray([100, 110, 120, 255, 0, 0, 0, 0])],
+    ['/paint.png', new Uint8ClampedArray([0, 0, 0, 0, 120, 120, 120, 255])],
+  ]);
+  globalThis.fetch = async url => ({ ok: true, blob: async () => fixture.get(url) });
+  globalThis.createImageBitmap = async data => ({ width: 2, height: 1, data });
+  for (const [unit, fixedBrightness, paintBrightness] of [
+    ['machine_gunner', 85, 50],
+    ['panzerfaust', 115, 150],
+    ['rifleman', 100, 100],
+  ]) {
+    const strip = scaleDirectionalInfantryStrip({
+      unit, image: '/neutral.png', frameWidth: 2, frameHeight: 1, frameCount: 1, worldScale: 1,
+      teamPaint: { baseImage: '/fixed.png', paintImage: '/paint.png' },
+      poseGeometry: { muzzleByFrame: [] },
+    });
+    assert.equal(strip.targetColorAdjustment.brightness, fixedBrightness);
+    assert.equal(strip.teamPaint.brightnessMultiplier ?? 1, paintBrightness / fixedBrightness);
+    const source = await loadFrameStripTexture(pixi, strip);
+    const painted = teamPaintTextureFor(source, '#ffffff');
+    const paintedPixels = painted.source.resource.data;
+    assert.deepEqual(paintedPixels.slice(0, 4), source.source.resource.data.slice(0, 4),
+      `${unit} fixed materials retain the strip's live adjustment`);
+    for (const channel of paintedPixels.slice(4, 7)) {
+      assert.ok(Math.abs(channel - 120 * paintBrightness / 100) <= 1,
+        `${unit} team paint reaches its separate brightness within rounding precision`);
+    }
+    assert.equal(paintedPixels[7], 255);
+    destroyTeamPaintTextures(source);
+  }
   destroyTeamPaintTextures(atlas);
   assert.ok(atlasBlue.destroyed, 'single-row component palettes are released at teardown');
   destroyTeamPaintTextures(original);

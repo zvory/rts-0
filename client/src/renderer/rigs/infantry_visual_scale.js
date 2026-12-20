@@ -9,7 +9,13 @@ export function scaleDirectionalInfantryStrip(strip, occupiedTrench = false) {
     center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),
   }));
   const brightness = strip.unit === 'machine_gunner' ? 85 : strip.unit === 'panzerfaust' ? 115 : 100;
+  const paintBrightness = strip.unit === 'machine_gunner' ? 50 : strip.unit === 'panzerfaust' ? 150 : brightness;
+  // The whole-strip adjustment still applies after the fixed and painted layers are composed.
+  const teamPaint = strip.teamPaint && paintBrightness !== brightness
+    ? { ...strip.teamPaint, brightnessMultiplier: paintBrightness / brightness }
+    : strip.teamPaint;
   return { ...strip,
+    teamPaint,
     targetColorAdjustment: { ...(strip.targetColorAdjustment || { saturation: 100, hue: 100 }), brightness },
     worldScale: strip.worldScale * scale, infantryVisualScale: scale,
     extraTrenchSink: tuning.sink,
