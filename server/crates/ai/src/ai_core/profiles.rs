@@ -568,8 +568,10 @@ dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive";
 /// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
 const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over
-/// its defaults. Local testing may replace it with `JEFF_V11_MM`.
-pub(crate) const JEFF_V1_1_MM: &str = "sm=0,fmin=0,fst=0,siege=12,gather=8,join=12,tb=16,jh=8";
+/// its defaults. Local testing may replace it with `JEFF_V11_MM`. `atblind=4`: a parked Tank hit hard
+/// by something it cannot answer (an AT gun or a Tank out of sight) backs off.
+pub(crate) const JEFF_V1_1_MM: &str =
+    "sm=0,fmin=0,fst=0,siege=12,gather=8,join=12,tb=16,jh=8,atblind=4";
 
 /// Whether a V1.1 feature is off: not in `JEFF_V1_1_FEATURES`. Local ablation testing may replace
 /// that set with `JEFF_V11_ONLY` and turn features off with `JEFF_V11_OFF`. Unit tests check each

@@ -152,7 +152,8 @@ pub(crate) struct Params {
     /// `atblind`: a parked (idle) Tank that loses at least 60 HP between decisions with no visible
     /// enemy it could fight back (a Tank within 15 tiles, a Panzerfaust within 7) backs away from the
     /// nearest AT gun seen lately, else toward home, for this many seconds (0 = off). In tomis's AT
-    /// gun games this matches 30 of 102 gun hits on Jeff's Tanks (59 hits came while idle).
+    /// gun games this matches 30 of 102 gun hits on Jeff's Tanks (59 hits came while idle). Jeff
+    /// plays 4 (`JEFF_V1_1_MM`); 32 bot games: same outcomes, Tanks lost 10.6 -> 9.8 a game.
     pub(crate) at_blind: f32,
     /// `athunt`: Riflemen within this many tiles of a visible enemy AT gun that no enemy Tank
     /// covers attack it (a gun cannot hurt infantry much) (0 = off).
