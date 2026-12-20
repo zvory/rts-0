@@ -227,7 +227,9 @@ pub(super) fn issue_expansion_containment_wave(
 
         let tanks: Vec<u32> = memory.containment.active_tanks.iter().copied().collect();
         let scout = memory.containment.active_scout?;
-        let formation_center = group_center(observation, &tanks).unwrap_or(rally);
+        // Jeff's AI V1.1 (`fbhome`, testing, off) regroups after a fall back away from where it fell.
+        let formation_center = jeff_v1_1::fb_face::regroup_center(observation, memory, rally)
+            .unwrap_or_else(|| group_center(observation, &tanks).unwrap_or(rally));
         let assembly_started = *memory
             .containment
             .assembly_started_tick

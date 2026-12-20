@@ -11,6 +11,7 @@ pub(super) mod breakout;
 pub(super) mod charge;
 pub(super) mod deny;
 pub(super) mod faust_pack;
+pub(super) mod fb_face;
 pub(super) mod field_gate;
 pub(super) mod front_line;
 pub(super) mod home_duel;
@@ -92,6 +93,7 @@ pub(super) struct V1_1Memory {
     pub(super) order_keep: order_keep::OrderKeepMemory,
     pub(super) squad_keep: squad_keep::SquadKeepMemory,
     pub(super) at_guns: at_guns::AtGunsMemory,
+    pub(super) fb_face: fb_face::FbFaceMemory,
     /// Enemy fighters seen dying and Jeff's fighters lost so far (`AiDecisionMemory::note_losses`).
     pub(super) kills: u32,
     pub(super) deaths: u32,

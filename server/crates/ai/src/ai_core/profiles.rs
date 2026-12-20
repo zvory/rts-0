@@ -554,7 +554,12 @@ pub(crate) fn is_live_jeff(id: &str) -> bool {
 /// main 3a0f79060), and the base-3 escort waiting for a second Tank and taking the newer one
 /// (`escort2`, `e2new`, `jeff_v1_1::third_base::escort`: Meth at 150 Oil let Pressure AI's first
 /// wave take The River's natural while the only Tank escorted base 3; River vs Pressure AI
-/// 0.20 -> 1.00, all opponents +0.046 uncapped / +0.021 under the 200 APM cap, on main d5a8fc9b2).
+/// 0.20 -> 1.00, all opponents +0.046 uncapped / +0.021 under the 200 APM cap, on main d5a8fc9b2),
+/// and a push that falls back keeping clear of the micros and facing the threat (`fbkeep`,
+/// `fbface`, `jeff_v1_1::fb_face`: the micros had taken the fallen Tanks back on the same tick, so
+/// they stood where they fell and were shot in the rear; vs Eco AI +0.131 and +0.100 on two
+/// 80-game screens, +0.100 uncapped, Pressure AI -0.032 / +0.033, Rush AI unchanged, on main
+/// 04c7568ab).
 /// Every other V1.1 switch stays off.
 const JEFF_V1_1_FEATURES: &str = "meth,earlyrifles,factoryfirst,natforward,natsupport,tankcharge,\
 surplus,committed,tankraid,scout,smokecover,raidcar,raidwindow,deny,tankplus,base3,tug,tug2,mghome,\
@@ -564,7 +569,7 @@ thirdguard,noschoneraid,southhold,keepspotter,natclear,resume,spareworker,keepgu
 ncskipguards,sitewalk,stations,pushstation,wayhalf,riflestations,natseat,siteclear,openfight,\
 breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,fieldgate,mm,\
 standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
-dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive";
+dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive,fbkeep,fbface";
 /// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
 const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over
