@@ -3,6 +3,7 @@ import { GLTFLoader } from "/assets/experiments/rifleman-live-3d/three/loaders/G
 import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
 import { applyWorldYDepth } from "./world_y_depth.js";
 
+import { SETUP, WEAPON_KIND } from "../protocol.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 const SIZE = 384,
@@ -26,13 +27,8 @@ export async function createRifleman3dExperiment() {
   const fill = new THREE.DirectionalLight(0xb7d4f3, 1.1);
   fill.position.set(-3, 2, -4);
   scene.add(fill);
-  const gltf = await new GLTFLoader().loadAsync("/assets/experiments/rifleman-live-3d/rifleman-animated.glb");
-  const human = gltf.scene;
-  scene.add(human);
-  const mixer = new THREE.AnimationMixer(human);
-  const actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
-  for (const name of ["idle", "run", "shoot"])
-    if (!actions.has(name)) throw Error(`Missing raw rifleman clip: ${name}`);
+  const models = await Promise.all(["rifleman", "machine-gunner"].map(loadModel));
+  for (const { human } of models) scene.add(human);
   const span = SIZE / PPM;
   const camera = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 30);
   const target = new THREE.Vector3(0, 1.16, 0);
@@ -42,28 +38,13 @@ export async function createRifleman3dExperiment() {
   camera.updateMatrixWorld();
   const ground = new THREE.Vector3().project(camera);
   const instances = new Set();
-  const resources = new Set();
-  human.traverse((o) => {
-    if (o.isMesh) {
-      resources.add(o.geometry);
-      for (const m of Array.isArray(o.material) ? o.material : [o.material]) resources.add(m);
-    }
-  });
-  const paint = [...resources].filter((m) => m.userData?.teamPaint);
-  // Match the directional sprite's display brightness after ACES, including highlights.
-  for (const material of paint) {
-    material.onBeforeCompile = (shader) => {
-      const output = "#include <colorspace_fragment>";
-      shader.fragmentShader = shader.fragmentShader.replace(output, output + "\n gl_FragColor.rgb *= 0.665;");
-    };
-  }
-  const muzzle = human.getObjectByName("MuzzleFire");
-  const shoes = ["shoe_l", "shoe_r"].map((name) => human.getObjectByName(name));
-  if (!muzzle || shoes.some((shoe) => !shoe)) throw Error("Missing rifleman muzzle or shoe node");
   const sole = new THREE.Vector3();
   const tip = new THREE.Vector3();
   return {
     render(renderer, entity, options) {
+      const gunner = entity.kind === "machine_gunner";
+      const { human, mixer, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
+      for (const model of models) model.human.visible = model.human === human;
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
       if (!instance?.rawRifleman3d) {
@@ -75,8 +56,11 @@ export async function createRifleman3dExperiment() {
       if (!instance.container.parent) renderer.layers[options.layerName].addChild(instance.container);
       const context = options.renderContext || {};
       const now = Number.isFinite(context.now) ? context.now : 0;
-      const firing = context.recoilWeaponKind === "rifleman_rifle" && context.recoilProgress > 0;
-      const moving = !firing && (context.frameStripMoving ?? entity.state === "move");
+      const firing = !gunner && context.recoilWeaponKind === "rifleman_rifle" && context.recoilProgress > 0;
+      const mounted = gunner && entity.setupState && entity.setupState !== SETUP.PACKED;
+      const burst =
+        mounted && context.recoilWeaponKind === WEAPON_KIND.MACHINE_GUNNER_MG && context.recoilProgress > 0;
+      const moving = !mounted && !firing && (context.frameStripMoving ?? entity.state === "move");
       if (moving) {
         instance.shot = null;
         instance.raised = false;
@@ -90,7 +74,7 @@ export async function createRifleman3dExperiment() {
       }
       const age = instance.shot == null ? Infinity : (now - instance.shot) / 1000;
       const aiming = age < 1.35 || (!moving && entity.targetId != null && instance.shot != null);
-      const clip = moving ? "run" : aiming ? "shoot" : "idle";
+      const clip = mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);
       const facing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
@@ -98,9 +82,13 @@ export async function createRifleman3dExperiment() {
       mixer.stopAllAction();
       const action = actions.get(clip);
       action.reset().play();
-      const t = aiming
-        ? Math.min(0.94, Math.max(instance.raised ? 0.305 : 0, age))
-        : (now / 1000 + entity.id * 0.283) % action.getClip().duration;
+      const t = mounted
+        ? burst
+          ? context.recoilPhase
+          : context.setupVisual.frameProgress
+        : aiming
+          ? Math.min(0.94, Math.max(instance.raised ? 0.305 : 0, age))
+          : (now / 1000 + entity.id * 0.283) % action.getClip().duration;
       mixer.setTime(t);
       scene.updateMatrixWorld(true);
       gpu.render(scene, camera);
@@ -133,9 +121,7 @@ export async function createRifleman3dExperiment() {
     },
     destroy() {
       for (const instance of [...instances]) instance.destroy();
-      mixer.stopAllAction();
-      mixer.uncacheRoot(human);
-      for (const resource of resources) resource.dispose();
+      for (const model of models) model.destroy();
       gpu.dispose();
       gpu.forceContextLoss();
     },
@@ -165,4 +151,58 @@ export async function createRifleman3dExperiment() {
     instances.add(instance);
     return instance;
   }
+}
+
+async function loadModel(name) {
+  const gunner = name === "machine-gunner";
+  const gltf = await new GLTFLoader().loadAsync(`/assets/experiments/rifleman-live-3d/${name}-animated.glb`);
+  const human = gltf.scene;
+  const mixer = new THREE.AnimationMixer(human);
+  const actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
+  for (const clip of gunner ? ["idle", "run", "setup", "shoot"] : ["idle", "run", "shoot"])
+    if (!actions.has(clip)) throw Error(`Missing ${name} clip: ${clip}`);
+  if (gunner) {
+    for (const name of ["setup", "shoot"]) {
+      const action = actions.get(name);
+      action.setLoop(THREE.LoopOnce, 1);
+      action.clampWhenFinished = true;
+    }
+  }
+  const resources = new Set();
+  human.traverse((o) => {
+    if (!o.isMesh) return;
+    resources.add(o.geometry);
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) resources.add(m);
+  });
+  const paint = [...resources].filter((m) => m.userData?.teamPaint);
+  // Apply the rifleman's ACES correction and the gunner's directional paint and kit values.
+  for (const material of resources) {
+    if (!material.isMaterial) continue;
+    const gain = material.userData.teamPaint ? 0.665 * (gunner ? 0.5 : 1) : gunner ? 0.85 : 1;
+    if (gain === 1) continue;
+    material.customProgramCacheKey = () => String(gain);
+    material.onBeforeCompile = (shader) => {
+      const output = "#include <colorspace_fragment>";
+      shader.fragmentShader = shader.fragmentShader.replace(
+        output,
+        output + `\n gl_FragColor.rgb *= ${gain};`,
+      );
+    };
+  }
+  const muzzle = human.getObjectByName("MuzzleFire");
+  const shoes = ["shoe_l", "shoe_r"].map((id) => human.getObjectByName(id));
+  if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
+  return {
+    human,
+    mixer,
+    actions,
+    paint,
+    shoes,
+    muzzle,
+    destroy() {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(human);
+      for (const resource of resources) resource.dispose();
+    },
+  };
 }

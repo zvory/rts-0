@@ -23,7 +23,9 @@ import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGround
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
   if (!strip || !texture || !options.poolName || !options.layerName) return null;
   if (renderer._rifleman3dExperiment && renderer._experimentalGraphicsEnabled
-      && entity.kind === "rifleman" && !entity.panzerfaustLoaded && !options.silhouetteShadow) {
+      && !options.silhouetteShadow
+      && ((entity.kind === "rifleman" && !entity.panzerfaustLoaded)
+        || (entity.kind === "machine_gunner" && !options.renderContext?.occupiedTrench))) {
     return renderer._rifleman3dExperiment.render(renderer, entity, options);
   }
   const pool = renderer._liveRigPools?.[options.poolName];

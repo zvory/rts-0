@@ -1,3 +1,5 @@
+import { equipGunner, makeMount, bentElbow, barrelOffset } from "./gunner.mjs";
+const mg = process.argv.includes("--gunner");
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
@@ -68,7 +70,7 @@ function rings(g, c, profile, ratio = 1) {
 const trunk = part("Coat"),
   head = part("Helmet"),
   skirt = part("Skirt"),
-  gun = part("Rifle");
+  gun = part(mg ? "MG42" : "Rifle");
 rings(
   trunk,
   wool,
@@ -190,17 +192,23 @@ rings(
   1.09,
 );
 for (let s of [-1, 1]) orb(head, trim, 0.175 * s, 0.177, 0.019, 0.012, 0.014, 0.014);
-// Rifle local X runs from butt through the trigger hand to the muzzle.
-box(gun, wood, -0.198, -0.025, 0, 0.391, 0.103, 0.069, 0.024).rotation.z = 0.112;
-box(gun, steel, -0.394, -0.046, 0, 0.035, 0.118, 0.074);
-box(gun, wood, 0.272, 0.003, 0, 0.662, 0.072, 0.074, 0.018);
-box(gun, steel, 0.078, 0.047, 0, 0.213, 0.052, 0.073);
-box(gun, steel, 0.49, 0.051, 0, 0.697, 0.038, 0.041, 0.015);
-for (let x of [0.208, 0.435, 0.582]) box(gun, steel, x, 0.016, 0, 0.027, 0.099, 0.08);
-box(gun, black, 0.77, 0.078, 0, 0.025, 0.047, 0.021);
-box(gun, steel, 0.829, 0.051, 0, 0.049, 0.05, 0.05);
-orb(gun, black, 0.854, 0.051, 0, 0.003, 0.016, 0.016);
-orb(gun, steel, 0.032, 0.042, 0.068, 0.024, 0.023, 0.024);
+const barrel = mg ? part("Barrel") : gun;
+if (mg) {
+  gun.add(barrel);
+  equipGunner({ T, trunk, head, gun, barrel, box, orb, mesh, leather, brass, steel, black, wood });
+} else {
+  // Rifle local X runs from butt through the trigger hand to the muzzle.
+  box(gun, wood, -0.198, -0.025, 0, 0.391, 0.103, 0.069, 0.024).rotation.z = 0.112;
+  box(gun, steel, -0.394, -0.046, 0, 0.035, 0.118, 0.074);
+  box(gun, wood, 0.272, 0.003, 0, 0.662, 0.072, 0.074, 0.018);
+  box(gun, steel, 0.078, 0.047, 0, 0.213, 0.052, 0.073);
+  box(gun, steel, 0.49, 0.051, 0, 0.697, 0.038, 0.041, 0.015);
+  for (let x of [0.208, 0.435, 0.582]) box(gun, steel, x, 0.016, 0, 0.027, 0.099, 0.08);
+  box(gun, black, 0.77, 0.078, 0, 0.025, 0.047, 0.021);
+  box(gun, steel, 0.829, 0.051, 0, 0.049, 0.05, 0.05);
+  orb(gun, black, 0.854, 0.051, 0, 0.003, 0.016, 0.016);
+  orb(gun, steel, 0.032, 0.042, 0.068, 0.024, 0.023, 0.024);
+}
 for (let side of ["l", "r"]) {
   let leg = part("leg_" + side),
     boot = part("boot_" + side),
@@ -208,6 +216,11 @@ for (let side of ["l", "r"]) {
     arm = part("arm_" + side),
     sleeve = part("sleeve_" + side),
     hand = part("hand_" + side);
+  if (mg) {
+    for (const limb of [arm, sleeve, boot]) limb.scale.set(1.24, 1, 1.24);
+    hand.scale.setScalar(1.17);
+    shoe.scale.x = 1.14;
+  }
   rings(
     leg,
     wool,
@@ -271,9 +284,9 @@ function link(o, a, b) {
 // Mesh child of the barrel. The animation controls its geometry in model space.
 const flash = new T.Group();
 flash.name = "MuzzleFire";
-gun.add(flash);
+barrel.add(flash);
 parts.MuzzleFire = flash;
-flash.position.set(0.854, 0.051, 0);
+flash.position.set(mg ? 1.1 : 0.854, mg ? 0.078 : 0.051, 0);
 function flame(color, length, radius, angle, roll, offset = 0) {
   const geo = new T.ConeGeometry(radius, length, 7);
   geo.translate(0, length / 2, 0);
@@ -299,7 +312,8 @@ for (const [color, factor] of [
   mats[color].userData.teamPaint = factor;
   mats[color].name = "Team_" + color.toString(16);
 }
-function pose(p, run, t = -1) {
+const mount = mg && makeMount({ T, V, part, box, orb, gun, link, steel, black, brass });
+function pose(p, run, t = -1, setup = 0, phase = 0) {
   const shot = t - 0.35;
   const raise = t < 0 ? 0 : T.MathUtils.smoothstep(t, 0.015, 0.3);
   // A sharp stock impulse travels down through the stance. The knees
@@ -324,6 +338,7 @@ function pose(p, run, t = -1) {
   skirt.position.copy(trunk.position);
   skirt.rotation.set(run ? 0.34 : 0, twist * 0.6, 0);
   skirt.scale.set(run ? 0.88 : 1, run ? 0.72 : 1, run ? 0.96 : 1);
+  if (mg) skirt.scale.set(1.04, 0.44, 1);
   head.position.copy(p.Head);
   if (!run) head.position.z -= 0.09 * (1 - raise);
   head.rotation.set(run ? -0.09 : -0.15, twist * 0.46, 0);
@@ -339,6 +354,14 @@ function pose(p, run, t = -1) {
   const local = (x, y, z) => V(x, y, z).applyQuaternion(trunk.quaternion).add(trunk.position);
   gun.position.copy(local(-0.173, 0.126, 0.295));
   gun.rotation.set(-0.055, twist - (run ? 0.48 : 0.74), run ? 0.32 : 0.218, "YXZ");
+  let gripMount;
+  if (mg) {
+    gun.position.copy(local(-0.204, 0.166, 0.47));
+    gun.rotation.set(-0.05, twist - 0.35, run ? 0.18 : 0.12, "YXZ");
+    gripMount = mount(setup, phase, trunk, head);
+    barrel.position.x = barrelOffset(T, phase);
+    flash.scale.setScalar(phase > 0 ? Math.max(0, 2.08 - 4.6 * phase) : 0);
+  }
   const rise = 0.245 * kick;
   gun.position.lerp(
     V(-0.133, 1.407 + 0.35 * Math.sin(rise), 0.405 + 0.35 * (Math.cos(rise) - 1)).add(shoulderShift),
@@ -363,12 +386,16 @@ function pose(p, run, t = -1) {
     const h = parts["hand_" + side];
     h.position.copy(
       V(s > 0 ? 0.378 : 0, -0.02, 0)
+        .multiply(gun.scale)
         .applyQuaternion(gun.quaternion)
         .add(gun.position),
     );
     h.quaternion.copy(gun.quaternion);
-    const shoulder = local(0.221 * s, 0.37, 0),
-      elbow = local(s * 0.324, s > 0 ? 0.141 : 0.091, s > 0 ? 0.207 : 0.005);
+    gripMount?.(h, s);
+    const shoulder = local((mg ? 0.27 : 0.221) * s, 0.37, 0),
+      elbow = mg
+        ? bentElbow(shoulder, h.position, s)
+        : local(s * 0.324, s > 0 ? 0.141 : 0.091, s > 0 ? 0.207 : 0.005);
     elbow.lerp(s > 0 ? V(0.097, 1.167, 0.472) : V(-0.456, 1.255, 0.034), raise);
     elbow.add(shoulderShift).add(V(s * 0.04 * kick, (s > 0 ? 0.139 : 0.088) * kick, -0.02 * kick));
     link(parts["arm_" + side], shoulder, elbow);
@@ -379,17 +406,21 @@ const animations = [];
 for (const [name, src] of [
   ["idle", "KinemIQ_Mannequin"],
   ["run", "Run_jog_forwards"],
+  ...(mg ? [["setup", "KinemIQ_Mannequin"]] : []),
   ["shoot", "KinemIQ_Mannequin"],
 ]) {
+  const staged = mg && (name === "setup" || name === "shoot");
   let clip = await load(src),
-    duration = name === "shoot" ? 0.95 : clip.duration,
+    duration = staged ? 1 : name === "shoot" ? 0.95 : clip.duration,
     count = Math.round(duration * (name === "shoot" ? 60 : 30)),
     times = [],
     values = {};
   for (let i = 0; i <= count; i++) {
     let t = (i * duration) / count;
     times.push(t);
-    pose(clip.pose(name === "shoot" ? 0 : i === count ? 0 : t), name === "run", name === "shoot" ? t : -1);
+    if (staged) pose(clip.pose(0), false, -1, name === "setup" ? t : 1, name === "shoot" ? t : 0);
+    else
+      pose(clip.pose(name === "shoot" ? 0 : i === count ? 0 : t), name === "run", name === "shoot" ? t : -1);
     for (let [key, g] of Object.entries(parts))
       for (let f of ["position", "quaternion", "scale"])
         (values[key + "." + f] ??= []).push(...g[f].toArray());
@@ -406,9 +437,10 @@ for (const [name, src] of [
   );
 }
 model.scale.set(0.96, 1.22, 0.96);
+if (mg) model.scale.multiplyScalar(1.06);
 flash.scale.setScalar(0);
 const buffer = await new GLTFExporter().parseAsync(model, { binary: true, animations, onlyVisible: false });
 fs.writeFileSync(
-  "../../client/assets/experiments/rifleman-live-3d/rifleman-animated.glb",
+  `../../client/assets/experiments/rifleman-live-3d/${mg ? "machine-gunner" : "rifleman"}-animated.glb`,
   Buffer.from(buffer),
 );
