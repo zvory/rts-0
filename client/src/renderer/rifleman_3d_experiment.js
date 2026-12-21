@@ -7,15 +7,17 @@ import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 const SIZE = 384,
+  RENDER_SIZE = SIZE / 4,
   PPM = 90,
   WORLD_METRES = 23.5;
 // A shared, depth-tested Three renderer draws the animated model every submitted
 // frame. Pixi composites each live canvas in its existing fog/depth layer. This is an
 // intentionally small-scene experiment, not an army-scale rendering architecture.
 export async function createRifleman3dExperiment() {
-  const canvas = new OffscreenCanvas(SIZE, SIZE);
+  // Keep the camera and Pixi registration in the original 384 px frame.
+  const canvas = new OffscreenCanvas(RENDER_SIZE, RENDER_SIZE);
   const gpu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  gpu.setSize(SIZE, SIZE, false);
+  gpu.setSize(RENDER_SIZE, RENDER_SIZE, false);
   gpu.outputColorSpace = THREE.SRGBColorSpace;
   gpu.toneMapping = THREE.ACESFilmicToneMapping;
   gpu.toneMappingExposure = 1.15;
@@ -128,7 +130,7 @@ export async function createRifleman3dExperiment() {
       scene.updateMatrixWorld(true);
       gpu.render(scene, camera);
       instance.context.clearRect(0, 0, SIZE, SIZE);
-      instance.context.drawImage(canvas, 0, 0);
+      instance.context.drawImage(canvas, 0, 0, SIZE, SIZE);
       instance.texture.source.update();
       const anchor = infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
@@ -167,6 +169,8 @@ export async function createRifleman3dExperiment() {
   };
   function createInstance() {
     const output = new OffscreenCanvas(SIZE, SIZE);
+    const context = output.getContext("2d");
+    context.imageSmoothingEnabled = false;
     const texture = PIXI.Texture.from(output);
     texture.source.scaleMode = "nearest";
     const container = new PIXI.Container();
@@ -180,7 +184,7 @@ export async function createRifleman3dExperiment() {
       sprite,
       texture,
       strip: { uprightBillboard: true, frameWidth: SIZE, frameHeight: SIZE },
-      context: output.getContext("2d"),
+      context,
       destroy() {
         if (!instances.delete(instance)) return;
         container.destroy({ children: true });
