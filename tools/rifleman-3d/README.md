@@ -7,3 +7,11 @@ From this worktree run `(cd tools/rifleman-3d && npm ci && node build.mjs && nod
 The Lab path adapts zvorygin/rifleman-live-3d at 4299766e9. Orthographic elevation is 55 degrees, with a 384-square render target, 90 texels per metre, 23.5 world pixels per metre, and nearest sampling. Each unit uses its game facing and a slightly different clip phase. The engine still supplies its usual approximate directional shadows. This small-scene prototype has no performance claim.
 
 Open `/lab?rtsExperimentalGraphics=1&rtsRifleman3d=1` to see the model. In Interact, set `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1` and `RTS_INTERACT_RIFLEMAN_3D=1` before opening a fresh Lab session. Regular matches and Lab sessions without this flag continue to use sprites. The experiment includes the Three.js r187 runtime and its MIT license in the asset directory.
+
+The same opt-in draws Panzerfaust troops using the animated rifleman body and the
+[launcher and camouflage kit](../../client/src/renderer/panzerfaust_model.js).
+The standing sprite comparison uses helmet to sole, excluding the slung warhead.
+The rifleman calibration includes its 1.15 sprite multiplier. Removing that boost
+puts the Panzerfaust at about 20.43 world pixels per metre throughout the run,
+windup, launch and return to rifle fire. The projected muzzle uses the same scale.
+The existing directional sprites still supply trench poses and shadow silhouettes.
