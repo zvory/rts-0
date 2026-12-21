@@ -4,6 +4,7 @@ import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
 import { applyWorldYDepth } from "./world_y_depth.js";
 
 import { SETUP, WEAPON_KIND } from "../protocol.js";
+import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 const SIZE = 384,
@@ -37,7 +38,14 @@ export async function createRifleman3dExperiment() {
   camera.lookAt(target);
   camera.updateMatrixWorld();
   const ground = new THREE.Vector3().project(camera);
+  // Clip and anchor at a single world height so turning never moves the trench cut.
+  const soilY = 1.21;
+  const trenchPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -soilY)];
+  const openPlanes = [];
+  const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
   const instances = new Set();
+  const inSoil = { value: 0 };
+  configureRiflemanMaterials(models[0].resources, inSoil, soilY);
   const sole = new THREE.Vector3();
   const tip = new THREE.Vector3();
   return {
@@ -60,7 +68,8 @@ export async function createRifleman3dExperiment() {
       const mounted = gunner && entity.setupState && entity.setupState !== SETUP.PACKED;
       const burst =
         mounted && context.recoilWeaponKind === WEAPON_KIND.MACHINE_GUNNER_MG && context.recoilProgress > 0;
-      const moving = !mounted && !firing && (context.frameStripMoving ?? entity.state === "move");
+      const entrenched = Boolean(context.occupiedTrench);
+      const moving = !entrenched && !mounted && !firing && (context.frameStripMoving ?? entity.state === "move");
       if (moving) {
         instance.shot = null;
         instance.raised = false;
@@ -73,12 +82,14 @@ export async function createRifleman3dExperiment() {
         }
       }
       const age = instance.shot == null ? Infinity : (now - instance.shot) / 1000;
-      const aiming = age < 1.35 || (!moving && entity.targetId != null && instance.shot != null);
+      const aiming = entrenched || age < 1.35 || (!moving && entity.targetId != null && instance.shot != null);
       const clip = mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);
       const facing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
       human.rotation.y = Math.PI / 2 - facing;
+      inSoil.value = entrenched ? 1 : 0;
+      gpu.clippingPlanes = entrenched ? trenchPlanes : openPlanes;
       mixer.stopAllAction();
       const action = actions.get(clip);
       action.reset().play();
@@ -98,10 +109,12 @@ export async function createRifleman3dExperiment() {
       const anchor = infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
       instance.container.rotation = 0;
-      instance.container.scale.set(context.visualScale || 1);
+      instance.container.scale.set(rigContainerScale(context));
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
+      // The trench rim sits at y + 0.001. Only the above-soil geometry draws over it.
+      if (entrenched) instance.container.zIndex += 0.002;
       // Register the stance to the selection oval, retaining the jog's vertical bounce.
       let bottom = -Infinity;
       for (const shoe of shoes) {
@@ -110,7 +123,7 @@ export async function createRifleman3dExperiment() {
           bottom = Math.max(bottom, (1 - sole.y) / 2);
         }
       }
-      const base = moving ? (1 - ground.y) / 2 + 0.057 : bottom;
+      const base = entrenched ? trenchBase : moving ? (1 - ground.y) / 2 + 0.057 : bottom;
       instance.sprite.anchor.set(0.5, base);
       muzzle.getWorldPosition(tip).project(camera);
       const unit = ((SIZE * WORLD_METRES) / PPM) * instance.container.scale.x;
@@ -175,25 +188,13 @@ async function loadModel(name) {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) resources.add(m);
   });
   const paint = [...resources].filter((m) => m.userData?.teamPaint);
-  // Apply the rifleman's ACES correction and the gunner's directional paint and kit values.
-  for (const material of resources) {
-    if (!material.isMaterial) continue;
-    const gain = material.userData.teamPaint ? 0.665 * (gunner ? 0.5 : 1) : gunner ? 0.85 : 1;
-    if (gain === 1) continue;
-    material.customProgramCacheKey = () => String(gain);
-    material.onBeforeCompile = (shader) => {
-      const output = "#include <colorspace_fragment>";
-      shader.fragmentShader = shader.fragmentShader.replace(
-        output,
-        output + `\n gl_FragColor.rgb *= ${gain};`,
-      );
-    };
-  }
+  if (gunner) configureGunnerMaterials(resources);
   const muzzle = human.getObjectByName("MuzzleFire");
   const shoes = ["shoe_l", "shoe_r"].map((id) => human.getObjectByName(id));
   if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
   return {
     human,
+    resources,
     mixer,
     actions,
     paint,
@@ -205,4 +206,42 @@ async function loadModel(name) {
       for (const resource of resources) resource.dispose();
     },
   };
+}
+
+function configureGunnerMaterials(resources) {
+  for (const material of resources) {
+    if (!material.isMaterial) continue;
+    const gain = material.userData.teamPaint ? 0.665 * 0.5 : 0.85;
+    material.customProgramCacheKey = () => String(gain);
+    material.onBeforeCompile = (shader) => {
+      const output = "#include <colorspace_fragment>";
+      shader.fragmentShader = shader.fragmentShader.replace(
+        output,
+        output + `\n gl_FragColor.rgb *= ${gain};`,
+      );
+    };
+  }
+}
+
+function configureRiflemanMaterials(resources, inSoil, soilY) {
+  for (const material of resources) {
+    if (!material.isMaterial) continue;
+    // The trench shadow covers only the lower body, leaving the barrel above the lip.
+    const teamPaint = Boolean(material.userData.teamPaint);
+    material.customProgramCacheKey = () => teamPaint ? "paint" : "fixed";
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.inSoil = inSoil;
+      shader.vertexShader = "varying float heightAboveSoil;\n" + shader.vertexShader.replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+          heightAboveSoil = (modelMatrix * vec4(transformed, 1.0)).y - ${soilY};`,
+      );
+      // Match the directional sprite's display brightness after ACES, including highlights.
+      shader.fragmentShader = "varying float heightAboveSoil; uniform float inSoil;\n" + shader.fragmentShader.replace(
+        "#include <colorspace_fragment>",
+        `#include <colorspace_fragment>
+          gl_FragColor.rgb *= ${teamPaint ? "0.665" : "1.0"} * mix(1.0, smoothstep(-0.03, 0.32, heightAboveSoil), inSoil);`,
+      );
+    };
+  }
 }
