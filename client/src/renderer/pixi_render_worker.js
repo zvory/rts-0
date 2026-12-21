@@ -159,6 +159,10 @@ async function initialize(message) {
     throw new Error("Pixi worker initialized a non-WebGL backend.");
   }
   await renderer.waitForDoodadAssets();
+  if (surface === "match" && new URL(self.location.href).searchParams.get("rifleman3d") === "1") {
+    const { createRifleman3dExperiment } = await import("./rifleman_3d_experiment.js");
+    renderer._rifleman3dExperiment = await createRifleman3dExperiment();
+  }
   if (surface === "mapEditor") {
     renderer.setExperimentalGraphicsEnabled(true);
     adapter = new MapEditorWorkerRenderer(renderer);
@@ -343,6 +347,7 @@ function destroy(responseGeneration) {
   destroyed = true;
   try { adapter?.destroy?.(); } catch {}
   adapter = null;
+  renderer?._rifleman3dExperiment?.destroy();
   renderer = null;
   respond(RENDER_WORKER_RESPONSE.DESTROYED, responseGeneration || generation || 1, {});
   self.close();
