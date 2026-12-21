@@ -45,10 +45,10 @@ try {
       const c = out.getContext("2d");
       c.fillStyle = "#19212c";
       c.fillRect(0, 0, 1520, 852);
-      const cam = new T.OrthographicCamera(-1.23, 1.23, 1.23, -1.23, 0.01, 30),
+      const cam = new T.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, 0.01, 30),
         rad = (elev * Math.PI) / 180;
-      cam.position.set(0, 0.91 + Math.sin(rad) * 5, Math.cos(rad) * 5);
-      cam.lookAt(0, 0.91, 0);
+      cam.position.set(0, 1.16 + Math.sin(rad) * 5, Math.cos(rad) * 5);
+      cam.lookAt(0, 1.16, 0);
       for (let row = 0; row < 2; row++)
         for (let col = 0; col < 4; col++) {
           let x = col * 380 + 190,
