@@ -268,7 +268,50 @@ function link(o, a, b) {
   o.scale.y = d.length();
   o.quaternion.setFromUnitVectors(Y, d.normalize());
 }
-function pose(p, run) {
+// Mesh child of the barrel. The animation controls its geometry in model space.
+const flash = new T.Group();
+flash.name = "MuzzleFire";
+gun.add(flash);
+parts.MuzzleFire = flash;
+flash.position.set(0.854, 0.051, 0);
+function flame(color, length, radius, angle, roll, offset = 0) {
+  const geo = new T.ConeGeometry(radius, length, 7);
+  geo.translate(0, length / 2, 0);
+  geo.rotateZ(-Math.PI / 2 + angle);
+  geo.rotateX(roll);
+  const mat = new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2.1, roughness: 1 });
+  const spike = new T.Mesh(geo, mat);
+  spike.position.x = offset;
+  flash.add(spike);
+}
+flame(0xff9415, 0.43, 0.087, 0, 0);
+for (let i = 0; i < 7; i++) flame(0xff6207, i % 2 ? 0.224 : 0.15, 0.045, 0.82, (i * 2 * Math.PI) / 7, 0.043);
+flame(0xfff597, 0.31, 0.071, 0, 0, 0.048);
+for (let i = 0; i < 5; i++) flame(0xffec79, 0.16, 0.05, 0.48, (i * 2 * Math.PI) / 5, 0.048);
+for (const [color, factor] of [
+  [wool, 1],
+  [hem, 0.43],
+  [trim, 1.53],
+  [0x64103e, 0.28],
+  [0xb71b6c, 0.86],
+  [0x99145b, 0.58],
+]) {
+  mats[color].userData.teamPaint = factor;
+  mats[color].name = "Team_" + color.toString(16);
+}
+function pose(p, run, t = -1) {
+  const shot = t - 0.35;
+  const raise = t < 0 ? 0 : T.MathUtils.smoothstep(t, 0.015, 0.3);
+  // A sharp stock impulse travels down through the stance. The knees
+  // absorb it a few frames later, then the shooter leans back onto the sights.
+  const pulse = (start, peak, end) =>
+    T.MathUtils.smoothstep(shot, start, peak) * (1 - T.MathUtils.smoothstep(shot, peak, end));
+  const kick = pulse(0, 0.083, 0.355) - 0.105 * pulse(0.32, 0.412, 0.55);
+  const brace = pulse(0.024, 0.137, 0.438) - 0.05 * pulse(0.405, 0.49, 0.58);
+  const settle = V(0.023 * brace, -0.067 * brace, -0.11 * brace);
+  const shoulderShift = settle.clone().add(V(0.024 * kick, 0.015 * kick, -0.129 * kick));
+  const burst = shot < -0.0001 || shot > 0.136 ? 0 : Math.max(0, 1 - shot / 0.136);
+  flash.scale.set(burst * (1 + 0.22 * Math.sin(shot * 80)), Math.sqrt(burst), Math.sqrt(burst));
   if (run) {
     const travel = p.pelvis.z;
     for (const v of Object.values(p)) v.z -= travel;
@@ -282,15 +325,33 @@ function pose(p, run) {
   skirt.rotation.set(run ? 0.34 : 0, twist * 0.6, 0);
   skirt.scale.set(run ? 0.88 : 1, run ? 0.72 : 1, run ? 0.96 : 1);
   head.position.copy(p.Head);
+  if (!run) head.position.z -= 0.09 * (1 - raise);
   head.rotation.set(run ? -0.09 : -0.15, twist * 0.46, 0);
+  trunk.rotation.y -= 0.48 * raise;
+  trunk.position.add(settle);
+  skirt.position.add(settle);
+  skirt.rotation.x -= 0.12 * brace;
+  trunk.rotation.x += 0.09 * raise - 0.312 * kick;
+  trunk.rotation.y -= 0.08 * kick;
+  trunk.rotation.z += 0.065 * kick;
+  head.position.add(V(-0.068 * raise, -0.06 * raise, 0.084 * raise - 0.047 * kick)).add(shoulderShift);
+  head.rotation.set(head.rotation.x + 0.18 * raise - 0.216 * kick, head.rotation.y, -0.19 * raise);
   const local = (x, y, z) => V(x, y, z).applyQuaternion(trunk.quaternion).add(trunk.position);
   gun.position.copy(local(-0.173, 0.126, 0.295));
-  gun.rotation.set(-0.055, twist - 0.48, run ? 0.32 : 0.218, "YXZ");
+  gun.rotation.set(-0.055, twist - (run ? 0.48 : 0.74), run ? 0.32 : 0.218, "YXZ");
+  const rise = 0.245 * kick;
+  gun.position.lerp(
+    V(-0.133, 1.407 + 0.35 * Math.sin(rise), 0.405 + 0.35 * (Math.cos(rise) - 1)).add(shoulderShift),
+    raise,
+  );
+  gun.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(0, -Math.PI / 2, rise, "YXZ")), raise);
   for (let side of ["l", "r"]) {
     const s = side === "l" ? 1 : -1,
       knee = p["calf_" + side],
       ankle = p["foot_" + side],
       toe = p["ball_" + side];
+    p["thigh_" + side].add(settle);
+    knee.add(V(0.028 * s * brace, -0.016 * brace, 0.043 * brace));
     link(parts["leg_" + side], p["thigh_" + side], knee);
     link(parts["boot_" + side], knee, ankle);
     parts["leg_" + side].scale.x = run ? 1.2 : 0.84;
@@ -308,6 +369,8 @@ function pose(p, run) {
     h.quaternion.copy(gun.quaternion);
     const shoulder = local(0.221 * s, 0.37, 0),
       elbow = local(s * 0.324, s > 0 ? 0.141 : 0.091, s > 0 ? 0.207 : 0.005);
+    elbow.lerp(s > 0 ? V(0.097, 1.167, 0.472) : V(-0.456, 1.255, 0.034), raise);
+    elbow.add(shoulderShift).add(V(s * 0.04 * kick, (s > 0 ? 0.139 : 0.088) * kick, -0.02 * kick));
     link(parts["arm_" + side], shoulder, elbow);
     link(parts["sleeve_" + side], elbow, h.position);
   }
@@ -316,15 +379,17 @@ const animations = [];
 for (const [name, src] of [
   ["idle", "KinemIQ_Mannequin"],
   ["run", "Run_jog_forwards"],
+  ["shoot", "KinemIQ_Mannequin"],
 ]) {
   let clip = await load(src),
-    count = Math.round(clip.duration * 30),
+    duration = name === "shoot" ? 0.95 : clip.duration,
+    count = Math.round(duration * (name === "shoot" ? 60 : 30)),
     times = [],
     values = {};
   for (let i = 0; i <= count; i++) {
-    let t = (i * clip.duration) / count;
+    let t = (i * duration) / count;
     times.push(t);
-    pose(clip.pose(i === count ? 0 : t), name === "run");
+    pose(clip.pose(name === "shoot" ? 0 : i === count ? 0 : t), name === "run", name === "shoot" ? t : -1);
     for (let [key, g] of Object.entries(parts))
       for (let f of ["position", "quaternion", "scale"])
         (values[key + "." + f] ??= []).push(...g[f].toArray());
@@ -332,7 +397,7 @@ for (const [name, src] of [
   animations.push(
     new T.AnimationClip(
       name,
-      clip.duration,
+      duration,
       Object.entries(values).map(
         ([key, v]) =>
           new (key.endsWith("quaternion") ? T.QuaternionKeyframeTrack : T.VectorKeyframeTrack)(key, times, v),
@@ -340,5 +405,10 @@ for (const [name, src] of [
     ),
   );
 }
+model.scale.set(0.96, 1.22, 0.96);
+flash.scale.setScalar(0);
 const buffer = await new GLTFExporter().parseAsync(model, { binary: true, animations, onlyVisible: false });
-fs.writeFileSync("../../client/assets/experiments/rifleman-live-3d/rifleman-animated.glb", Buffer.from(buffer));
+fs.writeFileSync(
+  "../../client/assets/experiments/rifleman-live-3d/rifleman-animated.glb",
+  Buffer.from(buffer),
+);

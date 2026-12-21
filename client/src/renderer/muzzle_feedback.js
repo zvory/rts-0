@@ -110,6 +110,9 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
       attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
       this._unitRenderContexts?.get?.(attacker.id)));
+    if (renderedInstance?.rawRifleman3d && renderedInstance.muzzle) {
+      origin = uprightWorldPoint(this, renderedInstance.container.position, renderedInstance.muzzle);
+    }
     const mx = origin.x;
     const my = origin.y;
 
@@ -135,7 +138,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
 
     const rigOwnsTankCannonFlash = !tank && attacker.kind === KIND.TANK && f.weaponKind !== WEAPON_KIND.TANK_COAX;
     const suppressCircularFlash = feedbackKind === KIND.RIFLEMAN && !experimental;
-    if (!rigOwnsTankCannonFlash && !suppressCircularFlash) {
+    if (!renderedInstance?.rawRifleman3d && !rigOwnsTankCannonFlash && !suppressCircularFlash) {
       // Flash: bright core that scales up slightly then fades.
       const r = baseR * (0.7 + 0.45 * t);
       gfxStroke(g, 0);
