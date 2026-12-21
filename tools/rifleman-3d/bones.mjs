@@ -5,7 +5,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import fs from "node:fs";
 export async function load(name) {
   let data = fs.readFileSync(
-    "../client/assets/rigs/bow-disciple-full16-candidate-v1/references/" + name + ".glb",
+    "../../client/assets/rigs/bow-disciple-full16-candidate-v1/references/" + name + ".glb",
   );
   let {
     scene,

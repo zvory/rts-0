@@ -341,4 +341,4 @@ for (const [name, src] of [
   );
 }
 const buffer = await new GLTFExporter().parseAsync(model, { binary: true, animations, onlyVisible: false });
-fs.writeFileSync("../client/assets/experiments/rifleman-live-3d/rifleman-animated.glb", Buffer.from(buffer));
+fs.writeFileSync("../../client/assets/experiments/rifleman-live-3d/rifleman-animated.glb", Buffer.from(buffer));

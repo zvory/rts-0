@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import puppeteer from "puppeteer-core";
 import http from "node:http";
+fs.mkdirSync("target", { recursive: true });
 const dir = "client/assets/experiments/rifleman-live-3d";
 const srv = http.createServer((req, res) => {
   if (req.url === "/") return res.end("<html></html>");
@@ -80,7 +81,7 @@ try {
         }
       return out.toDataURL().split(",")[1];
     }, elev);
-    fs.writeFileSync("study/views-" + elev + ".png", Buffer.from(data, "base64"));
+    fs.writeFileSync("target/rifleman-3d-views-" + elev + ".png", Buffer.from(data, "base64"));
   }
 } finally {
   await b.close();
