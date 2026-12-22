@@ -680,6 +680,74 @@ Direct projection changed filtering and 27.8% of pixels in one 4K comparison
 (index 177), and omitted the screen-space drag marquee. Treat these as exploratory
 numbers. The small gain does not yet justify replacing the projection path.
 
+### 4K model atlas packing and direct unit drawing
+
+**Prefer mixed tile sizes for the next atlas test.** They won 36 of 37 matched
+pairs. Direct unit drawing also looks promising, but it changed filtering and
+overlap. Both prototypes target the same atlas work, so their gains cannot be added.
+
+These experiments used `48ba491c8`, the cropped battlefield above, an Apple M5 Pro,
+Chrome with ANGLE Metal, 1920×1080 CSS at DPR 2, experimental 3D graphics, full
+shadows and uncapped `fixed-roster-hellhole-stream`. Runs were sequential. Background
+load varied considerably. Compare within runs where possible. Frame intervals
+measure time between render worker starts. GPU completions count final Pixi
+fences polled without blocking on subsequent frames. Neither measures monitor
+refresh. Live comparisons advance the simulation in wall time.
+
+#### Packing at unchanged texel density
+
+A separate 29-second readback sampled every 60th frame. Only 3.55% of pixels
+had nonzero alpha across 4,207 sampled 320×320 tiles. The short initial sample
+missed parts of the tank firing envelope. Across the longer sample, tank pixels
+extended from x=46 to 284 and y=41 to 220 inclusive. Machine gunners touched all
+four edges of their 192×192 tiles, so the prototypes left infantry alone. Exclude
+readback from timing. Sampled extents cannot establish safe bounds for every pose.
+
+The uniform grid used 256×224 cells. Mixed packing reserved separate rows of
+272×224 cells for tanks and 144×144 cells for other vehicle-atlas units. Around
+200 units used 7.0 instead of 20.7–21.0 megapixels. Both layouts retained model
+antialiasing. This saves space independently of the earlier allocation reuse test.
+
+| Layout | Median paired throughput gain | Wins | Worker starts/s, original → trial | p95 ms | p99 ms |
+|---|---:|---:|---:|---:|---:|
+| Uniform | 4.65% | 6/10 | 43.9 → 45.5 | 54.7 → 72.0 | 126.9 → 123.0 |
+| Mixed 1 | 16.75% | 11/11 | 39.0 → 45.9 | 79.2 → 56.5 | 137.4 → 125.2 |
+| Mixed 2 | 19.07% | 11/12 | 48.7 → 56.8 | 46.3 → 31.8 | 102.8 → 87.5 |
+| Mixed 3 | 18.84% | 14/14 | 60.2 → 72.6 | 38.9 → 32.0 | 91.5 → 66.5 |
+
+Alternate original and trial in 48-frame blocks, reversing order for each pair.
+Measure the last 36 intervals of each interior complete block. Only complete
+pairs count toward wins and median gain. GPU work can spill into adjacent
+blocks. Check rare units, deployment, attachments, muzzle flashes, damage,
+lighting and self-shadows for clipping or leakage into neighboring cells.
+Verify anchors and click bounds after changing the texture rectangle.
+
+#### Drawing units into the battlefield
+
+This prototype kept the tilted battlefield texture. It replaced the model color
+atlases with three model-family passes sharing depth on Pixi’s current framebuffer.
+The earlier direct projection experiment instead removed the battlefield texture.
+The prototype approximated upright projection and draw order, omitted multisample
+antialiasing (MSAA) and assumed at most 400 instances per family. The 12 fixed
+captures exercised 257–316 active models total.
+
+- Two 15-second direct runs recorded 76.8 and 82.9 GPU completions/s between
+  original runs of 62.9 and 49.0. Discard the first 12 frames of each run.
+- In 12-second controls, disabling only model MSAA in the original renderer gave
+  48.3 and 91.8 completions/s. The adjacent direct runs gave 55.1 and 81.6,
+  respectively. The ranking reversed, leaving the contribution of MSAA unresolved.
+- The final 12-second sequence measured 88.4 → 113.5 → 67.5 completions/s for
+  original → direct → original. Worker interval p99 was 54.1 → 21.4 → 84.5 ms.
+  Do not extrapolate the best run to a sustained 120 FPS.
+
+Using the same 12 fixed indices and 1379 ms clock as the battlefield crop, exact
+RGBA comparison failed on every frame for both mixed packing and direct drawing.
+Mixed packing changed 0.351% of pixels with mean absolute RGB channel error
+0.068 out of 255. Direct drawing changed 8.78% with error 1.985. The uniform grid
+did not receive a parity check. Revisit direct drawing against mixed packing
+with equivalent antialiasing, projection, depth and overlay ordering, including
+dense infantry and vehicle overlaps as seen at index 177.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.
