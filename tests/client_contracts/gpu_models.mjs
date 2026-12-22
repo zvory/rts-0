@@ -10,6 +10,7 @@ import { mergeHuman } from "../../client/src/renderer/merge_infantry.js";
 import { gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
 import { MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
 import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "../../client/src/renderer/rigs/infantry_visual_scale.js";
+import { fallPose } from "../../client/src/renderer/rifleman_fall.js";
 import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
 
 import { addRig, rigProject } from "../../client/src/renderer/rig_shadows.js";
@@ -284,6 +285,33 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
     assert.match(shader.vertexShader, /mat4 posed/);
   }
   checkOutlineReuse(atlas, human, kind);
+  if (kind === "rifleman") {
+    const captureFall = (action, age) => {
+      action.sample(action.duration * 0.43);
+      if (age === null) muzzle.visible = false;
+      else fallPose(T, human, age);
+      const instance = {};
+      atlas.push(human, kind, instance, false, null, undefined, true);
+      assert.ok(instance.modelBounds.every(Number.isFinite));
+      assert.equal(muzzle.visible, false);
+      const matrices = [];
+      human.traverseVisible(node => {
+        if (node.isMesh) matrices.push(...node.matrixWorld.elements);
+      });
+      atlas.resetPage();
+      return matrices;
+    };
+    for (const [name, action] of baked.actions) {
+      const live = captureFall(action, null);
+      const start = captureFall(action, 0);
+      assert.deepEqual(start, live, name + " preserves the last live pose");
+      const mid = captureFall(action, 240);
+      const end = captureFall(action, 500);
+      assert.ok(end.length && end.every(Number.isFinite));
+      assert.notDeepEqual(start, end);
+      assert.deepEqual(captureFall(action, 240), mid, name + " inherits no previous fall transforms");
+    }
+  }
   const [rig, group] = [...layer.modelBatches.rigs][0];
   const palette = group[0].source;
   for (let i = 0; i < 513; i++) {

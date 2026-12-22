@@ -4,6 +4,10 @@ export function fallPose(T, human, ms) {
   const V = T.Vector3,
     Q = T.Quaternion;
   const part = (name) => human.getObjectByName(name);
+  part("MuzzleFire").visible = false;
+  // Reconnecting the limbs can slightly change interpolated bone lengths.
+  // Preserve the sampled pose exactly on the handoff frame.
+  if (ms === 0) return;
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const smooth = (x) => {
     const u = clamp(x);
@@ -80,5 +84,4 @@ export function fallPose(T, human, ms) {
   rifle.quaternion
     .premultiply(carried)
     .slerp(new Q().setFromEuler(new T.Euler(1.48, -1.48, 0, "YXZ")), smooth(free));
-  part("MuzzleFire").visible = false;
 }

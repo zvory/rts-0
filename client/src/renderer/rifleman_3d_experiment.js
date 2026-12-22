@@ -1,6 +1,6 @@
 import { gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "./gunner_deployment.js";
 import { fallPose } from "./rifleman_fall.js";
-import { bakeClips, sampleClip } from "./infantry_clip.js";
+import { bakeClips } from "./infantry_clip.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
@@ -69,7 +69,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       for (const instance of instances) instance.lastPose = null;
     },
     drawFalls(renderer, now) {
-      const { human, paint, samples } = models[0];
+      const { human, paint, actions } = models[0];
       for (const [id, p] of falls) {
         const { instance } = p;
         // The interpolated view can still show the living unit for several
@@ -93,9 +93,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         }
         for (const m of paint) m.color.setHex(p.color).multiplyScalar(m.userData.teamPaint);
         human.rotation.y = Math.PI / 2 - p.facing;
-        samples.get(p.clip)(p.t);
+        actions.get(p.clip).sample(p.t);
         fallPose(THREE, human, age);
-        const shadow = age < 500 && p.shadow?.layer === renderer._projectedUnitShadows ? p.shadow : null;
+        const shadow = age < 500 && p.shadow?.layer === renderer._projectedUnitShadows
+          && p.shadow?.layer.unitShadowsEnabled ? p.shadow : null;
         atlas.push(human, KIND.RIFLEMAN, instance, false, shadow, undefined, true);
         instance.container.alpha = p.alpha * Math.min(1, (650 - age) / 175);
         instance.sprite.visible = true;
@@ -266,7 +267,6 @@ async function loadModel(name, panzerfaust = false) {
   return {
     packedShoes,
     human,
-    samples: !gunner && !kit ? new Map(gltf.animations.map(a => [a.name, sampleClip(human, a)])) : null,
     kit,
     resources,
     actions: human.baked.actions,

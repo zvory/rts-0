@@ -2,7 +2,7 @@ import { supportVertices } from "./model_outline.js";
 
 // Each loaded infantry clip drives every joint. Use Three's own interpolants
 // at the exact requested time, without stopping and rebinding a mixer per unit.
-export function sampleClip(root, clip) {
+function sampleClip(root, clip) {
   const tracks = clip.tracks.map(track => {
     const [name, field] = track.name.split(".");
     const target = root.getObjectByName(name)[field];
@@ -79,7 +79,8 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
       for (let j = 0; j < nodes.length; ++j)
         nodes[j].matrixWorld.toArray(data, (action.start + i) * stride + j * 16);
     }
-    delete action.sample; // Release track interpolants after the one-time bake.
+    // Only ordinary Riflemen resample their last live pose for an articulated fall.
+    if (gunner || kit) delete action.sample;
   }
   const texture = new T.DataTexture(data, stride / 4, rows, T.RGBAFormat, T.FloatType);
   texture.needsUpdate = true;
