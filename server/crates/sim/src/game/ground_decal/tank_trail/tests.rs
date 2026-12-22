@@ -100,11 +100,10 @@ fn checkpoint_accepts_an_active_chunk_at_the_runtime_pose_limit() {
 
 #[test]
 fn checkpoint_encoding_packs_poses_and_rebuilds_derived_bounds() {
-    let map = Map::generate(1, 7);
     let poses = vec![TankTrailPose((25, 25, 0)), TankTrailPose((41, 25, 0))];
     let pending = TankTrailStore::pending(1, poses).unwrap();
     let mut store = TankTrailStore::new();
-    assert!(store.commit(pending, 1, 7, &map));
+    assert!(store.commit(pending, 1, 7));
 
     let json = serde_json::to_string(&store).unwrap();
     assert!(json.len() < 64, "compact checkpoint row was {json}");
@@ -118,11 +117,10 @@ fn checkpoint_encoding_packs_poses_and_rebuilds_derived_bounds() {
 
 #[test]
 fn finalized_history_has_a_hard_memory_ceiling() {
-    let map = Map::generate(1, 7);
     let poses = vec![TankTrailPose((25, 25, 0)), TankTrailPose((41, 25, 0))];
     let pending = TankTrailStore::pending(1, poses).unwrap();
     let mut store = TankTrailStore::new();
-    assert!(store.commit(pending.clone(), 1, 1, &map));
+    assert!(store.commit(pending.clone(), 1, 1));
     let prototype = store.finalized[0].clone();
     store.finalized = (1..=MAX_FINALIZED_TRAILS)
         .map(|id| FinalizedTankTrail {
@@ -138,6 +136,45 @@ fn finalized_history_has_a_hard_memory_ceiling() {
         pending,
         MAX_FINALIZED_TRAILS as u32 + 1,
         MAX_FINALIZED_TRAILS as u32 + 1,
-        &map,
     ));
+}
+
+#[test]
+fn pending_trails_match_visible_tile_intersections_across_restore() {
+    let map = Map::generate(2, 7);
+    let mut store = TankTrailStore::new();
+    let mut known = BTreeMap::new();
+    for step in 0..64u32 {
+        for offset in 0..4 {
+            let id = step * 4 + offset + 1;
+            let x = (id * 37 % 128) as u16;
+            let y = (id * 53 % 128) as u16;
+            let poses = vec![
+                TankTrailPose((x, y, 0)),
+                TankTrailPose((x + 12, y + 15, 36)),
+            ];
+            assert!(store.commit(TankTrailStore::pending(1 + id % 2, poses).unwrap(), id, id));
+        }
+        if step == 32 {
+            store = serde_json::from_str(&serde_json::to_string(&store).unwrap()).unwrap();
+        }
+        let mut visible = vec![false; 256];
+        let tile = step * 73 % 256;
+        visible[tile as usize] = true;
+        let expected: Vec<_> = store
+            .finalized
+            .iter()
+            .filter(|trail| {
+                let (left, top, right, bottom) = trail.bounds.tile_range(&map).unwrap();
+                trail.owner != 2
+                    && !known.contains_key(&trail.id)
+                    && (left..=right).contains(&(tile % 16))
+                    && (top..=bottom).contains(&(tile / 16))
+            })
+            .map(|trail| trail.id)
+            .collect();
+        let actual = store.newly_partially_visible(2, 16, &visible, &map, Some(&known));
+        assert_eq!(actual, expected);
+        known.extend(actual.into_iter().map(|id| (id, step + 1)));
+    }
 }

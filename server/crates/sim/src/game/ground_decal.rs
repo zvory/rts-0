@@ -14,7 +14,7 @@ mod tank_trail;
 mod types;
 
 use revision_log::{GroundDecalRevisionEntry, GroundDecalRevisionLog};
-use spatial_index::GroundDecalSpatialIndex;
+use spatial_index::{GroundDecalSpatialIndex, PendingDiscovery};
 use tank_trail::TankTrailStore;
 use types::{
     deserialize_source_kind, serialize_source_kind, valid_class_and_source, GroundDecalClass,
@@ -74,6 +74,8 @@ pub(crate) struct GroundDecalStore {
     revision_log: GroundDecalRevisionLog,
     #[serde(skip)]
     spatial_index: GroundDecalSpatialIndex,
+    #[serde(skip)]
+    pending: BTreeMap<u32, PendingDiscovery<()>>,
 }
 
 impl Default for GroundDecalStore {
@@ -93,7 +95,8 @@ impl GroundDecalStore {
             tank_trails: TankTrailStore::new(),
             discovered_trails_by_player: BTreeMap::new(),
             revision_log: GroundDecalRevisionLog::default(),
-            spatial_index: GroundDecalSpatialIndex::new(),
+            spatial_index: GroundDecalSpatialIndex::default(),
+            pending: BTreeMap::new(),
         }
     }
 
@@ -117,7 +120,7 @@ impl GroundDecalStore {
             }) else {
                 return;
             };
-            if !self.tank_trails.commit(pending, id, revision, map) {
+            if !self.tank_trails.commit(pending, id, revision) {
                 return;
             }
         }
@@ -191,7 +194,6 @@ impl GroundDecalStore {
         {
             return None;
         }
-        self.spatial_index.ensure(&self.decals);
         let id = self.next_id;
         let created_revision = self.record_revision(GroundDecalRevisionEntry::Created {
             id,
@@ -211,30 +213,20 @@ impl GroundDecalStore {
             radius_tiles,
             created_revision,
         });
-        if let Some(decal) = self.decals.last() {
-            self.spatial_index.add(decal);
-        }
         Some(id)
     }
 
     pub(crate) fn refresh_memory_for_player(&mut self, player: u32, fog: &Fog, map: &Map) {
+        let Some((width, visible)) = fog.visible_grid_for(player) else {
+            return;
+        };
         self.spatial_index.ensure(&self.decals);
-        let mut newly_visible = BTreeSet::new();
-        if let Some((width, visible)) = fog.visible_grid_for(player) {
-            let known = self.discovered_by_player.get(&player);
-            for id in marks_on_visible_tiles(width, visible, self.spatial_index.tiles()) {
-                if known.is_some_and(|known| known.contains_key(&id)) || newly_visible.contains(&id)
-                {
-                    continue;
-                }
-                let Some(decal) = decal_for_id(&self.decals, id) else {
-                    continue;
-                };
-                if decal_visible_to_player(decal, player, fog) {
-                    newly_visible.insert(id);
-                }
-            }
-        }
+        let newly_visible = self.pending.entry(player).or_default().discover(
+            &self.decals,
+            self.discovered_by_player.get(&player),
+            |decal| Some((decal.id, ())),
+            |id, _| self.spatial_index.visible(id, width, visible),
+        );
         for id in newly_visible {
             let Some(revision) = self.record_revision(GroundDecalRevisionEntry::Discovered {
                 player,
@@ -249,14 +241,13 @@ impl GroundDecalStore {
                 .insert(id, revision);
         }
 
-        let empty = BTreeMap::new();
-        let known_trails = self
-            .discovered_trails_by_player
-            .get(&player)
-            .unwrap_or(&empty);
-        let newly_visible_trails =
-            self.tank_trails
-                .newly_partially_visible(player, fog, map, known_trails);
+        let newly_visible_trails = self.tank_trails.newly_partially_visible(
+            player,
+            width,
+            visible,
+            map,
+            self.discovered_trails_by_player.get(&player),
+        );
         for id in newly_visible_trails {
             let Some(revision) = self.record_revision(GroundDecalRevisionEntry::TrailDiscovered {
                 player,
@@ -392,20 +383,7 @@ fn decal_seed(id: u32, x: f32, y: f32) -> u32 {
     hash
 }
 
-// Discovery only depends on occupied index tiles. Iterate those rather than probing the sparse
-// index once for each visible world tile, keeping the callers' stable discovery order.
-fn marks_on_visible_tiles<'a>(
-    width: u32,
-    visible: &'a [bool],
-    occupied: impl Iterator<Item = ((u32, u32), &'a [u32])> + 'a,
-) -> impl Iterator<Item = u32> + 'a {
-    occupied
-        .filter(move |&((x, y), _)| {
-            x < width && visible.get(y as usize * width as usize + x as usize) == Some(&true)
-        })
-        .flat_map(|(_, ids)| ids.iter().copied())
-}
-
+#[cfg(test)]
 fn decal_visible_to_player(decal: &GroundDecal, player: u32, fog: &Fog) -> bool {
     if fog.is_visible_world(player, decal.x, decal.y) {
         return true;

@@ -4,8 +4,8 @@ use base64::{engine::general_purpose::STANDARD_NO_PAD, Engine as _};
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize, Serializer};
 
 use super::{
-    ActiveTankTrail, FinalizedTankTrail, TankTrailPose, TankTrailSpatialIndex, TankTrailStore,
-    TrailBounds, MAX_ACTIVE_POSES,
+    ActiveTankTrail, FinalizedTankTrail, TankTrailPose, TankTrailStore, TrailBounds,
+    MAX_ACTIVE_POSES,
 };
 
 impl Serialize for TankTrailStore {
@@ -97,7 +97,7 @@ impl<'de> Deserialize<'de> for TankTrailStore {
             next_id,
             finalized,
             active_by_tank,
-            spatial_index: TankTrailSpatialIndex::default(),
+            pending: BTreeMap::new(),
         })
     }
 }
