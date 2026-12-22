@@ -14,7 +14,7 @@ for (const kind of FACTION_CATALOGS.kriegsia.units) {
   const size = infantry ? 384 : 640;
   assert.equal(modelViewport(size, kind, "1"), size);
   assert.equal(modelViewport(size, kind, "4"), size / 4);
-  assert.equal(modelViewport(size, kind, null), kind === KIND.RIFLEMAN ? 96 : size);
+  assert.equal(modelViewport(size, kind, null), size / 2);
 }
 
 for (const [kind, weapon] of [

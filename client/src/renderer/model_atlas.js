@@ -1,7 +1,7 @@
 // The page cap bounds render-target memory. More units spill into additional
 // pages in the same frame. Each tile retains the single-model world projection.
 export function atlasSide(size, maxPixels) {
-  return Math.min(15, Math.floor(maxPixels / size));
+  return Math.min(15, Math.floor(Math.min(maxPixels, 4800) / size));
 }
 
 export class ModelAtlas {
@@ -27,6 +27,7 @@ export class ModelAtlas {
     this.batches = new Map();
     this.targets = [];
     this.pages = [];
+    this.finalPage = null;
     this.pageIndex = 0;
   }
 
@@ -82,7 +83,7 @@ export class ModelAtlas {
     return batch;
   }
 
-  renderPage() {
+  renderPage(final = false) {
     const { targets, camera, gpu, size, span, side } = this;
     if (!targets.length) return;
     const cols = Math.min(side, targets.length);
@@ -99,9 +100,11 @@ export class ModelAtlas {
       if (batch.visible) batch.instanceMatrix.needsUpdate = batch.instanceColor.needsUpdate = true;
     }
     gpu.render(this.scene, camera);
-    // Retain completed pages independently until Pixi presents. Transfer
-    // ownership once per page, never copy an individual unit through Canvas2D.
-    const page = this.pages[this.pageIndex++] ??= createPage(width, height);
+    // The last page (normally the only one) stays on the Three canvas.
+    // Earlier pages need their own backing since the next draw overwrites it.
+    const page = final
+      ? (this.finalPage ??= createPage(gpu.domElement, true))
+      : (this.pages[this.pageIndex++] ??= createPage(new OffscreenCanvas(width, height), false));
     page.present(gpu.domElement, targets, cols, size);
     this.resetPage();
   }
@@ -113,7 +116,7 @@ export class ModelAtlas {
 
   flush() {
     try {
-      this.renderPage();
+      this.renderPage(true);
     } finally {
       this.resetPage();
       this.pageIndex = 0;
@@ -121,6 +124,8 @@ export class ModelAtlas {
   }
 
   destroy() {
+    this.finalPage?.destroy();
+    this.finalPage = null;
     for (const page of this.pages) page.destroy();
     for (const batch of this.batches.values()) {
       batch.removeFromParent();
@@ -133,23 +138,23 @@ export class ModelAtlas {
   }
 }
 
-function createPage(width, height) {
-  const canvas = new OffscreenCanvas(width, height);
-  const bitmap = canvas.getContext("bitmaprenderer");
-  const context = bitmap ? null : canvas.getContext("2d");
+function createPage(canvas, direct) {
+  const bitmap = direct ? null : canvas.getContext("bitmaprenderer");
+  const context = direct || bitmap ? null : canvas.getContext("2d");
+  let width = canvas.width, height = canvas.height;
   const sheet = PIXI.Texture.from(canvas);
   sheet.source.scaleMode = "nearest";
   const views = [];
   return {
     present(input, targets, cols, size) {
-      if (canvas.width !== input.width || canvas.height !== input.height) {
-        canvas.width = input.width;
-        canvas.height = input.height;
-        sheet.source.resize(input.width, input.height);
-        for (const view of views) view.updateUvs();
+      if (width !== input.width || height !== input.height) {
+        width = input.width;
+        height = input.height;
+        sheet.source.resize(width, height);
+        for (const view of views) view.update();
       }
       if (bitmap) bitmap.transferFromImageBitmap(input.transferToImageBitmap());
-      else {
+      else if (context) {
         context.clearRect(0, 0, canvas.width, canvas.height);
         context.drawImage(input, 0, 0);
       }

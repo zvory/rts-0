@@ -114,8 +114,9 @@ For Lab comparisons disable vehicles and equipment with `rtsKj3d=0` or infantry 
 `RTS_INTERACT_RIFLEMAN_3D=0` on a fresh daemon. Add `rtsModelPixels=1` for
 full resolution or `rtsModelPixels=4` for quarter-width and quarter-height viewports
 with nearest-neighbor enlargement (Interact `RTS_INTERACT_MODEL_PIXELS=1` or `4`).
-Omitting it keeps the 4× effect on the Rifleman alone. The viewport changes neither
-world size nor muzzle projection.
+The default is 2× pixelation for all models. Infantry render into 192×192 tiles and
+vehicles, crews and Workers into 320×320 tiles. Resolution changes neither world
+size nor muzzle projection.
 
 Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
 and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
@@ -131,9 +132,20 @@ The three infantry models share about 18.7 world pixels per meter. The Rifleman 
 Panzerfaust use the same body mesh and scale, including after firing the launcher.
 Equipment extending above the helmet does not affect body size.
 
-The renderer uses orthographic 55-degree Three scenes and separate Pixi textures per visible
-instance. Rendering cost grows with visible unit count. Each instance owns its projected shadow and
-uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish
+The worker samples each pose on every submitted frame, including outline and
+shot-reveal passes. It groups matching parts into Three.js instanced draws on
+55-degree orthographic texture atlases. Each tile snapshots its own transforms,
+visibility and paint. Rigid infantry leaves sharing a parent and compatible
+materials merge before upload, keeping animated joints and attachments separate.
+Entrenched Riflemen use distinct shader batches for clipping and soil shading.
+Vehicles and equipment share a shadow map on the atlas ground plane.
+
+Pages are limited by the WebGL device, 4800 pixels per axis and a 15×15 tile cap.
+Pixi samples the last page directly from the Three.js canvas. Overflow pages
+render in the same frame and retain independent texture sources until Pixi
+presents them. Pixi places each tile in its original depth and fog layer. The
+atlas owns the shared textures, geometry and materials through worker teardown.
+Each unit uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish
 returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
 only and never move the simulation entity or the selection anchor.
 

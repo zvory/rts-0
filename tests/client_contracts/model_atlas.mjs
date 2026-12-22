@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { ModelAtlas, atlasSide } from "../../client/src/renderer/model_atlas.js";
+
+assert.equal(atlasSide(320, 4096), 12);
+assert.equal(atlasSide(192, 8192), 15);
+assert.equal(atlasSide(640, 16384), 7);
+const oldPixi = globalThis.PIXI;
+const oldCanvas = globalThis.OffscreenCanvas;
+const sheets = [];
+class Texture {
+  constructor({ source, frame }) { this.source = source; this.frame = frame; }
+  static from(canvas) {
+    const sheet = new Texture({ source: { canvas, update() {}, resize() {} } });
+    sheets.push(sheet);
+    return sheet;
+  }
+  update() { this.updated = true; }
+  destroy(withSource) { this.destroyed = withSource; }
+}
+try {
+  globalThis.PIXI = { Texture, Rectangle: class {
+    constructor(x, y, width, height) { Object.assign(this, { x, y, width, height }); }
+  } };
+  globalThis.OffscreenCanvas = class {
+    constructor(width, height) { this.width = width; this.height = height; }
+    getContext() { return { transferFromImageBitmap: image => { this.image = image; } }; }
+  };
+  const renders = [];
+  const gpu = {
+    capabilities: { maxTextureSize: 4096 },
+    getContext: () => ({
+      MAX_RENDERBUFFER_SIZE: 1, MAX_VIEWPORT_DIMS: 2,
+      getParameter: key => key === 1 ? 2048 : [1024, 640],
+    }),
+    domElement: { transferToImageBitmap: () => renders.length },
+    setSize(width, height) { Object.assign(this.domElement, { width, height }); },
+    render(scene, camera) {
+      const parts = scene.children.filter(o => o.visible);
+      const centers = [];
+      for (let i = 0; i < parts[0].count; i++) {
+        const matrix = new T.Matrix4();
+        parts[0].getMatrixAt(i, matrix);
+        const { x, y } = new T.Vector3().setFromMatrixPosition(matrix).project(camera);
+        centers.push([Math.round((x+1)*this.domElement.width/2), Math.round((1-y)*this.domElement.height/2)]);
+      }
+      renders.push({ counts: parts.map(o => o.count), centers, colors: [...parts[0].instanceColor.array.slice(0,6)] });
+    },
+  };
+  const camera = new T.OrthographicCamera(-5, 5, 5, -5, 0.01, 50);
+  camera.position.set(0, 20, 14);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  const scene = new T.Scene();
+  const atlas = new ModelAtlas(T, gpu, scene, camera, 320);
+  const root = new T.Group();
+  const body = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial());
+  const flash = body.clone();
+  const tracks = new T.InstancedMesh(body.geometry, body.material, 3);
+  root.add(body, flash, tracks);
+  const units = Array.from({ length: 5 }, () => ({ sprite: {}, uprightMesh: {} }));
+  for (const [i, unit] of units.entries()) {
+    body.material.color.setHex(i === 0 ? 0xff0000 : 0x00ff00);
+    flash.visible = i === 0;
+    atlas.push(root, "tank", unit);
+  }
+  atlas.flush();
+  assert.deepEqual(renders[0].counts, [4, 1, 12]);
+  assert.deepEqual(renders[0].centers, [[160,160],[480,160],[160,480],[480,480]]);
+  assert.deepEqual(renders[0].colors, [1,0,0,0,1,0]);
+  assert.deepEqual(renders[1].counts, [1, 3]);
+  assert.deepEqual(renders[1].centers, [[160,160]]);
+  assert.notEqual(units[0].sprite.texture.source, units[4].sprite.texture.source);
+  for (const unit of units) assert.equal(unit.sprite.texture, unit.uprightMesh.texture);
+  atlas.push(root, "tank", units[4]);
+  atlas.flush();
+  assert.equal(units[4].sprite.texture.source.canvas, gpu.domElement);
+  assert.equal(units[0].sprite.texture.source.canvas.image, 1);
+  assert.deepEqual(renders[2].counts, [1, 3], "old instances cannot leak into the next frame");
+  atlas.push(root, "tank", units[4]);
+  atlas.push(root, "tank", units[0]);
+  atlas.flush();
+  assert.ok(units[4].sprite.texture.updated, "resize refreshes the existing tile");
+  atlas.push(root, "rifleman", units[0]);
+  atlas.push(root, "rifleman", units[1], true);
+  atlas.flush();
+  assert.deepEqual(scene.children.filter(mesh => mesh.visible).map(mesh => mesh.material.userData.entrenched),
+    [false, false, true, true], "mixed poses use separate clipping shaders");
+  atlas.destroy();
+  assert.equal(scene.children.length, 0);
+  assert.ok(sheets.every(sheet => sheet.destroyed));
+} finally {
+  if (oldPixi === undefined) delete globalThis.PIXI;
+  else globalThis.PIXI = oldPixi;
+  if (oldCanvas === undefined) delete globalThis.OffscreenCanvas;
+  else globalThis.OffscreenCanvas = oldCanvas;
+}
+console.log("Model atlas projection, overflow, reuse and teardown passed");

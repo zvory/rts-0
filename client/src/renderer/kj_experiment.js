@@ -114,7 +114,7 @@ export function createKjExperiment() {
       stage.scale.setScalar(modelScale[kind]);
       stage.rotation.y = Math.PI / 2 - facing;
       stage.position.y = kind === "scout_plane" ? 30 : 0;
-      plane.visible = gpu.shadowMap.enabled = renderer._castShadowsEnabled;
+      plane.visible = sun.castShadow = gpu.shadowMap.enabled = renderer._castShadowsEnabled;
       const motion = modelMotion(instance, entity, context);
       instance.model.update({
         ...motion,
@@ -160,7 +160,10 @@ export function createKjExperiment() {
     const model = builders[kind](THREE, kind, mergeGeometries);
     const assets = new Set();
     model.root.traverse((part) => {
-      if (part.isMesh && !part.material.transparent) part.castShadow = part.receiveShadow = true;
+      // Muzzle flashes emit light. Casting their shadows can spill into adjacent tiles.
+      if (part.isMesh && !part.material.transparent && !part.material.isMeshBasicMaterial) {
+        part.castShadow = part.receiveShadow = true;
+      }
       if (part.geometry) assets.add(part.geometry);
       if (part.material) assets.add(part.material);
       if (part.isInstancedMesh) assets.add(part);
