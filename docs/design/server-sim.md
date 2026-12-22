@@ -1513,6 +1513,20 @@ movement do not affect owner-independent topology. Spatial indexes continue to r
 boundary. This preserves the named phase semantics without repeating the two full-map
 clearance-field builds after unit-only movement.
 
+`EntityStore` derives its ascending ID list once per membership change. Insert and remove
+invalidate it immediately. The list is absent from checkpoints and serialization. Read-only
+iteration borrows that order and mutating passes take an ID snapshot. Collision uses the
+pre-collision index for its first pass. Later passes rebuild a scratch grid in the same ID
+order for non-ghost units only, clearing just the occupied cells and reading positions after
+the previous pass. Extractor placement rejects distant or reserved nodes before computing
+building footprints and shares those footprints only within one target search.
+
+Player and selected observer snapshots use the actionable sight union for entity projection.
+For terrain presentation they recheck only firing-reveal tiles against each source's ordinary
+sight. Exploration accumulates the ordinary spans without clearing prior exploration.
+An omniscient replay observer can request the full event union. Selected perspectives still
+receive the union scoped to their players, even when sharing a room with that observer.
+
 `PathGraph` is the longer-lived pathing projection inside `DerivedState.pathing`. Its authored-map
 content key is computed when the room/map owner is created and covers dimensions, row-major
 terrain/roads, elevation, doodads/trees, no-vehicle tiles, slow-movement tiles, and the remaining

@@ -162,12 +162,12 @@ mod tests {
     fn repeated_subset_rebuilds_match_filtered_full_cells_in_order() {
         let mut entities = EntityStore::new();
         let tile = config::TILE_SIZE as f32;
+        let unit = EntityKind::ALL
+            .into_iter()
+            .find(|kind| kind.is_unit())
+            .unwrap();
         let ids: Vec<_> = (0..36)
-            .map(|_| {
-                entities
-                    .spawn_unit(1, EntityKind::Rifleman, tile, tile)
-                    .unwrap()
-            })
+            .map(|_| entities.spawn_unit(1, unit, tile, tile).unwrap())
             .collect();
         let selected: Vec<_> = ids.iter().copied().filter(|id| id % 3 != 0).collect();
         let mut scratch = SpatialScratch::new(8, 7);
