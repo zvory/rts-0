@@ -9,7 +9,7 @@ import { PresentationFrameAssembler } from './presentation/frame.js';
 import { buildRendererFeedbackView } from './renderer/feedback_view_model.js';
 import { MinimapUnitIcons } from './minimap_unit_icons.js';
 import { createMinimapAnimation } from './renderer/rigs/minimap_animation.js';
-import { createMinimapUnitIconLoader } from './minimap_icon_image.js';
+import { loadMinimapModelSheet, createMinimapUnitIconLoader } from './minimap_icon_image.js';
 import { liveUnitIconMarkupFor } from './renderer/rigs/unit_icon_sources.js';
 import { CAMERA, STATS } from './config.js';
 import { isUnit, isResource } from './protocol.js';
@@ -60,6 +60,7 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
   const presentationAssembler = new PresentationFrameAssembler({ map: state.map, entityStats: STATS });
   const minimapUnitIcons = new MinimapUnitIcons({
     animation: createMinimapAnimation(),
+    loadModelSheet: loadMinimapModelSheet,
     loadImage: createMinimapUnitIconLoader(liveUnitIconMarkupFor, surface),
     createCanvas: () => surface.ownerDocument.createElement('canvas'),
   });
@@ -76,7 +77,7 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
   renderer.setExperimentalGraphicsEnabled(state.experimentalGraphicsEnabled);
   const entities = state.entitiesInterpolated(1);
   const iconRequests = entities.filter(entity => isUnit(entity.kind)).map(entity => ({
-    kind: entity.kind, color: state.players.find(player => player.id === entity.owner)?.color || '#ffffff',
+    kind: entity.kind, daoMaster: entity.daoMaster, color: state.players.find(player => player.id === entity.owner)?.color || '#ffffff',
   }));
   const iconsReady = world.initialIconsReady = minimapUnitIcons.prepare(iconRequests);
   void iconsReady.catch(() => {});

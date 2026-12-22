@@ -399,7 +399,7 @@ const RASTER_PART_ENTRIES = Object.freeze([
   [KIND.TANK, {
     shadow: ["part.shadow"],
     unit: atlasSourceParts(TANK_PNG_RIG_ATLAS),
-    effects: TANK_FLASH_IDS,
+    // Icons still sample the recoil flash. Live shots use muzzle_feedback instead.
   }],
 ]);
 

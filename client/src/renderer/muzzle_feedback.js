@@ -18,6 +18,7 @@ import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantr
 
 export function _drawMuzzleFlashes(state, colorByOwner) {
   const g = this._feedbackGfx;
+  this._compactImpacts?.resetLights();
   if (!state || typeof state.liveMuzzleFlashes !== "function") return;
   const now = rendererVisualNow(this);
   const shotTimes = this._experimentalShotTimes ??= new Map();
@@ -118,6 +119,14 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const mx = origin.x;
     const my = origin.y;
 
+    if (style.cannonFlare) {
+      // A close target can be behind the muzzle, even when the gun faces it.
+      const angle = attacker.weaponFacing ?? attacker.facing ??
+        (targetPos ? Math.atan2(targetPos.y - attacker.y, targetPos.x - attacker.x) : 0);
+      drawCannonFlare(g, this._compactImpacts, mx, my, angle, baseR, age, f.from);
+      continue;
+    }
+
     if (targetPos && f.shotOrigin) {
       const useMuzzle = modelMuzzle || experimental || tank || renderedInstance?.rawRifleman3d;
       const sx = useMuzzle ? mx : f.shotOrigin[0], sy = useMuzzle ? my : f.shotOrigin[1];
@@ -139,9 +148,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
 
     }
 
-    const rigOwnsTankCannonFlash = !tank && attacker.kind === KIND.TANK && f.weaponKind !== WEAPON_KIND.TANK_COAX;
     const suppressCircularFlash = feedbackKind === KIND.RIFLEMAN && !experimental;
-    if (!modelMuzzle && !renderedInstance?.rawRifleman3d && !rigOwnsTankCannonFlash && !suppressCircularFlash) {
+    if (!modelMuzzle && !renderedInstance?.rawRifleman3d && !suppressCircularFlash) {
       // Flash: bright core that scales up slightly then fades.
       const r = baseR * (0.7 + 0.45 * t);
       gfxStroke(g, 0);
@@ -152,5 +160,36 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       gfxCircle(g, mx, my, r * 0.55);
       gfxNoFill(g);
     }
+  }
+}
+
+// Each facet uses barrel-local coordinates. The jet collapses before the sparks fade.
+function drawCannonFlare(g, lights, x, y, angle, radius, age, seed) {
+  const ux = Math.cos(angle) * radius, uy = Math.sin(angle) * radius;
+  const point = (a, b) => [x + ux * a - uy * b, y + uy * a + ux * b];
+  lights?.muzzleLight(...point(0.45, 0), radius, age);
+  const heat = clamp01((144 - age) / 85);
+  const reach = (0.65 + 0.35 * clamp01(age / 32)) * (0.35 + 0.65 * heat);
+  if (heat > 0) {
+    const facet = (color, ...points) => g.poly(points.flatMap(([a,b]) =>
+      point(a * reach, b * Math.sqrt(heat)))).fill({color, alpha: heat * 0.94});
+    for (const side of [-1, 1]) {
+      const length = side > 0 ? 1.85 : 2.15;
+      facet(0xef5114, [0,0], [0.66,side*0.46], [length,side*0.32], [1.2,0]);
+      facet(0xff8421, [0.22,0], [0.94,side*0.53], [1.62,side*0.18], [2.85,0]);
+      facet(0xffbc32, [0,0], [0.42,side*0.23], [0.94,side*0.53], [1.4,0]);
+      facet(0xffe451, [0,0], [0.8,side*0.32], [2.38,0]);
+      facet(0xffffd6, [-0.08,0], [0.48,side*0.18], [1.74,0]);
+      facet(0xffbc32, [0,0], [0.12,side*0.79], [0.39,0]);
+      facet(0xfff793, [0,0], [0.14,side*0.51], [0.25,0]);
+    }
+  }
+  const t = age / 240;
+  for (let i = 0; i < 10; i++) {
+    const spread = Math.sin(seed + i * 7.7) * 0.68;
+    const d = (1.8 + Math.cos(4*i)) * (0.28 + Math.sqrt(t));
+    const tip = point(d, spread*d);
+    const tail = point(d - 0.22*(1-t), spread*(d - 0.22*(1-t)));
+    gfxStrokeLine(g, ...tail, ...tip, 1.25, i%2 ? 0xffbc32 : 0xfff793, (1-t)**1.5);
   }
 }

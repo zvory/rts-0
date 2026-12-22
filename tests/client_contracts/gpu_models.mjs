@@ -8,7 +8,9 @@ import { VehicleAtlas } from "../../client/src/renderer/vehicle_atlas.js";
 import { equipPanzerfaust } from "../../client/src/renderer/panzerfaust_model.js";
 import { mergeHuman } from "../../client/src/renderer/merge_infantry.js";
 import { gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
-import { MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
+import { modelScale } from "../../client/src/renderer/lab_model_render.js";
+import { VehicleTiles } from "../../client/src/renderer/vehicle_tiles.js";
+import { MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN } from "../../client/src/renderer/model_lighting.js";
 import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "../../client/src/renderer/rigs/infantry_visual_scale.js";
 import { fallPose } from "../../client/src/renderer/rifleman_fall.js";
 import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
@@ -67,10 +69,55 @@ camera.position.set(0, 140, 145);
 camera.lookAt(0, 0, 0);
 camera.updateMatrixWorld();
 
+// Project the radial envelope of every visible vertex, so a sampled pose
+// covers every possible facing. Include flashes, moving treads and tools.
+for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_team", "anti_tank_gun", "worker"]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const model = build(T, kind, mergeGeometries);
+  const stage = new T.Group().add(model.root);
+  stage.scale.setScalar(modelScale[kind] * 320 / VEHICLE_TILE_SPAN);
+  const instance = {};
+  new VehicleTiles(4800).place(kind, instance);
+  const {width, height, top} = instance.packedTile;
+  const point = new T.Vector3(), world = new T.Matrix4();
+  const wheelsState = {};
+  let radius = 0, above = 0, below = 0;
+  const sin = Math.sin(MODEL_CAMERA_ELEVATION), cos = Math.cos(MODEL_CAMERA_ELEVATION);
+  // Include peak tank pitch, gun rollback and the fully settled pose.
+  const ages = [0, .02, .04, .06, .08, .18, .30, .39, Infinity];
+  for (let i = 0; i < 108; ++i) {
+    model.update({
+      time: i * .0214, moving: i % 2 === 0, shotAge: ages[i % ages.length], aim: i * .89,
+      fire: [0, .85, 1][Math.floor(i / 9) % 3], setupProgress: i % 9 / 8,
+      turretKick: i % 4 / 3, wheelsState,
+    });
+    stage.updateMatrixWorld();
+    stage.traverseVisible(node => {
+      if (!node.isMesh) return;
+      const positions = node.geometry.attributes.position;
+      for (let j = 0; j < (node.isInstancedMesh ? node.count : 1); ++j) {
+        if (node.isInstancedMesh) {
+          node.getMatrixAt(j, world);
+          world.premultiply(node.matrixWorld);
+        } else world.copy(node.matrixWorld);
+        for (let k = 0; k < positions.count; ++k) {
+          point.fromBufferAttribute(positions, k).applyMatrix4(world);
+          const r = Math.sqrt(point.x ** 2 + point.z ** 2);
+          radius = Math.max(radius, r);
+          above = Math.max(above, point.y * cos + r * sin);
+          below = Math.max(below, -point.y * cos + r * sin);
+        }
+      }
+    });
+  }
+  assert.ok(radius + 2 < width / 2 && above + 2 < top && below + 2 < height - top,
+    kind + " exceeds packed vehicle tile");
+}
+
 for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_team", "anti_tank_gun"]) {
   const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
   const reference = new ModelAtlas(T, gpu, new T.Scene(), camera, 320);
-  const atlas = new VehicleAtlas(T, gpu, new T.Scene(), camera, 320, -Infinity, mergeGeometries);
+  const atlas = new VehicleAtlas(T, { ...gpu, shadowMap: { enabled: false } }, new T.Scene(), camera, 320, -Infinity, mergeGeometries);
   const model = build(T, kind, mergeGeometries);
   model.root.traverse(n => {
     if (n.isMesh) n.castShadow = n.receiveShadow = !n.material.isMeshBasicMaterial && !n.material.transparent;

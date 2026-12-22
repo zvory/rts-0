@@ -449,13 +449,13 @@ Raster rig workflow:
   Cultivators use static 40×34 CSS pixel portraits baked from the 3D models at double resolution.
   Run `node scripts/art/command-portraits.mjs` after changing the poses, `COMMAND_PORTRAITS`
   column order or `PLAYER_PALETTE` row order. Unknown colors and unlisted kinds use the regular
-  rig icon path. Selection, tab menu and minimap icons keep the rig behavior described below.
+  rig icon path. Selection and tab menu icons retain the rig path. See the minimap rules below for overhead models.
 - Production frame strips may declare `directionalStrips`. Every page participates in live-asset
   readiness, then body and model-shadow rendering select the same page on the current pose clock.
   Bow Novices use the approved sixteen-heading, 160-frame family in both graphics settings;
   Lab overrides remain independent. Their HUD portraits composite separate fixed/paint images
   with the actual page dimensions rather than assuming a one-row, stacked-paint strip.
-  Minimap layers identify both page and frame, preserving all sixteen headings and the
+  Fallback minimap layers identify both page and frame, preserving all sixteen headings and the
   per-unit target-acquisition draw clock.
 - PNG-backed units are defined by `renderer/rigs/raster_rig_definitions.js`, frame-strip metadata,
   or `renderer/rigs/*_png_atlas.js`, then routed through `png_routing.js`, `png_runtime.js`, and the
@@ -469,7 +469,7 @@ Raster rig workflow:
   `team_paint.js` composites those shared source layers into match-owned palette textures, cached
   by player color; ordinary batchable sprites then preserve skin, black hair, weapon metal,
   source alpha, fog/shot-reveal alpha and sunlight without a whole-body multiply. Neutral original
-  cells still supply item bloom, and gold effects are unchanged. HUD and animated minimap icons
+  cells still supply item bloom, and gold effects are unchanged. HUD and fallback minimap icons
   compose the same fixed/paint rows with an alpha-preserving tint matrix. Match teardown destroys
   every cached palette. `scripts/art/cultivator-team-color-pipeline.mjs` aligns authored poses and
   packs both additional layers while retaining original rows byte for byte.
@@ -478,10 +478,10 @@ Raster rig workflow:
   fixed/paint contract. `teamPaint.renderRows=1` allocates only their composited character/component
   row; the existing Cultivator default remains two rows for independent attack effects. Atlas
   palette textures are cached by owner color just like strips and remain ordinary batched sprites.
-  HUD portraits and animated minimap parts split the same component frames into fixed and paint
+  HUD portraits and fallback minimap parts split the same component frames into fixed and paint
   layers while retaining sampled rig transforms. Anti-Tank Gun paint uses 65% of each owner-color
   channel; Mortar paint blends each channel 40% toward white. The shared role tint applies to
-  gameplay frame strips, component atlases, HUD portraits and animated minimap parts, preserving
+  gameplay frame strips, component atlases, HUD portraits and fallback minimap parts, preserving
   source shading and fixed materials. Other unit kinds retain their owner color unchanged.
   Mortar tubes receive paint; gunmetal, wood,
   skin, tan equipment, tires and tracks stay fixed. The Tank roof gun is packed as fixed artwork
@@ -2603,28 +2603,22 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   the original dimensions for rematches. Pointer coordinates still map through the backing size.
 - Minimap roads reuse the world's deterministic dark-charcoal surface variants so revealed terrain stays visually coherent. Authored marked-road tiles draw small yellow centerline dots above fog, keeping the route network legible in unexplored territory; the dotted overlay is a cached static layer, while bare road tiles widen the charcoal surface without adding markings.
 - Authored tree doodads draw compact, dark cartographic pine symbols centered on their foliage bounds rather than their grounded trunk anchors. The cached forest layer renders beneath minimap fog, so trees are clear in current vision, dim when explored without vision, and nearly hidden when unexplored; roads, resources, and foreground player markers remain above it for tactical readability.
-- Minimap units use the renderer-authored team-colored HUD portraits as their only marker path.
-  Production atlas parts follow independent body/weapon aim and recoil; frame-strip units use
-  the production facing convention for their current animation frame. At a 480px backing size, riflemen are roughly 18px
-  and tanks 53px, with a 1px white silhouette outline; dimensions scale with backing resolution.
-  `Match` injects the image loader, `MinimapUnitIcons` caches loaded assets and outlined portraits,
-  and each frame draws the current position/facing without throttling. Pending images never fall
-  back to dots. Portrait loads run one per host task: parts the current frame draws go ahead of
-  primed animation frames, so first sight of an army cannot freeze presentation while SVG
-  portraits and their embedded sheets decode. The loader hands each self-contained SVG to its
-  image as a Blob URL (byte-identical to the former data URL, without percent-encoding embedded
-  sheets). Failed/pending loads participate in Interact readiness; teardown aborts loads and
-  releases canvases. `Match` injects a renderer-owned `createMinimapAnimation()` collaborator:
-  it samples production rig transforms and frame strips using `GameState`'s visual clock and shot
-  recoil envelopes, including weapon-specific rifle fire and machine-gunner setup/teardown frames.
-  The world renderer and minimap share `supportWeaponSetupVisual` transition timing. Atlas sprites
-  and strip frames are cached per kind/color, with continuous pose transforms applied at draw time.
-  Minimap pose compilation and image preparation omit atlas cells explicitly declared blank: the
-  tank's two transparent track overlays do no work, while hull, turret and independent barrel recoil
-  remain visible. This does not alter world track marks. Repeated drawing passes reuse one sampled
-  pose per entity per frame. Teardown clears pose,
-  setup, and raster caches. The offline minimap exporter uses this same drawing path with a native image
-  loader. Buildings use their owner’s assigned player color, retaining cost-scaled boxes and the
+- The minimap and offline exporter share orthographic overhead models for Kriegsia and
+  Cultivator units, including the scout plane. Run `node scripts/art/minimap-models.mjs`
+  after changing models, scales, prices, poses or the palette. Commit the generated frame
+  table and matching WebP sheets together. Each sheet holds one owner color. Frame bounds
+  allocate space around the ground anchor. Model scale determines body size, with a
+  logarithmic steel-plus-oil adjustment limited to −6% through +8% and a further 25% boost
+  for adepts. A longer weapon never shrinks its wielder.
+  Tank and scout-car guns rotate around their own mounts. Riflemen, machine gunners and
+  Panzerfausts switch between sampled poses. Only launcher windup and launcher recoil draw
+  the tube forward. The other models turn with their body. These markers apply in both
+  graphics settings. Dao Masters, other factions without models and non-palette colors
+  keep the animated HUD rig path with its own poses, ranks and recoil.
+  `MinimapUnitIcons` shares loaded sheets and white flash masks across poses. Initial
+  loading, capture readiness, cancellation and destruction cover both paths. The browser
+  and native exporter supply their own image loaders. Pending loads never draw dots.
+  Buildings use their owner’s assigned player color, retaining cost-scaled boxes and the
   merged white outline mask; resources
   retain their previous markers. Foreground owned entities draw above resources; legacy vision-only
   intel remains below authoritative fog. Under-attack notices retain their red ring/white rim and
@@ -3112,7 +3106,7 @@ with an active highlight and assigned/eligible count. A new choice replaces the 
 unit details and tooltips show the chosen Dao and remaining requirements. See
 [Dao evolution rules](dao-insight.md).
 
-Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md). The entity-aware frame-strip key also selects HUD/minimap portraits. Actual attack events drive Magic’s four-frame 400 ms cycle, Wind’s four-pose katana swing, and War’s four-pose spear lunge, including weapon aim during movement. War’s `firingLungePx:16` adds a smooth local-forward presentation offset through anticipation, drive, extension and recovery. The worker sprite/shadow and minimap sample the same offset; authoritative position, collision and immediate damage timing remain unchanged. `disciple_projectiles.js` draws an arrow texture at three times its native aspect-ratio thickness, tinted with the firing owner’s assigned color using the owner id captured with the attack event, from a reusable pool and fixed-cost shimmering orb geometry in the feedback batch. There are no per-orb emitters, filters or particle histories. Projectile endpoints are captured from authorized event/snapshot positions, persist for at most 600 ms, and launch at the 100 ms release pose. Unit range overlays show 0.75-tile reach for Wind, 2.75 tiles for War, and five tiles for Magic.
+Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md). The entity-aware frame-strip key also selects HUD and fallback minimap portraits. Actual attack events drive Magic’s four-frame 400 ms cycle, Wind’s four-pose katana swing, and War’s four-pose spear lunge, including weapon aim during movement. War’s `firingLungePx:16` adds a smooth local-forward presentation offset through anticipation, drive, extension and recovery. The worker sprite/shadow and fallback minimap sample the same offset; authoritative position, collision and immediate damage timing remain unchanged. `disciple_projectiles.js` draws an arrow texture at three times its native aspect-ratio thickness, tinted with the firing owner’s assigned color using the owner id captured with the attack event, from a reusable pool and fixed-cost shimmering orb geometry in the feedback batch. There are no per-orb emitters, filters or particle histories. Projectile endpoints are captured from authorized event/snapshot positions, persist for at most 600 ms, and launch at the 100 ms release pose. Unit range overlays show 0.75-tile reach for Wind, 2.75 tiles for War, and five tiles for Magic.
 
 ### Dao Master animation review
 

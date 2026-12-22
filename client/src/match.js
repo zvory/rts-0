@@ -1,6 +1,6 @@
 import { createMinimapAnimation } from "./renderer/rigs/minimap_animation.js";
 import { createFormationGesture } from "./input/formation_gesture.js";
-import { createMinimapUnitIconLoader } from "./minimap_icon_image.js";
+import { loadMinimapModelSheet, createMinimapUnitIconLoader } from "./minimap_icon_image.js";
 import { initializeCameraView } from "./camera_view_selection.js";
 import { autoSpectatorCameraMinZoom, createMatchAutoSpectator } from "./match_auto_spectator.js";
 import {
@@ -284,6 +284,7 @@ export class Match {
         controlPolicy: this.controlPolicy,
         unitIcons: options.preparedBattlefield?.minimapUnitIcons,
         unitAnimation: options.preparedBattlefield ? null : createMinimapAnimation(),
+        loadModelSheet: loadMinimapModelSheet,
         loadUnitIcon: createMinimapUnitIconLoader(liveUnitIconMarkupFor, dom.minimap),
         artilleryIconMarkup: liveUnitIconMarkupFor(KIND.ARTILLERY),
       }),

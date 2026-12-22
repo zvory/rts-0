@@ -1,3 +1,4 @@
+import { VehicleTiles } from "./vehicle_tiles.js";
 import { tankBelt, tracksGLSL } from "./tank_tracks.js";
 import { ModelAtlas } from "./model_atlas.js";
 import { supportVertices } from "./model_outline.js";
@@ -92,13 +93,20 @@ export class VehicleAtlas extends ModelAtlas {
   rigs = new Map();
 
   push(stage, kind, instance, entrenched = false, shadow = null, pose) {
+    if (this.targets.length === this.side ** 2) this.renderPage();
+    if (!this.targets.length) {
+      // A directional shadow map assumes the original separation between
+      // neighbors. Terrain shadows use a separate, world-space mask.
+      this.layout = this.size === 320 && this.gpu.shadowMap?.enabled === false
+        ? (this.tiles ??= new VehicleTiles(this.side * this.size)) : null;
+    }
+    if (this.layout && !this.layout.place(kind, instance)) {
+      this.renderPage();
+      this.layout.place(kind, instance);
+    }
     if (!families.has(kind))
       return super.push(stage, kind, instance, entrenched, shadow, pose);
-    if (this.targets.length === this.side ** 2) this.renderPage();
-    const tile = this.targets.length;
-    const middle = (this.side - 1) / 2;
-    const dx = (tile % this.side - middle) * this.span;
-    const dz = (Math.floor(tile / this.side) - middle) * this.rowStep;
+    this.positionTile(instance);
     this.targets.push(instance);
     this.outline.begin(instance, entrenched, pose);
     if (shadow) shadow.groundScale = this.groundScale;
@@ -131,8 +139,8 @@ export class VehicleAtlas extends ModelAtlas {
         if (belt) caster.palette[j+3] = belt.travel;
       }
       m.toArray(data, i);
-      data[i+12] = m.elements[12] + dx;
-      data[i+14] = m.elements[14] + dz;
+      data[i+12] = m.elements[12] + this.tileDx;
+      data[i+14] = m.elements[14] + this.tileDz;
       if (belt) {
         data[i+3] = belt.travel;
         if (!shadow && !this.outline.sampling) continue;
@@ -163,6 +171,7 @@ export class VehicleAtlas extends ModelAtlas {
 
   resetPage() {
     super.resetPage();
+    this.layout?.reset();
     for (const rig of this.rigs.values()) rig.count = 0;
   }
 

@@ -748,6 +748,55 @@ did not receive a parity check. Revisit direct drawing against mixed packing
 with equivalent antialiasing, projection, depth and overlay ordering, including
 dense infantry and vehicle overlaps as seen at index 177.
 
+#### Follow-up with production tile bounds and 4× MSAA
+
+**Keep the packed atlas as the comparison baseline.** Restoring multisampling
+and Pixi ordering removed the earlier direct prototype’s throughput advantage.
+These follow-ups used the same 4K Hellhole workload, hardware and timing
+definitions as above.
+
+The production candidate at `96321d087` expanded tank tiles to 288×248 and
+artillery to 192×184 after pose sweeps. It retained 144×144 cells for smaller
+measured rigs, full 320×320 cells for unmeasured rigs and original grid spacing
+for directional self-shadows. In the 48-frame block test, the control forced
+grid layout during the first push of each page and restored the lighting flag
+before drawing. Around 200 units averaged 20.80 → 8.35 megapixels per page.
+Packing won all 15 pairs, with a median 19.06% throughput gain. Worker starts/s
+rose from 64.65 to 76.77, p95 fell from 39.57 to 24.72 ms and p99 fell from
+72.11 to 68.49 ms. The dynamic texture update at `655ef5b7d` reproduced all
+12 packed candidate image hashes. Against the original grid, all 12 images
+differed, with 0.352% of pixels changed and mean absolute RGB channel error
+0.068 out of 255.
+
+The ordered direct prototype (local `3afed04b4`, based on `653e9ccba`) applied
+inverse tilt per vertex. It split model runs around overlapping Pixi drawables
+and resolved each run’s multisampled surface at its position in the draw order.
+Paged atlas fallback handled overflow, shot reveals, outlines, special effects
+and model self-shadows. This removed the earlier fixed instance cap.
+
+A second variant resolved color and depth once, then composited 3–21 regions
+through a depth-range shader. One resolved depth can misrepresent mixed MSAA
+coverage at intersecting silhouettes. Visual parity remains unproven for both
+direct paths.
+
+Six sequential 14-second runs followed the order below. Exclude the first 12
+frames after instrumentation. GPU completions use final-context fences and
+interval percentiles use worker start times.
+
+| Run | GPU completions/s | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|---:|
+| Packed atlas | 57.28 | 11.6 | 45.16 | 99.01 |
+| Ordered direct | 42.57 | 16.9 | 62.66 | 141.59 |
+| Single depth resolve | 48.89 | 15.7 | 37.40 | 52.70 |
+| Single depth resolve | 53.43 | 15.2 | 35.12 | 55.06 |
+| Ordered direct | 37.35 | 22.65 | 52.58 | 136.00 |
+| Packed atlas | 53.41 | 14.8 | 36.70 | 88.80 |
+
+The single resolve improved p99 in both trials but did not establish a
+throughput gain over packing. Revisit only with a way to preserve per-sample
+coverage and reduce the cost of interleaving models with other drawables.
+Do not use the earlier 113.5 completions/s as a quality-equivalent comparison.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.

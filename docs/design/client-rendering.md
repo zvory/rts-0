@@ -412,6 +412,19 @@ The marquee is the actual CSS-pixel screen rectangle. A render failure leaves th
 successfully presented selection scene active. Input never queries meshes, GPU ids, shadows
 or mutable renderer state.
 
+The vehicle atlas packs native 320-pixel tiles into rows by model size while
+the light does not use atlas self-shadows. It keeps the camera's world scale
+and shifts each display rectangle around the same foot. Tanks use 288×248
+tiles, artillery 192×184, and workers, cars, mortar teams and anti-tank guns
+144×144. Other models retain their full square. Other model resolutions and
+atlas self-shadow lighting keep the original grid spacing. Terrain casters
+and click outlines use the unshifted pose. The worker flushes a page before
+either texture dimensions or instance capacity would overflow. Drawing order
+remains with the existing Pixi layers. Changing the displayed quad can slightly
+alter rasterization and upright mesh interpolation near edges. The radial pose
+sweep in `tests/client_contracts/gpu_models.mjs` checks margins including firing,
+deployment and tread motion when rigs or scales change.
+
 For units drawn through ModelAtlas, the worker returns a modelOutlines map on the presented
 acknowledgement. Each unit id maps to the billboard foot x/y, world span, normalized anchor x/y
 and four min/max pairs for tile x, y, x+y and x−y. The atlas caches extreme vertices along
@@ -885,6 +898,14 @@ Run `node scripts/art/compact-impact.mjs` to regenerate the three seeded low-pol
 animations and glow mask in `client/assets/effects/compact-impact.png`. Each animation
 has 30 frames with 48 fragments. The previous vector effect covers pending or failed loads.
 Damage, decals, visibility and Panzerfaust impacts are unchanged.
+
+### Cannon muzzle flares
+
+Tank main guns and deployed anti-tank guns draw a directional flare at the animated
+muzzle in place of a tracer. The white core and orange facets fade within 144 ms.
+A separate pool reuses the compact impact glow mask for 165 ms of screen-blended
+light. Short sparks fade over the existing 240 ms shot lifetime. The Tank commander
+machine gun retains its own tracer and muzzle flash.
 
 ### Tank commander machine gun
 

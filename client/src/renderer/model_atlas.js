@@ -23,6 +23,7 @@ export class ModelAtlas {
     // Keep the page on the XZ ground plane so every model sees the same
     // trench height, sun direction and shadow receiver.
     this.groundScale = Math.sin(-camera.rotation.x);
+    this.texel = this.span / size;
     this.rowStep = this.span / this.groundScale;
     const depth = this.rowStep * this.side + camera.far;
     this.camera.near = -depth;
@@ -37,12 +38,22 @@ export class ModelAtlas {
     this.pageIndex = 0;
   }
 
+  positionTile(instance) {
+    if (this.layout) {
+      const rect = instance.packedTile;
+      this.tileDx = (rect.x + rect.width / 2 - this.layout.limit / 2) * this.texel;
+      this.tileDz = (rect.y + rect.top - this.layout.limit / 2) * this.texel / this.groundScale;
+    } else {
+      const middle = (this.side - 1) / 2;
+      this.tileDx = (this.targets.length % this.side - middle) * this.span;
+      this.tileDz = (Math.floor(this.targets.length / this.side) - middle) * this.rowStep;
+    }
+  }
+
   push(root, kind, instance, entrenched = false, shadow = null, pose, articulated = false) {
     if (this.targets.length === this.side ** 2) this.renderPage();
-    const index = this.targets.length;
-    const middle = (this.side - 1) / 2;
-    const dx = (index % this.side - middle) * this.span;
-    const dz = (Math.floor(index / this.side) - middle) * this.rowStep;
+    this.positionTile(instance);
+    const dx = this.tileDx, dz = this.tileDz;
     this.targets.push(instance);
     this.outline.begin(instance, entrenched, pose);
     if (shadow) shadow.groundScale = this.groundScale;
@@ -150,11 +161,12 @@ export class ModelAtlas {
     if (!targets.length) return;
     const cols = Math.min(side, targets.length);
     const rows = Math.ceil(targets.length / side);
-    const width = cols * size, height = rows * size;
+    const width = this.layout?.width ?? cols * size;
+    const height = this.layout?.height ?? rows * size;
     camera.left = -side * span / 2;
     camera.top = side * span / 2;
-    camera.right = camera.left + cols * span;
-    camera.bottom = camera.top - rows * span;
+    camera.right = camera.left + (this.layout ? width * this.texel : cols * span);
+    camera.bottom = camera.top - (this.layout ? height * this.texel : rows * span);
     camera.updateProjectionMatrix();
     if (gpu.domElement.width !== width || gpu.domElement.height !== height) gpu.setSize(width, height, false);
     for (const batch of this.batches.values()) {
@@ -167,7 +179,7 @@ export class ModelAtlas {
     const page = final
       ? (this.finalPage ??= createPage(gpu.domElement, true))
       : (this.pages[this.pageIndex++] ??= createPage(new OffscreenCanvas(width, height), false));
-    page.present(gpu.domElement, targets, cols, size);
+    page.present(gpu.domElement, targets, cols, size, this.layout);
     this.resetPage();
   }
 
@@ -208,10 +220,11 @@ function createPage(canvas, direct) {
   sheet.source.scaleMode = "nearest";
   const views = [];
   return {
-    present(input, targets, cols, size) {
+    present(input, targets, cols, size, layout) {
       if (width !== input.width || height !== input.height) {
         width = input.width;
         height = input.height;
+        if (!direct) { canvas.width = width; canvas.height = height; }
         sheet.source.resize(width, height);
         for (const view of views) view.update();
       }
@@ -222,10 +235,27 @@ function createPage(canvas, direct) {
       }
       sheet.source.update();
       targets.forEach((instance, index) => {
+        const tile = layout && instance.packedTile;
+        const tileWidth = tile ? tile.width : size;
+        const tileHeight = tile ? tile.height : size;
+        const x = tile ? tile.x : index % cols * tileWidth;
+        const y = tile ? tile.y : Math.floor(index / cols) * tileHeight;
         const texture = views[index] ??= new PIXI.Texture({
+          // A sprite can keep the same texture while its atlas slot moves
+          // or changes size. Notify attached views even on identity reuse.
+          dynamic: true,
           source: sheet.source,
-          frame: new PIXI.Rectangle(index % cols * size, Math.floor(index / cols) * size, size, size),
+          frame: new PIXI.Rectangle(x, y, tileWidth, tileHeight),
         });
+        const rect = texture.frame;
+        if (rect.x !== x || rect.y !== y || rect.width !== tileWidth || rect.height !== tileHeight) {
+          rect.x = x;
+          rect.y = y;
+          rect.width = tileWidth;
+          rect.height = tileHeight;
+          texture.updateUvs();
+          texture.update();
+        }
         instance.sprite.texture = texture;
         if (instance.itemGlow) instance.itemGlow.texture = texture;
         if (instance.uprightGlowMesh) instance.uprightGlowMesh.texture = texture;

@@ -561,7 +561,7 @@ function nearPoint(call, point, epsilon = 0.001) {
   assertApprox(coax.tracerCoreWidth, 0.375, 0.0001, "tank coax tracer core width is 50% of the old coax core");
 
   const antiTankGun = muzzleFeedbackStyle(KIND.ANTI_TANK_GUN, WEAPON_KIND.ANTI_TANK_GUN);
-  assertApprox(antiTankGun.tracerWidth, 2.5, 0.0001, "anti-tank gun tracer width is unchanged");
+  assertApprox(antiTankGun.tracerWidth, 0, 0.0001, "anti-tank gun has no tracer");
 }
 
 {
@@ -1235,25 +1235,20 @@ function nearPoint(call, point, epsilon = 0.001) {
     performance.now = priorNow;
   }
 
-  const tracerEnds = feedbackGfx.calls.filter((call) => call[0] === "lineTo");
-  assert(tracerEnds.length === 3, "cannon and coax draw only their direct tracer strokes");
-  assert(tracerEnds.every((call) => nearPoint(call, target)),
-    "cannon and coax tracers end at the target without a continuation");
+  const tracerEnds = feedbackGfx.calls.filter(call => call[0] === "lineTo" && nearPoint(call, target));
+  assert(tracerEnds.length === 2, "only the two coax strokes reach the target");
+  const facets = feedbackGfx.calls.filter(call => call[0] === "drawPolygon");
+  assert(facets.some(([, points]) => nearPoint(["origin", ...points], mainMuzzle)),
+    "tank flare starts at the animated main muzzle");
   const circles = feedbackGfx.calls.filter((call) => call[0] === "drawCircle");
   assert(circles.length >= 2, "same-tick tank coax still draws visible muzzle flashes");
   const cannonCircles = circles.filter((call) => nearPoint(call, mainMuzzle));
   const coaxCircles = circles.filter((call) => nearPoint(call, coaxMuzzle));
-  const cannonTraceStarts = feedbackGfx.calls.filter((call) => call[0] === "moveTo" && nearPoint(call, mainMuzzle));
-  assert(cannonTraceStarts.length >= 1, "tank cannon tracer uses the animated main muzzle anchor");
-  assert(cannonCircles.length === 0, "tank cannon circular muzzle flash is suppressed for the rig-authored flare");
+  assert(cannonCircles.length === 0, "tank cannon circular muzzle flash is suppressed for the directional flare");
   assert(coaxCircles.length >= 2, "tank coax muzzle flash uses the animated coax muzzle anchor");
   assert(
     coaxCircles.every((call) => call[3] <= 7),
     "tank coax muzzle flash uses machine-gun scale rather than Tank cannon scale",
-  );
-  assert(
-    feedbackGfx.calls.some((call) => call[0] === "moveTo" && nearPoint(call, mainMuzzle)),
-    "tank cannon tracer starts at the main muzzle anchor",
   );
   assert(
     feedbackGfx.calls.some((call) => call[0] === "moveTo" && nearPoint(call, coaxMuzzle)),
