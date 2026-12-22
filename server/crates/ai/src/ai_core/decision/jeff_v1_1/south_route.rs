@@ -523,8 +523,8 @@ fn home_quiet(observation: &AiObservation, memory: &mut AiDecisionMemory) -> boo
         .map(|enemy| super::push::unit_value(enemy.kind))
         .sum();
     let tick = observation.tick;
-    // `spassive` (testing, off): only against an enemy that never came at a Jeff base with more
-    // than `PASSIVE_VALUE`. Pressure AI brings ~1,900-3,000 by 8:00-10:00 in every game and its
+    // `spassive`: only against an enemy that has not come at a Jeff base with `PASSIVE_VALUE` or
+    // more for `PASSIVE_WINDOW_SECONDS`. Pressure AI brings ~1,900-3,000 by 8:00-10:00 in every game and its
     // third-base hold is worth keeping (squiet alone lost 3 of its 16 first games); Eco AI brought
     // at most 150 by 10:00 in 5 of its 7 non-wins (2026-12-19).
     if !super::off("spassive") && !super::push::enemy_passive(memory, observation.tick) {

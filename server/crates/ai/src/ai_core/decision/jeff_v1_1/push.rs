@@ -196,7 +196,7 @@ pub(in crate::ai_core::decision) struct PushMemory {
     mg_seen: bool,
     /// `spassive`: the most enemy fighter value seen at once near a Jeff Depot.
     peak_home_threat: u32,
-    /// `spassive` with `spwin`: when the enemy last stood near a Jeff Depot with at least
+    /// `spassive`: when the enemy last stood near a Jeff Depot with at least
     /// `PASSIVE_VALUE`.
     last_big_threat: Option<u32>,
 }
@@ -446,10 +446,15 @@ const HOME_THREAT_TILES: f32 = 30.0;
 /// `spassive`: the most enemy value near a Jeff base at once that still counts as passive.
 pub(in crate::ai_core::decision) const PASSIVE_VALUE: u32 = 1500;
 
-/// `spassive`: whether the enemy has stayed passive: never near a Jeff base with
-/// `PASSIVE_VALUE` or more, or (`spwin` seconds, testing) not within that long.
+/// `spassive`: how long, in seconds, the enemy must have kept away to count as passive. Rush AI
+/// comes once, at ~4:00; Pressure AI keeps coming. Local testing may replace it with `spwin`.
+const PASSIVE_WINDOW_SECONDS: f32 = 240.0;
+
+/// `spassive`: whether the enemy has stayed passive: not near a Jeff base with `PASSIVE_VALUE` or
+/// more for `PASSIVE_WINDOW_SECONDS` (`spwin=0`: never in the whole game).
 pub(in crate::ai_core::decision) fn enemy_passive(memory: &AiDecisionMemory, tick: u32) -> bool {
-    let window = crate::ai_core::profiles::jeff_v1_1_param("spwin").unwrap_or(0.0);
+    let window = crate::ai_core::profiles::jeff_v1_1_param("spwin")
+        .unwrap_or(PASSIVE_WINDOW_SECONDS);
     if window <= 0.0 {
         return memory.jeff_v1_1.push.peak_home_threat < PASSIVE_VALUE;
     }
