@@ -120,8 +120,9 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const my = origin.y;
 
     if (style.cannonFlare) {
-      const angle = targetPos ? Math.atan2(targetPos.y - my, targetPos.x - mx)
-        : attacker.weaponFacing ?? attacker.facing ?? 0;
+      // A close target can be behind the muzzle, even when the gun faces it.
+      const angle = attacker.weaponFacing ?? attacker.facing ??
+        (targetPos ? Math.atan2(targetPos.y - attacker.y, targetPos.x - attacker.x) : 0);
       drawCannonFlare(g, this._compactImpacts, mx, my, angle, baseR, age, f.from);
       continue;
     }

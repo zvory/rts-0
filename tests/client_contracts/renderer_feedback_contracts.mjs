@@ -1244,7 +1244,7 @@ function nearPoint(call, point, epsilon = 0.001) {
   assert(circles.length >= 2, "same-tick tank coax still draws visible muzzle flashes");
   const cannonCircles = circles.filter((call) => nearPoint(call, mainMuzzle));
   const coaxCircles = circles.filter((call) => nearPoint(call, coaxMuzzle));
-  assert(cannonCircles.length === 0, "tank cannon circular muzzle flash is suppressed for the rig-authored flare");
+  assert(cannonCircles.length === 0, "tank cannon circular muzzle flash is suppressed for the directional flare");
   assert(coaxCircles.length >= 2, "tank coax muzzle flash uses the animated coax muzzle anchor");
   assert(
     coaxCircles.every((call) => call[3] <= 7),

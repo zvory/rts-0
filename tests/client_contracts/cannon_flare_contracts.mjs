@@ -32,6 +32,9 @@ import { _drawMuzzleFlashes } from "../../client/src/renderer/muzzle_feedback.js
     const [light] = effects.lights;
     const peak = light.alpha;
     assert(light.visible && light.blendMode === "screen" && peak > 0, "warm muzzle light appears");
+    const close = draw(30, [{ ...shot, targetPos: { x: gun.x + 1, y: gun.y } }]);
+    assert(close.some(([op, points]) => op === "drawPolygon" && points[2] > points[0]),
+      "the flare points out of the barrel even when the target is inside its reach");
     draw(90);
     assert(effects.lights.length === 1 && light.alpha < peak, "light fades in its pooled slot");
     draw(165);

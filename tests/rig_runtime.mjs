@@ -182,7 +182,7 @@ test("reusable animation staging preserves sampled values while reusing storage"
 test("tank rig exposes transformed main and coax muzzle anchors", () => {
   const definition = createLiveRigDefinitions().get(KIND.TANK);
   const entity = {
-    id: 8,
+    // Use neutral animation timing for the exact half-recoil coordinates.
     kind: KIND.TANK,
     owner: 1,
     x: 100,
@@ -607,8 +607,7 @@ test("live rig routes expose kind-specific production part groups", () => {
   assert.equal(tankRoutes[1].parts.includes("part.turret"), true);
   assert.equal(tankRoutes[1].parts.includes("part.barrel"), true);
   assert.equal(tankRoutes[1].parts.includes("part.coaxBarrel"), true);
-  assert.equal(tankRoutes.length, 3);
-  assert.deepEqual(tankRoutes[2].parts, ["part.tank.flashCone", "part.tank.flashCore", "part.tank.flashGlow"]);
+  assert.equal(tankRoutes.length, 2);
 });
 
 test("production rig route plans intern stable routes and part unions", () => {
@@ -618,8 +617,8 @@ test("production rig route plans intern stable routes and part unions", () => {
   assert.strictEqual(liveRigRoutesFor(KIND.TANK), first.routes);
   assert.equal(first.allParts.has("part.shadow"), true);
   assert.equal(first.allParts.has("part.turret"), true);
-  assert.equal(first.allParts.has("part.tank.flashGlow"), true);
-  assert.deepEqual(first.poolNames, ["liveUnitRigShadows", "liveUnitRigs", "liveUnitRigEffects"]);
+  assert.equal(first.allParts.has("part.tank.flashGlow"), false);
+  assert.deepEqual(first.poolNames, ["liveUnitRigShadows", "liveUnitRigs"]);
 
   const shotPools = {
     shadow: "shotRevealShadows",
@@ -636,7 +635,6 @@ test("production rig route plans intern stable routes and part unions", () => {
   assert.deepEqual(shot.poolNames, [
     "liveShotRevealRigShadows",
     "liveShotRevealRigs",
-    "liveShotRevealRigEffects",
   ]);
 });
 
@@ -673,7 +671,7 @@ test("default Worker draw uses live SVG rig without enabling comparison", () => 
   assert.equal(renderer._liveRigPools.liveUnitRigs.get(entity.id).parts.has("part.shadow"), false);
 });
 
-test("default Tank draw uses its PNG atlas with native shadow and effect metadata", () => {
+test("default Tank draw uses its PNG atlas with native shadow without a second muzzle flash", () => {
   const definition = createLiveRigDefinitions().get(KIND.TANK);
   const entity = {
     id: 40,
@@ -695,23 +693,19 @@ test("default Tank draw uses its PNG atlas with native shadow and effect metadat
   assert.equal(renderer._liveRigPools.liveUnitRigShadows.size, 1);
   assert.equal(renderer._liveRigPools.liveUnitRigs.size, 1);
   assert.equal(renderer._liveRigPools.liveUnitRigOverlays.size, 0);
-  assert.equal(renderer._liveRigPools.liveUnitRigEffects.size, 1);
+  assert.equal(renderer._liveRigPools.liveUnitRigEffects.size, 0);
   const unit = renderer._liveRigPools.liveUnitRigs.get(entity.id);
-  const effects = renderer._liveRigPools.liveUnitRigEffects.get(entity.id);
   assert.equal(unit.parts.get("sprite.hull").display.rotation, 0);
   assert.equal(unit.parts.get("sprite.turret").display.rotation, Math.PI / 2);
   assert.equal(unit.parts.get("sprite.barrel").display.rotation, Math.PI / 2);
-  assert.equal(effects.parts.get("part.tank.flashCore").display.visible, true);
-  assert.equal(effects.parts.get("part.tank.flashCore").display.alpha, 0);
   assert.equal(typeof unit.matchesPngAtlasRig, "function");
 });
 
-test("tank PNG atlas route splits native shadow, unit, and muzzle flash metadata", () => {
+test("tank PNG atlas route splits native shadow and unit metadata", () => {
   const definition = createLiveRigDefinitions().get(KIND.TANK);
-  const [shadowRoute, unitRoute, effectRoute] = liveRigRoutesFor(KIND.TANK);
+  const [shadowRoute, unitRoute] = liveRigRoutesFor(KIND.TANK);
   assert.equal(pngAtlasCanRenderRoute(definition, TANK_PNG_RIG_ATLAS, shadowRoute), false);
   assert.equal(pngAtlasCanRenderRoute(definition, TANK_PNG_RIG_ATLAS, unitRoute), true);
-  assert.equal(pngAtlasCanRenderRoute(definition, TANK_PNG_RIG_ATLAS, effectRoute), false);
   const unitCoverage = pngAtlasRouteCoverage(definition, TANK_PNG_RIG_ATLAS, unitRoute);
   assert.equal(unitCoverage.coveredParts.includes("part.hull"), true);
   assert.equal(unitCoverage.coveredParts.includes("part.turret"), true);
@@ -759,18 +753,15 @@ test("tank PNG atlas route splits native shadow, unit, and muzzle flash metadata
 
   const shadow = renderer._liveRigPools.liveUnitRigShadows.get(entity.id);
   const unit = renderer._liveRigPools.liveUnitRigs.get(entity.id);
-  const effects = renderer._liveRigPools.liveUnitRigEffects.get(entity.id);
   assert.equal(contextCallCount, 1);
   assert.equal(typeof shadow.matches, "function");
   assert.deepEqual([...shadow.parts.keys()], ["part.shadow"]);
   assert.equal(shadow.parts.get("part.shadow").display.visible, true);
   assert.equal(typeof unit.matchesPngAtlasRig, "function");
-  assert.equal(typeof effects.matches, "function");
-  assert.deepEqual([...effects.parts.keys()].sort(), ["part.tank.flashCone", "part.tank.flashCore", "part.tank.flashGlow"]);
+  assert.equal(renderer._liveRigPools.liveUnitRigEffects.has(entity.id), false);
   assert.equal(unit.parts.has("sprite.hull"), true);
   assert.equal(unit.parts.has("sprite.turret"), true);
   assert.equal(unit.parts.has("sprite.barrel"), true);
-  assert.equal(effects.parts.get("part.tank.flashCore").display.alpha, 0);
   assert.equal(unit.parts.get("sprite.turret").display.rotation, Math.PI / 2);
   assert.equal(unit.parts.get("sprite.barrel").display.rotation, Math.PI / 2);
   const pngDiagnosticCounts = new Map();
@@ -1316,7 +1307,7 @@ test("machine gunner PNG frame strip mirrors asset manifest runtime metadata", (
   );
 });
 
-test("tank PNG atlas native effects are destroyed when the same id becomes an SVG-only unit", () => {
+test("tank PNG atlas instance is destroyed when the same id becomes an SVG-only unit", () => {
   const tankDefinition = createLiveRigDefinitions().get(KIND.TANK);
   const workerDefinition = compileFixture("rig-worker.svg", KIND.WORKER);
   const entity = {
@@ -1339,9 +1330,9 @@ test("tank PNG atlas native effects are destroyed when the same id becomes an SV
 
   renderer._drawUnit(entity, new Map([[1, 0x336699]]), { playerId: 1, resources: { oil: 10 }, weaponRecoil: () => 0 });
 
-  const effects = renderer._liveRigPools.liveUnitRigEffects.get(entity.id);
+  const tankRig = renderer._liveRigPools.liveUnitRigs.get(entity.id);
   assert.equal(renderer._liveRigPools.liveUnitRigOverlays.has(entity.id), false);
-  assert.equal(typeof effects.matches, "function");
+  assert.equal(typeof tankRig.matchesPngAtlasRig, "function");
 
   renderer._drawUnit({
     ...entity,
@@ -1350,7 +1341,7 @@ test("tank PNG atlas native effects are destroyed when the same id becomes an SV
   }, new Map([[1, 0x336699]]), { playerId: 1, resources: { oil: 10 }, weaponRecoil: () => 0 });
 
   const workerRig = renderer._liveRigPools.liveUnitRigs.get(entity.id);
-  assert.equal(effects._destroyed, true);
+  assert.equal(tankRig._destroyed, true);
   assert.equal(renderer._liveRigPools.liveUnitRigOverlays.has(entity.id), false);
   assert.equal(renderer._liveRigPools.liveUnitRigEffects.has(entity.id), false);
   assert.equal(workerRig.kind, KIND.WORKER);
