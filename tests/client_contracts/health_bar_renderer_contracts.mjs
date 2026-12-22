@@ -1,3 +1,4 @@
+import { HpBarBatch } from "../../client/src/renderer/hp_bar_batch.js";
 import { KIND, SETUP } from "../../client/src/protocol.js";
 import {
   _drawAboveFogHp,
@@ -33,6 +34,46 @@ try {
       layers: { hpBars: new PIXI.Container() },
     }, 1);
   };
+  {
+    const layers = { hpBars: new PIXI.Container() };
+    const batch = new HpBarBatch({
+      ...PIXI, BufferUsage: { VERTEX: 1, COPY_DST: 2 },
+      Buffer: class {
+        setDataWithSize(data, count) { this.upload = data.slice(0, count); }
+      },
+    }, layers.hpBars);
+    const pool = new Map(), seen = new Set();
+    const renderer = { _hpBatch: batch, _pools: { hpBars: pool }, _seen: { hpBars: seen }, layers };
+    const unit = { kind: KIND.RIFLEMAN, x: 120, y: 210, hp: 60, maxHp: 120 };
+    batch.active = batch.canBatch([unit]);
+    assert(batch.active && !batch.canBatch([{ kind: KIND.WAR_ADEPT }]), "Dao overlays stay interleaved");
+    const draw = (id, x) => {
+      const slot = _hpBarSlot.call(renderer, id);
+      _hpBar.call(renderer, slot, { ...unit, x }, null, 0xff0000);
+      return slot;
+    };
+    const first = draw(1, 120);
+    for (let i = 2; i <= 130; i++) draw(i, i);
+    batch.flush(pool, seen);
+    const rows = batch.buffer.upload;
+    assert(!first.renderable && batch.mesh.geometry.instanceCount === 130 * 9,
+      "ordinary bars upload a background, a fill and all dividers, growing as needed");
+    assert(rows[8] === 120 - first.rtsHalfWidth && rows[10] === first.rtsHalfWidth && rows[12] === 1,
+      "half health fills half the width with the owner tint");
+    assert(rows[18] === 0.75 && rows[66] === 1.5, "minor and major dividers retain widths");
+    seen.clear();
+    draw(2, 90);
+    draw(1, 170);
+    batch.flush(pool, seen);
+    assert(batch.mesh.geometry.instanceCount === 18 && batch.buffer.upload[8] === 170 - first.rtsHalfWidth,
+      "only visible bars upload, retaining pool order across moves");
+    batch.active = false;
+    draw(1, 220);
+    batch.flush(pool, seen);
+    assert(!batch.mesh.visible && first.renderable && first.rtsFill.visible, "fallback restores the graphics");
+    batch.destroy();
+    assert(batch.mesh.destroyed && batch.mesh.geometry.destroyed && batch.mesh.shader.destroyed, "batch teardown");
+  }
   const bar = makeBar();
   const towerBar = makeBar();
   _hpBar.call({ _map: { tileSize: 32 } }, towerBar, {
