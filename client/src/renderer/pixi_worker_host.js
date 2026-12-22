@@ -1,3 +1,4 @@
+import { useFrameBatching } from "./frame_batching.js";
 import { KIND, WEAPON_KIND } from "../protocol.js";
 import {
   createCompleteGroundDecalTransitionMessage,
@@ -442,7 +443,8 @@ export class PixiWorkerPresentationAdapter {
   // Worker messages execute serially. Post one successor early so the worker
   // can start it while the first acknowledgment travels back to the host.
   _canPipeline() {
-    return this.surface === "match" && !this._second && !this._pendingResize && !this._captureMode;
+    return this.surface === "match" && !this._second && !this._pendingResize && !this._captureMode
+      && useFrameBatching(this.app.renderer);
   }
 
   _schedule(job) {

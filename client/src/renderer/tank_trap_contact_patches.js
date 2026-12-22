@@ -30,7 +30,7 @@ export function trapContactGroup(layer) {
   if (last?.rtsTrapContacts) return last;
   const group = new PIXI.Container();
   group.rtsTrapContacts = true;
-  group.isRenderGroup = true;
+  group.isRenderGroup = layer.rtsBatchEnabled !== false;
   return layer.addChild(group);
 }
 

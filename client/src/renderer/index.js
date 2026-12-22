@@ -1,3 +1,4 @@
+import { configureOverlayBatching } from "./frame_batching.js";
 import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
@@ -227,6 +228,7 @@ export class Renderer {
       this.layers[name] = c;
       this.world.addChild(c);
     }
+    configureOverlayBatching(this);
     this.layers.units.sortableChildren = true;
     this.layers.forestUnitOutlines.sortableChildren = true;
     this._forestUnitOutlineGroups = new Map();
@@ -603,6 +605,7 @@ export class Renderer {
   resize(w, h, resolution = this.app.renderer.resolution) {
     if (Number.isFinite(resolution) && resolution > 0) this.app.renderer.resolution = resolution;
     this.app.renderer.resize(w, h);
+    configureOverlayBatching(this);
   }
 
   /**
@@ -810,7 +813,7 @@ export class Renderer {
     time("renderer.selectionHp", () => {
       if (PIXI.BufferUsage) {
         this._hpBatch ??= new HpBarBatch(PIXI, this.layers.hpBars);
-        this._hpBatch.active = this._hpBatch.canBatch(regularEntities);
+        this._hpBatch.active = this.layers.hpBars.rtsBatchEnabled && this._hpBatch.canBatch(regularEntities);
       }
       for (const e of regularEntities) {
         liveIds.add(e.id);

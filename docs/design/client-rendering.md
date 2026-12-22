@@ -309,6 +309,9 @@ entity-owned ground mark combines a translucent support-triangle imprint with da
 patches at the three feet; it never blinks and leaves the actual terrain visible. These
 marks follow normal building visibility/removal rather than persistent combat-decal history.
 Normal graphics, pending assets and failed assets retain the existing imperative tank trap.
+Contiguous tank trap contact graphics share a retained Pixi render group. A change of
+ground mark or loading state repacks that group. Intervening building shadows keep their
+original draw order, and removing the last pooled contact releases the group.
 
 The same preference selects the user-approved sixteen-direction Tank hull and connected
 turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
@@ -578,6 +581,11 @@ The root-to-crown normalization/provenance and user approval hashes live in
 coverage. The four upright cards plus top card approximate volume rather than exact painted leaves.
 
 
+The ordinary HP layer batches bar backgrounds, fills and dividers as instanced rectangles
+in pool insertion order, using the current map tint and bar positions. In scenes with Disciples,
+the layer keeps individual graphics so Dao effects stay interleaved with the bars. Above-fog
+bars keep their own layer and visibility rules.
+
 Within Pixi's fog-gated world, tree canopies and unit body/overlay/effect containers share
 back-to-front world-Y ordering; tree understory and shadows remain below them, while selection, HP and private carried-item rosettes,
 and fog remain above. Any received ordinary unit occupying concealment, or overlapping a foreground
@@ -754,7 +762,10 @@ stale dimensions. Countdown identity, recipient role, graphics preferences or ba
 still replace the incompatible preparation.
 The match host posts up to two frames to the worker, which still renders one at a time in FIFO
 order. This lets the worker start the next complete frame while the previous acknowledgment
-travels back. Only the oldest posted id may be acknowledged. If both slots are full the host
+travels back. For canvases above 2,073,600 physical pixels the host posts a single frame
+at a time to limit stalls under GPU load. These larger surfaces also use the ordinary Pixi
+graphics path for HP bars and tank trap contacts. Resize updates both choices without changing
+the requested resolution. Only the oldest posted id may be acknowledged. At capacity the host
 keeps one latest unsent frame. Only that unsent frame can be replaced by a newer submission,
 settling its id as `superseded`. Map Editor and fixed capture post only one frame at a time.
 Durable decal messages have an independent retained lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored

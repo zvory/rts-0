@@ -1,3 +1,4 @@
+import { configureOverlayBatching } from "../../client/src/renderer/frame_batching.js";
 import assert from 'node:assert/strict';
 import { _staticSlot } from '../../client/src/renderer/entities.js';
 import { _sweep } from '../../client/src/renderer/layers.js';
@@ -56,6 +57,18 @@ try {
   assert.equal(run.isRenderGroup, true);
   assert.deepEqual(run.children, [pool.get(1), pool.get(2)]);
   assert.deepEqual(last.children, [pool.get(3)]);
+  r.app = { renderer: { width: 2880, height: 1800 } };
+  r.layers.hpBars = new PIXI.Container();
+  configureOverlayBatching(r);
+  assert.equal(r.layers.hpBars.rtsBatchEnabled, false);
+  assert.equal(run.isRenderGroup, false);
+  assert.equal(last.isRenderGroup, false);
+  r.app.renderer = { width: 1920, height: 1080 };
+  configureOverlayBatching(r);
+  assert.equal(run.isRenderGroup, true);
+  assert.equal(last.isRenderGroup, true);
+  assert.equal(r.layers.hpBars.rtsBatchEnabled, true);
+  assert.deepEqual(layer.children, [run, divider, last]);
   run.renderGroup = { structureDidChange: false };
   draw(1);
   assert.equal(run.renderGroup.structureDidChange, false, 'unchanged patches keep their batch');
