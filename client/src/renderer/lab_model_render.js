@@ -4,7 +4,8 @@ import { KIND } from "../protocol.js";
 // whole silhouette: matching barrel length alone undersizes the carriage.
 // The rig still applies its own artillery and mortar multipliers separately.
 export const modelScale = Object.freeze({
-  [KIND.WORKER]: 0.98,
+  // Compare hair to boots against the Rifleman. The raised shovel can extend above the head.
+  [KIND.WORKER]: 0.94,
   [KIND.ANTI_TANK_GUN]: 1.01,
   [KIND.MORTAR_TEAM]: 1,
   [KIND.ARTILLERY]: 0.89,
