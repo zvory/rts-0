@@ -5,12 +5,11 @@
 //! collision resolution, and snapshot interest filtering.
 
 use crate::config;
-use crate::game::entity::EntityStore;
+use crate::game::entity::{Entity, EntityStore};
 
 /// A uniform grid index with 1-tile cells.
 ///
-/// Map sizes are at most ~96×96, so a dense Vec-of-Vecs (~9k cells) is cheap to clear and
-/// refill each tick. Each cell stores the ids of entities whose center falls on that tile.
+/// Each cell stores the ids of entities whose center falls on that tile.
 #[derive(Debug, Clone, Default)]
 pub struct SpatialIndex {
     width: u32,
@@ -18,28 +17,66 @@ pub struct SpatialIndex {
     cells: Vec<Vec<u32>>,
 }
 
+/// Scratch grid for repeated passes over the same sorted subset. A full map can
+/// contain tens of thousands of cells even when only a few hundred units move.
+pub(super) struct SpatialScratch {
+    index: SpatialIndex,
+    occupied: Vec<usize>,
+}
+
+impl SpatialScratch {
+    pub(super) fn new(width: u32, height: u32) -> Self {
+        Self {
+            index: SpatialIndex::empty(width, height),
+            occupied: Vec::new(),
+        }
+    }
+
+    pub(super) fn rebuild(&mut self, entities: &EntityStore, sorted_ids: &[u32]) -> &SpatialIndex {
+        for idx in self.occupied.drain(..) {
+            self.index.cells[idx].clear();
+        }
+        for entity in sorted_ids.iter().filter_map(|&id| entities.get(id)) {
+            if let Some(idx) = self.index.cell_for(entity) {
+                let cell = &mut self.index.cells[idx];
+                if cell.is_empty() {
+                    self.occupied.push(idx);
+                }
+                cell.push(entity.id);
+            }
+        }
+        &self.index
+    }
+}
+
 impl SpatialIndex {
+    fn empty(width: u32, height: u32) -> Self {
+        Self {
+            width,
+            height,
+            cells: vec![Vec::new(); width.saturating_mul(height) as usize],
+        }
+    }
+
+    fn cell_for(&self, e: &Entity) -> Option<usize> {
+        let tx = (e.pos_x() / config::TILE_SIZE as f32).floor() as i32;
+        let ty = (e.pos_y() / config::TILE_SIZE as f32).floor() as i32;
+        if tx < 0 || ty < 0 || tx >= self.width as i32 || ty >= self.height as i32 {
+            return None;
+        }
+        Some((ty as u32 * self.width + tx as u32) as usize)
+    }
+
     /// Build a fresh index from all live entities.
     pub fn build(entities: &EntityStore, map_width: u32, map_height: u32) -> Self {
-        let cell_count = map_width.saturating_mul(map_height) as usize;
-        let mut cells = vec![Vec::new(); cell_count];
+        let mut index = Self::empty(map_width, map_height);
+        // EntityStore::iter already yields ascending ids, including within each cell.
         for e in entities.iter() {
-            let tx = (e.pos_x() / config::TILE_SIZE as f32).floor() as i32;
-            let ty = (e.pos_y() / config::TILE_SIZE as f32).floor() as i32;
-            if tx < 0 || ty < 0 || tx >= map_width as i32 || ty >= map_height as i32 {
-                continue;
+            if let Some(idx) = index.cell_for(e) {
+                index.cells[idx].push(e.id);
             }
-            let idx = (ty as u32 * map_width + tx as u32) as usize;
-            cells[idx].push(e.id);
         }
-        for cell in &mut cells {
-            cell.sort_unstable();
-        }
-        SpatialIndex {
-            width: map_width,
-            height: map_height,
-            cells,
-        }
+        index
     }
 
     /// Iterate all entity ids whose tile center lies within the inclusive tile rectangle.
@@ -113,5 +150,47 @@ impl Iterator for RectIter<'_> {
                 self.y += 1;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::entity::EntityKind;
+
+    #[test]
+    fn repeated_subset_rebuilds_match_filtered_full_cells_in_order() {
+        let mut entities = EntityStore::new();
+        let tile = config::TILE_SIZE as f32;
+        let ids: Vec<_> = (0..36)
+            .map(|_| {
+                entities
+                    .spawn_unit(1, EntityKind::Rifleman, tile, tile)
+                    .unwrap()
+            })
+            .collect();
+        let selected: Vec<_> = ids.iter().copied().filter(|id| id % 3 != 0).collect();
+        let mut scratch = SpatialScratch::new(8, 7);
+        for pass in 0..8 {
+            // Alternate a dense group with scattered units, revisiting emptied
+            // cells and moving through exact tile boundaries.
+            for &id in &ids {
+                let x = (id * pass % 8) as f32 * tile;
+                let y = (id * pass % 7) as f32 * tile;
+                entities.get_mut(id).unwrap().set_position(x, y);
+            }
+            let full = SpatialIndex::build(&entities, 8, 7);
+            let rebuilt = scratch.rebuild(&entities, &selected);
+            for (original, subset) in full.cells.iter().zip(&rebuilt.cells) {
+                assert!(original.windows(2).all(|pair| pair[0] < pair[1]));
+                let expected: Vec<_> = original
+                    .iter()
+                    .copied()
+                    .filter(|id| selected.contains(id))
+                    .collect();
+                assert_eq!(subset, &expected, "pass {pass}");
+            }
+        }
+        assert_eq!(scratch.rebuild(&entities, &[]).all_ids().count(), 0);
     }
 }
