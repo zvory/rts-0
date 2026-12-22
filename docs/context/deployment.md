@@ -2,14 +2,14 @@
 
 Use when changing server bind/config, the build pipeline, or the input-hardening surface.
 
-## Read first
-- [docs/design/hardening.md](../design/hardening.md) — full hardening section
+## Relevant sections
+- [docs/design/hardening.md](../design/hardening.md) — input limits and server bind
 - [docs/design/client-stress-tests.md](../design/client-stress-tests.md) — bounded report ingestion
   and the `RTS_RECORD_STRESS_TESTS` persistence gate
 
 ## Run / build
 ```bash
-cd server && cargo run            # serves client + /ws on RTS_ADDR; open the printed URL
+cd server && cargo run            # serves client + /ws on RTS_ADDR
 cd server && cargo run --release  # fast build
 cd server && cargo build && cargo clippy
 node scripts/check-wiki.mjs       # wiki routes, player wiki generator, stats, catalog parity

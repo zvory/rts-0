@@ -3,8 +3,8 @@
 Use when changing match-history schema, persistence, the `/api/matches` endpoint, the recording
 scope, or the lobby front-page table.
 
-## Read first
-- [docs/design/match-history.md](../design/match-history.md) — full design source of truth
+## Relevant sections
+- [docs/design/match-history.md](../design/match-history.md) — consult the relevant persistence, replay or API contract
 
 ## Code seams
 - `server/src/db.rs` — pool, migrations, `record_match`, `recent_matches`,

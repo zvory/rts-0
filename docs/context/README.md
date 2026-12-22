@@ -12,7 +12,8 @@ then refresh the capsule's section list if structure changed.
 | Simulation, tick, services, AI, self-play harness   | [server-sim.md](server-sim.md)         |
 | Plain-language server architecture walkthrough      | [../design/server-architecture-walkthrough.md](../design/server-architecture-walkthrough.md) |
 | Rendering, camera/projection, input, HUD, teardown  | [client-ui.md](client-ui.md)           |
-| Client renderer performance, prior wins, and dead ends | [client-ui.md](client-ui.md)        |
+| Renderer profiling, prior results, pixel parity     | [Renderer performance](../renderer-performance.md) |
+| Captures, live AI demos, preview links and cleanup  | [Visual delivery](../visual-delivery.md) |
 | Wire messages, snapshot shape, fog filtering        | [protocol.md](protocol.md)             |
 | Costs, supply, sight, unit/building stats           | [balance.md](balance.md)               |
 | Node integration tests, regression, client smoke    | [testing.md](testing.md)               |
@@ -22,8 +23,9 @@ then refresh the capsule's section list if structure changed.
 | Multi-phase or phased implementation planning       | [planning.md](planning.md)             |
 | Hotspot analysis methodology and group tracking     | [../hotspot-analysis.md](../hotspot-analysis.md) |
 
-Read the relevant design doc only when changing cross-file contracts (protocol ⇄ client,
-`Game` API, balance mirror, fog rules). Otherwise, the capsule + the code is enough.
+Treat each capsule's references as a lookup list. Use the capsule and code for ordinary work.
+For cross-file changes, read and update the matching contract sections (protocol, `Game` API,
+balance mirror, fog or hardening). Follow task-specific workflows before acting.
 
 Do not commit maps created only to test or preview a change unless the user explicitly asks.
 

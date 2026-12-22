@@ -1,18 +1,14 @@
 # Capsule: client UI
 
-Rendering, input, HUD and lobby.
+## Look up by task
 
-## Read first
-- [Building art](../design/building-sprite-generation.md).
-- Sprites: [cardinal seed](../design/unit-sprite-generation.md), [models](../design/unit-pose-guides.md).
-- [Architecture](../design/architecture.md) — client section
-- [docs/design/client-ui.md](../design/client-ui.md) — contracts in §4.1 and Pixi
-  behavior in §4.2, Cultivator items/Cosmic Energy, and Client version guard
-- [Rendering](../design/client-rendering.md), including [Observation Post](../design/client-rendering.md#observation-post)
-- [Benchmarks](../design/client-stress-tests.md)
-- [Performance lessons](../client-performance-optimization-lessons.md) —
-  measured wins, rejected experiments, rig counts and analytical mistakes
-
+| Area | Relevant sections |
+| --- | --- |
+| [Client](../design/client-ui.md) | APIs §4.1, Pixi §4.2, imports §4.3, launch §4.4 |
+| [Rendering](../design/client-rendering.md) | Camera §2, selection §3, frames §4, worker §4.1 |
+| Sprite generation | [Units](../design/unit-sprite-generation.md), [poses](../design/unit-pose-guides.md) or [buildings](../design/building-sprite-generation.md) |
+| Optimization | [Profiling and parity](../renderer-performance.md) |
+| Capture | [Interact](../interact-cli.md#capture-workflow) |
 
 ## Map
 - `app-shell`: `main.js`, `app.js`, `match*.js`, launch/Interact bridges, diagnostics,
@@ -28,7 +24,7 @@ Rendering, input, HUD and lobby.
 - `platform`: bootstrap, audio, alerts, fog, camera, prediction settings, and reports.
 
 ## Invariants
-- **Pixi worker only.** `pixi_render_worker.js` imports v8.19.0; main thread never constructs Pixi.
+- **Pixi worker only.** `pixi_render_worker.js` imports the URL pinned in `worker_environment.js`. Keep Pixi off the main thread.
 - **Architecture.** Run `node scripts/check-client-architecture.mjs` after changes.
 - **Cross-area imports are constrained.** `protocol.js` and `config.js` are shared mirrors,
   same-area imports are allowed, and `app-shell` may compose other areas. Non-shell cross-area
@@ -71,6 +67,6 @@ Rendering, input, HUD and lobby.
 - Verify selector rules with `node tests/select-suites.mjs --verify`.
 
 ## Related capsules
-- Adding/changing a wire field → [protocol.md](protocol.md) and update `server/src/protocol.rs`.
+- Adding/changing a wire field → [protocol.md](protocol.md) and update the wire mirrors.
 - Changing a number players see, such as cost, sight, or size → [balance.md](balance.md).
 - Touching sim/lobby behavior behind a UI flow → [server-sim.md](server-sim.md).
