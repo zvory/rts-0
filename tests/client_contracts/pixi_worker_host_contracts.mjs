@@ -33,12 +33,13 @@ async function queueAndLifecycleContracts() {
   const second = adapter.render(frame2);
   const third = adapter.render(frame3);
 
-  assert((await second.settled).status === PRESENTATION_OUTCOME.SUPERSEDED,
-    "one in-flight plus one latest pending frame supersedes the replaced pending id");
-  assert(worker.frameMessages().map((message) => message.payload.frame.frameId).join(",") === "1",
-    "the worker receives only the in-flight frame while the latest frame remains bounded on main");
-  adapter.resize(800, 600);
+  const fourth = adapter.render(assemble(assembler, 4));
   assert((await third.settled).status === PRESENTATION_OUTCOME.SUPERSEDED,
+    "a newer frame replaces only the unsent frame");
+  assert(worker.frameMessages().map((message) => message.payload.frame.frameId).join(",") === "1,2",
+    "the worker receives two frames with one latest frame waiting on main");
+  adapter.resize(800, 600);
+  assert((await fourth.settled).status === PRESENTATION_OUTCOME.SUPERSEDED,
     "resize discards an ordinary pre-resize pending frame and its selection metadata");
   assert(!worker.messages.some((message) => message.type === "resize"),
     "resize waits behind the in-flight frame so it cannot clear a frame before its acknowledgment commits");
@@ -50,13 +51,19 @@ async function queueAndLifecycleContracts() {
   } });
   assert((await first.settled).status === PRESENTATION_OUTCOME.PRESENTED,
     "the exact in-flight frame id settles as presented");
+  assert(!worker.messages.some((message) => message.type === "resize")
+      && adapter.diagnostics().inFlightFrameId === frame2.frameId,
+    "the next posted frame remains ahead of the resize barrier");
+  worker.present(frame2);
+  assert((await second.settled).status === PRESENTATION_OUTCOME.PRESENTED,
+    "resize drains both posted frames");
   assert(worker.messages.at(-1).type === "resize", "deferred resize follows the in-flight acknowledgment");
   const resize = worker.messages.at(-1).payload;
   assert(resize.widthCssPx === 800 && resize.heightCssPx === 600 && resize.dpr === 1,
     "resize carries CSS dimensions, DPR, generation, and the last committed frame id");
 
-  const frame4 = assemble(assembler, 4);
-  const afterResize = adapter.render(frame4);
+  const frame5 = assemble(assembler, 5);
+  const afterResize = adapter.render(frame5);
   assert(worker.messages.findLastIndex((message) => message.type === "resize")
       < worker.messages.findLastIndex((message) => message.type === "frame"),
     "the first post-resize frame is ordered after the resize barrier");
@@ -64,14 +71,14 @@ async function queueAndLifecycleContracts() {
     adapter.readPresentedPixels(frame1.frameId),
     "a framebuffer read is rejected while a newer frame is rendering",
   );
-  worker.present(frame4);
+  worker.present(frame5);
   assert((await afterResize.settled).status === PRESENTATION_OUTCOME.PRESENTED,
     "the first post-resize frame presents against the resized canvas");
-  assert(adapter.diagnostics().completed === 2 && adapter.diagnostics().superseded === 2,
+  assert(adapter.diagnostics().completed === 3 && adapter.diagnostics().superseded === 2,
     "worker diagnostics distinguish completed presentations from superseded submissions");
   assert(adapter.diagnostics().clonedBytes > 0,
     "worker diagnostics count transferable bytes before postMessage detaches their buffers");
-  assert(adapter.diagnostics().displayAgeMs.samples === 2 && adapter.diagnostics().queueAgeMs.samples === 2,
+  assert(adapter.diagnostics().displayAgeMs.samples === 3 && adapter.diagnostics().queueAgeMs.samples === 3,
     "worker diagnostics retain queue and compositor-observed display ages");
   assert(adapter.diagnostics().gpuShadowTiming?.groups?.[0]?.label === "renderer.unitShadows.mask",
     "opt-in worker GPU timing reaches the public diagnostic snapshot");
@@ -85,29 +92,29 @@ async function queueAndLifecycleContracts() {
     "host diagnostic reset also resets bounded worker GPU queries");
 
   adapter.enterFixedCapture();
-  const frame5 = assemble(assembler, 5);
-  const captureSubmission = adapter.render(frame5);
+  const frame6 = assemble(assembler, 6);
+  const captureSubmission = adapter.render(frame6);
   assert(worker.frameMessages().at(-1).payload.capturePixels === true,
     "fixed capture marks the exact submitted frame for same-task framebuffer readback");
-  worker.present(frame5, { rgba: new Uint8Array([1, 2, 3, 255]).buffer, width: 1, height: 1 });
+  worker.present(frame6, { rgba: new Uint8Array([1, 2, 3, 255]).buffer, width: 1, height: 1 });
   assert((await captureSubmission.settled).status === PRESENTATION_OUTCOME.PRESENTED,
     "fixed capture waits for its exact presented acknowledgment");
-  const pixels = await adapter.readPresentedPixels(frame5.frameId);
+  const pixels = await adapter.readPresentedPixels(frame6.frameId);
   assert(pixels.width === 1 && pixels.height === 1 && pixels.rgba.join(",") === "1,2,3,255",
     "fixed capture returns pixels read in the worker presentation task for the matching frame");
   adapter.exitFixedCapture();
 
-  const frame6 = assemble(assembler, 6);
-  const nextCapture = adapter.render(frame6);
-  worker.present(frame6);
+  const frame7 = assemble(assembler, 7);
+  const nextCapture = adapter.render(frame7);
+  worker.present(frame7);
   assert((await nextCapture.settled).status === PRESENTATION_OUTCOME.PRESENTED);
   const controller = new AbortController();
-  const abandonedPixels = adapter.readPresentedPixels(frame6.frameId, { signal: controller.signal });
+  const abandonedPixels = adapter.readPresentedPixels(frame7.frameId, { signal: controller.signal });
   const captureRequest = worker.messages.at(-1).payload;
   controller.abort(new Error("planned framebuffer deadline"));
   await assertRejects(abandonedPixels, "an aborted framebuffer read rejects instead of retaining an unbounded worker deferred");
-  worker.emit(response(RENDER_WORKER_RESPONSE.PRESENTED, frame6.generation, {
-    frameId: frame6.frameId,
+  worker.emit(response(RENDER_WORKER_RESPONSE.PRESENTED, frame7.generation, {
+    frameId: frame7.frameId,
     captureId: captureRequest.captureId,
     rgba: new Uint8Array([1, 2, 3, 255]).buffer,
     width: 1,
@@ -139,15 +146,49 @@ async function independentTankRecoilContracts() {
   adapter.destroy();
 }
 
+async function pipelineContracts() {
+  const { adapter, worker, assembler } = createFixture();
+  const frames = Array.from({ length: 8 }, (_, i) => assemble(assembler, i + 1));
+  const submit = i => adapter.render(frames[i]).settled;
+  const sent = () => worker.frameMessages().map(m => m.payload.frame.frameId).join(",");
+  const a = submit(0), b = submit(1), c = submit(2);
+  adapter._control.reset();
+  assert(adapter.diagnostics().carriedInFlight === 3, "reset counts posted and unsent jobs");
+  worker.present(frames[0]);
+  await a;
+  assert(sent() === "1,2,3", "oldest acknowledgment frees exactly one slot");
+  const discarded = submit(3);
+  adapter.enterFixedCapture();
+  assert((await discarded).status === PRESENTATION_OUTCOME.SUPERSEDED, "capture discards unsent live work");
+  const capture = submit(4);
+  worker.present(frames[1]);
+  await b;
+  assert(sent() === "1,2,3", "capture waits for all posted live frames");
+  worker.present(frames[2]);
+  await c;
+  assert(sent() === "1,2,3,5" && worker.frameMessages().at(-1).payload.capturePixels
+      && adapter.diagnostics().carriedInFlight === 0, "capture starts after live work drains");
+  worker.present(frames[4]);
+  await capture;
+  adapter.exitFixedCapture();
+  const last = [submit(5), submit(6), submit(7)];
+  assert(sent() === "1,2,3,5,6,7", "live pipelining resumes after capture");
+  adapter.destroy();
+  assert((await Promise.all(last)).every(x => x.status === PRESENTATION_OUTCOME.DESTROYED),
+    "teardown settles both posted jobs and the unsent job");
+}
+
 async function generationAndFatalContracts() {
   const fixture = createFixture();
   const { adapter, worker, root, assembler } = fixture;
   const oldFrame = assemble(assembler, 1);
   const old = adapter.render(oldFrame);
+  const oldNext = adapter.render(assemble(assembler, 2));
   assembler.reset({ map: fixture.map, generation: 2 });
   const freshFrame = assemble(assembler, 2);
   const fresh = adapter.render(freshFrame);
-  assert((await old.settled).status === PRESENTATION_OUTCOME.SUPERSEDED,
+  assert((await old.settled).status === PRESENTATION_OUTCOME.SUPERSEDED
+      && (await oldNext.settled).status === PRESENTATION_OUTCOME.SUPERSEDED,
     "generation reset discards all old in-flight presentation metadata");
   worker.present(oldFrame);
   assert(adapter.diagnostics().staleResponses === 1 && adapter.diagnostics().failed === 0,
@@ -158,11 +199,13 @@ async function generationAndFatalContracts() {
 
   const fatalFrame = assemble(assembler, 3);
   const fatal = adapter.render(fatalFrame);
+  const outOfOrder = assemble(assembler, 4);
+  const next = adapter.render(outOfOrder);
   const priorConsoleError = console.error;
   try {
     console.error = () => {};
     worker.emit(response(RENDER_WORKER_RESPONSE.PRESENTED, 2, {
-      frameId: fatalFrame.frameId + 99,
+      frameId: outOfOrder.frameId,
       workerUpdateMs: 1,
       workerPresentMs: 1,
       queueAgeMs: 1,
@@ -171,7 +214,8 @@ async function generationAndFatalContracts() {
   } finally {
     console.error = priorConsoleError;
   }
-  assert((await fatal.settled).status === PRESENTATION_OUTCOME.FAILED,
+  assert((await fatal.settled).status === PRESENTATION_OUTCOME.FAILED
+      && (await next.settled).status === PRESENTATION_OUTCOME.FAILED,
     "an out-of-order current-generation acknowledgment fails the renderer boundedly");
   assert(adapter.diagnostics().failed === 1 && worker.terminated === 1,
     "fatal protocol failure tears down the worker and records one failed renderer lifecycle");
@@ -332,7 +376,7 @@ async function measurementBoundaryContracts() {
     await first.settled;
     const dispatchedSecond = worker.frameMessages().at(-1);
     assert(dispatchedSecond.payload.submittedAtMs === 1015,
-      "a pending frame keeps its host-acceptance timestamp through later packet construction and dispatch");
+      "a second posted frame keeps its host-acceptance timestamp");
     now = 75;
     worker.present(frame2);
     await second.settled;
@@ -359,7 +403,7 @@ async function measurementBoundaryContracts() {
       && boundaryStats.carriedInFlight === 1 && boundaryStats.clonedBytes === 0
       && boundaryStats.mainSubmitMs.samples === 0
       && boundaryFixture.worker.frameMessages().at(-1).payload.frame.frameId === pendingBoundaryFrame.frameId,
-    "a pre-reset pending frame dispatches normally but remains outside new-window diagnostics");
+    "a pre-reset second frame advances normally but remains outside new-window diagnostics");
     boundaryFixture.worker.present(pendingBoundaryFrame);
     await pendingCarried.settled;
     boundaryStats = boundaryFixture.adapter.diagnostics();
@@ -556,6 +600,7 @@ try {
     adapter.destroy();
   }
   await queueAndLifecycleContracts();
+  await pipelineContracts();
   await independentTankRecoilContracts();
   await generationAndFatalContracts();
   await decalResetContracts();

@@ -588,8 +588,7 @@ a hidden enemy.
 one monotonic ground-decal revision, assembles one frame, and calls `renderer.render(frame)`.
 The local uncapped performance controller may temporarily cancel Match's rAF and call that same live
 path directly; it does not use fixed capture, skip recurring systems, or retain stale presentation
-state. Its completion-paced producer is bounded to the worker host's one active plus one pending
-frame and restores exactly one rAF callback after draining.
+state. Its completion-paced producer keeps at most two submissions outstanding and restores exactly one rAF callback after draining.
 `PresentationCoordinator` owns the pending metadata for every accepted generation/frame id and is
 the only consumer of renderer lifecycle outcomes. A submission exposes an independent `retained`
 promise plus one terminal `presented`, `superseded`, `failed`, or `destroyed` promise. `retained`
@@ -747,14 +746,17 @@ same renderer, surface and worker, including initial minimap portraits and the f
 Repeated resizes cancel older upgrades without destroying the retained renderer or acknowledging
 stale dimensions. Countdown identity, recipient role, graphics preferences or backend changes
 still replace the incompatible preparation.
-It admits one in-flight frame plus one latest pending frame. Replacing the pending
-frame settles its exact id as `superseded`; durable decal messages have an independent retained
-lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
+The match host posts up to two frames to the worker, which still renders one at a time in FIFO
+order. This lets the worker start the next complete frame while the previous acknowledgment
+travels back. Only the oldest posted id may be acknowledged. If both slots are full the host
+keeps one latest unsent frame. Only that unsent frame can be replaced by a newer submission,
+settling its id as `superseded`. Map Editor and fixed capture post only one frame at a time.
+Durable decal messages have an independent retained lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
 `SelectionSceneV1`. Fixed capture cancels ordinary pending work, waits for its exact frame, and
 reads decoded RGBA from that same worker render task. Readback uses WebGL drawing-buffer
 dimensions for allocation, row stride and response metadata; Pixi screen sizes can retain
-fractional rounding error at non-integer display scales and are not pixel dimensions. Resize is held behind an in-flight frame and
-ordered before the next frame; reset and idempotent destroy discard every pending frame, selection,
+fractional rounding error at non-integer display scales and are not pixel dimensions. Resize waits for all posted
+frames and precedes the next dispatch; reset and idempotent destroy discard every pending frame, selection,
 decal, capture, and resize record. Live, replay, spectator, Lab, stress, fixed capture, and Map
 Editor all use this same worker host. There is no Pixi flag, synchronous canvas, hidden renderer,
 WebGPU probe, or fallback renderer.

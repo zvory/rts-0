@@ -42,7 +42,7 @@ acknowledged-presented-frame selection publication now used by Pixi.
 
 Worker-host lifecycle/message contracts, route browser checks, the architecture ratchet, independent
 main/worker CPU profiles, the canonical Hellhole stream, and deterministic decoded-RGBA samples
-proved the atomic Pixi cutover. The host bounds work to one in-flight plus one latest pending frame,
+proved the atomic Pixi cutover. The host bounds match work to two posted frames and one latest unsent frame,
 keeps decals independently durable, publishes selection only for the acknowledged frame, orders
 resize/reset/teardown, and reads fixed-capture pixels in the presenting worker task.
 

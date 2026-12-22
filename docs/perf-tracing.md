@@ -46,7 +46,9 @@ They report submitted, dispatched, retained, completed/presented, superseded, fa
 stale-response counts; bounded cloned bytes; in-flight/pending/capture state; the acknowledged frame
 id and WebGL backend identity; and main-submit, queue-age, compositor-observed display-age,
 worker-update, and worker-present distributions. Superseded submissions are not presentations.
-The queue is intentionally bounded to one in-flight and one latest pending frame.
+The match queue allows two posted frames and one replaceable unsent frame. In-flight diagnostics
+identify the oldest posted frame. Pending diagnostics identify the latest unsent frame if present,
+otherwise the second posted frame. Map Editor and fixed capture serialize dispatch.
 
 Shape context is intentionally bounded: entity counts, selected count, remembered building count,
 visible tile count, viewport/canvas size, device pixel ratio, match mode, local harness workload id,
