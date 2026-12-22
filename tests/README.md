@@ -15,9 +15,10 @@ verification for the files or contracts you changed, then rely on that aggregate
 The CI changed-file classifier keeps docs-only PRs and post-merge `main` pushes cheap, and lets
 conservative client-only PRs and pushes skip Rust nextest, lint, and Rust architecture work
 while still running server-build, live Node, and browser coverage. Contract-adjacent client files
-fall back to the full gate. The CI
-Rust/architecture job installs `cargo-nextest` and invokes `tests/run-all.sh --only-rust`, so the
-required Rust path is the same nextest-backed runner developers use locally.
+fall back to the full gate. CI runs policy and lint via `--only-rust-checks` and two complementary
+`--only-nextest` shards. With `RTS_NEXTEST_ARCHIVE` set, each shard uses an exact compiled
+archive or creates one and checks inventory parity. Leave the variable unset for ordinary
+local runs. See [PR CI contract](../docs/design/testing.md#12-pr-ci-contract).
 Run `./scripts/install-hooks.sh` once per
 checkout to install the tracked hooks locally; those hooks run cheap staged-diff checks and
 `node scripts/check-docs-health.mjs` instead of the full suite. Normal `main` updates go through
@@ -59,7 +60,7 @@ path prints the Cargo target dir, Rust version, cargo version, cargo-nextest ver
 per-test status/slow-test output, and the final command-level timing summary. In CI, the Rust job
 also prints the Cargo cache exact-hit result from Actions, shell timing details for the Rust
 top-level suites, and a slowest-testcase summary from nextest's JUnit XML. It also uploads
-`server/target/nextest/default/junit.xml` as the `nextest-junit` artifact with 7-day retention when
+`server/target/nextest/default/junit.xml` as a `nextest-junit-<shard>` artifact with 7-day retention when
 the Rust lane runs. Use that plus the target dir to decide whether time is going into rebuilds, then
 use nextest's slow-test output and the JUnit summary to narrow test runtime.
 

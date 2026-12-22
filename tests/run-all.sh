@@ -35,6 +35,7 @@
 #   RTS_NODE_DEPS_CACHE_DIR=/tmp/rts-node-deps tests/run-all.sh
 #   RTS_RUN_TRI_STATE_BROWSER=1 tests/run-all.sh  # env-form local opt-in for tri-state browser scenarios
 #   RTS_RUN_WASM_TRI_STATE=0 tests/run-all.sh     # skip WASM-backed tri-state groups even when assets exist
+#   RTS_NEXTEST_ARCHIVE=/path/tests.tar.zst tests/run-all.sh --only-nextest  # build or use an exact CI archive
 #   RTS_NEXTEST_PARTITION=slice:1/2 tests/run-all.sh --only-nextest  # run one nextest shard
 #   RTS_RUN_MEDIA_TESTS=0 tests/run-all.sh  # skip real media/tool integration suites
 #   CHROME=/path/to/chrome tests/run-all.sh
@@ -465,9 +466,13 @@ EOF
   fi
   local args=(
     --config-file "$REPO_ROOT/.config/nextest.toml"
-    --manifest-path "$SERVER_DIR/Cargo.toml"
     --profile default
   )
+  if [ -n "${RTS_NEXTEST_ARCHIVE:-}" ]; then
+    args+=(--archive-file "$RTS_NEXTEST_ARCHIVE" --workspace-remap "$SERVER_DIR")
+  else
+    args+=(--manifest-path "$SERVER_DIR/Cargo.toml")
+  fi
   if [ -n "${RTS_NEXTEST_PARTITION:-}" ]; then
     args+=(--partition "$RTS_NEXTEST_PARTITION")
   fi
@@ -505,6 +510,16 @@ print_nextest_junit_summary() {
 
 run_nextest_tests_bg() {
   local name
+  if [ -n "${RTS_NEXTEST_ARCHIVE:-}" ]; then
+    if [ -f "$RTS_NEXTEST_ARCHIVE" ]; then
+      record_timing "Rust nextest archive (exact hit)" 0 "SKIP"
+    else
+      local failures=${#FAILED[@]}
+      run_suite "Rust nextest archive build and inventory parity" \
+        node "$SCRIPT_DIR/nextest_archive.mjs" "$RTS_NEXTEST_ARCHIVE"
+      [ "${#FAILED[@]}" -eq "$failures" ] || return 1
+    fi
+  fi
   if [ "$RUN_FULL_AI" = "1" ]; then
     name="Rust nextest full AI-enabled tests (RTS_FULL_AI_TESTS=1)"
   else
