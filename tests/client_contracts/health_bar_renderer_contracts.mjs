@@ -118,8 +118,8 @@ try {
   );
 
   // Cultivator health/Insight geometry stays independent of world-center item overlays.
-  for (const kind of [KIND.WARRIOR, KIND.WIND_ADEPT, KIND.WAR_ADEPT, KIND.MAGIC_ADEPT]) {
-    const unit = { kind, x: 100, y: 120, hp: 100, maxHp: 150, insight: 30 };
+  for (const [kind, dao] of [[KIND.WIND_ADEPT,"wind"], [KIND.WAR_ADEPT,"war"], [KIND.MAGIC_ADEPT,"magic"]]) {
+    const unit = { kind, dao, x: 100, y: 120, hp: 100, maxHp: 150, insight: 30 };
     const b = makeBar();
     _hpBar.call({}, b, unit);
     const rects = b.rtsInsight.calls.filter((call) => call[0] === "drawRect");
@@ -261,8 +261,8 @@ try {
       ["drawPolygon", "drawCircle", "moveTo", "lineTo"].includes(call[0]));
     assert(iconDrawing.length === 0, "Dao silhouettes replace all legacy glyphs");
     const rects = discipleBar.rtsInsight.calls.filter((call) => call[0] === "drawRect");
-    assert(rects.at(-1)[3] === (rects.at(-2)[3] - 2) * (dao ? 30 / 200 : 30 / 60),
-      "30 insight fills half the Novice cap or 15% of the Adept cap");
+    if (dao) assert(rects.at(-1)[3] === (rects.at(-2)[3] - 2) * (30 / 200), "Adept insight uses the 200 cap");
+    else assert(!rects.length, "Novices have no insight bar");
   }
   assert(discipleBar.children.length === 6 && discipleBar.children[0] === discipleBar.rtsRadiance,
     "Disciple overlays are allocated once with radiance behind the health bar");

@@ -170,6 +170,8 @@ pub(crate) struct PlayerState {
     pub(crate) oil: u32,
     #[serde(default)]
     pub(crate) cosmic_energy: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) adept_respawn: Option<services::adepts::Respawn>,
     /// Supply currently consumed by living + in-production units.
     pub(crate) supply_used: u32,
     pub(crate) is_ai: bool,

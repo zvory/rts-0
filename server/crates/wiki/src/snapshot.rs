@@ -898,7 +898,7 @@ mod tests {
             );
         }
         // spot checks against the compiled code
-        assert_eq!(found["TOURNAMENT_DURATION_TICKS"], 150.0);
+        assert_eq!(found["ADEPT_UNLOCK_ENERGY"], 100.0);
         let (n, d) = balance::disciple_insight_ratio(EntityKind::WarAdept, EntityKind::Tank);
         assert_eq!(
             found["DISCIPLE_INSIGHT_PER_HP_WAR_TANKS"],
@@ -963,23 +963,19 @@ mod tests {
         );
     }
 
-    /// Dao research is listed at the price the sim charges for the first Dao, with the later tiers.
     #[test]
-    fn dao_research_lists_its_price_tiers() {
+    fn retired_dao_research_is_absent() {
         let research = upgrades(&client_text::read("", &HashMap::new()));
-        let dao = research
-            .as_array()
-            .and_then(|r| {
-                r.iter()
-                    .find(|u| u["id"] == UpgradeKind::DaoWind.stable_id())
-            })
-            .expect("Dao of Wind");
-        let (steel, oil, ticks) = balance::dao_research_tier(0);
-        assert_eq!(dao["steel"], json!(steel));
-        assert_eq!(dao["oil"], json!(oil));
-        assert_eq!(dao["researchTicks"], json!(ticks));
-        let tiers = dao["priceTiers"].as_array().expect("tiers");
-        assert_eq!(tiers.len(), 3);
-        assert!(tiers[2]["steel"].as_u64() > tiers[0]["steel"].as_u64());
+        let rows = research.as_array().unwrap();
+        assert!(rows
+            .iter()
+            .any(|u| u["id"] == UpgradeKind::TechniqueCharge.stable_id()));
+        for retired in [
+            UpgradeKind::DaoWind,
+            UpgradeKind::DaoOfHeaviness,
+            UpgradeKind::DaoOfMagic,
+        ] {
+            assert!(!rows.iter().any(|u| u["id"] == retired.stable_id()));
+        }
     }
 }

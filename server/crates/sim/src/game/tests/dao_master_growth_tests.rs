@@ -61,7 +61,7 @@ fn dao_master_keeps_corner_waypoint_that_only_an_adept_can_skip() {
 }
 
 #[test]
-fn dao_master_growth_near_portal_repositions_without_losing_orders_or_reload() {
+fn capped_adept_near_portal_does_not_promote_or_heal() {
     for ability in [
         AbilityKind::EvolveWind,
         AbilityKind::EvolveWar,
@@ -89,8 +89,9 @@ fn dao_master_growth_near_portal_repositions_without_losing_orders_or_reload() {
         unit.set_attack_cd(30);
         game.tick();
         let unit = game.state.entities.get(id).unwrap();
-        assert!(unit.dao_master);
-        assert_eq!(unit.hp, unit.max_hp);
+        assert!(!unit.dao_master);
+        assert_eq!(unit.insight, 200);
+        assert_eq!(unit.hp, 1);
         assert_eq!(unit.attack_cd(), 29);
         assert!(matches!(unit.order(), Order::HoldPosition));
         assert!(unit.pos_x() > 640.0 + unit.radius());
@@ -132,6 +133,7 @@ fn dao_master_movement_and_collision_do_not_push_body_inside_portal() {
     unit.insight = 60;
     unit.evolve_dao(AbilityKind::EvolveWind);
     unit.insight = 200;
+    unit.advance_dao_master();
     game.tick();
     game.enqueue(
         1,
@@ -183,6 +185,11 @@ fn dao_master_dash_and_return_reject_adept_sized_building_clearance() {
         .spawn_unit(1, EntityKind::WindAdept, 800.0, 600.0)
         .unwrap();
     game.state.entities.get_mut(id).unwrap().insight = 200;
+    game.state
+        .entities
+        .get_mut(id)
+        .unwrap()
+        .advance_dao_master();
     game.tick();
     let landing = crate::game::hero_abilities::ekat_dash_destination(
         &game.state.map,
@@ -218,6 +225,11 @@ fn dao_master_lab_moves_reject_adept_clearance_atomically() {
         .spawn_unit(1, EntityKind::WindAdept, 800.0, 600.0)
         .unwrap();
     game.state.entities.get_mut(id).unwrap().insight = 200;
+    game.state
+        .entities
+        .get_mut(id)
+        .unwrap()
+        .advance_dao_master();
     game.tick();
     let movement = LabMoveEntity {
         entity_id: id,

@@ -283,9 +283,7 @@ fn cultivators_catalog_trains_warriors_from_portals() {
             EntityKind::ResourceDepot,
             EntityKind::PumpJack,
             EntityKind::Portal,
-            EntityKind::ThreeDaoPavilion,
             EntityKind::TechniqueLibrary,
-            EntityKind::TournamentGrounds,
             EntityKind::Shop
         ]
     );
@@ -300,21 +298,21 @@ fn cultivators_catalog_trains_warriors_from_portals() {
     assert!(catalog.trainable_units(EntityKind::Barracks).is_empty());
     assert_eq!(
         catalog.trainable_units(EntityKind::Portal),
-        catalog.units[1..].to_vec()
+        vec![EntityKind::Warrior, EntityKind::BowNovice]
     );
     assert!(catalog
         .loadout
         .starting_entities
         .iter()
         .all(|group| catalog.allows_unit(group.kind) || catalog.allows_building(group.kind)));
-    assert_eq!(catalog.upgrades, &CULTIVATORS_UPGRADES);
-    assert_eq!(catalog.abilities, &CULTIVATOR_ABILITIES);
+    assert_eq!(catalog.upgrades, &CULTIVATORS_UPGRADES[3..]);
+    assert_eq!(catalog.abilities, &CULTIVATOR_ABILITIES[3..]);
     for ability in [
         AbilityKind::EvolveWind,
         AbilityKind::EvolveWar,
         AbilityKind::EvolveMagic,
     ] {
-        assert!(catalog.allows_ability(ability, EntityKind::Warrior));
+        assert!(!catalog.allows_ability(ability, EntityKind::Warrior));
     }
     assert!(catalog.allows_ability(AbilityKind::DiscipleShield, EntityKind::MagicAdept));
     assert!(catalog.allows_ability(AbilityKind::VectorField, EntityKind::MagicAdept));

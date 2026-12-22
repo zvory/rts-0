@@ -11,11 +11,8 @@ Use when tuning costs, supply, sight, sizes, unit/building stats, or any number 
   - Client mirror boundary inventory
   - §5.1 Target theme and MVP combat loop
   - §5.2 Current implementation constants
-  - Three Dao Pavilion prototype
   - Technique Library
-  - Tournament Grounds
   - Portal Adept production
-  - Proving Grounds
   - [Building repair and AT gun Dao targets](../design/balance.md#building-repair-and-at-gun-dao-targets)
 
 - Cultivator Shop; [2X XP](../design/balance.md#2x-xp); Cosmic Energy and Breakthrough

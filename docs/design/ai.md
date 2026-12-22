@@ -31,26 +31,13 @@ seat; stale internal seats are normalized to Jeff's AI when humans join and agai
 
 `jeffs_cult` — Jeffs Cult, the Cultivator AI (`server/crates/ai/src/jeffs_cult/`), is a
 typed strategy locked to the Cultivators faction. Players can pick it in the lobby; it is not in
-the random pool. It copies
-soupman's Cultivator games. Opening (`build.rs`): the Serf builds a Portal at once, the Portal
-trains Novices up to three, the Serf builds the Three Dao Pavilion once the Portal is up, and the
-first Dao is researched the moment the Pavilion finishes; the Technique Library follows the first Dao, and Shield is researched there after the first two Magic Adepts (or by 2:00). Only the Magic-first branch exists
-(`build.rs`, `build/production.rs`): Magic Adepts on repeat, the natural Nexus after three Adepts
-(production pauses to save for it, and stays paused while the Serf walks there, because a build
-pays on arrival), a third Nexus 30 s after the natural and one more every 40 s up to eight while
-the army can hold it (no armed enemy near our buildings, one Adept per base, and at least 0.8x the
-enemy power seen), and enough Portals to
-spend the extractors' income. Dao of War comes when the first enemy Tank is seen (or by 3:45);
-then the War Adept share follows the Tanks seen in the last minute (35% to 70%; 35% with no Tanks
-seen), and War Adepts
-throw their swords at Tanks first (`war.rs`) once Throw Sword is researched (Throw Sword and Charge follow Dao of War when money is spare). It builds no Tournament Grounds (a third of its
-Adepts would come out Wind; Magic and War are what beat Kriegsia). Spare Oil after
+the random pool. Its Serf opens with a Portal and a Technique Library. Portals repeat Sword Disciples. The Library researches Charge and the relevant technique for a living Magic or War Adept. The army counts Disciples and the player's single specialist toward expansion and attack thresholds. Spare Oil after
 6:00 buys a Shop, then Vitality and Armor for the strongest Adepts. A second Serf comes at 5:00.
-Saving for a Dao or the Shield research stops every Portal; saving for a Nexus stops them all only for the first
+Saving for Shield research stops every Portal; saving for a Nexus stops them all only for the first
 expansion, half for later ones, gives up after 45 s (up to 90 s while the bank would cover it
 within 30 s) and retries after 30 s, and lets Portals run
 while the Serf walks to a paid site as long as the bank still covers it. Army
-(`army.rs`, `intel.rs`): it waits at home on Novices, attacks once four Adepts are out, and after
+(`army.rs`, `intel.rs`): it waits at home on Novices, attacks once four fighters are out, and after
 the first Tank only with a 1.3x edge over the enemy army seen in the last minute (or 200 supply);
 it reinforces the main body, retreats from fights the enemy wins by half again or from two Tanks
 without War Adepts, and comes home for a real base attack (any 2 power at the main Nexus). Enemy

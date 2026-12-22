@@ -68,13 +68,7 @@ const RESOURCE_DEPOT_UNITS: &[EntityKind] = &[
     EntityKind::ObservationPost,
 ];
 const GOLEM_ONLY: &[EntityKind] = &[EntityKind::Golem];
-const PORTAL_UNITS: &[EntityKind] = &[
-    EntityKind::Warrior,
-    EntityKind::BowNovice,
-    EntityKind::WindAdept,
-    EntityKind::WarAdept,
-    EntityKind::MagicAdept,
-];
+const PORTAL_UNITS: &[EntityKind] = &[EntityKind::Warrior, EntityKind::BowNovice];
 const BARRACKS_UNITS: &[EntityKind] = &[
     EntityKind::Rifleman,
     EntityKind::MachineGunner,
@@ -203,6 +197,7 @@ pub const UNITS: &[UnitDef] = &[
     // Adept bodies, HP and production costs are independent of the base Novice.
     UnitDef {
         kind: EntityKind::WindAdept,
+        trained_at: None,
         stats: balance::UnitStats {
             hp: balance::DAO_ADEPT_HP,
             radius: ADEPT_BODY_RADIUS,
@@ -219,6 +214,7 @@ pub const UNITS: &[UnitDef] = &[
     },
     UnitDef {
         kind: EntityKind::WarAdept,
+        trained_at: None,
         stats: balance::UnitStats {
             hp: balance::DAO_ADEPT_HP + balance::DAO_WAR_HP_BONUS,
             dmg: (NOVICE_DEF.stats.dmg as f32 * balance::DAO_WAR_DAMAGE_MULTIPLIER + 0.5) as u32,
@@ -234,6 +230,7 @@ pub const UNITS: &[UnitDef] = &[
     },
     UnitDef {
         kind: EntityKind::MagicAdept,
+        trained_at: None,
         stats: balance::UnitStats {
             hp: balance::DAO_ADEPT_HP,
             radius: ADEPT_BODY_RADIUS,

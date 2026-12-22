@@ -7,12 +7,12 @@
 //! query surface.
 
 pub mod ability_orders;
+pub(in crate::game) mod adepts;
 pub(in crate::game) mod artillery_attack_move;
 pub(crate) mod artillery_fire;
 pub mod combat;
 pub mod commands;
 pub mod construction;
-pub(in crate::game) mod dao_training;
 pub mod death;
 pub mod economy;
 pub mod entrenchment;
@@ -32,7 +32,7 @@ pub(in crate::game) mod shop_items;
 pub mod spatial;
 pub mod standability;
 pub mod supply;
-pub(in crate::game) mod tournament;
+
 pub mod world_query;
 
 use crate::game::entity::EntityKind;

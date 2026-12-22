@@ -28,281 +28,6 @@ fn researched_flat_game(players: &[PlayerInit]) -> Game {
 
 mod master_rank;
 mod public_insight;
-mod random_tao;
-
-#[test]
-fn cultivator_pavilion_research_spends_resources_completes_and_leaves_disciple_unchanged() {
-    use crate::game::upgrade::{self, UpgradeKind};
-
-    let mut game = empty_flat_game(&[cultivator_player()]);
-    game.state.players[0].set_resources(350, 700);
-    let pavilion_pos = game.state.map.tile_center(12, 12);
-    let pavilion = game
-        .state
-        .entities
-        .spawn_building(
-            1,
-            EntityKind::ThreeDaoPavilion,
-            pavilion_pos.0,
-            pavilion_pos.1,
-            true,
-        )
-        .expect("Pavilion should spawn");
-    let disciple_pos = game.state.map.tile_center(20, 20);
-    let disciple = game
-        .state
-        .entities
-        .spawn_unit(1, EntityKind::Warrior, disciple_pos.0, disciple_pos.1)
-        .expect("Disciple should spawn");
-    let before = game.state.entities.get(disciple).unwrap().clone();
-    let daos = [
-        UpgradeKind::DaoWind,
-        UpgradeKind::DaoOfMagic,
-        UpgradeKind::DaoOfHeaviness,
-    ];
-    for dao in daos {
-        game.enqueue(
-            1,
-            Command::Research {
-                building: pavilion,
-                upgrade: dao,
-            },
-        );
-    }
-    // Repeated requests must not create a second research or spend resources twice.
-    game.enqueue(
-        1,
-        Command::Research {
-            building: pavilion,
-            upgrade: daos[0],
-        },
-    );
-    game.tick();
-    assert_eq!(
-        game.state
-            .entities
-            .get(pavilion)
-            .unwrap()
-            .research_queue()
-            .len(),
-        3
-    );
-    for dao in daos {
-        assert_eq!(upgrade::definition(dao).research_ticks, 1200);
-    }
-    // The shared queue pays each item when it becomes active.
-    for _ in 0..4200 {
-        game.tick();
-    }
-    assert_eq!(
-        (game.state.players[0].steel, game.state.players[0].oil),
-        (0, 0)
-    );
-    for dao in daos {
-        assert!(game.state.players[0].upgrades.contains(&dao));
-    }
-    assert!(game
-        .state
-        .entities
-        .get(pavilion)
-        .unwrap()
-        .research_queue()
-        .is_empty());
-    let after = game.state.entities.get(disciple).unwrap();
-    assert_eq!(
-        (after.hp, after.max_hp, after.pos_x(), after.pos_y()),
-        (before.hp, before.max_hp, before.pos_x(), before.pos_y())
-    );
-    game.state.entities.remove(pavilion);
-    game.tick();
-    for dao in daos {
-        assert!(game.state.players[0].upgrades.contains(&dao));
-    }
-}
-
-#[test]
-fn pavilion_prerequisites_and_research_are_faction_gated() {
-    use crate::rules::{
-        economy,
-        faction::{self, UpgradeKind},
-    };
-    let pavilion = EntityKind::ThreeDaoPavilion;
-    let cultivators = faction::CULTIVATORS_FACTION_ID;
-    assert!(economy::can_build_for_faction(
-        cultivators,
-        EntityKind::Worker,
-        pavilion
-    ));
-    assert!(!economy::can_build_for_faction(
-        faction::DEFAULT_FACTION_ID,
-        EntityKind::Worker,
-        pavilion
-    ));
-    assert!(!economy::build_requirement_met(
-        pavilion,
-        &[EntityKind::ResourceDepot]
-    ));
-    assert!(!economy::build_requirement_met(
-        pavilion,
-        &[EntityKind::Portal]
-    ));
-    assert!(economy::build_requirement_met(
-        pavilion,
-        &[EntityKind::ResourceDepot, EntityKind::Portal]
-    ));
-    for dao in [
-        UpgradeKind::DaoWind,
-        UpgradeKind::DaoOfMagic,
-        UpgradeKind::DaoOfHeaviness,
-    ] {
-        assert!(economy::can_research_for_faction(
-            cultivators,
-            dao,
-            pavilion
-        ));
-        assert!(!economy::can_research_for_faction(
-            cultivators,
-            dao,
-            EntityKind::Portal
-        ));
-        assert!(!economy::can_research_for_faction(
-            faction::DEFAULT_FACTION_ID,
-            dao,
-            pavilion
-        ));
-    }
-}
-
-#[test]
-fn disciple_evolution_requires_insight_ownership_but_no_research_and_is_permanent() {
-    use crate::game::ability::AbilityKind;
-    use crate::game::upgrade::UpgradeKind;
-    for (ability, upgrade, hp, speed) in [
-        (AbilityKind::EvolveWind, UpgradeKind::DaoWind, 150, 2.7025),
-        (
-            AbilityKind::EvolveWar,
-            UpgradeKind::DaoOfHeaviness,
-            176,
-            2.1,
-        ),
-        (AbilityKind::EvolveMagic, UpgradeKind::DaoOfMagic, 150, 2.1),
-    ] {
-        let mut game = empty_flat_game(&[
-            cultivator_player(),
-            PlayerInit {
-                id: 2,
-                team_id: 2,
-                ..cultivator_player()
-            },
-        ]);
-        let unit = game
-            .state
-            .entities
-            .spawn_unit(1, EntityKind::Warrior, 400.0, 400.0)
-            .unwrap();
-        let command = Command::UseAbility {
-            target_id: None,
-            ability,
-            units: vec![unit, unit],
-            x: None,
-            y: None,
-            queued: false,
-        };
-        let entity = game.state.entities.get_mut(unit).unwrap();
-        entity.apply_damage(entity.hp - 1, None);
-        game.enqueue(1, command.clone());
-        game.tick();
-        assert_eq!(game.state.entities.get(unit).unwrap().dao(), None);
-        assert_eq!(game.state.entities.get(unit).unwrap().hp, 1);
-        game.state.entities.get_mut(unit).unwrap().insight = 59;
-        game.enqueue(1, command.clone());
-        game.tick();
-        assert_eq!(
-            game.state.entities.get(unit).unwrap().dao(),
-            None,
-            "60 insight is required"
-        );
-        game.state.entities.get_mut(unit).unwrap().chosen_dao = None;
-        game.enqueue(2, command.clone());
-        game.tick();
-        assert_eq!(
-            game.state.entities.get(unit).unwrap().dao(),
-            None,
-            "ownership is required"
-        );
-        assert_eq!(game.state.entities.get(unit).unwrap().chosen_dao, None);
-        game.state.entities.get_mut(unit).unwrap().insight = 60;
-        game.enqueue(1, command.clone());
-        game.tick();
-        let evolved = game.state.entities.get(unit).unwrap();
-        assert_eq!(evolved.dao(), Some(upgrade));
-        assert_eq!(Some(evolved.kind), EntityKind::evolved_disciple(upgrade));
-        assert_ne!(evolved.kind, EntityKind::Warrior);
-        let view = game
-            .snapshot_for(1)
-            .entities
-            .into_iter()
-            .find(|e| e.id == unit)
-            .unwrap();
-        assert_eq!(
-            view.kind,
-            EntityKind::evolved_disciple(upgrade).unwrap().stable_id()
-        );
-        assert_eq!(evolved.insight, 0);
-        assert_eq!(evolved.insight_cap(), 200);
-        assert_eq!((evolved.hp, evolved.max_hp), (hp, hp));
-        assert!((evolved.movement_speed() - speed).abs() < 0.0001);
-        let entity = game.state.entities.get_mut(unit).unwrap();
-        entity.apply_damage(entity.hp - 1, None);
-        game.enqueue(1, command);
-        game.tick();
-        assert_eq!(
-            game.state.entities.get(unit).unwrap().max_hp,
-            hp,
-            "no repeated HP grants"
-        );
-        assert_eq!(
-            game.state.entities.get(unit).unwrap().hp,
-            1,
-            "evolved units cannot heal by choosing a Dao again"
-        );
-        let payload = game.checkpoint_payload_text_for_test().unwrap();
-        assert_eq!(game.state.entities.get(unit).unwrap().insight, 0);
-        let restored = Game::restore_checkpoint_payload_text_for_test(
-            &payload,
-            game.state.map.clone(),
-            game.state.map_metadata.clone(),
-        )
-        .unwrap();
-        assert_eq!(
-            restored.state.entities.get(unit).unwrap().dao(),
-            Some(upgrade)
-        );
-        assert_eq!(
-            Some(restored.state.entities.get(unit).unwrap().kind),
-            EntityKind::evolved_disciple(upgrade)
-        );
-        assert!(
-            !payload.contains("\"dao\":"),
-            "checkpoint must not store a second Dao identity"
-        );
-        for insight in [0, 61, 120, 199, 200, 201] {
-            game.state.entities.get_mut(unit).unwrap().insight = insight;
-            let payload = game.checkpoint_payload_text_for_test();
-            if insight > 200 {
-                assert!(payload.is_err(), "over-cap insight must be rejected");
-                continue;
-            }
-            let restored = Game::restore_checkpoint_payload_text_for_test(
-                &payload.unwrap(),
-                game.state.map.clone(),
-                game.state.map_metadata.clone(),
-            )
-            .unwrap();
-            assert_eq!(restored.state.entities.get(unit).unwrap().insight, insight);
-        }
-    }
-}
 
 #[test]
 fn disciple_dash_casts_for_every_selected_ready_wind_unit() {
@@ -398,7 +123,12 @@ fn disciple_dao_gates_vector_field_and_preserves_ekat_anchor() {
     assert_eq!(game.state.ability_runtime.world_objects().count(), 0);
     game.state.entities.get_mut(unit).unwrap().insight = 60;
     game.state.players[0].upgrades.insert(UpgradeKind::DaoWind);
-    game.enqueue(1, cast(AbilityKind::EvolveWind));
+    assert!(game
+        .state
+        .entities
+        .get_mut(unit)
+        .unwrap()
+        .evolve_dao(AbilityKind::EvolveWind));
     game.tick();
     game.enqueue(1, cast(AbilityKind::WindDash));
     game.tick();
@@ -432,17 +162,12 @@ fn disciple_dao_gates_vector_field_and_preserves_ekat_anchor() {
     game.state.players[0]
         .upgrades
         .insert(UpgradeKind::DaoOfMagic);
-    game.enqueue(
-        1,
-        Command::UseAbility {
-            target_id: None,
-            ability: AbilityKind::EvolveMagic,
-            units: vec![support],
-            x: None,
-            y: None,
-            queued: false,
-        },
-    );
+    assert!(game
+        .state
+        .entities
+        .get_mut(support)
+        .unwrap()
+        .evolve_dao(AbilityKind::EvolveMagic));
     game.tick();
     game.enqueue(
         1,
@@ -518,7 +243,12 @@ fn disciple_shield_durability_breaking_hit_teams_and_checkpoint() {
     game.tick();
     assert!(game.state.entities.get(caster).unwrap().shield.is_none());
     game.state.entities.get_mut(caster).unwrap().insight = 60;
-    game.enqueue(1, cast(AbilityKind::EvolveMagic));
+    assert!(game
+        .state
+        .entities
+        .get_mut(caster)
+        .unwrap()
+        .evolve_dao(AbilityKind::EvolveMagic));
     game.tick();
     game.enqueue(1, cast(AbilityKind::DiscipleShield));
     game.tick();
@@ -680,190 +410,6 @@ fn disciple_shield_does_not_identify_a_smoke_hidden_caster() {
             .source_caster_id,
         Some(caster)
     );
-}
-
-#[test]
-fn disciple_pending_dao_replaces_for_selection_survives_checkpoint_and_waits_for_insight() {
-    use crate::game::ability::AbilityKind;
-    use crate::game::upgrade::UpgradeKind;
-    let mut game = empty_flat_game(&[
-        cultivator_player(),
-        PlayerInit {
-            id: 2,
-            team_id: 2,
-            ..cultivator_player()
-        },
-    ]);
-    let first = game
-        .state
-        .entities
-        .spawn_unit(1, EntityKind::Warrior, 400.0, 400.0)
-        .unwrap();
-    let second = game
-        .state
-        .entities
-        .spawn_unit(1, EntityKind::Warrior, 460.0, 400.0)
-        .unwrap();
-    let foreign = game
-        .state
-        .entities
-        .spawn_unit(2, EntityKind::Warrior, 900.0, 900.0)
-        .unwrap();
-    let untouched = game
-        .state
-        .entities
-        .spawn_unit(1, EntityKind::Warrior, 520.0, 400.0)
-        .unwrap();
-    let cast = |ability| Command::UseAbility {
-        target_id: None,
-        ability,
-        units: vec![first, second, first, foreign, u32::MAX],
-        x: None,
-        y: None,
-        queued: false,
-    };
-    game.enqueue(
-        1,
-        Command::Move {
-            units: vec![first, second],
-            x: 650.0,
-            y: 400.0,
-            queued: false,
-        },
-    );
-    game.enqueue(1, cast(AbilityKind::EvolveWar));
-    game.tick();
-    for id in [first, second] {
-        let entity = game.state.entities.get(id).unwrap();
-        assert_eq!(entity.chosen_dao, Some(UpgradeKind::DaoOfHeaviness));
-        assert!(
-            matches!(entity.order(), Order::Move(_)),
-            "choosing a Dao preserves movement"
-        );
-        assert_eq!(entity.dao(), None);
-    }
-    assert_eq!(game.state.entities.get(foreign).unwrap().chosen_dao, None);
-    assert_eq!(game.state.entities.get(untouched).unwrap().chosen_dao, None);
-    game.enqueue(1, cast(AbilityKind::EvolveMagic));
-    game.tick();
-    let hash = game.replay_end_state_hash().unwrap();
-    let payload = game.checkpoint_payload_text_for_test().unwrap();
-    let mut game = Game::restore_checkpoint_payload_text_for_test(
-        &payload,
-        game.state.map.clone(),
-        game.state.map_metadata.clone(),
-    )
-    .unwrap();
-    assert_eq!(game.replay_end_state_hash().unwrap(), hash);
-    for id in [first, second] {
-        assert_eq!(
-            game.state.entities.get(id).unwrap().chosen_dao,
-            Some(UpgradeKind::DaoOfMagic)
-        );
-    }
-    game.state.entities.get_mut(first).unwrap().insight = 60;
-    game.tick();
-    assert_eq!(
-        game.state.entities.get(first).unwrap().dao(),
-        Some(UpgradeKind::DaoOfMagic),
-        "combat insight evolves the pending path without any Pavilion or research"
-    );
-    assert!(game.state.players[0].upgrades.is_empty());
-    assert_eq!(game.state.entities.get(first).unwrap().chosen_dao, None);
-    assert_eq!(
-        game.state.entities.get(second).unwrap().dao(),
-        None,
-        "research alone does not evolve"
-    );
-    game.state.entities.get_mut(second).unwrap().insight = 60;
-    game.tick();
-    assert_eq!(
-        game.state.entities.get(second).unwrap().dao(),
-        Some(UpgradeKind::DaoOfMagic),
-        "insight triggers without another click"
-    );
-    assert_eq!(
-        game.state.entities.get(untouched).unwrap().dao(),
-        None,
-        "research never assigns an unselected Disciple"
-    );
-    game.enqueue(1, cast(AbilityKind::EvolveWar));
-    game.state.players[0]
-        .upgrades
-        .insert(UpgradeKind::DaoOfHeaviness);
-    game.tick();
-    assert_eq!(
-        game.state.entities.get(first).unwrap().dao(),
-        Some(UpgradeKind::DaoOfMagic),
-        "evolved path is permanent"
-    );
-}
-
-#[test]
-fn dead_disciple_cannot_advance_pending_war_and_regain_hp() {
-    use crate::game::ability::AbilityKind;
-    use crate::game::upgrade::UpgradeKind;
-    let mut game = empty_flat_game(&[cultivator_player()]);
-    let unit = game
-        .state
-        .entities
-        .spawn_unit(1, EntityKind::Warrior, 400.0, 400.0)
-        .unwrap();
-    let entity = game.state.entities.get_mut(unit).unwrap();
-    assert!(entity.choose_dao(AbilityKind::EvolveWar));
-    entity.insight = 60;
-    entity.apply_damage(u32::MAX, None);
-    entity.advance_chosen_dao();
-    assert_eq!(entity.hp, 0);
-    assert_eq!(entity.dao(), None);
-    game.state.players[0]
-        .upgrades
-        .insert(UpgradeKind::DaoOfHeaviness);
-    game.tick();
-    assert!(game.state.entities.get(unit).is_none());
-}
-
-#[test]
-fn disciple_pending_dao_advances_on_combat_insight_without_interrupting_attack() {
-    use crate::game::ability::AbilityKind;
-    use crate::game::upgrade::UpgradeKind;
-    let mut game = empty_flat_game(&[
-        cultivator_player(),
-        PlayerInit {
-            id: 2,
-            team_id: 2,
-            ..cultivator_player()
-        },
-    ]);
-    let unit = game
-        .state
-        .entities
-        .spawn_unit(1, EntityKind::Warrior, 400.0, 400.0)
-        .unwrap();
-    let target = game
-        .state
-        .entities
-        .spawn_unit(2, EntityKind::Warrior, 455.0, 400.0)
-        .unwrap();
-    let entity = game.state.entities.get_mut(unit).unwrap();
-    entity.insight = 59;
-    entity.choose_dao(AbilityKind::EvolveWar);
-    entity.set_order(Order::attack(target));
-    game.state.players[0]
-        .upgrades
-        .insert(UpgradeKind::DaoOfHeaviness);
-    for _ in 0..60 {
-        game.tick();
-        if game.state.entities.get(unit).unwrap().dao().is_some() {
-            break;
-        }
-    }
-    let entity = game.state.entities.get(unit).unwrap();
-    assert_eq!(entity.insight, 0);
-    assert_eq!(entity.dao(), Some(UpgradeKind::DaoOfHeaviness));
-    assert!(matches!(entity.order(), Order::Attack(_)));
-    let victim = game.state.entities.get(target).unwrap();
-    assert!(victim.hp < victim.max_hp);
 }
 
 #[test]
@@ -1075,150 +621,6 @@ fn war_throw_sword_has_rank_cooldown_and_hits_harder_on_return_after_checkpoint(
 }
 
 #[test]
-fn dao_parallel_research_reserves_tiers_and_refunds_committed_costs() {
-    use crate::game::upgrade::UpgradeKind;
-    let mut game = empty_flat_game(&[cultivator_player()]);
-    game.state.players[0].set_resources(1000, 1000);
-    let daos = [
-        UpgradeKind::DaoOfMagic,
-        UpgradeKind::DaoOfHeaviness,
-        UpgradeKind::DaoWind,
-    ];
-    let mut buildings = Vec::new();
-    for (index, dao) in daos.into_iter().enumerate() {
-        let (x, y) = game.state.map.tile_center(8 + index as u32 * 5, 12);
-        let id = game
-            .state
-            .entities
-            .spawn_building(1, EntityKind::ThreeDaoPavilion, x, y, true)
-            .unwrap();
-        buildings.push(id);
-        game.enqueue(
-            1,
-            Command::Research {
-                building: id,
-                upgrade: dao,
-            },
-        );
-    }
-    game.tick();
-    assert_eq!(
-        (game.state.players[0].steel, game.state.players[0].oil),
-        (650, 300)
-    );
-    for (id, total) in buildings.iter().zip([600, 1200, 2400]) {
-        assert_eq!(
-            game.state.entities.get(*id).unwrap().research_queue()[0].total,
-            total
-        );
-    }
-    // Removing the cheap research must not lower the refunds for the other paid tiers.
-    game.enqueue(
-        1,
-        Command::Cancel {
-            building: buildings[0],
-            construction: false,
-        },
-    );
-    game.tick();
-    assert_eq!(
-        (game.state.players[0].steel, game.state.players[0].oil),
-        (700, 400)
-    );
-    game.state
-        .entities
-        .get_mut(buildings[2])
-        .unwrap()
-        .apply_damage(u32::MAX, None);
-    game.tick();
-    assert_eq!(
-        (game.state.players[0].steel, game.state.players[0].oil),
-        (900, 800)
-    );
-    game.enqueue(
-        1,
-        Command::Cancel {
-            building: buildings[1],
-            construction: false,
-        },
-    );
-    game.tick();
-    assert_eq!(
-        (game.state.players[0].steel, game.state.players[0].oil),
-        (1000, 1000)
-    );
-}
-
-#[test]
-fn dao_waiting_research_reprices_when_payment_starts() {
-    use crate::game::upgrade::UpgradeKind;
-
-    let mut game = empty_flat_game(&[cultivator_player()]);
-    game.state.players[0].set_resources(0, 0);
-    let mut buildings = Vec::new();
-    for (index, dao) in [UpgradeKind::DaoOfMagic, UpgradeKind::DaoWind]
-        .into_iter()
-        .enumerate()
-    {
-        let (x, y) = game.state.map.tile_center(8 + index as u32 * 5, 12);
-        let id = game
-            .state
-            .entities
-            .spawn_building(1, EntityKind::ThreeDaoPavilion, x, y, true)
-            .unwrap();
-        buildings.push(id);
-        game.enqueue(
-            1,
-            Command::Research {
-                building: id,
-                upgrade: dao,
-            },
-        );
-    }
-    game.tick();
-    for id in &buildings {
-        let item = &game.state.entities.get(*id).unwrap().research_queue()[0];
-        assert!(!item.paid);
-        assert_eq!((item.total, item.progress), (600, 0));
-    }
-
-    game.state.players[0].set_resources(50, 100);
-    game.tick();
-    assert!(
-        game.state
-            .entities
-            .get(buildings[0])
-            .unwrap()
-            .research_queue()[0]
-            .paid
-    );
-    let waiting = &game
-        .state
-        .entities
-        .get(buildings[1])
-        .unwrap()
-        .research_queue()[0];
-    assert!(!waiting.paid);
-    assert_eq!(waiting.progress, 0);
-
-    // The second queue was admitted at the cheap tier, but must pay the current tier.
-    game.state.players[0].set_resources(100, 200);
-    game.tick();
-    let started = &game
-        .state
-        .entities
-        .get(buildings[1])
-        .unwrap()
-        .research_queue()[0];
-    assert!(started.paid);
-    assert_eq!((started.total, started.progress), (1200, 1));
-    assert_eq!(
-        (game.state.players[0].steel, game.state.players[0].oil),
-        (0, 0)
-    );
-}
-
-#[test]
 fn disciple_blink_reaches_twelve_tiles_for_immediate_and_queued_casts() {
     use crate::game::ability::AbilityKind;
     for queued in [false, true] {
@@ -1297,6 +699,11 @@ fn wind_master_gains_second_blink_charge_and_recharges_sequentially() {
         Some(18 * config::TICK_HZ as u16)
     );
     game.state.entities.get_mut(unit).unwrap().insight = config::DISCIPLE_EVOLVED_INSIGHT_CAP;
+    game.state
+        .entities
+        .get_mut(unit)
+        .unwrap()
+        .advance_dao_master();
     game.tick();
     let entity = game.state.entities.get(unit).unwrap();
     assert!(entity.dao_master);

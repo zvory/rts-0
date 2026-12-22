@@ -106,8 +106,30 @@ pub(crate) fn death_system(
     for id in entities.ids() {
         if let Some(unit) = entities.get_mut(id) {
             let earned = std::mem::take(&mut unit.cosmic_energy_pending);
-            if let Some(player) = players.iter_mut().find(|p| p.id == unit.owner) {
-                player.cosmic_energy = player.cosmic_energy.saturating_add(earned);
+            if earned > 0 {
+                for player in players.iter_mut().filter(|p| {
+                    p.faction_id == crate::rules::faction::CULTIVATORS_FACTION_ID
+                        && teams.same_team_or_same_owner(p.id, unit.owner)
+                }) {
+                    player.cosmic_energy = player.cosmic_energy.saturating_add(earned);
+                }
+            }
+            if unit.hp == 0 && unit.kind.dao().is_some() {
+                if let Some(player) = players.iter_mut().find(|p| p.id == unit.owner) {
+                    if player.faction_id == crate::rules::faction::CULTIVATORS_FACTION_ID {
+                        let pending = super::adepts::Respawn::after_death(unit, tick);
+                        let rank = if unit.dao_master { "Master" } else { "Adept" };
+                        super::commands::notice(
+                            events,
+                            player.id,
+                            &format!(
+                                "{rank} returns at the oldest Nexus in {}s",
+                                pending.seconds_left(tick)
+                            ),
+                        );
+                        player.adept_respawn = Some(pending);
+                    }
+                }
             }
         }
     }

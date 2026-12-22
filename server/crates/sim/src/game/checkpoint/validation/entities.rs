@@ -55,7 +55,7 @@ pub(super) fn validate_tournament_state(entity: &Entity) -> Result<(), Checkpoin
             p.dao_training_queue.len() > crate::config::MAX_DAO_TRAINING_QUEUE
                 || p.dao_training_queue
                     .iter()
-                    .any(|dao| !crate::game::services::dao_training::is_dao(*dao))
+                    .any(|dao| EntityKind::evolved_disciple(*dao).is_none())
                 || p.queue.len() > 1
                 || p.queue.len() > p.dao_training_queue.len()
                 || !p.research_queue.is_empty()

@@ -515,17 +515,9 @@ pub(super) fn unit_page(w: &Wiki, u: &Value) {
             ));
         }
     }
-    // Adepts become Masters once their insight reaches the cap
     let master = get(u, "master");
     if !master.is_null() {
-        rows.push(Row::Section("Master rank".into()));
-        rows.push(field(
-            "Reached at",
-            w.coded_const(
-                "DISCIPLE_EVOLVED_INSIGHT_CAP",
-                format!("{} insight", fmt(nz(master, "insight"))),
-            ),
-        ));
+        rows.push(Row::Section("Master rank (custom scenarios)".into()));
         rows.push(field(
             "HP",
             w.coded_const("DAO_MASTER_HP_MULTIPLIER", fmt(nz(master, "hp"))),

@@ -15,6 +15,8 @@ pub(super) struct PlayerStateV1 {
     pub(super) oil: u32,
     #[serde(default)]
     pub(super) cosmic_energy: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) adept_respawn: Option<super::super::services::adepts::Respawn>,
     pub(super) supply_used: u32,
     pub(super) supply_cap: u32,
     pub(super) is_ai: bool,

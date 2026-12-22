@@ -1,4 +1,4 @@
-use super::{dist2, shop_items, standability, tournament};
+use super::{dist2, shop_items, standability};
 mod autocast;
 mod research;
 mod vector_field;
@@ -200,12 +200,7 @@ pub(in crate::game) fn apply_commands(
                 else {
                     continue;
                 };
-                if !queued {
-                    if let Some(target) = tournament::entry_target(entities, player, x, y) {
-                        tournament::order_entry(entities, coordinator, player, &units, target);
-                        continue;
-                    }
-                }
+
                 let request = planner::OrderRequest {
                     units: units.clone(),
                     mode: issue_mode(queued),
@@ -1482,20 +1477,6 @@ fn use_ability(
     let ability = request.ability;
     let definition = ability::definition(ability);
     if definition.effect_hook == AbilityEffectHook::Evolve {
-        let Some(_owner) = players.iter().find(|candidate| candidate.id == player) else {
-            return;
-        };
-        for unit in dedupe_cap_units(request.units, request.max_units_per_command) {
-            if !ability_orders::caster_allowed_by_faction(entities, &faction_id, unit, ability) {
-                continue;
-            }
-            if let Some(entity) = entities
-                .get_mut(unit)
-                .filter(|entity| entity.owner == player)
-            {
-                entity.choose_dao(ability);
-            }
-        }
         return;
     }
     if request.queued && !definition.may_queue {

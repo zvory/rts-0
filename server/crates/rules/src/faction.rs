@@ -887,20 +887,16 @@ pub const CULTIVATORS_CATALOG: FactionCatalog = FactionCatalog {
         EntityKind::ResourceDepot,
         EntityKind::PumpJack,
         EntityKind::Portal,
-        EntityKind::ThreeDaoPavilion,
         EntityKind::TechniqueLibrary,
-        EntityKind::TournamentGrounds,
         EntityKind::Shop,
     ],
-    upgrades: &CULTIVATORS_UPGRADES,
-    abilities: &CULTIVATOR_ABILITIES,
+    // The first three entries in each registry are retired Dao research and
+    // evolution IDs. Preserve their wire definitions outside the live catalog.
+    upgrades: CULTIVATORS_UPGRADES.split_at(3).1,
+    abilities: CULTIVATOR_ABILITIES.split_at(3).1,
     builders: &[EntityKind::Worker],
     gatherers: &[],
-    production_anchors: &[
-        EntityKind::ResourceDepot,
-        EntityKind::Portal,
-        EntityKind::TournamentGrounds,
-    ],
+    production_anchors: &[EntityKind::ResourceDepot, EntityKind::Portal],
 };
 
 pub const CATALOGS: &[FactionCatalog] = &[

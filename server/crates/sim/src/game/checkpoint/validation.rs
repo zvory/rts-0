@@ -116,6 +116,15 @@ pub(super) fn validate_players(
                 id: player.id,
             });
         }
+        if player
+            .adept_respawn
+            .as_ref()
+            .is_some_and(|r| !r.valid_at(tick))
+        {
+            return Err(CheckpointPayloadError::InvalidValue {
+                field: "players.adeptRespawn",
+            });
+        }
         validate_count(
             "players.upgrades",
             player.upgrades.len(),
