@@ -553,12 +553,28 @@ wait therefore gets 25 seconds at 30 Hz, covering normal-speed simulation and CI
 slack. Explicit scenario deadlines remain exact. The harness self-test covers both lanes,
 long waits, and explicit overrides; long scenarios do not need individual timeout patches.
 
-The server-build job also runs the `rng_portability` integration fixture under
+The independent WASM portability job runs the `rng_portability` integration fixture under
 `wasm-bindgen-test-runner` on wasm32. This is a narrow exception to the native nextest policy:
 nextest cannot execute the WASM test runner. Native nextest and WASM assert identical fixed
 Xoshiro/seed-expansion/sampling/shuffle answers and a three-tick full-state fingerprint to catch
 target-dependent RNG or end-state serialization drift.
 
+
+Native server compilation, prediction WASM generation and WASM portability run in parallel.
+Live Node waits for the server and browsers wait for both the server and generated assets.
+Portability remains required by the aggregate. CI disables development-profile debug symbols
+to reduce compilation and transfer time, retaining debug assertions and overflow checks.
+
+Only pushes to `main` populate reusable build caches. Cargo caches are separate by job
+so lint cannot claim the nextest or server cache. Each compiled output (server, prediction
+assets, nextest archive) requires an exact key based on runner OS and architecture plus
+`scripts/ci-build-key.sh` over the tested checkout, including its absolute path. Add any new
+compile-time inputs outside `server/` to that script and `tests/ci-build-key.sh`.
+Missing outputs build normally. Both nextest shards can build independently on misses,
+but only shard 1 saves the archive. Before use on a miss, `tests/nextest_archive.mjs`
+compares the complete archived and direct test inventories, including ignored tests.
+Cache hits still run the selected tests against the current checkout. No test results are
+reused. The CI timing summary separates archive preparation from partition execution.
 
 The canonical required PR check context is `./tests/run-all.sh` in the `Main test gate` workflow.
 It is an aggregate check over split coverage jobs for server binary build, Rust policy/lint, two
@@ -574,7 +590,7 @@ worker can initialize on GPU-less runners. Chrome 159 disabled the automatic sof
 The split jobs run `tests/run-all.sh` sub-modes under CI so the required aggregate gate preserves
 client smoke plus tri-state browser coverage without serializing every suite in one runner. Within the live Node job, simulation-heavy suites run in parallel; the AI lobby and
 lobby-browser suites run afterward so room-state convergence checks are not distorted by artificial
-same-runner simulation contention. The server-build job uploads generated sim-WASM browser assets,
+same-runner simulation contention. The WASM asset job uploads generated sim-WASM browser assets,
 and both browser shards download them into `client/vendor/sim-wasm` before client smoke runs from
 its clean checkout. Local
 `tests/run-all.sh` runs keep client smoke in the default browser gate but skip the latency-sensitive
