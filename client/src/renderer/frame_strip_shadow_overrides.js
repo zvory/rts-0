@@ -1,3 +1,4 @@
+import { fitsModelShadow } from "./model_lighting.js";
 import { infantryGroundAnchor, infantryFrameAlignmentY } from './rigs/infantry_ground_alignment.js';
 import { KIND } from '../protocol.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
@@ -11,10 +12,18 @@ import { liveRigKeyForEntity } from './rigs/live_routing.js';
 // Resolve model-derived occluders on the body's snapshot-aware pose clock.
 export function frameStripShadowOverrides(renderer, entities, overrides, state, colorByOwner) {
   const result = new Map();
+  const atlasShadow = fitsModelShadow(renderer._map?.sun);
   for (const entity of entities) {
     if (renderer._experimentalGraphicsEnabled && renderer._kjExperiment?.supports(entity.kind)) {
-      // The candidate's Three scene already casts a shadow on its ground plane.
-      result.set(entity.id, { volumes: [] });
+      // Otherwise let the world pass use its normal unit proxies. Workers
+      // and planes have no default box in that pass.
+      if (atlasShadow) result.set(entity.id, { volumes: [] });
+      else if (entity.kind === KIND.WORKER || entity.kind === KIND.SCOUT_PLANE) {
+        const volumes = entity.kind === KIND.WORKER
+          ? [{ center: [0, 0, 15], size: [12, 12, 30] }]
+          : [{ center: [0, 0, 30], size: [52, 8, 6] }, { center: [4, 0, 30], size: [12, 60, 4] }];
+        result.set(entity.id, { volumes, facing: entity.facing ?? 0 });
+      }
       continue;
     }
     const override = overrides.get(entity.kind) || overrides.get(liveRigKeyForEntity(entity));

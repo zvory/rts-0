@@ -1,3 +1,4 @@
+import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN as span } from "./model_lighting.js";
 import { ModelAtlas } from "./model_atlas.js";
 import { modelScale, modelViewport } from "./lab_model_render.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
@@ -28,7 +29,6 @@ const builders = {
   scout_plane,
   worker,
 };
-const span = (640 * 23.5) / 90;
 export function createKjExperiment() {
   const pixels = new URL(self.location.href).searchParams.get("modelPixels");
   const SIZE = modelViewport(640, null, pixels);
@@ -39,22 +39,15 @@ export function createKjExperiment() {
   gpu.toneMapping = THREE.ACESFilmicToneMapping;
   gpu.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xe3ebf5, 0x4c4941, 2));
-  const sun = new THREE.DirectionalLight(0xffecd4, 3);
-  sun.position.set(3, 5, 4);
-  scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xb7d4f3, 1.1);
-  fill.position.set(-3, 2, -4);
-  scene.add(fill);
-
+  const lighting = createModelLighting(THREE, scene);
+  const { sun } = lighting;
   const stage = new THREE.Group();
   gpu.shadowMap.enabled = true;
   gpu.shadowMap.type = THREE.PCFShadowMap;
-  sun.position.multiplyScalar(32);
   sun.castShadow = true;
   const resolution = Math.min(3072, gpu.capabilities.maxTextureSize);
   sun.shadow.mapSize.set(resolution, resolution);
-  Object.assign(sun.shadow.camera, { left: -1950, right: 1950, top: 1950, bottom: -1950, near: -3000, far: 3000 });
+  Object.assign(sun.shadow.camera, { left: -2350, right: 2350, top: 2350, bottom: -2350, near: -3000, far: 3000 });
   sun.shadow.normalBias = 0.17;
   sun.shadow.bias = -0.000018;
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.36 }));
@@ -64,9 +57,9 @@ export function createKjExperiment() {
   scene.add(plane);
 
   const camera = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 500);
-  const elevation = (55 * Math.PI) / 180;
-  camera.position.set(0, 15 + Math.sin(elevation) * 220, Math.cos(elevation) * 220);
-  camera.lookAt(0, 15, 0);
+  const elevation = MODEL_CAMERA_ELEVATION;
+  camera.position.set(0, Math.sin(elevation) * 220, Math.cos(elevation) * 220);
+  camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
   const ground = new THREE.Vector3().project(camera);
 
@@ -92,6 +85,7 @@ export function createKjExperiment() {
     supports: (kind) => Object.hasOwn(builders, kind),
     flush: () => atlas.flush(),
     render(renderer, entity, options) {
+      const atlasShadow = lighting.sync(renderer._map?.sun);
       const { kind } = entity;
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
@@ -114,7 +108,8 @@ export function createKjExperiment() {
       stage.scale.setScalar(modelScale[kind]);
       stage.rotation.y = Math.PI / 2 - facing;
       stage.position.y = kind === "scout_plane" ? 30 : 0;
-      plane.visible = sun.castShadow = gpu.shadowMap.enabled = renderer._castShadowsEnabled;
+      plane.visible = sun.castShadow = gpu.shadowMap.enabled =
+        renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && atlasShadow;
       const motion = modelMotion(instance, entity, context);
       instance.model.update({
         ...motion,

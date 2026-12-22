@@ -1,3 +1,4 @@
+import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { ModelAtlas } from "./model_atlas.js";
@@ -23,13 +24,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   gpu.toneMapping = THREE.ACESFilmicToneMapping;
   gpu.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xe3ebf5, 0x4c4941, 2));
-  const sun = new THREE.DirectionalLight(0xffecd4, 3);
-  sun.position.set(3, 5, 4);
-  scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xb7d4f3, 1.1);
-  fill.position.set(-3, 2, -4);
-  scene.add(fill);
+  const lighting = createModelLighting(THREE, scene);
   const models = panzerfaust
     ? [await loadModel("rifleman", true)]
     : await Promise.all([loadModel("rifleman"), loadModel("machine-gunner")]);
@@ -37,7 +32,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   const worldScale = INFANTRY_MODEL_WORLD_PX_PER_METER * span / SIZE;
   const camera = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 30);
   const target = new THREE.Vector3(0, 1.16, 0);
-  const elevation = (55 * Math.PI) / 180;
+  const elevation = MODEL_CAMERA_ELEVATION;
   camera.position.set(0, target.y + Math.sin(elevation) * 5, Math.cos(elevation) * 5);
   camera.lookAt(target);
   camera.updateMatrixWorld();
@@ -54,6 +49,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   return {
     flush: () => atlas.flush(),
     render(renderer, entity, options) {
+      lighting.sync(renderer._map?.sun);
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
       const { human, kit, mixer, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
       const pool = renderer._liveRigPools[options.poolName];

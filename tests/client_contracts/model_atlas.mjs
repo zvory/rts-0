@@ -1,3 +1,7 @@
+import { createModelLighting, MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
+import { frameStripShadowOverrides } from "../../client/src/renderer/frame_strip_shadow_overrides.js";
+import { DEFAULT_MAP_SUN } from "../../client/src/config.js";
+
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { ModelAtlas, atlasSide } from "../../client/src/renderer/model_atlas.js";
@@ -95,4 +99,27 @@ try {
   if (oldCanvas === undefined) delete globalThis.OffscreenCanvas;
   else globalThis.OffscreenCanvas = oldCanvas;
 }
-console.log("Model atlas projection, overflow, reuse and teardown passed");
+const lighting = createModelLighting(T, new T.Scene());
+const classic = { azimuthDegrees: 315, elevationDegrees: 35 };
+const low = { azimuthDegrees: 90, elevationDegrees: 10 };
+for (const sun of [classic, low, { azimuthDegrees: 180, elevationDegrees: 89 }, undefined, classic]) {
+  const atlasShadow = lighting.sync(sun);
+  const { x, y, z } = lighting.sun.position;
+  const { azimuthDegrees, elevationDegrees } = sun ?? DEFAULT_MAP_SUN;
+  const azimuth = azimuthDegrees * Math.PI / 180;
+  const length = 1 / Math.tan(elevationDegrees * Math.PI / 180);
+  // Project a unit-height point onto the ground, then through the atlas camera.
+  assert.ok(Math.abs(-x / y + Math.sin(azimuth) * length) < 1e-9);
+  assert.ok(Math.abs(-z / y * Math.sin(MODEL_CAMERA_ELEVATION) - Math.cos(azimuth) * length) < 1e-9);
+  assert.equal(atlasShadow, sun !== low);
+  const renderer = { _map: { sun }, _experimentalGraphicsEnabled: true, _kjExperiment: { supports: () => true } };
+  const entities = ["tank", "rocket_launcher", "scout_car", "worker", "scout_plane"].map(kind => ({ kind, id: kind }));
+  const overrides = frameStripShadowOverrides(renderer, entities, new Map());
+  for (const { id } of entities) {
+    if (atlasShadow) assert.deepEqual(overrides.get(id)?.volumes, [], id + " suppresses duplicate shadows");
+    else if (id === "worker" || id === "scout_plane") assert.ok(overrides.get(id)?.volumes.length > 0);
+    else assert.ok(!overrides.has(id), id + " uses its normal world projection");
+  }
+}
+
+console.log("Model atlas projection, map sunlight, overflow, reuse and teardown passed");

@@ -142,7 +142,14 @@ Entrenched Riflemen, Machine Gunners and Panzerfaust troops use distinct shader
 batches for clipping and soil shading. In trenches the gunner holds the weapon
 in both hands through setup and uses the trench clip for recoil. The tripod
 appears only on open ground. Setup timing still comes from the simulation.
-Vehicles and equipment share a shadow map on the atlas ground plane.
+Both model renderers light bodies from the effective map sun. The light compensates
+for the atlas camera's ground foreshortening so shadows align with world projections.
+Infantry retain world-space shadow volumes. Vehicles and equipment cast mesh shadows
+on the atlas ground plane when the displacement per unit height is at most 1.05 on
+each axis. The 192-world-pixel tile centers the ground anchor and leaves room for
+the raised tank barrel. Longer shadows use the world-space proxy pass instead to
+avoid clipping or casting onto a neighboring tile, including Worker and aircraft
+proxies. The detailed shadow setting controls both paths.
 
 Pages are limited by the WebGL device, 4800 pixels per axis and a 15×15 tile cap.
 Pixi samples the last page directly from the Three.js canvas. Overflow pages
