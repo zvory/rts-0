@@ -173,11 +173,10 @@ sampling.
 ## 10. Dev scenario inspection
 
 Game-backed dev scenarios are live, no-fog watcher rooms for inspecting authored simulation
-situations through the normal Pixi client. Start a local server, then open the index:
-
-```bash
-open "http://localhost:<port>/dev/scenarios"
-```
+situations through the normal Pixi client. The local index is at
+`http://localhost:<port>/dev/scenarios`. For agent inspection use
+[Interact](../interact-cli.md#commands) with the `dev-scenario` namespace. Open the user's
+browser only on explicit request.
 
 The index lists every supported launch and links to the current URL shape:
 

@@ -1,9 +1,8 @@
 # Capsule: server simulation
 
-## Read
-- Mortar Autocast
+## Look up by task
 - [docs/design/architecture.md](../design/architecture.md) — tick and networking model
-- [docs/design/server-sim.md](../design/server-sim.md) — Rust server and `Game` API
+- [docs/design/server-sim.md](../design/server-sim.md) — `Game` API, Mortar Autocast
 - §3.1 `game::Game` public API and replay fingerprint contract; keep the seam stable
 - §3.1.1 `Game` state ownership registry; update this when `GameState`/`DerivedState` fields change
 - §3.1.2 Ownership guardrails and readiness audit; read before state-owner, checkpoint, replay/lab

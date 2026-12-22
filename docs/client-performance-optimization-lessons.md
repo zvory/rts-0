@@ -1,6 +1,6 @@
 # Client performance optimization lessons
 
-Use this document before proposing or implementing client renderer performance work. It records
+Start with [profiling and parity](renderer-performance.md), then consult relevant experiments here. This document records
 measured wins, rejected experiments, misleading interpretations, and work that was tried locally
 but never merged. It complements the benchmark contract in
 [design/client-stress-tests.md](design/client-stress-tests.md) and the measurement workflow in

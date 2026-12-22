@@ -1,8 +1,7 @@
 # Capsule: wire protocol
 
-## Read
-- Mortar Autocast
-- [docs/design/protocol.md](../design/protocol.md) — wire protocol
+## Look up by task
+- [docs/design/protocol.md](../design/protocol.md) — wire DTOs, Mortar Autocast
   - §2.0 Boundary authority and guardrails
   - [Observation Post](../design/protocol.md#observation-post-vocabulary)
   - §2.1 `ClientMessage`
@@ -27,7 +26,7 @@
 ## Code map
 - `server/crates/protocol/src/{client_message,server_message,lib}.rs` — wire DTOs
 - `server/crates/contract/src/lib.rs` — shared semantic DTOs re-exported by protocol
-- `server/src/protocol.rs` — kind conversion
+- `server/src/protocol.rs` — re-exports
 - `server/crates/sim/src/protocol.rs` — sim kind adapter
 - `client/src/protocol.js` — mirror; must agree on every tag, field name, and shape
 - `server/src/map_handoffs.rs` + `client/src/map_editor_handoff.js` — one-use HTTP Map Editor ↔
@@ -65,7 +64,7 @@
   Traps materialize as neutral entities.
 
 ## Invariants
-- **Mirror.** Every protocol change touches both files **and**
+- **Mirror.** Update Rust DTOs, adapters, JS and
   [docs/design/protocol.md](../design/protocol.md) in the same commit.
 - **Parity.** Run `node tests/protocol_parity.mjs` after protocol vocabulary, compact code/slot,
   prediction metadata, start/snapshot/replay DTO, default faction id, or lobby palette changes.
