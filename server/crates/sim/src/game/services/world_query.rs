@@ -96,39 +96,29 @@ pub(crate) fn resource_has_completed_mining_anchor_for_player(
     player: u32,
     node: u32,
 ) -> bool {
-    resource_has_completed_mining_anchor(entities, node, |anchor_owner| anchor_owner == player)
-}
-
-/// Whether a resource node is in range of a completed home-base mining anchor owned by `player`
-/// or one of their allies.
-pub(crate) fn resource_has_completed_friendly_mining_anchor(
-    entities: &EntityStore,
-    teams: &TeamRelations,
-    player: u32,
-    node: u32,
-) -> bool {
-    resource_has_completed_mining_anchor(entities, node, |anchor_owner| {
-        teams.same_team_or_same_owner(player, anchor_owner)
-    })
-}
-
-fn resource_has_completed_mining_anchor(
-    entities: &EntityStore,
-    node: u32,
-    accepts_owner: impl Fn(u32) -> bool,
-) -> bool {
     let Some(resource) = entities.get(node) else {
         return false;
     };
     if !resource.is_node() || resource.remaining().unwrap_or(0) == 0 {
         return false;
     }
-    nearest_completed_mining_anchor(entities, resource.pos_x(), resource.pos_y(), accepts_owner)
-        .map(|(_, dist2)| {
-            let range_px = config::MINING_ANCHOR_RANGE_TILES * config::TILE_SIZE as f32;
-            dist2 <= range_px * range_px + 0.01
-        })
-        .unwrap_or(false)
+    entities.iter().any(|e| {
+        e.owner == player && completed_mining_anchor(e) && within_mining_range(e, resource)
+    })
+}
+
+pub(super) fn completed_mining_anchor(e: &Entity) -> bool {
+    matches!(e.kind, EntityKind::ResourceDepot | EntityKind::Zamok)
+        && e.is_building()
+        && !e.under_construction()
+        && e.hp > 0
+}
+
+pub(super) fn within_mining_range(anchor: &Entity, resource: &Entity) -> bool {
+    let dx = anchor.pos_x() - resource.pos_x();
+    let dy = anchor.pos_y() - resource.pos_y();
+    let range_px = config::MINING_ANCHOR_RANGE_TILES * config::TILE_SIZE as f32;
+    dx * dx + dy * dy <= range_px * range_px + 0.01
 }
 
 /// Whether `node` is a live steel patch that can retain a direct gather intent.
@@ -138,33 +128,6 @@ fn resource_has_completed_mining_anchor(
 pub(crate) fn live_steel_node(entities: &EntityStore, node: u32) -> bool {
     matches!(entities.get(node), Some(resource)
         if resource.kind == EntityKind::Steel && resource.remaining().unwrap_or(0) > 0)
-}
-
-fn nearest_completed_mining_anchor(
-    entities: &EntityStore,
-    x: f32,
-    y: f32,
-    accepts_owner: impl Fn(u32) -> bool,
-) -> Option<(u32, f32)> {
-    entities
-        .iter()
-        .filter(|e| {
-            accepts_owner(e.owner)
-                && e.is_building()
-                && !e.under_construction()
-                && is_home_base_mining_anchor(e.kind)
-                && e.hp > 0
-        })
-        .map(|e| {
-            let dx = e.pos_x() - x;
-            let dy = e.pos_y() - y;
-            (e.id, dx * dx + dy * dy)
-        })
-        .min_by(|a, b| a.1.total_cmp(&b.1).then_with(|| a.0.cmp(&b.0)))
-}
-
-fn is_home_base_mining_anchor(kind: EntityKind) -> bool {
-    matches!(kind, EntityKind::ResourceDepot | EntityKind::Zamok)
 }
 
 /// Town halls (Resource Depots) owned by `player`, in any construction state.

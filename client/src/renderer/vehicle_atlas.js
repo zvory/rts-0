@@ -91,16 +91,16 @@ function compile(atlas, stage) {
 export class VehicleAtlas extends ModelAtlas {
   rigs = new Map();
 
-  push(stage, kind, instance, entrenched = false, shadow = null) {
+  push(stage, kind, instance, entrenched = false, shadow = null, pose) {
     if (!families.has(kind))
-      return super.push(stage, kind, instance, entrenched, shadow);
+      return super.push(stage, kind, instance, entrenched, shadow, pose);
     if (this.targets.length === this.side ** 2) this.renderPage();
     const tile = this.targets.length;
     const middle = (this.side - 1) / 2;
     const dx = (tile % this.side - middle) * this.span;
     const dz = (Math.floor(tile / this.side) - middle) * this.rowStep;
     this.targets.push(instance);
-    this.outline.reset(false);
+    this.outline.begin(instance, entrenched, pose);
     if (shadow) shadow.groundScale = this.groundScale;
     let rig = this.rigs.get(kind);
     if (!rig) this.rigs.set(kind, rig = compile(this, stage));
@@ -122,7 +122,7 @@ export class VehicleAtlas extends ModelAtlas {
       const m = node.matrixWorld;
       if (parent) m.multiplyMatrices(parent.node.matrixWorld, node.matrix);
       else m.copy(node.matrix);
-      for (const points of joint.support) this.outline.add(points, m);
+      if (this.outline.sampling) for (const points of joint.support) this.outline.add(points, m);
       // Project into the independent terrain pass before adding tile offsets.
       if (shadow) for (const geometry of joint.casters) shadow.layer.addModelPart(geometry, m.elements, shadow);
       if (caster) {
@@ -135,11 +135,12 @@ export class VehicleAtlas extends ModelAtlas {
       data[i+14] = m.elements[14] + dz;
       if (belt) {
         data[i+3] = belt.travel;
+        if (!shadow && !this.outline.sampling) continue;
         for (let b = 0; b < belt.count; ++b) {
           if (!shadow && !belt.boundary[b]) continue;
           belt.getMatrixAt(b, this.inner);
           const shoe = this.matrix.multiplyMatrices(m, this.inner);
-          if (belt.boundary[b]) this.outline.add(joint.shoe, shoe);
+          if (this.outline.sampling && belt.boundary[b]) this.outline.add(joint.shoe, shoe);
           if (shadow) shadow.layer.addModelPart(belt.geometry, shoe.elements, shadow);
         }
       }

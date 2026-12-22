@@ -37,14 +37,14 @@ export class ModelAtlas {
     this.pageIndex = 0;
   }
 
-  push(root, kind, instance, entrenched = false, shadow = null) {
+  push(root, kind, instance, entrenched = false, shadow = null, pose) {
     if (this.targets.length === this.side ** 2) this.renderPage();
     const index = this.targets.length;
     const middle = (this.side - 1) / 2;
     const dx = (index % this.side - middle) * this.span;
     const dz = (Math.floor(index / this.side) - middle) * this.rowStep;
     this.targets.push(instance);
-    this.outline.reset(entrenched);
+    this.outline.begin(instance, entrenched, pose);
     if (shadow) shadow.groundScale = this.groundScale;
     // Vehicles reuse the stage but swap its child. Infantry poses the
     // same root repeatedly. Each builder fixes its hierarchy at creation.
@@ -87,7 +87,7 @@ export class ModelAtlas {
           mesh.getMatrixAt(i, this.inner);
           m = this.matrix.multiplyMatrices(m, this.inner);
         }
-        if (batch.support) this.outline.add(batch.support, m);
+        if (this.outline.sampling && batch.support) this.outline.add(batch.support, m);
         const e = m.elements;
         if (shadow && batch.castShadow) shadow.layer.addModelPart(batch.geometry, e, shadow);
         const row = batch.count++;

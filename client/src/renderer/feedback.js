@@ -853,6 +853,8 @@ export function _drawMortarImpacts(state) {
   if (!state || typeof state.liveMortarImpacts !== "function") return;
   const now = rendererVisualNow(this);
   const impacts = state.liveMortarImpacts(now);
+  if (this._compactImpacts?.update(impacts, now, this._map?.tileSize || 32)) return;
+  // Preserve the vector fallback while the atlas loads or if it fails.
   if (!impacts.length) return;
   const ts = (this._map && this._map.tileSize) || 32;
   const innerRadius = MORTAR_INNER_RADIUS_TILES * ts;

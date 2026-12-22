@@ -2,7 +2,7 @@ import { bakeClips } from "./infantry_clip.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
-import { recordModelOutline } from "./model_outline.js";
+import { outlineDirection, recordModelOutline } from "./model_outline.js";
 import { ModelAtlas } from "./model_atlas.js";
 import { modelViewport } from "./lab_model_render.js";
 import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
@@ -16,6 +16,8 @@ import { applyWorldYDepth } from "./world_y_depth.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
+const stanceIndex = { idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
+
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const pixels = new URL(self.location.href).searchParams.get("modelPixels");
   const SIZE = modelViewport(384, null, pixels);
@@ -130,7 +132,14 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const groundBase = entrenched ? trenchBase : (1 - ground.y) / 2;
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         anchor.x, anchor.y + (groundBase - base) * span * scale, scale, entrenched ? soilY : 0);
-      atlas.push(human, entity.kind, instance, entrenched, shadow);
+      // Hold the body steady through stride and idle loops. Track large
+      // stance changes as the gun deploys or the launcher comes up.
+      const stance = windup ? "windup" : launch ? "launch" : clip;
+      const phase = windup ? progress : launch ? release : mounted || aiming ? t : 0;
+      const pose = outlineDirection(facing) | (stanceIndex[stance] << 6) |
+        (entity.panzerfaustLoaded ? 1 << 9 : 0) | (gunner ? 1 << 10 : 0) |
+        (Math.round(phase * 8) << 11);
+      atlas.push(human, entity.kind, instance, entrenched, shadow, pose);
       tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld).project(camera);
       const unit = SIZE * worldScale * instance.container.scale.x;
       instance.muzzle = { x: anchor.x + (tip.x * unit) / 2, y: anchor.y + ((1 - tip.y) / 2 - base) * unit };

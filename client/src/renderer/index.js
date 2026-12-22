@@ -1,3 +1,5 @@
+import { configureOverlayBatching } from "./frame_batching.js";
+import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
@@ -138,6 +140,7 @@ import {
 } from "./units.js";
 import { UnifiedGpuShadowLayer } from "./unified_gpu_shadows.js";
 import { AsyncGpuTimerQueries } from "./gpu_timer_queries.js";
+import { CompactImpacts } from "./compact_impacts.js";
 import { DiscipleProjectileVisuals } from "./disciple_projectiles.js";
 
 const RENDER_ERROR_LOG_INTERVAL_MS = 5000;
@@ -226,6 +229,7 @@ export class Renderer {
       this.layers[name] = c;
       this.world.addChild(c);
     }
+    configureOverlayBatching(this);
     this.layers.units.sortableChildren = true;
     this.layers.forestUnitOutlines.sortableChildren = true;
     this._forestUnitOutlineGroups = new Map();
@@ -278,6 +282,7 @@ export class Renderer {
     this.layers.fog.addChild(this._fogGfx);
     this._feedbackGfx = new PIXI.Graphics();
     this.layers.feedback.addChild(this._feedbackGfx);
+    this._compactImpacts = new CompactImpacts(PIXI, this);
     this._discipleProjectiles = new DiscipleProjectileVisuals({
       pixi: PIXI, layer: this.layers.feedback,
       trackAsset: (id, promise, metadata) => this._trackVisualAsset(id, promise, metadata),
@@ -602,6 +607,7 @@ export class Renderer {
   resize(w, h, resolution = this.app.renderer.resolution) {
     if (Number.isFinite(resolution) && resolution > 0) this.app.renderer.resolution = resolution;
     this.app.renderer.resize(w, h);
+    configureOverlayBatching(this);
   }
 
   /**
@@ -807,6 +813,10 @@ export class Renderer {
     // while the ring remains visible around the silhouette. Forest outlines and HP
     // bars stay above the unit layer.
     time("renderer.selectionHp", () => {
+      if (PIXI.BufferUsage) {
+        this._hpBatch ??= new HpBarBatch(PIXI, this.layers.hpBars);
+        this._hpBatch.active = this.layers.hpBars.rtsBatchEnabled && this._hpBatch.canBatch(regularEntities);
+      }
       for (const e of regularEntities) {
         liveIds.add(e.id);
         this._drawSafely(`selectionHp:${e.kind || "unknown"}`, () => {
@@ -815,6 +825,7 @@ export class Renderer {
           else this._drawSelectionAndHp(e, selection, feedbackView, ownerColor);
         });
       }
+      this._hpBatch?.flush(this._pools.hpBars, this._seen.hpBars);
     });
     time("renderer.shotReveals", () => {
       for (const e of shotReveals) {
@@ -842,7 +853,6 @@ export class Renderer {
       this._sweepFrameStripMotion(liveIds);
     });
 
-    // Overlays.
     time("renderer.effectsOverlays", () => {
       this._recordRenderDiagnostic("renderer.graphics.clear.abilityObjects");
       gfxReset(this._abilityObjectGfx.clear());
@@ -1263,20 +1273,6 @@ export class Renderer {
    * @private
    */
   /**
-   * Draw the drag selection rectangle in SCREEN space, or clear it when passed null.
-   * @param {{x:number,y:number,w:number,h:number}|null} rect screen-space rect
-   */
-  // --- Pool maintenance ----------------------------------------------------
-
-  /**
-   * Hide every pooled object whose id was not touched this
-   * frame. We hide rather than destroy during a brief grace period so entities
-   * that flicker out of vision for a frame reuse their slot; once an id has been
-   * unseen for SWEEP_EVICT_FRAMES we destroy its objects and drop the map
-   * entries (server ids are never reused, so they would otherwise grow forever).
-   * @private
-   */
-  /**
    * Tear down the whole renderer: destroy every pooled and long-lived display
    * object, the terrain texture, detach the canvas, and destroy the PIXI app
    * (and its WebGL context). Guards against being called twice. main.js's
@@ -1306,6 +1302,7 @@ export class Renderer {
       for (const t of this._missToastPool.values()) t.destroy();
       this._missToastPool.clear();
     }
+    this._hpBatch?.destroy();
     this._jadeSilkPortal?.destroy();
     this._unseen.clear();
     this._fogRenderFog = null;
@@ -1336,10 +1333,10 @@ export class Renderer {
     this._visualFrameStripTextureLoads?.clear?.();
     this._lineProjectileTrails.clear();
 
-    // Long-lived single Graphics.
     this._fogGfx.destroy();
     this._rocketTruckVisuals?.destroy();
     this._throwSwordVisuals?.destroy();
+    this._compactImpacts?.destroy();
     this._discipleProjectiles?.destroy();
     this._feedbackGfx.destroy();
     this._smokeGfx.destroy();

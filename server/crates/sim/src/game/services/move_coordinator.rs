@@ -329,7 +329,6 @@ impl<'a> MoveCoordinator<'a> {
             vec![goal]
         } else {
             let known_trenches = self.known_trenches_for_player(player).to_vec();
-            let mut reachability = formation::FormationReachability::new(self.map, self.occ);
             formation::formation_goals_with_known_trenches_and_reachability(
                 self.map,
                 self.occ,
@@ -337,7 +336,7 @@ impl<'a> MoveCoordinator<'a> {
                 goal,
                 &known_trenches,
                 &occupied_trenches,
-                |unit, tile| reachability.can_reach(unit, tile),
+                |unit, tile| self.occ.formation_can_reach(unit.kind, unit.pos, tile),
             )
         };
 
@@ -401,7 +400,6 @@ impl<'a> MoveCoordinator<'a> {
             occupied_trenches.remove(&trench_id);
         }
         let known_trenches = self.known_trenches_for_player(player).to_vec();
-        let mut reachability = formation::FormationReachability::new(self.map, self.occ);
         let goals = formation::polyline_formation_goals_with_reachability(
             self.map,
             self.occ,
@@ -409,7 +407,7 @@ impl<'a> MoveCoordinator<'a> {
             requested,
             &known_trenches,
             &occupied_trenches,
-            |unit, tile| reachability.can_reach(unit, tile),
+            |unit, tile| self.occ.formation_can_reach(unit.kind, unit.pos, tile),
         );
         for (id, goal) in goals {
             entities.release_miner(id);

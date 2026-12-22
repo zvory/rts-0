@@ -309,6 +309,9 @@ entity-owned ground mark combines a translucent support-triangle imprint with da
 patches at the three feet; it never blinks and leaves the actual terrain visible. These
 marks follow normal building visibility/removal rather than persistent combat-decal history.
 Normal graphics, pending assets and failed assets retain the existing imperative tank trap.
+Contiguous tank trap contact graphics share a retained Pixi render group. A change of
+ground mark or loading state repacks that group. Intervening building shadows keep their
+original draw order, and removing the last pooled contact releases the group.
 
 The same preference selects the user-approved sixteen-direction Tank hull and connected
 turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
@@ -374,7 +377,7 @@ SelectionProxyV1 = {
   minScreenRadiusCssPx: 6,
   clickFootprint, directClickFootprint, // same shape union as footprint
   clickMinScreenRadiusCssPx, directClickMinScreenRadiusCssPx,
-  modelOutline?, // posed tile bounds and billboard registration for point clicks
+  modelOutline?, // approximate tile bounds and billboard registration for point clicks
   interaction: DetachedEntityView
 }
 SelectionSceneV1 = { version: 1, generation, frameId, projection, proxies[] }
@@ -397,7 +400,13 @@ or mutable renderer state.
 For units drawn through ModelAtlas, the worker returns a modelOutlines map on the presented
 acknowledgement. Each unit id maps to the billboard foot x/y, world span, normalized anchor x/y
 and four min/max pairs for tile x, y, x+y and x−y. The atlas caches extreme vertices along
-26 local directions for each rigid batch. Each pose projects these samples through the actual
+26 local directions for each rigid batch. Each live instance keeps one tile-local click shape.
+The worker refreshes it when the heading changes bins (64 directions), the unit enters
+or leaves a trench, or a relevant stance, weapon or deployment state changes. It keeps the
+shape steady through small animation changes such as idle breathing and tread motion.
+The worker still records the current foot, scale and anchor every frame. A click near an
+animated edge can therefore select a different overlapping unit than full pose sampling.
+This approximation affects point picking alone. A refresh projects samples through the actual
 visible part and instance transforms before tile packing. It excludes transparent effects,
 basic-material flashes, shadows and samples below trench soil. Builders mark entire attachment
 groups with `userData.excludeFromPicking` before batching. The tank turret (including its gun)
@@ -572,6 +581,11 @@ The root-to-crown normalization/provenance and user approval hashes live in
 coverage. The four upright cards plus top card approximate volume rather than exact painted leaves.
 
 
+The ordinary HP layer batches bar backgrounds, fills and dividers as instanced rectangles
+in pool insertion order, using the current map tint and bar positions. In scenes with Disciples,
+the layer keeps individual graphics so Dao effects stay interleaved with the bars. Above-fog
+bars keep their own layer and visibility rules.
+
 Within Pixi's fog-gated world, tree canopies and unit body/overlay/effect containers share
 back-to-front world-Y ordering; tree understory and shadows remain below them, while selection, HP and private carried-item rosettes,
 and fog remain above. Any received ordinary unit occupying concealment, or overlapping a foreground
@@ -588,8 +602,7 @@ a hidden enemy.
 one monotonic ground-decal revision, assembles one frame, and calls `renderer.render(frame)`.
 The local uncapped performance controller may temporarily cancel Match's rAF and call that same live
 path directly; it does not use fixed capture, skip recurring systems, or retain stale presentation
-state. Its completion-paced producer is bounded to the worker host's one active plus one pending
-frame and restores exactly one rAF callback after draining.
+state. Its completion-paced producer keeps at most two submissions outstanding and restores exactly one rAF callback after draining.
 `PresentationCoordinator` owns the pending metadata for every accepted generation/frame id and is
 the only consumer of renderer lifecycle outcomes. A submission exposes an independent `retained`
 promise plus one terminal `presented`, `superseded`, `failed`, or `destroyed` promise. `retained`
@@ -747,14 +760,22 @@ same renderer, surface and worker, including initial minimap portraits and the f
 Repeated resizes cancel older upgrades without destroying the retained renderer or acknowledging
 stale dimensions. Countdown identity, recipient role, graphics preferences or backend changes
 still replace the incompatible preparation.
-It admits one in-flight frame plus one latest pending frame. Replacing the pending
-frame settles its exact id as `superseded`; durable decal messages have an independent retained
-lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
+The match host posts up to two frames to the worker, which still renders one at a time in FIFO
+order. This lets the worker start the next complete frame while the previous acknowledgment
+travels back. For canvases above 2,073,600 physical pixels the host posts a single frame
+at a time to limit stalls under GPU load. These larger surfaces also use the ordinary Pixi
+graphics path for HP bars and tank trap contacts. Resize updates both choices without changing
+the requested resolution. Only the oldest posted id may be acknowledged. At capacity the host
+keeps one latest unsent frame. Only that unsent frame can be replaced by a newer submission,
+settling its id as `superseded`. When a third submission arrives before either posted
+frame has finished, drain both posted frames and dispatch serially until the queue
+empties. This keeps new input replaceable while the worker is behind. Map Editor and fixed capture post only one frame at a time.
+Durable decal messages have an independent retained lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
 `SelectionSceneV1`. Fixed capture cancels ordinary pending work, waits for its exact frame, and
 reads decoded RGBA from that same worker render task. Readback uses WebGL drawing-buffer
 dimensions for allocation, row stride and response metadata; Pixi screen sizes can retain
-fractional rounding error at non-integer display scales and are not pixel dimensions. Resize is held behind an in-flight frame and
-ordered before the next frame; reset and idempotent destroy discard every pending frame, selection,
+fractional rounding error at non-integer display scales and are not pixel dimensions. Resize waits for all posted
+frames and precedes the next dispatch; reset and idempotent destroy discard every pending frame, selection,
 decal, capture, and resize record. Live, replay, spectator, Lab, stress, fixed capture, and Map
 Editor all use this same worker host. There is no Pixi flag, synchronous canvas, hidden renderer,
 WebGPU probe, or fallback renderer.
@@ -839,7 +860,16 @@ public, fog-gated `rocketRackCount` drives per-slot depletion. Launches retain t
 owner/facing and begin at server-provided rack coordinates. Projectiles reuse the existing Panzerfaust straight, constant-speed flight sampler,
 trail, and fade toward the already-authorized impact coordinate. Only their PNG body,
 team tint, and rack origin differ. Rocket-specific legacy rectangles, mortar muzzle flashes, and dashed impact
-warning overlays are suppressed. Mortar and Panzerfaust rendering remain unchanged.
+warning overlays are suppressed.
+
+Mortar shells, Tank HE and Rocket Truck rounds share the 500 ms impact effect.
+The worker scales it by the event's outer radius in world pixels, keeping the existing
+inner-radius-plus-eight minimum. A pooled pair of sprites overlays the scene with a
+50% opaque burst and a warm screen-blended glow that fades from 25% over 245 ms.
+Run `node scripts/art/compact-impact.mjs` to regenerate the three seeded low-poly
+animations and glow mask in `client/assets/effects/compact-impact.png`. Each animation
+has 30 frames with 48 fragments. The previous vector effect covers pending or failed loads.
+Damage, decals, visibility and Panzerfaust impacts are unchanged.
 
 ### Tank commander machine gun
 

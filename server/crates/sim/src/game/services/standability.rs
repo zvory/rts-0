@@ -103,10 +103,7 @@ pub(crate) fn unit_static_standable_with_radius(
         }
 
         let tile = tile_rect(tx, ty);
-        if !map.is_passable(tx, ty) && unit_body_intersects_rect(body, tile) {
-            return false;
-        }
-        if !occ.passable_for_kind(tx, ty, kind) && unit_body_intersects_rect(body, tile) {
+        if occ.static_tile_blocked(tx, ty, kind) && unit_body_intersects_rect(body, tile) {
             return false;
         }
     }

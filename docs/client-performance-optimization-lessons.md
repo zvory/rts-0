@@ -592,6 +592,51 @@ model lighting at 125° azimuth and 65° elevation, vehicle self-shadows active
 and terrain projection using the map sun. Aborted asset requests invalidated
 captures and required retries.
 
+### Frame dispatch, point picks and Pixi batches
+
+On b830c51c4, uncapped Chrome Hellhole with full shadows and 3D at 1440×900 DPR 1,
+the render worker spent 4.2% of its sampled time in model bounds accumulation and
+12.8% idle. In 37 matched four-way cycles, posting a second complete frame early
+gained 6.6% median throughput, reusing a per-instance click shape gained 4.8%, and
+both gained 11.0%. The worker still computes the actual pose and current anchors.
+
+Tank trap contact marks accounted for 1,800 Pixi batch entries in the test scene.
+Retain only contiguous runs, and use an instanced rectangle draw for ordinary HP
+bars. A short four-way test was noisy and did not establish individual gains for
+these batches. Longer paired tests of both together gained 4.9% and 4.8% on top of
+the first two changes. The first prototype omitted world tint. The second restored
+Pixi tint composition and matched all pixels at 12 sampled ticks with a 1379 ms clock.
+
+The complete change won 20/22 matched pairs at DPR 1 with a median 19.4% gain.
+Each pair alternated the optimized and control paths in 32-frame blocks, measuring
+the final 24 acknowledgement intervals. Mean enqueue-to-ack time fell from 31.4 to
+26.4 ms. These are worker acknowledgements, not display refresh or GPU completions.
+For implementation 144bd6c0a the same mixed run measured 6 ms average main-thread
+frame.work, worker update 10.33 → 9.62 ms and present 3.76 → 3.24 ms. The 12 live
+selection samples compared fully posed and cached bounds on the same frames.
+Two of 3,213 center probes and 187 of 25,714 probes near an inside edge picked a
+different unit or none. Preserve current anchors, selection eligibility and the exact
+marquee path when revisiting this approximation.
+
+At 2880×1800 physical pixels, two runs with early dispatch gained only 2.5% together
+over 36 pairs and produced longer stalls. Holding both rendering optimizations fixed
+and toggling pipelining alone cost 3.0% across 18 pairs. The 95th-percentile
+completion interval rose from 59 to 79 ms.
+At 1920×1080 pipelining alone gained 6.6% across 21 pairs and the 95th percentile
+fell from 27.6 to 25.9 ms. Use the largest measured winning pixel count as a
+conservative dispatch limit, with no resolution change. Retest before raising it.
+Even with serial dispatch at 2880×1800, turning on both overlay batches gave only
+2.8% median throughput gain in 36 pairs and made the slowest frames worse in both
+runs. Use normal Pixi graphics there. These switches change scheduling and packing
+only, without simplifying geometry or dropping animation, shadows or overlays.
+
+Repeat the complete comparison before extrapolating. At 1440×900 the second and
+third runs gained 4.6% and 4.2%. Across all three runs the median paired gain was
+9.5% (51/70 wins). Mean enqueue-to-ack fell from 26.8 to 24.8 ms. The pooled
+95th-percentile completion interval rose from 21.8 to 27.2 ms, so average throughput
+improved at a cost to consistency under uncapped load. At 2880×1800 the guarded
+path gained 0.8% in 14 pairs, indistinguishable from noise. No speedup is claimed there.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.

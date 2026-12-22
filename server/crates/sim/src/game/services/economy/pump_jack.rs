@@ -2,8 +2,6 @@ use crate::config;
 use crate::game::entity::{EntityKind, EntityStore};
 use crate::game::teams::TeamRelations;
 
-const POINT_IN_RECT_EPS_PX: f32 = 0.001;
-
 pub(super) struct PumpJackPayout {
     pub(super) owner: u32,
     pub(super) kind: EntityKind,
@@ -21,17 +19,21 @@ pub(super) fn tick(entities: &mut EntityStore, teams: &TeamRelations) -> Vec<Pum
         })
         .map(|e| e.id)
         .collect();
+    if pump_ids.is_empty() {
+        return Vec::new();
+    }
+    let sites = super::ExtractorSites::collect(entities);
     let mut payouts = Vec::new();
 
     for pump_id in pump_ids {
         let Some(owner) = entities.get(pump_id).map(|pump| pump.owner) else {
             continue;
         };
-        let Some(node_id) = resource_node(entities, pump_id) else {
+        let Some(node_id) = sites.resource_node(entities, pump_id) else {
             let _ = entities.remove(pump_id);
             continue;
         };
-        if !super::pump_jack_has_completed_friendly_mining_anchor(entities, teams, owner, node_id) {
+        if !sites.supported(entities, teams, owner, node_id) {
             if let Some(pump) = entities.get_mut(pump_id) {
                 if let Some(extractor) = pump.resource_extractor.as_mut() {
                     // Integer fixed-point damage preserves the exact configured lifetime
@@ -101,25 +103,6 @@ pub(super) fn tick(entities: &mut EntityStore, teams: &TeamRelations) -> Vec<Pum
     }
 
     payouts
-}
-
-pub(super) fn resource_node(entities: &EntityStore, pump_id: u32) -> Option<u32> {
-    let pump = entities.get(pump_id)?;
-    let node_kind = match pump.kind {
-        EntityKind::SteelMine => EntityKind::Steel,
-        EntityKind::PumpJack => EntityKind::Oil,
-        _ => return None,
-    };
-    entities
-        .iter()
-        .filter(|node| {
-            node.kind == node_kind && node.is_node() && node.remaining().unwrap_or(0) > 0
-        })
-        .find(|node| {
-            (node.pos_x() - pump.pos_x()).abs() <= POINT_IN_RECT_EPS_PX
-                && (node.pos_y() - pump.pos_y()).abs() <= POINT_IN_RECT_EPS_PX
-        })
-        .map(|node| node.id)
 }
 
 #[cfg(test)]

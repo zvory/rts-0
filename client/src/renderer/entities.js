@@ -103,13 +103,14 @@ export function _slot(poolName, id) {
   return g;
 }
 
-export function _staticSlot(poolName, id, renderKey) {
+export function _staticSlot(poolName, id, renderKey, parentForNewSlot) {
   const pool = this._pools[poolName];
   let g = pool.get(id);
   if (!g) {
     g = new PIXI.Graphics();
     pool.set(id, g);
-    this.layers[poolName].addChild(g);
+    const layer = this.layers[poolName];
+    (parentForNewSlot ? parentForNewSlot(layer) : layer).addChild(g);
     this._recordRenderDiagnostic?.(`renderer.pixi.displayObject.created.${poolName}`);
   }
   this._seen[poolName].add(id);
@@ -118,6 +119,11 @@ export function _staticSlot(poolName, id, renderKey) {
 
   g.rtsStaticRedraw = g.rtsStaticRenderKey !== renderKey;
   if (g.rtsStaticRedraw) {
+    // Repack the whole run on changes (e.g. loading footprint to scuffs).
+    // Pixi's incremental batch updates can retain old geometry.
+    if (g.parent?.rtsTrapContacts && g.parent.renderGroup) {
+      g.parent.renderGroup.structureDidChange = true;
+    }
     delete g.rtsStaticRenderKey;
     this._recordRenderDiagnostic?.(`renderer.cache.miss.${poolName}`);
     this._recordRenderDiagnostic?.(`renderer.graphics.clear.${poolName}`);
@@ -221,15 +227,20 @@ export function _hpBarSlot(id, poolName = "hpBars") {
   let container = pool.get(id);
   if (!container) {
     container = new PIXI.Container();
-    container.rtsBackground = new PIXI.Graphics();
-    container.rtsFill = new PIXI.Graphics();
-    container.rtsTicks = new PIXI.Graphics();
-    container.addChild(container.rtsBackground, container.rtsFill, container.rtsTicks);
     pool.set(id, container);
     this.layers[poolName].addChild(container);
     this._recordRenderDiagnostic?.(`renderer.pixi.displayObject.created.${poolName}`);
   } else {
     this._recordRenderDiagnostic?.(`renderer.pixi.displayObject.reused.${poolName}`);
+  }
+  container.rtsBatch = poolName === "hpBars" && !!this._hpBatch?.active;
+  container.renderable = !container.rtsBatch;
+  container.rtsBatchVisible = false;
+  if (!container.rtsBatch && !container.rtsBackground) {
+    container.rtsBackground = new PIXI.Graphics();
+    container.rtsFill = new PIXI.Graphics();
+    container.rtsTicks = new PIXI.Graphics();
+    container.addChild(container.rtsBackground, container.rtsFill, container.rtsTicks);
   }
   this._seen[poolName].add(id);
   container.visible = true;
@@ -359,26 +370,29 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
   const maxHp = Number.isFinite(e.maxHp) && e.maxHp > 0 ? e.maxHp : 0;
   const segmentCount = e.kind === KIND.HEALING_SEAL ? 1 : Math.max(1, Math.round(maxHp / HP_PER_SEGMENT));
   const dividerCount = segmentCount - 1;
-  const geometryKey = `${halfW}|${barH}|${segmentCount}`;
+  const geometryKey = `${halfW}|${barH}|${segmentCount}|${g.rtsBatch}`;
   if (g.rtsGeometryKey !== geometryKey) {
     g.rtsGeometryKey = geometryKey;
-    g.rtsBackground.clear().rect(-halfW - 1, -1, barW + 2, barH + 2).fill({ color: COLORS.hpBack, alpha: 0.9 });
-    g.rtsFill.clear().rect(0, 0, barW, barH).fill(0xffffff);
-    g.rtsFill.position.x = -halfW;
-    g.rtsTicks.clear();
+    if (g.rtsBatch) g.rtsDividers = [];
+    else {
+      g.rtsBackground.clear().rect(-halfW - 1, -1, barW + 2, barH + 2).fill({ color: COLORS.hpBack, alpha: 0.9 });
+      g.rtsFill.clear().rect(0, 0, barW, barH).fill(0xffffff);
+      g.rtsFill.position.x = -halfW;
+      g.rtsTicks.clear();
+    }
     for (let i = 1; i <= dividerCount; i++) {
       const x = -halfW + barW * (i / segmentCount);
       const width = i % HP_SEGMENTS_PER_MAJOR_DIVIDER === 0
         ? HP_MAJOR_DIVIDER_WIDTH
         : HP_MINOR_DIVIDER_WIDTH;
-      g.rtsTicks.rect(x - width / 2, 0, width, barH);
+      if (g.rtsBatch) g.rtsDividers.push(x - width / 2, width);
+      else g.rtsTicks.rect(x - width / 2, 0, width, barH);
     }
-    if (dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
+    if (!g.rtsBatch && dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
   const barOrigin = experimental || ((e.kind === KIND.OBSERVATION_POST || militaryRaster || depotLookout) && this._experimentalGraphicsEnabled)
     ? uprightWorldPoint(this, bodyAnchor, { x: barX, y: topY }) : { x: barX, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
-  g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
   let color = Number.isFinite(ownerColor)
     ? ownerColor
     : hexToInt(typeof e.teamColor === "string" ? e.teamColor : "#9aa0a8");
@@ -388,6 +402,15 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     color = COLORS.hpGood;
   }
   if (e.kind === KIND.HEALING_SEAL) color = 0x46eb81;
+  if (g.rtsBatch) {
+    g.rtsBatchVisible = showHp;
+    g.rtsHalfWidth = halfW;
+    g.rtsBarHeight = barH;
+    g.rtsFraction = frac;
+    g.rtsColor = color;
+    return;
+  }
+  g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
   g.rtsFill.tint = color;
   g.rtsFill.scale.set(frac, 1);
   // Most health bars never need Dao overlays. Allocate them only for Disciples,

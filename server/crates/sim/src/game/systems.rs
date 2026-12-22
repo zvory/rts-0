@@ -26,8 +26,6 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-mod occupancy_phase_cache;
-
 use crate::game::ability_runtime::AbilityRuntime;
 use crate::game::artillery::ArtilleryShellStore;
 use crate::game::building_memory::BuildingMemory;
@@ -39,7 +37,7 @@ use crate::game::map::Map;
 use crate::game::mortar::MortarShellStore;
 use crate::game::panzerfaust_shot::PanzerfaustShotStore;
 use crate::game::services;
-use crate::game::services::occupancy::Occupancy;
+use crate::game::services::occupancy::{Occupancy, OccupancyCache};
 use crate::game::services::pathing::PathingService;
 use crate::game::services::spatial::SpatialIndex;
 use crate::game::smoke::SmokeCloudStore;
@@ -49,8 +47,6 @@ use crate::game::upgrade::UpgradeKind;
 use crate::game::PlayerState;
 use crate::protocol::Event;
 use rand::Rng;
-
-use occupancy_phase_cache::OccupancyPhaseCache;
 
 /// Derived state valid before commands mutate orders or units move.
 ///
@@ -62,13 +58,9 @@ struct PreCommandDerivedState<'a> {
 }
 
 impl<'a> PreCommandDerivedState<'a> {
-    fn rebuild(
-        map: &'a Map,
-        entities: &EntityStore,
-        occupancy_cache: &mut OccupancyPhaseCache<'a>,
-    ) -> Self {
+    fn rebuild(map: &'a Map, entities: &EntityStore, occupancy_cache: &mut OccupancyCache) -> Self {
         PreCommandDerivedState {
-            occupancy: occupancy_cache.snapshot(entities),
+            occupancy: occupancy_cache.snapshot(map, entities),
             spatial: SpatialIndex::build(entities, map.width, map.height),
         }
     }
@@ -81,13 +73,9 @@ struct PostMovementDerivedState<'a> {
 }
 
 impl<'a> PostMovementDerivedState<'a> {
-    fn rebuild(
-        map: &'a Map,
-        entities: &EntityStore,
-        occupancy_cache: &mut OccupancyPhaseCache<'a>,
-    ) -> Self {
+    fn rebuild(map: &'a Map, entities: &EntityStore, occupancy_cache: &mut OccupancyCache) -> Self {
         PostMovementDerivedState {
-            occupancy: occupancy_cache.snapshot(entities),
+            occupancy: occupancy_cache.snapshot(map, entities),
             spatial: SpatialIndex::build(entities, map.width, map.height),
         }
     }
@@ -101,13 +89,9 @@ struct PreCollisionDerivedState<'a> {
 }
 
 impl<'a> PreCollisionDerivedState<'a> {
-    fn rebuild(
-        map: &'a Map,
-        entities: &EntityStore,
-        occupancy_cache: &mut OccupancyPhaseCache<'a>,
-    ) -> Self {
+    fn rebuild(map: &'a Map, entities: &EntityStore, occupancy_cache: &mut OccupancyCache) -> Self {
         PreCollisionDerivedState {
-            occupancy: occupancy_cache.snapshot(entities),
+            occupancy: occupancy_cache.snapshot(map, entities),
             spatial: SpatialIndex::build(entities, map.width, map.height),
         }
     }
@@ -141,6 +125,7 @@ pub(crate) fn run_tick(
     fog: &Fog,
     building_memory: &BuildingMemory,
     pathing: &mut PathingService,
+    occupancy_cache: &mut OccupancyCache,
     rng: &mut impl Rng,
     lingering_sight: &mut Vec<LingeringSightSource>,
     firing_reveals: &mut Vec<FiringRevealSource>,
@@ -163,9 +148,8 @@ pub(crate) fn run_tick(
             .iter()
             .any(|p| p.id == owner && p.has_upgrade(UpgradeKind::TankPlus))
     });
-    let mut occupancy_cache = OccupancyPhaseCache::new(map);
     let pre_command = crate::perf::timed(perf.as_deref_mut(), "pre_command_derived", || {
-        PreCommandDerivedState::rebuild(map, entities, &mut occupancy_cache)
+        PreCommandDerivedState::rebuild(map, entities, occupancy_cache)
     });
     let teams = TeamRelations::from_player_teams(players.iter().map(|p| (p.id, p.team_id)));
     let mut coordinator = crate::perf::timed(perf.as_deref_mut(), "move_coordinator_new", || {
@@ -309,7 +293,7 @@ pub(crate) fn run_tick(
     }
 
     let post_movement = crate::perf::timed(perf.as_deref_mut(), "post_movement_derived", || {
-        PostMovementDerivedState::rebuild(map, entities, &mut occupancy_cache)
+        PostMovementDerivedState::rebuild(map, entities, occupancy_cache)
     });
 
     crate::perf::timed(perf.as_deref_mut(), "combat", || {
@@ -466,7 +450,7 @@ pub(crate) fn run_tick(
         }
     }
     let pre_collision = crate::perf::timed(perf.as_deref_mut(), "pre_collision_derived", || {
-        PreCollisionDerivedState::rebuild(map, entities, &mut occupancy_cache)
+        PreCollisionDerivedState::rebuild(map, entities, occupancy_cache)
     });
 
     let pre_collision_positions =
@@ -636,6 +620,7 @@ mod tests {
             &fog,
             &BuildingMemory::default(),
             &mut pathing,
+            &mut OccupancyCache::default(),
             &mut PortableRng::seed_from_u64(0),
             &mut lingering_sight,
             &mut firing_reveals,
