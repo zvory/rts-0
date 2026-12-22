@@ -118,6 +118,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
           : THREE.MathUtils.smoothstep(progress, 0, 0.68),
         launch,
         windup || launch || entity.panzerfaustLoaded === true,
+        clip,
+        t / action.getClip().duration,
       );
       scene.updateMatrixWorld(true);
       renderModel(gpu, scene, camera, instance, modelViewport(SIZE, entity.kind, pixels));
@@ -188,7 +190,7 @@ async function loadModel(name, panzerfaust = false) {
   const gunner = name === "machine-gunner";
   const gltf = await new GLTFLoader().loadAsync(`/assets/experiments/rifleman-live-3d/${name}-animated.glb`);
   const human = gltf.scene;
-  const kit = panzerfaust ? equipPanzerfaust(human) : null;
+  const kit = panzerfaust ? equipPanzerfaust(THREE, human) : null;
   const mixer = new THREE.AnimationMixer(human);
   const actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
   for (const clip of gunner ? ["idle", "run", "setup", "shoot"] : ["idle", "run", "shoot"])
@@ -249,6 +251,8 @@ function configureRiflemanMaterials(resources, inSoil, soilY) {
     // The trench shadow covers only the lower body, leaving the barrel above the lip.
     const teamPaint = Boolean(material.userData.teamPaint);
     const applyCloth = material.userData.cloth ? material.onBeforeCompile : null;
+    // Keep the Panzerfaust camouflage at full display brightness.
+    const gain = teamPaint && !applyCloth ? "0.665" : "1.0";
     material.customProgramCacheKey = () => applyCloth ? "camo" : teamPaint ? "paint" : "fixed";
     material.onBeforeCompile = (shader) => {
       applyCloth?.(shader);
@@ -262,7 +266,7 @@ function configureRiflemanMaterials(resources, inSoil, soilY) {
       shader.fragmentShader = "varying float heightAboveSoil; uniform float inSoil;\n" + shader.fragmentShader.replace(
         "#include <colorspace_fragment>",
         `#include <colorspace_fragment>
-          gl_FragColor.rgb *= ${teamPaint ? "0.665" : "1.0"} * mix(1.0, smoothstep(-0.03, 0.32, heightAboveSoil), inSoil);`,
+          gl_FragColor.rgb *= ${gain} * mix(1.0, smoothstep(-0.03, 0.32, heightAboveSoil), inSoil);`,
       );
     };
   }

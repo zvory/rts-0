@@ -117,6 +117,12 @@ with nearest-neighbor enlargement (Interact `RTS_INTERACT_MODEL_PIXELS=1` or `4`
 Omitting it keeps the 4× effect on the Rifleman alone. The viewport changes neither
 world size nor muzzle projection.
 
+Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
+and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
+adjusts the shared Rifleman rig after clip sampling. Idle narrows the stance. Idle
+and run anchor the rifle to the right hand, leaving the shooting and launcher poses
+on their original tracks.
+
 Model sizes are calibrated against the displayed east-facing sprites at equal zoom.
 Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,
 rocket truck and cars use extra scale for readability alongside standing infantry.

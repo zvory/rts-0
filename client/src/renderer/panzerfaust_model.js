@@ -1,5 +1,3 @@
-import * as T from "/assets/experiments/rifleman-live-3d/three/three.module.js";
-
 // Object-space cloth stays attached to each rigid animated part, including meshes without UVs.
 function camouflage(m) {
   m.color.setHex(0xffffff);
@@ -33,14 +31,93 @@ function camouflage(m) {
       vec3 p=cloth*vec3(9.,14.,9.);
       float v=stain(p)+.35*stain(p*3.)+.15*stain(p*8.);
       float pattern=.38+.42*smoothstep(.57,.59,v)+.35*smoothstep(.83,.85,v)-.65*smoothstep(.99,1.01,v);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), .045);
       diffuseColor.rgb *= pattern*(.88+.22*fleck(floor(cloth*320.)));
     `,
       );
   };
 }
-export function equipPanzerfaust(human) {
+// The GLB uses independent rigid segments, each pointing along local +Y.
+// Reconnect them after sampling the shared Rifleman clip, in model space.
+function createCarryPose(T, human, rifle) {
+  const up = new T.Vector3(0, 1, 0);
+  const direction = new T.Vector3();
+  function connect(segment, end) {
+    direction.subVectors(end.position, segment.position);
+    segment.scale.y = direction.length();
+    segment.quaternion.setFromUnitVectors(up, direction.normalize());
+  }
+  const sides = ["l", "r"].map((side) => {
+    const part = (name) => human.getObjectByName(name + "_" + side);
+    return {
+      sign: side === "l" ? 1 : -1,
+      thigh: part("leg"), shin: part("boot"), foot: part("shoe"),
+      arm: part("arm"), sleeve: part("sleeve"), hand: part("hand"),
+    };
+  });
+  const grip = new T.Vector3();
+  const elbow = new T.Vector3();
+  return (running, phase) => {
+    const stride = running ? Math.cos(phase * 2 * Math.PI) : 0;
+    for (const { sign, thigh, shin, foot, arm, sleeve, hand } of sides) {
+      if (!running) {
+        foot.position.set(sign * 0.145, foot.position.y, sign * 0.048);
+        foot.rotation.set(0, sign * 0.13, 0);
+        shin.position.lerpVectors(thigh.position, foot.position, 0.48);
+        shin.position.z += sign > 0 ? 0.092 : 0.055;
+        connect(thigh, shin);
+        connect(shin, foot);
+      }
+      const shoulder = arm.position;
+      if (sign < 0) {
+        // Grip near the balance point. The heavy rifle mostly translates,
+        // with only a few degrees of pitch change through a stride.
+        hand.position.set(-0.39, shoulder.y - (running ? 0.49 : 0.62),
+          running ? 0.23 + 0.105 * stride : 0.135);
+        // Solve two equal-length arm segments with the elbow pointing back.
+        direction.subVectors(hand.position, shoulder);
+        const offset = Math.sqrt(Math.max(0, 0.34 ** 2 - direction.lengthSq() / 4));
+        direction.normalize();
+        elbow.set(-0.32, 0, -1);
+        elbow.addScaledVector(direction, -elbow.dot(direction)).normalize();
+        sleeve.position.lerpVectors(shoulder, hand.position, 0.5).addScaledVector(elbow, offset);
+        rifle.rotation.set(0, -Math.PI / 2, running ? -0.17 + 0.04 * stride : -0.74, "YXZ");
+        hand.quaternion.copy(rifle.quaternion);
+        rifle.position.copy(hand.position).sub(grip.set(0.145, -0.015, 0).applyQuaternion(rifle.quaternion));
+      } else {
+        const swing = running ? -0.82 * stride - 0.33 : -0.14;
+        sleeve.position.set(0.32, shoulder.y - 0.33 * Math.cos(swing), shoulder.z + 0.33 * Math.sin(swing));
+        const bend = swing + (running ? 1.37 : 0.36);
+        hand.position.set(0.33, sleeve.position.y - 0.33 * Math.cos(bend), sleeve.position.z + 0.33 * Math.sin(bend));
+        hand.rotation.set(-bend, 0, 0);
+      }
+      connect(arm, sleeve);
+      connect(sleeve, hand);
+    }
+  };
+}
+
+// Lower the sides and nape of the steel shell while keeping the visor clear.
+function shapeStahlhelm(T, helmet) {
+  for (const mesh of helmet.children) {
+    if (!["Team_64103e", "Team_b71b6c"].includes(mesh.material?.name)) continue;
+    const positions = mesh.geometry.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      const y = positions.getY(i);
+      const skirt = 1 - T.MathUtils.smoothstep(y, 0.11, 0.21);
+      const rear = 1 - T.MathUtils.smoothstep(positions.getZ(i), 0.04, 0.15);
+      positions.setY(i, y - 0.082 * skirt * rear);
+    }
+    mesh.geometry.computeVertexNormals();
+    mesh.geometry.computeBoundingSphere();
+  }
+}
+
+export function equipPanzerfaust(T, human) {
   const rifle = human.getObjectByName("Rifle"),
     coat = human.getObjectByName("Coat");
+  shapeStahlhelm(T, human.getObjectByName("Helmet"));
+  const poseCarry = createCarryPose(T, human, rifle);
   const flash = rifle.getObjectByName("MuzzleFire");
   const mats = new Set();
   human.traverse((o) => {
@@ -115,7 +192,8 @@ export function equipPanzerfaust(human) {
   // Sample after the mixer. Both weapon grips use the rifle hand anchors.
   return {
     tip,
-    pose(draw, spent, loaded = true) {
+    pose(draw, spent, loaded, clip, phase) {
+      if (clip === "idle" || clip === "run") poseCarry(clip === "run", phase);
       tube.visible = loaded;
       flash.visible = draw === 0;
       head.visible = !spent;
