@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
-import { KIND, WEAPON_KIND } from "../../client/src/protocol.js";
+import { isDiscipleKind, KIND, WEAPON_KIND } from "../../client/src/protocol.js";
 import { createRigRenderContext } from "../../client/src/renderer/rigs/animation.js";
 import { modelMotion } from "../../client/src/renderer/kj_motion.js";
 import { sampleWeaponRecoilCycle } from "../../client/src/weapon_recoil_cycle.js";
@@ -38,6 +38,11 @@ for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
       time: 1 + i / 10, moving: (i < 4) === Boolean(id), aim: id, fire: id,
       color: id ? 0x883300 : 0x003388, rocketRackCount: id * 12,
     };
+    if (isDiscipleKind(kind)) {
+      pose.distance = 11 * i;
+      pose.moveBlend = [0, 1, 0.25, 0.75, 0.5, 0.25, 1, 0][i];
+      pose.shotAge = i === 4 ? 0.32 : Infinity;
+    }
     shared.update({ ...pose, wheelsState: states[id] });
     dedicated[id].update(pose);
     assert.deepEqual(snapshot(shared), snapshot(dedicated[id]), kind + " isolates each entity's pose");
