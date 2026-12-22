@@ -79,7 +79,7 @@ rings(
     [-0.09, 0.191],
     [0.07, 0.18],
     [0.31, 0.242],
-    [0.41, 0.24],
+    [mg ? 0.41 : 0.365, 0.24],
     [0.47, 0.17],
     [0.47, 0],
   ],
@@ -138,8 +138,8 @@ rings(
 for (let s of [-1, 1]) {
   box(skirt, hem, 0, -0.24, 0.208 * s, 0.016, 0.422, 0.014).rotation.x = -s * 0.23;
   box(trunk, trim, 0.111 * s, 0.407, 0.15, 0.15, 0.115, 0.044).rotation.z = 0.48 * s;
-  box(trunk, hem, 0.212 * s, 0.431, 0, 0.155, 0.032, 0.115, 0.012).rotation.z = -s * 0.22;
-  orb(trunk, brass, 0.163 * s, 0.459, 0, 0.019, 0.009, 0.019);
+  box(trunk, hem, 0.212 * s, mg ? 0.431 : 0.413, 0, 0.155, 0.032, 0.115, 0.012).rotation.z = -s * (mg ? 0.22 : 0.39);
+  orb(trunk, brass, 0.163 * s, mg ? 0.459 : 0.448, 0, 0.019, 0.009, 0.019);
   let pouch = box(trunk, leather, s * 0.167, -0.016, -0.112, 0.103, 0.12, 0.069);
   pouch.rotation.y = -s * 0.57;
   box(trunk, light, s * 0.169, 0.014, -0.123, 0.112, 0.052, 0.075).rotation.y = -s * 0.57;
@@ -192,6 +192,7 @@ rings(
   1.09,
 );
 for (let s of [-1, 1]) orb(head, trim, 0.175 * s, 0.177, 0.019, 0.012, 0.014, 0.014);
+if (!mg) head.scale.set(0.79, 0.708, 0.806);
 const barrel = mg ? part("Barrel") : gun;
 if (mg) {
   gun.add(barrel);
@@ -209,6 +210,35 @@ if (mg) {
   orb(gun, black, 0.854, 0.051, 0, 0.003, 0.016, 0.016);
   orb(gun, steel, 0.032, 0.042, 0.068, 0.024, 0.023, 0.024);
 }
+// Stack elliptical cross sections from the welt up to the ankle.
+function walkingBoot(shoe) {
+  function shell(color, sections) {
+    const geo = new T.LatheGeometry(sections.map(([y, radius]) => new T.Vector2(radius, y)), 20);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const [, radius, depth, center] = sections[i % sections.length];
+      const z = radius ? pos.getZ(i) / radius : 0;
+      pos.setXYZ(i, pos.getX(i) * (1 + 0.12 * z), pos.getY(i), center + depth * z);
+    }
+    geo.computeVertexNormals();
+    mesh(shoe, geo, color, 0, 0, 0);
+  }
+  shell(black, [
+    [-0.082, 0, 0, 0.057],
+    [-0.082, 0.064, 0.149, 0.057],
+    [-0.063, 0.068, 0.154, 0.057],
+    [-0.06, 0, 0, 0.057],
+  ]);
+  shell(leather, [
+    [-0.064, 0.065, 0.15, 0.057],
+    [-0.039, 0.064, 0.15, 0.057],
+    [-0.019, 0.061, 0.14, 0.05],
+    [-0.01, 0.058, 0.112, 0.025],
+    [0.019, 0.057, 0.088, 0.006],
+    [0.054, 0.056, 0.064, 0],
+    [0.056, 0, 0, 0],
+  ]);
+}
 for (let side of ["l", "r"]) {
   let leg = part("leg_" + side),
     boot = part("boot_" + side),
@@ -220,6 +250,11 @@ for (let side of ["l", "r"]) {
     for (const limb of [arm, sleeve, boot]) limb.scale.set(1.24, 1, 1.24);
     hand.scale.setScalar(1.17);
     shoe.scale.x = 1.14;
+  }
+  if (!mg) {
+    arm.scale.set(0.82, 1, 0.82);
+    sleeve.scale.set(0.82, 1, 0.82);
+    boot.scale.set(0.88, 1, 0.88);
   }
   rings(
     leg,
@@ -245,7 +280,7 @@ for (let side of ["l", "r"]) {
   );
   for (let [g, c, a, b] of [
     [leg, hem, 0.114, 0.093],
-    [boot, leather, 0.098, 0.076],
+    [boot, leather, 0.098, mg ? 0.076 : 0.063],
     [arm, wool, 0.112, 0.092],
     [sleeve, wool, 0.098, 0.078],
   ]) {
@@ -268,9 +303,11 @@ for (let side of ["l", "r"]) {
     [0.12, 0.102],
     [0.22, 0.101],
   ]);
-  box(shoe, leather, 0, 0.012, 0.053, 0.167, 0.157, 0.325, 0.057);
-  box(shoe, black, 0, -0.056, 0.054, 0.171, 0.052, 0.339, 0.022);
-  orb(shoe, 0x733d2b, 0, 0.008, 0.153, 0.084, 0.066, 0.096);
+  if (mg) {
+    box(shoe, leather, 0, 0.012, 0.053, 0.167, 0.157, 0.325, 0.057);
+    box(shoe, black, 0, -0.056, 0.054, 0.171, 0.052, 0.339, 0.022);
+    orb(shoe, 0x733d2b, 0, 0.008, 0.153, 0.084, 0.066, 0.096);
+  } else walkingBoot(shoe);
   box(hand, skin, 0, -0.015, 0.001, 0.109, 0.117, 0.112, 0.04);
   orb(hand, skin, 0.009, 0.028, -0.043, 0.055, 0.032, 0.033);
 }
@@ -335,9 +372,22 @@ function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
     twist = Math.atan2(p.upperarm_r.z - p.upperarm_l.z, p.upperarm_l.x - p.upperarm_r.x) * 0.32;
   trunk.position.copy(hip).lerp(neck, 0.145);
   trunk.rotation.set(run ? 0.34 : 0.065, twist, -(neck.x - hip.x) * 1.45, "YXZ");
+  const standing = !mg && !run;
+  const rest = standing ? 1 - raise : 0;
+  if (standing) {
+    trunk.position.x -= 0.057 * rest;
+    trunk.rotation.z -= 0.056 * rest;
+    trunk.rotation.x += 0.045 * rest;
+    // Turn the right shoulder forward with the stock, leaving the hips planted.
+    trunk.rotation.y += 0.085 * rest;
+  }
   skirt.position.copy(trunk.position);
   skirt.rotation.set(run ? 0.34 : 0, twist * 0.6, 0);
   skirt.scale.set(run ? 0.88 : 1, run ? 0.72 : 1, run ? 0.96 : 1);
+  if (standing) {
+    skirt.scale.set(0.85, 1, 0.8);
+    skirt.rotation.z = 0.065 * rest;
+  }
   if (mg) skirt.scale.set(1.04, 0.44, 1);
   head.position.copy(p.Head);
   if (!run) head.position.z -= 0.09 * (1 - raise);
@@ -351,6 +401,12 @@ function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
   trunk.rotation.z += 0.065 * kick;
   head.position.add(V(-0.068 * raise, -0.06 * raise, 0.084 * raise - 0.047 * kick)).add(shoulderShift);
   head.rotation.set(head.rotation.x + 0.18 * raise - 0.216 * kick, head.rotation.y, -0.19 * raise);
+  if (standing) {
+    head.position.add(V(-0.026, -0.012, 0.046).multiplyScalar(rest));
+    head.rotation.x += 0.24 * rest;
+    head.rotation.y -= 0.21 * rest;
+    head.rotation.z += 0.065 * rest;
+  }
   const local = (x, y, z) => V(x, y, z).applyQuaternion(trunk.quaternion).add(trunk.position);
   let gripMount;
   if (mg) {
@@ -363,10 +419,11 @@ function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
     gun.position.copy(local(-0.173, 0.126, 0.295));
     gun.rotation.set(-0.055, twist - 0.48, 0.32, "YXZ");
   } else {
-    // Keep the rifle against the breathing torso until the raise begins.
-    gun.position.copy(local(-0.171, 0.154, 0.237));
+    // Carry the butt between the right sleeve and ribs, below the shoulder.
+    // Seat the receiver against the coat and run the stock behind the sleeve.
+    gun.position.copy(local(-0.098, 0.253, 0.194));
     gun.quaternion.copy(trunk.quaternion).multiply(
-      new T.Quaternion().setFromEuler(new T.Euler(-0.04, -0.087, 0.435, "YXZ")),
+      new T.Quaternion().setFromEuler(new T.Euler(-0.04, -0.30, 0.49, "YXZ")),
     );
   }
   const rise = 0.245 * kick;
@@ -380,6 +437,13 @@ function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
       knee = p["calf_" + side],
       ankle = p["foot_" + side],
       toe = p["ball_" + side];
+    if (standing) {
+      // Right leg carries the hip, left knee eases forward. Both feet stay put through recoil.
+      ankle.set(0.15 * s, 0.082, 0.046 * s);
+      toe.copy(ankle).add(V(s > 0 ? 0.21 : -0.13, 0, 1));
+      p["thigh_" + side].x -= 0.057 * rest;
+      knee.set(0.143 * s - 0.015 * rest, 0.529, s > 0 ? 0.102 : -0.008);
+    }
     p["thigh_" + side].add(settle);
     knee.add(V(0.028 * s * brace, -0.016 * brace, 0.043 * brace));
     link(parts["leg_" + side], p["thigh_" + side], knee);
@@ -389,7 +453,7 @@ function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
     const shoe = parts["shoe_" + side],
       d = toe.clone().sub(ankle);
     shoe.position.copy(ankle);
-    shoe.rotation.set(-Math.atan2(d.y, Math.hypot(d.x, d.z)) - 0.54, Math.atan2(d.x, d.z), 0, "YXZ");
+    shoe.rotation.set(standing ? 0 : -Math.atan2(d.y, Math.hypot(d.x, d.z)) - 0.54, Math.atan2(d.x, d.z), 0, "YXZ");
     const h = parts["hand_" + side];
     h.position.copy(
       V(s > 0 ? 0.378 : 0, -0.02, 0)
@@ -399,12 +463,16 @@ function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
     );
     h.quaternion.copy(gun.quaternion);
     gripMount?.(h, s);
-    const shoulder = local((mg ? 0.27 : 0.221) * s, 0.37, 0),
+    const shoulder = local((mg ? 0.27 : 0.221) * s, 0.37 - 0.028 * rest, 0.022 * rest),
       elbow = mg
         ? bentElbow(shoulder, h.position, s)
         : run
           ? local(s * 0.324, s > 0 ? 0.141 : 0.091, s > 0 ? 0.207 : 0.005)
-          : local(s * 0.304, s > 0 ? 0.104 : 0.071, s > 0 ? 0.096 : 0.012);
+          : s > 0 ? local(0.237, 0.133, 0.137) : local(-0.351, 0.064, 0.251);
+    if (standing) {
+      // Keep the upper sleeve seated beneath the epaulette as the elbow folds forward.
+      shoulder.lerp(local(0.214 * s, 0.343, 0.03), rest);
+    }
     elbow.lerp(s > 0 ? V(0.097, 1.167, 0.472) : V(-0.456, 1.255, 0.034), raise);
     elbow.add(shoulderShift).add(V(s * 0.04 * kick, (s > 0 ? 0.139 : 0.088) * kick, -0.02 * kick));
     link(parts["arm_" + side], shoulder, elbow);
