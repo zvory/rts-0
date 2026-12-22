@@ -6,7 +6,7 @@ but never merged. It complements the benchmark contract in
 [design/client-stress-tests.md](design/client-stress-tests.md) and the measurement workflow in
 [perf-tracing.md](perf-tracing.md).
 
-Last evidence audit: 2026-07-18. Runtime route counts below were regenerated from `origin/main` at
+Sprite route audit: 2026-07-18. Runtime route counts below were regenerated from `origin/main` at
 `b29a18b7`. Performance numbers are historical measurements and must be remeasured on current
 `origin/main` before making a new acceptance decision.
 
@@ -335,6 +335,142 @@ main-thread or worker consumer read, saving four frozen objects per entity in as
 same commit flips between two renderings at ticks 2, 57, 72 and 98 across runs, so a
 baseline-versus-baseline control can pass by chance. Select parity ticks from 120 onward (or run
 the control several times) before treating an early-tick difference as a regression.
+
+## Hellhole 3D unit experiments
+
+These 2026-12-22 runs used Chrome on an M5 Pro at 1440×900, DPR 1, terrain shadows and
+`fixed-roster-hellhole-stream`. Set `RTS_CLIENT_PERF_UNCAPPED=1`,
+`RTS_CLIENT_PERF_EXPERIMENTAL_GRAPHICS=1` and `RTS_CLIENT_PERF_SHADOW_MODE=terrain`.
+FPS here counts worker acknowledgments per second. Display refresh and physical GPU completion
+are separate measurements. Run benchmarks and captures serially. Bracket candidates with
+unchanged controls and reverse their order on repeat. Background load moved control means
+by over 10 FPS. Compare within a batch and reprofile on the target hardware.
+
+### Shipped change and early dead ends
+
+[PR #2270](https://github.com/zvory/rts-0/pull/2270) compiled parent-first atlas traversal
+plans, wrote transforms and colors directly into instance buffers, and reused procedural rigs.
+Cars retained individual wheel state and tanks retained independent track rigs. Against
+`520985dcc`, `2fb4c04d9` improved throughput **62.55 → 71.85 FPS (+14.9%)**.
+The final ten-second runs followed the order main, compiled, compiled plus GPU tracks,
+then the reverse. Mean worker update fell from 10.50 to 8.40 ms, presentation from 2.72 to
+2.62 ms and main-thread `frame.work` averaged 3.40 and 3.35 ms respectively. Three other
+paired comparisons gained 13–14%. Twelve seeded frames matched exactly with both default
+and detailed shadows.
+
+Against two early 61 FPS controls, limiting matrix/color uploads to active instance ranges
+averaged 61.4, indexing duplicate infantry vertices while retaining triangles averaged 61.1,
+and moving just the tank track shoe transforms into shaders averaged 61.35. Adding GPU tracks
+to the compiled version averaged 71.30 FPS and changed 1–10 pixels per frame. None justified
+shipping. A whole-rig GPU approach would need to remove work beyond tread transforms.
+
+### Where the cost remained
+
+At `4d41e56dc`, a 15-second profile averaged 67.73 FPS. Worker update/presentation averaged
+9.10/2.93 ms. Sample attribution put 2.30 ms in per-model work outside the atlas, 0.90 in
+picking outlines, 0.68 in part packing and 1.69 in Three.js page rendering and handoff.
+Main-thread work averaged 3.7 ms and overlaps the worker.
+
+Diagnostic runs deliberately broke the image to isolate costs. Rotating variants every
+26 frames, discarding the first six and taking the median across 8–9 blocks gave 14.15 ms
+per frame normally, 14.25 with half the triangles, 14.43 with one triangle per part instance
+(about 8,350 instead of 3.4 million), and 14.31 bypassing the final tilt pass. Skipping
+atlas page drawing and handoff reached 11.42 ms and skipping Pixi presentation reached
+11.08 ms. These worker intervals exclude the final acknowledgment trip. A separate quarter-area
+atlas trial reached 66 FPS against 65. Keep model detail unless fresh evidence shows a geometry
+or fill bottleneck.
+
+With battlefield drawing disabled, removing minimap drawing raised throughput from 145 to
+303 acknowledgments/s. With the full battlefield it only raised 65.14 to 70.36. The first
+comparison cannot predict the gain in a playable game. Never add these savings together.
+
+### Unshipped prototypes on the compiled renderer
+
+Each cell shows candidate / bracketing control mean FPS for two nine-second runs of each,
+with minimap enabled. The last column gives the maximum changed pixels in any of 12
+deterministic captures. The unchanged control matched exactly. Discarded asset-load
+failures were retried. Any nonzero difference failed exact parity.
+
+| Prototype | First batch | Repeat | Max pixels |
+|---|---:|---:|---:|
+| Direct infantry clip sampling | 67.06 / 62.05 | 70.33 / 72.61 | 0 |
+| Deferred picking | 67.89 / 62.05 | 73.28 / 72.61 | 0 |
+| Compact worker transport, corrected | 60.72 / 62.05 | — | 0 |
+| Infantry batching plus sampling | 70.67 / 62.45 | 69.06 / 69.16 | 26 |
+| Batching, sampling and deferred picking | 67.28 / 69.16 | — | 26 |
+| Shared screen-sized model pass | 65.56 / 66.56 | — | 161,031 |
+| GPU-resident infantry clips | 72.56 / 66.56 | 75.11 / 72.61 | 60 |
+
+- **Sampling and batching.** Sampling used the original Three.js track interpolants directly
+  instead of resetting the mixer per soldier. Batching also merged compatible opaque infantry
+  parts, tagging vertices with part IDs and uploading a texture of CPU-computed transforms.
+  The initial 13.2% batching gain disappeared on repeat. Combining it with deferred picking
+  also failed to improve throughput.
+- **GPU clips.** Riflemen and machine gunners fetched and interpolated rigid transforms from
+  textures baked at roughly 480 samples/s. Panzerfaust kept the batched procedural kit.
+  Picking, shadows, feet and muzzle anchors still needed CPU matrices. Vehicles retained the
+  original path. Gains of 9.0% and 3.4% warrant testing broader coverage and eliminating
+  duplicate CPU pose work. Measure startup, texture memory, detailed shadows and anchor
+  accuracy before accepting this approach.
+- **Picking.** A transferable frame held two projected transform rows and a support index
+  per part (72 bytes plus support data and buffer slack). A coarse radius rejected distant
+  point queries before reconstructing exact polygons. Trenches kept eager outlines.
+  Tests covered 32 rotations and pointer jumps. Measure continuous marquee/viewport queries
+  and transfer costs before revisiting. The repeat gained only 0.9%.
+- **Transport.** Float64 motion deltas referenced the previous dispatched world, with
+  replacements for changed bodies and full fallback. Idle pose coordinates and click outlines
+  also used typed buffers. Decode before both compatibility consumers, including the Pixi
+  adapter. The first version missed one consumer and was excluded. The corrected version
+  still paid for record comparisons, packing and reconstruction.
+- **Direct rendering.** A shared transparent color/depth canvas drew ordinary opaque models
+  and a single inverse-projected Pixi mesh composited them. Special layers retained the atlas.
+  Reusing a model context resolved launch failures. Presentation fell from about 2.86 to
+  1.90 ms but worker update rose from 8.99 to 10.45 ms. Sampling changed and a single depth
+  could misorder units against scenery. Revisit only with a plan for world ordering and lower
+  preparation cost.
+
+### Integrated GPU prototype on 043e97a1f
+
+The next experiment kept the Three.js atlas, Pixi compositing, original model geometry and
+minimap. It changed how the renderer prepared nine unit families together.
+
+- Riflemen, machine gunners and Panzerfaust soldiers fetched rigid-part transforms from shared
+  float textures. Bake the existing clips at roughly 480 samples/s and interpolate adjacent
+  samples at each soldier's current animation time. Launcher windup and release need separate
+  clips, and the loaded tube, spent head and muzzle flash need independent visibility.
+  The CPU still resolves foot and muzzle anchors. The first version also baked transformed
+  support points for picking. That cost about 79 MB beyond the 20 MB of CPU pose arrays and
+  20 MB of GPU pose textures. A lean variant reused the CPU pose arrays to transform sparse
+  picking points on demand each frame.
+- Tanks, scout cars, command cars, artillery, anti-tank guns and mortar teams shared compatible
+  material batches. Vertex part IDs indexed per-unit transforms for independently moving joints.
+  The CPU still prepared joint matrices, movement, aiming and picking. A shader reconstructed
+  54 tank tread positions from one phase. Keep travel state per tank when sharing a scratch
+  rig. Preserve the boundary shoes for recoil and picking and clear the packed phase in
+  non-track vertices. Detailed unit shadows fell back to the original vehicle path.
+- Avoid combining this with a lower-resolution upright mesh by default. Changing Pixi's
+  8×8 grid to 2×8 alone changed up to 36,334 pixels per frame. Background load varied too
+  much during that trial to attribute a throughput improvement.
+
+Ten-second uncapped runs used the settings above, in the listed order. Controls immediately
+before and after each batch establish the comparison. These were local experimental builds.
+
+| Run order | FPS in order | Mean change against controls |
+|---|---|---|
+| Control, integrated ×2, control | 72.3, 90.3, 89.3, 72.7 | +23.9% |
+| Control, lean, integrated ×2, lean, control | 74.3, 87.3, 91.1, 90.5, 90.1, 74.0 | Integrated +22.5%, lean +19.6% |
+
+Mean worker update fell from 8.19 to 5.83 ms in the first batch. In the repeat the integrated
+and lean builds averaged 5.73 and 5.82 ms, respectively. For twelve sampled frames, atlas
+draw calls averaged 319 → 188 with equal model counts and triangle totals. Both prototypes
+changed 737 pixels in total, at most 86 per frame. Exact parity failed. All 3,462 recorded
+outline IDs across the sample matched and the largest support-line movement was below
+0.012 world pixels. This test does not establish exact click behavior for other poses.
+
+Use ticks 131, 150, 170, 177, 235, 398, 438, 557, 576, 752, 829 and 836 at 120000 ms for
+comparison. Check a second animation phase, detailed shadows, cold start, graphics memory,
+texture limits and unit types outside this roster before adopting. Try the lean variant
+first if memory matters. The benchmark alone does not establish a production speedup.
 
 ## Do not repeat these mistakes
 
