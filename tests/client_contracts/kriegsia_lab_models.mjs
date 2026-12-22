@@ -17,6 +17,33 @@ for (const kind of FACTION_CATALOGS.kriegsia.units) {
   assert.equal(modelViewport(size, kind, null), size / 2);
 }
 
+// A scratch model alternates two entities, one stopping as the other
+// starts moving. Every posed part must match a dedicated rig per entity.
+for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const shared = build(T, kind, mergeGeometries);
+  const dedicated = [build(T, kind, mergeGeometries), build(T, kind, mergeGeometries)];
+  const states = [{}, {}];
+  function snapshot(model) {
+    model.root.updateMatrixWorld(true);
+    const parts = [];
+    model.root.traverse(node => {
+      if (node.isMesh) parts.push([node.visible, ...node.matrixWorld.elements, ...node.material.color.toArray()]);
+    });
+    return parts;
+  }
+  for (let i = 0; i < 8; i++) {
+    const id = i % 2;
+    const pose = {
+      time: 1 + i / 10, moving: (i < 4) === Boolean(id), aim: id, fire: id,
+      color: id ? 0x883300 : 0x003388, rocketRackCount: id * 12,
+    };
+    shared.update({ ...pose, wheelsState: states[id] });
+    dedicated[id].update(pose);
+    assert.deepEqual(snapshot(shared), snapshot(dedicated[id]), kind + " isolates each entity's pose");
+  }
+}
+
 for (const [kind, weapon] of [
   [KIND.TANK, WEAPON_KIND.TANK_CANNON],
   [KIND.ANTI_TANK_GUN, WEAPON_KIND.ANTI_TANK_GUN],

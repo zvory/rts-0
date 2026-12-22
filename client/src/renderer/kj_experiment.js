@@ -61,6 +61,7 @@ export function createKjExperiment() {
   const tip = new THREE.Vector3();
   const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE);
   const instances = new Set();
+  const shared = new Map();
   // Pay the cold shader, shadow and canvas-copy costs during renderer setup,
   // before the timed battlefield countdown. Keep this instance for the first
   // Worker. It has no entity, ownership or visibility until render attaches it.
@@ -108,6 +109,7 @@ export function createKjExperiment() {
       const motion = modelMotion(instance, entity, context);
       instance.model.update({
         ...motion,
+        wheelsState: instance.wheelsState,
         time: context.now / 1000,
         moving: context.frameStripMoving,
 
@@ -138,16 +140,14 @@ export function createKjExperiment() {
   };
   function destroy() {
     for (const instance of [...instances]) instance.destroy();
+    for (const rig of shared.values()) rig.dispose();
+    shared.clear();
     atlas.destroy();
     sun.shadow.dispose();
     gpu.dispose();
     gpu.forceContextLoss();
   }
-  function createInstance(kind) {
-    const container = new PIXI.Container();
-    const sprite = new PIXI.Sprite();
-    sprite.scale.set(span / SIZE);
-    container.addChild(sprite);
+  function buildRig(kind) {
     const model = builders[kind](THREE, kind, mergeGeometries);
     const assets = new Set();
     model.root.traverse((part) => {
@@ -159,16 +159,34 @@ export function createKjExperiment() {
       if (part.material) assets.add(part.material);
       if (part.isInstancedMesh) assets.add(part);
     });
+    return {
+      model,
+      dispose() {
+        model.root.removeFromParent();
+        for (const asset of assets) asset.dispose();
+      },
+    };
+  }
+  function createInstance(kind) {
+    const container = new PIXI.Container();
+    const sprite = new PIXI.Sprite();
+    sprite.scale.set(span / SIZE);
+    container.addChild(sprite);
+    // Snapshotting into the atlas finishes before the next entity poses.
+    // Only tanks still retain per-unit track state in the builder.
+    const share = kind !== "tank";
+    const rig = shared.get(kind) ?? buildRig(kind);
+    if (share) shared.set(kind, rig);
     const instance = {
       kjKind: kind,
-      model,
+      model: rig.model,
+      wheelsState: {},
       container,
       sprite,
       strip: { uprightBillboard: true, frameWidth: SIZE, frameHeight: SIZE },
       destroy() {
         if (!instances.delete(instance)) return;
-        model.root.removeFromParent();
-        for (const asset of assets) asset.dispose();
+        if (!share) rig.dispose();
         container.destroy({ children: true });
       },
     };

@@ -242,13 +242,14 @@ export function build(T, kind) {
   }
   batches.clear();
   // This support vehicle is unarmed. The mast tips trail when moving.
-  let previous,
-    distance = 0;
-  function update({ time = 0, moving = false, color = 0xffffff }) {
+  const local = {};
+  function update({ time = 0, moving = false, color = 0xffffff, wheelsState = local }) {
     paints.color.setHex(color);
-    if (moving) distance += (Math.max(0, time - (previous ?? 0)) * 30 * 2.35) / scale;
-    previous = time;
-    for (const { part, r } of wheels) part.rotation.x = distance / (r + 0.021);
+    const dt = Math.max(0, time - (wheelsState.previous ?? 0));
+    wheelsState.previous = time;
+    wheelsState.distance ??= 0;
+    if (moving) wheelsState.distance += (dt * 30 * 2.35) / scale;
+    for (const { part, r } of wheels) part.rotation.x = wheelsState.distance / (r + 0.021);
     hull.position.y = moving ? 0.022 * Math.sin(time * 18) : 0;
     hull.rotation.x = moving ? 0.011 * Math.sin(time * 13) : 0;
     whips.forEach((whip, i) => {
