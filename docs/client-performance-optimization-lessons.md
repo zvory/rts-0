@@ -461,7 +461,7 @@ before and after each batch establish the comparison. These were local experimen
 | Control, lean, integrated ×2, lean, control | 74.3, 87.3, 91.1, 90.5, 90.1, 74.0 | Integrated +22.5%, lean +19.6% |
 
 Mean worker update fell from 8.19 to 5.83 ms in the first batch. In the repeat the integrated
-and lean builds averaged 5.73 and 5.82 ms, respectively. For twelve sampled frames, atlas
+and lean builds averaged 5.73 and 5.82 ms, respectively. For twelve sampled frames using the vehicle fallback, atlas
 draw calls averaged 319 → 188 with equal model counts and triangle totals. Both prototypes
 changed 737 pixels in total, at most 86 per frame. Exact parity failed. All 3,462 recorded
 outline IDs across the sample matched and the largest support-line movement was below
@@ -471,6 +471,32 @@ Use ticks 131, 150, 170, 177, 235, 398, 438, 557, 576, 752, 829 and 836 at 12000
 comparison. Check a second animation phase, detailed shadows, cold start, graphics memory,
 texture limits and unit types outside this roster before adopting. Try the lean variant
 first if memory matters. The benchmark alone does not establish a production speedup.
+
+A separate component comparison ran control, vehicles only, infantry only, integrated,
+then reversed the order. Control averaged 69.25 FPS. Vehicles and support weapons alone
+reached 75.3 (+8.7%), infantry alone 78.0 (+12.6%) and the integrated build 82.8 (+19.6%).
+Use this within-batch comparison to judge the value of both parts together.
+
+**Match the shadow setting between timing and capture.** The uncapped terrain-only harness
+explicitly disables projected unit shadows. The game enables them by default. The parity
+runner restarts the match after warming assets. Reapply the desired setting after the
+restart and record the render worker’s actual setting. The initial 319 → 188 draw-call
+comparison above reflects the vehicle fallback seen with detailed shadows. With unit shadows
+explicitly disabled, six GPU vehicle rigs were active and the average dropped from 319 to
+128. Submitted triangles rose slightly from 3.703 to 3.706 million as hidden parts were
+rejected in the shader. Both integrated variants changed 834 pixels total, at most 92 per
+frame, with the same outline IDs. The two capture modes measure different work.
+
+With detailed shadows explicitly enabled, lean with the original vehicle path reached
+79.25 versus 67.75 FPS (+17.0%). At 1379 ms on the same twelve ticks, 698 pixels differed
+in total, at most 86 per frame. A further lean prototype extended joint and tread lookup
+to the vehicle depth shader. It still computed all shoe transforms on the CPU for Pixi
+ground shadows. The low Hellhole sun does not exercise every self-shadow configuration.
+
+With detailed shadows enabled the extended build reached 81.3 and 80.6 FPS, bracketed
+by 66.5 and 66.8 FPS controls (+21.5%). All twelve frames at 1379 ms retained their
+click-outline IDs and changed 791 pixels in total, at most 94 per frame. The two detailed
+batches used different controls, so they do not isolate the incremental vehicle benefit.
 
 ## Do not repeat these mistakes
 
