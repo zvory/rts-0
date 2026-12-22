@@ -83,6 +83,8 @@ function safeToken(value: unknown, fallback: string, maxLength: number) {
 function withMapTilt(url: URL) {
   if (url.pathname === "/lab" && process.env.RTS_INTERACT_RIFLEMAN_3D === "1") url.searchParams.set("rtsRifleman3d", "1");
   if (url.pathname === "/lab" && process.env.RTS_INTERACT_KJ_3D === "1") url.searchParams.set("rtsKj3d", "1");
+  const pixels = process.env.RTS_INTERACT_MODEL_PIXELS;
+  if (url.pathname === "/lab" && (pixels === "1" || pixels === "4")) url.searchParams.set("rtsModelPixels", pixels);
   const experimental = process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS;
   if (experimental === "1" || experimental === "0") url.searchParams.set("rtsExperimentalGraphics", experimental);
   const tilt = Number(process.env.RTS_INTERACT_MAP_TILT);
