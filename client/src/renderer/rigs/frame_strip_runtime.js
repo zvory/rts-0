@@ -14,7 +14,7 @@ import { supportWeaponTeamColor } from "./support_weapon_team_color.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
 import { EXPERIMENTAL_RIFLEMAN_TRENCH, infantryTrenchScaleRatio } from "../../config.js";
-import { SETUP, STATE } from "../../protocol.js";
+import { KIND, SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
 import { applyWorldYDepth } from "../world_y_depth.js";
@@ -22,8 +22,13 @@ import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGround
 
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
   if (!strip || !texture || !options.poolName || !options.layerName) return null;
+  if (renderer._panzerfaust3dExperiment && renderer._experimentalGraphicsEnabled
+      && (entity.kind === KIND.PANZERFAUST || (entity.kind === KIND.RIFLEMAN && entity.panzerfaustLoaded))
+      && !options.silhouetteShadow && !options.renderContext?.occupiedTrench) {
+    return renderer._panzerfaust3dExperiment.render(renderer, entity, options);
+  }
   if (renderer._rifleman3dExperiment && renderer._experimentalGraphicsEnabled
-      && entity.kind === "rifleman" && !entity.panzerfaustLoaded && !options.silhouetteShadow) {
+      && entity.kind === KIND.RIFLEMAN && !entity.panzerfaustLoaded && !options.silhouetteShadow) {
     return renderer._rifleman3dExperiment.render(renderer, entity, options);
   }
   const pool = renderer._liveRigPools?.[options.poolName];

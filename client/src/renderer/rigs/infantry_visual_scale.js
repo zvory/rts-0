@@ -2,6 +2,12 @@ import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, infantrySpriteTuning } from "../.
 
 // User-approved directional infantry calibration; simulation sizes remain authoritative.
 export const DIRECTIONAL_INFANTRY_VISUAL_SCALE = 0.7 * DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER;
+// The Lab GLB was calibrated at the enlarged rifleman scale (23.5 world px/m).
+// Apply each uniform's own sprite tuning, including after its launcher is spent.
+export function infantryModelWorldScale(kind) {
+  return (23.5 / 1.15) * infantrySpriteTuning(kind).size;
+}
+
 export function scaleDirectionalInfantryStrip(strip, occupiedTrench = false) {
   const tuning = infantrySpriteTuning(strip.unit, occupiedTrench);
   const scale = DIRECTIONAL_INFANTRY_VISUAL_SCALE * tuning.size;
