@@ -6,7 +6,7 @@ const families = new Set(["tank", "scout_car", "command_car", "anti_tank_gun", "
 
 // The GPU reconstructs all 54 shoe transforms from one belt phase. These
 // constants and the ground clearance match moveTracks in kj_tank.
-const tracksGLSL = `
+export const tracksGLSL = `
   float radius = ${tankBelt.radius};
   float straight = ${tankBelt.straight};
   float pathLength = straight + radius * 3.14159265359;
@@ -121,6 +121,9 @@ export class VehicleAtlas extends ModelAtlas {
     if (shadow) shadow.groundScale = this.groundScale;
     let rig = this.rigs.get(kind);
     if (!rig) this.rigs.set(kind, rig = compile(this, stage));
+    const caster = shadow?.layer.addRig?.(rig, shadow);
+    const offset = caster && (caster.count-1) * rig.stride;
+    if (caster) shadow = null;
     const row = rig.count++;
     const { data, stride } = rig;
     for (const joint of rig.joints) {
@@ -129,6 +132,7 @@ export class VehicleAtlas extends ModelAtlas {
       joint.visible = node.visible && (!parent || parent.visible);
       if (!joint.visible) {
         data[i+15] = 0;
+        if (caster) caster.palette[offset + joint.index*16 + 15] = 0;
         continue;
       }
       node.updateMatrix();
@@ -138,6 +142,11 @@ export class VehicleAtlas extends ModelAtlas {
       for (const points of joint.support) this.outline.add(points, m);
       // Project into the independent terrain pass before adding tile offsets.
       if (shadow) for (const geometry of joint.casters) shadow.layer.addModelPart(geometry, m.elements, shadow);
+      if (caster) {
+        const j = offset + joint.index * 16;
+        m.toArray(caster.palette, j);
+        if (belt) caster.palette[j+3] = belt.travel;
+      }
       m.toArray(data, i);
       data[i+12] = m.elements[12] + dx;
       data[i+14] = m.elements[14] + dz;

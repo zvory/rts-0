@@ -8,6 +8,7 @@ export class ModelShadowBatches {
     this.shader = shader;
     this.container = new pixi.Container();
     this.parts = new Map();
+    this.rigs = new Map();
   }
 
   create(source) {
@@ -57,10 +58,25 @@ export class ModelShadowBatches {
       batch.buffer.setDataWithSize(batch.data, batch.count * STRIDE, true);
       batch.count = 0;
     }
+    for (const group of this.rigs.values()) for (const batch of group) {
+      batch.mesh.visible = batch.count > 0;
+      if (!batch.count) continue;
+      active = true;
+      batch.mesh.geometry.instanceCount = batch.count;
+      batch.buffer.setDataWithSize(batch.data, batch.count * batch.stride, true);
+      if (!batch.clip) batch.source.update();
+      batch.count = 0;
+    }
     if (active) renderer.render({ container: this.container, target, clear: false });
   }
 
   destroy() {
+    for (const group of this.rigs.values()) for (const batch of group) {
+      batch.mesh.geometry.destroy(true);
+      batch.shader.destroy();
+      batch.source.destroy();
+    }
+    this.rigs.clear();
     for (const { mesh } of this.parts.values()) mesh.geometry.destroy(true);
     this.container.destroy({ children: true });
     this.parts.clear();
