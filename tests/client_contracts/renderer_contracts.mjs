@@ -407,8 +407,10 @@ assert(
     };
 
     let shadowViewport = null;
+    let modelShadowFlushes = 0;
     renderer._projectedUnitShadows = {
       update(_entities, viewport) { shadowViewport = viewport; },
+      flushModelShadows() { modelShadowFlushes += 1; },
     };
     renderer.render(
       {
@@ -440,6 +442,7 @@ assert(
     assert(placementDraws === 1, "renderer continues later overlays after a render helper throws");
     assert(renderer._renderErrors.get("unit:worker")?.count === 1, "renderer records entity render errors by kind");
     assert(renderer._renderErrors.get("mortarImpacts")?.count === 1, "renderer records overlay render errors by label");
+    assert(modelShadowFlushes === 1, "renderer submits posed model shadows once per frame");
     assert(rendererPhases.has("renderer.units"), "renderer records unit sub-phase timing");
     assert(rendererPhases.has("renderer.feedbackOverlays"), "renderer records feedback overlay sub-phase timing");
     assert(profiler.summary().context.entityCount === 1, "renderer profiler context includes entity count");
