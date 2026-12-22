@@ -1,3 +1,5 @@
+import { VehicleAtlas } from "../../client/src/renderer/vehicle_atlas.js";
+import { VehicleTiles } from "../../client/src/renderer/vehicle_tiles.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
 import { frameStripShadowOverrides } from "../../client/src/renderer/frame_strip_shadow_overrides.js";
 import { DEFAULT_MAP_SUN } from "../../client/src/config.js";
@@ -22,6 +24,7 @@ class Texture {
     return sheet;
   }
   update() { this.updated = true; }
+  updateUvs() { this.uvChanges = (this.uvChanges ?? 0) + 1; }
   destroy(withSource) { this.destroyed = withSource; }
 }
 try {
@@ -131,6 +134,44 @@ try {
     assert.deepEqual(after.modelBounds, before.modelBounds, kind + " click area follows the body");
     atlas.flush();
   }
+  // The stub caps pages at 640px. Three full-size, separate shelves
+  // will overflow even when the four-instance palette still has room.
+  const packer = new VehicleTiles(640);
+  for (const kind of ["tank", "artillery"]) assert.ok(packer.place(kind, {}));
+  assert.equal(packer.place("scout_plane", {}), false);
+  packer.reset();
+  const unsupported = {};
+  assert.ok(packer.place("scout_plane", unsupported));
+  assert.equal(unsupported.packedTile.width, 320);
+
+  const mixed = new VehicleAtlas(T, gpu, new T.Scene(), camera, 320);
+  gpu.shadowMap = { enabled: false };
+  const sample = new T.Group().add(new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial()));
+  const draw = (kind, i) => mixed.push(sample, kind, units[i]);
+  draw("worker", 0);
+  draw("worker", 1);
+  mixed.flush();
+  assert.deepEqual(renders.at(-1).centers, [[72,84],[216,84]]);
+  const bounds = units[0].modelBounds.slice();
+  const texture = units[0].sprite.texture;
+  draw("scout_plane", 0);
+  draw("worker", 1);
+  mixed.flush();
+  assert.equal(units[0].sprite.texture, texture);
+  assert.equal(texture.frame.width, 320);
+  assert.ok(texture.uvChanges);
+  assert.equal(units[1].sprite.texture.frame.y, 320);
+  for (let i = 0; i < units.length; ++i) draw("worker", i);
+  mixed.flush();
+  assert.equal(units[0].sprite.texture.source.canvas.width, 576);
+  assert.notEqual(units[0].sprite.texture.source, units[4].sprite.texture.source);
+  gpu.shadowMap.enabled = true;
+  draw("worker", 0);
+  mixed.flush();
+  assert.deepEqual(renders.at(-1).centers, [[160,160]]);
+  assert.equal(units[0].sprite.texture.frame.width, 320);
+  assert.deepEqual(units[0].modelBounds, bounds);
+  mixed.destroy();
   atlas.destroy();
   assert.equal(scene.children.length, 0);
   assert.ok(sheets.every(sheet => sheet.destroyed));
