@@ -445,6 +445,11 @@ Raster rig workflow:
 - Lab frame-strip previews may declare `suppressRocketRack: true` to hide the legacy overhead
   loaded-rocket overlay while displaying their own registered static rack. This is scoped to
   the active Lab override and does not change gameplay, projectile feedback, or normal routing.
+- Training buttons pass `commandCard: true` to the renderer's unit icon resolver. Kriegsia and
+  Cultivators use static 40×34 CSS pixel portraits baked from the 3D models at double resolution.
+  Run `node scripts/art/command-portraits.mjs` after changing the poses, `COMMAND_PORTRAITS`
+  column order or `PLAYER_PALETTE` row order. Unknown colors and unlisted kinds use the regular
+  rig icon path. Selection, tab menu and minimap icons keep the rig behavior described below.
 - Production frame strips may declare `directionalStrips`. Every page participates in live-asset
   readiness, then body and model-shadow rendering select the same page on the current pose clock.
   Bow Novices use the approved sixteen-heading, 160-frame family in both graphics settings;

@@ -1,3 +1,7 @@
+import { HUD } from "../../client/src/hud.js";
+import { FACTION_CATALOGS, CULTIVATORS_FACTION_ID, PLAYER_PALETTE } from "../../client/src/config.js";
+import { DEFAULT_FACTION_ID } from "../../client/src/protocol.js";
+import { liveUnitIconMarkupFor } from "../../client/src/renderer/rigs/unit_icon_sources.js";
 import { HudSelectionPanel } from "../../client/src/hud_selection_panel.js";
 import { KIND } from "../../client/src/protocol.js";
 import { assert } from "./assertions.mjs";
@@ -46,3 +50,30 @@ withFakeHudDocument(({ FakeElement }) => {
     "HUD multi-selection icons refresh when player color metadata changes",
   );
 });
+
+const portraits = new Set();
+const trainable = new Set();
+for (const faction of [DEFAULT_FACTION_ID, CULTIVATORS_FACTION_ID]) {
+  const { units, trainables } = FACTION_CATALOGS[faction];
+  for (const kind of Object.values(trainables).flat()) {
+    if (units.includes(kind)) trainable.add(kind);
+  }
+}
+function trainIcon(kind, color) {
+  return HUD.prototype._descriptorButtonOptions.call({
+    unitIconMarkupForKind: liveUnitIconMarkupFor,
+    _selectedOwnerColor: () => color,
+  }, { unitIconKind: kind }).unitIconMarkup;
+}
+for (const kind of trainable) {
+  for (const color of PLAYER_PALETTE) {
+    const icon = trainIcon(kind, color);
+    assert(icon.includes("command-portrait"), `Training portrait for ${kind} ${color}`);
+    assert(!portraits.has(icon), `Distinct portrait cell for ${kind} ${color}`);
+    portraits.add(icon);
+  }
+  assert(!liveUnitIconMarkupFor(kind).includes("command-portrait"), "Shared icon route remains independent");
+}
+for (const [kind, teamColor] of [[KIND.GOLEM, "#0072b2"], [KIND.STEEL_MINE, "#0072b2"], [KIND.TANK, "#123456"]]) {
+  assert(trainIcon(kind, teamColor) === liveUnitIconMarkupFor(kind, { teamColor }), "Unmapped training icons use rig fallback");
+}
