@@ -429,6 +429,49 @@ failures were retried. Any nonzero difference failed exact parity.
   could misorder units against scenery. Revisit only with a plan for world ordering and lower
   preparation cost.
 
+### Integrated GPU prototype on 043e97a1f
+
+The next experiment kept the Three.js atlas, Pixi compositing, original model geometry and
+minimap. It changed how the renderer prepared nine unit families together.
+
+- Riflemen, machine gunners and Panzerfaust soldiers fetched rigid-part transforms from shared
+  float textures. Bake the existing clips at roughly 480 samples/s and interpolate adjacent
+  samples at each soldier's current animation time. Launcher windup and release need separate
+  clips, and the loaded tube, spent head and muzzle flash need independent visibility.
+  The CPU still resolves foot and muzzle anchors. The first version also baked transformed
+  support points for picking. That cost about 79 MB beyond the 20 MB of CPU pose arrays and
+  20 MB of GPU pose textures. A lean variant reused the CPU pose arrays to transform sparse
+  picking points on demand each frame.
+- Tanks, scout cars, command cars, artillery, anti-tank guns and mortar teams shared compatible
+  material batches. Vertex part IDs indexed per-unit transforms for independently moving joints.
+  The CPU still prepared joint matrices, movement, aiming and picking. A shader reconstructed
+  54 tank tread positions from one phase. Keep travel state per tank when sharing a scratch
+  rig. Preserve the boundary shoes for recoil and picking and clear the packed phase in
+  non-track vertices. Detailed unit shadows fell back to the original vehicle path.
+- Avoid combining this with a lower-resolution upright mesh by default. Changing Pixi's
+  8×8 grid to 2×8 alone changed up to 36,334 pixels per frame. Background load varied too
+  much during that trial to attribute a throughput improvement.
+
+Ten-second uncapped runs used the settings above, in the listed order. Controls immediately
+before and after each batch establish the comparison. These were local experimental builds.
+
+| Run order | FPS in order | Mean change against controls |
+|---|---|---|
+| Control, integrated ×2, control | 72.3, 90.3, 89.3, 72.7 | +23.9% |
+| Control, lean, integrated ×2, lean, control | 74.3, 87.3, 91.1, 90.5, 90.1, 74.0 | Integrated +22.5%, lean +19.6% |
+
+Mean worker update fell from 8.19 to 5.83 ms in the first batch. In the repeat the integrated
+and lean builds averaged 5.73 and 5.82 ms, respectively. For twelve sampled frames, atlas
+draw calls averaged 319 → 188 with equal model counts and triangle totals. Both prototypes
+changed 737 pixels in total, at most 86 per frame. Exact parity failed. All 3,462 recorded
+outline IDs across the sample matched and the largest support-line movement was below
+0.012 world pixels. This test does not establish exact click behavior for other poses.
+
+Use ticks 131, 150, 170, 177, 235, 398, 438, 557, 576, 752, 829 and 836 at 120000 ms for
+comparison. Check a second animation phase, detailed shadows, cold start, graphics memory,
+texture limits and unit types outside this roster before adopting. Try the lean variant
+first if memory matters. The benchmark alone does not establish a production speedup.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.
