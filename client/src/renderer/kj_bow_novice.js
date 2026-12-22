@@ -15,7 +15,7 @@ export function build(THREE, kind) {
   const silk = paint(0xfff3d4, 0.62), ivory = paint(0xcbb99a);
   const team = paint(0xb82958, 0.56), lining = paint(0x761339), ink = paint(0x1d1c2d);
   const leather = paint(0x513028), sole = paint(0x24171b), brass = paint(0xe6b55f, 0.38, 0.45);
-  const skin = paint(0xd7956c), hair = paint(0x211823, 0.58);
+  const skin = paint(0xd7956c), hair = paint(0x241c20, 0.64);
   const cedar = paint(0xb54729), string = paint(0xffdda2);
   const box = new THREE.BoxGeometry();
   const ring = new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
@@ -61,68 +61,65 @@ export function build(THREE, kind) {
   for (const s of [-1, 1]) {
     const lapel = group(torso, s * 1.3, 10.58, 2.99 + 0.22 * s);
     lapel.rotation.set(-0.16, s * 0.36, -s * 0.56, "YXZ");
-    part(lapel, box, leather, 0, -0.4, 0, 1.42, 7.7, 0.68);
-    part(lapel, box, brass, -s * 0.54, -0.4, 0.34, 0.24, 7.66, 0.12);
+    part(lapel, box, silk, 0, -0.4, 0, 1.42, 7.7, 0.68);
+    part(lapel, box, leather, -s * 0.62, -0.4, 0.34, 0.15, 7.66, 0.12);
     part(lapel, box, ivory, -s * 0.97, 1.1, 0, 0.64, 4.76, 0.43);
   }
-  // Pleated split skirt gathered into a wide silk obi.
-  loft(torso, team, [[-2, 9.4, 7.4], [1, 8.7, 6.5], [3, 7.8, 6]], 24, 0.1);
-  part(torso, ring, lining, 0, 3, 0, 8.26, 4.56, 6.42);
-  part(torso, ring, ink, 0, 3, 0, 8.4, 3.91, 6.54);
-  part(torso, ring, leather, 0, 3, 0, 8.55, 1.14, 6.64);
-  part(torso, box, brass, 0, 3, 3.46, 1.48, 1.48, 0.44).rotation.z = Math.PI / 4;
-  part(torso, box, ink, 0, 3, 3.7, 0.88, 0.88, 0.22).rotation.z = Math.PI / 4;
-  const head = group(torso, 0, 14.2, 0.4);
-  head.scale.set(0.94, 0.96, 0.97);
+  // Crossed ivory jacket tucked into a high, tied hakama sash.
+  loft(torso, team, [[-2, 10.2, 7.4], [1, 8.7, 6.5], [3, 7.8, 6]], 24, 0.1);
+  part(torso, ring, lining, 0, 3.4, 0, 7.82, 3.8, 6.08);
+  part(torso, ring, team, 0, 3.4, 0, 7.94, 3.16, 6.18);
+  for (const s of [-1, 1]) {
+    loft(torso, team, [[-1.72, 1.57, 0.48, 4.12, s * 1.05],
+      [1, 1.48, 0.55, 3.62, s * 0.68], [3, 1.1, 0.7, 3.15, s * 0.38]], 8);
+  }
+  part(torso, ring, team, 0, 3, 3.36, 2.26, 1.62, 1.42);
+  const head = group(torso, 0, 14.8, 0.4);
+  head.scale.set(1.07, 1.06, 1.07);
   loft(head, skin, [
-    [0, 1.45, 1.4, 1.6], [0.65, 3.5, 3.9, 0.55], [2.4, 4.4, 4.9, 0.22],
+    [0, 1.45, 1.4, 1.6], [0.65, 3.13, 3.8, 0.55], [2.4, 4.4, 4.9, 0.22],
     [3.5, 4.35, 5, 0.15], [5.1, 3.9, 4.4], [5.6, 2.4, 3],
   ]);
-  loft(head, skin, [[1.58, 0.84, 1, 2.6], [2, 0.7, 1.1, 2.7], [3, 0.24, 0.5, 2.52]], 6);
+  loft(head, skin, [[1.58, 0.72, 0.9, 2.56], [2, 0.66, 1, 2.64], [3, 0.24, 0.5, 2.52]], 6);
   part(head, box, leather, 0, 1.02, 2.52, 1.28, 0.14, 0.19);
   for (const s of [-1, 1]) {
     const eye = group(head, 0.93 * s, 2.63, 2.44);
     eye.rotation.set(0, s * 0.43, s * 0.18, "YXZ");
     part(eye, box, hair, 0, 0, 0, 0.98, 0.18, 0.24);
-    part(eye, box, hair, 0, 0.43, 0, 1.49, 0.28, 0.31).rotation.z = s * 0.13;
+    part(eye, box, hair, 0, 0.43, 0, 1.31, 0.17, 0.3).rotation.z = s * 0.04;
     part(head, ring, skin, 2.1 * s, 2.15, 0, 0.68, 1.3, 0.96);
-    loft(head, hair, [[-1.23, 0.12, 0.14, 1.18, s * 2.28],
-      [3.5, 1.1, 2.1, 1.11, s * 1.82], [5, 1.4, 2.1, 1, s * 1.47]], 6);
+    // Sweep the fringe out from an off-centre part, leaving both eyes clear.
+    loft(head, hair, [[-0.78, 0.12, 0.13, 1.24, s * 2.06],
+      [1.94, 0.67, 0.88, 1.36, s * 2.13], [3.13, 1.14, 1.78, 1.56, s * 1.97],
+      [4.31, 2.22, 1.96, 1.99, s * 1.35 + 0.22],
+      [5.54, 2.51, 1.76, 1.54, s * 0.98 + 0.42], [6.52, 1.66, 1.72, 0.75, s * 0.74 + 0.27]], 10);
   }
   loft(head, hair, [
-    [0.5, 3.1, 2.4, -1.22], [2.4, 4.65, 4.3, -0.93], [4, 4.9, 5.95, -0.18],
-    [5.1, 4.35, 5.5, -0.34], [5.95, 2.7, 3, -0.95], [6.25, 1.45, 2, -1.18],
-  ]);
-  // High archer's knot and two narrow silk streamers.
-  const tail = group(head, 0, 5.52, -2.42);
-  part(tail, ring, brass, 0, 0.25, -0.1, 1.83, 1.95, 1.93).rotation.x = -1.16;
-  loft(tail, hair, [[-13.8, 0.23, 0.21, -1.68, -1.45], [-9, 1.9, 1.67, -3.58, -0.8],
-    [-5, 2.5, 2.23, -3.65], [-1, 2.8, 2.58, -2.82], [1, 2.65, 3.42, -1.87],
-    [1.68, 1.7, 1.32, -1.38]], 10);
-  const ribbons = [-1, 1].map(s => {
-    const knot = group(tail, 0, 0.96, -1.1);
-    loft(knot, team, [[-11 + 2 * s, 0.76, 0.26, -4.4, s * 0.42],
-      [-5, 1.81, 0.41, -3.5, s * 0.99], [-1, 1.56, 0.48, -1.86, s * 1.41],
-      [0, 2.32, 1.9, 0, s * 0.33], [0.9, 1.68, 1.56, 0, s * 1.36],
-      [1.45, 0.8, 0.82, 0, s * 1.99]], 8);
-    return { knot, s };
-  });
+    [0.46, 3.28, 2.4, -1.22], [2.4, 4.98, 4.54, -0.98], [4.12, 5.44, 6.12, -0.43],
+    [5.68, 5.24, 6.1, -0.46], [6.77, 4.03, 4.75, -0.64], [7.33, 1.67, 2.11, -0.75],
+  ], 16);
+  // A small band behind the head keeps the dark ponytail visible from above.
+  const tail = group(head, 0, 4.12, -3.38);
+  part(tail, ring, team, 0, 0.04, -0.24, 2.89, 1.16, 2.74).rotation.x = -1.46;
+  loft(tail, hair, [[-12.64, 0.3, 0.28, -1.96, -1.26], [-10.1, 2.33, 1.85, -3.02, -0.61],
+    [-6.2, 3.21, 2.42, -3.48], [-2.22, 3.61, 2.83, -2.68],
+    [0.41, 3.22, 3.29, -1.87], [1.32, 1.71, 1.26, -1.53]], 12);
+  const ribbon = group(tail, -1.12, 0, -0.33);
+  loft(ribbon, team, [[-5.22, 0.83, 0.31, -2.84, -1.14],
+    [-2.15, 1.04, 0.35, -1.58, -0.92], [0, 0.86, 0.48], [0.56, 0.74, 0.56, -0.12, -0.47]], 8);
   const limbs = [-1, 1].map(s => {
     const thigh = group(root), shin = group(root), boot = group(root);
     const arm = group(root), forearm = group(root), hand = group(root);
-    // Gather the pleated trousers at the knee to keep the feet separated in profile.
+    // Continue the pleats below the knee, leaving the tabi visible below the hem.
     loft(thigh, team, [[-0.13, 4.26, 5.39], [0.18, 4.91, 5.95],
-      [0.68, 5.44, 6.19], [0.96, 5.12, 5.52], [1.1, 3.91, 4.28]], 24, 0.09);
-    loft(thigh, lining, [[1.06, 4.6, 4.89], [1.16, 3.74, 4.02]], 16);
-    loft(shin, leather, [[-0.06, 3.16, 3.5], [0.22, 3.3, 3.63], [0.45, 3.08, 3.4],
-      [0.88, 2.17, 2.32], [1.07, 2.3, 2.49]]);
-    part(shin, ring, sole, 0, 0.33, 0, 3.46, 0.17, 3.74);
-    part(shin, ring, brass, 0, 0.39, 0, 3.49, 0.032, 3.77);
-    part(shin, ring, ink, 0, 0.86, 0, 2.48, 0.14, 2.69);
+      [0.68, 5.72, 6.37], [1.09, 6.11, 6.56]], 24, 0.12);
+    loft(shin, team, [[-0.14, 5.93, 6.37], [0.32, 6.3, 6.71], [0.74, 6.91, 7.33]], 24, 0.12);
+    loft(shin, lining, [[0.73, 6.94, 7.36], [0.79, 7, 7.42]], 24, 0.12);
+    part(shin, ring, silk, 0, 0.82, 0, 2.34, 0.48, 2.6);
     loft(boot, sole, [[-1.64, 2.48, 5.48, 1.3], [-1.31, 2.6, 5.56, 1.3]]);
-    loft(boot, leather, [[-1.32, 2.58, 5.49, 1.29], [-0.68, 2.48, 5.37, 1.27],
+    loft(boot, silk, [[-1.32, 2.58, 5.49, 1.29], [-0.68, 2.48, 5.37, 1.27],
       [-0.37, 2.47, 4.41, 0.91], [0.42, 2.3, 2.61]]);
-    arm.scale.set(0.86, 1, 0.86);
+    arm.scale.set(0.9, 1, 0.9);
     loft(arm, silk, [[-0.26, 1.78, 2.17], [-0.07, 3.74, 4.35],
       [0.28, 4.23, 4.45], [0.85, 4.72, 5.08], [1.08, 3.47, 3.53]], 16, 0.08);
     part(arm, ring, ivory, 0, 0.82, 0, 4.76, 0.094, 5.1);
@@ -223,10 +220,8 @@ export function build(THREE, kind) {
     head.rotation.set(-0.055 - 0.07 * run, -torso.rotation.y * 0.94, -torso.rotation.z * 0.8);
     tail.rotation.set(0.14 + run * (0.56 + 0.14 * Math.sin(angle * 2)) + breath * 0.17,
       0, 0.12 * turn + 0.16 * run * weight);
-    for (const { knot, s } of ribbons) {
-      knot.rotation.set(run * (0.26 + 0.13 * Math.sin(2 * angle - s * 0.42)),
-        0, s * 0.28 + 0.1 * run * stride + breath * 0.16);
-    }
+    ribbon.rotation.set(run * (0.29 + 0.14 * Math.sin(2 * angle + 0.42)),
+      0, -0.1 + 0.14 * run * stride + breath * 0.16);
 
     bow.position.set(lerp(x, 8.65 - 0.42 * weight, run), lerp(y, 5.68 - 0.64 * stride, run),
       lerp(z, 8.12 - 2.84 * stride, run)).add(torso.position);
