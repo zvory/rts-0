@@ -1752,6 +1752,12 @@ the `Firing` phase; waiting attack orders do not create trench progress. Lab mov
 operations clear trench occupation and dig-in state when repositioning an entity so snapshots do not
 retain stale `occupiedTrenchId` values before the next tick.
 
+Each extractor pass and each snapshot with extractors collects resource nodes and completed
+mining anchors once, in entity ID order. Pump Jacks and Steel Mines use the first live matching
+deposit at their position and accept support from a completed friendly Resource Depot or Zamok.
+The pass rechecks remaining resources after earlier payouts. These candidate lists expire at the
+end of the pass and never enter checkpoints.
+
 Construction build-site checks classify the current site state before deciding whether work can
 start or continue. The status distinguishes invalid terrain, existing buildings or scaffolds,
 resource nodes, and relevant unit bodies, while preserving Tank Trap placement rules. Pump Jack

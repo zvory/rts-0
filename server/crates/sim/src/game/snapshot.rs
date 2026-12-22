@@ -99,6 +99,7 @@ impl Game {
         };
 
         let mut entities = Vec::new();
+        let mut extractor_sites = None;
         let resource_deltas =
             self.state
                 .resource_memory
@@ -129,7 +130,11 @@ impl Game {
                     debug_path_projection: options.debug_path_projection(),
                     active_construction_sites: Some(&self.state.active_construction_sites),
                     extractor_active: e.kind.is_resource_extractor().then(|| {
-                        services::economy::pump_jack_is_active(&self.state.entities, &teams, e.id)
+                        extractor_sites
+                            .get_or_insert_with(|| {
+                                services::economy::ExtractorSites::collect(&self.state.entities)
+                            })
+                            .active(&self.state.entities, &teams, e.id)
                     }),
                     teams: Some(&teams),
                     owner_faction_id: self.player(e.owner).map(|p| p.faction_id.as_str()),
