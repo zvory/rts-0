@@ -1598,7 +1598,11 @@ Each occupancy snapshot lazily stores one connectivity grid per requested unit k
 and rally requests share these grids for the lifetime of the snapshot. Cardinal steps suffice for
 connectivity because a legal diagonal already has both side tiles open. Static movement checks
 use zero clearance for the unit's movement body to detect terrain and occupancy blockers. Path
-and formation checks also apply the unit's terrain rules.
+and formation checks also apply the unit's terrain rules. For each stored pose along a sweep,
+a padded bounding circle smaller than a tile can bypass exact static checks when the center tile
+and all eight neighbors are clear. Vehicles also require the surrounding five-by-five area to be
+free of tree centers and the padded radius plus trunk radius to fit within two tiles. Other poses
+use the full body tests. The sweep samples and dynamic contact checks stay unchanged.
 
 `FormationMove` accepts a bounded, sanitized world-space polyline and assigns deterministic slots
 by arc length. A stroke with enough length uses a single rank across the complete stroke; a shorter
