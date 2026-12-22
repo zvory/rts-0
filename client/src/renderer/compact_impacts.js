@@ -12,6 +12,7 @@ export class CompactImpacts {
     this.layer = renderer.layers.feedback;
     this.frames = [];
     this.pool = [];
+    this.panzerfaustPool = [];
     this.lights = [];
     this.used = 0;
     renderer._trackVisualAsset("compact-impact", load(pixi, "/assets/effects/compact-impact.png").then(sheet => {
@@ -39,22 +40,31 @@ export class CompactImpacts {
   }
 
   update(impacts, now, tileSize) {
+    return this.updatePool(this.pool, impacts, now, tileSize);
+  }
+
+  updatePanzerfaust(impacts, now) {
+    // A direct hit has no splash radius. Keep it smaller than the 24 px HE minimum.
+    return this.updatePool(this.panzerfaustPool, impacts, now, null);
+  }
+
+  updatePool(pool, impacts, now, tileSize) {
     if (!this.sheet) return false;
     let count = 0;
     for (const impact of impacts) {
       const age = now - impact.createdAt;
       if (!(age >= 0 && age < MORTAR_IMPACT_DURATION_MS)) continue;
-      const radius = Math.max(MORTAR_INNER_RADIUS_TILES * tileSize + 8, impact.radiusTiles * tileSize);
+      const radius = tileSize === null ? 18 : Math.max(MORTAR_INNER_RADIUS_TILES * tileSize + 8, impact.radiusTiles * tileSize);
       const index = (impact.seed >>> 0) % 3 * FRAMES + Math.floor(age * FRAMES / MORTAR_IMPACT_DURATION_MS);
       const texture = this.frame(index);
-      if (!this.pool[count]) {
+      if (!pool[count]) {
         const glow = this.sprite(this.frame(GLOW));
         glow.blendMode = "screen";
         const burst = this.sprite(texture);
         burst.alpha = 0.5;
-        this.pool.push({ glow, burst });
+        pool.push({ glow, burst });
       }
-      const { glow, burst } = this.pool[count++];
+      const { glow, burst } = pool[count++];
       burst.visible = true;
       burst.texture = texture;
       burst.position.set(impact.x, impact.y);
@@ -67,8 +77,8 @@ export class CompactImpacts {
         glow.alpha = 0.25 * (1 - age / 245) ** 1.7;
       }
     }
-    for (; count < this.pool.length; count++) {
-      this.pool[count].glow.visible = this.pool[count].burst.visible = false;
+    for (; count < pool.length; count++) {
+      pool[count].glow.visible = pool[count].burst.visible = false;
     }
     return true;
   }
@@ -91,7 +101,7 @@ export class CompactImpacts {
   destroy() {
     for (const light of this.lights) light.destroy();
     this.destroyed = true;
-    for (const { glow, burst } of this.pool) {
+    for (const { glow, burst } of [...this.pool, ...this.panzerfaustPool]) {
       glow.destroy();
       burst.destroy();
     }
