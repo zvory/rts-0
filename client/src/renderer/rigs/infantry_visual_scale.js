@@ -2,11 +2,10 @@ import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, infantrySpriteTuning } from "../.
 
 // User-approved directional infantry calibration; simulation sizes remain authoritative.
 export const DIRECTIONAL_INFANTRY_VISUAL_SCALE = 0.7 * DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER;
-// The Lab rifleman renders at 21.5 world px/m alongside the vehicle models.
-// Apply each uniform's own sprite tuning, including after its launcher is spent.
-export function infantryModelWorldScale(kind) {
-  return 21.5 * (infantrySpriteTuning(kind).size / 1.15);
-}
+
+// Preserve the Panzerfaust body scale for all Lab infantry. The 15% Rifleman
+// enlargement belongs to the sprite art, never to a change of 3D loadout.
+export const INFANTRY_MODEL_WORLD_PX_PER_METER = 21.5 / 1.15;
 
 export function scaleDirectionalInfantryStrip(strip, occupiedTrench = false) {
   const tuning = infantrySpriteTuning(strip.unit, occupiedTrench);

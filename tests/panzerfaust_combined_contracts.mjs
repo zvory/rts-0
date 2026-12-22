@@ -138,11 +138,10 @@ for(const missing of strips){
 }
 console.log('Sixteen-direction Panzerfaust: 192 source cells, unclipped layers, four-page readiness and reviewed hashes passed');
 
-// The opt-in Lab model follows the unit's sprite tuning, even after the launcher is spent.
-const { infantryModelWorldScale } = await import('../client/src/renderer/rigs/infantry_visual_scale.js');
+// Both Lab loadouts share the original Panzerfaust body scale.
+const { INFANTRY_MODEL_WORLD_PX_PER_METER } = await import('../client/src/renderer/rigs/infantry_visual_scale.js');
 const { renderFrameStripUnit } = await import('../client/src/renderer/rigs/frame_strip_runtime.js');
-assert.equal(infantryModelWorldScale('rifleman'), 21.5);
-assert.ok(Math.abs(infantryModelWorldScale('panzerfaust') - 21.5 / 1.15) < 1e-6);
+assert.equal(INFANTRY_MODEL_WORLD_PX_PER_METER, 21.5 / 1.15);
 const labRenderer = {
   _experimentalGraphicsEnabled: true,
   _panzerfaust3dExperiment: {render: () => 'launcher'},
