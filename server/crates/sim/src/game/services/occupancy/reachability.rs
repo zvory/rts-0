@@ -10,6 +10,48 @@ use crate::game::map::Map;
 const NEIGHBORS: [(i32, i32); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
 impl Occupancy<'_> {
+    #[inline]
+    pub(in crate::game::services) fn path_tile_passable(
+        &self,
+        tx: i32,
+        ty: i32,
+        kind: EntityKind,
+    ) -> bool {
+        use crate::rules::terrain::{self, TerrainKind};
+
+        !self.static_tile_blocked(tx, ty, kind)
+            && TerrainKind::from_map_code(self.map.terrain_at(tx as u32, ty as u32))
+                .is_some_and(|tile| terrain::movement_allowed(kind, tile))
+    }
+
+    pub(in crate::game::services) fn tile_passable_for_kind(
+        &self,
+        kind: EntityKind,
+        tx: i32,
+        ty: i32,
+    ) -> bool {
+        let radius = config::unit_radius_tiles(kind) as i32;
+        for dy in -radius..=radius {
+            for dx in -radius..=radius {
+                if !self.path_tile_passable(tx + dx, ty + dy, kind) {
+                    return false;
+                }
+            }
+        }
+
+        if uses_oriented_vehicle_body(kind) {
+            let nw = !self.path_tile_passable(tx - 1, ty - 1, kind);
+            let ne = !self.path_tile_passable(tx + 1, ty - 1, kind);
+            let sw = !self.path_tile_passable(tx - 1, ty + 1, kind);
+            let se = !self.path_tile_passable(tx + 1, ty + 1, kind);
+            if (nw && se) || (ne && sw) {
+                return false;
+            }
+        }
+
+        true
+    }
+
     fn formation_grid(&self, kind: EntityKind) -> &ReachabilityGrid {
         // EntityKind has consecutive discriminants. Each snapshot lazily owns at most
         // one grid per kind, shared by all commands using the same static blockers.
@@ -50,7 +92,7 @@ impl ReachabilityGrid {
         for ty in 0..map.height {
             for tx in 0..map.width {
                 let idx = map.index(tx, ty);
-                passable[idx] = tile_passable_for_kind(occ, kind, tx as i32, ty as i32);
+                passable[idx] = occ.tile_passable_for_kind(kind, tx as i32, ty as i32);
             }
         }
 
@@ -126,34 +168,6 @@ impl ReachabilityGrid {
     fn index(&self, tx: u32, ty: u32) -> usize {
         (ty * self.width + tx) as usize
     }
-}
-
-pub(in crate::game::services) fn tile_passable_for_kind(
-    occ: &Occupancy<'_>,
-    kind: EntityKind,
-    tx: i32,
-    ty: i32,
-) -> bool {
-    let radius = config::unit_radius_tiles(kind) as i32;
-    for dy in -radius..=radius {
-        for dx in -radius..=radius {
-            if !occ.path_tile_passable(tx + dx, ty + dy, kind) {
-                return false;
-            }
-        }
-    }
-
-    if uses_oriented_vehicle_body(kind) {
-        let nw = !occ.path_tile_passable(tx - 1, ty - 1, kind);
-        let ne = !occ.path_tile_passable(tx + 1, ty - 1, kind);
-        let sw = !occ.path_tile_passable(tx - 1, ty + 1, kind);
-        let se = !occ.path_tile_passable(tx + 1, ty + 1, kind);
-        if (nw && se) || (ne && sw) {
-            return false;
-        }
-    }
-
-    true
 }
 
 #[cfg(test)]

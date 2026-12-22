@@ -83,15 +83,6 @@ impl ExtractorSites {
     }
 }
 
-#[cfg(test)]
-pub(crate) fn pump_jack_is_active(
-    entities: &EntityStore,
-    teams: &TeamRelations,
-    pump_id: u32,
-) -> bool {
-    ExtractorSites::collect(entities).active(entities, teams, pump_id)
-}
-
 const SCATTER_RESOURCE_RANGE_TILES: f32 = 10.0;
 
 /// Gatherer harvest loop: walk to node -> latch onto one free patch -> mine in place.

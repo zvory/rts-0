@@ -16,7 +16,7 @@ pub(in crate::game) use cache::OccupancyCache;
 const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 
-pub(super) mod reachability;
+mod reachability;
 
 type PathingTopologyEntry = (u32, EntityKind, u32, u32);
 type OccupancyTopology = Vec<PathingTopologyEntry>;
@@ -191,7 +191,7 @@ impl Occupancy<'_> {
 
     /// Clearance at the tile containing a world-pixel point.
     #[allow(dead_code)]
-    pub(crate) fn clearance_near_world_point(&self, x: f32, y: f32) -> u16 {
+    fn clearance_near_world_point(&self, x: f32, y: f32) -> u16 {
         if !x.is_finite() || !y.is_finite() || x < 0.0 || y < 0.0 {
             return 0;
         }
@@ -204,7 +204,7 @@ impl Occupancy<'_> {
 
     /// Minimum static clearance sampled along a world-pixel segment.
     #[allow(dead_code)]
-    pub(crate) fn min_clearance_along_segment(&self, from: (f32, f32), to: (f32, f32)) -> u16 {
+    fn min_clearance_along_segment(&self, from: (f32, f32), to: (f32, f32)) -> u16 {
         if !from.0.is_finite() || !from.1.is_finite() || !to.0.is_finite() || !to.1.is_finite() {
             return 0;
         }
@@ -265,15 +265,6 @@ impl Occupancy<'_> {
     #[inline]
     pub(crate) fn static_tile_blocked(&self, tx: i32, ty: i32, kind: EntityKind) -> bool {
         self.clearance_at_tile_for_movement_body(tx, ty, movement_body_class(kind)) == 0
-    }
-
-    #[inline]
-    pub(crate) fn path_tile_passable(&self, tx: i32, ty: i32, kind: EntityKind) -> bool {
-        use crate::rules::terrain::{self, TerrainKind};
-
-        !self.static_tile_blocked(tx, ty, kind)
-            && TerrainKind::from_map_code(self.map.terrain_at(tx as u32, ty as u32))
-                .is_some_and(|tile| terrain::movement_allowed(kind, tile))
     }
 
     pub(crate) fn passable_for_kind(&self, tx: i32, ty: i32, kind: EntityKind) -> bool {

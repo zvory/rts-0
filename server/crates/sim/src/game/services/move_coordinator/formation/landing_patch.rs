@@ -2,7 +2,6 @@ use rts_rules::math::GameplayMath as _;
 use std::collections::{BTreeSet, VecDeque};
 
 use super::{FormationUnit, Map, Occupancy};
-use crate::game::services::occupancy::reachability::tile_passable_for_kind;
 
 const LANDING_PATCH_PADDING_TILES: i32 = 6;
 
@@ -81,7 +80,7 @@ where
             let index = window_index(tx, ty, min_tx, min_ty, window_width);
             passable[index] = kinds
                 .iter()
-                .all(|kind| tile_passable_for_kind(occ, *kind, tx, ty));
+                .all(|kind| occ.tile_passable_for_kind(*kind, tx, ty));
         }
     }
 
