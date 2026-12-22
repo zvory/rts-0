@@ -98,16 +98,39 @@ fn hidden_mark_is_sent_only_after_first_physical_discovery() {
 
 #[test]
 fn current_tick_delta_cursor_skips_hidden_global_revision_gaps() {
+    let mut store = GroundDecalStore::new();
+    let map = one_player_game().state.map;
+    let discover = |store: &mut GroundDecalStore, player| {
+        store.refresh_memory_for_player(player, &fog_with_visible_tile(player, Some(5)), &map);
+    };
+    store.create_mortar_impact(&map, 48.0, 48.0).unwrap();
+    discover(&mut store, 1);
+    let previous = store.revision;
+    store.begin_tick(1);
+    discover(&mut store, 2);
+    store.create_mortar_impact(&map, 48.0, 48.0).unwrap();
+    discover(&mut store, 2);
     assert_eq!(
-        revision_log::current_delta_after_for_test(50, &[10, 50], &[50], 64),
-        10,
-        "the delta must begin at the perspective cursor, not global revision 49"
+        store.recent_views_for_players(&[1], 64),
+        (previous, previous, vec![], vec![])
     );
+    discover(&mut store, 1);
+    let (latest, after, rows, _) = store.recent_views_for_players(&[1], 64);
+    assert_eq!(after, previous);
+    assert_eq!(rows.len(), 1);
     assert_eq!(
-        revision_log::current_delta_after_for_test(50, &[10, 50], &[], 64),
-        50,
-        "ticks with no newly entitled rows should carry no delta"
+        store.recent_views_for_players(&[1], 0),
+        (latest, latest, vec![], vec![])
     );
+    for cap in [0, 1, 2, 3, 64] {
+        let (rev, after, marks, trails) = store.recent_views_for_players(&[1, 2], cap);
+        assert_eq!(
+            (rev, marks, trails),
+            store.views_for_players_after(&[1, 2], after)
+        );
+        let (rev, after, marks, trails) = store.recent_full_world_views(cap);
+        assert_eq!((rev, marks, trails), store.full_world_views_after(after));
+    }
 }
 
 #[test]
