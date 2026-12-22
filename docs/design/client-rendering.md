@@ -656,7 +656,9 @@ The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its
 canvas and worker. Every match start must either transfer that preparation to one compatible live
 or replay match or await its destruction before constructing another renderer; Lab starts cannot
-strand a prewarmed surface. A normal countdown can upgrade that preparation to a frozen battlefield
+strand a prewarmed surface. When 3D equipment is enabled, setup draws one unassigned
+Worker offscreen to warm the shader, shadow and canvas copy. Its first visible use redraws
+the model with the actual entity and team colour. A normal countdown can upgrade that preparation to a frozen battlefield
 using only its server-projected starting snapshot. A bounded hidden camera tour prepares admitted
 starting units and team colours, then restores the initial home view and waits for ready
 presentations before acknowledging the countdown. The server holds the same authoritative world

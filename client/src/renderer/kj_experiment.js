@@ -74,6 +74,20 @@ export function createKjExperiment() {
 
   const tip = new THREE.Vector3();
   const instances = new Set();
+  // Pay the cold shader, shadow and canvas-copy costs during renderer setup,
+  // before the timed battlefield countdown. Keep this instance for the first
+  // Worker. It has no entity, ownership or visibility until render attaches it.
+  let warmWorker;
+  try {
+    warmWorker = createInstance("worker");
+    stage.add(warmWorker.model.root);
+    stage.scale.setScalar(modelScale.worker);
+    renderModel(gpu, scene, camera, warmWorker, modelViewport(SIZE, "worker", pixels));
+    stage.clear();
+  } catch (error) {
+    destroy();
+    throw error;
+  }
   return {
     supports: (kind) => Object.hasOwn(builders, kind),
     render(renderer, entity, options) {
@@ -82,7 +96,12 @@ export function createKjExperiment() {
       let instance = pool.get(entity.id);
       if (instance?.kjKind !== kind) {
         instance?.destroy();
-        instance = createInstance(kind);
+        if (kind === "worker" && warmWorker) {
+          instance = warmWorker;
+          warmWorker = null;
+        } else {
+          instance = createInstance(kind);
+        }
         pool.set(entity.id, instance);
       }
       renderer._seen[options.poolName]?.add(entity.id);
@@ -121,15 +140,16 @@ export function createKjExperiment() {
       updateUprightUnitSprite(renderer, instance);
       return instance;
     },
-    destroy() {
-      for (const instance of [...instances]) instance.destroy();
-      sun.shadow.dispose();
-      plane.geometry.dispose();
-      plane.material.dispose();
-      gpu.dispose();
-      gpu.forceContextLoss();
-    },
+    destroy,
   };
+  function destroy() {
+    for (const instance of [...instances]) instance.destroy();
+    sun.shadow.dispose();
+    plane.geometry.dispose();
+    plane.material.dispose();
+    gpu.dispose();
+    gpu.forceContextLoss();
+  }
   function createInstance(kind) {
     const output = new OffscreenCanvas(SIZE, SIZE);
     const texture = PIXI.Texture.from(output);
