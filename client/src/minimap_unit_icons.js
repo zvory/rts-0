@@ -89,10 +89,11 @@ export class MinimapUnitIcons {
   }
 
   async _load(entry) {
+    let image;
     try {
       if (this.controller.signal.aborted) return;
       const { signal } = this.controller;
-      const image = entry.kind === "model-sheet"
+      image = entry.kind === "model-sheet"
         ? await this.loadModelSheet(entry.color, signal)
         : await this.loadImage(entry.kind, entry.color, { signal, minimapPart: entry.part });
       if (this.controller.signal.aborted) { image?.close?.(); return; }
@@ -106,6 +107,7 @@ export class MinimapUnitIcons {
       context.fillRect(0, 0, image.width, image.height);
       entry.image = image; entry.mask = mask;
     } catch (error) {
+      image?.close?.();
       if (!this.controller.signal.aborted) entry.error = error;
     } finally {
       entry.settle();

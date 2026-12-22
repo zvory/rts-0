@@ -15,6 +15,11 @@ export function unpackTiles(bits, count) {
   return Uint8Array.from({ length: count }, (_, i) => (bytes[i >> 3] >> (i & 7)) & 1);
 }
 
+export function applySample(state, row, tickRate, visibleTiles, exploredTiles) {
+  const eventTimes = row.timedEvents?.map(({ tick }) => tick * 1000 / tickRate);
+  state.applySnapshot({ ...row.snapshot, visibleTiles, exploredTiles }, row.tick * 1000 / tickRate, { eventTimes });
+}
+
 export async function createRegularMinimap(header, { createCanvas, loadImage, rasterizeSvg }, size = 480) {
   if (header.sampleSchema !== 2) throw Error('Recapture with sampleSchema 2: production rendering needs complete snapshots and real events.');
   const priorWindow = globalThis.window;
@@ -68,7 +73,7 @@ export async function createRegularMinimap(header, { createCanvas, loadImage, ra
         const visibleTiles = unpackTiles(row.visibleBits, cells);
         const exploredTiles = unpackTiles(row.exploredBits, cells);
         now = row.tick * 1000 / header.tickRate;
-        state.applySnapshot({ ...row.snapshot, visibleTiles, exploredTiles }, now);
+        applySample(state, row, header.tickRate, visibleTiles, exploredTiles);
         fog.update([], map.tileSize, visibleTiles, exploredTiles);
         for (const { tick, event } of row.timedEvents || []) {
           now = tick * 1000 / header.tickRate;

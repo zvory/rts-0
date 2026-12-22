@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { PLAYER_PALETTE } from "../../client/src/config.js";
-import { WEAPON_KIND } from "../../client/src/protocol.js";
+import { EVENT, WEAPON_KIND } from "../../client/src/protocol.js";
+import { GameState } from "../../client/src/state.js";
+import { ReplaySampler } from "./sampler.mjs";
+import { applySample } from "./regular-minimap.mjs";
 import { MODEL_FRAMES } from "../../client/src/minimap_model_frames.js";
 import { minimapModelPose, minimapModelSheet } from "../../client/src/minimap_models.js";
 import { MinimapUnitIcons } from "../../client/src/minimap_unit_icons.js";
@@ -50,6 +53,33 @@ test("Panzerfaust carries the tube until windup, fires, then switches to unloade
   check("emptyshoot");
   unit.state = "move";
   check("emptyrun");
+});
+
+test("export measures launcher recoil from the shot tick between sampled frames", () => {
+  const state = new GameState({ map: { width: 1, height: 1, tileSize: 32 } });
+  const sampler = new ReplaySampler(20, 10);
+  const unit = { id: 7, kind: "panzerfaust", panzerfaustLoaded: false, x: 0, y: 0 };
+  const shot = { e: EVENT.PANZERFAUST_LAUNCH, from: 7, fromX: 0, fromY: 0, toX: 10, toY: 10 };
+  const poses = [];
+  for (const tick of [0, 1, 10, 20]) {
+    sampler.push({ tick, entities: [unit], events: tick === 1 ? [shot] : [] }, row => {
+      applySample(state, row, 30, [1], [1]);
+      poses.push(minimapModelPose(unit, state, row.tick * 1000 / 30));
+    });
+  }
+  assert.deepEqual(poses, ["emptyidle", "launch2", "emptyidle"]);
+});
+
+test("failed mask creation releases the decoded team sheet", async () => {
+  let closed = 0;
+  const icons = new MinimapUnitIcons({
+    loadModelSheet: async () => ({ width: 1024, height: 1024, close() { closed++; } }),
+    createCanvas() { throw Error("mask failed"); },
+  });
+  await assert.rejects(icons.prepare([{ kind: "tank", color: PLAYER_PALETTE[0] }]), /mask failed/);
+  assert.equal(icons.readiness().failedAssets.length, 1);
+  icons.destroy();
+  assert.equal(closed, 1);
 });
 
 test("one sheet per team, independent mounts, flash mask, rank fallback and disposal", async () => {
