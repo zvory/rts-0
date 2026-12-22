@@ -1594,6 +1594,12 @@ within that patch and must also pass the existing cached global-reachability che
 local alternative exists, the unit keeps its current position instead of receiving a free but
 unreachable fallback goal.
 
+Each occupancy snapshot lazily stores one connectivity grid per requested unit kind. Formation
+and rally requests share these grids for the lifetime of the snapshot. Cardinal steps suffice for
+connectivity because a legal diagonal already has both side tiles open. Static movement checks
+use zero clearance for the unit's movement body to detect terrain and occupancy blockers. Path
+and formation checks also apply the unit's terrain rules.
+
 `FormationMove` accepts a bounded, sanitized world-space polyline and assigns deterministic slots
 by arc length. A stroke with enough length uses a single rank across the complete stroke; a shorter
 stroke grows parallel ranks at body-aware spacing. Stable entity-id and nearest-slot tie-breaking

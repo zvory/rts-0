@@ -16,6 +16,8 @@ pub(in crate::game) use cache::OccupancyCache;
 const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 
+pub(super) mod reachability;
+
 type PathingTopologyEntry = (u32, EntityKind, u32, u32);
 type OccupancyTopology = Vec<PathingTopologyEntry>;
 
@@ -28,6 +30,7 @@ pub(crate) struct Occupancy<'a> {
 }
 
 struct OccupancyData {
+    formation_grids: [std::sync::OnceLock<reachability::ReachabilityGrid>; EntityKind::ALL.len()],
     topology: OccupancyTopology,
     all_ground_blocked: Vec<bool>,
     vehicle_body_blocked: Vec<bool>,
@@ -128,6 +131,7 @@ impl OccupancyData {
         );
 
         OccupancyData {
+            formation_grids: std::array::from_fn(|_| Default::default()),
             topology,
             all_ground_blocked,
             vehicle_body_blocked,
@@ -255,6 +259,21 @@ impl Occupancy<'_> {
         }
         let idx = (ty as u32 * self.map.width + tx as u32) as usize;
         self.data.all_ground_blocked[idx]
+    }
+
+    /// Zero clearance includes terrain, buildings, out-of-bounds and body-specific exclusions.
+    #[inline]
+    pub(crate) fn static_tile_blocked(&self, tx: i32, ty: i32, kind: EntityKind) -> bool {
+        self.clearance_at_tile_for_movement_body(tx, ty, movement_body_class(kind)) == 0
+    }
+
+    #[inline]
+    pub(crate) fn path_tile_passable(&self, tx: i32, ty: i32, kind: EntityKind) -> bool {
+        use crate::rules::terrain::{self, TerrainKind};
+
+        !self.static_tile_blocked(tx, ty, kind)
+            && TerrainKind::from_map_code(self.map.terrain_at(tx as u32, ty as u32))
+                .is_some_and(|tile| terrain::movement_allowed(kind, tile))
     }
 
     pub(crate) fn passable_for_kind(&self, tx: i32, ty: i32, kind: EntityKind) -> bool {
@@ -429,6 +448,32 @@ mod tests {
         assert_eq!(occ.clearance_at_tile(4, 4), 0);
         assert_eq!(occ.clearance_at_tile(-1, 4), 0);
         assert_eq!(occ.clearance_at_tile(10, 4), 0);
+    }
+
+    #[test]
+    fn static_tile_lookup_matches_terrain_and_body_blockers() {
+        let mut map = flat_test_map(12);
+        map.no_vehicle_tiles = vec![(7, 8)];
+        map.unwalkable_tiles = vec![(1, 2)];
+        let rock = map.index(3, 5);
+        map.terrain[rock] = terrain::ROCK;
+        let mut entities = EntityStore::new();
+        let (x, y) = footprint_center(&map, EntityKind::Depot, 4, 4);
+        entities
+            .spawn_building(1, EntityKind::Depot, x, y, true)
+            .expect("depot should spawn");
+        let occ = Occupancy::build(&map, &entities);
+        for kind in [EntityKind::Rifleman, EntityKind::Tank] {
+            for ty in -1..=12 {
+                for tx in -1..=12 {
+                    assert_eq!(
+                        occ.static_tile_blocked(tx, ty, kind),
+                        !map.is_passable(tx, ty) || !occ.passable_for_kind(tx, ty, kind),
+                        "{kind:?} at ({tx}, {ty})"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

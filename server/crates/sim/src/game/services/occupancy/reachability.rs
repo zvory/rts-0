@@ -1,56 +1,33 @@
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::VecDeque;
 
-use super::super::Occupancy;
-use super::FormationUnit;
+use super::Occupancy;
 use crate::config;
 use crate::game::entity::{uses_oriented_vehicle_body, EntityKind};
 use crate::game::map::Map;
-use crate::rules::terrain::{self, TerrainKind};
 
-const NEIGHBORS: [(i32, i32); 8] = [
-    (1, 0),
-    (-1, 0),
-    (0, 1),
-    (0, -1),
-    (1, 1),
-    (1, -1),
-    (-1, 1),
-    (-1, -1),
-];
+// A legal diagonal requires both side tiles to be open, so it never connects
+// components that cannot already reach each other via cardinal steps.
+const NEIGHBORS: [(i32, i32); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
-pub(in crate::game::services::move_coordinator) struct FormationReachability<'a> {
-    map: &'a Map,
-    occ: &'a Occupancy<'a>,
-    by_kind: BTreeMap<EntityKind, ReachabilityGrid>,
-}
-
-impl<'a> FormationReachability<'a> {
-    pub(in crate::game::services::move_coordinator) fn new(
-        map: &'a Map,
-        occ: &'a Occupancy<'a>,
-    ) -> Self {
-        Self {
-            map,
-            occ,
-            by_kind: BTreeMap::new(),
-        }
+impl Occupancy<'_> {
+    fn formation_grid(&self, kind: EntityKind) -> &ReachabilityGrid {
+        // EntityKind has consecutive discriminants. Each snapshot lazily owns at most
+        // one grid per kind, shared by all commands using the same static blockers.
+        self.data.formation_grids[kind as usize]
+            .get_or_init(|| ReachabilityGrid::build(self.map, self, kind))
     }
 
-    pub(in crate::game::services::move_coordinator) fn can_reach(
-        &mut self,
-        unit: &FormationUnit,
+    pub(in crate::game::services) fn formation_can_reach(
+        &self,
+        kind: EntityKind,
+        pos: (f32, f32),
         tile: (u32, u32),
     ) -> bool {
-        let start = self.map.tile_of(unit.pos.0, unit.pos.1);
+        let start = self.map.tile_of(pos.0, pos.1);
         if start == tile {
             return true;
         }
-        let map = self.map;
-        let occ = self.occ;
-        let grid = self
-            .by_kind
-            .entry(unit.kind)
-            .or_insert_with(|| ReachabilityGrid::build(map, occ, unit.kind));
+        let grid = self.formation_grid(kind);
         let Some(can_reach) = grid.can_reach(start, tile) else {
             // If the unit cannot make useful progress at all, keep the legacy goal so the
             // ordinary path phase can surface PathFailed instead of turning the order into a no-op.
@@ -60,10 +37,9 @@ impl<'a> FormationReachability<'a> {
     }
 }
 
-struct ReachabilityGrid {
+pub(super) struct ReachabilityGrid {
     width: u32,
     height: u32,
-    passable: Vec<bool>,
     components: Vec<u32>,
 }
 
@@ -74,7 +50,7 @@ impl ReachabilityGrid {
         for ty in 0..map.height {
             for tx in 0..map.width {
                 let idx = map.index(tx, ty);
-                passable[idx] = tile_passable_for_kind(map, occ, kind, tx as i32, ty as i32);
+                passable[idx] = tile_passable_for_kind(occ, kind, tx as i32, ty as i32);
             }
         }
 
@@ -94,13 +70,11 @@ impl ReachabilityGrid {
                     for (dx, dy) in NEIGHBORS {
                         let nx = cx + dx;
                         let ny = cy + dy;
-                        if !in_bounds(map.width, map.height, nx, ny)
-                            || !step_allowed(map, &passable, cx, cy, dx, dy)
-                        {
+                        if !map.in_bounds(nx, ny) {
                             continue;
                         }
                         let next_idx = map.index(nx as u32, ny as u32);
-                        if components[next_idx] != 0 {
+                        if !passable[next_idx] || components[next_idx] != 0 {
                             continue;
                         }
                         components[next_idx] = next_component;
@@ -115,7 +89,6 @@ impl ReachabilityGrid {
         Self {
             width: map.width,
             height: map.height,
-            passable,
             components,
         }
     }
@@ -140,11 +113,6 @@ impl ReachabilityGrid {
         for (dx, dy) in NEIGHBORS {
             let nx = sx + dx;
             let ny = sy + dy;
-            if !in_bounds(self.width, self.height, nx, ny)
-                || !step_allowed_grid(self, sx, sy, dx, dy)
-            {
-                continue;
-            }
             if let Some(component) = self.component((nx as u32, ny as u32)) {
                 found_progress_component = true;
                 if component == target_component {
@@ -160,8 +128,7 @@ impl ReachabilityGrid {
     }
 }
 
-pub(super) fn tile_passable_for_kind(
-    map: &Map,
+pub(in crate::game::services) fn tile_passable_for_kind(
     occ: &Occupancy<'_>,
     kind: EntityKind,
     tx: i32,
@@ -170,17 +137,17 @@ pub(super) fn tile_passable_for_kind(
     let radius = config::unit_radius_tiles(kind) as i32;
     for dy in -radius..=radius {
         for dx in -radius..=radius {
-            if !single_tile_passable(map, occ, kind, tx + dx, ty + dy) {
+            if !occ.path_tile_passable(tx + dx, ty + dy, kind) {
                 return false;
             }
         }
     }
 
     if uses_oriented_vehicle_body(kind) {
-        let nw = !single_tile_passable(map, occ, kind, tx - 1, ty - 1);
-        let ne = !single_tile_passable(map, occ, kind, tx + 1, ty - 1);
-        let sw = !single_tile_passable(map, occ, kind, tx - 1, ty + 1);
-        let se = !single_tile_passable(map, occ, kind, tx + 1, ty + 1);
+        let nw = !occ.path_tile_passable(tx - 1, ty - 1, kind);
+        let ne = !occ.path_tile_passable(tx + 1, ty - 1, kind);
+        let sw = !occ.path_tile_passable(tx - 1, ty + 1, kind);
+        let se = !occ.path_tile_passable(tx + 1, ty + 1, kind);
         if (nw && se) || (ne && sw) {
             return false;
         }
@@ -189,47 +156,35 @@ pub(super) fn tile_passable_for_kind(
     true
 }
 
-fn single_tile_passable(
-    map: &Map,
-    occ: &Occupancy<'_>,
-    kind: EntityKind,
-    tx: i32,
-    ty: i32,
-) -> bool {
-    if !map.is_passable(tx, ty) {
-        return false;
-    }
-    let Some(terrain_kind) = TerrainKind::from_map_code(map.terrain_at(tx as u32, ty as u32))
-    else {
-        return false;
-    };
-    terrain::movement_allowed(kind, terrain_kind) && occ.passable_for_kind(tx, ty, kind)
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::entity::EntityStore;
+    use crate::protocol::terrain;
 
-fn step_allowed(map: &Map, passable: &[bool], tx: i32, ty: i32, dx: i32, dy: i32) -> bool {
-    let nx = tx + dx;
-    let ny = ty + dy;
-    if !passable[map.index(nx as u32, ny as u32)] {
-        return false;
+    #[test]
+    fn formation_components_follow_snapshot_and_cannot_cut_corners() {
+        let mut map = Map {
+            width: 5,
+            height: 5,
+            terrain: vec![terrain::GRASS; 25],
+            unwalkable_tiles: vec![(0, 1), (1, 0)],
+            ..Default::default()
+        };
+        let kind = EntityKind::Rifleman;
+        let entities = EntityStore::new();
+        let occ = Occupancy::build(&map, &entities);
+        let copy = occ.clone();
+        let grid = occ.formation_grid(kind);
+        assert!(std::ptr::eq(grid, copy.formation_grid(kind)));
+        assert_eq!(grid.can_reach((0, 0), (1, 1)), Some(false));
+        assert_eq!(grid.can_reach((0, 1), (1, 1)), Some(true));
+        assert_eq!(grid.can_reach((0, 1), (0, 0)), Some(true));
+        map.unwalkable_tiles.clear();
+        let open = Occupancy::build(&map, &entities);
+        assert_eq!(
+            open.formation_grid(kind).can_reach((0, 0), (1, 1)),
+            Some(true)
+        );
     }
-    dx == 0
-        || dy == 0
-        || (passable[map.index((tx + dx) as u32, ty as u32)]
-            && passable[map.index(tx as u32, (ty + dy) as u32)])
-}
-
-fn step_allowed_grid(grid: &ReachabilityGrid, tx: i32, ty: i32, dx: i32, dy: i32) -> bool {
-    let nx = tx + dx;
-    let ny = ty + dy;
-    if !grid.passable[grid.index(nx as u32, ny as u32)] {
-        return false;
-    }
-    dx == 0
-        || dy == 0
-        || (grid.passable[grid.index((tx + dx) as u32, ty as u32)]
-            && grid.passable[grid.index(tx as u32, (ty + dy) as u32)])
-}
-
-fn in_bounds(width: u32, height: u32, tx: i32, ty: i32) -> bool {
-    tx >= 0 && ty >= 0 && (tx as u32) < width && (ty as u32) < height
 }
