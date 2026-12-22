@@ -40,6 +40,14 @@ const CORPSE_HOLD_MS = 1800;
 const CORPSE_FADE_MS = 2400;
 export const MAX_TRANSIENT_CORPSE_SPRITES = 256;
 
+export function riflemanFallsFor(renderer) {
+  return {
+    start: (decal) => renderer._experimentalGraphicsEnabled
+      && renderer._rifleman3dExperiment?.beginFall(renderer, decal, renderer.visualNow()),
+    reset: () => renderer._rifleman3dExperiment?.resetFalls(),
+  };
+}
+
 export class GroundDecalLayer {
   constructor({
     layer,
