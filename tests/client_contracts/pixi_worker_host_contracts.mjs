@@ -163,9 +163,27 @@ async function largeSurfaceContracts() {
   adapter.destroy();
 }
 
+async function captureBarrierContracts() {
+  const { adapter, worker, assembler } = createFixture();
+  const [a, b, c] = [1, 2, 3].map(i => assemble(assembler, i));
+  const first = adapter.render(a);
+  const second = adapter.render(b);
+  adapter.enterFixedCapture();
+  const capture = adapter.render(c);
+  worker.present(a);
+  await first.settled;
+  assert(worker.frameMessages().length === 2, "capture waits for both posted frames");
+  worker.present(b);
+  await second.settled;
+  assert(worker.frameMessages().at(-1).payload.capturePixels, "capture survives the two-frame barrier");
+  worker.present(c);
+  await capture.settled;
+  adapter.destroy();
+}
+
 async function pipelineContracts() {
   const { adapter, worker, assembler } = createFixture();
-  const frames = Array.from({ length: 8 }, (_, i) => assemble(assembler, i + 1));
+  const frames = Array.from({ length: 9 }, (_, i) => assemble(assembler, i + 1));
   const submit = i => adapter.render(frames[i]).settled;
   const sent = () => worker.frameMessages().map(m => m.payload.frame.frameId).join(",");
   const a = submit(0), b = submit(1), c = submit(2);
@@ -173,23 +191,26 @@ async function pipelineContracts() {
   assert(adapter.diagnostics().carriedInFlight === 3, "reset counts posted and unsent jobs");
   worker.present(frames[0]);
   await a;
-  assert(sent() === "1,2,3", "oldest acknowledgment frees exactly one slot");
-  const discarded = submit(3);
-  adapter.enterFixedCapture();
-  assert((await discarded).status === PRESENTATION_OUTCOME.SUPERSEDED, "capture discards unsent live work");
-  const capture = submit(4);
+  assert(sent() === "1,2", "a burst drains posted work before dispatching the latest input");
+  const d = submit(3);
+  assert((await c).status === PRESENTATION_OUTCOME.SUPERSEDED, "stale queued input can still be replaced");
   worker.present(frames[1]);
   await b;
-  assert(sent() === "1,2,3", "capture waits for all posted live frames");
-  worker.present(frames[2]);
-  await c;
-  assert(sent() === "1,2,3,5" && worker.frameMessages().at(-1).payload.capturePixels
+  assert(sent() === "1,2,4", "the freshest job is posted once both predecessors drain");
+  const discarded = submit(4);
+  assert(sent() === "1,2,4", "live dispatch stays serial until caught up");
+  adapter.enterFixedCapture();
+  assert((await discarded).status === PRESENTATION_OUTCOME.SUPERSEDED, "capture discards unsent live work");
+  const capture = submit(5);
+  worker.present(frames[3]);
+  await d;
+  assert(sent() === "1,2,4,6" && worker.frameMessages().at(-1).payload.capturePixels
       && adapter.diagnostics().carriedInFlight === 0, "capture starts after live work drains");
-  worker.present(frames[4]);
+  worker.present(frames[5]);
   await capture;
   adapter.exitFixedCapture();
-  const last = [submit(5), submit(6), submit(7)];
-  assert(sent() === "1,2,3,5,6,7", "live pipelining resumes after capture");
+  const last = [submit(6), submit(7), submit(8)];
+  assert(sent() === "1,2,4,6,7,8", "live pipelining resumes after capture");
   adapter.destroy();
   assert((await Promise.all(last)).every(x => x.status === PRESENTATION_OUTCOME.DESTROYED),
     "teardown settles both posted jobs and the unsent job");
@@ -618,6 +639,7 @@ try {
   }
   await queueAndLifecycleContracts();
   await pipelineContracts();
+  await captureBarrierContracts();
   await largeSurfaceContracts();
   await independentTankRecoilContracts();
   await generationAndFatalContracts();

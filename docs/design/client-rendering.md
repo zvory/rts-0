@@ -767,7 +767,9 @@ at a time to limit stalls under GPU load. These larger surfaces also use the ord
 graphics path for HP bars and tank trap contacts. Resize updates both choices without changing
 the requested resolution. Only the oldest posted id may be acknowledged. At capacity the host
 keeps one latest unsent frame. Only that unsent frame can be replaced by a newer submission,
-settling its id as `superseded`. Map Editor and fixed capture post only one frame at a time.
+settling its id as `superseded`. When a third submission arrives before either posted
+frame has finished, drain both posted frames and dispatch serially until the queue
+empties. This keeps new input replaceable while the worker is behind. Map Editor and fixed capture post only one frame at a time.
 Durable decal messages have an independent retained lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
 `SelectionSceneV1`. Fixed capture cancels ordinary pending work, waits for its exact frame, and
 reads decoded RGBA from that same worker render task. Readback uses WebGL drawing-buffer

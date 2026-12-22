@@ -92,6 +92,7 @@ export class PixiWorkerPresentationAdapter {
     this._staticMapRevision = null;
     this._inFlight = null;
     this._second = null;
+    this._backlogged = false;
     this._pending = null;
     this._pendingResize = null;
     this._destroyed = false;
@@ -435,6 +436,7 @@ export class PixiWorkerPresentationAdapter {
     this._settleJob(this._pending, status, error);
     this._inFlight = null;
     this._second = null;
+    this._backlogged = false;
     this._pending = null;
     this._pendingResize = null;
     this._stats.carriedInFlight = 0;
@@ -443,7 +445,7 @@ export class PixiWorkerPresentationAdapter {
   // Worker messages execute serially. Post one successor early so the worker
   // can start it while the first acknowledgment travels back to the host.
   _canPipeline() {
-    return this.surface === "match" && !this._second && !this._pendingResize && !this._captureMode
+    return this.surface === "match" && !this._backlogged && !this._second && !this._pendingResize && !this._captureMode
       && useFrameBatching(this.app.renderer);
   }
 
@@ -457,6 +459,9 @@ export class PixiWorkerPresentationAdapter {
       this._submit(job);
       return;
     }
+    // A third submission means the producer has overtaken the worker.
+    // Keep the latest input replaceable until the worker catches up.
+    if (this._second) this._backlogged = true;
     this._pending = job;
     this._stats.retainedPending += 1;
     this._recordCounter("renderWorker.frames.retainedPending");
@@ -638,10 +643,11 @@ export class PixiWorkerPresentationAdapter {
     });
     job.settled.resolve(outcome);
     if (countsInWindow) this._recordCounter("renderWorker.frames.presented");
-    if (this._inFlight && !this._canPipeline()) return;
+    if (this._inFlight) return;
     const next = this._takePending();
     this._flushResize();
     if (next) this._submit(next);
+    else this._backlogged = false;
   }
 
   _settleSuperseded(job) {
