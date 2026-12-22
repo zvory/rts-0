@@ -22,9 +22,21 @@ export function tankTrapContactPatches(entity) {
   }));
 }
 
+// Fifteen translucent patches per trap otherwise get repacked into the
+// changing world batch every frame. Share one retained group per contiguous
+// run. Never move a patch across an intervening building shadow.
+export function trapContactGroup(layer) {
+  const last = layer.children.at(-1);
+  if (last?.rtsTrapContacts) return last;
+  const group = new PIXI.Container();
+  group.rtsTrapContacts = true;
+  group.isRenderGroup = true;
+  return layer.addChild(group);
+}
+
 export function drawTankTrapContactPatches(renderer, entity, alpha = 1) {
   const key = `trapCombined|${entity.id}|${entity.x}|${entity.y}|${alpha}`;
-  const g = renderer._staticSlot?.('buildingShadows', entity.id, key)
+  const g = renderer._staticSlot?.('buildingShadows', entity.id, key, trapContactGroup)
     || renderer._slot('buildingShadows', entity.id);
   g.position.set(0, 0);
   if (g.rtsStaticRedraw === false) return;

@@ -103,13 +103,14 @@ export function _slot(poolName, id) {
   return g;
 }
 
-export function _staticSlot(poolName, id, renderKey) {
+export function _staticSlot(poolName, id, renderKey, parentForNewSlot) {
   const pool = this._pools[poolName];
   let g = pool.get(id);
   if (!g) {
     g = new PIXI.Graphics();
     pool.set(id, g);
-    this.layers[poolName].addChild(g);
+    const layer = this.layers[poolName];
+    (parentForNewSlot ? parentForNewSlot(layer) : layer).addChild(g);
     this._recordRenderDiagnostic?.(`renderer.pixi.displayObject.created.${poolName}`);
   }
   this._seen[poolName].add(id);
@@ -118,6 +119,11 @@ export function _staticSlot(poolName, id, renderKey) {
 
   g.rtsStaticRedraw = g.rtsStaticRenderKey !== renderKey;
   if (g.rtsStaticRedraw) {
+    // Repack the whole run on changes (e.g. loading footprint to scuffs).
+    // Pixi's incremental batch updates can retain old geometry.
+    if (g.parent?.rtsTrapContacts && g.parent.renderGroup) {
+      g.parent.renderGroup.structureDidChange = true;
+    }
     delete g.rtsStaticRenderKey;
     this._recordRenderDiagnostic?.(`renderer.cache.miss.${poolName}`);
     this._recordRenderDiagnostic?.(`renderer.graphics.clear.${poolName}`);
