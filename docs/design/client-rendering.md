@@ -214,7 +214,13 @@ share the worker's homography. With centered screen coordinates `(u,v)`, angle `
 focal distance `d=3*viewportHeight`, projection is
 `(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
 there is no orbit or yaw. The worker draws an overscan ground sheet to a temporary texture,
-then maps it through a perspective mesh. HUD and marquee remain in screen space.
+then maps it through a perspective mesh. The virtual sheet spans twice the viewport on each axis.
+The worker inverse-projects the viewport corners and renders only the bounding rectangle
+with a small guard for mesh interpolation and filtering. Crop boundaries follow the original
+physical texel grid at the current DPR. The mesh keeps its original triangles and remaps
+their UVs into the crop to minimize sampling changes. The crop offset applies only during
+presentation, leaving camera, picking and culling coordinates unchanged. HUD and marquee
+remain in screen space.
 With experimental graphics enabled, tree artwork is inverse-warped around each tree's
 ground anchor so its sprite stays upright. Tree shadows and flowers remain on the ground
 plane; canopies retain their world-Y sorting, fog coverage, culling and teardown ownership.
@@ -767,7 +773,7 @@ stale dimensions. Countdown identity, recipient role, graphics preferences or ba
 still replace the incompatible preparation.
 The match host posts up to two frames to the worker, which still renders one at a time in FIFO
 order. This lets the worker start the next complete frame while the previous acknowledgment
-travels back. For canvases above 2,073,600 physical pixels the host posts a single frame
+travels back. For canvases above 8,294,400 physical pixels (4K UHD) the host posts a single frame
 at a time to limit stalls under GPU load. These larger surfaces also use the ordinary Pixi
 graphics path for HP bars and tank trap contacts. Resize updates both choices without changing
 the requested resolution. Only the oldest posted id may be acknowledged. At capacity the host
