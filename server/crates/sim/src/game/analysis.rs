@@ -136,9 +136,9 @@ impl Game {
 }
 
 // Loss history stores counts by kind, not whether an extractor was paid for.
-// Keep extractors visible without assigning automatic construction a resource loss.
+// Keep Pump Jacks visible without assigning automatic construction a resource loss.
 fn loss_cost(kind: EntityKind) -> (u32, u32) {
-    if kind.is_resource_extractor() {
+    if kind == EntityKind::PumpJack {
         (0, 0)
     } else {
         economy_rules::cost(kind)

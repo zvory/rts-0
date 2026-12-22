@@ -1,5 +1,5 @@
 import { drawBuildingSoil } from './building_soil.js';
-import { drawTankTrapContactPatches } from "./tank_trap_contact_patches.js";
+import { drawTankTrapContactPatches, trapContactGroup } from "./tank_trap_contact_patches.js";
 import { drawResourceDepotGrounding } from "./resource_depot_grounding.js";
 import { JadeSilkPortal } from "./jade_silk_portal.js";
 import { drawTrainingLightning } from "./training_lightning.js";
@@ -162,6 +162,7 @@ export function _drawBuilding(e, colorByOwner, state) {
       "buildingShadows",
       e.id,
       shadowKey,
+      e.kind === KIND.TANK_TRAP ? trapContactGroup : undefined,
     ) || this._slot("buildingShadows", e.id);
     sh.position.set(0, 0);
     if (sh.rtsStaticRedraw !== false) {

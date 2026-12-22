@@ -358,8 +358,8 @@ numeric private address retained only as a fallback when that name is unavailabl
 
 Each URL has an unguessable per-artifact id, serves only its registered PNG or MP4 with no directory
 route, and never exposes the private Lab game server or local filesystem paths. If Tailscale is
-unavailable, the visual capture still completes and its response reports an actionable unavailable
-preview instead of a raw path.
+unavailable, deliver the returned `preview.localPath` copy. Follow
+[visual delivery](visual-delivery.md) for sharing and service cleanup.
 For a single-unit detail capture, camera `focus` defaults to close 32-world-pixel padding.
 Multi-subject and non-unit focus defaults to 48 world pixels.
 

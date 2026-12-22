@@ -100,12 +100,103 @@ viewport axis. `Match` converts that tile count to a world-pixel span and both c
 combine it with their existing minimum framing scale on every viewport resize. Spectators,
 replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 
+### Kriegsia and Cultivator 3D models
+
+Matches and Lab use live Three.js models by default for the Worker, Tank, Scout Car,
+Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery, Rocket Launcher, Rifleman,
+Machine Gunner and Panzerfaust, plus the Sword Disciple, Bow Novice, Wind Adept,
+Magic Adept and War Adept. Masters retain their sprites. The experimental graphics preference controls
+both model families. Turning it off restores sprites and saved opt-outs are respected.
+The Map Editor skips model loading. Unavailable model families fall back to sprites.
+
+For Lab comparisons disable procedural units (including Cultivators) with `rtsKj3d=0` or infantry with
+`rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and
+`RTS_INTERACT_RIFLEMAN_3D=0` on a fresh daemon. Add `rtsModelPixels=1` for
+full resolution or `rtsModelPixels=4` for quarter-width and quarter-height viewports
+with nearest-neighbor enlargement (Interact `RTS_INTERACT_MODEL_PIXELS=1` or `4`).
+The default is 2× pixelation for all models. Infantry render into 192×192 tiles and
+vehicles, crews, Workers and Cultivators into 320×320 tiles. Resolution changes neither world
+size nor muzzle projection.
+
+Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
+and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
+adjusts the shared Rifleman rig after clip sampling. Idle narrows the stance. Idle
+and run anchor the rifle to the right hand, leaving the shooting and launcher poses
+on their original tracks.
+
+Model sizes are calibrated against the displayed east-facing sprites at equal zoom.
+Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,
+rocket truck and cars use extra scale for readability alongside standing infantry.
+The procedural models scale at the stage origin before shadow and muzzle projection.
+The three infantry models share about 18.7 world pixels per meter. The Rifleman and
+Panzerfaust use the same body mesh and scale, including after firing the launcher.
+Equipment extending above the helmet does not affect body size.
+Standing Sword Disciples and Bow Novices match the Rifleman from sole to crown.
+Wind, Magic and War Adepts stand approximately 25%, 35% and 50% taller respectively.
+Each Cultivator tracks its own distance in model units so planted feet follow movement
+at the calibrated scale. The renderer staggers stride and breathing by entity ID.
+It blends from rest over 115 ms and holds the last stride phase while settling
+over 145 ms. A seek or teleport resets the transition. Ranged fighters prepare while tracking a target and release
+100 ms after a shot event, preserving projectile and damage timing.
+The Rocket Truck rack uses the public `rocketRackCount` in both model and sprite paths.
+The six rockets nearest the cab launch first, followed by the middle and rear rows.
+
+The worker samples each pose on every submitted frame, including outline and
+shot-reveal passes. It groups matching parts into Three.js instanced draws on
+55-degree orthographic texture atlases. Each tile snapshots its own transforms,
+visibility and paint. Procedural models share a scratch rig per kind.
+Each Tank retains its own tread travel, and each Scout or Command Car retains
+its own wheel state. Tanks, both cars, AT guns, mortars and artillery merge
+rigid meshes by material. A vertex joint index selects a transform from the
+unit's row in a per-kind texture. Color, directional depth and terrain shadow shaders reconstruct
+all 54 Tank shoe transforms from the same phase. Picking and recoil use curved
+shoes and straight-run endpoints.
+Other procedural models still use a flat parent-first list of visible parts.
+
+At load time each infantry rig samples its authored tracks at roughly 480 Hz,
+including separate launcher windup and release poses. The shader interpolates
+adjacent rigid transforms at the current animation time, then applies facing
+and atlas placement. Launcher tube, warhead and muzzle flash visibility are
+independent. Feet, muzzle, selection outlines and terrain casters read from
+the same CPU arrays that back the textures. Interpolation can shift edge
+pixels slightly. No animation updates are skipped.
+Entrenched Riflemen, Machine Gunners and Panzerfaust troops use distinct shader
+batches for clipping and soil shading. In trenches the gunner holds the weapon
+in both hands through setup and uses the trench clip for recoil. The tripod
+appears only on open ground. Setup timing still comes from the simulation.
+Both model renderers light bodies from the effective map sun. The light compensates
+for the atlas camera's ground foreshortening so shadows align with world projections.
+With detailed shadows enabled, all live 3D units project their visible solid mesh
+parts into the terrain shadow mask at every sun angle. The Pixi terrain pass
+batches casters by rig and projects onto the same terrain as sprite shadows.
+Riflemen, Machine Gunners and Panzerfaust troops share one immutable clip
+texture per rig in the terrain context. Each soldier supplies the clip rows,
+blend weight, visibility bits, soil offset and transform before atlas placement.
+Only the instance buffer grows when more soldiers appear. The six vehicle and
+support rigs above copy their pre-atlas joint matrices into palettes of 128
+units each. Overflow uses another palette in the same frame. The tread phase
+and paired shoe index reconstruct each shoe position on the GPU. Other models
+submit posed transforms per part, including nested instances. The terrain
+layer releases its batches and textures on map replacement and teardown.
+The mask excludes muzzle flashes, below-soil fragments, outlines and shot reveals.
+Only vehicle self-shading uses the atlas shadow map, limited to displacement per
+unit height of at most 1.05 on each axis to prevent shadows crossing tiles.
+Sprite fallbacks retain their existing shadow volumes.
+
+Pages are limited by the WebGL device, 4800 pixels per axis and a 15×15 tile cap.
+Pixi samples the last page directly from the Three.js canvas. Overflow pages
+render in the same frame and retain independent texture sources until Pixi
+presents them. Pixi places each tile in its original depth and fog layer. The
+atlas owns the shared textures, geometry and materials through worker teardown.
+Each unit uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish
+returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
+only and never move the simulation entity or the selection anchor.
+
 ### Experimental battlefield tilt
 
 The experimental graphics preference uses a camera elevation of **55 degrees above the
 ground**, equivalent to **35 degrees away from vertical/top-down** (`CAMERA.experimentalMapTilt`).
-Both match startup and the in-match toggle use that shared value, alongside the 16-direction
-Rifleman, MG42 gunner, loaded Panzerfaust and Scout Car artwork. `rtsExperimentalGraphics=1`
+Both match startup and the in-match toggle use that shared value, alongside the 3D models. `rtsExperimentalGraphics=1`
 explicitly opts a preview link into this preference at startup without persisting it. Switching it off restores top-down projection. `mapTilt` always measures
 from vertical; passing 55 to it would mean a different angle and exceed its current bound.
 `rtsMapTilt=0..45` remains available for isolated angle studies when the preference is off.
@@ -163,7 +254,8 @@ shots, damage, projectiles, windup and deployment clocks remain authoritative.
 
 Experimental Graphics uses three model-rendered trench sprites on grass and sand. The
 authoritative trench center and diameter register both layers, and the trench ID chooses the
-shape. The model sources and packing command are recorded with the
+shape. Both layers render at 75% scale around the trench center. This leaves unit size and
+trench occupation unchanged. The model sources and packing command are recorded with the
 [atlas provenance](../../client/assets/entrenchments/model-earthworks-v1.json). The base sits in the ground layer. The front rim and a soft cavity shadow draw just
 ahead of the occupant in the world-Y-sorted unit layer. Selected unit headings use a lower
 cavity shadow so it covers less of the pose. The procedural trench handles the
@@ -217,6 +309,9 @@ entity-owned ground mark combines a translucent support-triangle imprint with da
 patches at the three feet; it never blinks and leaves the actual terrain visible. These
 marks follow normal building visibility/removal rather than persistent combat-decal history.
 Normal graphics, pending assets and failed assets retain the existing imperative tank trap.
+Contiguous tank trap contact graphics share a retained Pixi render group. A change of
+ground mark or loading state repacks that group. Intervening building shadows keep their
+original draw order, and removing the last pooled contact releases the group.
 
 The same preference selects the user-approved sixteen-direction Tank hull and connected
 turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
@@ -282,6 +377,7 @@ SelectionProxyV1 = {
   minScreenRadiusCssPx: 6,
   clickFootprint, directClickFootprint, // same shape union as footprint
   clickMinScreenRadiusCssPx, directClickMinScreenRadiusCssPx,
+  modelOutline?, // approximate tile bounds and billboard registration for point clicks
   interaction: DetachedEntityView
 }
 SelectionSceneV1 = { version: 1, generation, frameId, projection, proxies[] }
@@ -289,7 +385,7 @@ SelectionSceneV1 = { version: 1, generation, frameId, projection, proxies[] }
 
 Candidates come only from already fog-filtered interpolated views. The producer uses mirrored
 semantic stats and authoritative building footprints. Authored client-only click geometry is
-separate from collision bodies and marquee footprints; it never reads runtime asset geometry. Click, hover,
+separate from collision bodies and marquee footprints. Click, hover,
 entity-target commands, ctrl-in-viewport, control groups, marquee, and Lab entity tools use
 projected proxies. Ground commands/tools alone use nullable `groundAtScreen`.
 
@@ -298,10 +394,34 @@ visual target remains beneath the cursor. They never issue a command or replace 
 successfully presented `SelectionSceneV1` used by ground-command input.
 
 The marquee is the actual CSS-pixel screen rectangle. A render failure leaves the previous
-successfully presented selection scene active. Selection never uses mesh picking, GPU ids, asset
-bounds at runtime, shadow proxies, or fresh mutable state.
+successfully presented selection scene active. Input never queries meshes, GPU ids, shadows
+or mutable renderer state.
 
-`input/click_geometry.js` owns point-click tolerances. Engineer, Rifleman, Panzerfaust and
+For units drawn through ModelAtlas, the worker returns a modelOutlines map on the presented
+acknowledgement. Each unit id maps to the billboard foot x/y, world span, normalized anchor x/y
+and four min/max pairs for tile x, y, x+y and x−y. The atlas caches extreme vertices along
+26 local directions for each rigid batch. Each live instance keeps one tile-local click shape.
+The worker refreshes it when the heading changes bins (64 directions), the unit enters
+or leaves a trench, or a relevant stance, weapon or deployment state changes. It keeps the
+shape steady through small animation changes such as idle breathing and tread motion.
+The worker still records the current foot, scale and anchor every frame. A click near an
+animated edge can therefore select a different overlapping unit than full pose sampling.
+This approximation affects point picking alone. A refresh projects samples through the actual
+visible part and instance transforms before tile packing. It excludes transparent effects,
+basic-material flashes, shadows and samples below trench soil. Builders mark entire attachment
+groups with `userData.excludeFromPicking` before batching. The tank turret (including its gun)
+and command car antenna whips still render and cast shadows but contribute to neither outline.
+The resulting convex octagon
+can bridge small gaps between limbs or between a gun and its chassis.
+
+Only an already admitted unit in that exact frame can receive an outline. The app projects
+it upright with the presented foot depth. The direct polygon follows the outline. The outer
+polygon offsets each edge by 10% of the direct outline’s projected horizontal width, with
+a minimum of 3 CSS pixels for distant units. Neither adds a ground
+anchor circle. These polygons supersede sprite tolerances for point picking only. Missing
+models and sprites use the existing fallback below.
+
+`input/click_geometry.js` owns fallback point-click tolerances. Engineer, Rifleman, Panzerfaust and
 Machine Gunner radii grow 50%. Novice, Wind Adept and Magic Adept radii shrink 25%;
 Wind/Magic Masters keep their existing radii. War Adept grows 25% and War Master grows
 50%, after the existing Master body multiplier. Tank and Rocket Truck gain 10% total local
@@ -323,12 +443,12 @@ Both click polygons use the presented projection and reject depth-plane gaps. Ho
 entity-target commands share this picker; marquee and viewport admission retain original bodies.
 Simulation collision, placement, formation spacing, visuals and selection rings are unchanged.
 
-With the experimental-graphics preference enabled (on by default after its one-time rollout), standing infantry point-click proxies
+With the experimental-graphics preference enabled (on by default after its one-time rollout), standing infantry sprite point-click proxies
 use an authored upright body box: 22×46 world pixels centered 20 pixels above the foot anchor,
 with a 28×52 near-miss box. The normal ground circle remains the marquee footprint. This is a
 presentation-only preference, sent to the Pixi worker as `experimentalGraphicsEnabled`; it
 never changes the authoritative entity, fog admission, collision, or command coordinates.
-Deployed MG point-click proxies instead follow a ground rectangle around the abdomen,
+Deployed MG sprite point-click proxies instead follow a ground rectangle around the abdomen,
 while their collision and marquee footprints remain unchanged.
 
 ## 4. Presentation frame
@@ -461,6 +581,11 @@ The root-to-crown normalization/provenance and user approval hashes live in
 coverage. The four upright cards plus top card approximate volume rather than exact painted leaves.
 
 
+The ordinary HP layer batches bar backgrounds, fills and dividers as instanced rectangles
+in pool insertion order, using the current map tint and bar positions. In scenes with Disciples,
+the layer keeps individual graphics so Dao effects stay interleaved with the bars. Above-fog
+bars keep their own layer and visibility rules.
+
 Within Pixi's fog-gated world, tree canopies and unit body/overlay/effect containers share
 back-to-front world-Y ordering; tree understory and shadows remain below them, while selection, HP and private carried-item rosettes,
 and fog remain above. Any received ordinary unit occupying concealment, or overlapping a foreground
@@ -477,8 +602,7 @@ a hidden enemy.
 one monotonic ground-decal revision, assembles one frame, and calls `renderer.render(frame)`.
 The local uncapped performance controller may temporarily cancel Match's rAF and call that same live
 path directly; it does not use fixed capture, skip recurring systems, or retain stale presentation
-state. Its completion-paced producer is bounded to the worker host's one active plus one pending
-frame and restores exactly one rAF callback after draining.
+state. Its completion-paced producer keeps at most two submissions outstanding and restores exactly one rAF callback after draining.
 `PresentationCoordinator` owns the pending metadata for every accepted generation/frame id and is
 the only consumer of renderer lifecycle outcomes. A submission exposes an independent `retained`
 promise plus one terminal `presented`, `superseded`, `failed`, or `destroyed` promise. `retained`
@@ -578,7 +702,7 @@ fixed point every 20 seconds, retaining 450 world pixels/second travel and 145-p
 ground grains and stones remain anchored. Material boundaries feather into adjacent ground,
 and map replacement, editor terrain patches, and teardown rebuild or release the layer.
 
-Scout Plane shadows use the aircraft frame strip's alpha silhouette as a flat plane three tiles
+Sprite Scout Plane shadows use the aircraft frame strip's alpha silhouette as a flat plane three tiles
 above the ground. They retain the sprite's scale and facing, offset away from the shared sun by
 `3 * tileSize / tan(sunElevation)`, with 25% black opacity and a soft blur. They replace the native
 ellipse on the normal unit-shadow layer independently of the detailed 3D unit-shadow preference;
@@ -586,9 +710,10 @@ maps without authored sunlight use the shared default sun (north, 45°). This is
 height and does not alter simulation flight or sight. The silhouette translates over terrain without
 height-field deformation; each retained instance releases its blur filter during teardown.
 
-Default-enabled detailed unit shadows keep their existing presentation models, but static and dynamic work
-now share the exact authored azimuth and elevation; there is no unit-only 30-degree clamp. The
-worker uploads the boxes as one retained instanced mesh. Each dynamic vertex starts at bilinearly
+Detailed unit shadows are enabled by default and use the same authored azimuth and
+elevation as static shadows. The worker draws sprite proxy boxes in one instanced
+mesh, then adds live 3D parts to the same mask in batches after posing the units.
+Each dynamic vertex starts at bilinearly
 sampled terrain elevation and marches monotonically down the authored 3D light ray at the static
 cache spacing until it brackets the first terrain receiver. Four bisection refinements resolve that
 bracket to at most `tileSize / 64` world pixels (0.5 px for 32 px tiles). The search is bounded by
@@ -620,7 +745,9 @@ The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its
 canvas and worker. Every match start must either transfer that preparation to one compatible live
 or replay match or await its destruction before constructing another renderer; Lab starts cannot
-strand a prewarmed surface. A normal countdown can upgrade that preparation to a frozen battlefield
+strand a prewarmed surface. When 3D equipment is enabled, setup draws one unassigned
+Worker offscreen to warm the shader, shadow and canvas copy. Its first visible use redraws
+the model with the actual entity and team colour. A normal countdown can upgrade that preparation to a frozen battlefield
 using only its server-projected starting snapshot. A bounded hidden camera tour prepares admitted
 starting units and team colours, then restores the initial home view and waits for ready
 presentations before acknowledging the countdown. The server holds the same authoritative world
@@ -633,14 +760,22 @@ same renderer, surface and worker, including initial minimap portraits and the f
 Repeated resizes cancel older upgrades without destroying the retained renderer or acknowledging
 stale dimensions. Countdown identity, recipient role, graphics preferences or backend changes
 still replace the incompatible preparation.
-It admits one in-flight frame plus one latest pending frame. Replacing the pending
-frame settles its exact id as `superseded`; durable decal messages have an independent retained
-lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
+The match host posts up to two frames to the worker, which still renders one at a time in FIFO
+order. This lets the worker start the next complete frame while the previous acknowledgment
+travels back. For canvases above 2,073,600 physical pixels the host posts a single frame
+at a time to limit stalls under GPU load. These larger surfaces also use the ordinary Pixi
+graphics path for HP bars and tank trap contacts. Resize updates both choices without changing
+the requested resolution. Only the oldest posted id may be acknowledged. At capacity the host
+keeps one latest unsent frame. Only that unsent frame can be replaced by a newer submission,
+settling its id as `superseded`. When a third submission arrives before either posted
+frame has finished, drain both posted frames and dispatch serially until the queue
+empties. This keeps new input replaceable while the worker is behind. Map Editor and fixed capture post only one frame at a time.
+Durable decal messages have an independent retained lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
 `SelectionSceneV1`. Fixed capture cancels ordinary pending work, waits for its exact frame, and
 reads decoded RGBA from that same worker render task. Readback uses WebGL drawing-buffer
 dimensions for allocation, row stride and response metadata; Pixi screen sizes can retain
-fractional rounding error at non-integer display scales and are not pixel dimensions. Resize is held behind an in-flight frame and
-ordered before the next frame; reset and idempotent destroy discard every pending frame, selection,
+fractional rounding error at non-integer display scales and are not pixel dimensions. Resize waits for all posted
+frames and precedes the next dispatch; reset and idempotent destroy discard every pending frame, selection,
 decal, capture, and resize record. Live, replay, spectator, Lab, stress, fixed capture, and Map
 Editor all use this same worker host. There is no Pixi flag, synchronous canvas, hidden renderer,
 WebGPU probe, or fallback renderer.
@@ -800,7 +935,7 @@ The simplified procedural umber-scree appearance was approved in the before/afte
 
 This replaces the offline bundled-map cache and the slow custom-map CPU fallback: no cliff pictures are shipped or downloaded. The approved local Schone Tage prototype measured 15–48 ms for generation plus GPU completion at 1200×800/DPR 1. Whole editor paint-to-preview updates were still approximately 0.67–0.72 seconds at DPR 2 because the broader terrain presentation rebuild remains; the generation measurement is not a claim about total editor latency.
 
-Minimap stone fills use `COLORS.cliffTop`, the same umber base RGB as the procedural cap shader. This applies to the in-game minimap and authoritative editor previews; bundled lobby thumbnails are regenerated through `scripts/map-preview.mjs`. Legacy flat world rock color, map lighting, cast shadows and directional cliff shading remain unchanged.
+The in-game minimap and authoritative editor previews draw cliffs with a warm sandstone fill and a softer, lighter rim along the cardinal edges. Bundled lobby thumbnails use the same renderer through `scripts/map-preview.mjs`. Cliffs use the standard visible, explored, and unexplored fog states in the battlefield and minimap. The server's line-of-sight rules still allow discovery of the first blocking rock tile and stop sight through it.
 
 ## Barracks and training-centre raster grounding
 

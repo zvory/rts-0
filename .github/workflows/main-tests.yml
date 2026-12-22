@@ -12,12 +12,17 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 
+# Keep debug assertions and overflow checks, omit DWARF from CI binaries.
+env:
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
 jobs:
   changed-files:
     name: CI / changed files
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      build_key: ${{ steps.inputs.outputs.digest }}
       docs_only: ${{ steps.changed-files.outputs.docs_only }}
       ci_class: ${{ steps.changed-files.outputs.ci_class }}
       run_server_build: ${{ steps.changed-files.outputs.run_server_build }}
@@ -64,6 +69,15 @@ jobs:
           policy_output="$(node tests/select-suites.mjs --ci-policy "${changed[@]}")"
           printf '%s\n' "$policy_output" | tee -a "$GITHUB_OUTPUT"
 
+      - name: Identify compiled inputs
+        id: inputs
+        if: steps.changed-files.outputs.run_server_build == 'true' || steps.changed-files.outputs.run_rust == 'true'
+        run: |
+          bash tests/ci-build-key.sh
+          digest="$(bash scripts/ci-build-key.sh)"
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
       - name: Run docs health check
         run: node scripts/check-docs-health.mjs
 
@@ -75,90 +89,156 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: changed-files
-    env:
+    env: &build-env
       CARGO_TARGET_DIR: ${{ github.workspace }}/server/target
+      BUILD_REQUIRED: ${{ needs.changed-files.outputs.run_server_build }}
     steps:
-      - name: Check out repository
+      - name: Restore exact server binary
+        if: env.BUILD_REQUIRED == 'true' && needs.changed-files.outputs.build_key != ''
+        id: output
+        uses: actions/cache/restore@v4
+        with: &server-output
+          path: ci-server/rts-server
+          key: ${{ runner.os }}-${{ runner.arch }}-server-${{ needs.changed-files.outputs.build_key }}
+
+      - name: Accept only a complete, exact server hit
+        if: steps.output.outputs.cache-hit == 'true'
+        run: |
+          if [ -s ci-server/rts-server ]; then
+            echo "BUILD_REQUIRED=false" >> "$GITHUB_ENV"
+          fi
+
+      - &checkout-build
+        name: Check out repository
+        if: env.BUILD_REQUIRED == 'true'
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Skip server build
-        if: needs.changed-files.outputs.run_server_build != 'true'
-        run: echo "CI class '${{ needs.changed-files.outputs.ci_class }}' does not need a server binary."
-
-      - name: Set up Rust
-        if: needs.changed-files.outputs.run_server_build == 'true'
+      - &setup-rust
+        name: Set up Rust
+        if: env.BUILD_REQUIRED == 'true'
         uses: dtolnay/rust-toolchain@1.97.0
 
-      - name: Cache Cargo registry and target
-        if: needs.changed-files.outputs.run_server_build == 'true'
-        uses: actions/cache@v4
+      - &restore-cargo
+        name: Restore Cargo registry and target for this job
+        if: env.BUILD_REQUIRED == 'true'
+        id: cargo
+        uses: actions/cache/restore@v4
         with:
-          path: |
+          path: &cargo-paths |
             ~/.cargo/registry
             ~/.cargo/git
             server/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('server/Cargo.lock', 'rust-toolchain.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-
-
-      - name: Cache wasm-bindgen CLI
-        if: needs.changed-files.outputs.run_server_build == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/bin/wasm-bindgen
-            ~/.cargo/bin/wasm-bindgen-test-runner
-            ~/.cargo/bin/wasm2es6js
-            ~/.cargo/.crates.toml
-            ~/.cargo/.crates2.json
-          key: ${{ runner.os }}-wasm-bindgen-cli-0.2.123
-
-      - name: Install prediction WASM tooling
-        if: needs.changed-files.outputs.run_server_build == 'true'
-        run: |
-          rustup target add wasm32-unknown-unknown
-          version="$(wasm-bindgen --version 2>/dev/null || true)"
-          if [ "$version" = "wasm-bindgen 0.2.123" ]; then
-            printf '%s\n' "$version"
-          else
-            cargo install wasm-bindgen-cli --version 0.2.123 --locked
-          fi
+          key: &cargo-key ${{ runner.os }}-${{ runner.arch }}-cargo-${{ github.job }}-v1-${{ hashFiles('server/Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-cargo-${{ github.job }}-v1-
 
       - name: Build debug server
-        if: needs.changed-files.outputs.run_server_build == 'true'
-        run: cargo build --manifest-path server/Cargo.toml -p rts-server --bin rts-server
-
-      - name: Build prediction WASM assets
-        if: needs.changed-files.outputs.run_server_build == 'true'
-        run: scripts/build-sim-wasm.sh
-
-      - name: Verify portable RNG and end-state hashes in WASM
-        if: needs.changed-files.outputs.run_server_build == 'true'
-        env:
-          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
-        run: cargo test --manifest-path server/Cargo.toml -p rts-sim --target wasm32-unknown-unknown --test rng_portability --locked
+        if: env.BUILD_REQUIRED == 'true'
+        run: |
+          cargo build --manifest-path server/Cargo.toml -p rts-server --bin rts-server --locked
+          install -D server/target/debug/rts-server ci-server/rts-server
 
       - name: Upload server binary
         if: needs.changed-files.outputs.run_server_build == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: rts-server-debug
-          path: server/target/debug/rts-server
+          path: ci-server/rts-server
           if-no-files-found: error
+
+      - name: Save exact server binary
+        if: &save-output env.BUILD_REQUIRED == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changed-files.outputs.build_key != ''
+        uses: actions/cache/save@v4
+        with: *server-output
+
+      - &save-cargo
+        name: Save Cargo registry and target for this job
+        if: env.BUILD_REQUIRED == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: *cargo-paths
+          key: *cargo-key
+
+  wasm-assets:
+    name: CI / prediction WASM assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: changed-files
+    env: *build-env
+    steps:
+      - name: Restore exact prediction WASM assets
+        if: env.BUILD_REQUIRED == 'true' && needs.changed-files.outputs.build_key != ''
+        id: output
+        uses: actions/cache/restore@v4
+        with: &wasm-output
+          path: &wasm-paths |
+            client/vendor/sim-wasm/rts_sim_wasm.js
+            client/vendor/sim-wasm/rts_sim_wasm_bg.wasm
+            client/vendor/sim-wasm/rts_sim_wasm.d.ts
+            client/vendor/sim-wasm/rts_sim_wasm_bg.wasm.d.ts
+          key: ${{ runner.os }}-${{ runner.arch }}-wasm-${{ needs.changed-files.outputs.build_key }}
+
+      - name: Accept only a complete, exact WASM hit
+        if: steps.output.outputs.cache-hit == 'true'
+        env:
+          ASSETS: *wasm-paths
+        run: |
+          for asset in $ASSETS; do
+            [ -s "$asset" ] || exit 0
+          done
+          echo "BUILD_REQUIRED=false" >> "$GITHUB_ENV"
+
+      - *checkout-build
+      - *setup-rust
+      - *restore-cargo
+      - &setup-wasm
+        name: Install prediction WASM tooling
+        if: env.BUILD_REQUIRED == 'true'
+        run: |
+          rustup target add wasm32-unknown-unknown
+          archive="wasm-bindgen-0.2.123-x86_64-unknown-linux-musl.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.123/$archive" -o "$archive"
+          echo "80fc5c1d5c128fd67e99b14318eeabf79dfbadf459ece2d38ba93a82e55730c6  $archive" | sha256sum -c -
+          tar xzf "$archive"
+          echo "$RUNNER_TEMP/${archive%.tar.gz}" >> "$GITHUB_PATH"
+
+      - name: Build prediction WASM assets
+        if: env.BUILD_REQUIRED == 'true'
+        run: scripts/build-sim-wasm.sh
 
       - name: Upload prediction WASM assets
         if: needs.changed-files.outputs.run_server_build == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: rts-sim-wasm-assets
-          path: |
-            client/vendor/sim-wasm/rts_sim_wasm.js
-            client/vendor/sim-wasm/rts_sim_wasm_bg.wasm
-            client/vendor/sim-wasm/rts_sim_wasm.d.ts
-            client/vendor/sim-wasm/rts_sim_wasm_bg.wasm.d.ts
+          path: *wasm-paths
           if-no-files-found: error
+
+      - name: Save exact prediction WASM assets
+        if: *save-output
+        uses: actions/cache/save@v4
+        with: *wasm-output
+
+      - *save-cargo
+
+  wasm-portability:
+    name: CI / WASM portability
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: changed-files
+    env: *build-env
+    steps:
+      - *checkout-build
+      - *setup-rust
+      - *restore-cargo
+      - *setup-wasm
+      - name: Verify portable RNG and end-state hashes in WASM
+        if: env.BUILD_REQUIRED == 'true'
+        env:
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
+        run: cargo test --manifest-path server/Cargo.toml -p rts-sim --target wasm32-unknown-unknown --test rng_portability --locked
+
+      - *save-cargo
 
   rust-checks:
     name: CI / Rust checks
@@ -170,8 +250,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Skip Rust checks
         if: needs.changed-files.outputs.run_rust != 'true'
@@ -187,24 +265,33 @@ jobs:
         with:
           node-version: "22.18.0"
 
-      - name: Cache Cargo registry and target
+      - name: Restore lint dependencies
         if: needs.changed-files.outputs.run_rust == 'true'
         id: rust-checks-cargo-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             server/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('server/Cargo.lock', 'rust-toolchain.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-
+          key: ${{ runner.os }}-${{ runner.arch }}-cargo-lint-v1-${{ hashFiles('server/Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-cargo-lint-v1-
 
       - name: Run Rust policy and lint checks
         if: needs.changed-files.outputs.run_rust == 'true'
         env:
           RTS_SUITE_TIMING_DETAILS: "1"
         run: ./tests/run-all.sh --only-rust-checks
+
+      - name: Save lint dependencies
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.rust-checks-cargo-cache.outputs.cache-hit != 'true' && needs.changed-files.outputs.run_rust == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            server/target
+          key: ${{ steps.rust-checks-cargo-cache.outputs.cache-primary-key }}
 
   rust-nextest:
     name: CI / Rust tests (${{ matrix.shard }}/2)
@@ -220,8 +307,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Skip Rust nextest shard
         if: needs.changed-files.outputs.run_rust != 'true'
@@ -237,27 +322,42 @@ jobs:
         with:
           node-version: "22.18.0"
 
-      - name: Cache Cargo registry and target
-        if: needs.changed-files.outputs.run_rust == 'true'
+      - name: Restore exact nextest archive
+        id: archive
+        if: needs.changed-files.outputs.run_rust == 'true' && needs.changed-files.outputs.build_key != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/tests.tar.zst
+          key: nextest-${{ runner.os }}-${{ runner.arch }}-${{ needs.changed-files.outputs.build_key }}
+
+      - name: Discard incomplete or non-exact restores
+        if: needs.changed-files.outputs.run_rust == 'true' && steps.archive.outputs.cache-hit != 'true'
+        run: rm -f "$RUNNER_TEMP/tests.tar.zst"
+
+      - name: Restore nextest dependencies
+        if: needs.changed-files.outputs.run_rust == 'true' && steps.archive.outputs.cache-hit != 'true'
         id: rust-nextest-cargo-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             server/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('server/Cargo.lock', 'rust-toolchain.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-
+          key: ${{ runner.os }}-${{ runner.arch }}-cargo-nextest-v1-${{ hashFiles('server/Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-cargo-nextest-v1-
 
       - name: Install cargo-nextest
         if: needs.changed-files.outputs.run_rust == 'true'
-        run: curl -LsSf https://get.nexte.st/latest/linux | tar zxf - -C ${CARGO_HOME:-~/.cargo}/bin
+        run: |
+          curl --retry 3 -fsSL https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.154/cargo-nextest-0.9.154-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/nextest.tar.gz"
+          echo "4168dffaa1d41dd9490c7027e4f59fe654d0a139cebcc96bf418d42c7c4b0e31  $RUNNER_TEMP/nextest.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/nextest.tar.gz" -C "${CARGO_HOME:-$HOME/.cargo}/bin" cargo-nextest
 
       - name: Print Rust test context
         if: needs.changed-files.outputs.run_rust == 'true'
         shell: bash
         env:
+          ARCHIVE_HIT: ${{ steps.archive.outputs.cache-hit }}
           CARGO_CACHE_HIT: ${{ steps.rust-nextest-cargo-cache.outputs.cache-hit }}
           RTS_NEXTEST_PARTITION: "slice:${{ matrix.shard }}/2"
         run: |
@@ -267,15 +367,34 @@ jobs:
           printf '  cargo: %s\n' "$(cargo --version)"
           printf '  cargo-nextest: %s\n' "$(cargo nextest --version)"
           printf '  nextest partition: %s\n' "$RTS_NEXTEST_PARTITION"
+          printf '  nextest archive exact hit: %s\n' "${ARCHIVE_HIT:-false}"
           printf '  cargo cache exact hit: %s\n' "${CARGO_CACHE_HIT:-false}"
 
       - name: Run Rust nextest shard
         if: needs.changed-files.outputs.run_rust == 'true'
         env:
+          RTS_NEXTEST_ARCHIVE: ${{ runner.temp }}/tests.tar.zst
           RTS_NEXTEST_JUNIT_SUMMARY: "1"
           RTS_NEXTEST_PARTITION: "slice:${{ matrix.shard }}/2"
           RTS_SUITE_TIMING_DETAILS: "1"
         run: ./tests/run-all.sh --only-nextest
+
+      - name: Save verified nextest archive
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.shard == 1 && needs.changed-files.outputs.run_rust == 'true' && steps.archive.outputs.cache-hit != 'true' && needs.changed-files.outputs.build_key != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/tests.tar.zst
+          key: ${{ steps.archive.outputs.cache-primary-key }}
+
+      - name: Save nextest dependencies
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.shard == 1 && steps.rust-nextest-cargo-cache.outputs.cache-hit != 'true' && needs.changed-files.outputs.run_rust == 'true' && steps.archive.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            server/target
+          key: ${{ steps.rust-nextest-cargo-cache.outputs.cache-primary-key }}
 
       - name: Upload nextest JUnit report
         if: always() && needs.changed-files.outputs.run_rust == 'true'
@@ -296,8 +415,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Skip live Node suites
         if: needs.changed-files.outputs.run_live_node != 'true'
@@ -336,6 +453,7 @@ jobs:
     needs:
       - changed-files
       - server-build
+      - wasm-assets
     strategy:
       fail-fast: false
       matrix:
@@ -401,6 +519,8 @@ jobs:
     timeout-minutes: 5
     needs:
       - server-build
+      - wasm-assets
+      - wasm-portability
       - rust-checks
       - rust-nextest
       - live-node
@@ -410,6 +530,8 @@ jobs:
       - name: Verify split full gate
         env:
           SERVER_BUILD_RESULT: ${{ needs.server-build.result }}
+          WASM_ASSETS_RESULT: ${{ needs.wasm-assets.result }}
+          WASM_PORTABILITY_RESULT: ${{ needs.wasm-portability.result }}
           RUST_CHECKS_RESULT: ${{ needs.rust-checks.result }}
           RUST_NEXTEST_RESULT: ${{ needs.rust-nextest.result }}
           LIVE_NODE_RESULT: ${{ needs.live-node.result }}
@@ -418,12 +540,16 @@ jobs:
         run: |
           printf 'Split full gate results:\n'
           printf '  server binary: %s\n' "$SERVER_BUILD_RESULT"
+          printf '  WASM assets: %s\n' "$WASM_ASSETS_RESULT"
+          printf '  WASM portability: %s\n' "$WASM_PORTABILITY_RESULT"
           printf '  rust policy and lint: %s\n' "$RUST_CHECKS_RESULT"
           printf '  rust nextest shards: %s\n' "$RUST_NEXTEST_RESULT"
           printf '  live Node suites: %s\n' "$LIVE_NODE_RESULT"
           printf '  browser shards: %s\n' "$BROWSER_SHARDS_RESULT"
 
           if [ "$SERVER_BUILD_RESULT" != "success" ] ||
+             [ "$WASM_ASSETS_RESULT" != "success" ] ||
+             [ "$WASM_PORTABILITY_RESULT" != "success" ] ||
              [ "$RUST_CHECKS_RESULT" != "success" ] ||
              [ "$RUST_NEXTEST_RESULT" != "success" ] ||
              [ "$LIVE_NODE_RESULT" != "success" ] ||

@@ -1,0 +1,175 @@
+import assert from "node:assert/strict";
+import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
+import { isDiscipleKind, KIND, WEAPON_KIND } from "../../client/src/protocol.js";
+import { createRigRenderContext } from "../../client/src/renderer/rigs/animation.js";
+import { modelMotion } from "../../client/src/renderer/kj_motion.js";
+import { sampleWeaponRecoilCycle } from "../../client/src/weapon_recoil_cycle.js";
+import { modelScale, modelViewport } from "../../client/src/renderer/lab_model_render.js";
+import { FACTION_CATALOGS } from "../../client/src/config/factions.js";
+
+for (const kind of FACTION_CATALOGS.kriegsia.units) {
+  const infantry = [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST].includes(kind);
+  if (!infantry) assert.ok(modelScale[kind] > 0, kind + " has a calibrated stage");
+  const size = infantry ? 384 : 640;
+  assert.equal(modelViewport(size, kind, "1"), size);
+  assert.equal(modelViewport(size, kind, "4"), size / 4);
+  assert.equal(modelViewport(size, kind, null), size / 2);
+}
+
+// A scratch model alternates two entities, one stopping as the other
+// starts moving. Every posed part must match a dedicated rig per entity.
+for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const shared = build(T, kind, mergeGeometries);
+  const dedicated = [build(T, kind, mergeGeometries), build(T, kind, mergeGeometries)];
+  const states = [{}, {}];
+  function snapshot(model) {
+    model.root.updateMatrixWorld(true);
+    const parts = [];
+    model.root.traverse(node => {
+      if (node.isMesh) parts.push([node.visible, ...node.matrixWorld.elements, ...node.material.color.toArray()]);
+    });
+    return parts;
+  }
+  for (let i = 0; i < 8; i++) {
+    const id = i % 2;
+    const pose = {
+      time: 1 + i / 10, moving: (i < 4) === Boolean(id), aim: id, fire: id,
+      color: id ? 0x883300 : 0x003388, rocketRackCount: id * 12,
+    };
+    if (isDiscipleKind(kind)) {
+      pose.distance = 11 * i;
+      pose.moveBlend = [0, 1, 0.25, 0.75, 0.5, 0.25, 1, 0][i];
+      pose.shotAge = i === 4 ? 0.32 : Infinity;
+    }
+    shared.update({ ...pose, wheelsState: states[id] });
+    dedicated[id].update(pose);
+    assert.deepEqual(snapshot(shared), snapshot(dedicated[id]), kind + " isolates each entity's pose");
+  }
+}
+
+for (const [kind, weapon] of [
+  [KIND.TANK, WEAPON_KIND.TANK_CANNON],
+  [KIND.ANTI_TANK_GUN, WEAPON_KIND.ANTI_TANK_GUN],
+  [KIND.MORTAR_TEAM, WEAPON_KIND.MORTAR_TEAM_MORTAR],
+]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const model = build(T, kind, mergeGeometries);
+  const entity = { kind, id: 1, owner: 1 };
+  const instance = {};
+  function pose(ms) {
+    const cycle = sampleWeaponRecoilCycle(kind, ms, weapon);
+    const state = {
+      weaponRecoil: () => (ms < 0 ? 0 : cycle.progress),
+      weaponRecoilPhase: () => cycle.phase,
+      weaponRecoilKind: () => (cycle.active && ms >= 0 ? weapon : undefined),
+    };
+    const context = createRigRenderContext(entity, {
+      state,
+      now: 2000 + ms,
+      setupVisual: { frameProgress: 1, prongFactor: 1 },
+    });
+    const motion = modelMotion(instance, entity, context);
+    model.update({ ...motion, time: context.now / 1000 });
+    model.root.updateMatrixWorld(true);
+    return model.muzzle.getWorldPosition(new T.Vector3());
+  }
+  const rest = pose(-100);
+  const first = pose(0);
+  if (kind === KIND.TANK) {
+    assert.ok(Math.abs(rest.z - first.z - 3) < 1e-5);
+    assert.ok(pose(180).y > rest.y + 6);
+    assert.ok(pose(900).z < rest.z);
+  } else if (kind === KIND.ANTI_TANK_GUN) {
+    assert.ok(pose(90).y > rest.y + 3);
+    assert.ok(pose(300).z < rest.z - 4.5);
+    assert.ok(pose(900).z < rest.z);
+  } else {
+    assert.ok(pose(90).z < rest.z - 3);
+  }
+  assert.ok(pose(1400).distanceTo(rest) < 1e-6, kind + " returns to rest");
+}
+const rack = {};
+const launch = (count, now) => modelMotion(rack, { kind: KIND.ROCKET_LAUNCHER, rocketRackCount: count }, { now });
+assert.equal(launch(18, 0).fire, 0);
+assert.equal(launch(17, 10).fire, 1);
+assert.equal(launch(18, 900).fire, 0);
+const { build: buildRocketTruck } = await import("../../client/src/renderer/kj_rocket_launcher.js");
+const truck = buildRocketTruck(T);
+const rounds = [];
+truck.root.traverse(part => {
+  if (part.isGroup && part.children.length === 6 && part.children.every(child => child.isMesh)) {
+    rounds.push(part);
+  }
+});
+assert.equal(rounds.length, 18);
+const launchOrder = rounds.toSorted((a, b) => b.position.z - a.position.z || a.position.x - b.position.x);
+for (let spent = 0; spent <= rounds.length; spent++) {
+  truck.update({ rocketRackCount: rounds.length - spent });
+  assert.deepEqual(launchOrder.map(round => round.visible),
+    launchOrder.map((_, index) => index >= spent),
+    `Rocket Truck depletes from the front of the rails after ${spent} launches`);
+}
+truck.update({ rocketRackCount: 18 });
+assert.ok(rounds.every(round => round.visible), "Rocket Truck reload restores every round");
+console.log("Kriegsia Lab weapon motion contracts passed");
+
+const { ensureUnitModels } = await import("../../client/src/renderer/unit_model_loader.js");
+const { readExperimentalGraphicsEnabled } = await import("../../client/src/experimental_graphics_settings.js");
+const calls = [];
+const vehicles = async () => ({ createKjExperiment: () => calls.push("vehicles") });
+const infantry = async () => ({
+  createRifleman3dExperiment: async launcher => calls.push(launcher ? "launcher" : "infantry"),
+});
+const load = (renderer, surface = "match", query = "") =>
+  ensureUnitModels(renderer, surface, new URLSearchParams(query), vehicles, infantry);
+const ordinary = { _experimentalGraphicsEnabled: readExperimentalGraphicsEnabled(null) };
+await load(ordinary, "mapEditor");
+await load({ _experimentalGraphicsEnabled: false });
+assert.deepEqual(calls, []);
+await load(ordinary);
+await load(ordinary);
+assert.deepEqual(calls, ["vehicles", "infantry", "launcher"], "default match loads all models once");
+await load({ _experimentalGraphicsEnabled: true }, "match", "kj3d=0");
+await load({ _experimentalGraphicsEnabled: true }, "match", "rifleman3d=0");
+assert.deepEqual(calls.slice(3), ["infantry", "launcher", "vehicles"], "Lab families can be isolated");
+
+// Height from sole to crown (including headwear, excluding weapons) in the idle rigs.
+for (const [kind, height, relative] of [
+  [KIND.WARRIOR, 44.69, 1],
+  [KIND.BOW_NOVICE, 44.23, 1],
+  [KIND.WIND_ADEPT, 44.35, 1.25],
+  [KIND.MAGIC_ADEPT, 45.32, 1.35],
+  [KIND.WAR_ADEPT, 43.3, 1.5],
+]) {
+  assert.ok(Math.abs(height * modelScale[kind] - 42.5 * relative) < 0.3);
+  const instance = {};
+  const entity = { kind, x: 0, y: 0 };
+  const context = { frameStripMoving: true, now: 0 };
+  assert.equal(modelMotion(instance, entity, context).distance, 0);
+  entity.x = 3;
+  entity.y = 4;
+  const moved = modelMotion(instance, entity, context);
+  assert.ok(Math.abs(moved.distance * modelScale[kind] - 5) < 1e-6);
+  assert.equal(modelMotion(instance, entity, context).distance, moved.distance);
+  context.frameStripMoving = false;
+  entity.targetId = 1;
+  const aiming = modelMotion(instance, entity, context);
+  assert.equal(aiming.distance, moved.distance);
+  const settling = modelMotion(instance, entity, { ...context, now: 70 });
+  assert.ok(settling.moveBlend > 0 && settling.moveBlend < 1);
+  assert.equal(settling.distance, moved.distance);
+  const idle = modelMotion(instance, entity, { ...context, now: 150 });
+  assert.equal(idle.moveBlend, 0);
+  assert.equal(idle.distance, 0);
+  const start = { ...context, frameStripMoving: true, now: 210 };
+  const first = modelMotion(instance, entity, start);
+  assert.ok(first.moveBlend > 0 && first.moveBlend < 1);
+  assert.deepEqual(modelMotion(instance, entity, start), first);
+  assert.notEqual(modelMotion({}, { ...entity, id: 2 }, start).distance,
+    modelMotion({}, { ...entity, id: 3 }, start).distance);
+  const pose = modelMotion(instance, entity, { ...context, now: 500, shotElapsedMs: 100 });
+  const release = kind === KIND.BOW_NOVICE ? 0.593 : kind === KIND.MAGIC_ADEPT ? 0.46 : 0.1;
+  assert.ok(Math.abs(pose.shotAge - release) < 1e-6);
+}

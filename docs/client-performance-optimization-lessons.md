@@ -1,12 +1,12 @@
 # Client performance optimization lessons
 
-Use this document before proposing or implementing client renderer performance work. It records
+Start with [profiling and parity](renderer-performance.md), then consult relevant experiments here. This document records
 measured wins, rejected experiments, misleading interpretations, and work that was tried locally
 but never merged. It complements the benchmark contract in
 [design/client-stress-tests.md](design/client-stress-tests.md) and the measurement workflow in
 [perf-tracing.md](perf-tracing.md).
 
-Last evidence audit: 2026-07-18. Runtime route counts below were regenerated from `origin/main` at
+Sprite route audit: 2026-07-18. Runtime route counts below were regenerated from `origin/main` at
 `b29a18b7`. Performance numbers are historical measurements and must be remeasured on current
 `origin/main` before making a new acceptance decision.
 
@@ -335,6 +335,307 @@ main-thread or worker consumer read, saving four frozen objects per entity in as
 same commit flips between two renderings at ticks 2, 57, 72 and 98 across runs, so a
 baseline-versus-baseline control can pass by chance. Select parity ticks from 120 onward (or run
 the control several times) before treating an early-tick difference as a regression.
+
+## Hellhole 3D unit experiments
+
+These 2026-12-22 runs used Chrome on an M5 Pro at 1440×900, DPR 1, terrain shadows and
+`fixed-roster-hellhole-stream`. Set `RTS_CLIENT_PERF_UNCAPPED=1`,
+`RTS_CLIENT_PERF_EXPERIMENTAL_GRAPHICS=1` and `RTS_CLIENT_PERF_SHADOW_MODE=terrain`.
+FPS here counts worker acknowledgments per second. Display refresh and physical GPU completion
+are separate measurements. Run benchmarks and captures serially. Bracket candidates with
+unchanged controls and reverse their order on repeat. Background load moved control means
+by over 10 FPS. Compare within a batch and reprofile on the target hardware.
+
+### Shipped change and early dead ends
+
+[PR #2270](https://github.com/zvory/rts-0/pull/2270) compiled parent-first atlas traversal
+plans, wrote transforms and colors directly into instance buffers, and reused procedural rigs.
+Cars retained individual wheel state and tanks retained independent track rigs. Against
+`520985dcc`, `2fb4c04d9` improved throughput **62.55 → 71.85 FPS (+14.9%)**.
+The final ten-second runs followed the order main, compiled, compiled plus GPU tracks,
+then the reverse. Mean worker update fell from 10.50 to 8.40 ms, presentation from 2.72 to
+2.62 ms and main-thread `frame.work` averaged 3.40 and 3.35 ms respectively. Three other
+paired comparisons gained 13–14%. Twelve seeded frames matched exactly with both default
+and detailed shadows.
+
+Against two early 61 FPS controls, limiting matrix/color uploads to active instance ranges
+averaged 61.4, indexing duplicate infantry vertices while retaining triangles averaged 61.1,
+and moving just the tank track shoe transforms into shaders averaged 61.35. Adding GPU tracks
+to the compiled version averaged 71.30 FPS and changed 1–10 pixels per frame. None justified
+shipping. A whole-rig GPU approach would need to remove work beyond tread transforms.
+
+### Where the cost remained
+
+At `4d41e56dc`, a 15-second profile averaged 67.73 FPS. Worker update/presentation averaged
+9.10/2.93 ms. Sample attribution put 2.30 ms in per-model work outside the atlas, 0.90 in
+picking outlines, 0.68 in part packing and 1.69 in Three.js page rendering and handoff.
+Main-thread work averaged 3.7 ms and overlaps the worker.
+
+Diagnostic runs deliberately broke the image to isolate costs. Rotating variants every
+26 frames, discarding the first six and taking the median across 8–9 blocks gave 14.15 ms
+per frame normally, 14.25 with half the triangles, 14.43 with one triangle per part instance
+(about 8,350 instead of 3.4 million), and 14.31 bypassing the final tilt pass. Skipping
+atlas page drawing and handoff reached 11.42 ms and skipping Pixi presentation reached
+11.08 ms. These worker intervals exclude the final acknowledgment trip. A separate quarter-area
+atlas trial reached 66 FPS against 65. Keep model detail unless fresh evidence shows a geometry
+or fill bottleneck.
+
+With battlefield drawing disabled, removing minimap drawing raised throughput from 145 to
+303 acknowledgments/s. With the full battlefield it only raised 65.14 to 70.36. The first
+comparison cannot predict the gain in a playable game. Never add these savings together.
+
+### Unshipped prototypes on the compiled renderer
+
+Each cell shows candidate / bracketing control mean FPS for two nine-second runs of each,
+with minimap enabled. The last column gives the maximum changed pixels in any of 12
+deterministic captures. The unchanged control matched exactly. Discarded asset-load
+failures were retried. Any nonzero difference failed exact parity.
+
+| Prototype | First batch | Repeat | Max pixels |
+|---|---:|---:|---:|
+| Direct infantry clip sampling | 67.06 / 62.05 | 70.33 / 72.61 | 0 |
+| Deferred picking | 67.89 / 62.05 | 73.28 / 72.61 | 0 |
+| Compact worker transport, corrected | 60.72 / 62.05 | — | 0 |
+| Infantry batching plus sampling | 70.67 / 62.45 | 69.06 / 69.16 | 26 |
+| Batching, sampling and deferred picking | 67.28 / 69.16 | — | 26 |
+| Shared screen-sized model pass | 65.56 / 66.56 | — | 161,031 |
+| GPU-resident infantry clips | 72.56 / 66.56 | 75.11 / 72.61 | 60 |
+
+- **Sampling and batching.** Sampling used the original Three.js track interpolants directly
+  instead of resetting the mixer per soldier. Batching also merged compatible opaque infantry
+  parts, tagging vertices with part IDs and uploading a texture of CPU-computed transforms.
+  The initial 13.2% batching gain disappeared on repeat. Combining it with deferred picking
+  also failed to improve throughput.
+- **GPU clips.** Riflemen and machine gunners fetched and interpolated rigid transforms from
+  textures baked at roughly 480 samples/s. Panzerfaust kept the batched procedural kit.
+  Picking, shadows, feet and muzzle anchors still needed CPU matrices. Vehicles retained the
+  original path. Gains of 9.0% and 3.4% warrant testing broader coverage and eliminating
+  duplicate CPU pose work. Measure startup, texture memory, detailed shadows and anchor
+  accuracy before accepting this approach.
+- **Picking.** A transferable frame held two projected transform rows and a support index
+  per part (72 bytes plus support data and buffer slack). A coarse radius rejected distant
+  point queries before reconstructing exact polygons. Trenches kept eager outlines.
+  Tests covered 32 rotations and pointer jumps. Measure continuous marquee/viewport queries
+  and transfer costs before revisiting. The repeat gained only 0.9%.
+- **Transport.** Float64 motion deltas referenced the previous dispatched world, with
+  replacements for changed bodies and full fallback. Idle pose coordinates and click outlines
+  also used typed buffers. Decode before both compatibility consumers, including the Pixi
+  adapter. The first version missed one consumer and was excluded. The corrected version
+  still paid for record comparisons, packing and reconstruction.
+- **Direct rendering.** A shared transparent color/depth canvas drew ordinary opaque models
+  and a single inverse-projected Pixi mesh composited them. Special layers retained the atlas.
+  Reusing a model context resolved launch failures. Presentation fell from about 2.86 to
+  1.90 ms but worker update rose from 8.99 to 10.45 ms. Sampling changed and a single depth
+  could misorder units against scenery. Revisit only with a plan for world ordering and lower
+  preparation cost.
+
+### Integrated GPU prototype on 043e97a1f
+
+The next experiment kept the Three.js atlas, Pixi compositing, original model geometry and
+minimap. It changed how the renderer prepared nine unit families together.
+
+- Riflemen, machine gunners and Panzerfaust soldiers fetched rigid-part transforms from shared
+  float textures. Bake the existing clips at roughly 480 samples/s and interpolate adjacent
+  samples at each soldier's current animation time. Launcher windup and release need separate
+  clips, and the loaded tube, spent head and muzzle flash need independent visibility.
+  The CPU still resolves foot and muzzle anchors. The first version also baked transformed
+  support points for picking. That cost about 79 MB beyond the 20 MB of CPU pose arrays and
+  20 MB of GPU pose textures. A lean variant reused the CPU pose arrays to transform sparse
+  picking points on demand each frame.
+- Tanks, scout cars, command cars, artillery, anti-tank guns and mortar teams shared compatible
+  material batches. Vertex part IDs indexed per-unit transforms for independently moving joints.
+  The CPU still prepared joint matrices, movement, aiming and picking. A shader reconstructed
+  54 tank tread positions from one phase. Keep travel state per tank when sharing a scratch
+  rig. Preserve the boundary shoes for recoil and picking and clear the packed phase in
+  non-track vertices. Detailed unit shadows fell back to the original vehicle path.
+- Avoid combining this with a lower-resolution upright mesh by default. Changing Pixi's
+  8×8 grid to 2×8 alone changed up to 36,334 pixels per frame. Background load varied too
+  much during that trial to attribute a throughput improvement.
+
+Ten-second uncapped runs used the settings above, in the listed order. Controls immediately
+before and after each batch establish the comparison. These were local experimental builds.
+
+| Run order | FPS in order | Mean change against controls |
+|---|---|---|
+| Control, integrated ×2, control | 72.3, 90.3, 89.3, 72.7 | +23.9% |
+| Control, lean, integrated ×2, lean, control | 74.3, 87.3, 91.1, 90.5, 90.1, 74.0 | Integrated +22.5%, lean +19.6% |
+
+Mean worker update fell from 8.19 to 5.83 ms in the first batch. In the repeat the integrated
+and lean builds averaged 5.73 and 5.82 ms, respectively. For twelve sampled frames using the vehicle fallback, atlas
+draw calls averaged 319 → 188 with equal model counts and triangle totals. Both prototypes
+changed 737 pixels in total, at most 86 per frame. Exact parity failed. All 3,462 recorded
+outline IDs across the sample matched and the largest support-line movement was below
+0.012 world pixels. This test does not establish exact click behavior for other poses.
+
+Use ticks 131, 150, 170, 177, 235, 398, 438, 557, 576, 752, 829 and 836 at 120000 ms for
+comparison. The benchmark alone does not establish a production speedup.
+
+A separate component comparison ran control, vehicles only, infantry only, integrated,
+then reversed the order. Control averaged 69.25 FPS. Vehicles and support weapons alone
+reached 75.3 (+8.7%), infantry alone 78.0 (+12.6%) and the integrated build 82.8 (+19.6%).
+Use this within-batch comparison to judge the value of both parts together.
+
+**Match the shadow setting between timing and capture.** The uncapped terrain-only harness
+explicitly disables projected unit shadows. The game enables them by default. The parity
+runner restarts the match after warming assets. Reapply the desired setting after the
+restart and record the render worker’s actual setting. The initial 319 → 188 draw-call
+comparison above reflects the vehicle fallback seen with detailed shadows. With unit shadows
+explicitly disabled, six GPU vehicle rigs were active and the average dropped from 319 to
+128. Submitted triangles rose slightly from 3.703 to 3.706 million as hidden parts were
+rejected in the shader. Both integrated variants changed 834 pixels total, at most 92 per
+frame, with the same outline IDs. The two capture modes measure different work.
+
+With detailed shadows explicitly enabled, lean with the original vehicle path reached
+79.25 versus 67.75 FPS (+17.0%). At 1379 ms on the same twelve ticks, 698 pixels differed
+in total, at most 86 per frame. A further lean prototype extended joint and tread lookup
+to the vehicle depth shader. It still computed all shoe transforms on the CPU for Pixi
+ground shadows. The low Hellhole sun does not exercise every self-shadow configuration.
+
+With detailed shadows enabled the extended build reached 81.3 and 80.6 FPS, bracketed
+by 66.5 and 66.8 FPS controls (+21.5%). All twelve frames at 1379 ms retained their
+click-outline IDs and changed 791 pixels in total, at most 94 per frame. The two detailed
+batches used different controls, so they do not isolate the incremental vehicle benefit.
+
+### Shipping the lean GPU renderer
+
+We chose the lean version with the vehicle depth shader. The repeated detailed-shadow
+batch on `043e97a1f` averaged 66.20 FPS for control, 76.00 with vehicle fallback
+and 81.70 with the depth shader (+23.4% over control). Mean worker update with the
+depth shader was 6.98 ms. Model draw calls fell from 319 to 128. Across the twelve
+1379 ms captures all 3,462 outline and 3,015 muzzle records matched by ID, with
+maximum outline movement of 0.011 world pixels. Of 15,552,000 pixels, 791 differed,
+including two with a channel change above 50. We accept minor raster differences
+from interpolating the original transforms while keeping the models, resolution,
+cadence, lighting, shadows and overlays.
+
+The three clip textures reuse 19.85 MB of CPU arrays and need about 20 MB on the GPU,
+excluding geometry and driver overhead. Avoid the additional 79 MB transformed point
+cache. Two cold starts per build measured worker ready at 851/794 ms for control and
+841/820 ms for the lean depth-shader build. This small sample cannot predict loading
+times on other machines.
+
+Final validation against `957505220` used the same uncapped ten-second Hellhole
+workload with detailed shadows. Main, candidate, candidate, main reached 57.2, 64.9,
+53.1 and 39.4 acknowledgments/s. The means were 48.3 → 59.0 (+22.2%). Control
+drift was substantial. An earlier batch before cleanup averaged 53.0 → 61.9 (+16.8%).
+These runs support the direction of the improvement, with considerable uncertainty
+about its size. Mean worker update fell from 13.91 to 9.71 ms, worker presentation
+from 4.04 to 3.76 ms, and main-thread `frame.work` stayed around 4 ms. No submissions
+failed, went stale or were superseded in the final batch.
+
+The shipping code reproduced both twelve-tick comparisons above, with 834 pixels
+changed at 120000 ms for terrain and 791 at 1379 ms for detailed shadows. Discard
+and retry any warmup with aborted asset requests. Switching between models, sprites
+and models again removed and restored the picking outlines. Switching detailed
+shadows back on also kept the model outlines. At 125° azimuth and 65° elevation,
+both sides used the directional shadow map in all twelve frames at 1379 ms. Model
+draws averaged 445 → 189. Visual review accepted 1,012 differing pixels in total,
+at most 128 per frame, with peak channel difference 59 and no lost outline IDs.
+
+### GPU terrain shadows, shared WebGL and tank treads
+
+**Keep the spinning treads. Move terrain shadow transforms to the GPU.** The
+terrain-only change was the fastest prototype in both rounds against `26d857901`.
+It retained full geometry and reduced worker update time by 0.90 ms on average.
+
+These serial ten-second `fixed-roster-hellhole-stream` trials used Chrome at
+1440×900, DPR 1, minimap enabled and `RTS_CLIENT_PERF_UNCAPPED=1`,
+`RTS_CLIENT_PERF_EXPERIMENTAL_GRAPHICS=1`, `RTS_CLIENT_PERF_SHADOW_MODE=full`.
+FPS counts worker acknowledgments per second. Display refresh and GPU completion
+were outside this measurement.
+
+| Prototype | First FPS | Repeat FPS | Mean FPS | Change | Mean worker update (ms) |
+|---|---:|---:|---:|---:|---:|
+| Control pairs | 66.40 | 56.75 | 61.58 | — | 9.26 |
+| GPU terrain shadows | 71.2 | 60.6 | 65.90 | +7.0% | 8.36 |
+| Shared WebGL context | 68.0 | 58.5 | 63.25 | +2.7% | 8.96 |
+| Specialized tread transforms | 66.9 | 57.5 | 62.20 | +1.0% | 8.99 |
+| Shared context plus GPU shadows | 70.9 | 56.9 | 63.90 | +3.8% | 8.41 |
+
+Run order was control, shadows, shared, treads, control, combined, control,
+treads, shared, shadows, combined, control. Changes compare two trials per
+prototype with all four controls (67.2, 65.6, 60.1 and 53.4). The load drift
+makes small gains uncertain. In a single match, alternating original and GPU
+shadow passes in ABBA order reduced median worker intervals from 13.97 to
+13.48 ms (33 and 34 blocks respectively). Both paths stayed resident. Each
+26-frame block discarded six transition frames and timed the next 20.
+
+- **Terrain shadows.** The GPU reconstructs shadow casters for nine families
+  from infantry clip rows, vehicle joint palettes and tread phase. In the
+  combined capture, active meshes for the model contribution to the terrain
+  mask fell from 214 to 57 and mean instance count from 8,478 to 457. These
+  counts exclude the color pass. Duplicating clip textures in the terrain
+  prototype cost about 20 MB of GPU memory plus geometry and vehicle palettes.
+- **Shared context.** Three rendered atlas tiles into 4× multisampled targets
+  in Pixi’s context, preserving world order. This required private texture
+  handles and retained peak allocations. Combining the prototypes still
+  duplicated clip textures. Revisit only with a concrete plan to remove
+  duplicate work or storage and measure the cost of resetting GL state.
+- **Tank cost.** A tank without muzzle flash had 13,400 triangles, including
+  5,936 for wheels and 3,888 for 54 pairs of tread shoes. The color pass
+  batched the shoes across tanks. With roughly 63 tanks, `moveTracks` cost
+  about 0.21 ms per frame. Specializing the matrix math and reusing identical
+  phases matched 3,200 poses but gained little. In a separate block test,
+  median worker intervals were 12.58 ms normally, 13.20 hiding shoes,
+  12.16 skipping their terrain casts and 12.26 removing shoes, movement
+  calculations and their picking and recoil contribution. Those diagnostic
+  omissions break the image or behavior. They give little reason to remove
+  spinning treads. They do not isolate wheel cost or establish a safe
+  triangle budget for other scenes.
+
+At 1379 ms the same twelve seeded frames listed above matched exactly for GPU
+terrain shadows and specialized treads. Both shared-context variants changed
+134 of 15,552,000 pixels, at most 36 per frame. All variants preserved 3,462
+outline IDs and 3,015 sampled muzzle positions with no measured drift. GPU
+terrain shadows also matched exactly across twelve frames at 120000 ms with
+model lighting at 125° azimuth and 65° elevation, vehicle self-shadows active
+and terrain projection using the map sun. Aborted asset requests invalidated
+captures and required retries.
+
+### Frame dispatch, point picks and Pixi batches
+
+On b830c51c4, uncapped Chrome Hellhole with full shadows and 3D at 1440×900 DPR 1,
+the render worker spent 4.2% of its sampled time in model bounds accumulation and
+12.8% idle. In 37 matched four-way cycles, posting a second complete frame early
+gained 6.6% median throughput, reusing a per-instance click shape gained 4.8%, and
+both gained 11.0%. The worker still computes the actual pose and current anchors.
+
+Tank trap contact marks accounted for 1,800 Pixi batch entries in the test scene.
+Retain only contiguous runs, and use an instanced rectangle draw for ordinary HP
+bars. A short four-way test was noisy and did not establish individual gains for
+these batches. Longer paired tests of both together gained 4.9% and 4.8% on top of
+the first two changes. The first prototype omitted world tint. The second restored
+Pixi tint composition and matched all pixels at 12 sampled ticks with a 1379 ms clock.
+
+The complete change won 20/22 matched pairs at DPR 1 with a median 19.4% gain.
+Each pair alternated the optimized and control paths in 32-frame blocks, measuring
+the final 24 acknowledgement intervals. Mean enqueue-to-ack time fell from 31.4 to
+26.4 ms. These are worker acknowledgements, not display refresh or GPU completions.
+For implementation 144bd6c0a the same mixed run measured 6 ms average main-thread
+frame.work, worker update 10.33 → 9.62 ms and present 3.76 → 3.24 ms. The 12 live
+selection samples compared fully posed and cached bounds on the same frames.
+Two of 3,213 center probes and 187 of 25,714 probes near an inside edge picked a
+different unit or none. Preserve current anchors, selection eligibility and the exact
+marquee path when revisiting this approximation.
+
+At 2880×1800 physical pixels, two runs with early dispatch gained only 2.5% together
+over 36 pairs and produced longer stalls. Holding both rendering optimizations fixed
+and toggling pipelining alone cost 3.0% across 18 pairs. The 95th-percentile
+completion interval rose from 59 to 79 ms.
+At 1920×1080 pipelining alone gained 6.6% across 21 pairs and the 95th percentile
+fell from 27.6 to 25.9 ms. Use the largest measured winning pixel count as a
+conservative dispatch limit, with no resolution change. Retest before raising it.
+Even with serial dispatch at 2880×1800, turning on both overlay batches gave only
+2.8% median throughput gain in 36 pairs and made the slowest frames worse in both
+runs. Use normal Pixi graphics there. These switches change scheduling and packing
+only, without simplifying geometry or dropping animation, shadows or overlays.
+
+Repeat the complete comparison before extrapolating. At 1440×900 the second and
+third runs gained 4.6% and 4.2%. Across all three runs the median paired gain was
+9.5% (51/70 wins). Mean enqueue-to-ack fell from 26.8 to 24.8 ms. The pooled
+95th-percentile completion interval rose from 21.8 to 27.2 ms, so average throughput
+improved at a cost to consistency under uncapped load. At 2880×1800 the guarded
+path gained 0.8% in 14 pairs, indistinguishable from noise. No speedup is claimed there.
 
 ## Do not repeat these mistakes
 

@@ -9,6 +9,7 @@ import { PIXI_WORKER_URL, configurePixiForWorker, installPixiWorkerEnvironment }
 import { readFramebufferPixels } from "./framebuffer_readback.js";
 import { installPixiBatchBufferStreaming } from "./pixi_streamed_batch_buffers.js";
 import { compatibilityState, createWorkerPresentationState } from "./worker_rehydration.js";
+import { ensureUnitModels } from "./unit_model_loader.js";
 
 let renderer = null;
 let adapter = null;
@@ -113,7 +114,10 @@ async function handleMessage(candidate) {
         const enabled = message.payload.experimentalGraphicsEnabled;
         if (!enabled) await renderer?.ensureGraphicsModeAssets?.(false);
         renderer?.setExperimentalGraphicsEnabled?.(enabled);
-        if (enabled) await renderer?.ensureGraphicsModeAssets?.(true);
+        if (enabled && renderer) {
+          await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
+          await renderer.ensureGraphicsModeAssets(true);
+        }
       }
       break;
     case RENDER_WORKER_MESSAGE.DESTROY:
@@ -170,6 +174,7 @@ async function initialize(message) {
       visualProfile: () => visualProfile,
       staticMap: () => presentation.staticMap,
     }, { renderer });
+    await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
     await renderer.ensureGraphicsModeAssets(message.payload.configuration?.experimentalGraphicsEnabled === true);
     await waitForRendererAssets();
   }
@@ -240,6 +245,7 @@ async function presentFrame(message) {
     queueAgeMs: Number.isFinite(submittedAtMs) ? Math.max(0, startedAtEpochMs - submittedAtMs) : 0,
     displayAgeMs: Number.isFinite(submittedAtMs) ? Math.max(0, presentedAtEpochMs - submittedAtMs) : 0,
     presentedAtMs: presentedAtEpochMs,
+    modelOutlines: renderer._modelOutlines,
     readiness: readinessSnapshot(),
   };
   const gpuShadowTiming = renderer.gpuShadowTimingSummary?.();
@@ -343,6 +349,9 @@ function destroy(responseGeneration) {
   destroyed = true;
   try { adapter?.destroy?.(); } catch {}
   adapter = null;
+  renderer?._kjExperiment?.destroy();
+  renderer?._rifleman3dExperiment?.destroy();
+  renderer?._panzerfaust3dExperiment?.destroy();
   renderer = null;
   respond(RENDER_WORKER_RESPONSE.DESTROYED, responseGeneration || generation || 1, {});
   self.close();

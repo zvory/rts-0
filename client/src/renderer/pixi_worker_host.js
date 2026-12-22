@@ -1,3 +1,4 @@
+import { useFrameBatching } from "./frame_batching.js";
 import { KIND, WEAPON_KIND } from "../protocol.js";
 import {
   createCompleteGroundDecalTransitionMessage,
@@ -46,7 +47,15 @@ export class PixiWorkerPresentationAdapter {
     let adapter = null;
     try {
       const offscreen = canvas.transferControlToOffscreen();
-      worker = new Worker(new URL("./pixi_render_worker.js", import.meta.url), { type: "module" });
+      const workerUrl = new URL("./pixi_render_worker.js", import.meta.url);
+      if (globalThis.location?.pathname === "/lab") {
+        const params = new URLSearchParams(globalThis.location.search);
+        if (params.get("rtsRifleman3d") === "0") workerUrl.searchParams.set("rifleman3d", "0");
+        if (params.get("rtsKj3d") === "0") workerUrl.searchParams.set("kj3d", "0");
+        const pixels = params.get("rtsModelPixels");
+        if (pixels === "1" || pixels === "4") workerUrl.searchParams.set("modelPixels", pixels);
+      }
+      worker = new Worker(workerUrl, { type: "module" });
       adapter = new PixiWorkerPresentationAdapter(canvasParent, canvas, worker, sources, options);
       await adapter._initialize(offscreen, { widthCssPx, heightCssPx, dpr });
       return adapter;
@@ -82,6 +91,8 @@ export class PixiWorkerPresentationAdapter {
     this._generation = 1;
     this._staticMapRevision = null;
     this._inFlight = null;
+    this._second = null;
+    this._backlogged = false;
     this._pending = null;
     this._pendingResize = null;
     this._destroyed = false;
@@ -309,11 +320,7 @@ export class PixiWorkerPresentationAdapter {
     if (this._destroyed) return;
     this._destroyed = true;
     const error = new Error("Pixi render worker was destroyed.");
-    this._settleJob(this._inFlight, PRESENTATION_OUTCOME.DESTROYED, error);
-    this._settleJob(this._pending, PRESENTATION_OUTCOME.DESTROYED, error);
-    this._inFlight = null;
-    this._pending = null;
-    this._pendingResize = null;
+    this._clearQueue(PRESENTATION_OUTCOME.DESTROYED, error);
     this._settleDecalWaiters(null);
     this._rejectCaptureRequests(error);
     if (!this._workerTerminated) {
@@ -384,11 +391,7 @@ export class PixiWorkerPresentationAdapter {
   _ensureGeneration(nextGeneration) {
     if (nextGeneration === this._generation) return;
     if (nextGeneration < this._generation) throw new Error("Pixi worker rejected a stale generation.");
-    this._settleJob(this._inFlight, PRESENTATION_OUTCOME.SUPERSEDED);
-    this._settleJob(this._pending, PRESENTATION_OUTCOME.SUPERSEDED);
-    this._inFlight = null;
-    this._pending = null;
-    this._pendingResize = null;
+    this._clearQueue(PRESENTATION_OUTCOME.SUPERSEDED);
     this._generation = nextGeneration;
     this._staticMapRevision = null;
     this._wireState = createRenderWorkerWireState();
@@ -427,15 +430,38 @@ export class PixiWorkerPresentationAdapter {
     this._post(durable);
   }
 
+  _clearQueue(status, error = null) {
+    this._settleJob(this._inFlight, status, error);
+    this._settleJob(this._second, status, error);
+    this._settleJob(this._pending, status, error);
+    this._inFlight = null;
+    this._second = null;
+    this._backlogged = false;
+    this._pending = null;
+    this._pendingResize = null;
+    this._stats.carriedInFlight = 0;
+  }
+
+  // Worker messages execute serially. Post one successor early so the worker
+  // can start it while the first acknowledgment travels back to the host.
+  _canPipeline() {
+    return this.surface === "match" && !this._backlogged && !this._second && !this._pendingResize && !this._captureMode
+      && useFrameBatching(this.app.renderer);
+  }
+
   _schedule(job) {
     job.statsEpoch = this._statsEpoch;
     this._stats.submitted += 1;
     this._recordCounter("renderWorker.frames.submitted");
-    if (!this._inFlight) {
+    // Only unposted work is replaceable. Neither posted frame can be recalled.
+    if (this._pending) this._settleSuperseded(this._takePending());
+    if (!this._inFlight || this._canPipeline()) {
       this._submit(job);
       return;
     }
-    if (this._pending) this._settleSuperseded(this._takePending());
+    // A third submission means the producer has overtaken the worker.
+    // Keep the latest input replaceable until the worker catches up.
+    if (this._second) this._backlogged = true;
     this._pending = job;
     this._stats.retainedPending += 1;
     this._recordCounter("renderWorker.frames.retainedPending");
@@ -473,7 +499,8 @@ export class PixiWorkerPresentationAdapter {
       }
       const mainSubmitMs = performance.now() - startedAt;
       if (countsInWindow) pushTiming(this._stats.mainSubmitMs, mainSubmitMs);
-      this._inFlight = job;
+      if (this._inFlight) this._second = job;
+      else this._inFlight = job;
       if (countsInWindow) this._stats.dispatched += 1;
     } catch (error) {
       this._settleJob(job, PRESENTATION_OUTCOME.FAILED, error);
@@ -574,7 +601,8 @@ export class PixiWorkerPresentationAdapter {
 
   _commitPresented(message, job) {
     if (this._destroyed || this._fatal || this._inFlight !== job || message.generation !== this._generation) return;
-    this._inFlight = null;
+    this._inFlight = this._second;
+    this._second = null;
     this._lastPresentedFrameId = job.frameId;
     this._lastPresentedAtMs = epochNow();
     if (message.payload.rgba instanceof ArrayBuffer) {
@@ -611,12 +639,15 @@ export class PixiWorkerPresentationAdapter {
       workerPresentMs: message.payload.workerPresentMs,
       queueAgeMs: message.payload.queueAgeMs,
       displayAgeMs,
+      modelOutlines: message.payload.modelOutlines,
     });
     job.settled.resolve(outcome);
     if (countsInWindow) this._recordCounter("renderWorker.frames.presented");
+    if (this._inFlight) return;
     const next = this._takePending();
     this._flushResize();
     if (next) this._submit(next);
+    else this._backlogged = false;
   }
 
   _settleSuperseded(job) {
@@ -656,11 +687,7 @@ export class PixiWorkerPresentationAdapter {
     this._stats.lastErrorLine = boundedLocation(details.line);
     this._stats.lastErrorColumn = boundedLocation(details.column);
     if (this._stats.lastErrorCode === "webglContextLost") this._stats.contextLost += 1;
-    this._settleJob(this._inFlight, PRESENTATION_OUTCOME.FAILED, this._fatal);
-    this._settleJob(this._pending, PRESENTATION_OUTCOME.FAILED, this._fatal);
-    this._inFlight = null;
-    this._pending = null;
-    this._pendingResize = null;
+    this._clearQueue(PRESENTATION_OUTCOME.FAILED, this._fatal);
     this._settleDecalWaiters(null);
     this._rejectCaptureRequests(this._fatal);
     this._showFatal(this._fatal.message);
@@ -719,7 +746,7 @@ export class PixiWorkerPresentationAdapter {
   }
 
   _resetStats() {
-    const carriedInFlight = Number(!!this._inFlight) + Number(!!this._pending);
+    const carriedInFlight = Number(!!this._inFlight) + Number(!!this._second) + Number(!!this._pending);
     const active = {
       lastPresentedFrameId: this._lastPresentedFrameId,
       destroyed: this._destroyed,
@@ -769,8 +796,8 @@ export class PixiWorkerPresentationAdapter {
       inFlight: !!this._inFlight,
       inFlightFrameId: this._inFlight?.frameId || 0,
       inFlightAgeMs: this._inFlight ? Math.max(0, now - this._inFlight.enqueuedAtMs) : 0,
-      pending: !!this._pending,
-      pendingFrameId: this._pending?.frameId || 0,
+      pending: !!(this._second || this._pending),
+      pendingFrameId: this._pending?.frameId || this._second?.frameId || 0,
       captureMode: this._captureMode,
       clonedBytes: this._stats.clonedBytes,
       lastPresentedFrameId: this._lastPresentedFrameId,

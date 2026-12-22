@@ -113,3 +113,27 @@ fn unfinished_and_invulnerable_extractors_do_not_lose_hp() {
         assert_eq!(entities.get(unfinished).unwrap().hp, unfinished_hp);
     }
 }
+
+#[test]
+fn extractor_sites_preserve_node_order_and_recheck_depletion_within_a_pass() {
+    let (mut entities, teams, pump, first) = fixture(EntityKind::PumpJack);
+    entities
+        .spawn_building(2, EntityKind::Zamok, 192.0, 256.0, true)
+        .unwrap();
+    entities
+        .spawn_node(EntityKind::Steel, 256.0, 256.0)
+        .unwrap();
+    let second = entities.spawn_node(EntityKind::Oil, 256.0, 256.0).unwrap();
+
+    let sites = super::super::ExtractorSites::collect(&entities);
+    assert_eq!(sites.resource_node(&entities, pump), Some(first));
+    assert!(sites.active(&entities, &teams, pump));
+    entities.get_mut(first).unwrap().harvest_resources(u32::MAX);
+    assert_eq!(sites.resource_node(&entities, pump), Some(second));
+    entities
+        .get_mut(second)
+        .unwrap()
+        .harvest_resources(u32::MAX);
+    assert_eq!(sites.resource_node(&entities, pump), None);
+    assert!(!sites.active(&entities, &teams, pump));
+}

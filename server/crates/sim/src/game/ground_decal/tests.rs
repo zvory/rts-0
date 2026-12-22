@@ -54,6 +54,7 @@ fn hidden_mark_is_sent_only_after_first_physical_discovery() {
     let map = one_player_game().state.map;
     store.create_mortar_impact(&map, 48.0, 48.0).unwrap();
 
+    store.begin_tick(1_000_000);
     store.refresh_memory_for_player(2, &fog_with_visible_tile(2, None), &map);
     assert_eq!(
         store.views_for_players_after(&[2], 0),
@@ -87,7 +88,7 @@ fn hidden_mark_is_sent_only_after_first_physical_discovery() {
 
     store.refresh_memory_for_player(2, &fog_with_visible_tile(2, Some(5)), &map);
     assert_eq!(store.revision_for_players(&[2]), revision);
-    store.begin_tick(1);
+    store.begin_tick(1_000_001);
     assert_eq!(
         store.recent_views_for_players(&[2], 64),
         (fast_revision, fast_revision, Vec::new(), Vec::new()),
@@ -97,16 +98,39 @@ fn hidden_mark_is_sent_only_after_first_physical_discovery() {
 
 #[test]
 fn current_tick_delta_cursor_skips_hidden_global_revision_gaps() {
+    let mut store = GroundDecalStore::new();
+    let map = one_player_game().state.map;
+    let discover = |store: &mut GroundDecalStore, player| {
+        store.refresh_memory_for_player(player, &fog_with_visible_tile(player, Some(5)), &map);
+    };
+    store.create_mortar_impact(&map, 48.0, 48.0).unwrap();
+    discover(&mut store, 1);
+    let previous = store.revision;
+    store.begin_tick(1);
+    discover(&mut store, 2);
+    store.create_mortar_impact(&map, 48.0, 48.0).unwrap();
+    discover(&mut store, 2);
     assert_eq!(
-        revision_log::current_delta_after_for_test(50, &[10, 50], &[50], 64),
-        10,
-        "the delta must begin at the perspective cursor, not global revision 49"
+        store.recent_views_for_players(&[1], 64),
+        (previous, previous, vec![], vec![])
     );
+    discover(&mut store, 1);
+    let (latest, after, rows, _) = store.recent_views_for_players(&[1], 64);
+    assert_eq!(after, previous);
+    assert_eq!(rows.len(), 1);
     assert_eq!(
-        revision_log::current_delta_after_for_test(50, &[10, 50], &[], 64),
-        50,
-        "ticks with no newly entitled rows should carry no delta"
+        store.recent_views_for_players(&[1], 0),
+        (latest, latest, vec![], vec![])
     );
+    for cap in [0, 1, 2, 3, 64] {
+        let (rev, after, marks, trails) = store.recent_views_for_players(&[1, 2], cap);
+        assert_eq!(
+            (rev, marks, trails),
+            store.views_for_players_after(&[1, 2], after)
+        );
+        let (rev, after, marks, trails) = store.recent_full_world_views(cap);
+        assert_eq!((rev, marks, trails), store.full_world_views_after(after));
+    }
 }
 
 #[test]
@@ -406,6 +430,13 @@ fn hidden_tank_trail_is_discovered_later_and_survives_checkpoint_restore() {
         &fog_with_visible_tile(2, None),
         &game.state.map,
     );
+    game.state.tick = 1_000_000;
+    game.state.ground_decals.begin_tick(game.state.tick);
+    game.state.ground_decals.refresh_memory_for_player(
+        2,
+        &fog_with_visible_tile(2, None),
+        &game.state.map,
+    );
     assert!(game.ground_decals_for_player(2, 0).2.is_empty());
     game.state.ground_decals.refresh_memory_for_player(
         2,
@@ -492,4 +523,35 @@ fn edge_blasts_keep_checkpoint_state_canonical() {
         restored.is_ok(),
         "a legal edge impact must not make the server's own checkpoint unrestorable"
     );
+}
+
+#[test]
+fn incremental_discovery_matches_direct_visibility_in_id_order() {
+    let map = one_player_game().state.map;
+    let mut store = GroundDecalStore::new();
+    let mut expected = BTreeMap::new();
+    for step in 0..32 {
+        store.begin_tick(step);
+        let x = ((step * 73) % 128) as f32;
+        let y = ((step * 41) % 128) as f32;
+        store.create_mortar_impact(&map, x - 4.0, y).unwrap();
+        store.create_artillery_impact(&map, y, x).unwrap();
+        store
+            .create_death(EntityKind::Tank, x, y, 1, None, None)
+            .unwrap();
+        if step == 12 {
+            store = serde_json::from_str(&serde_json::to_string(&store).unwrap()).unwrap();
+        }
+        let fog = fog_with_visible_tile(2, Some((step * 7 % 16) as usize));
+        let mut revision = store.revision;
+        for decal in &store.decals {
+            if decal_visible_to_player(decal, 2, &fog) && !expected.contains_key(&decal.id) {
+                revision += 1;
+                expected.insert(decal.id, revision);
+            }
+        }
+        store.refresh_memory_for_player(2, &fog, &map);
+        assert_eq!(store.revision, revision);
+        assert_eq!(store.discovered_by_player.get(&2), Some(&expected));
+    }
 }

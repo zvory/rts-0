@@ -1,4 +1,9 @@
+import { configureOverlayBatching } from "../../client/src/renderer/frame_batching.js";
 import assert from 'node:assert/strict';
+import { _staticSlot } from '../../client/src/renderer/entities.js';
+import { _sweep } from '../../client/src/renderer/layers.js';
+import { SWEEP_EVICT_FRAMES } from '../../client/src/renderer/palette.js';
+import { installFakePixi } from './pixi_fakes.mjs';
 import fs from 'node:fs';
 import {PNG} from 'pngjs';
 import {KIND} from '../../client/src/protocol.js';
@@ -37,4 +42,48 @@ assert.equal(experimentalTankTrapReady({_experimentalGraphicsEnabled:true,_build
 let polygons=0,creases=0;const g={position:{set(){}},poly(){polygons++;return this;},fill(){return this;},moveTo(){return this;},lineTo(){return this;},stroke(){creases++;return this;}};
 const renderer={visualNow(){throw Error('approved grounding must never blink');},_staticSlot(){g.rtsStaticRedraw=true;return g;}};
 drawTankTrapContactPatches(renderer,{id:21,x:528,y:432});assert.equal(polygons,12);assert.equal(creases,3);
+const restore = installFakePixi();
+try {
+  const layer = new PIXI.Container(), seen = new Set(), pool = new Map();
+  const r = { layers: { buildingShadows: layer }, _staticSlot,
+    _seen: { buildingShadows: seen }, _pools: { buildingShadows: pool }, _unseen: new Map() };
+  const draw = (id, alpha = 1) => drawTankTrapContactPatches(r, { id, x: id * 32, y: 32 }, alpha);
+  draw(1);
+  draw(2);
+  const divider = layer.addChild(new PIXI.Container());
+  draw(3);
+  const [run, middle, last] = layer.children;
+  assert.equal(middle, divider, 'never cross an intervening building');
+  assert.equal(run.isRenderGroup, true);
+  assert.deepEqual(run.children, [pool.get(1), pool.get(2)]);
+  assert.deepEqual(last.children, [pool.get(3)]);
+  r.app = { renderer: { width: 2880, height: 1800 } };
+  r.layers.hpBars = new PIXI.Container();
+  configureOverlayBatching(r);
+  assert.equal(r.layers.hpBars.rtsBatchEnabled, false);
+  assert.equal(run.isRenderGroup, false);
+  assert.equal(last.isRenderGroup, false);
+  r.app.renderer = { width: 1920, height: 1080 };
+  configureOverlayBatching(r);
+  assert.equal(run.isRenderGroup, true);
+  assert.equal(last.isRenderGroup, true);
+  assert.equal(r.layers.hpBars.rtsBatchEnabled, true);
+  assert.deepEqual(layer.children, [run, divider, last]);
+  run.renderGroup = { structureDidChange: false };
+  draw(1);
+  assert.equal(run.renderGroup.structureDidChange, false, 'unchanged patches keep their batch');
+  draw(1, .45);
+  assert.equal(run.renderGroup.structureDidChange, true, 'construction alpha repacks the run');
+  seen.delete(2);
+  _sweep.call(r);
+  assert.equal(pool.get(2).visible, false);
+  draw(2);
+  assert.equal(pool.get(2).visible, true);
+  seen.clear();
+  for (let i = 0; i < SWEEP_EVICT_FRAMES; i++) _sweep.call(r);
+  assert.deepEqual(layer.children, [divider], 'eviction removes empty groups');
+  assert.equal(pool.size, 0);
+} finally {
+  restore();
+}
 console.log('tank_trap_grounding_contracts: ok');

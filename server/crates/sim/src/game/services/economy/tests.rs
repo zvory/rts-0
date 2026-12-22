@@ -369,7 +369,7 @@ fn pump_jack_waits_for_a_completed_friendly_mining_anchor() {
         .expect("oil node remaining");
 
     assert!(
-        !pump_jack_is_active(&entities, &teams, pump),
+        !ExtractorSites::collect(&entities).active(&entities, &teams, pump),
         "inactive extraction query should match the payout gate"
     );
 
@@ -385,7 +385,7 @@ fn pump_jack_waits_for_a_completed_friendly_mining_anchor() {
     let _ = entities.remove(incomplete_ally);
     spawn_completed_mining_anchor(&mut entities, 2, pump_x, pump_y);
     assert!(
-        pump_jack_is_active(&entities, &teams, pump),
+        ExtractorSites::collect(&entities).active(&entities, &teams, pump),
         "completed allied anchor should activate the projected extractor state"
     );
     let mut payouts = Vec::new();

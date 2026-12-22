@@ -10,8 +10,13 @@ use crate::game::entity::{
 use crate::game::map::Map;
 use crate::game::pathfinding::Passability;
 
+mod cache;
+pub(in crate::game) use cache::OccupancyCache;
+
 const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
+
+mod reachability;
 
 type PathingTopologyEntry = (u32, EntityKind, u32, u32);
 type OccupancyTopology = Vec<PathingTopologyEntry>;
@@ -25,6 +30,7 @@ pub(crate) struct Occupancy<'a> {
 }
 
 struct OccupancyData {
+    formation_grids: [std::sync::OnceLock<reachability::ReachabilityGrid>; EntityKind::ALL.len()],
     topology: OccupancyTopology,
     all_ground_blocked: Vec<bool>,
     vehicle_body_blocked: Vec<bool>,
@@ -36,6 +42,20 @@ struct OccupancyData {
     vehicle_body_static_fingerprint: u64,
 }
 
+fn topology(entities: &EntityStore) -> impl Iterator<Item = PathingTopologyEntry> + '_ {
+    entities
+        .iter()
+        .filter(|entity| static_blocker_class(entity.kind) == StaticBlockerClass::AllGround)
+        .map(|entity| {
+            (
+                entity.id,
+                entity.kind,
+                entity.pos_x().to_bits(),
+                entity.pos_y().to_bits(),
+            )
+        })
+}
+
 impl<'a> Occupancy<'a> {
     pub(crate) fn build(map: &'a Map, entities: &EntityStore) -> Self {
         Occupancy {
@@ -43,20 +63,7 @@ impl<'a> Occupancy<'a> {
             data: Arc::new(OccupancyData::build(
                 map,
                 entities,
-                entities
-                    .iter()
-                    .filter(|entity| {
-                        static_blocker_class(entity.kind) == StaticBlockerClass::AllGround
-                    })
-                    .map(|entity| {
-                        (
-                            entity.id,
-                            entity.kind,
-                            entity.pos_x().to_bits(),
-                            entity.pos_y().to_bits(),
-                        )
-                    })
-                    .collect(),
+                topology(entities).collect(),
             )),
         }
     }
@@ -124,6 +131,7 @@ impl OccupancyData {
         );
 
         OccupancyData {
+            formation_grids: std::array::from_fn(|_| Default::default()),
             topology,
             all_ground_blocked,
             vehicle_body_blocked,
@@ -183,7 +191,7 @@ impl Occupancy<'_> {
 
     /// Clearance at the tile containing a world-pixel point.
     #[allow(dead_code)]
-    pub(crate) fn clearance_near_world_point(&self, x: f32, y: f32) -> u16 {
+    fn clearance_near_world_point(&self, x: f32, y: f32) -> u16 {
         if !x.is_finite() || !y.is_finite() || x < 0.0 || y < 0.0 {
             return 0;
         }
@@ -196,7 +204,7 @@ impl Occupancy<'_> {
 
     /// Minimum static clearance sampled along a world-pixel segment.
     #[allow(dead_code)]
-    pub(crate) fn min_clearance_along_segment(&self, from: (f32, f32), to: (f32, f32)) -> u16 {
+    fn min_clearance_along_segment(&self, from: (f32, f32), to: (f32, f32)) -> u16 {
         if !from.0.is_finite() || !from.1.is_finite() || !to.0.is_finite() || !to.1.is_finite() {
             return 0;
         }
@@ -251,6 +259,12 @@ impl Occupancy<'_> {
         }
         let idx = (ty as u32 * self.map.width + tx as u32) as usize;
         self.data.all_ground_blocked[idx]
+    }
+
+    /// Zero clearance includes terrain, buildings, out-of-bounds and body-specific exclusions.
+    #[inline]
+    pub(crate) fn static_tile_blocked(&self, tx: i32, ty: i32, kind: EntityKind) -> bool {
+        self.clearance_at_tile_for_movement_body(tx, ty, movement_body_class(kind)) == 0
     }
 
     pub(crate) fn passable_for_kind(&self, tx: i32, ty: i32, kind: EntityKind) -> bool {
@@ -425,6 +439,32 @@ mod tests {
         assert_eq!(occ.clearance_at_tile(4, 4), 0);
         assert_eq!(occ.clearance_at_tile(-1, 4), 0);
         assert_eq!(occ.clearance_at_tile(10, 4), 0);
+    }
+
+    #[test]
+    fn static_tile_lookup_matches_terrain_and_body_blockers() {
+        let mut map = flat_test_map(12);
+        map.no_vehicle_tiles = vec![(7, 8)];
+        map.unwalkable_tiles = vec![(1, 2)];
+        let rock = map.index(3, 5);
+        map.terrain[rock] = terrain::ROCK;
+        let mut entities = EntityStore::new();
+        let (x, y) = footprint_center(&map, EntityKind::Depot, 4, 4);
+        entities
+            .spawn_building(1, EntityKind::Depot, x, y, true)
+            .expect("depot should spawn");
+        let occ = Occupancy::build(&map, &entities);
+        for kind in [EntityKind::Rifleman, EntityKind::Tank] {
+            for ty in -1..=12 {
+                for tx in -1..=12 {
+                    assert_eq!(
+                        occ.static_tile_blocked(tx, ty, kind),
+                        !map.is_passable(tx, ty) || !occ.passable_for_kind(tx, ty, kind),
+                        "{kind:?} at ({tx}, {ty})"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

@@ -93,7 +93,12 @@ export function _sweep() {
     for (const [id, g] of pool) {
       if (seen.has(id)) continue;
       if (evict.has(id)) {
-        this.layers[key].removeChild(g);
+        const parent = g.parent ?? this.layers[key];
+        parent.removeChild(g);
+        if (parent.rtsTrapContacts && !parent.children.length) {
+          this.layers[key].removeChild(parent);
+          parent.destroy();
+        }
         g.destroy(key === "hpBars" || key === "aboveFogHpBars" ? { children: true } : undefined);
         pool.delete(id);
         this._recordRenderDiagnostic?.(`renderer.pixi.displayObject.destroyed.${key}`);

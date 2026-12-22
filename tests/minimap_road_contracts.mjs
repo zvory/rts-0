@@ -60,8 +60,14 @@ const renderableCanvas = () => {
 };
 
 export function runMinimapRoadContracts() {
-  assert(minimapTerrainColor(TERRAIN.ROCK, 0, 0) === COLORS.cliffTop,
-    "minimap stone uses the procedural cliff cap palette");
+  const rockMap = { width: 3, height: 3, terrain: Array(9).fill(TERRAIN.ROCK) };
+  assert(minimapTerrainColor(rockMap, 1, 1) === 0x695544,
+    "cliff interiors use the warm sandstone fill");
+  assert(minimapTerrainColor(rockMap, 0, 1) === 0xb79570,
+    "cliff edges at the map boundary use the sandstone rim");
+  rockMap.terrain[1] = TERRAIN.GRASS;
+  assert(minimapTerrainColor(rockMap, 1, 1) === 0xb79570,
+    "cliffs next to passable terrain use the sandstone rim");
   assert(terrainColor(TERRAIN.ROCK, 0, 0) === COLORS.rock,
     "legacy flat terrain retains its existing rock palette");
   globalThis.window = {
@@ -78,9 +84,10 @@ export function runMinimapRoadContracts() {
   ];
   for (const code of roadCodes) {
     const sampledColors = new Set();
+    const map = { width: 16, height: 16, terrain: Array(256).fill(code) };
     for (let ty = 0; ty < 16; ty++) {
       for (let tx = 0; tx < 16; tx++) {
-        const minimapColor = minimapTerrainColor(code, tx, ty);
+        const minimapColor = minimapTerrainColor(map, tx, ty);
         sampledColors.add(minimapColor);
         assert(
           minimapColor === terrainColor(code, tx, ty),

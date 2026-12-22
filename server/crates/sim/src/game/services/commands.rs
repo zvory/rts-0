@@ -1992,7 +1992,10 @@ fn order_train(
         notice(events, player, "Requirement not met");
         return;
     }
-    let build_ticks = match super::production::production_ticks(unit) {
+    let build_ticks = match config::unit_stats(unit)
+        .map(|stats| stats.build_ticks)
+        .or_else(|| config::building_stats(unit).map(|stats| stats.build_ticks))
+    {
         Some(build_ticks) => build_ticks,
         None => {
             notice(events, player, "Unknown production item");
@@ -2008,7 +2011,7 @@ fn order_train(
         notice(events, player, "Upgrade required");
         return;
     }
-    let cost = rules::economy::production_resource_cost(unit);
+    let cost = rules::economy::resource_cost(unit);
     let supply = rules::economy::supply_cost(unit);
     let queue_empty = entities
         .get(building)
@@ -2091,7 +2094,7 @@ fn order_cancel(
                 && (config::unit_stats(item.unit).is_some()
                     || config::building_stats(item.unit).is_some()) =>
         {
-            ps.refund_cost(rules::economy::production_resource_cost(item.unit));
+            ps.refund_cost(rules::economy::resource_cost(item.unit));
             ps.release_supply(rules::economy::supply_cost(item.unit));
         }
         cancel::Cancelled::Upgrade(item) if item.paid => {
