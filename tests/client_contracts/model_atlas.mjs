@@ -61,6 +61,9 @@ try {
   const body = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial());
   const flash = body.clone();
   const tracks = new T.InstancedMesh(body.geometry, body.material, 3);
+  flash.material = new T.MeshBasicMaterial();
+  flash.position.x = 4;
+  tracks.setMatrixAt(1, new T.Matrix4().makeTranslation(2, 0, 0));
   root.add(body, flash, tracks);
   const units = Array.from({ length: 5 }, () => ({ sprite: {}, uprightMesh: {} }));
   for (const [i, unit] of units.entries()) {
@@ -69,6 +72,10 @@ try {
     atlas.push(root, "tank", unit);
   }
   atlas.flush();
+  for (const unit of units) {
+    assert.ok(Math.abs(unit.modelBounds[1] - 0.75) < 1e-6,
+      "each tile includes the translated track and excludes flash and atlas page offsets");
+  }
   assert.deepEqual(renders[0].counts, [4, 1, 12]);
   assert.deepEqual(renders[0].centers, [[160,160],[480,160],[160,480],[480,480]]);
   assert.deepEqual(renders[0].colors, [1,0,0,0,1,0]);

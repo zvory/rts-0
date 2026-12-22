@@ -245,6 +245,7 @@ async function presentFrame(message) {
     queueAgeMs: Number.isFinite(submittedAtMs) ? Math.max(0, startedAtEpochMs - submittedAtMs) : 0,
     displayAgeMs: Number.isFinite(submittedAtMs) ? Math.max(0, presentedAtEpochMs - submittedAtMs) : 0,
     presentedAtMs: presentedAtEpochMs,
+    modelOutlines: renderer._modelOutlines,
     readiness: readinessSnapshot(),
   };
   const gpuShadowTiming = renderer.gpuShadowTimingSummary?.();

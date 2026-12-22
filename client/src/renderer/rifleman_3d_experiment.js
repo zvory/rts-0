@@ -1,6 +1,7 @@
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
+import { recordModelOutline } from "./model_outline.js";
 import { ModelAtlas } from "./model_atlas.js";
 import { modelViewport } from "./lab_model_render.js";
 import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
@@ -40,7 +41,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   // Clip and anchor at a single world height so turning never moves the trench cut.
   const soilY = 1.21;
   const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
-  const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE);
+  const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE, soilY);
   const instances = new Set();
   configureInfantryMaterials(models[0].resources, soilY);
   if (models[1]) configureInfantryMaterials(models[1].resources, soilY, true);
@@ -139,6 +140,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       instance.launchMuzzle = launch || windup ? instance.muzzle : null;
       instance.sprite.visible = true;
       updateUprightUnitSprite(renderer, instance);
+      recordModelOutline(renderer, entity, instance);
       return instance;
     },
     destroy() {

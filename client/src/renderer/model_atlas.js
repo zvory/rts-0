@@ -1,3 +1,5 @@
+import { ModelOutline, supportVertices } from "./model_outline.js";
+
 // The page cap bounds render-target memory. More units spill into additional
 // pages in the same frame. Each tile retains the single-model world projection.
 export function atlasSide(size, maxPixels) {
@@ -5,7 +7,8 @@ export function atlasSide(size, maxPixels) {
 }
 
 export class ModelAtlas {
-  constructor(T, gpu, scene, camera, size) {
+  constructor(T, gpu, scene, camera, size, soilY = -Infinity) {
+    this.outline = new ModelOutline(T, camera, soilY);
     this.T = T;
     this.gpu = gpu;
     this.scene = scene;
@@ -39,6 +42,7 @@ export class ModelAtlas {
     const dz = (Math.floor(index / this.side) - middle) * this.rowStep;
     this.targets.push(instance);
     root.updateMatrixWorld(true);
+    this.outline.reset(entrenched);
     // Each builder has a stable mesh order, including hidden rounds and
     // flashes. Snapshot transforms and paint before the next infantry pose.
     let part = 0;
@@ -59,12 +63,14 @@ export class ModelAtlas {
           mesh.getMatrixAt(i, this.inner);
           m.multiply(this.inner);
         }
+        if (batch.support) this.outline.add(batch.support, m);
         m.elements[12] += dx;
         m.elements[14] += dz;
         batch.setColorAt(batch.count, mesh.material.color);
         batch.setMatrixAt(batch.count++, m);
       }
     });
+    instance.modelBounds = this.outline.bounds;
   }
 
   createBatch(mesh, entrenched) {
@@ -76,6 +82,8 @@ export class ModelAtlas {
     material.userData.entrenched = entrenched;
     const capacity = this.side ** 2 * (mesh.isInstancedMesh ? mesh.count : 1);
     const batch = new this.T.InstancedMesh(mesh.geometry.clone(), material, capacity);
+    // Exclude transient emissive flashes and transparent effects.
+    if (!material.isMeshBasicMaterial && !material.transparent) batch.support = supportVertices(batch.geometry);
     batch.count = 0;
     batch.frustumCulled = false;
     batch.castShadow = mesh.castShadow;

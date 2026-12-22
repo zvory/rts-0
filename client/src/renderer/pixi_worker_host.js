@@ -619,6 +619,7 @@ export class PixiWorkerPresentationAdapter {
       workerPresentMs: message.payload.workerPresentMs,
       queueAgeMs: message.payload.queueAgeMs,
       displayAgeMs,
+      modelOutlines: message.payload.modelOutlines,
     });
     job.settled.resolve(outcome);
     if (countsInWindow) this._recordCounter("renderWorker.frames.presented");

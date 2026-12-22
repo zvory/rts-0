@@ -1,4 +1,5 @@
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN as span } from "./model_lighting.js";
+import { recordModelOutline } from "./model_outline.js";
 import { ModelAtlas } from "./model_atlas.js";
 import { modelScale, modelViewport } from "./lab_model_render.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
@@ -134,6 +135,7 @@ export function createKjExperiment() {
       }
       instance.sprite.visible = true;
       updateUprightUnitSprite(renderer, instance);
+      recordModelOutline(renderer, entity, instance);
       return instance;
     },
     destroy,
