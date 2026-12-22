@@ -144,12 +144,14 @@ in both hands through setup and uses the trench clip for recoil. The tripod
 appears only on open ground. Setup timing still comes from the simulation.
 Both model renderers light bodies from the effective map sun. The light compensates
 for the atlas camera's ground foreshortening so shadows align with world projections.
-Infantry retain world-space shadow volumes. Vehicles and equipment cast mesh shadows
-on the atlas ground plane when the displacement per unit height is at most 1.05 on
-each axis. The 192-world-pixel tile centers the ground anchor and leaves room for
-the raised tank barrel. Longer shadows use the world-space proxy pass instead to
-avoid clipping or casting onto a neighboring tile, including Worker and aircraft
-proxies. The detailed shadow setting controls both paths.
+With detailed shadows enabled, all live 3D units project their visible solid mesh
+parts into the terrain shadow mask at every sun angle. The atlas submits each
+posed transform before tile placement, including nested instances. Pixi reuses
+the position and index data and projects onto the same terrain as sprite shadows.
+The mask excludes muzzle flashes, below-soil fragments, outlines and shot reveals.
+Only vehicle self-shading uses the atlas shadow map, limited to displacement per
+unit height of at most 1.05 on each axis to prevent shadows crossing tiles.
+Sprite fallbacks retain their existing shadow volumes.
 
 Pages are limited by the WebGL device, 4800 pixels per axis and a 15×15 tile cap.
 Pixi samples the last page directly from the Three.js canvas. Overflow pages
@@ -653,7 +655,7 @@ fixed point every 20 seconds, retaining 450 world pixels/second travel and 145-p
 ground grains and stones remain anchored. Material boundaries feather into adjacent ground,
 and map replacement, editor terrain patches, and teardown rebuild or release the layer.
 
-Scout Plane shadows use the aircraft frame strip's alpha silhouette as a flat plane three tiles
+Sprite Scout Plane shadows use the aircraft frame strip's alpha silhouette as a flat plane three tiles
 above the ground. They retain the sprite's scale and facing, offset away from the shared sun by
 `3 * tileSize / tan(sunElevation)`, with 25% black opacity and a soft blur. They replace the native
 ellipse on the normal unit-shadow layer independently of the detailed 3D unit-shadow preference;
@@ -661,9 +663,10 @@ maps without authored sunlight use the shared default sun (north, 45°). This is
 height and does not alter simulation flight or sight. The silhouette translates over terrain without
 height-field deformation; each retained instance releases its blur filter during teardown.
 
-Default-enabled detailed unit shadows keep their existing presentation models, but static and dynamic work
-now share the exact authored azimuth and elevation; there is no unit-only 30-degree clamp. The
-worker uploads the boxes as one retained instanced mesh. Each dynamic vertex starts at bilinearly
+Detailed unit shadows are enabled by default and use the same authored azimuth and
+elevation as static shadows. The worker draws sprite proxy boxes in one instanced
+mesh, then adds live 3D parts to the same mask in batches after posing the units.
+Each dynamic vertex starts at bilinearly
 sampled terrain elevation and marches monotonically down the authored 3D light ray at the static
 cache spacing until it brackets the first terrain receiver. Four bisection refinements resolve that
 bracket to at most `tileSize / 64` world pixels (0.5 px for 32 px tiles). The search is bounded by

@@ -1,3 +1,4 @@
+import { ModelShadowBatches } from "./model_shadow_batches.js";
 import { OBSERVATION_POST_SHADOW_PARTS } from "./rigs/observation_post_shadow_geometry.js";
 import { TANK_TRAP_SHADOW_PARTS, TANK_TRAP_SCALES, TANK_TRAP_ANGLES, tankTrapVariant } from "./rigs/tank_trap_shadow_geometry.js";
 import {DIRECTIONAL_INFANTRY_VISUAL_SCALE} from './rigs/infantry_visual_scale.js';
@@ -84,13 +85,17 @@ void main(void) {
 }
 `;
 
-const UNIT_VERTEX = `#version 300 es
+const unitVertex = model => `#version 300 es
 precision highp float;
 in vec3 aCorner;
-in vec3 aInstanceOrigin;
+${model ? `in vec4 aRowX;
+in vec4 aRowY;
+in vec4 aRowZ;
+in vec4 aGround;
+out float vHeight;` : `in vec3 aInstanceOrigin;
 in vec3 aPartCenter;
 in vec3 aPartSize;
-in vec2 aPartRotation;
+in vec2 aPartRotation;`}
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
@@ -110,7 +115,11 @@ float terrainHeight(vec2 world) {
   return texture(uTerrainHeightTexture, uv).r * 255.0 * uTileSize;
 }
 void main(void) {
-  float facingCos = cos(aInstanceOrigin.z);
+  ${model ? `vec4 p = vec4(aCorner, 1.0);
+  vec2 world = aGround.xy + vec2(dot(aRowX, p) * aGround.z, dot(aRowZ, p) * aGround.w);
+  vHeight = dot(aRowY, p) * aGround.z;
+  float worldHeight = terrainHeight(aGround.xy) + max(0.0, vHeight);` :
+  `float facingCos = cos(aInstanceOrigin.z);
   float facingSin = sin(aInstanceOrigin.z);
   vec2 partCenter = aInstanceOrigin.xy + mat2(facingCos, facingSin, -facingSin, facingCos) * aPartCenter.xy;
   float yaw = aInstanceOrigin.z + aPartRotation.x;
@@ -122,7 +131,7 @@ void main(void) {
   float pitchedX = local.x * pitchCos - local.z * pitchSin;
   float pitchedZ = local.x * pitchSin + local.z * pitchCos;
   vec2 world = partCenter + mat2(yawCos, yawSin, -yawSin, yawCos) * vec2(pitchedX, local.y);
-  float worldHeight = terrainHeight(aInstanceOrigin.xy) + max(0.0, aPartCenter.z + pitchedZ);
+  float worldHeight = terrainHeight(aInstanceOrigin.xy) + max(0.0, aPartCenter.z + pitchedZ);`}
   float distanceLimit = min(
     uMapDiagonal,
     max(0.0, (worldHeight - uMapMinWorldHeight) * uInverseSunSlope + uTileSize)
@@ -167,10 +176,14 @@ void main(void) {
 }
 `;
 
-const UNIT_FRAGMENT = `#version 300 es
+const unitFragment = model => `#version 300 es
 precision highp float;
 out vec4 finalColor;
-void main(void) { finalColor = vec4(1.0); }
+${model ? "in float vHeight;" : ""}
+void main(void) {
+  ${model ? "if (vHeight < 0.0) discard;" : ""}
+  finalColor = vec4(1.0);
+}
 `;
 
 export function hasProjectedUnitShadow(kind) {
@@ -253,6 +266,8 @@ export class UnifiedGpuShadowLayer {
 
   setMap(map) {
     if (!this.supported) return;
+    this.modelBatches?.destroy();
+    this.modelBatches = null;
     this.map = normalizedMap(map);
     this.staticMapBuildCount = 0;
     this.staticBuildDurationMs = 0;
@@ -339,9 +354,14 @@ export class UnifiedGpuShadowLayer {
     // with stale GPU occluders from the previous frame.
     this.mesh.visible = false;
     const shapes = [];
+    const modelIds = [];
     for (const entity of entities || []) {
       const vehicleReady = entity.kind === KIND.SCOUT_CAR ? viewport?.experimentalScout : viewport?.experimentalTank;
       const frameStripShadow = viewport?.frameStripShadowOverrides?.get(entity.id);
+      if (frameStripShadow?.model) {
+        if (!entity.visionOnly) modelIds.push(entity.id);
+        continue;
+      }
       let volumes = frameStripShadow?.volumes || (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
         || (viewport?.experimentalInfantry
           ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null)
@@ -377,11 +397,26 @@ export class UnifiedGpuShadowLayer {
     });
     if (this.gpuTimer) this.gpuTimer.measure("renderer.unitShadows.mask", drawMask);
     else drawMask();
+    for (const id of modelIds) this.projectedEntityIds.add(id);
     for (const shape of shapes) this.projectedEntityIds.add(shape.entityId);
     this.mesh.visible = true;
     this.recordDiagnostic?.("renderer.unifiedGpuShadows.projectedBoxes", shapes.length);
     this.recordDiagnostic?.("renderer.unifiedGpuShadows.drawCalls", 2);
     return shapes.length;
+  }
+
+  modelShadow(id, pool, x, y, scale, soil = 0) {
+    if (pool !== "liveUnitRigs" || !this.hasShadowFor(id)) return null;
+    return { layer: this, x, y, scale, soil };
+  }
+
+  addModelPart(source, matrix, shadow) {
+    this.modelBatches ??= new ModelShadowBatches(this.pixi, this._createUnitShader(this.terrainHeightTexture, true));
+    this.modelBatches.add(source, matrix, shadow);
+  }
+
+  flushModelShadows() {
+    this.modelBatches?.flush(this.renderer, this.unitShadowTexture);
   }
 
   _writeInstances(shapes) {
@@ -426,14 +461,15 @@ export class UnifiedGpuShadowLayer {
     });
   }
 
-  _createUnitShader(terrain = this.terrainHeightTexture) {
+  _createUnitShader(terrain = this.terrainHeightTexture, model = false) {
     return this.pixi.Shader.from({
-      gl: { vertex: UNIT_VERTEX, fragment: UNIT_FRAGMENT, name: "instanced-projected-unit-shadows" },
+      gl: { vertex: unitVertex(model), fragment: unitFragment(model), name: "instanced-projected-unit-shadows" },
       resources: { unitShadowUniforms: this.unitUniforms, uTerrainHeightTexture: terrain.source },
     });
   }
 
   destroy() {
+    this.modelBatches?.destroy();
     this.mesh?.parent?.removeChild?.(this.mesh);
     this.mesh?.destroy?.();
     this.geometry?.destroy?.(true);

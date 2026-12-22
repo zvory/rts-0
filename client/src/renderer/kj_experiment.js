@@ -51,12 +51,6 @@ export function createKjExperiment() {
   Object.assign(sun.shadow.camera, { left: -2350, right: 2350, top: 2350, bottom: -2350, near: -3000, far: 3000 });
   sun.shadow.normalBias = 0.17;
   sun.shadow.bias = -0.000018;
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.36 }));
-  plane.rotation.x = -Math.PI / 2;
-  plane.position.y = -0.1;
-  plane.receiveShadow = true;
-  scene.add(plane);
-
   const camera = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 500);
   const elevation = MODEL_CAMERA_ELEVATION;
   camera.position.set(0, Math.sin(elevation) * 220, Math.cos(elevation) * 220);
@@ -109,7 +103,7 @@ export function createKjExperiment() {
       stage.scale.setScalar(modelScale[kind]);
       stage.rotation.y = Math.PI / 2 - facing;
       stage.position.y = kind === "scout_plane" ? 30 : 0;
-      plane.visible = sun.castShadow = gpu.shadowMap.enabled =
+      sun.castShadow = gpu.shadowMap.enabled =
         renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && atlasShadow;
       const motion = modelMotion(instance, entity, context);
       instance.model.update({
@@ -120,10 +114,12 @@ export function createKjExperiment() {
         aim: facing - context.weaponVisualFacing,
         color: hexToInt(context.teamColor),
       });
-      atlas.push(stage, kind, instance);
       instance.container.position.set(entity.x, entity.y);
       instance.container.rotation = 0;
       instance.container.scale.set(context.visualScale || 1);
+      const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
+        entity.x, entity.y, instance.container.scale.x);
+      atlas.push(stage, kind, instance, false, shadow);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
@@ -144,8 +140,6 @@ export function createKjExperiment() {
     for (const instance of [...instances]) instance.destroy();
     atlas.destroy();
     sun.shadow.dispose();
-    plane.geometry.dispose();
-    plane.material.dispose();
     gpu.dispose();
     gpu.forceContextLoss();
   }
@@ -158,8 +152,8 @@ export function createKjExperiment() {
     const assets = new Set();
     model.root.traverse((part) => {
       // Muzzle flashes emit light. Casting their shadows can spill into adjacent tiles.
-      if (part.isMesh && !part.material.transparent && !part.material.isMeshBasicMaterial) {
-        part.castShadow = part.receiveShadow = true;
+      if (part.isMesh) {
+        part.castShadow = part.receiveShadow = !part.material.transparent && !part.material.isMeshBasicMaterial;
       }
       if (part.geometry) assets.add(part.geometry);
       if (part.material) assets.add(part.material);
