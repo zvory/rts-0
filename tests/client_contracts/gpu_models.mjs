@@ -7,7 +7,7 @@ import { ModelAtlas } from "../../client/src/renderer/model_atlas.js";
 import { VehicleAtlas } from "../../client/src/renderer/vehicle_atlas.js";
 import { equipPanzerfaust } from "../../client/src/renderer/panzerfaust_model.js";
 import { mergeHuman } from "../../client/src/renderer/merge_infantry.js";
-import { gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
+import { gunnerTurn, gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
 import { MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
 import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "../../client/src/renderer/rigs/infantry_visual_scale.js";
 import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
@@ -175,11 +175,11 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
     const left = track("setup", "shoe_l"), right = track("setup", "shoe_r");
     const start = [left, right].map(t => [...t.evaluate(0)]);
     assert.ok(left.evaluate(.25)[1] > start[0][1] + .08);
-    assert.equal(right.evaluate(.25)[2], start[1][2]);
+    assert.ok(Math.abs(right.evaluate(.25)[2] - start[1][2]) < 1e-6);
     assert.ok(right.evaluate(.62)[1] > start[1][1] + .08);
-    assert.equal(left.evaluate(.62)[2], left.evaluate(1)[2]);
+    assert.ok(Math.abs(left.evaluate(.62)[2] - left.evaluate(1)[2]) < 1e-6);
     for (const [i, foot] of [left, right].entries()) {
-      assert.ok(Math.abs(foot.evaluate(1)[2] - start[i][2] + .78) < 1e-5);
+      assert.ok(Math.abs(foot.evaluate(1)[2] - start[i][2] + .865) < 1e-5);
       assert.deepEqual([...foot.evaluate(0)], start[i]);
     }
     for (const joint of ["shoe_l", "shoe_r", "Pad0", "Pad1", "Pad2"]) {
@@ -282,6 +282,42 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
     batch.material.onBeforeCompile(shader);
     assert.equal(shader.uniforms.posePalette.value, baked.texture);
     assert.match(shader.vertexShader, /mat4 posed/);
+  }
+  if (kind === "machine-gunner") {
+    const instance = {};
+    const pads = ["Pad0", "Pad1", "Pad2", "Cradle", "Strut0", "Brace1"].map(name =>
+      human.getObjectByName(name).getObjectByProperty("isMesh", true));
+    const planted = [];
+    const heights = [[], []];
+    for (let i = 0; i <= 72; i++) {
+      const yaw = Math.PI * i / 36;
+      human.rotation.y = yaw;
+      const turn = gunnerTurn(T, instance, yaw, 1, i * 50);
+      const firing = i % 2;
+      baked.pose(baked.actions.get(firing ? "shoot" : "setup"), firing ? i / 72 : 1, false, false, true, turn);
+      const [left, right, tip] = positions();
+      heights[0].push(left.y);
+      heights[1].push(right.y);
+      assert.ok(tip.x * Math.sin(yaw) + tip.z * Math.cos(yaw) > .98 * Math.hypot(tip.x, tip.z), "barrel points at target");
+      const masks = [];
+      atlas.push(human, kind, instance, false, { layer: {
+        addRig(rig, shadow, matrix, row, weight, mask) {
+          assert.ok(masks.every(other => !(mask & other)), "casters draw once");
+          masks.push(mask);
+        },
+      } });
+      assert.ok(masks.length >= 2);
+      pads.forEach((mesh, j) => {
+        if (!i) planted.push(mesh.matrixWorld.clone());
+        assert.ok(mesh.matrixWorld.elements.every((v, k) => Math.abs(v - planted[j].elements[k]) < 1e-5),
+          "tripod stays planted during tracking and recoil");
+      });
+      atlas.resetPage();
+    }
+    for (const foot of heights) assert.ok(Math.max(...foot) - Math.min(...foot) > .08);
+    assert.ok(gunnerTurn(T, instance, Math.PI * 2, 1, 4000).shift === 0);
+    assert.equal(gunnerTurn(T, instance, 1, 0, 4100), null);
+    assert.equal(gunnerTurn(T, instance, 1, 1, 4200).yaw, 1);
   }
   checkOutlineReuse(atlas, human, kind);
   const [rig, group] = [...layer.modelBatches.rigs][0];

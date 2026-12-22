@@ -1,9 +1,47 @@
 import { SETUP } from "../protocol.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 
-// The GLB faces +Z. Its cradle ends at 0.865 and the three pads average
-// 0.745. Finish between them, before the pads touch down.
-const STEP = 0.78;
+// The GLB faces +Z. Put the deployed cradle on the model's yaw axis.
+const STEP = 0.865;
+
+// Keep the heading on the unit instance. The rig is shared across soldiers.
+export function gunnerTurn(T, instance, yaw, progress, now) {
+  if (progress <= 0.5) {
+    instance.tripod = null;
+    return null;
+  }
+  const state = instance.tripod ??= { planted: yaw, previous: yaw, travel: 0, lastTurn: now };
+  const delta = yaw - state.previous;
+  const arc = Math.atan2(Math.sin(delta), Math.cos(delta));
+  state.previous = yaw;
+  if (Math.abs(arc) > 0.0001) {
+    state.travel += arc;
+    state.lastTurn = now;
+  }
+  // Recover the carry heading only after the pads lift clear of the ground.
+  const planted = T.MathUtils.smoothstep(progress, 0.5, 0.88);
+  const relative = state.planted - yaw;
+  state.yaw = yaw + planted * Math.atan2(Math.sin(relative), Math.cos(relative));
+  const settle = 1 - T.MathUtils.smoothstep(now - state.lastTurn, 40, 180);
+  state.shift = Math.sin(6 * state.travel) * settle * T.MathUtils.smoothstep(progress, .86, 1);
+  return state;
+}
+
+// Three extra palette rows let either knee bend independently of recoil.
+// Only the legs use these rows. The middle pose is the planted stance.
+export function gunnerShiftSampler(T, human, setup) {
+  const tracks = new Map(setup.tracks.map(track => [
+    track.name, track.values.slice(-track.getValueSize()),
+  ]));
+  return side => {
+    const raised = new Map([...tracks].map(([name, value]) => [name, value.slice()]));
+    if (side) stepLeg(T, raised, 0, side, 0.5, 0.6);
+    for (const [name, value] of raised) {
+      const [joint, field] = name.split(".");
+      human.getObjectByName(joint)[field].fromArray(value);
+    }
+  };
+}
 
 function gunnerStep(T, progress) {
   const left = T.MathUtils.smoothstep(progress, 0.06, 0.46);
