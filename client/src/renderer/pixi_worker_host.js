@@ -51,6 +51,10 @@ export class PixiWorkerPresentationAdapter {
           new URLSearchParams(globalThis.location.search).get("rtsRifleman3d") === "1") {
         workerUrl.searchParams.set("rifleman3d", "1");
       }
+      if (globalThis.location?.pathname === "/lab" &&
+          new URLSearchParams(globalThis.location.search).get("rtsKj3d") === "1") {
+        workerUrl.searchParams.set("kj3d", "1");
+      }
       worker = new Worker(workerUrl, { type: "module" });
       adapter = new PixiWorkerPresentationAdapter(canvasParent, canvas, worker, sources, options);
       await adapter._initialize(offscreen, { widthCssPx, heightCssPx, dpr });

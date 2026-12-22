@@ -114,6 +114,17 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     throw new Error(`missing live rig route for unit kind ${e.kind}`);
   }
 
+  if (!visualOverride && this._kjExperiment?.supports(e.kind)) {
+    const route = frameStripDrawPlanFor(routePlan).unitRoute;
+    const renderContext = pools.renderContext || this._rigRenderContextFor(e, colorByOwner, state);
+    applyRigAlpha(renderContext, pools.alpha);
+    renderContext.frameStripMoving = this._frameStripMovementVisual(e, state).moving;
+    rememberRigRenderContext(this, e, pools, renderContext);
+    this._kjExperiment.render(this, e, { ...route, renderContext });
+    reconcileActiveLiveRigPools(this, e.id, [route.poolName]);
+    return null;
+  }
+
   const frameStripKey = liveFrameStripKeyForEntity(e);
   let experimentalContext=this._experimentalGraphicsEnabled && !visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
   let familyMovement=null;

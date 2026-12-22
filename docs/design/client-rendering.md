@@ -100,6 +100,20 @@ viewport axis. `Match` converts that tile count to a world-pixel span and both c
 combine it with their existing minimum framing scale on every viewport resize. Spectators,
 replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 
+### Kriegsia 3D Lab
+
+Open `/lab?rtsExperimentalGraphics=1&rtsKj3d=1` to render the Worker, Tank, Scout Car,
+Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery and Rocket Launcher as live
+Three.js models. Add `&rtsRifleman3d=1` for the separate infantry study. Interact accepts
+`RTS_INTERACT_KJ_3D=1` on a fresh daemon. The worker loads these models only for this
+Lab option. The default renderer and ordinary matches retain their existing art.
+
+The Lab uses one orthographic 55-degree Three scene and separate Pixi textures per visible
+instance. This is intended for small scenes. Each instance owns its projected shadow and
+uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish
+returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
+only and never move the simulation entity or the selection anchor.
+
 ### Experimental battlefield tilt
 
 The experimental graphics preference uses a camera elevation of **55 degrees above the

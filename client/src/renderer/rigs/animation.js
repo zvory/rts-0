@@ -1,7 +1,7 @@
 import { unitRecoilProgress } from "./unit_animation_timing.js";
 import { HARVEST_TICKS, STATS, TICK_HZ, EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
 import { ABILITY, KIND, SETUP, STATE, WEAPON_KIND } from "../../protocol.js";
-import { sampleRecoilProgress, TANK_TURRET_RECOIL_DURATION_SCALE } from "../../weapon_recoil_cycle.js";
+import { weaponRecoilDurationMs, sampleRecoilProgress, TANK_TURRET_RECOIL_DURATION_SCALE } from "../../weapon_recoil_cycle.js";
 import { angleLerp, clamp01, hexToInt, polar, recoilVector, smoothstep01, tankBodyVisual, weaponRecoilOffset } from "../shared.js";
 import { normalizedPartSet } from "./part_selection.js";
 
@@ -103,6 +103,10 @@ export function createRigRenderContext(entity, {
     now,
     teamColor: colorByOwner.get(entity.owner) ?? hexToInt(entity.teamColor),
     recoilProgress,
+    rawRecoilProgress,
+    // Keep the actual shot clock independent of hull timing and animation speed.
+    shotElapsedMs: rawRecoilProgress > 0
+      ? sampledRecoilPhase * weaponRecoilDurationMs(entity.kind, recoilWeaponKind) : null,
     tankTurretRecoilProgress,
     recoilPhase,
     recoilWeaponKind,

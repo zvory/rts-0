@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
+import { KIND, WEAPON_KIND } from "../../client/src/protocol.js";
+import { createRigRenderContext } from "../../client/src/renderer/rigs/animation.js";
+import { modelMotion } from "../../client/src/renderer/kj_motion.js";
+import { sampleWeaponRecoilCycle } from "../../client/src/weapon_recoil_cycle.js";
+
+for (const [kind, weapon] of [
+  [KIND.TANK, WEAPON_KIND.TANK_CANNON],
+  [KIND.ANTI_TANK_GUN, WEAPON_KIND.ANTI_TANK_GUN],
+  [KIND.MORTAR_TEAM, WEAPON_KIND.MORTAR_TEAM_MORTAR],
+]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const model = build(T, kind, mergeGeometries);
+  const entity = { kind, id: 1, owner: 1 };
+  const instance = {};
+  function pose(ms) {
+    const cycle = sampleWeaponRecoilCycle(kind, ms, weapon);
+    const state = {
+      weaponRecoil: () => (ms < 0 ? 0 : cycle.progress),
+      weaponRecoilPhase: () => cycle.phase,
+      weaponRecoilKind: () => (cycle.active && ms >= 0 ? weapon : undefined),
+    };
+    const context = createRigRenderContext(entity, {
+      state,
+      now: 2000 + ms,
+      setupVisual: { frameProgress: 1, prongFactor: 1 },
+    });
+    const motion = modelMotion(instance, entity, context);
+    model.update({ ...motion, time: context.now / 1000 });
+    model.root.updateMatrixWorld(true);
+    return model.muzzle.getWorldPosition(new T.Vector3());
+  }
+  const rest = pose(-100);
+  const first = pose(0);
+  if (kind === KIND.TANK) {
+    assert.ok(Math.abs(rest.z - first.z - 3) < 1e-5);
+    assert.ok(pose(180).y > rest.y + 6);
+    assert.ok(pose(900).z < rest.z);
+  } else if (kind === KIND.ANTI_TANK_GUN) {
+    assert.ok(pose(90).y > rest.y + 3);
+    assert.ok(pose(300).z < rest.z - 4.5);
+    assert.ok(pose(900).z < rest.z);
+  } else {
+    assert.ok(pose(90).z < rest.z - 3);
+  }
+  assert.ok(pose(1400).distanceTo(rest) < 1e-6, kind + " returns to rest");
+}
+const rack = {};
+const launch = (count, now) => modelMotion(rack, { kind: KIND.ROCKET_LAUNCHER, rocketRackCount: count }, { now });
+assert.equal(launch(18, 0).fire, 0);
+assert.equal(launch(17, 10).fire, 1);
+assert.equal(launch(18, 900).fire, 0);
+console.log("Kriegsia Lab weapon motion contracts passed");
