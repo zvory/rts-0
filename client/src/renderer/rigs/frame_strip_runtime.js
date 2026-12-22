@@ -24,13 +24,13 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
   if (!strip || !texture || !options.poolName || !options.layerName) return null;
   if (renderer._panzerfaust3dExperiment && renderer._experimentalGraphicsEnabled
       && (entity.kind === KIND.PANZERFAUST || (entity.kind === KIND.RIFLEMAN && entity.panzerfaustLoaded))
-      && !options.silhouetteShadow && !options.renderContext?.occupiedTrench) {
+      && !options.silhouetteShadow) {
     return renderer._panzerfaust3dExperiment.render(renderer, entity, options);
   }
   if (renderer._rifleman3dExperiment && renderer._experimentalGraphicsEnabled
       && !options.silhouetteShadow
       && ((entity.kind === KIND.RIFLEMAN && !entity.panzerfaustLoaded)
-        || (entity.kind === KIND.MACHINE_GUNNER && !options.renderContext?.occupiedTrench))) {
+        || entity.kind === KIND.MACHINE_GUNNER)) {
     return renderer._rifleman3dExperiment.render(renderer, entity, options);
   }
   const pool = renderer._liveRigPools?.[options.poolName];

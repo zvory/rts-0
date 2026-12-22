@@ -313,7 +313,7 @@ for (const [color, factor] of [
   mats[color].name = "Team_" + color.toString(16);
 }
 const mount = mg && makeMount({ T, V, part, box, orb, gun, link, steel, black, brass });
-function pose(p, run, t = -1, setup = 0, phase = 0) {
+function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
   const shot = t - 0.35;
   const raise = t < 0 ? 0 : T.MathUtils.smoothstep(t, 0.015, 0.3);
   // A sharp stock impulse travels down through the stance. The knees
@@ -358,7 +358,7 @@ function pose(p, run, t = -1, setup = 0, phase = 0) {
   if (mg) {
     gun.position.copy(local(-0.204, 0.166, 0.47));
     gun.rotation.set(-0.05, twist - 0.35, run ? 0.18 : 0.12, "YXZ");
-    gripMount = mount(setup, phase, trunk, head);
+    gripMount = mount(setup, phase, trunk, head, trench);
     barrel.position.x = barrelOffset(T, phase);
     flash.scale.setScalar(phase > 0 ? Math.max(0, 2.08 - 4.6 * phase) : 0);
   }
@@ -406,19 +406,20 @@ const animations = [];
 for (const [name, src] of [
   ["idle", "KinemIQ_Mannequin"],
   ["run", "Run_jog_forwards"],
-  ...(mg ? [["setup", "KinemIQ_Mannequin"]] : []),
+  ...(mg ? [["setup", "KinemIQ_Mannequin"], ["trench", "KinemIQ_Mannequin"]] : []),
   ["shoot", "KinemIQ_Mannequin"],
 ]) {
-  const staged = mg && (name === "setup" || name === "shoot");
+  const burst = mg && (name === "shoot" || name === "trench");
+  const staged = burst || name === "setup";
   let clip = await load(src),
     duration = staged ? 1 : name === "shoot" ? 0.95 : clip.duration,
-    count = Math.round(duration * (name === "shoot" ? 60 : 30)),
+    count = Math.round(duration * (burst || name === "shoot" ? 60 : 30)),
     times = [],
     values = {};
   for (let i = 0; i <= count; i++) {
     let t = (i * duration) / count;
     times.push(t);
-    if (staged) pose(clip.pose(0), false, -1, name === "setup" ? t : 1, name === "shoot" ? t : 0);
+    if (staged) pose(clip.pose(0), false, -1, name === "setup" ? t : 1, burst ? t : 0, name === "trench");
     else
       pose(clip.pose(name === "shoot" ? 0 : i === count ? 0 : t), name === "run", name === "shoot" ? t : -1);
     for (let [key, g] of Object.entries(parts))

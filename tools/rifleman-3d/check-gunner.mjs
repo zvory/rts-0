@@ -7,7 +7,7 @@ const bytes = fs.readFileSync("../../client/assets/experiments/rifleman-live-3d/
 const { scene, animations } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, "");
 assert.deepEqual(
   animations.map((c) => c.name),
-  ["idle", "run", "setup", "shoot"],
+  ["idle", "run", "setup", "trench", "shoot"],
 );
 const mixer = new T.AnimationMixer(scene);
 const point = (name) => scene.getObjectByName(name).getWorldPosition(new T.Vector3());
@@ -38,7 +38,16 @@ for (const clip of animations) {
     scene.updateMatrixWorld(true);
     const firing = clip.name === "shoot";
     const packed = clip.name === "run" || clip.name === "idle";
-    if (packed) assert.equal(mount.scale.x, 0);
+    const held = packed || clip.name === "trench";
+    if (held) {
+      assert.equal(mount.scale.x, 0);
+      for (const node of fixed.slice(2)) assert.equal(node.scale.x, 0);
+    }
+    if (clip.name === "trench") {
+      assert.ok(point("MuzzleFire").y > 1.21);
+      assert.ok(point("MuzzleFire").z > point("hand_l").z);
+      muzzle.expandByPoint(point("MuzzleFire"));
+    }
     if (clip.name === "setup" && i === 120) deployed = fixed.map((node) => node.matrixWorld.clone());
     if (firing) {
       fixed.forEach((node, j) =>
@@ -65,15 +74,16 @@ for (const clip of animations) {
         Math.PI;
       angles.push(angle);
       assert.ok(Math.abs(angle - 90) < 2, String(angle));
-      if (packed || firing) {
-        const grip = packed
+      if (held || firing) {
+        const grip = held
           ? new T.Vector3(side === "l" ? 0.378 : 0, -0.02, 0)
           : new T.Vector3(side === "l" ? 0.18 : -0.18, -0.034, -0.245);
-        assert.ok((packed ? gun : mount).localToWorld(grip).distanceTo(hand) < 0.002);
+        assert.ok((held ? gun : mount).localToWorld(grip).distanceTo(hand) < 0.002);
       }
     }
   }
   console.log(clip.name, "elbows", Math.min(...angles).toFixed(2), Math.max(...angles).toFixed(2));
+  if (clip.name === "trench") assert.ok(muzzle.getSize(new T.Vector3()).z > 0.3);
   if (clip.name === "shoot") {
     const distance = (name) => motion.get(name).getSize(new T.Vector3()).length();
     const rock = distance("Cradle");

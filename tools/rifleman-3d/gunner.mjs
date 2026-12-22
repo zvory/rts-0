@@ -98,10 +98,10 @@ export function makeMount({ T, V, part, box, orb, gun, link, steel, black, brass
     box(brace, steel, 0, 0.5, 0, 0.039, 1, 0.039);
     legs.push({ s, leg, foot, brace });
   }
-  return (progress, phase, trunk, head) => {
+  return (progress, phase, trunk, head, trench) => {
     const smooth = (a, b) => T.MathUtils.smoothstep(progress, a, b);
     const aim = smooth(0, 0.68),
-      spread = smooth(0.21, 0.91);
+      spread = trench ? 0 : smooth(0.21, 0.91);
     const plant = Math.sin(Math.PI * smooth(0.38, 1));
     // The tripod flexes just after the barrel starts retracting. The operator
     // takes up a smaller, delayed impulse through the grips and shoulders.
@@ -113,13 +113,15 @@ export function makeMount({ T, V, part, box, orb, gun, link, steel, black, brass
     head.position.add(V(-0.081 * aim, -0.09 * aim - 0.09 * plant, 0.12 * aim - 0.009 * shoulder));
     head.rotation.x += 0.15 * plant;
     const pivot = V(0, 1.333 - 0.11 * plant - 0.008 * rock, 0.865 - 0.049 * rock);
+    // Pull the stock into the shoulder and keep the carry grips on the gun.
+    if (trench) pivot.add(V(-0.13, 0.065, -0.265));
     const pitch = -0.026 * rock;
     const swivel = new T.Quaternion().setFromEuler(new T.Euler(pitch, -Math.PI / 2, 0, "XYZ"));
     gun.position.lerp(V(-0.206, 0, 0).applyQuaternion(swivel).add(pivot), aim);
     gun.quaternion.slerp(swivel, aim);
     frame.position.copy(V(0.206, 0, 0).applyQuaternion(gun.quaternion).add(gun.position));
     frame.rotation.set(pitch, (1 - aim) * 1.04, 0);
-    const open = smooth(0, 0.23);
+    const open = trench ? 0 : smooth(0, 0.23);
     frame.scale.setScalar(open);
     const hub = V(0, -0.16 * open, 0)
       .applyQuaternion(frame.quaternion)
@@ -132,6 +134,7 @@ export function makeMount({ T, V, part, box, orb, gun, link, steel, black, brass
       link(brace, s ? tie : hub, hub.clone().lerp(foot.position, 0.56));
       for (const bar of [leg, brace]) bar.scale.x = bar.scale.z = spread;
     }
+    if (trench) return;
     return (hand, side) => {
       const grip = V(side * 0.18, -0.034, -0.245)
         .applyQuaternion(frame.quaternion)

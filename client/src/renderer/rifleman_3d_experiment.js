@@ -47,7 +47,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
   const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE);
   const instances = new Set();
-  configureRiflemanMaterials(models[0].resources, soilY);
+  configureInfantryMaterials(models[0].resources, soilY);
+  if (models[1]) configureInfantryMaterials(models[1].resources, soilY, true);
   const sole = new THREE.Vector3();
   const tip = new THREE.Vector3();
   return {
@@ -88,7 +89,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       }
       const age = instance.shot == null ? Infinity : (now - instance.shot) / 1000;
       const aiming = entrenched || windup || launch || age < 1.35 || (!moving && entity.targetId != null && instance.shot != null);
-      const clip = mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
+      const heldGun = gunner && entrenched;
+      const clip = heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);
       const facing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
@@ -96,7 +98,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       mixer.stopAllAction();
       const action = actions.get(clip);
       action.reset().play();
-      const t = mounted
+      const t = heldGun ? (burst ? context.recoilPhase : 0) : mounted
         ? burst
           ? context.recoilPhase
           : context.setupVisual.frameProgress
@@ -180,10 +182,10 @@ async function loadModel(name, panzerfaust = false) {
   mergeHuman(THREE, human, gltf, mergeGeometries);
   const mixer = new THREE.AnimationMixer(human);
   const actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
-  for (const clip of gunner ? ["idle", "run", "setup", "shoot"] : ["idle", "run", "shoot"])
+  for (const clip of gunner ? ["idle", "run", "setup", "shoot", "trench"] : ["idle", "run", "shoot"])
     if (!actions.has(clip)) throw Error(`Missing ${name} clip: ${clip}`);
   if (gunner) {
-    for (const name of ["setup", "shoot"]) {
+    for (const name of ["setup", "shoot", "trench"]) {
       const action = actions.get(name);
       action.setLoop(THREE.LoopOnce, 1);
       action.clampWhenFinished = true;
@@ -196,7 +198,6 @@ async function loadModel(name, panzerfaust = false) {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) resources.add(m);
   });
   const paint = [...resources].filter((m) => m.userData?.teamPaint);
-  if (gunner) configureGunnerMaterials(resources);
   const muzzle = human.getObjectByName("MuzzleFire");
   const shoes = ["shoe_l", "shoe_r"].map((id) => human.getObjectByName(id));
   if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
@@ -217,31 +218,16 @@ async function loadModel(name, panzerfaust = false) {
   };
 }
 
-function configureGunnerMaterials(resources) {
-  for (const material of resources) {
-    if (!material.isMaterial) continue;
-    const gain = material.userData.teamPaint ? 0.665 * 0.5 : 0.85;
-    material.customProgramCacheKey = () => String(gain);
-    material.onBeforeCompile = (shader) => {
-      const output = "#include <colorspace_fragment>";
-      shader.fragmentShader = shader.fragmentShader.replace(
-        output,
-        output + `\n gl_FragColor.rgb *= ${gain};`,
-      );
-    };
-  }
-}
-
-function configureRiflemanMaterials(resources, soilY) {
+function configureInfantryMaterials(resources, soilY, gunner = false) {
   for (const material of resources) {
     if (!material.isMaterial) continue;
     // The trench shadow covers only the lower body, leaving the barrel above the lip.
     const teamPaint = Boolean(material.userData.teamPaint);
     const applyCloth = material.userData.cloth ? material.onBeforeCompile : null;
     // Keep the Panzerfaust camouflage at full display brightness.
-    const gain = teamPaint && !applyCloth ? "0.665" : "1.0";
+    const gain = gunner ? (teamPaint ? "0.3325" : "0.85") : teamPaint && !applyCloth ? "0.665" : "1.0";
     material.customProgramCacheKey = function () {
-      return (applyCloth ? "camo" : teamPaint ? "paint" : "fixed") + (this.userData.entrenched ? "-trench" : "");
+      return (applyCloth ? "camo" : gain) + (this.userData.entrenched ? "-trench" : "");
     };
     material.onBeforeCompile = function (shader) {
       applyCloth?.(shader);
