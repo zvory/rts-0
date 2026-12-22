@@ -1,0 +1,84 @@
+import { MORTAR_IMPACT_DURATION_MS, MORTAR_INNER_RADIUS_TILES } from "../config.js";
+import { loadWorkerSafeTexture } from "./raster_primitives.js";
+
+// scripts/art/compact-impact.mjs bakes three 30-frame variants and one glow mask.
+const CELL = 96;
+const FRAMES = 30;
+const GLOW = 3 * FRAMES;
+
+export class CompactImpacts {
+  constructor(pixi, renderer, load = loadWorkerSafeTexture) {
+    this.pixi = pixi;
+    this.layer = renderer.layers.feedback;
+    this.frames = [];
+    this.pool = [];
+    renderer._trackVisualAsset("compact-impact", load(pixi, "/assets/effects/compact-impact.png").then(sheet => {
+      if (this.destroyed) {
+        sheet.destroy(true);
+        return null;
+      }
+      this.sheet = sheet;
+      return sheet;
+    }), { source: "compactImpact", required: false });
+  }
+
+  frame(index) {
+    return this.frames[index] ??= new this.pixi.Texture({
+      source: this.sheet.source,
+      frame: new this.pixi.Rectangle(index % 10 * CELL, Math.floor(index / 10) * CELL, CELL, CELL),
+    });
+  }
+
+  sprite(texture) {
+    const sprite = new this.pixi.Sprite(texture);
+    sprite.anchor.set(0.5);
+    this.layer.addChild(sprite);
+    return sprite;
+  }
+
+  update(impacts, now, tileSize) {
+    if (!this.sheet) return false;
+    let count = 0;
+    for (const impact of impacts) {
+      const age = now - impact.createdAt;
+      if (!(age >= 0 && age < MORTAR_IMPACT_DURATION_MS)) continue;
+      const radius = Math.max(MORTAR_INNER_RADIUS_TILES * tileSize + 8, impact.radiusTiles * tileSize);
+      const index = (impact.seed >>> 0) % 3 * FRAMES + Math.floor(age * FRAMES / MORTAR_IMPACT_DURATION_MS);
+      const texture = this.frame(index);
+      if (!this.pool[count]) {
+        const glow = this.sprite(this.frame(GLOW));
+        glow.blendMode = "screen";
+        const burst = this.sprite(texture);
+        burst.alpha = 0.5;
+        this.pool.push({ glow, burst });
+      }
+      const { glow, burst } = this.pool[count++];
+      burst.visible = true;
+      burst.texture = texture;
+      burst.position.set(impact.x, impact.y);
+      // One atlas pixel spans 64 / 39.552 world pixels at the reference radius.
+      burst.scale.set(radius / 39.552);
+      glow.visible = age < 245;
+      if (glow.visible) {
+        glow.position.set(impact.x, impact.y);
+        glow.scale.set(radius * 3.57 / CELL);
+        glow.alpha = 0.25 * (1 - age / 245) ** 1.7;
+      }
+    }
+    for (; count < this.pool.length; count++) {
+      this.pool[count].glow.visible = this.pool[count].burst.visible = false;
+    }
+    return true;
+  }
+
+  destroy() {
+    this.destroyed = true;
+    for (const { glow, burst } of this.pool) {
+      glow.destroy();
+      burst.destroy();
+    }
+    for (const frame of this.frames) frame?.destroy();
+    this.sheet?.destroy(true);
+    this.sheet = null;
+  }
+}

@@ -138,6 +138,7 @@ import {
 } from "./units.js";
 import { UnifiedGpuShadowLayer } from "./unified_gpu_shadows.js";
 import { AsyncGpuTimerQueries } from "./gpu_timer_queries.js";
+import { CompactImpacts } from "./compact_impacts.js";
 import { DiscipleProjectileVisuals } from "./disciple_projectiles.js";
 
 const RENDER_ERROR_LOG_INTERVAL_MS = 5000;
@@ -278,6 +279,7 @@ export class Renderer {
     this.layers.fog.addChild(this._fogGfx);
     this._feedbackGfx = new PIXI.Graphics();
     this.layers.feedback.addChild(this._feedbackGfx);
+    this._compactImpacts = new CompactImpacts(PIXI, this);
     this._discipleProjectiles = new DiscipleProjectileVisuals({
       pixi: PIXI, layer: this.layers.feedback,
       trackAsset: (id, promise, metadata) => this._trackVisualAsset(id, promise, metadata),
@@ -842,7 +844,6 @@ export class Renderer {
       this._sweepFrameStripMotion(liveIds);
     });
 
-    // Overlays.
     time("renderer.effectsOverlays", () => {
       this._recordRenderDiagnostic("renderer.graphics.clear.abilityObjects");
       gfxReset(this._abilityObjectGfx.clear());
@@ -1336,10 +1337,10 @@ export class Renderer {
     this._visualFrameStripTextureLoads?.clear?.();
     this._lineProjectileTrails.clear();
 
-    // Long-lived single Graphics.
     this._fogGfx.destroy();
     this._rocketTruckVisuals?.destroy();
     this._throwSwordVisuals?.destroy();
+    this._compactImpacts?.destroy();
     this._discipleProjectiles?.destroy();
     this._feedbackGfx.destroy();
     this._smokeGfx.destroy();

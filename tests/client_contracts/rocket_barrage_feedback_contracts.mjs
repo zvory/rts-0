@@ -4,7 +4,8 @@ import { drawPanzerfaustProjectile } from "../../client/src/renderer/panzerfaust
 import { RocketTruckVisuals } from "../../client/src/renderer/rocket_truck_visuals.js";
 import { movementBodyClass } from "../../client/src/input/placement.js";
 import { KIND } from "../../client/src/protocol.js";
-import { RecordingGraphics } from "./pixi_fakes.mjs";
+import { CompactImpacts } from "../../client/src/renderer/compact_impacts.js";
+import { installFakePixi, RecordingGraphics } from "./pixi_fakes.mjs";
 
 assert(
   movementBodyClass(KIND.ROCKET_LAUNCHER) === "vehicleBody",
@@ -72,3 +73,35 @@ assertDeepEqual(
   mortarGfx.calls,
   "Rocket Truck impacts reuse the Mortar explosion visual exactly",
 );
+
+const restore = installFakePixi();
+try {
+  const pixi = globalThis.PIXI;
+  const sheet = new pixi.Texture({});
+  const renderer = {
+    layers: { feedback: new pixi.Container() },
+    _trackVisualAsset(id, promise) { this.ready = promise; },
+    visualNow: () => impact.createdAt,
+  };
+  const visuals = renderer._compactImpacts = new CompactImpacts(pixi, renderer, async () => sheet);
+  assert(!visuals.update([], fixedNow, 32), "vector fallback remains available during load");
+  await renderer.ready;
+  const hits = [impact, { ...impact, rocket: true }, { ...impact, radiusTiles: 1.4 }];
+  _drawMortarImpacts.call(renderer, { liveMortarImpacts: () => hits });
+  const [mortar, rocket, tank] = visuals.pool;
+  assert(mortar.burst.texture === rocket.burst.texture, "equal seeds share impact frames");
+  assert(mortar.burst.alpha === 0.5 && mortar.glow.alpha === 0.25, "compact burst and glow opacity");
+  assert(Math.abs(tank.burst.scaleX / mortar.burst.scaleX - 0.7) < 1e-6, "tank HE follows its smaller radius");
+  const initial = mortar.burst.texture;
+  visuals.update([impact], fixedNow, 32);
+  assert(!mortar.glow.visible && mortar.burst.visible && mortar.burst.texture !== initial, "flash ends before fragments");
+  assert(!rocket.glow.visible && !rocket.burst.visible, "expired salvo slots are hidden");
+  visuals.update([], fixedNow, 32);
+  assert(!mortar.burst.visible, "empty feedback clears all impacts");
+  visuals.update([impact], impact.createdAt + 500, 32);
+  assert(!mortar.burst.visible, "500 ms ends the effect");
+  visuals.destroy();
+  assert(sheet.destroyed && initial.destroyed && mortar.burst.destroyed, "teardown releases views and sheet");
+} finally {
+  restore();
+}
