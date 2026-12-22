@@ -191,7 +191,7 @@ export function equipPanzerfaust(T, human) {
     q = new T.Quaternion();
   // Sample after the mixer. Both weapon grips use the rifle hand anchors.
   return {
-    tip,
+    tip, tube, head,
     pose(draw, spent, loaded, clip, phase) {
       if (clip === "idle" || clip === "run") poseCarry(clip === "run", phase);
       tube.visible = loaded;

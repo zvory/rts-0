@@ -142,12 +142,22 @@ The six rockets nearest the cab launch first, followed by the middle and rear ro
 The worker samples each pose on every submitted frame, including outline and
 shot-reveal passes. It groups matching parts into Three.js instanced draws on
 55-degree orthographic texture atlases. Each tile snapshots its own transforms,
-visibility and paint. The atlas compiles each fixed model hierarchy into a flat
-parent-first list and writes visible parts directly to instance buffers. Procedural
-models share a scratch rig per kind except tanks, which retain independent track
-state. Scout and Command Cars store wheel travel per entity.
-Rigid infantry leaves sharing a parent and compatible
-materials merge before upload, keeping animated joints and attachments separate.
+visibility and paint. Procedural models share a scratch rig per kind.
+Each Tank retains its own tread travel, and each Scout or Command Car retains
+its own wheel state. Tanks, both cars, AT guns, mortars and artillery merge
+rigid meshes by material. A vertex joint index selects a transform from the
+unit's row in a per-kind texture. Color and directional depth shaders reconstruct
+all 54 Tank shoe transforms from the same phase. Picking and recoil use curved
+shoes and straight-run endpoints. Terrain shadows also need the interior shoes.
+Other procedural models still use a flat parent-first list of visible parts.
+
+At load time each infantry rig samples its authored tracks at roughly 480 Hz,
+including separate launcher windup and release poses. The shader interpolates
+adjacent rigid transforms at the current animation time, then applies facing
+and atlas placement. Launcher tube, warhead and muzzle flash visibility are
+independent. Feet, muzzle, selection outlines and terrain casters read from
+the same CPU arrays that back the textures. Interpolation can shift edge
+pixels slightly. No animation updates are skipped.
 Entrenched Riflemen, Machine Gunners and Panzerfaust troops use distinct shader
 batches for clipping and soil shading. In trenches the gunner holds the weapon
 in both hands through setup and uses the trench clip for recoil. The tripod

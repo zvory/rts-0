@@ -7,7 +7,8 @@ export function atlasSide(size, maxPixels) {
 }
 
 export class ModelAtlas {
-  constructor(T, gpu, scene, camera, size, soilY = -Infinity) {
+  constructor(T, gpu, scene, camera, size, soilY = -Infinity, mergeGeometries) {
+    this.mergeGeometries = mergeGeometries;
     this.outline = new ModelOutline(T, camera, soilY);
     this.T = T;
     this.gpu = gpu;
@@ -47,6 +48,11 @@ export class ModelAtlas {
     if (shadow) shadow.groundScale = this.groundScale;
     // Vehicles reuse the stage but swap its child. Infantry poses the
     // same root repeatedly. Each builder fixes its hierarchy at creation.
+    if (root.baked) {
+      root.baked.push(this, kind, entrenched, shadow, dx, dz);
+      instance.modelBounds = this.outline.bounds;
+      return;
+    }
     const source = instance.model?.root ?? root;
     const plan = this.plans.get(source);
     const slots = plan?.kind === kind ? plan.slots : this.compile(source, root, kind);
