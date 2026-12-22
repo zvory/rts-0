@@ -12,6 +12,11 @@ import { liveRigKeyForEntity } from './rigs/live_routing.js';
 export function frameStripShadowOverrides(renderer, entities, overrides, state, colorByOwner) {
   const result = new Map();
   for (const entity of entities) {
+    if (renderer._kjExperiment?.supports(entity.kind)) {
+      // The candidate's Three scene already casts a shadow on its ground plane.
+      result.set(entity.id, { volumes: [] });
+      continue;
+    }
     const override = overrides.get(entity.kind) || overrides.get(liveRigKeyForEntity(entity));
     const experimentalVehicle = renderer._experimentalTankFrameStrip?.(entity);
     const liveEntry = liveFrameStripEntryFor(renderer, liveFrameStripKeyForEntity(entity));
