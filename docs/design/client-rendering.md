@@ -100,15 +100,18 @@ viewport axis. `Match` converts that tile count to a world-pixel span and both c
 combine it with their existing minimum framing scale on every viewport resize. Spectators,
 replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 
-### Kriegsia 3D Lab
+### Kriegsia 3D models
 
-Open `/lab?rtsExperimentalGraphics=1&rtsKj3d=1` to render the Worker, Tank, Scout Car,
-Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery and Rocket Launcher as live
-Three.js models. Add `&rtsRifleman3d=1` for the separate infantry study. Interact accepts
-`RTS_INTERACT_KJ_3D=1` on a fresh daemon. The worker loads these models only for this
-Lab option. The default renderer and ordinary matches retain their existing art.
+Matches and Lab use live Three.js models by default for the Worker, Tank, Scout Car,
+Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery, Rocket Launcher, Rifleman,
+Machine Gunner and Panzerfaust. The existing experimental graphics preference controls
+both model families. Turning it off restores sprites and saved opt-outs are respected.
+The Map Editor skips model loading. Unavailable model families fall back to sprites,
+as do entrenched gunners and Panzerfaust troops.
 
-For a full roster comparison enable both model flags. Add `rtsModelPixels=1` for
+For Lab comparisons disable vehicles and equipment with `rtsKj3d=0` or infantry with
+`rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and
+`RTS_INTERACT_RIFLEMAN_3D=0` on a fresh daemon. Add `rtsModelPixels=1` for
 full resolution or `rtsModelPixels=4` for quarter-width and quarter-height viewports
 with nearest-neighbor enlargement (Interact `RTS_INTERACT_MODEL_PIXELS=1` or `4`).
 Omitting it keeps the 4× effect on the Rifleman alone. The viewport changes neither
@@ -122,8 +125,8 @@ The three infantry models share about 18.7 world pixels per meter. The Rifleman 
 Panzerfaust use the same body mesh and scale, including after firing the launcher.
 Equipment extending above the helmet does not affect body size.
 
-The Lab uses one orthographic 55-degree Three scene and separate Pixi textures per visible
-instance. This is intended for small scenes. Each instance owns its projected shadow and
+The renderer uses orthographic 55-degree Three scenes and separate Pixi textures per visible
+instance. Rendering cost grows with visible unit count. Each instance owns its projected shadow and
 uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish
 returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
 only and never move the simulation entity or the selection anchor.
@@ -132,8 +135,7 @@ only and never move the simulation entity or the selection anchor.
 
 The experimental graphics preference uses a camera elevation of **55 degrees above the
 ground**, equivalent to **35 degrees away from vertical/top-down** (`CAMERA.experimentalMapTilt`).
-Both match startup and the in-match toggle use that shared value, alongside the 16-direction
-Rifleman, MG42 gunner, loaded Panzerfaust and Scout Car artwork. `rtsExperimentalGraphics=1`
+Both match startup and the in-match toggle use that shared value, alongside the 3D models. `rtsExperimentalGraphics=1`
 explicitly opts a preview link into this preference at startup without persisting it. Switching it off restores top-down projection. `mapTilt` always measures
 from vertical; passing 55 to it would mean a different angle and exceed its current bound.
 `rtsMapTilt=0..45` remains available for isolated angle studies when the preference is off.

@@ -9,6 +9,7 @@ import { PIXI_WORKER_URL, configurePixiForWorker, installPixiWorkerEnvironment }
 import { readFramebufferPixels } from "./framebuffer_readback.js";
 import { installPixiBatchBufferStreaming } from "./pixi_streamed_batch_buffers.js";
 import { compatibilityState, createWorkerPresentationState } from "./worker_rehydration.js";
+import { ensureUnitModels } from "./unit_model_loader.js";
 
 let renderer = null;
 let adapter = null;
@@ -113,7 +114,10 @@ async function handleMessage(candidate) {
         const enabled = message.payload.experimentalGraphicsEnabled;
         if (!enabled) await renderer?.ensureGraphicsModeAssets?.(false);
         renderer?.setExperimentalGraphicsEnabled?.(enabled);
-        if (enabled) await renderer?.ensureGraphicsModeAssets?.(true);
+        if (enabled && renderer) {
+          await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
+          await renderer.ensureGraphicsModeAssets(true);
+        }
       }
       break;
     case RENDER_WORKER_MESSAGE.DESTROY:
@@ -159,15 +163,6 @@ async function initialize(message) {
     throw new Error("Pixi worker initialized a non-WebGL backend.");
   }
   await renderer.waitForDoodadAssets();
-  if (surface === "match" && new URL(self.location.href).searchParams.get("kj3d") === "1") {
-    const { createKjExperiment } = await import("./kj_experiment.js");
-    renderer._kjExperiment = createKjExperiment();
-  }
-  if (surface === "match" && new URL(self.location.href).searchParams.get("rifleman3d") === "1") {
-    const { createRifleman3dExperiment } = await import("./rifleman_3d_experiment.js");
-    renderer._rifleman3dExperiment = await createRifleman3dExperiment();
-    renderer._panzerfaust3dExperiment = await createRifleman3dExperiment(true);
-  }
   if (surface === "mapEditor") {
     renderer.setExperimentalGraphicsEnabled(true);
     adapter = new MapEditorWorkerRenderer(renderer);
@@ -179,6 +174,7 @@ async function initialize(message) {
       visualProfile: () => visualProfile,
       staticMap: () => presentation.staticMap,
     }, { renderer });
+    await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
     await renderer.ensureGraphicsModeAssets(message.payload.configuration?.experimentalGraphicsEnabled === true);
     await waitForRendererAssets();
   }
