@@ -115,8 +115,9 @@ Omitting it keeps the 4× effect on the Rifleman alone. The viewport changes nei
 world size nor muzzle projection.
 
 Model sizes are calibrated against the displayed east-facing sprites at equal zoom.
-Use hull length, wingspan and gun length for equipment, tool-icon width for the Worker,
-and standing infantry height for the gunner whose sprite is prone. The nine procedural
+Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,
+rocket truck and cars use extra scale for readability alongside standing infantry.
+The Rifleman sets the infantry reference at 21.5 world pixels per meter. The nine procedural
 models scale at the stage origin before shadow and muzzle projection. Infantry apply
 their individual sprite tuning even when sharing a renderer.
 
