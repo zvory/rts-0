@@ -57,13 +57,13 @@ try {
   assert.equal(run.isRenderGroup, true);
   assert.deepEqual(run.children, [pool.get(1), pool.get(2)]);
   assert.deepEqual(last.children, [pool.get(3)]);
-  r.app = { renderer: { width: 2880, height: 1800 } };
+  r.app = { renderer: { width: 3841, height: 2160 } };
   r.layers.hpBars = new PIXI.Container();
   configureOverlayBatching(r);
   assert.equal(r.layers.hpBars.rtsBatchEnabled, false);
   assert.equal(run.isRenderGroup, false);
   assert.equal(last.isRenderGroup, false);
-  r.app.renderer = { width: 1920, height: 1080 };
+  r.app.renderer = { width: 3840, height: 2160 };
   configureOverlayBatching(r);
   assert.equal(run.isRenderGroup, true);
   assert.equal(last.isRenderGroup, true);

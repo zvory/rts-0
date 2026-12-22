@@ -627,7 +627,7 @@ fell from 27.6 to 25.9 ms. Use the largest measured winning pixel count as a
 conservative dispatch limit, with no resolution change. Retest before raising it.
 Even with serial dispatch at 2880×1800, turning on both overlay batches gave only
 2.8% median throughput gain in 36 pairs and made the slowest frames worse in both
-runs. Use normal Pixi graphics there. These switches change scheduling and packing
+runs. That version used normal Pixi graphics there. These switches change scheduling and packing
 only, without simplifying geometry or dropping animation, shadows or overlays.
 
 Repeat the complete comparison before extrapolating. At 1440×900 the second and
@@ -636,6 +636,49 @@ third runs gained 4.6% and 4.2%. Across all three runs the median paired gain wa
 95th-percentile completion interval rose from 21.8 to 27.2 ms, so average throughput
 improved at a cost to consistency under uncapped load. At 2880×1800 the guarded
 path gained 0.8% in 14 pairs, indistinguishable from noise. No speedup is claimed there.
+
+### 4K tilted battlefield and frame dispatch
+
+The original 35° camera drew 7680×4320 pixels for a 3840×2160 output.
+Inverse-project the viewport, pad for filtering and interpolation, and render only
+the enclosing region at native density. Keep the original grid and remap UVs.
+Rebuilding the perspective mesh on the smaller rectangle moved triangle edges and
+changed 15.4% of pixels in the prototype. Preserving the grid reduced that to
+0.0166% across 12 deterministic 4K Hellhole frames (indices 131, 150, 170, 177,
+235, 398, 438, 557, 576, 752, 829, 836 at 1379 ms). All 12 differ under exact
+comparison. We accept the minor sampling differences from changing the texture
+and its coordinates. Mean absolute channel change was 0.00176 on a 0–255 scale.
+The center battle and viewport edges were visually checked.
+
+On a4a084172, Apple M5 Pro, Chrome 159, uncapped fixed-roster Hellhole, 3D and
+full shadows, 1920×1080 CSS at DPR 2, two sequential before/after runs measured
+57.3 → 92.6 and 62.7 → 86.6 completed frames/s. A fence followed each final Pixi
+submission and was polled without blocking at later frame starts. This excludes
+display scanout. Ignore the first 12 samples. Worker start interval p95 fell
+from 43.1 to 21.4 ms and 40.7 to 23.5 ms. These are 15–17 second live samples
+with variable load. Neither reaches a sustained 120 FPS.
+
+After cropping, alternating early dispatch and both overlay batches together in
+48-frame blocks raised throughput from 88.5 to 92.9 worker starts/s. Interval
+p95 rose from 16.2 to 20.1 ms and outstanding fences from 2.9 to 4.8. Keep the
+overload drain and use the tested 4K pixel count as the new upper bound.
+At 2880×1800 the same toggle raised worker starts/s from 78.7 to 95.6
+and lowered interval p95 from 21.7 to 17.0 ms. The earlier large-surface
+results above used the uncropped renderer.
+
+Holding all three model atlas allocations at their largest observed size cut
+size changes from 11 to 5 across about 1,100 frames per variant. Alternating
+32-frame blocks measured 95.1 starts/s normally and 94.4 with retained sizes.
+Do not retain the extra memory on this evidence. Both block experiments exclude
+the first quarter of each block and alternate the order across adjacent pairs.
+
+A separate prototype modified five vertex shaders to project directly onto the
+screen, bypassing the intermediate texture at a fixed 35° angle. Alternating
+32-frame blocks on top of the new dispatch policy measured 97.5 worker starts/s
+versus 93.1 for the cropped texture. Interval p95 was 12.8 versus 15.5 ms.
+Direct projection changed filtering and 27.8% of pixels in one 4K comparison
+(index 177), and omitted the screen-space drag marquee. Treat these as exploratory
+numbers. The small gain does not yet justify replacing the projection path.
 
 ## Do not repeat these mistakes
 
