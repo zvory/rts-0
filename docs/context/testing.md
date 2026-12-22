@@ -2,13 +2,9 @@
 
 Use for tests, CI/hooks, or focused verification.
 
-## Read first
-- [docs/design/testing.md](../design/testing.md) §9 — self-play harness
-  (only if touching scripted self-play)
-- [docs/design/testing.md](../design/testing.md) §10 — dev scenario inspection
-- [docs/design/testing.md](../design/testing.md) §11 — test selection policy
-- [docs/design/testing.md](../design/testing.md) §12 — PR CI contract
-- [docs/design/testing.md](../design/testing.md) §13 — doc drift sweeper
+## Look up by task
+[Testing contracts](../design/testing.md) cover scripted self-play (§9), dev scenarios (§10),
+suite selection (§11), PR CI (§12) and the doc drift sweeper (§13).
 
 ## Suites
 - `node tests/server_integration.mjs` — full server pipeline; needs a running server.
@@ -56,22 +52,14 @@ Use for tests, CI/hooks, or focused verification.
 - Media CI selection: design §12; local opt-out is `RTS_RUN_MEDIA_TESTS=0`.
 
 ## Self-play failure protocol
-If a self-play test fails and the cause is not obvious, start a fresh server on its own port and
-use macOS `open` to load the replay artifact:
-
-```bash
-open "http://localhost:<port>/?replayArtifact=<artifact_name>"
-```
-
-Do not use the Browser skill for this flow.
+For unclear failures inspect `summary.log`, `diagnostic.json` and `replay.json` under
+`target/selfplay-failures/`. For playback use a private port, the same Cargo target and
+`/?replayArtifact=<artifact_name>`. Only open the user's browser on explicit request.
+See [live demos](../visual-delivery.md#live-game-links) for release setup.
 
 ## Dev scenarios
-Game-backed dev scenarios are live, no-fog watcher rooms for inspecting authored simulation
-situations through the normal Pixi client. Start a local server, then open:
-
-```bash
-open "http://localhost:<port>/dev/scenarios"
-```
+Use Interact `dev-scenario` for no-fog watcher captures. Read `/dev/scenarios` on the local
+server for launch options.
 
 The scenario index owns the current URL shapes and ids. Scenario setup remains server-side under
 `server/crates/sim/src/game/setup/dev_scenarios.rs`; do not expose arbitrary spawning or map editing

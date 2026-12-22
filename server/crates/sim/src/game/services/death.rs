@@ -174,7 +174,7 @@ pub(crate) fn death_system(
                         dead.kind,
                         EntityKind::TournamentGrounds | EntityKind::ProvenGrounds
                     ) {
-                        player.refund_cost(economy::production_resource_cost(unit));
+                        player.refund_cost(economy::resource_cost(unit));
                     }
                     player.release_supply(economy::production_supply_cost(dead.kind, unit));
                 }

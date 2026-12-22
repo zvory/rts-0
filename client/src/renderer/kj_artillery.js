@@ -1,0 +1,245 @@
+// Carriages use a right-handed +Z bore axis. Dimensions in world pixels.
+export function build(T, kind, mergeGeometries) {
+  const R = 8,
+    track = 13.9,
+    height = 16;
+  const length = 45,
+    r = 2.12,
+    trailLength = 34,
+    w = 4.8;
+  const steel = 0x49515a,
+    edge = 0x89919b,
+    black = 0x161922;
+  const oil = 0x2c323c,
+    rubber = 0x23242a,
+    brass = 0xc69b56;
+  const team = Symbol("team");
+  const fixed = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, metalness: 0.15 });
+  const paint = new T.MeshStandardMaterial({ roughness: 0.6, metalness: 0.14 });
+  const root = new T.Group();
+  const group = (parent, x = 0, y = 0, z = 0) => {
+    const g = new T.Group();
+    parent.add(g);
+    g.position.set(x, y, z);
+    return g;
+  };
+
+  // Batch each moving assembly into one fixed-color mesh and one paint mesh.
+  const batches = new Map();
+  function add(parent, geometry, color, x, y, z, rx = 0, ry = 0, rz = 0) {
+    if (!batches.has(parent)) batches.set(parent, [[], []]);
+    geometry.rotateX(rx).rotateY(ry).rotateZ(rz).translate(x, y, z);
+    if (color !== team) {
+      const rgb = new T.Color(color),
+        n = geometry.attributes.position.count;
+      const colors = new Float32Array(3 * n);
+      for (let i = 0; i < n; i++) rgb.toArray(colors, i * 3);
+      geometry.setAttribute("color", new T.BufferAttribute(colors, 3));
+    }
+    batches.get(parent)[Number(color === team)].push(geometry);
+  }
+  const box = (p, c, x, y, z, w, h, d, ...a) => add(p, new T.BoxGeometry(w, h, d), c, x, y, z, ...a);
+  const cyl = (p, c, x, y, z, r, h, axis = "y", r2 = r, n = 16) =>
+    add(
+      p,
+      new T.CylinderGeometry(r2, r, h, n),
+      c,
+      x,
+      y,
+      z,
+      axis === "z" ? Math.PI / 2 : 0,
+      0,
+      axis === "x" ? -Math.PI / 2 : 0,
+    );
+  const ring = (p, c, x, y, z, r, t, axis = "x") =>
+    add(
+      p,
+      new T.TorusGeometry(r, t, 6, 24),
+      c,
+      x,
+      y,
+      z,
+      axis === "y" ? Math.PI / 2 : 0,
+      axis === "x" ? Math.PI / 2 : 0,
+    );
+  function bar(p, c, a, b, r) {
+    const delta = new T.Vector3(...b).sub(new T.Vector3(...a));
+    const midpoint = new T.Vector3(...a).addScaledVector(delta, 0.5);
+    const g = new T.CylinderGeometry(r, r, delta.length(), 10);
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize()));
+    add(p, g, c, ...midpoint.toArray());
+  }
+  const frame = group(root);
+  const turn = group(frame, 0, height, 0);
+  const cradle = group(turn),
+    slide = group(cradle);
+  const wheels = [],
+    arms = [];
+  cyl(frame, steel, 0, R, 0, 0.2 * R, 2 * track, "x");
+  box(frame, oil, 0, R + 0.15 * R, 0, track * 1.55, 0.48 * R, R);
+  cyl(frame, team, 0, 1.45 * R, 0, 0.91 * R, 0.46 * R);
+  cyl(frame, oil, 0, 1.7 * R, 0, 0.82 * R, 0.13 * R);
+  cyl(turn, team, 0, -0.31 * R, 0, 0.78 * R, 0.29 * R);
+  cyl(turn, steel, 0, 0, 0, 0.25 * R, 1.85 * R, "x");
+
+  for (const s of [-1, 1]) {
+    const wheel = group(frame, s * track, R);
+    wheels.push(wheel);
+    wheel.scale.setScalar(R);
+    const width = 0.69;
+    cyl(wheel, rubber, 0, 0, 0, 0.965, width, "x", 0.965, 32);
+    for (const face of [-1, 1]) {
+      const x = (face * width) / 2;
+      ring(wheel, rubber, x * 0.85, 0, 0, 0.795, 0.14);
+      cyl(wheel, steel, x, 0, 0, 0.65, 0.055, "x");
+      cyl(wheel, oil, x * 1.09, 0, 0, 0.57, 0.04, "x");
+      ring(wheel, edge, x * 1.16, 0, 0, 0.575, 0.029);
+    }
+    for (let i = 0; i < 26; i++) {
+      const a = (i * Math.PI) / 13;
+      box(wheel, 0x35353a, 0, 0.97 * Math.cos(a), 0.97 * Math.sin(a), width * 0.97, 0.06, 0.151, a, 0, 0.0);
+    }
+    const lip = s * width * 0.6;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      box(wheel, steel, lip, 0.4 * Math.cos(a), 0.4 * Math.sin(a), 0.055, 0.33, 0.093, a);
+      cyl(wheel, edge, lip + s * 0.07, 0.21 * Math.cos(a), 0.21 * Math.sin(a), 0.038, 0.09, "x", 0.038, 6);
+    }
+    cyl(wheel, team, lip, 0, 0, 0.305, 0.15, "x");
+    cyl(wheel, steel, lip + s * 0.095, 0, 0, 0.14, 0.095, "x");
+    cyl(wheel, edge, lip + s * 0.15, 0, 0, 0.075, 0.04, "x", 0.075, 6);
+
+    const x = s * 0.63 * R;
+    box(turn, team, x, -0.18 * R, 0, 0.33 * R, 0.84 * R, 0.87 * R);
+    cyl(turn, oil, s * 0.83 * R, 0, 0, 0.32 * R, 0.15 * R, "x");
+    cyl(turn, edge, s * 0.93 * R, 0, 0, 0.18 * R, 0.12 * R, "x", 0.18 * R, 8);
+    const arm = group(frame, x, R, -0.42 * R);
+    arms.push({ s, arm });
+    const L = trailLength;
+    box(arm, team, 0, 0, -0.5 * L, w, w * 0.84, L);
+    box(arm, oil, 0, w * 0.425, -0.48 * L, w * 0.6, 0.09, L * 0.67);
+    box(arm, team, 0, w * 0.45, -0.48 * L, w * 0.38, 0.11, L * 0.65);
+    for (const z of [-0.15 * L, -0.81 * L]) {
+      box(arm, steel, 0, 0, z, w * 1.08, w * 0.95, w * 0.27);
+      cyl(arm, edge, 0, 0.51 * w, z, w * 0.1, w * 0.08, "y", w * 0.1, 6);
+    }
+    cyl(arm, team, 0, 0, 0, w * 0.73, w * 1.16);
+    cyl(arm, steel, 0, 0.63 * w, 0, w * 0.39, w * 0.15);
+    cyl(arm, edge, 0, 0.72 * w, 0, w * 0.2, w * 0.1, "y", w * 0.2, 6);
+    box(arm, steel, 0, 0, -L, w * 1.85, w * 1.16, w * 0.62);
+    box(arm, oil, 0, -0.43 * w, -L, w * 2.1, w * 0.4, w * 0.84);
+    box(arm, team, 0, 0.43 * w, -L + 0.35 * w, w * 1.1, w * 0.41, w, 0.32);
+    for (const j of [-1, 1]) {
+      box(arm, team, j * w * 0.45, 0, -L * 0.92, w * 0.24, w * 0.91, w * 1.45, 0, -j * 0.32);
+      cyl(arm, edge, j * w * 0.73, 0.6 * w, -L, 0.32, 0.24);
+    }
+    // Stowed rammer and entrenching shovel on opposite trails.
+    cyl(arm, 0x956439, 0, 2.73, -14, 0.46, 17, "z");
+    for (const z of [-9, -19]) box(arm, oil, 0, 2.56, z, 1.81, 1.6, 1);
+    if (s < 0) {
+      cyl(arm, steel, 0, 2.73, -24, 1.04, 4, "z");
+      cyl(arm, edge, 0, 2.73, -22, 0.96, 0.48, "z");
+    } else {
+      box(arm, steel, 0, 2.73, -24, 3.25, 0.48, 4.6);
+      cyl(arm, edge, 0, 2.73, -22, 0.62, 2.85, "z");
+    }
+  }
+
+  // Sight and traverse crank.
+  const sight = -0.885 * R;
+  box(turn, steel, sight, 0.29 * R, -0.22 * R, 0.19 * R, 0.67 * R, 0.22 * R);
+  cyl(turn, oil, sight, 0.64 * R, -0.19 * R, 0.136 * R, 0.7 * R, "z");
+  cyl(turn, brass, sight, 0.64 * R, 0.17 * R, 0.124 * R, 0.04 * R, "z");
+  cyl(turn, black, sight, 0.64 * R, -0.55 * R, 0.175 * R, 0.12 * R, "z");
+  ring(turn, oil, sight, -0.26 * R, -0.58 * R, 0.31 * R, 0.052 * R);
+  cyl(turn, edge, sight, -0.26 * R, -0.58 * R, 0.034 * R, 0.62 * R);
+  cyl(turn, steel, sight, -0.26 * R, -0.58 * R, 0.06 * R, 0.71 * R, "z");
+  cyl(turn, brass, sight - 0.065 * R, 0.05 * R, -0.58 * R, 0.065 * R, 0.24 * R, "x");
+
+  const sleeve = 16;
+  box(cradle, team, 0, -r * 1.42, 1, r * 3.7, r * 1.03, sleeve + R);
+  cyl(slide, steel, 0, 0, (length - 2) / 2, r * 1.14, length - 2, "z", r * 0.87, 24);
+  cyl(slide, oil, 0, 0, sleeve * 0.35, r * 1.54, sleeve * 1.3, "z", r * 1.3);
+  for (const z of [sleeve * 0.47, sleeve * 0.93]) cyl(slide, steel, 0, 0, z, r * 1.55, r * 0.84, "z");
+  cyl(slide, edge, 0, 0, sleeve, r * 1.31, 0.23, "z");
+  const back = -10;
+  box(slide, steel, 0, 0, back * 0.6, r * 3.52, r * 3.32, -back);
+  box(slide, oil, 0, 0, back * 1.11, r * 3.18, r * 2.94, r * 1.2);
+  cyl(slide, black, 0, 0, back * 1.11 - r * 0.61, r * 1.1, 0.23, "z");
+  for (const s of [-1, 1]) {
+    const x = s * r * 2.16,
+      y = -0.37 * r;
+    cyl(cradle, edge, x, y, 0, r * 0.37, sleeve * 1.64, "z");
+    cyl(cradle, team, x, y, -0.17 * sleeve, r * 0.75, sleeve * 1.06, "z");
+    for (const z of [-0.68 * sleeve, 0.36 * sleeve]) cyl(cradle, steel, x, y, z, r * 0.81, r * 0.56, "z");
+    cyl(cradle, oil, x, y, 0.79 * sleeve, r * 0.59, r * 0.67, "z");
+    box(cradle, team, x * 0.8, y - r * 0.42, 0.79 * sleeve, r, r * 1.47, r * 0.62);
+  }
+  box(slide, team, 0, 1.65 * r, -5, r * 2.88, r * 0.58, 7);
+  box(slide, edge, 0, 2 * r, -5, r * 1.55, 0.37, 3.5);
+
+  // A pair of saddles keeps the upper recuperator fixed as the tube recoils.
+  for (const z of [1, 12]) {
+    for (const s of [-1, 1]) {
+      bar(cradle, steel, [s * 4.6, -0.6, z], [s * 1.3, 4.75, z], 0.62);
+    }
+    cyl(cradle, oil, 0, 4.75, z, 1.84, 1.28, "z");
+  }
+  cyl(cradle, team, 0, 4.75, 7, 1.51, 15, "z");
+  cyl(cradle, steel, 0, 4.75, 14.7, 1.58, 0.9, "z");
+  cyl(cradle, edge, 0, 4.75, 15.32, 0.91, 0.44, "z", 0.91, 8);
+  cyl(slide, edge, 0, 4.75, -0.5, 0.79, 15, "z");
+  box(slide, oil, 0, 4.34, -7.8, 2.64, 3, 1.4);
+
+  // Open side ports between the three plates of the brake.
+  cyl(slide, oil, 0, 0, length - 6.7, 2.25, 1.55, "z");
+  for (const z of [length - 5.8, length - 3, length - 0.4]) {
+    cyl(slide, steel, 0, 0, z, 2.99, 0.8, "z", 2.99, 12);
+    cyl(slide, black, 0, 0, z, 1.82, 0.83, "z");
+  }
+  for (const s of [-1, 1]) box(slide, steel, 0, s * 2.14, length - 3, 3.98, 1.09, 5.51);
+  ring(slide, edge, 0, 0, length, 1.94, 0.17, "z");
+  const flash = group(slide, 0, 0, length);
+  for (const sign of [-1, 0, 1]) {
+    const flame = new T.Mesh(
+      new T.OctahedronGeometry(1),
+      new T.MeshBasicMaterial({ color: sign ? 0xff9428 : 0xfff8ba }),
+    );
+    flame.scale.set(r * 1.48, r * 1.53, r * (sign ? 3 : 6));
+    flame.rotation.y = sign * 0.63;
+    flame.position.set(sign * 1.65 * r, 0, (sign ? 2 : 4.8) * r);
+    flash.add(flame);
+  }
+  for (const [parent, sets] of batches) {
+    sets.forEach((geometries, i) => {
+      if (!geometries.length) return;
+      parent.add(new T.Mesh(mergeGeometries(geometries), i ? paint : fixed));
+      for (const g of geometries) g.dispose();
+    });
+  }
+  batches.clear();
+
+  function update({
+    time = 0,
+    moving = false,
+    setupProgress = moving ? 0 : 1,
+    fire = 0,
+    aim = 0,
+    color = 0x3869a1,
+  }) {
+    paint.color.setHex(color);
+    turn.rotation.y = aim;
+    cradle.rotation.x = -0.41 - fire * 0.028;
+    slide.position.z = -fire * 5.2;
+    flash.visible = fire > 0.84;
+    flash.scale.setScalar(0.7 + 0.3 * Math.sin(time * 83));
+    for (const wheel of wheels) wheel.rotation.x = moving ? (time * 42) / R : 0;
+    for (const { arm, s } of arms) {
+      arm.rotation.order = "YXZ";
+      arm.rotation.y = -s * (0.033 + (0.54 - 0.033) * setupProgress);
+      arm.rotation.x = -0.025 + (0.025 - Math.asin((R - 0.68 * w) / trailLength)) * setupProgress;
+    }
+  }
+  update({});
+  return { root, update, muzzle: flash };
+}

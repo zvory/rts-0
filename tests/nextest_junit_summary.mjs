@@ -61,6 +61,8 @@ const total = testcases.reduce((sum, test) => sum + test.seconds, 0);
 console.log("Nextest JUnit timing summary:");
 console.log(`  source: ${path}`);
 console.log(`  testcases: ${testcases.length}`);
+const wall = Number.parseFloat(parseAttrs(xml.match(/<testsuites\b[^>]*>/)?.[0] || "").time);
+if (Number.isFinite(wall)) console.log(`  test execution wall time: ${formatSeconds(wall)}`);
 console.log(`  summed testcase time: ${formatSeconds(total)}`);
 console.log(`  slowest ${Math.min(limit, testcases.length)} testcases:`);
 for (const test of testcases.slice(0, limit)) {

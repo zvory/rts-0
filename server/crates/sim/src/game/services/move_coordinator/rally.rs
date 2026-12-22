@@ -41,7 +41,6 @@ pub(super) fn nearest_free_goal(
     };
     let occupied_unit_bodies =
         occupied_and_reserved_bodies(entities, teams, player, unit_id, fog, smokes);
-    let mut reachability = formation::FormationReachability::new(map, occ);
     let max_tile_x = map.width.checked_sub(1)?;
     let max_tile_y = map.height.checked_sub(1)?;
     let anchor = map.tile_of(rally.0, rally.1);
@@ -78,7 +77,7 @@ pub(super) fn nearest_free_goal(
                     .iter()
                     .copied()
                     .any(|body| unit_bodies_intersect(candidate_body, body))
-                    || !reachability.can_reach(&formation_unit, (tx, ty))
+                    || !occ.formation_can_reach(formation_unit.kind, formation_unit.pos, (tx, ty))
                 {
                     continue;
                 }

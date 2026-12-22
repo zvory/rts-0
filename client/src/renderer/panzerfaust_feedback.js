@@ -34,7 +34,8 @@ export function _drawPanzerfaustShots(state) {
         let muzzle = at;
         const experimental = attacker && this._experimentalRiflemanFrameStrip?.(attacker, context);
         const pool = attacker?.shotReveal || attacker?.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
-        const candidate = pool?.get?.(attacker?.id)?.strip;
+        const instance = pool?.get?.(attacker?.id);
+        const candidate = instance?.strip;
         if(candidate?.panzerfaustCardinalAnimation){
           const facing=Math.atan2(shot.toY-shot.fromY,shot.toX-shot.fromX),d=panzerfaustLocalDirection(candidate,{state:"idle",facing,weaponFacing:facing});
           muzzle=experimentalInfantryMuzzle(candidate,at,d*15+13,rigContainerScale(context),context?.occupiedTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx);
@@ -47,7 +48,7 @@ export function _drawPanzerfaustShots(state) {
         }
         // Freeze launch geometry, including the fallback when no shooter is visible.
         // Reproject for the current camera without following later shooter state.
-        launchOrigins.set(key, muzzle);
+        launchOrigins.set(key, instance?.launchMuzzle ?? muzzle);
       }
       const origin = uprightWorldPoint(this, { x: shot.fromX, y: shot.fromY }, launchOrigins.get(key));
       shot = { ...shot, fromX: origin.x, fromY: origin.y };

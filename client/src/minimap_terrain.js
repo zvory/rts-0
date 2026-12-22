@@ -8,8 +8,11 @@ const hash2 = (x, y) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
 };
 
+const CLIFF_FILL = 0x695544;
+const CLIFF_RIM = 0xb79570;
+
 export const minimapTerrainStyleSignature = () => [
-  COLORS.cliffTop, COLORS.water, COLORS.road, COLORS.roadAlt, COLORS.minimapRoadLine,
+  CLIFF_FILL, CLIFF_RIM, COLORS.water, COLORS.road, COLORS.roadAlt, COLORS.minimapRoadLine,
   COLORS.minimapSand, COLORS.minimapSandAlt,
   COLORS.field, COLORS.mud, COLORS.grass, COLORS.grassAlt,
   ...Object.values(TERRAIN_VARIANT_PALETTES).flatMap(({ base, alt }) => [base, alt]),
@@ -37,8 +40,11 @@ export function paintMinimapRoadMarkings(ctx, map, scale, worldToCanvas) {
   ctx.restore();
 }
 
-// Per-terrain fill matching the production world palette.
-export const minimapTerrainColor = (code, tx, ty) => {
+// Shared by the live minimap and generated map previews.
+export const minimapTerrainColor = (map, tx, ty) => {
+  const { terrain, width, height } = map;
+  const index = ty * width + tx;
+  const code = terrain[index];
   if (code === TERRAIN.DIRT_C) {
     return hash2(tx, ty) > 0.54 ? COLORS.minimapSandAlt : COLORS.minimapSand;
   }
@@ -48,7 +54,12 @@ export const minimapTerrainColor = (code, tx, ty) => {
     return hash2(frost ? Math.floor(tx / 4) : tx, frost ? Math.floor(ty / 4) : ty)
       > (frost ? 0.5 : 0.54) ? variant.alt : variant.base;
   }
-  if (code === TERRAIN.ROCK) return COLORS.cliffTop;
+  if (code === TERRAIN.ROCK) {
+    const onRim = tx === 0 || tx === width - 1 || ty === 0 || ty === height - 1
+      || terrain[index - 1] !== TERRAIN.ROCK || terrain[index + 1] !== TERRAIN.ROCK
+      || terrain[index - width] !== TERRAIN.ROCK || terrain[index + width] !== TERRAIN.ROCK;
+    return onRim ? CLIFF_RIM : CLIFF_FILL;
+  }
   if (code === TERRAIN.WATER) return COLORS.water;
   if (isRoadTerrain(code)) return hash2(tx, ty) > 0.6 ? COLORS.roadAlt : COLORS.road;
   const n = hash2(tx, ty);

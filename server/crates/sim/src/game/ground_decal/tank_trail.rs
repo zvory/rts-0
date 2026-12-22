@@ -3,9 +3,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use super::marks_on_visible_tiles;
+use super::PendingDiscovery;
 use crate::game::entity::EntityStore;
-use crate::game::fog::Fog;
 use crate::game::map::Map;
 use crate::protocol::TankTrailView;
 use crate::rules::leaves_tank_treads;
@@ -13,7 +12,9 @@ use crate::rules::leaves_tank_treads;
 mod checkpoint;
 mod geometry;
 
-use geometry::{contact_motion, shortest_angle_delta, TankTrailSpatialIndex, TrailBounds};
+type TileRange = (u32, u32, u32, u32);
+
+use geometry::{contact_motion, shortest_angle_delta, TrailBounds};
 
 const POSITION_QUANTUM_PX: f32 = 4.0;
 const HEADING_SCALE: f32 = i8::MAX as f32 / std::f32::consts::PI;
@@ -123,7 +124,7 @@ pub(super) struct TankTrailStore {
     next_id: u32,
     finalized: Vec<FinalizedTankTrail>,
     active_by_tank: BTreeMap<u32, ActiveTankTrail>,
-    spatial_index: TankTrailSpatialIndex,
+    pending: BTreeMap<u32, PendingDiscovery<TileRange>>,
 }
 
 impl Default for TankTrailStore {
@@ -138,7 +139,7 @@ impl TankTrailStore {
             next_id: 1,
             finalized: Vec::new(),
             active_by_tank: BTreeMap::new(),
-            spatial_index: TankTrailSpatialIndex::default(),
+            pending: BTreeMap::new(),
         }
     }
 
@@ -275,7 +276,6 @@ impl TankTrailStore {
         pending: PendingTankTrail,
         id: u32,
         created_revision: u32,
-        map: &Map,
     ) -> bool {
         if id == 0 || id != self.next_id || self.finalized.len() >= MAX_FINALIZED_TRAILS {
             return false;
@@ -290,10 +290,7 @@ impl TankTrailStore {
             bounds: pending.bounds,
             created_revision,
         };
-        self.spatial_index.ensure(&self.finalized, map);
-        self.spatial_index.add(&trail, map);
         self.finalized.push(trail);
-        self.spatial_index.indexed_len = self.finalized.len();
         self.next_id = next_id;
         true
     }
@@ -365,32 +362,34 @@ impl TankTrailStore {
     pub(super) fn newly_partially_visible(
         &mut self,
         player: u32,
-        fog: &Fog,
+        width: u32,
+        visible: &[bool],
         map: &Map,
-        known: &BTreeMap<u32, u32>,
+        known: Option<&BTreeMap<u32, u32>>,
     ) -> Vec<u32> {
-        self.spatial_index.ensure(&self.finalized, map);
-        let mut candidates = BTreeSet::new();
-        if let Some((width, visible)) = fog.visible_grid_for(player) {
-            let occupied = self
-                .spatial_index
-                .by_tile
-                .iter()
-                .map(|(&tile, ids)| (tile, ids.as_slice()));
-            candidates.extend(
-                marks_on_visible_tiles(width, visible, occupied)
-                    .filter(|id| !known.contains_key(id)),
-            );
-        }
         // Product-approved cosmetic exception: a disclosed historical chunk may expose nearby
         // hidden tread geometry, but never live entities or commands. The client still clips every
         // committed pixel to authoritative visible tiles. Admitting the immutable source geometry
         // on first contact lets that local clip expand with fog instead of waiting for the chunk's
         // whole swept AABB and reintroducing visible pop-in.
-        candidates
-            .into_iter()
-            .filter(|id| self.owner(*id) != Some(player))
-            .collect()
+        self.pending.entry(player).or_default().discover(
+            &self.finalized,
+            known,
+            |trail| {
+                if trail.owner == player {
+                    return None;
+                }
+                Some((trail.id, trail.bounds.tile_range(map)?))
+            },
+            |_, &(left, top, right, bottom)| {
+                (top..=bottom).any(|y| {
+                    (left..=right).any(|x| {
+                        x < width
+                            && visible.get(y as usize * width as usize + x as usize) == Some(&true)
+                    })
+                })
+            },
+        )
     }
 
     pub(super) fn valid_checkpoint_state(

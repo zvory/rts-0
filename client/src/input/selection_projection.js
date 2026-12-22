@@ -1,3 +1,4 @@
+import { projectModelClick } from "./model_click.js";
 import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH, directionalInfantryGroundOffset, infantrySpriteTuning, infantryTrenchHeading, infantryTrenchPoseTuning, infantryTrenchScaleRatio } from "../config.js";
 import { KIND, isBuilding, isResource, isUnit } from "../protocol.js";
 import { clickGeometry } from "./click_geometry.js";
@@ -150,6 +151,13 @@ export function projectSelectionProxy(proxy, projection) {
 
   const screenPolygon = projectFootprint(proxy.footprint, proxy.anchor, projection);
   if (!screenPolygon) return null;
+  if (proxy.modelOutline) {
+    const click = projectModelClick(proxy, projection);
+    return Object.freeze({
+      proxy, anchor, screenPolygon, minScreenRadiusCssPx: proxy.minScreenRadiusCssPx,
+      screenClickPolygon: null, screenDirectClickPolygon: null, ...click,
+    });
+  }
   const clickFootprint = proxy.clickFootprint || proxy.footprint;
   const directFootprint = proxy.directClickFootprint || proxy.footprint;
   const screenClickPolygon = clickFootprint === proxy.footprint ? screenPolygon
@@ -291,8 +299,8 @@ export function groundCoverageForScreenRect(scene, rect) {
 
 function screenPointHitsProjectedProxy(point, projected) {
   return !!projected.screenClickPolygon && (
-    Math.hypot(point.x - projected.anchor.x, point.y - projected.anchor.y)
-      <= projected.clickMinScreenRadiusCssPx
+    (projected.clickMinScreenRadiusCssPx > 0 && Math.hypot(point.x - projected.anchor.x, point.y - projected.anchor.y)
+      <= projected.clickMinScreenRadiusCssPx)
     || pointInPolygon(point, projected.screenClickPolygon)
   );
 }
@@ -302,7 +310,7 @@ function distanceToDirectHitArea(point, projected) {
   // A depth-clipped expanded polygon cannot manufacture an anchor-only hit.
   if (!polygon) return Number.POSITIVE_INFINITY;
   const radius = projected.directClickMinScreenRadiusCssPx;
-  let distance = Math.max(0, Math.hypot(point.x - projected.anchor.x, point.y - projected.anchor.y) - radius);
+  let distance = radius > 0 ? Math.max(0, Math.hypot(point.x - projected.anchor.x, point.y - projected.anchor.y) - radius) : Infinity;
   if (distance === 0 || pointInPolygon(point, polygon)) return 0;
   for (let i = 0; i < polygon.length; i += 1) {
     const a = polygon[i], b = polygon[(i + 1) % polygon.length];

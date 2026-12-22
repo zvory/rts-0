@@ -1,12 +1,11 @@
 use rts_rules::math::GameplayMath as _;
-use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::config;
 use crate::game::map::Map;
 
-use super::{FinalizedTankTrail, TankTrailPose};
+use super::TankTrailPose;
 
 const TRACK_HALF_LENGTH_PX: f32 = 25.0;
 const TRACK_HALF_WIDTH_PX: f32 = 16.0;
@@ -97,35 +96,5 @@ impl TrailBounds {
             u32::try_from(max_tx).ok()?,
             u32::try_from(max_ty).ok()?,
         ))
-    }
-}
-
-#[derive(Debug, Clone, Default)]
-pub(super) struct TankTrailSpatialIndex {
-    pub(super) by_tile: BTreeMap<(u32, u32), Vec<u32>>,
-    pub(super) indexed_len: usize,
-}
-
-impl TankTrailSpatialIndex {
-    pub(super) fn ensure(&mut self, trails: &[FinalizedTankTrail], map: &Map) {
-        if self.indexed_len == trails.len() {
-            return;
-        }
-        self.by_tile.clear();
-        for trail in trails {
-            self.add(trail, map);
-        }
-        self.indexed_len = trails.len();
-    }
-
-    pub(super) fn add(&mut self, trail: &FinalizedTankTrail, map: &Map) {
-        let Some((min_tx, min_ty, max_tx, max_ty)) = trail.bounds.tile_range(map) else {
-            return;
-        };
-        for ty in min_ty..=max_ty {
-            for tx in min_tx..=max_tx {
-                self.by_tile.entry((tx, ty)).or_default().push(trail.id);
-            }
-        }
     }
 }

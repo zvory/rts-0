@@ -137,3 +137,28 @@ for(const missing of strips){
  assert.equal(route.call(incomplete,south),null);
 }
 console.log('Sixteen-direction Panzerfaust: 192 source cells, unclipped layers, four-page readiness and reviewed hashes passed');
+
+// Both Lab loadouts share the original Panzerfaust body scale.
+const { INFANTRY_MODEL_WORLD_PX_PER_METER } = await import('../client/src/renderer/rigs/infantry_visual_scale.js');
+const { renderFrameStripUnit } = await import('../client/src/renderer/rigs/frame_strip_runtime.js');
+assert.equal(INFANTRY_MODEL_WORLD_PX_PER_METER, 21.5 / 1.15);
+const labRenderer = {
+  _experimentalGraphicsEnabled: true,
+  _panzerfaust3dExperiment: {render: () => 'launcher'},
+  _rifleman3dExperiment: {render: () => 'rifle'},
+};
+const draw = (kind, panzerfaustLoaded, options = {}) => renderFrameStripUnit(
+  labRenderer, {kind, panzerfaustLoaded}, strips[0], {}, {poolName:'units', layerName:'units', ...options},
+);
+assert.equal(draw('panzerfaust', true), 'launcher');
+assert.equal(draw('panzerfaust', false), 'launcher');
+assert.equal(draw('rifleman', false), 'rifle');
+assert.equal(draw('panzerfaust', true, {silhouetteShadow:true}), null);
+const trench = {renderContext:{occupiedTrench:true}};
+assert.equal(draw('panzerfaust', true, trench), 'launcher');
+assert.equal(draw('panzerfaust', false, trench), 'launcher');
+assert.equal(draw('rifleman', true, trench), 'launcher');
+assert.equal(draw('machine_gunner', false, trench), 'rifle');
+assert.equal(draw('machine_gunner', false, {...trench, silhouetteShadow:true}), null);
+labRenderer._experimentalGraphicsEnabled = false;
+assert.equal(draw('panzerfaust', true), null);

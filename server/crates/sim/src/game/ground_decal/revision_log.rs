@@ -65,31 +65,6 @@ impl<'de> Deserialize<'de> for GroundDecalRevisionEntry {
 pub(super) struct GroundDecalRevisionLog(Vec<GroundDecalRevisionEntry>);
 
 impl GroundDecalRevisionLog {
-    pub(super) fn revisions_matching(
-        &self,
-        mut include: impl FnMut(&GroundDecalRevisionEntry) -> bool,
-    ) -> Vec<u32> {
-        self.0
-            .iter()
-            .enumerate()
-            .filter(|(_, entry)| include(entry))
-            .filter_map(|(index, _)| u32::try_from(index).ok()?.checked_add(1))
-            .collect()
-    }
-
-    pub(super) fn revisions_at_tick(
-        &self,
-        tick: u32,
-        mut include: impl FnMut(&GroundDecalRevisionEntry) -> bool,
-    ) -> Vec<u32> {
-        self.0
-            .iter()
-            .enumerate()
-            .filter(|(_, entry)| entry.tick() == tick && include(entry))
-            .filter_map(|(index, _)| u32::try_from(index).ok()?.checked_add(1))
-            .collect()
-    }
-
     pub(super) fn record(
         &mut self,
         current_revision: u32,
@@ -221,27 +196,7 @@ impl GroundDecalStore {
         players: &[u32],
         max_revisions: usize,
     ) -> (u32, u32, Vec<GroundDecalView>, Vec<TankTrailView>) {
-        let revision = self.revision_for_players(players);
-        let player_set = players.iter().copied().collect::<BTreeSet<_>>();
-        let include = |entry: &GroundDecalRevisionEntry| match entry {
-            GroundDecalRevisionEntry::Discovered { player, .. }
-            | GroundDecalRevisionEntry::TrailDiscovered { player, .. } => {
-                player_set.contains(player)
-            }
-            GroundDecalRevisionEntry::TrailCreated { id, .. } => self
-                .tank_trails
-                .owner(*id)
-                .is_some_and(|owner| player_set.contains(&owner)),
-            _ => false,
-        };
-        let all_revisions = self.revision_log.revisions_matching(include);
-        let current_revisions = self
-            .revision_log
-            .revisions_at_tick(self.current_tick, include);
-        let after_revision =
-            current_delta_after(revision, &all_revisions, &current_revisions, max_revisions);
-        let (_, decals, trails) = self.views_for_players_after(players, after_revision);
-        (revision, after_revision, decals, trails)
+        self.recent_views(Some(players), max_revisions)
     }
 
     pub(crate) fn full_world_views_after(
@@ -263,22 +218,67 @@ impl GroundDecalStore {
         &self,
         max_revisions: usize,
     ) -> (u32, u32, Vec<GroundDecalView>, Vec<TankTrailView>) {
-        let revision = self.revision;
-        let include = |entry: &GroundDecalRevisionEntry| {
-            matches!(
-                entry,
-                GroundDecalRevisionEntry::Created { .. }
-                    | GroundDecalRevisionEntry::TrailCreated { .. }
-            )
-        };
-        let all_revisions = self.revision_log.revisions_matching(include);
-        let current_revisions = self
-            .revision_log
-            .revisions_at_tick(self.current_tick, include);
-        let after_revision =
-            current_delta_after(revision, &all_revisions, &current_revisions, max_revisions);
-        let (_, decals, trails) = self.full_world_views_after(after_revision);
-        (revision, after_revision, decals, trails)
+        self.recent_views(None, max_revisions)
+    }
+
+    /// The log is ordered by tick and revision. Read back to the previous entitled
+    /// revision, skipping hidden gaps. A union view can receive several discoveries
+    /// of one mark, so apply the revision cap before deduplicating and sorting IDs.
+    fn recent_views(
+        &self,
+        players: Option<&[u32]>,
+        max_revisions: usize,
+    ) -> (u32, u32, Vec<GroundDecalView>, Vec<TankTrailView>) {
+        use GroundDecalRevisionEntry::*;
+        let mut revision = if players.is_none() { self.revision } else { 0 };
+        let mut after = 0;
+        let mut retained = 0;
+        let mut decals = BTreeSet::new();
+        let mut trails = BTreeSet::new();
+        for (index, entry) in self.revision_log.0.iter().enumerate().rev() {
+            let entitled = match (players, entry) {
+                (None, Created { .. } | TrailCreated { .. }) => true,
+                (Some(ids), Discovered { player, .. } | TrailDiscovered { player, .. }) => {
+                    ids.contains(player)
+                }
+                (Some(ids), TrailCreated { id, .. }) => self
+                    .tank_trails
+                    .owner(*id)
+                    .is_some_and(|owner| ids.contains(&owner)),
+                _ => false,
+            };
+            if !entitled {
+                continue;
+            }
+            // The append path and checkpoint validation bound the log to u32::MAX.
+            let cursor = (index + 1) as u32;
+            revision = revision.max(cursor);
+            if entry.tick() != self.current_tick || retained == max_revisions {
+                after = if retained == 0 { revision } else { cursor };
+                break;
+            }
+            retained += 1;
+            match *entry {
+                Created { id, .. } | Discovered { id, .. } => {
+                    decals.insert(id);
+                }
+                TrailCreated { id, .. } | TrailDiscovered { id, .. } => {
+                    trails.insert(id);
+                }
+            }
+        }
+        (
+            revision,
+            after,
+            decals
+                .into_iter()
+                .filter_map(|id| decal_for_id(&self.decals, id).map(GroundDecal::to_view))
+                .collect(),
+            trails
+                .into_iter()
+                .filter_map(|id| self.tank_trails.view(id))
+                .collect(),
+        )
     }
 
     pub(super) fn record_revision(&mut self, entry: GroundDecalRevisionEntry) -> Option<u32> {
@@ -286,35 +286,6 @@ impl GroundDecalStore {
         self.revision = next;
         Some(next)
     }
-}
-
-fn current_delta_after(
-    revision: u32,
-    all_revisions: &[u32],
-    current_revisions: &[u32],
-    max_revisions: usize,
-) -> u32 {
-    if current_revisions.is_empty() || max_revisions == 0 {
-        return revision;
-    }
-    let retained = current_revisions.len().min(max_revisions);
-    let first_retained = current_revisions[current_revisions.len() - retained];
-    all_revisions
-        .iter()
-        .copied()
-        .filter(|candidate| *candidate < first_retained)
-        .max()
-        .unwrap_or(0)
-}
-
-#[cfg(test)]
-pub(super) fn current_delta_after_for_test(
-    revision: u32,
-    all_revisions: &[u32],
-    current_revisions: &[u32],
-    max_revisions: usize,
-) -> u32 {
-    current_delta_after(revision, all_revisions, current_revisions, max_revisions)
 }
 
 #[cfg(test)]

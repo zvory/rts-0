@@ -11,30 +11,76 @@ use rts_rules::math::GameplayMath as _;
 
 mod pump_jack;
 
-fn pump_jack_has_completed_friendly_mining_anchor(
-    entities: &EntityStore,
-    teams: &TeamRelations,
-    owner: u32,
-    node: u32,
-) -> bool {
-    world_query::resource_has_completed_friendly_mining_anchor(entities, teams, owner, node)
+/// Short-lived candidates for one extractor pass or one snapshot. Positions and
+/// anchor membership are fixed within a pass. Deposits can run out mid-pass,
+/// so always check remaining resources on the live node before selecting it.
+#[derive(Default)]
+pub(crate) struct ExtractorSites {
+    anchors: Vec<u32>,
+    nodes: Vec<(u32, EntityKind, f32, f32)>,
 }
 
-pub(crate) fn pump_jack_is_active(
-    entities: &EntityStore,
-    teams: &TeamRelations,
-    pump_id: u32,
-) -> bool {
-    let Some(pump) = entities.get(pump_id) else {
-        return false;
-    };
-    if !pump.kind.is_resource_extractor() || pump.hp == 0 || pump.under_construction() {
-        return false;
+impl ExtractorSites {
+    pub(crate) fn collect(entities: &EntityStore) -> Self {
+        let mut sites = Self::default();
+        for e in entities.iter() {
+            if e.is_node() && e.remaining().unwrap_or(0) > 0 {
+                sites.nodes.push((e.id, e.kind, e.pos_x(), e.pos_y()));
+            } else if world_query::completed_mining_anchor(e) {
+                sites.anchors.push(e.id);
+            }
+        }
+        sites
     }
-    let Some(node) = pump_jack::resource_node(entities, pump_id) else {
-        return false;
-    };
-    pump_jack_has_completed_friendly_mining_anchor(entities, teams, pump.owner, node)
+
+    fn resource_node(&self, entities: &EntityStore, pump_id: u32) -> Option<u32> {
+        const EPS_PX: f32 = 0.001;
+        let pump = entities.get(pump_id)?;
+        let kind = pump.kind.extracted_resource_kind()?;
+        // EntityStore iteration preserves the lowest-id tie break.
+        self.nodes.iter().find_map(|&(id, k, x, y)| {
+            (k == kind
+                && (x - pump.pos_x()).abs() <= EPS_PX
+                && (y - pump.pos_y()).abs() <= EPS_PX
+                && entities.get(id)?.remaining().unwrap_or(0) > 0)
+                .then_some(id)
+        })
+    }
+
+    fn supported(
+        &self,
+        entities: &EntityStore,
+        teams: &TeamRelations,
+        owner: u32,
+        node: u32,
+    ) -> bool {
+        let Some(resource) = entities.get(node) else {
+            return false;
+        };
+        self.anchors
+            .iter()
+            .filter_map(|&id| entities.get(id))
+            .any(|anchor| {
+                teams.same_team_or_same_owner(owner, anchor.owner)
+                    && world_query::within_mining_range(anchor, resource)
+            })
+    }
+
+    pub(crate) fn active(
+        &self,
+        entities: &EntityStore,
+        teams: &TeamRelations,
+        pump_id: u32,
+    ) -> bool {
+        let Some(pump) = entities.get(pump_id) else {
+            return false;
+        };
+        pump.hp > 0
+            && !pump.under_construction()
+            && self
+                .resource_node(entities, pump_id)
+                .is_some_and(|node| self.supported(entities, teams, pump.owner, node))
+    }
 }
 
 const SCATTER_RESOURCE_RANGE_TILES: f32 = 10.0;

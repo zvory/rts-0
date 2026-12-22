@@ -164,15 +164,6 @@ pub fn resource_cost(kind: EntityKind) -> ResourceCost {
     ResourceCost::new(steel, oil)
 }
 
-/// Cost of a production queue item. Legacy depot Steel Mine jobs were free.
-pub fn production_resource_cost(kind: EntityKind) -> ResourceCost {
-    if kind == EntityKind::SteelMine {
-        ResourceCost::new(0, 0)
-    } else {
-        resource_cost(kind)
-    }
-}
-
 /// Cost of a unit or building kind as `(steel, oil)`. Returns `(0, 0)` for unknown kinds.
 pub fn cost(kind: EntityKind) -> (u32, u32) {
     if let Some(s) = defs::unit_def(kind).map(|d| d.stats) {

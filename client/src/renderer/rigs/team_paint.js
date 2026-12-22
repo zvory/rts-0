@@ -5,12 +5,14 @@ import { hexToInt } from "../shared.js";
 const PALETTES = new WeakMap();
 
 /** Composite a fixed-color layer and a shaded paint layer with ordinary source-over alpha. */
-export function composeTeamPaintRgba(base, paint, teamColor, output = new Uint8ClampedArray(base.length)) {
+export function composeTeamPaintRgba(base, paint, teamColor, output = new Uint8ClampedArray(base.length), paintBrightness = 1) {
   if (base.length !== paint.length || output.length !== base.length || base.length % 4) {
     throw new Error("Team paint layers must have identical RGBA dimensions");
   }
   const color = hexToInt(teamColor);
-  const tintR = ((color >> 16) & 255) / 255, tintG = ((color >> 8) & 255) / 255, tintB = (color & 255) / 255;
+  const tintR = ((color >> 16) & 255) / 255 * paintBrightness;
+  const tintG = ((color >> 8) & 255) / 255 * paintBrightness;
+  const tintB = (color & 255) / 255 * paintBrightness;
   for (let i = 0; i < base.length; i += 4) {
     const paintAlpha = paint[i + 3];
     if (paintAlpha === 0) {
@@ -75,7 +77,7 @@ export async function loadTeamPaintTexture(pixi, strip, adjustment) {
         const key = hexToInt(color) & 0xffffff;
         if (!colors.has(key)) {
           const pixels = new Uint8ClampedArray(neutral.data);
-          composeTeamPaintRgba(fixed, paint, key, pixels.subarray(0, fixed.length));
+          composeTeamPaintRgba(fixed, paint, key, pixels.subarray(0, fixed.length), strip.teamPaint.brightnessMultiplier);
           colors.set(key, createTexture(pixels));
         }
         return colors.get(key);
@@ -130,7 +132,10 @@ async function loadSeparatedTeamPaintTexture(pixi, strip, adjustment) {
     colors,
     get(color) {
       const key = hexToInt(color) & 0xffffff;
-      if (!colors.has(key)) colors.set(key, createTexture(composeTeamPaintRgba(fixed, paint, key)));
+      if (!colors.has(key)) {
+        const pixels = composeTeamPaintRgba(fixed, paint, key, undefined, strip.teamPaint.brightnessMultiplier);
+        colors.set(key, createTexture(pixels));
+      }
       return colors.get(key);
     },
   });

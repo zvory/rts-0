@@ -283,6 +283,7 @@ impl Game {
         // entity store, player economy, and the event buckets, so it can mutate resources and
         // entities together without locks.
         let active_vision_players = self.alive_players().into_iter().collect::<BTreeSet<_>>();
+        let (pathing, occupancy_cache) = self.derived.tick_caches();
         let final_spatial = systems::run_tick(
             &self.state.map,
             &mut self.state.entities,
@@ -290,7 +291,8 @@ impl Game {
             &active_vision_players,
             &self.state.fog,
             &self.state.building_memory,
-            self.derived.pathing_mut(),
+            pathing,
+            occupancy_cache,
             &mut self.state.rng,
             &mut self.state.lingering_sight,
             &mut self.state.firing_reveals,

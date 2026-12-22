@@ -39,6 +39,7 @@ fn derived_state_wipe_rebuild_preserves_pathing_state_and_snapshots() {
         wiped.pathing_cache_len_for_test(),
         "paired games should warm the same cache entries before the wipe"
     );
+    assert_eq!(baseline.derived.tick_caches().1.rebuild_count, 1);
     let baseline_pathing_config = baseline.pathing_config_for_test();
     assert_eq!(
         baseline_pathing_config,
@@ -56,6 +57,7 @@ fn derived_state_wipe_rebuild_preserves_pathing_state_and_snapshots() {
     );
 
     wiped.clear_and_rebuild_derived_state_for_test();
+    assert_eq!(wiped.derived.tick_caches().1.rebuild_count, 0);
     assert_eq!(
         wiped.pathing_cache_len_for_test(),
         0,
@@ -75,6 +77,9 @@ fn derived_state_wipe_rebuild_preserves_pathing_state_and_snapshots() {
             &format!("post-wipe selected path tick {tick}"),
         );
     }
+
+    assert_eq!(baseline.derived.tick_caches().1.rebuild_count, 1);
+    assert_eq!(wiped.derived.tick_caches().1.rebuild_count, 1);
 
     enqueue_pair(
         &mut baseline,

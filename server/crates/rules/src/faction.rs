@@ -414,7 +414,6 @@ const DEFAULT_WORKER_BUILDABLES: &[EntityKind] = &[
     EntityKind::Steelworks,
     EntityKind::TankTrap,
     EntityKind::BarbedWire,
-    EntityKind::SteelMine,
 ];
 
 const ARTILLERY_ABILITY_CARRIERS: &[EntityKind] = &[EntityKind::Artillery];
