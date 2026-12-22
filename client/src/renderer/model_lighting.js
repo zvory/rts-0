@@ -7,7 +7,8 @@ const groundScale = Math.sin(MODEL_CAMERA_ELEVATION);
 // Leave room for the tank barrel at peak recoil (~53 px reach, 36 px high)
 // plus filtering on either side of the ground anchor.
 export const VEHICLE_TILE_SPAN = 192;
-// Longer shadows need the world mask or they can land on another unit's tile.
+// Only vehicle self-shading uses the atlas shadow map. Limit the reach so
+// neighboring tiles cannot shade each other. Ground casts always use the world mask.
 export function fitsModelShadow(mapSun) {
   const { directionX, directionY, slope } = shadowSunModel(mapSun ?? DEFAULT_MAP_SUN);
   return Math.max(Math.abs(directionX), Math.abs(directionY)) <= 1.05 * slope;

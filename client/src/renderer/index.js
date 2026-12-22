@@ -782,6 +782,7 @@ export class Renderer {
         }
       }
     });
+    this._drawSafely("modelShadows", () => this._projectedUnitShadows?.flushModelShadows());
     time("renderer.forestUnitOutlines", () => {
       this._drawSafely(
         "forestUnitOutlines",

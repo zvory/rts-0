@@ -113,7 +113,6 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         clip,
         t / action.getClip().duration,
       );
-      atlas.push(human, entity.kind, instance, entrenched);
       const anchor = infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
       instance.container.rotation = 0;
@@ -126,6 +125,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       // Register the stance to the selection oval, retaining the jog's vertical bounce.
       let bottom = -Infinity;
       for (const shoe of shoes) {
+        shoe.updateWorldMatrix(true, false);
         for (const z of [-0.106, 0.21]) {
           sole.set(0, -0.082, z).applyMatrix4(shoe.matrixWorld).project(camera);
           bottom = Math.max(bottom, (1 - sole.y) / 2);
@@ -133,6 +133,11 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       }
       const base = entrenched ? trenchBase : moving ? (1 - ground.y) / 2 + 0.057 : bottom;
       instance.sprite.anchor.set(0.5, base);
+      const scale = INFANTRY_MODEL_WORLD_PX_PER_METER * instance.container.scale.x;
+      const groundBase = entrenched ? trenchBase : (1 - ground.y) / 2;
+      const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
+        anchor.x, anchor.y + (groundBase - base) * span * scale, scale, entrenched ? soilY : 0);
+      atlas.push(human, entity.kind, instance, entrenched, shadow);
       (kit && (windup || launch) ? kit.tip : muzzle).getWorldPosition(tip).project(camera);
       const unit = SIZE * worldScale * instance.container.scale.x;
       instance.muzzle = { x: anchor.x + (tip.x * unit) / 2, y: anchor.y + ((1 - tip.y) / 2 - base) * unit };
@@ -190,6 +195,10 @@ async function loadModel(name, panzerfaust = false) {
   const resources = new Set();
   human.traverse((o) => {
     if (!o.isMesh) return;
+    o.castShadow = !o.material.transparent && !o.material.isMeshBasicMaterial;
+    for (let parent = o; parent; parent = parent.parent) {
+      if (parent.name === "MuzzleFire") o.castShadow = false;
+    }
     resources.add(o.geometry);
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) resources.add(m);
   });
