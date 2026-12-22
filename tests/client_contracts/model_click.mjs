@@ -56,7 +56,12 @@ for (const zoom of [0.2, 1, 4]) {
   const scale = zoom / foot.depth;
   assert.ok(Math.abs(q.screenDirectClickPolygon[0].y - (foot.y - 30 * scale)) < 1e-6);
   const margin = q.screenDirectClickPolygon[0].y - q.screenClickPolygon[0].y;
-  assert.ok(margin >= 3 - 1e-6 && margin <= 6 + 1e-6);
+  const width = 37 * scale; // 7 left of center, 30 right to the gun tip
+  assert.ok(Math.abs(margin - Math.max(3, width * 0.1)) < 1e-6);
+  const narrow = posed(pose(Math.PI / 2)).proxies[0];
+  const side = projectSelectionProxy(narrow, scene.projection);
+  const sideMargin = side.screenClickPolygon[2].x - side.screenDirectClickPolygon[2].x;
+  assert.ok(Math.abs(sideMargin - Math.max(3, 14 * scale * 0.1)) < 1e-6);
 }
 const upright = pose(Math.PI / 2);
 const neighbor = [...upright];

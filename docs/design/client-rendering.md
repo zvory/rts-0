@@ -369,12 +369,16 @@ acknowledgement. Each unit id maps to the billboard foot x/y, world span, normal
 and four min/max pairs for tile x, y, x+y and x−y. The atlas caches extreme vertices along
 26 local directions for each rigid batch. Each pose projects these samples through the actual
 visible part and instance transforms before tile packing. It excludes transparent effects,
-basic-material flashes, shadows and samples below trench soil. The resulting convex octagon
+basic-material flashes, shadows and samples below trench soil. Builders mark entire attachment
+groups with `userData.excludeFromPicking` before batching. The tank turret (including its gun)
+and command car antenna whips still render and cast shadows but contribute to neither outline.
+The resulting convex octagon
 can bridge small gaps between limbs or between a gun and its chassis.
 
 Only an already admitted unit in that exact frame can receive an outline. The app projects
 it upright with the presented foot depth. The direct polygon follows the outline. The outer
-polygon offsets each edge by two world pixels clamped to 3–6 CSS pixels. Neither adds a ground
+polygon offsets each edge by 10% of the direct outline’s projected horizontal width, with
+a minimum of 3 CSS pixels for distant units. Neither adds a ground
 anchor circle. These polygons supersede sprite tolerances for point picking only. Missing
 models and sprites use the existing fallback below.
 

@@ -4,6 +4,8 @@ import { DEFAULT_MAP_SUN } from "../../client/src/config.js";
 
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { build as buildTank } from "../../client/src/renderer/kj_tank.js";
+import { build as buildCommandCar } from "../../client/src/renderer/kj_command_car.js";
 import { ModelAtlas, atlasSide } from "../../client/src/renderer/model_atlas.js";
 
 assert.equal(atlasSide(320, 4096), 12);
@@ -110,6 +112,25 @@ try {
   assert.deepEqual(poses, [[1,2,3], [0,0,0], [4,5,6], [0,0,0], [7,2,3]],
     "only visible casters use the current pose before tile offsets, including nested instances");
   atlas.flush();
+  // The rendered attachments move independently of the selectable body.
+  for (const [kind, build, count] of [["tank", buildTank, 1], ["command_car", buildCommandCar, 2]]) {
+    const model = build(T, kind);
+    model.update({});
+    const attachments = [];
+    model.root.traverse(part => {
+      if (part.userData.excludeFromPicking) attachments.push(part);
+    });
+    assert.equal(attachments.length, count);
+    if (kind === "tank") assert.equal(model.muzzle.parent.parent, attachments[0]);
+    const before = { sprite: {} }, after = { sprite: {} };
+    atlas.push(model.root, kind, before);
+    assert.ok(before.modelBounds.every(Number.isFinite));
+    if (kind === "tank") model.update({ aim: Math.PI / 2 });
+    else for (const whip of attachments) whip.position.y += 10;
+    atlas.push(model.root, kind, after);
+    assert.deepEqual(after.modelBounds, before.modelBounds, kind + " click area follows the body");
+    atlas.flush();
+  }
   atlas.destroy();
   assert.equal(scene.children.length, 0);
   assert.ok(sheets.every(sheet => sheet.destroyed));
