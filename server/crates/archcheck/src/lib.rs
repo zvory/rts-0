@@ -35,8 +35,7 @@ const SERVICE_ROLES: &[(&str, ServiceRole)] = &[
     ("combat", ServiceRole::TickSystem),
     ("commands", ServiceRole::CommandAdapter),
     ("construction", ServiceRole::TickSystem),
-    // Entity-only executor for researched, one-for-one Disciple training plans.
-    ("dao_training", ServiceRole::MutationHelper),
+    ("adepts", ServiceRole::MutationHelper),
     ("death", ServiceRole::TickSystem),
     ("economy", ServiceRole::TickSystem),
     ("entrenchment", ServiceRole::TickSystem),
@@ -57,8 +56,6 @@ const SERVICE_ROLES: &[(&str, ServiceRole)] = &[
     ("spatial", ServiceRole::QueryIndex),
     ("standability", ServiceRole::QueryIndex),
     ("supply", ServiceRole::TickSystem),
-    // Narrow entity-owned admission/winner executor shared by commands and production.
-    ("tournament", ServiceRole::MutationHelper),
     ("world_query", ServiceRole::QueryIndex),
 ];
 
@@ -68,8 +65,6 @@ const ROLE_EDGE_ALLOWLIST: &[(&str, &str)] = &[
     ("ability_orders", "commands"),
     // Ability execution may delegate movement/path staging through the coordinator boundary.
     ("ability_orders", "move_coordinator"),
-    // Admission queries legal perimeter approaches through the shared spawn/standability seam.
-    ("tournament", "move_coordinator"),
     // Combat uses movement's shared facing helpers while combat policy is being split out.
     ("combat", "movement"),
     // Residual command/order adapter edges into tick systems. Keep these explicit so adding another
@@ -143,13 +138,11 @@ const ALLOWED_SERVICE_IMPORTS: &[(&str, &[&str])] = &[
             "shop_items",
             "spatial",
             "standability",
-            "tournament",
-            "dao_training",
             "world_query",
         ],
     ),
     ("construction", &["occupancy", "standability"]),
-    ("death", &["shop_items"]),
+    ("death", &["adepts", "shop_items"]),
     (
         "economy",
         &[
@@ -203,12 +196,10 @@ const ALLOWED_SERVICE_IMPORTS: &[(&str, &[&str])] = &[
             "pathing",
             "scout_plane",
             "standability",
-            "tournament",
-            "dao_training",
         ],
     ),
     ("standability", &["geometry", "occupancy", "spatial"]),
-    ("tournament", &["move_coordinator", "dao_training"]),
+    ("adepts", &["occupancy", "standability"]),
     ("world_query", &["spatial"]),
 ];
 

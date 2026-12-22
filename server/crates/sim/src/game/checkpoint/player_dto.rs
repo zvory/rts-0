@@ -49,6 +49,19 @@ pub(super) struct ScoreStateV1 {
 }
 
 impl PlayerStateV1 {
+    pub(super) fn validate_respawn(&self, tick: u32) -> Result<(), super::CheckpointPayloadError> {
+        if self
+            .adept_respawn
+            .as_ref()
+            .is_some_and(|r| !r.valid_at(tick))
+        {
+            return Err(super::CheckpointPayloadError::InvalidValue {
+                field: "players.adeptRespawn",
+            });
+        }
+        Ok(())
+    }
+
     pub(super) fn resource_income_history_len(&self) -> usize {
         self.score.resource_income_history.len()
     }

@@ -119,14 +119,15 @@ pub(crate) fn death_system(
                     if player.faction_id == crate::rules::faction::CULTIVATORS_FACTION_ID {
                         let pending = super::adepts::Respawn::after_death(unit, tick);
                         let rank = if unit.dao_master { "Master" } else { "Adept" };
-                        super::commands::notice(
-                            events,
-                            player.id,
-                            &format!(
+                        events.entry(player.id).or_default().push(Event::Notice {
+                            msg: format!(
                                 "{rank} returns at the oldest Nexus in {}s",
                                 pending.seconds_left(tick)
                             ),
-                        );
+                            x: None,
+                            y: None,
+                            severity: crate::protocol::NoticeSeverity::Info,
+                        });
                         player.adept_respawn = Some(pending);
                     }
                 }

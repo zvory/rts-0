@@ -4,7 +4,6 @@ use crate::config;
 use crate::game::{
     entity::{Entity, EntityKind, EntityStore},
     map::Map,
-    PlayerState,
 };
 use rand::Rng;
 use serde::{Deserialize, Serialize};
@@ -61,84 +60,67 @@ fn wait_ticks(tick: u32) -> u32 {
     (base * (100_000 + bonus.min(50_000))).div_ceil(200_000)
 }
 
-pub(in crate::game) fn spawn_due(
+pub(in crate::game) fn plan_spawn(
     map: &Map,
-    entities: &mut EntityStore,
-    players: &mut [PlayerState],
+    entities: &EntityStore,
+    owner: u32,
+    energy: u32,
+    pending: Option<&Respawn>,
     tick: u32,
     rng: &mut impl Rng,
-) {
-    let mut occupancy = None;
-    for player in players {
-        if player.faction_id != crate::rules::faction::CULTIVATORS_FACTION_ID {
-            continue;
-        }
-        let pending = player.adept_respawn.as_ref();
-        if pending.map_or(player.cosmic_energy < UNLOCK_ENERGY, |r| {
-            tick < r.ready_tick
-        }) {
-            continue;
-        }
-        if entities
-            .iter()
-            .any(|e| e.owner == player.id && e.kind.dao().is_some() && e.hp > 0)
-        {
-            continue;
-        }
-        let anchor = if pending.is_some() {
-            crate::rules::faction::CULTIVATORS_NEXUS
-        } else {
-            EntityKind::Portal
-        };
-        let mut sites: Vec<_> = entities
-            .iter()
-            .filter(|e| {
-                e.owner == player.id && e.kind == anchor && e.hp > 0 && !e.under_construction()
-            })
-            .map(|e| e.id)
-            .collect();
-        if sites.is_empty() {
-            continue;
-        }
-        sites.sort_unstable();
-        let (site, kind) = if let Some(r) = pending {
-            if r.kind.dao().is_none() {
-                continue;
-            }
-            (sites[0], r.kind)
-        } else {
-            let kinds = [
-                EntityKind::WindAdept,
-                EntityKind::WarAdept,
-                EntityKind::MagicAdept,
-            ];
-            (
-                sites[rng.gen_range(0..sites.len() as u32) as usize],
-                kinds[rng.gen_range(0..3u32) as usize],
-            )
-        };
-        let Some(building) = entities.get(site) else {
-            continue;
-        };
-        let Some(mut unit) = Entity::new_unit(player.id, kind, 0., 0.) else {
-            continue;
-        };
-        if let Some(r) = pending {
-            unit.insight = r.insight.min(config::DISCIPLE_EVOLVED_INSIGHT_CAP);
-            if r.master {
-                unit.insight = config::DISCIPLE_EVOLVED_INSIGHT_CAP;
-                unit.advance_dao_master();
-            }
-        }
-        let occ = occupancy.get_or_insert_with(|| Occupancy::build(map, entities));
-        let Some((x, y)) = exit(map, occ, entities, building, &unit) else {
-            continue;
-        };
-        unit.set_position(x, y);
-        entities.insert(unit);
-        player.record_entity_created(kind);
-        player.adept_respawn = None;
+) -> Option<Entity> {
+    if pending.map_or(energy < UNLOCK_ENERGY, |r| tick < r.ready_tick) {
+        return None;
     }
+    if entities
+        .iter()
+        .any(|e| e.owner == owner && e.kind.dao().is_some() && e.hp > 0)
+    {
+        return None;
+    }
+    let anchor = if pending.is_some() {
+        crate::rules::faction::CULTIVATORS_NEXUS
+    } else {
+        EntityKind::Portal
+    };
+    let mut sites: Vec<_> = entities
+        .iter()
+        .filter(|e| e.owner == owner && e.kind == anchor && e.hp > 0 && !e.under_construction())
+        .map(|e| e.id)
+        .collect();
+    if sites.is_empty() {
+        return None;
+    }
+    sites.sort_unstable();
+    let (site, kind) = if let Some(r) = pending {
+        if r.kind.dao().is_none() {
+            return None;
+        }
+        (sites[0], r.kind)
+    } else {
+        let kinds = [
+            EntityKind::WindAdept,
+            EntityKind::WarAdept,
+            EntityKind::MagicAdept,
+        ];
+        (
+            sites[rng.gen_range(0..sites.len() as u32) as usize],
+            kinds[rng.gen_range(0..3u32) as usize],
+        )
+    };
+    let building = entities.get(site)?;
+    let mut unit = Entity::new_unit(owner, kind, 0., 0.)?;
+    if let Some(r) = pending {
+        unit.insight = r.insight.min(config::DISCIPLE_EVOLVED_INSIGHT_CAP);
+        if r.master {
+            unit.insight = config::DISCIPLE_EVOLVED_INSIGHT_CAP;
+            unit.advance_dao_master();
+        }
+    }
+    let occ = Occupancy::build(map, entities);
+    let (x, y) = exit(map, &occ, entities, building, &unit)?;
+    unit.set_position(x, y);
+    Some(unit)
 }
 
 fn exit(

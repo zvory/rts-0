@@ -446,7 +446,25 @@ pub(crate) fn run_tick(
         );
     });
 
-    services::adepts::spawn_due(map, entities, players, tick, rng);
+    for player in players
+        .iter_mut()
+        .filter(|p| p.faction_id == crate::rules::faction::CULTIVATORS_FACTION_ID)
+    {
+        if let Some(unit) = services::adepts::plan_spawn(
+            map,
+            entities,
+            player.id,
+            player.cosmic_energy,
+            player.adept_respawn.as_ref(),
+            tick,
+            rng,
+        ) {
+            let kind = unit.kind;
+            entities.insert(unit);
+            player.record_entity_created(kind);
+            player.adept_respawn = None;
+        }
+    }
     let pre_collision = crate::perf::timed(perf.as_deref_mut(), "pre_collision_derived", || {
         PreCollisionDerivedState::rebuild(map, entities, &mut occupancy_cache)
     });
