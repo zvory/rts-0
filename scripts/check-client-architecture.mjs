@@ -163,6 +163,8 @@ const AREA_BY_FILE = new Map(Object.entries({
   "minimap_capture.js": "ui",
   "minimap_icon_image.js": "ui",
   "minimap_unit_icons.js": "ui",
+  "minimap_models.js": "ui",
+  "minimap_model_frames.js": "ui",
   "minimap_road_layer.js": "ui",
   "minimap_forest_layer.js": "ui",
   "minimap_terrain.js": "ui",

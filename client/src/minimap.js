@@ -163,7 +163,7 @@ export class Minimap {
       ? options.staticCanvasFactory
       : null;
     this._unitIcons = options.unitIcons || new MinimapUnitIcons({
-      loadImage: options.loadUnitIcon, animation: options.unitAnimation,
+      loadModelSheet: options.loadModelSheet, loadImage: options.loadUnitIcon, animation: options.unitAnimation,
       createCanvas: () => this._createStaticCanvas(),
     });
     this._terrainLayer = null;
@@ -805,7 +805,7 @@ export class Minimap {
 
   prepareUnitIcons(entities = this.state.entitiesInterpolated(1)) {
     return this._unitIcons.prepare(entities.filter(e => isUnit(e.kind))
-      .map(e => ({ kind: e.kind, color: this._unitIconColor(e) })));
+      .map(e => ({ kind: e.kind, daoMaster: e.daoMaster, color: this._unitIconColor(e) })));
   }
 
   unitIconReadiness() { return this._unitIcons.readiness(); }

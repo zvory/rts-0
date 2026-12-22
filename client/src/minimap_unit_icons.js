@@ -1,3 +1,4 @@
+import { drawMinimapModel, minimapModelSheet } from "./minimap_models.js";
 import { SETUP } from "./protocol.js";
 
 // Shared live/export unit presentation. Images are supplied by the host; no unit-dot fallback.
@@ -17,9 +18,10 @@ export function unitPngSize(kind, canvasSize = 480) {
 }
 
 export class MinimapUnitIcons {
-  constructor({ loadImage, createCanvas, animation = null, yieldToHost = defaultYieldToHost }) {
+  constructor({ loadImage, loadModelSheet = null, createCanvas, animation = null, yieldToHost = defaultYieldToHost }) {
     this.animation = animation;
     this.loadImage = loadImage;
+    this.loadModelSheet = loadModelSheet;
     this.createCanvas = createCanvas;
     this.yieldToHost = yieldToHost;
     this.entries = new Map();
@@ -41,6 +43,13 @@ export class MinimapUnitIcons {
     let byPart = byColor.get(color);
     if (!byPart) byColor.set(color, byPart = new Map());
     return byPart;
+  }
+
+  _model({ kind, daoMaster }, color) {
+    if (daoMaster) return null;
+    const path = this.loadModelSheet && minimapModelSheet(kind, color);
+    // A single entry owns all poses and the flash mask for one palette color.
+    return path ? this.request("model-sheet", path) : null;
   }
 
   request(kind, color, part = null, { urgent = true } = {}) {
@@ -82,9 +91,10 @@ export class MinimapUnitIcons {
   async _load(entry) {
     try {
       if (this.controller.signal.aborted) return;
-      if (!this.loadImage) throw Error("Minimap unit image loader is unavailable");
-      const image = await this.loadImage(entry.kind, entry.color,
-        { signal: this.controller.signal, minimapPart: entry.part });
+      const { signal } = this.controller;
+      const image = entry.kind === "model-sheet"
+        ? await this.loadModelSheet(entry.color, signal)
+        : await this.loadImage(entry.kind, entry.color, { signal, minimapPart: entry.part });
       if (this.controller.signal.aborted) { image?.close?.(); return; }
       if (!image?.width || !image?.height) throw Error(`Empty minimap portrait: ${entry.kind}`);
       const mask = this.createCanvas();
@@ -103,7 +113,8 @@ export class MinimapUnitIcons {
   }
 
   async prepare(requests) {
-    const entries = requests.flatMap(({ kind, color }) => this._parts(kind).map(part => this.request(kind, color, part)));
+    const entries = requests.flatMap(request =>
+      this._model(request, request.color) ?? this._parts(request.kind).map(part => this.request(request.kind, request.color, part)));
     await Promise.all(entries.map(entry => entry.promise));
     const failed = entries.find(entry => entry.error);
     if (failed) throw failed.error;
@@ -149,7 +160,11 @@ export class MinimapUnitIcons {
     return sprite;
   }
 
-  beginFrame(entities, state, now) { this.animation?.beginFrame(entities, state, now); }
+  beginFrame(entities, state, now) {
+    this.state = state;
+    this.now = now;
+    this.animation?.beginFrame(entities, state, now);
+  }
 
   _parts(kind) {
     const parts = this.animation?.parts(kind);
@@ -160,6 +175,12 @@ export class MinimapUnitIcons {
   }
 
   draw(context, entity, color, point, canvasSize, flash = false) {
+    const model = this._model(entity, color);
+    if (model) {
+      const sheet = flash ? model.mask : model.image;
+      if (sheet) drawMinimapModel(context, sheet, entity, point, canvasSize, this.state, this.now);
+      return;
+    }
     const animated = this.animation?.layers(entity);
     if (animated) {
       // Live matches do not call prepare(). Load the bounded frame set on first sight,
@@ -209,6 +230,7 @@ export class MinimapUnitIcons {
   }
 
   destroy() {
+    this.state = null;
     this.animation?.destroy();
     this.controller.abort();
     for (const entry of [...this.urgentQueue, ...this.backgroundQueue]) entry.settle();

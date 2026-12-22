@@ -47,6 +47,7 @@ export async function createRegularMinimap(header, { createCanvas, loadImage, ra
     const minimap = new Minimap(canvas, state, null, fog, null, null, {
       commandsEnabled: false, artilleryIconImage,
       unitAnimation: createMinimapAnimation(),
+      loadModelSheet: async path => loadImage(await fs.readFile(new URL(`../../client${path}`, import.meta.url))),
       loadUnitIcon: async (kind, teamColor, { minimapPart }) => {
         const svg = await inlineSvgImageSources(liveUnitIconMarkupFor(kind, { teamColor, minimapPart }), async href => {
           const asset = new URL(`../../client/${href.replace(/^\//, '')}`, import.meta.url);
