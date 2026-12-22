@@ -1269,20 +1269,6 @@ export class Renderer {
    * @private
    */
   /**
-   * Draw the drag selection rectangle in SCREEN space, or clear it when passed null.
-   * @param {{x:number,y:number,w:number,h:number}|null} rect screen-space rect
-   */
-  // --- Pool maintenance ----------------------------------------------------
-
-  /**
-   * Hide every pooled object whose id was not touched this
-   * frame. We hide rather than destroy during a brief grace period so entities
-   * that flicker out of vision for a frame reuse their slot; once an id has been
-   * unseen for SWEEP_EVICT_FRAMES we destroy its objects and drop the map
-   * entries (server ids are never reused, so they would otherwise grow forever).
-   * @private
-   */
-  /**
    * Tear down the whole renderer: destroy every pooled and long-lived display
    * object, the terrain texture, detach the canvas, and destroy the PIXI app
    * (and its WebGL context). Guards against being called twice. main.js's
