@@ -10,6 +10,9 @@ use crate::game::entity::{
 use crate::game::map::Map;
 use crate::game::pathfinding::Passability;
 
+mod cache;
+pub(in crate::game) use cache::OccupancyCache;
+
 const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 
@@ -36,6 +39,20 @@ struct OccupancyData {
     vehicle_body_static_fingerprint: u64,
 }
 
+fn topology(entities: &EntityStore) -> impl Iterator<Item = PathingTopologyEntry> + '_ {
+    entities
+        .iter()
+        .filter(|entity| static_blocker_class(entity.kind) == StaticBlockerClass::AllGround)
+        .map(|entity| {
+            (
+                entity.id,
+                entity.kind,
+                entity.pos_x().to_bits(),
+                entity.pos_y().to_bits(),
+            )
+        })
+}
+
 impl<'a> Occupancy<'a> {
     pub(crate) fn build(map: &'a Map, entities: &EntityStore) -> Self {
         Occupancy {
@@ -43,20 +60,7 @@ impl<'a> Occupancy<'a> {
             data: Arc::new(OccupancyData::build(
                 map,
                 entities,
-                entities
-                    .iter()
-                    .filter(|entity| {
-                        static_blocker_class(entity.kind) == StaticBlockerClass::AllGround
-                    })
-                    .map(|entity| {
-                        (
-                            entity.id,
-                            entity.kind,
-                            entity.pos_x().to_bits(),
-                            entity.pos_y().to_bits(),
-                        )
-                    })
-                    .collect(),
+                topology(entities).collect(),
             )),
         }
     }

@@ -575,7 +575,7 @@ const approvedCurrentFactionFiles = new Set([
   "server/crates/sim/src/game/services/standability/pump_jack.rs",
   "server/crates/sim/src/game/services/world_query.rs",
   // Inline occupancy cache coverage uses a representative current-catalog Rifleman.
-  "server/crates/sim/src/game/systems/occupancy_phase_cache.rs",
+  "server/crates/sim/src/game/services/occupancy/cache.rs",
   "server/crates/sim/src/game/setup.rs",
   "server/crates/sim/src/game/setup/dev_scenarios.rs",
   // Attack-move reload acquisition deliberately reproduces current Tank behavior; public faction

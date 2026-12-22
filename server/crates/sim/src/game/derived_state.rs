@@ -5,6 +5,7 @@
 use crate::game::entity::EntityStore;
 use crate::game::fog::SightCache;
 use crate::game::map::Map;
+use crate::game::services::occupancy::OccupancyCache;
 use crate::game::services::pathing::PathingService;
 use crate::game::services::spatial::SpatialIndex;
 
@@ -12,6 +13,7 @@ use crate::game::services::spatial::SpatialIndex;
 pub(in crate::game) struct DerivedState {
     final_spatial: SpatialIndex,
     pathing: PathingService,
+    occupancy_cache: OccupancyCache,
     pub(in crate::game) sight_cache: SightCache,
 }
 
@@ -29,6 +31,7 @@ impl DerivedState {
                 pathing_cache_capacity,
                 map,
             ),
+            occupancy_cache: OccupancyCache::default(),
             sight_cache: SightCache::default(),
         }
     }
@@ -41,8 +44,8 @@ impl DerivedState {
         self.final_spatial = spatial;
     }
 
-    pub(in crate::game) fn pathing_mut(&mut self) -> &mut PathingService {
-        &mut self.pathing
+    pub(in crate::game) fn tick_caches(&mut self) -> (&mut PathingService, &mut OccupancyCache) {
+        (&mut self.pathing, &mut self.occupancy_cache)
     }
 
     pub(in crate::game) fn advance_pathing_tick(&mut self, tick: u32) {
@@ -75,6 +78,7 @@ impl DerivedState {
         entities: &EntityStore,
     ) {
         self.pathing.clear_rebuildable_state();
+        self.occupancy_cache = OccupancyCache::default();
         self.sight_cache = SightCache::default();
         self.rebuild_final_spatial(map, entities);
     }

@@ -395,10 +395,11 @@ architecture failures.
 | `starting_loadout` | `compatibility metadata` | Serialize until legacy/global-starting-resource compatibility constructors are retired. Checkpoint import should prefer `starting_loadouts` for per-player setup facts. | The field is set by setup constructors and dev scenarios but does not feed the per-tick systems after match creation. |
 | `rng` | `authoritative/serialized` | Serialize the exact current generator state or an equivalent deterministic draw-stream state. Re-seeding from `seed` is not valid after any random draw. | `systems::run_tick` passes `&mut self.state.rng` into combat damage/miss logic; Phase 0.5 probes cloned RNG output as semantic state. |
 | `final_spatial` | `derived/rebuildable` | Do not serialize. Rebuild with `SpatialIndex::build(&entities, map.width, map.height)` after import, after lab mutations that change entity positions/existence, and after any derived-state wipe. | `DerivedState` owns the final post-tick spatial index used by snapshots. `tick_inner` stores the final `systems::run_tick` spatial result, and Phase 0.5/2/4 checkpoint proofs compare snapshots after clearing and rebuilding it. |
+| `occupancy_cache` | `derived/rebuildable` | Omit from checkpoints. Start empty after import, map replacement, clone or derived-state wipe. | Retain one immutable occupancy grid. Phase lookups compare exact building topology and map inputs. Occupancy tests cover reuse, placement, relocation, removal, map edits and cold clones. |
 | `sight_cache` | `derived/rebuildable` | Start empty on import, keyframe clone, map replacement, or derived-state wipe. The sampled visibility and explored grids continue to be serialized under `fog`. | Seed visible tiles and skip blocked rays already tested for stationary ordinary sight sources. Check exact position, sight radius, mode and terrain, and discard results affected by changed building blockers or smoke. Resolve remaining rays at the usual refresh boundary, then run the existing footprint reveal and special vision passes. Fog tests compare cache hits and invalidations to uncached stamps. |
 | `pathing` | `derived/rebuildable` | Do not serialize reusable pathing cache/search entries or precomputed graph tables. Recreate `PathingService` with the live map content key, default budget, cache capacity, and current tick alignment during import, map replacement, or a full derived-state rebuild. | `PathingService` owns cache/search bookkeeping plus `PathGraph`: immutable authored-map/profile edges, page-COW dynamic edge tables, the exact ordered building topology key `(id, kind, pos_x_bits, pos_y_bits)`, and a monotonic table generation. Chosen unit paths, movement phases, waypoints, path goals, and throttling remain serialized on entities. Entity-only Lab repair retains graph pages but clears route-cache/search residency at the legacy boundary; map replacement clears the graph. Phase 0.5/2/4 tests prove clearing this derived owner does not change semantic state or fog-filtered snapshots. |
 
-The derived-state wipe harnesses clear and rebuild `final_spatial`, `pathing`, and `sight_cache`.
+The derived-state wipe harnesses clear and rebuild `final_spatial`, `pathing`, `occupancy_cache`, and `sight_cache`.
 Every current `GameState` field is treated as
 authoritative or compatibility metadata until a later phase adds a deterministic rebuild proof and
 updates this registry. No current field has an unresolved ownership category or checkpoint-policy
@@ -1504,7 +1505,9 @@ pathing, and movement; post-movement state for combat and economy queries; pre-c
 after production/construction/death mutations; collision-displacement snapshots for entrenchment;
 and final state for snapshot interest filtering. The three phase occupancy snapshots compare the
 exact ordered `(id, kind, pos_x_bits, pos_y_bits)` vector for every building and share immutable
-blocker/clearance data within the tick when that topology is unchanged. Construction placement,
+blocker/clearance data across phases and ticks while that topology and the map inputs match.
+Each lookup checks dimensions, terrain, unwalkable and vehicle-only restrictions, and ordered
+tree coordinates against the last snapshot. Construction placement,
 building removal, or relocation rebuilds occupancy at the next boundary; owner/completion and unit
 movement do not affect owner-independent topology. Spatial indexes continue to rebuild at every
 boundary. This preserves the named phase semantics without repeating the two full-map
