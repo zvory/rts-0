@@ -28,8 +28,8 @@ impl Game {
     }
 
     pub fn snapshot_for_with_options(&self, player: u32, options: SnapshotOptions) -> Snapshot {
-        let live_fog = self.team_current_fog_for(player, &self.state.fog);
-        let presentation_fog = self.team_presentation_fog_for(player, &self.state.fog);
+        let sources = self.team_fog_sources(player);
+        let live_fog = self.state.fog.union_for(player, &sources);
         let mut snapshot = self.snapshot_for_mode(
             SnapshotMode {
                 player,
@@ -44,7 +44,9 @@ impl Game {
             },
             options,
         );
-        snapshot.visible_tiles = presentation_fog.visible_tiles_for(player);
+        self.state
+            .fog
+            .mask_firing_reveals(&sources, &mut snapshot.visible_tiles);
         snapshot
     }
 
@@ -469,18 +471,14 @@ impl Game {
     }
 
     pub(in crate::game) fn team_current_fog_for(&self, player: u32, fog: &Fog) -> Fog {
-        let mut visible_players = self.living_team_player_ids_for_vision(player);
-        if visible_players.is_empty() {
-            visible_players.push(player);
-        }
-        fog.union_for(player, &visible_players)
+        fog.union_for(player, &self.team_fog_sources(player))
     }
 
-    pub(in crate::game) fn team_presentation_fog_for(&self, player: u32, fog: &Fog) -> Fog {
+    fn team_fog_sources(&self, player: u32) -> Vec<u32> {
         let mut visible_players = self.living_team_player_ids_for_vision(player);
         if visible_players.is_empty() {
             visible_players.push(player);
         }
-        fog.presentation_union_for(player, &visible_players)
+        visible_players
     }
 }

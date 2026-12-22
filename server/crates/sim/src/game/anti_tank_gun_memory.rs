@@ -67,6 +67,12 @@ impl AntiTankGunMemory {
         let team_players = context.teams.same_team_player_ids(player_id);
         let mut observed_ids = HashSet::new();
         for entity in context.entities.iter() {
+            let key = (player_id, entity.id);
+            // A previously observed gun can become ineligible. Still process its visibility
+            // to clear it on sight, without leaking changes made outside the viewer's fog.
+            if entity.kind != EntityKind::AntiTankGun && !self.entries.contains_key(&key) {
+                continue;
+            }
             let visible = !projection::entity_hidden_by_concealment_from_team(
                 player_id,
                 entity,
@@ -85,7 +91,6 @@ impl AntiTankGunMemory {
                 continue;
             }
             observed_ids.insert(entity.id);
-            let key = (player_id, entity.id);
             match memory_entry_for_visible_enemy(player_id, entity, context.teams, context.tick) {
                 Some(entry) => {
                     self.entries.insert(key, entry);
