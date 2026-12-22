@@ -1,13 +1,21 @@
+import { KIND } from "../protocol.js";
+import { LOADED_RIFLEMAN_RIG_KEY } from "./rigs/live_routing.js";
+
+// Test the actual installed families. Masters have distinct sprite keys, and
+// an unloaded Panzerfaust shares the Rifleman fallback if its model failed.
+export function modelReplacesSprite(renderer, key) {
+  if (key === KIND.RIFLEMAN) return !!renderer._rifleman3dExperiment && !!renderer._panzerfaust3dExperiment;
+  if (key === KIND.MACHINE_GUNNER) return !!renderer._rifleman3dExperiment;
+  if (key === LOADED_RIFLEMAN_RIG_KEY) return !!renderer._panzerfaust3dExperiment;
+  return renderer._kjExperiment?.supports(key) ?? false;
+}
+
 export async function ensureGraphicsModeAssets(enabled) {
+  this._loadLivePngRigAtlases(enabled);
+  this._loadLiveFrameStrips(enabled);
   if (enabled) {
-    // These two replacements are used unconditionally whenever experimental mode is enabled.
-    this._experimentalRiflemanFrameStrip();
-    this._experimentalTankFrameStrip();
-  } else {
-    // A prepared experimental worker can be adopted after the lobby preference changes.
-    // Load its skipped tank atlas before the worker accepts the first classic frame.
-    this._loadLivePngRigAtlases(false);
-    this._loadLiveFrameStrips();
+    if (!this._rifleman3dExperiment) this._experimentalRiflemanFrameStrip();
+    if (!modelReplacesSprite(this, KIND.TANK)) this._experimentalTankFrameStrip();
   }
   const required = [...this._assetReadiness.values()].filter((asset) => asset.required);
   let timeout;

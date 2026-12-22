@@ -3,7 +3,7 @@ import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
-import { ensureGraphicsModeAssets } from "./graphics_mode_assets.js";
+import { ensureGraphicsModeAssets, modelReplacesSprite } from "./graphics_mode_assets.js";
 import { destroySandLayer } from "./sand.js";
 import { experimentalTankTrapReady } from "./rigs/building_png.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
@@ -194,6 +194,7 @@ export class Renderer {
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
     experimentalGraphicsEnabled = false,
+    deferUnitSprites = false,
   } = {}) {
     this._parent = canvasParent;
     this._renderClock = renderClock;
@@ -339,15 +340,13 @@ export class Renderer {
     this._renderFrameCount = 0;
     this._lastRenderErrorFrame = -1;
     this._renderAttemptHadError = false;
-    this._loadLivePngRigAtlases();
     this._liveFrameStripsByKind = createLiveFrameStrips();
     this._liveFrameStripTextures = new Map();
-    this._loadLiveFrameStrips();
     this._visualFrameStripTextures = new Map();
     this._visualFrameStripTextureLoads = new Map();
-    if (this._experimentalGraphicsEnabled) {
-      this._experimentalRiflemanFrameStrip();
-      this._experimentalTankFrameStrip();
+    if (!deferUnitSprites) {
+      this._loadLivePngRigAtlases();
+      this._loadLiveFrameStrips();
     }
     this._buildingRigDefinitions = createBuildingRigDefinitions();
     this._buildingPngRigDefinitions = createBuildingPngRigDefinitions();
@@ -452,7 +451,7 @@ export class Renderer {
 
   _loadLivePngRigAtlases(experimentalEnabled = this._experimentalGraphicsEnabled) {
     for (const [kind, atlas] of this._livePngRigAtlasesByKind || []) {
-      if (experimentalEnabled && kind === KIND.TANK) continue;
+      if (experimentalEnabled && (kind === KIND.TANK || modelReplacesSprite(this, kind))) continue;
       if (this._assetReadiness.has(`live-png:${kind}`)) continue;
       this._trackVisualAsset(`live-png:${kind}`, loadPngRigAtlasTexture(PIXI, atlas)
         .then((texture) => {
@@ -466,8 +465,9 @@ export class Renderer {
     }
   }
 
-  _loadLiveFrameStrips() {
+  _loadLiveFrameStrips(experimentalEnabled = this._experimentalGraphicsEnabled) {
     for (const [kind, strip] of this._liveFrameStripsByKind || []) {
+      if (experimentalEnabled && modelReplacesSprite(this, kind)) continue;
       for (const [index, page] of (strip.directionalStrips || [strip]).entries()) {
         const key = liveFrameStripTextureKey(kind, page, index);
         if (this._assetReadiness.has(`live-frame-strip:${key}`)) continue;
