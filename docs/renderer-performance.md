@@ -6,6 +6,8 @@
    `node scripts/client-flamegraph.mjs --preview` from the repository root. Inspect the PNG
    with image tools alongside the ranked JSON and the harness frame-budget summary.
 2. Read the hottest functions and the relevant [prior experiments](client-performance-optimization-lessons.md).
+   For models, check the [Hellhole 3D unit experiments](client-performance-optimization-lessons.md#hellhole-3d-unit-experiments)
+   for prior ablations, repeated comparisons and remaining CPU work.
    Base phases on current measurements. Follow the [benchmark contract](design/client-stress-tests.md).
 3. Use `fixed-roster-hellhole-stream` as the only fixed-roster client renderer benchmark.
    Report production-hardware evidence separately. Do not add a competing supply fixture.
