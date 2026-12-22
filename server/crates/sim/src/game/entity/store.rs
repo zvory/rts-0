@@ -1,6 +1,7 @@
 use std::{
     collections::{BTreeMap, HashMap},
     hash::{BuildHasherDefault, Hasher},
+    sync::OnceLock,
 };
 
 use super::{Entity, EntityKind, GatherPhase};
@@ -47,6 +48,10 @@ type EntityMap = HashMap<u32, Entity, BuildHasherDefault<EntityIdHasher>>;
 pub struct EntityStore {
     next_id: u32,
     map: EntityMap,
+    // Derived from membership alone. Every insert/remove invalidates this, including
+    // changes between two service passes in the same tick.
+    #[serde(skip)]
+    ordered_ids: OnceLock<Vec<u32>>,
 }
 
 impl EntityStore {
@@ -56,6 +61,7 @@ impl EntityStore {
             // any accidental id/owner confusion, and so `0` reads as "no entity".
             next_id: 1,
             map: EntityMap::default(),
+            ordered_ids: OnceLock::new(),
         }
     }
 
@@ -70,6 +76,7 @@ impl EntityStore {
     pub fn insert(&mut self, mut e: Entity) -> u32 {
         let id = self.alloc_id();
         e.id = id;
+        self.ordered_ids.take();
         self.map.insert(id, e);
         id
     }
@@ -225,22 +232,26 @@ impl EntityStore {
 
     /// Remove an entity, returning it if present.
     pub fn remove(&mut self, id: u32) -> Option<Entity> {
+        self.ordered_ids.take();
         self.map.remove(&id)
     }
 
     /// Iterate over all entities (shared).
     pub fn iter(&self) -> impl Iterator<Item = &Entity> {
-        let mut ids: Vec<u32> = self.map.keys().copied().collect();
-        ids.sort_unstable();
-        ids.into_iter().filter_map(|id| self.map.get(&id))
+        self.ordered_ids().iter().filter_map(|id| self.map.get(id))
     }
 
-    /// All currently-live entity ids in stable ascending order. Useful for index-free iteration
-    /// when the body needs `&mut self` on the store.
+    fn ordered_ids(&self) -> &[u32] {
+        self.ordered_ids.get_or_init(|| {
+            let mut ids: Vec<_> = self.map.keys().copied().collect();
+            ids.sort_unstable();
+            ids
+        })
+    }
+
+    /// Stable snapshot of live ids for passes that mutate the store during traversal.
     pub fn ids(&self) -> Vec<u32> {
-        let mut ids: Vec<u32> = self.map.keys().copied().collect();
-        ids.sort_unstable();
-        ids
+        self.ordered_ids().to_vec()
     }
 
     #[cfg(test)]
@@ -265,7 +276,11 @@ impl EntityStore {
             .collect::<BTreeMap<_, _>>()
             .into_iter()
             .collect();
-        Self { next_id, map }
+        Self {
+            next_id,
+            map,
+            ordered_ids: OnceLock::new(),
+        }
     }
 
     /// Whether `player` owns at least one entity (unit or building).
@@ -356,5 +371,31 @@ impl EntityStore {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ordered_ids_follow_membership_across_clones_and_restore() {
+        let mut store = EntityStore::new();
+        assert!(store.ids().is_empty());
+        let a = store.spawn_unit(1, EntityKind::Rifleman, 32., 32.).unwrap();
+        let b = store.spawn_unit(1, EntityKind::Rifleman, 64., 32.).unwrap();
+        let original = store.ids();
+        let copy = store.clone();
+        store.remove(a);
+        let c = store.spawn_unit(1, EntityKind::Rifleman, 96., 32.).unwrap();
+        assert_eq!(original, [a, b]);
+        assert_eq!(copy.ids(), original);
+        assert_eq!(store.iter().map(|e| e.id).collect::<Vec<_>>(), [b, c]);
+        let encoded = serde_json::to_value(&store).unwrap();
+        assert!(encoded.get("ordered_ids").is_none());
+        let mut restored: EntityStore = serde_json::from_value(encoded).unwrap();
+        assert_eq!(restored.ids(), [b, c]);
+        restored.remove(b);
+        assert_eq!(restored.ids(), [c]);
     }
 }

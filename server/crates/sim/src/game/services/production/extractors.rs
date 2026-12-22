@@ -184,11 +184,15 @@ pub(super) fn target(
     // Automatic extraction keeps the exact patch position, but collision and invariants reserve
     // quantized building footprints. Distinct rotated resource-grid nodes can occupy one tile.
     // Use the same occupancy helpers as placement/invariants before choosing or paying a target.
-    let occupied: std::collections::BTreeSet<_> = entities
-        .iter()
-        .filter(|e| e.is_building() && e.kind != EntityKind::HealingSeal)
-        .flat_map(|e| building_footprint(map, e))
-        .collect();
+    // Most mature depots have no available patch. Only build the footprint set
+    // for a viable nearby candidate, and never reuse it after a scaffold spawn.
+    let occupied = std::cell::LazyCell::new(|| {
+        entities
+            .iter()
+            .filter(|e| e.is_building() && e.kind != EntityKind::HealingSeal)
+            .flat_map(|e| building_footprint(map, e))
+            .collect::<std::collections::BTreeSet<_>>()
+    });
     let range = config::MINING_ANCHOR_RANGE_TILES * config::TILE_SIZE as f32;
     let range2 = range * range;
     entities
@@ -198,6 +202,12 @@ pub(super) fn target(
             let dx = node.pos_x() - producer.pos_x();
             let dy = node.pos_y() - producer.pos_y();
             let dist2 = dx * dx + dy * dy;
+            if dist2 > range2 + 0.01
+                || entities.node_slot_holder(node.id).is_some()
+                || entities.resource_extractor_for_node(node.id).is_some()
+            {
+                return None;
+            }
             let tile = map.tile_of(node.pos_x(), node.pos_y());
             let (Some(tx), Some(ty)) = (
                 tile.0.checked_sub(stats.foot_w / 2),
@@ -208,11 +218,7 @@ pub(super) fn target(
             let footprint = footprint_tiles(extractor_kind, tx, ty);
             let blocked =
                 footprint.is_empty() || footprint.iter().any(|tile| occupied.contains(tile));
-            if blocked
-                || dist2 > range2 + 0.01
-                || entities.node_slot_holder(node.id).is_some()
-                || entities.resource_extractor_for_node(node.id).is_some()
-            {
+            if blocked {
                 None
             } else {
                 Some((node.id, dist2, node.pos_x(), node.pos_y()))
