@@ -49,7 +49,7 @@ tier and the approximate work reduction or headroom against 16.67 ms. This is a 
 frame-work indicator, not a claim that the display actually presented at 120 or 240 Hz.
 The host `requestAnimationFrame` callback rate is labeled separately and must never be reported as
 rendered or presented throughput. The server's indexed average-throughput headline is derived from
-worker `completed`, not host frame count. Submitted frames that the one-in-flight worker queue
+worker `completed`, not host frame count. Submitted frames that the bounded worker host queue
 supersedes remain visible in the artifact rather than inflating throughput.
 
 The local harness has an opt-in uncapped capacity lane (`RTS_CLIENT_PERF_UNCAPPED=1`) for the

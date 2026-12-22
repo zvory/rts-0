@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
-import { ModelOutline, supportVertices, recordModelOutline } from "../../client/src/renderer/model_outline.js";
+import { outlineDirection, ModelOutline, supportVertices, recordModelOutline } from "../../client/src/renderer/model_outline.js";
 import { withModelOutlines } from "../../client/src/input/model_click.js";
 import { buildSelectionScene, pickSelectionProxy, projectSelectionProxy, selectionProxiesInScreenRect } from "../../client/src/input/selection_projection.js";
 import { createOrthographicProjectionSnapshot } from "../../client/src/camera_projection.js";
@@ -13,6 +13,29 @@ const body = supportVertices(new T.BoxGeometry(14, 30, 8).translate(0, 15, 0));
 const gun = supportVertices(new T.BoxGeometry(30, 4, 4).translate(15, 20, 0));
 const unit = { id: 1, kind: "rifleman", x: 100, y: 100 };
 const renderer = { _modelOutlines: new Map() };
+
+assert.equal(outlineDirection(-0.2), outlineDirection(Math.PI * 2 - 0.2));
+assert.equal(outlineDirection(0), outlineDirection(0.01));
+assert.notEqual(outlineDirection(0), outlineDirection(Math.PI / 16));
+{
+  const instance = {
+    container: { x: 100, y: 100, scale: { x: 1 } },
+    sprite: { scale: { x: 1 }, anchor: { x: 0.5, y: 0.5 } }, strip: { frameWidth: 100 },
+  };
+  outline.begin(instance, false, 0);
+  outline.add(body, new T.Matrix4());
+  instance.modelBounds = outline.bounds;
+  outline.begin(instance, false, 0);
+  assert.equal(outline.sampling, false);
+  instance.container.x = 200;
+  instance.container.scale.x = 2;
+  instance.sprite.anchor.y = 0.6;
+  recordModelOutline(renderer, unit, instance);
+  assert.deepEqual(renderer._modelOutlines.get(1), [200, 100, 200, 0.5, 0.6, ...outline.bounds]);
+  outline.begin(instance, true, 0);
+  assert.equal(outline.sampling, true, "trench entry changes clipping");
+  assert.equal(outline.clip, 10);
+}
 
 function pose(angle, trench = false) {
   outline.reset(trench);

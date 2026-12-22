@@ -34,6 +34,30 @@ const gpu = {
   capabilities: { maxTextureSize: 8192 },
   getContext: () => ({ MAX_RENDERBUFFER_SIZE: 1, getParameter: key => key === 1 ? 8192 : [8192, 8192] }),
 };
+// A second push with the same stance must skip support projection, including
+// track shoes, even when using the CPU terrain-caster fallback.
+function checkOutlineReuse(atlas, model, kind) {
+  const instance = { model };
+  const capture = pose => {
+    const parts = [];
+    const layer = { addModelPart(geometry, matrix) {
+      parts.push([geometry.attributes.position.count, ...matrix]);
+    } };
+    atlas.push(model, kind, instance, false, { layer }, pose);
+    atlas.resetPage();
+    return parts;
+  };
+  const parts = capture(0);
+  const bounds = instance.modelBounds;
+  assert.ok(parts.length && bounds.every(Number.isFinite));
+  atlas.outline.add = () => assert.fail(kind + " resampled a cached shape");
+  assert.deepEqual(capture(0), parts);
+  assert.equal(instance.modelBounds, bounds);
+  delete atlas.outline.add;
+  capture(1);
+  assert.notEqual(instance.modelBounds, bounds);
+}
+
 const camera = new T.OrthographicCamera(-65, 65, 65, -65, 0.01, 500);
 camera.position.set(0, 140, 145);
 camera.lookAt(0, 0, 0);
@@ -118,6 +142,7 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   for (const batch of [first,last]) {
     assert.ok(batch.source.disposed && batch.shader.disposed && batch.mesh.geometry.disposed);
   }
+  checkOutlineReuse(atlas, stage, kind);
   let disposed = false;
   rig.texture.addEventListener("dispose", () => disposed = true);
   atlas.destroy();
@@ -195,6 +220,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
     assert.equal(shader.uniforms.posePalette.value, baked.texture);
     assert.match(shader.vertexShader, /mat4 posed/);
   }
+  checkOutlineReuse(atlas, human, kind);
   const [rig, group] = [...layer.modelBatches.rigs][0];
   const palette = group[0].source;
   for (let i = 0; i < 513; i++) {

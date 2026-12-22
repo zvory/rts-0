@@ -739,7 +739,7 @@ assembler.reset({map, generation?})  // replay/Lab/rematch generation reset seam
 projection, one visual time, one renderer feedback view, and one observer/screen-overlay model for
 the frame; the same projection drives `SelectionSceneV1`. Match then makes exactly one
 `renderer.render(presentationFrame)` call. `PixiWorkerPresentationAdapter` copies and transfers the
-revisioned map/grid/durable lifetimes and keeps one in-flight plus one latest pending frame. The
+revisioned map/grid/durable lifetimes and posts up to two match frames with one latest unsent frame. The
 worker-owned `PixiPresentationAdapter` reconstructs only its ratcheted frame-local compatibility
 facade, updates Pixi-owned staging, and times that work separately from exactly one actual
 `app.render()`. The outer main-thread `match.renderer` phase covers submission only; worker update

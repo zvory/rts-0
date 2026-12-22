@@ -122,15 +122,16 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
         shadow.layer.addRig(shadowRig, shadow, human.matrix, row, weight, visible);
         shadow = null;
       }
+      if (!atlas.outline.sampling && !shadow) return;
       // The same texture backing data drives selection and detailed shadows.
       // Reuse the sparse support vertices instead of baking every vertex
       // into every frame of every clip.
       for (const item of parts) {
         const mesh = item.node;
         if (!(item.mask & visible)) continue;
-        if (!item.support && !(shadow && mesh.castShadow)) continue;
+        if (!(atlas.outline.sampling && item.support) && !(shadow && mesh.castShadow)) continue;
         project(mesh, item.part);
-        if (item.support) atlas.outline.add(item.support, mesh.matrixWorld);
+        if (atlas.outline.sampling && item.support) atlas.outline.add(item.support, mesh.matrixWorld);
         if (shadow && mesh.castShadow) shadow.layer.addModelPart(mesh.geometry, mesh.matrixWorld.elements, shadow);
       }
     },

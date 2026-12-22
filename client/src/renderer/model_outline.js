@@ -28,7 +28,24 @@ export class ModelOutline {
     this.soilY = soilY;
   }
 
+  // Cache only the last tile-local shape on its owning instance. The atlas
+  // camera is fixed. Foot registration, position and scale are sampled anew
+  // for every admitted entity, even when the body stays in the same pose.
+  begin(instance, entrenched, pose) {
+    if (pose !== undefined && instance.outlinePose === pose &&
+        instance.outlineTrench === entrenched && instance.modelBounds) {
+      this.bounds = instance.modelBounds;
+      this.sampling = false;
+      return;
+    }
+    instance.modelBounds = null;
+    instance.outlinePose = pose;
+    instance.outlineTrench = entrenched;
+    this.reset(entrenched);
+  }
+
   reset(entrenched) {
+    this.sampling = true;
     this.clip = entrenched ? this.soilY : -Infinity;
     this.bounds = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
   }
@@ -52,6 +69,11 @@ export class ModelOutline {
       b[7] = Math.max(b[7], u-v);
     }
   }
+}
+
+// 64 directions keep a long hull within a few pixels as it turns.
+export function outlineDirection(angle) {
+  return Math.round(angle * (32 / Math.PI)) & 63;
 }
 
 export function recordModelOutline(renderer, entity, instance) {
