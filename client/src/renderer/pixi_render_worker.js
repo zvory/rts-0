@@ -162,6 +162,7 @@ async function initialize(message) {
   if (surface === "match" && new URL(self.location.href).searchParams.get("rifleman3d") === "1") {
     const { createRifleman3dExperiment } = await import("./rifleman_3d_experiment.js");
     renderer._rifleman3dExperiment = await createRifleman3dExperiment();
+    renderer._panzerfaust3dExperiment = await createRifleman3dExperiment(true);
   }
   if (surface === "mapEditor") {
     renderer.setExperimentalGraphicsEnabled(true);
@@ -348,6 +349,7 @@ function destroy(responseGeneration) {
   try { adapter?.destroy?.(); } catch {}
   adapter = null;
   renderer?._rifleman3dExperiment?.destroy();
+  renderer?._panzerfaust3dExperiment?.destroy();
   renderer = null;
   respond(RENDER_WORKER_RESPONSE.DESTROYED, responseGeneration || generation || 1, {});
   self.close();

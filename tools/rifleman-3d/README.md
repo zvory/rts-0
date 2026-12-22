@@ -10,6 +10,14 @@ An occupied trench uses the shared 85% scale and the shouldered pose at the end 
 
 Open `/lab?rtsExperimentalGraphics=1&rtsRifleman3d=1` to see the model. In Interact, set `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1` and `RTS_INTERACT_RIFLEMAN_3D=1` before opening a fresh Lab session. Regular matches and Lab sessions without this flag continue to use sprites. The experiment includes the Three.js r187 runtime and its MIT license in the asset directory.
 
+The same opt-in draws Panzerfaust troops using the animated rifleman body and the
+[launcher and camouflage kit](../../client/src/renderer/panzerfaust_model.js).
+The standing sprite comparison uses helmet to sole, excluding the slung warhead.
+The rifleman calibration includes its 1.15 sprite multiplier. Removing that boost
+puts the Panzerfaust at about 20.43 world pixels per metre throughout the run,
+windup, launch and return to rifle fire. The projected muzzle uses the same scale.
+The existing directional sprites still supply trench poses and shadow silhouettes.
+
 ## Standing machine gunner candidate
 
 The same opt-in Lab flags also render the [machine gunner](../../client/assets/experiments/rifleman-live-3d/machine-gunner-animated.glb) in the open. Rebuild and verify from the repository root with `(cd tools/rifleman-3d && npm ci && node build.mjs --gunner && node check-gunner.mjs)`. The [earlier human model](../../client/assets/rigs/machine-gunner-human-v1/README.md) supplied the proportions, equipment and uniform reference. The geometry in gunner.mjs adapts that design to the animated rifleman rig and adds a folding tripod and cradle. The gunner is 6% taller with a wider chest and heavier arms.

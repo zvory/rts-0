@@ -1,19 +1,21 @@
+import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
+import { infantryModelWorldScale } from "./rigs/infantry_visual_scale.js";
+import { equipPanzerfaust } from "./panzerfaust_model.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { GLTFLoader } from "/assets/experiments/rifleman-live-3d/three/loaders/GLTFLoader.js";
 import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
 import { applyWorldYDepth } from "./world_y_depth.js";
 
-import { SETUP, WEAPON_KIND } from "../protocol.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 const SIZE = 384,
-  PPM = 90,
-  WORLD_METRES = 23.5;
+  PPM = 90;
 // A shared, depth-tested Three renderer draws the animated model every submitted
 // frame. Pixi composites each live canvas in its existing fog/depth layer. This is an
 // intentionally small-scene experiment, not an army-scale rendering architecture.
-export async function createRifleman3dExperiment() {
+export async function createRifleman3dExperiment(panzerfaust = false) {
+  const worldScale = infantryModelWorldScale(panzerfaust ? KIND.PANZERFAUST : KIND.RIFLEMAN) / PPM;
   const canvas = new OffscreenCanvas(SIZE, SIZE);
   const gpu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   gpu.setSize(SIZE, SIZE, false);
@@ -28,7 +30,9 @@ export async function createRifleman3dExperiment() {
   const fill = new THREE.DirectionalLight(0xb7d4f3, 1.1);
   fill.position.set(-3, 2, -4);
   scene.add(fill);
-  const models = await Promise.all(["rifleman", "machine-gunner"].map(loadModel));
+  const models = panzerfaust
+    ? [await loadModel("rifleman", true)]
+    : await Promise.all([loadModel("rifleman"), loadModel("machine-gunner")]);
   for (const { human } of models) scene.add(human);
   const span = SIZE / PPM;
   const camera = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 30);
@@ -50,12 +54,12 @@ export async function createRifleman3dExperiment() {
   const tip = new THREE.Vector3();
   return {
     render(renderer, entity, options) {
-      const gunner = entity.kind === "machine_gunner";
-      const { human, mixer, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
+      const gunner = entity.kind === KIND.MACHINE_GUNNER;
+      const { human, kit, mixer, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
       for (const model of models) model.human.visible = model.human === human;
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
-      if (!instance?.rawRifleman3d) {
+      if (!instances.has(instance)) {
         instance?.destroy();
         instance = createInstance();
         pool.set(entity.id, instance);
@@ -64,12 +68,15 @@ export async function createRifleman3dExperiment() {
       if (!instance.container.parent) renderer.layers[options.layerName].addChild(instance.container);
       const context = options.renderContext || {};
       const now = Number.isFinite(context.now) ? context.now : 0;
-      const firing = !gunner && context.recoilWeaponKind === "rifleman_rifle" && context.recoilProgress > 0;
+      const firing = !gunner && context.recoilWeaponKind === WEAPON_KIND.RIFLEMAN_RIFLE && context.recoilProgress > 0;
       const mounted = gunner && entity.setupState && entity.setupState !== SETUP.PACKED;
       const burst =
         mounted && context.recoilWeaponKind === WEAPON_KIND.MACHINE_GUNNER_MG && context.recoilProgress > 0;
+      const windup = kit && Number.isFinite(entity.panzerfaustWindupProgress);
+      const launch =
+        kit && context.recoilWeaponKind === WEAPON_KIND.PANZERFAUST_LOADED_SHOT && context.recoilProgress > 0;
       const entrenched = Boolean(context.occupiedTrench);
-      const moving = !entrenched && !mounted && !firing && (context.frameStripMoving ?? entity.state === "move");
+      const moving = !entrenched && !mounted && !windup && !launch && !firing && (context.frameStripMoving ?? entity.state === "move");
       if (moving) {
         instance.shot = null;
         instance.raised = false;
@@ -82,7 +89,7 @@ export async function createRifleman3dExperiment() {
         }
       }
       const age = instance.shot == null ? Infinity : (now - instance.shot) / 1000;
-      const aiming = entrenched || age < 1.35 || (!moving && entity.targetId != null && instance.shot != null);
+      const aiming = entrenched || windup || launch || age < 1.35 || (!moving && entity.targetId != null && instance.shot != null);
       const clip = mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);
@@ -100,7 +107,16 @@ export async function createRifleman3dExperiment() {
         : aiming
           ? Math.min(0.94, Math.max(instance.raised ? 0.305 : 0, age))
           : (now / 1000 + entity.id * 0.283) % action.getClip().duration;
-      mixer.setTime(t);
+      const progress = windup ? entity.panzerfaustWindupProgress : 0;
+      const release = launch ? (context.recoilPhase ?? 0) : 0;
+      mixer.setTime(windup ? Math.min(0.297, progress * 0.78) : launch ? 0.35 + release * 0.55 : t);
+      kit?.pose(
+        launch
+          ? 1 - THREE.MathUtils.smoothstep(release, 0.65, 1)
+          : THREE.MathUtils.smoothstep(progress, 0, 0.68),
+        launch,
+        windup || launch || entity.panzerfaustLoaded === true,
+      );
       scene.updateMatrixWorld(true);
       gpu.render(scene, camera);
       instance.context.clearRect(0, 0, SIZE, SIZE);
@@ -125,9 +141,10 @@ export async function createRifleman3dExperiment() {
       }
       const base = entrenched ? trenchBase : moving ? (1 - ground.y) / 2 + 0.057 : bottom;
       instance.sprite.anchor.set(0.5, base);
-      muzzle.getWorldPosition(tip).project(camera);
-      const unit = ((SIZE * WORLD_METRES) / PPM) * instance.container.scale.x;
+      (kit && (windup || launch) ? kit.tip : muzzle).getWorldPosition(tip).project(camera);
+      const unit = SIZE * worldScale * instance.container.scale.x;
       instance.muzzle = { x: anchor.x + (tip.x * unit) / 2, y: anchor.y + ((1 - tip.y) / 2 - base) * unit };
+      instance.launchMuzzle = launch || windup ? instance.muzzle : null;
       instance.sprite.visible = true;
       updateUprightUnitSprite(renderer, instance);
       return instance;
@@ -145,7 +162,7 @@ export async function createRifleman3dExperiment() {
     texture.source.scaleMode = "nearest";
     const container = new PIXI.Container();
     const sprite = new PIXI.Sprite(texture);
-    sprite.scale.set(WORLD_METRES / PPM);
+    sprite.scale.set(worldScale);
     // Directional shadow supplied by the game.
     container.addChild(sprite);
     const instance = {
@@ -166,10 +183,11 @@ export async function createRifleman3dExperiment() {
   }
 }
 
-async function loadModel(name) {
+async function loadModel(name, panzerfaust = false) {
   const gunner = name === "machine-gunner";
   const gltf = await new GLTFLoader().loadAsync(`/assets/experiments/rifleman-live-3d/${name}-animated.glb`);
   const human = gltf.scene;
+  const kit = panzerfaust ? equipPanzerfaust(human) : null;
   const mixer = new THREE.AnimationMixer(human);
   const actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
   for (const clip of gunner ? ["idle", "run", "setup", "shoot"] : ["idle", "run", "shoot"])
@@ -194,6 +212,7 @@ async function loadModel(name) {
   if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
   return {
     human,
+    kit,
     resources,
     mixer,
     actions,
@@ -228,8 +247,10 @@ function configureRiflemanMaterials(resources, inSoil, soilY) {
     if (!material.isMaterial) continue;
     // The trench shadow covers only the lower body, leaving the barrel above the lip.
     const teamPaint = Boolean(material.userData.teamPaint);
-    material.customProgramCacheKey = () => teamPaint ? "paint" : "fixed";
+    const applyCloth = material.userData.cloth ? material.onBeforeCompile : null;
+    material.customProgramCacheKey = () => applyCloth ? "camo" : teamPaint ? "paint" : "fixed";
     material.onBeforeCompile = (shader) => {
+      applyCloth?.(shader);
       shader.uniforms.inSoil = inSoil;
       shader.vertexShader = "varying float heightAboveSoil;\n" + shader.vertexShader.replace(
         "#include <project_vertex>",
