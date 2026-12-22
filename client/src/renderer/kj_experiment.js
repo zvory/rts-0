@@ -159,8 +159,16 @@ export function createKjExperiment() {
         instance.visualTopY = entity.y - clearance * modelScale[kind] * instance.container.scale.x;
         updateItemRadiance(instance, entity, context.now);
       }
-      updateUprightUnitSprite(renderer, instance);
+      // Picking uses the original uncropped camera. Re-anchor only the displayed quad.
+      instance.strip.frameWidth = SIZE;
       recordModelOutline(renderer, entity, instance);
+      const tile = atlas.layout && instance.packedTile;
+      instance.strip.frameHeight = tile ? tile.height : SIZE;
+      if (tile) {
+        instance.strip.frameWidth = tile.width;
+        instance.sprite.anchor.set(0.5, (tile.top - ground.y * SIZE / 2) / tile.height);
+      }
+      updateUprightUnitSprite(renderer, instance);
       return instance;
     },
     destroy,
