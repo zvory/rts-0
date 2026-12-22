@@ -7,7 +7,9 @@ import { ModelAtlas } from "../../client/src/renderer/model_atlas.js";
 import { VehicleAtlas } from "../../client/src/renderer/vehicle_atlas.js";
 import { equipPanzerfaust } from "../../client/src/renderer/panzerfaust_model.js";
 import { mergeHuman } from "../../client/src/renderer/merge_infantry.js";
-import { gunnerDeploymentAnchor, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
+import { gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
+import { MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
+import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "../../client/src/renderer/rigs/infantry_visual_scale.js";
 import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
 
 import { addRig, rigProject } from "../../client/src/renderer/rig_shadows.js";
@@ -180,6 +182,11 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       assert.ok(Math.abs(foot.evaluate(1)[2] - start[i][2] + .78) < 1e-5);
       assert.deepEqual([...foot.evaluate(0)], start[i]);
     }
+    for (const joint of ["shoe_l", "shoe_r", "Pad0", "Pad1", "Pad2"]) {
+      const deployed = [...track("setup", joint).evaluate(1)];
+      const firing = track("shoot", joint);
+      for (let i = 0; i <= 60; i++) assert.deepEqual([...firing.evaluate(i / 60)], deployed, joint);
+    }
     for (const clip of ["setup", "shoot"]) {
       const cradle = track(clip, "Cradle");
       assert.ok(Math.abs(cradle.evaluate(1)[2]) < .1);
@@ -190,18 +197,35 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
   if (kind === "machine-gunner") {
     const entity = { kind: "machine_gunner", setupState: "setting_up", x: 100, y: 200 };
     const sole = new T.Vector3();
+    const view = new T.OrthographicCamera(-2, 2, 2, -2, 0.01, 30);
+    view.position.set(0, Math.sin(MODEL_CAMERA_ELEVATION) * 5, Math.cos(MODEL_CAMERA_ELEVATION) * 5);
+    view.lookAt(0, 0, 0);
+    view.updateMatrixWorld();
+    const groundBase = (1 - sole.project(view).y) / 2;
+    const setup = baked.actions.get("setup");
+    baked.pose(setup, 0);
+    const packed = shoes.map(shoe => shoe.matrixWorld.clone());
     for (let heading = 0; heading < 16; heading++) {
       human.rotation.y = heading * Math.PI / 8;
-      let previous;
+      const previous = [];
       for (let i = 0; i <= 60; i++) {
         const t = i / 60;
-        const anchor = gunnerDeploymentAnchor(T, entity, { setupVisual: { frameProgress: t } }, t);
-        baked.pose(baked.actions.get("setup"), t);
-        const foot = sole.setFromMatrixPosition(shoes[0].matrixWorld).multiplyScalar(18.7);
-        foot.z += anchor.y;
-        if (previous) assert.ok(foot.distanceTo(previous) < 2, "no mid-setup jump at heading " + heading);
-        previous = foot.clone();
-        if (i === 60) assert.equal(anchor.y, entity.y);
+        baked.pose(setup, t);
+        const packedBase = infantrySoleBase(packed, view, sole, human.matrix);
+        const anchor = gunnerDeploymentAnchor(T, entity, { setupVisual: { frameProgress: t } }, t, packedBase, groundBase);
+        if (i === 0) {
+          const live = infantrySoleBase(shoes.map(shoe => shoe.matrixWorld), view, sole);
+          assert.ok(Math.abs(anchor.base - live) < 1e-6);
+          assert.ok(anchor.y > entity.y);
+        }
+        if (i === 60) assert.deepEqual(anchor, { x: entity.x, y: entity.y, base: groundBase });
+        for (const [j, shoe] of shoes.entries()) {
+          const point = sole.setFromMatrixPosition(shoe.matrixWorld).project(view);
+          const pixels = (view.top - view.bottom) * INFANTRY_MODEL_WORLD_PX_PER_METER;
+          const foot = new T.Vector2(point.x * pixels / 2, anchor.y + ((1 - point.y) / 2 - anchor.base) * pixels);
+          if (i) assert.ok(foot.distanceTo(previous[j]) < 2, "setup jump at heading " + heading);
+          previous[j] = foot;
+        }
       }
     }
   }

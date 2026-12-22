@@ -11,12 +11,27 @@ function gunnerStep(T, progress) {
   return { left, right, body: (left + right) / 2 };
 }
 
+// Live shoes already include yaw. The packed reference is captured at zero
+// yaw so it can be reused at any heading throughout setup and teardown.
+export function infantrySoleBase(matrices, camera, sole, yaw) {
+  let bottom = -Infinity;
+  for (const matrix of matrices) {
+    for (const z of [-0.106, 0.21]) {
+      sole.set(0, -0.082, z).applyMatrix4(matrix);
+      if (yaw) sole.applyMatrix4(yaw);
+      bottom = Math.max(bottom, (1 - sole.project(camera).y) / 2);
+    }
+  }
+  return bottom;
+}
+
 // A standing model never switches to the sprite's prone registration.
-export function gunnerDeploymentAnchor(T, entity, context, progress) {
+export function gunnerDeploymentAnchor(T, entity, context, progress, packedBase, groundBase) {
   const weight = gunnerStep(T, progress).body;
+  if (weight === 1) return { x: entity.x, y: entity.y, base: groundBase };
   const anchor = infantryGroundAnchor({ ...entity, setupState: SETUP.PACKED }, context);
   anchor.y += (entity.y - anchor.y) * weight;
-  return { ...anchor, weight };
+  return { ...anchor, base: T.MathUtils.lerp(packedBase, groundBase, weight) };
 }
 
 // Retarget the synchronized GLB keys once before baking. All rigid joints
