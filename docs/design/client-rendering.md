@@ -107,7 +107,12 @@ Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery, Rocket Launcher, Rif
 Machine Gunner and Panzerfaust, plus the Sword Disciple, Bow Novice, Wind Adept,
 Magic Adept and War Adept. Masters retain their sprites. The experimental graphics preference controls
 both model families. Turning it off restores sprites and saved opt-outs are respected.
-The Map Editor skips model loading. Unavailable model families fall back to sprites.
+The Map Editor skips model loading. In matches and Lab, the worker checks which model families
+actually initialized before requesting unit textures. It keeps pose metadata for bars and weapon
+effects, loads Master sprites and any missing family's fallbacks, and waits for required textures
+before presenting. If only the Panzerfaust model fails, both its loaded strip and the shared
+unloaded Rifleman strip remain available. Switching to classic graphics waits for deferred sprites
+before the first classic frame. Repeated switches reuse loaded textures.
 
 For Lab comparisons disable procedural units (including Cultivators) with `rtsKj3d=0` or infantry with
 `rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and

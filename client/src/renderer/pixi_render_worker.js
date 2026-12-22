@@ -113,7 +113,7 @@ async function handleMessage(candidate) {
       if (message.payload.experimentalGraphicsEnabled != null) {
         const enabled = message.payload.experimentalGraphicsEnabled;
         if (!enabled) await renderer?.ensureGraphicsModeAssets?.(false);
-        renderer?.setExperimentalGraphicsEnabled?.(enabled);
+        renderer?.setExperimentalGraphicsEnabled?.(enabled, { deferUnitSprites: surface === "match" });
         if (enabled && renderer) {
           await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
           await renderer.ensureGraphicsModeAssets(true);
@@ -157,6 +157,7 @@ async function initialize(message) {
     gpuShadowTiming: message.payload.configuration?.gpuShadowTiming === true,
     gpuCompletePresentations: message.payload.configuration?.gpuCompletePresentations === true,
     castShadowsEnabled: message.payload.configuration?.castShadowsEnabled !== false,
+    deferUnitSprites: surface === "match" && message.payload.configuration?.experimentalGraphicsEnabled === true,
     experimentalGraphicsEnabled: message.payload.configuration?.experimentalGraphicsEnabled === true,
   });
   if (renderer.app?.renderer?.type !== pixi.RendererType.WEBGL) {

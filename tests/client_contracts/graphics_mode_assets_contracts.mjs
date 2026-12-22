@@ -16,6 +16,38 @@ globalThis.fetch = async url => {
 globalThis.createImageBitmap = async blob => ({...blob,width:1,height:1});
 const deferred = () => {let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};};
 try {
+ // Only the three Master strips survive a fully model-backed unit roster.
+ const loadedKey = liveFrameStripKeyForEntity({kind:KIND.PANZERFAUST,panzerfaustLoaded:true});
+ const masterKey = liveFrameStripKeyForEntity({kind:KIND.WAR_ADEPT,daoMaster:true});
+ const strip = image => ({image,bakedColorAdjustment:{brightness:170,saturation:118,hue:100}});
+ const models = Object.assign(Object.create(Renderer.prototype), {
+  _experimentalGraphicsEnabled:true, _assetReadiness:new Map(),
+  _kjExperiment:{supports:key=>[KIND.WAR_ADEPT,KIND.TANK,KIND.SCOUT_CAR].includes(key)},
+  _rifleman3dExperiment:{}, _panzerfaust3dExperiment:{},
+  _livePngRigAtlasTextures:new Map(), _liveFrameStripTextures:new Map(),
+  _livePngRigAtlasesByKind:new Map([[KIND.SCOUT_CAR,{image:"scout",grid:{width:1,height:1}}]]),
+  _liveFrameStripsByKind:new Map([
+   [KIND.WAR_ADEPT,{directionalStrips:[strip("idle"),strip("run")]}],
+   [masterKey,strip("master")], [KIND.RIFLEMAN,strip("rifle")],
+   [loadedKey,strip("launcher")], [KIND.MACHINE_GUNNER,strip("mg")],
+  ]),
+  _visualFrameStripTextureFor(){assert.fail("model pose metadata must not request textures");},
+ });
+ await models.ensureGraphicsModeAssets(true);
+ assert.deepEqual(requests,["master"]);
+ for (const kind of [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST]) {
+  assert(models._experimentalRiflemanFrameStrip({kind}).strip);
+ }
+ assert(models._experimentalTankFrameStrip({kind:KIND.SCOUT_CAR}).strip);
+ models._panzerfaust3dExperiment=null;
+ await models.ensureGraphicsModeAssets(true);
+ assert.deepEqual(requests.sort(),["launcher","master","rifle"],"both launcher states have a fallback");
+ await models.ensureGraphicsModeAssets(false);
+ await models.ensureGraphicsModeAssets(true);
+ await models.ensureGraphicsModeAssets(false);
+ assert.deepEqual(requests.sort(),["idle","launcher","master","mg","rifle","run","scout"]);
+ requests.length=0;
+
  const renderer=Object.create(Renderer.prototype);
  Object.assign(renderer,{
   _experimentalGraphicsEnabled:true,_assetReadiness:new Map(),

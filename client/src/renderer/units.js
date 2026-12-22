@@ -19,7 +19,7 @@ import {
   pngDrawPlanFor,
   reconcileActiveLiveRigPools,
 } from "./rigs/draw_plans.js";
-import { renderFrameStripUnit } from "./rigs/frame_strip_runtime.js";
+import { infantryModelFor, renderFrameStripUnit } from "./rigs/frame_strip_runtime.js";
 import { renderPngUnitRig } from "./rigs/png_runtime.js";
 import { renderLiveUnitRig } from "./rigs/runtime.js";
 import { hasProjectedUnitShadow, shadowSunModel } from "./unified_gpu_shadows.js";
@@ -143,7 +143,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
   const frameStripTexture = visualFrameStrip
     ? visualFrameStrip.texture
     : this._liveFrameStripTextures?.get?.(frameStripKey) || null;
-  if (frameStrip && !frameStripTexture) {
+  if (frameStrip && !frameStripTexture && !infantryModelFor(this, e)) {
     throw new Error(`missing live PNG frame-strip texture for unit kind ${e.kind}`);
   }
   if (frameStrip) {
