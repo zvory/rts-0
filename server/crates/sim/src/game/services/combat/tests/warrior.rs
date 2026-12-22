@@ -74,7 +74,7 @@ fn warrior_sword_applies_fifty_percent_armor_penetration() {
 }
 
 #[test]
-fn disciple_insight_counts_actual_hp_loss_resets_on_evolution_and_raises_cap() {
+fn disciple_energy_counts_actual_hp_loss_and_adept_insight_caps() {
     let mut entities = EntityStore::new();
     let unit = entities
         .spawn_unit(1, EntityKind::Warrior, 100.0, 100.0)
@@ -88,24 +88,12 @@ fn disciple_insight_counts_actual_hp_loss_resets_on_evolution_and_raises_cap() {
         .unwrap()
         .set_order(Order::attack(target));
     run_combat_tick(&mut entities);
-    assert_eq!(
-        entities.get(unit).unwrap().insight,
-        7, // One insight per actual HP lost, regardless of target cost.
-        "overkill does not grant insight"
-    );
-    entities.get_mut(unit).unwrap().insight = 59;
+    assert_eq!(entities.get(unit).unwrap().cosmic_energy_pending, 7);
+    assert_eq!(entities.get(unit).unwrap().insight, 0);
     entities
         .get_mut(unit)
         .unwrap()
-        .set_weapon_cooldown(combat_rules::WeaponKind::WarriorSword, 0);
-    entities.get_mut(target).unwrap().set_spawn_health(45);
-    run_combat_tick(&mut entities);
-    assert_eq!(entities.get(unit).unwrap().insight, 60);
-    assert!(entities
-        .get_mut(unit)
-        .unwrap()
-        .evolve_dao(crate::game::ability::AbilityKind::EvolveWar));
-    assert_eq!(entities.get(unit).unwrap().insight, 0);
+        .set_disciple_kind_for_test(EntityKind::WarAdept);
     for expected in [35, 70, 105, 140, 175, 200, 200] {
         entities
             .get_mut(unit)
@@ -583,7 +571,10 @@ fn disciple_building_insight_quarters_actual_damage_and_carries_fraction() {
             run_combat_tick(&mut entities);
             let actual = hp - entities.get(target).unwrap().hp;
             assert!(actual > 0);
-            assert_eq!(entities.get(unit).unwrap().insight, actual / 4);
+            assert_eq!(
+                entities.get(unit).unwrap().cosmic_energy_pending,
+                actual / 4
+            );
         }
     }
 }
@@ -712,7 +703,7 @@ fn war_adept_tank_insight_doubles_actual_damage_only() {
                 };
                 let unit = entities.get(attacker).unwrap();
                 assert_eq!(
-                    unit.insight,
+                    unit.cosmic_energy_pending,
                     damage * multiplier,
                     "{kind:?} vs {target_kind:?}, hp={hp}"
                 );

@@ -61,42 +61,33 @@ fn cultivator_portal_trains_warrior_and_reserves_two_supply() {
 }
 
 #[test]
-fn cultivator_portal_trains_researched_adepts_for_55_oil_without_novices() {
-    use crate::game::entity::{Order, RallyIntent, RallyKind};
-    use crate::game::upgrade::UpgradeKind;
-
-    for (kind, required) in [
-        (EntityKind::WindAdept, UpgradeKind::DaoWind),
-        (EntityKind::WarAdept, UpgradeKind::DaoOfHeaviness),
-        (EntityKind::MagicAdept, UpgradeKind::DaoOfMagic),
+fn researched_adepts_cannot_be_queued_or_repeated() {
+    for kind in [
+        EntityKind::WindAdept,
+        EntityKind::MagicAdept,
+        EntityKind::WarAdept,
     ] {
         let mut game = empty_flat_game(&[cultivator_player()]);
-        game.state.players[0].set_resources(150, 54);
+        game.state.players[0].set_resources(1000, 1000);
+        game.state.players[0].upgrades.insert(kind.dao().unwrap());
         let portal = game
             .state
             .entities
-            .spawn_building(1, EntityKind::Portal, 624.0, 624.0, true)
+            .spawn_building(1, EntityKind::Portal, 624., 624., true)
             .unwrap();
-        game.state
-            .entities
-            .get_mut(portal)
-            .unwrap()
-            .set_rally_point(Some(RallyIntent::new(RallyKind::Move, 950.0, 624.0)));
-        // Other Dao research must not unlock this specialization.
-        for other in [
-            UpgradeKind::DaoWind,
-            UpgradeKind::DaoOfHeaviness,
-            UpgradeKind::DaoOfMagic,
-        ] {
-            if other != required {
-                game.state.players[0].upgrades.insert(other);
-            }
-        }
         game.enqueue(
             1,
             Command::Train {
                 building: portal,
                 unit: kind,
+            },
+        );
+        game.enqueue(
+            1,
+            Command::AdjustProductionRepeat {
+                buildings: vec![portal],
+                unit: kind,
+                delta: 1,
             },
         );
         game.tick();
@@ -107,145 +98,183 @@ fn cultivator_portal_trains_researched_adepts_for_55_oil_without_novices() {
             .unwrap()
             .prod_queue()
             .is_empty());
-        game.state.players[0].upgrades.insert(required);
-        game.enqueue(
-            1,
-            Command::Train {
-                building: portal,
-                unit: kind,
-            },
-        );
+        assert_eq!(game.state.players[0].oil, 1000);
+    }
+}
+
+#[test]
+fn team_energy_unlocks_one_per_owner_even_if_portal_is_late() {
+    let mut game = empty_flat_game(&[
+        cultivator_player(),
+        PlayerInit {
+            id: 2,
+            ..cultivator_player()
+        },
+        PlayerInit {
+            id: 3,
+            team_id: 3,
+            ..cultivator_player()
+        },
+    ]);
+    let sword = game
+        .state
+        .entities
+        .spawn_unit(1, EntityKind::Warrior, 160., 160.)
+        .unwrap();
+    let bow = game
+        .state
+        .entities
+        .spawn_unit(2, EntityKind::BowNovice, 320., 160.)
+        .unwrap();
+    game.state
+        .entities
+        .spawn_building(1, EntityKind::Portal, 624., 624., true)
+        .unwrap();
+    game.state
+        .entities
+        .get_mut(sword)
+        .unwrap()
+        .gain_insight(99, EntityKind::Rifleman);
+    game.tick();
+    let count = |game: &Game, owner| {
+        game.state
+            .entities
+            .iter()
+            .filter(|e| e.owner == owner && e.kind.dao().is_some())
+            .count()
+    };
+    assert_eq!(count(&game, 1), 0);
+    game.state
+        .entities
+        .get_mut(bow)
+        .unwrap()
+        .gain_insight(1, EntityKind::Rifleman);
+    game.tick();
+    assert_eq!(game.snapshot_for(1).cosmic_energy, 100);
+    assert_eq!(game.snapshot_for(2).cosmic_energy, 100);
+    assert_eq!(game.snapshot_for(3).cosmic_energy, 0);
+    assert_eq!(count(&game, 1), 1);
+    assert_eq!(count(&game, 2), 0);
+    game.state
+        .entities
+        .spawn_building(2, EntityKind::Portal, 944., 624., true)
+        .unwrap();
+    game.state
+        .entities
+        .get_mut(bow)
+        .unwrap()
+        .gain_insight(200, EntityKind::Rifleman);
+    game.tick();
+    assert_eq!(game.snapshot_for(2).cosmic_energy, 300);
+    for id in [sword, bow] {
+        let unit = game.state.entities.get(id).unwrap();
+        assert!(unit.kind.is_novice());
+        assert_eq!(unit.insight, 0);
+    }
+    for owner in [1, 2] {
+        assert_eq!(count(&game, owner), 1);
+    }
+}
+
+#[test]
+fn fallen_specialist_waits_through_restore_then_returns_at_oldest_nexus() {
+    for master in [false, true] {
+        let mut game = empty_flat_game(&[cultivator_player()]);
+        game.state.players[0].cosmic_energy = 100;
+        for x in [320., 960.] {
+            game.state
+                .entities
+                .spawn_building(1, EntityKind::ResourceDepot, x, 320., true)
+                .unwrap();
+        }
+        game.state
+            .entities
+            .spawn_building(1, EntityKind::Portal, 624., 784., true)
+            .unwrap();
+        let id = game
+            .state
+            .entities
+            .spawn_unit(1, EntityKind::WarAdept, 500., 500.)
+            .unwrap();
+        let unit = game.state.entities.get_mut(id).unwrap();
+        unit.insight = 200;
+        if master {
+            unit.advance_dao_master();
+        }
         game.tick();
-        let queued = &game.state.entities.get(portal).unwrap().prod_queue()[0];
-        assert!(!queued.paid);
-        assert_eq!(queued.progress, 0);
-        assert_eq!(game.state.players[0].oil, 54);
-        assert_eq!(game.state.players[0].supply_used, 0);
-        game.state.players[0].set_resources(149, 55);
-        game.tick();
-        assert!(!game.state.entities.get(portal).unwrap().prod_queue()[0].paid);
-        assert_eq!(game.state.players[0].oil, 55);
-        game.state.players[0].set_resources(150, 55);
-        game.tick();
-        assert_eq!(game.state.players[0].steel, 0);
-        assert_eq!(game.state.players[0].oil, 0);
-        assert_eq!(game.state.players[0].supply_used, 3);
-        let progress = game.state.entities.get(portal).unwrap().prod_queue()[0].progress;
         assert_eq!(
-            game.state.entities.get(portal).unwrap().prod_queue()[0].total,
-            300
+            game.state
+                .entities
+                .iter()
+                .filter(|e| e.kind.dao().is_some())
+                .count(),
+            1
         );
-        let mut restored = Game::restore_checkpoint_payload_text_for_test(
+        game.state
+            .entities
+            .get_mut(id)
+            .unwrap()
+            .apply_damage(u32::MAX, None);
+        game.tick();
+        let mut game = Game::restore_checkpoint_payload_text_for_test(
             &game.checkpoint_payload_text_for_test().unwrap(),
             game.state.map.clone(),
             game.state.map_metadata.clone(),
         )
         .unwrap();
-        for _ in progress..299 {
+        for _ in 1..10 * config::TICK_HZ {
             game.tick();
-            restored.tick();
         }
-        assert!(!game.state.entities.iter().any(|e| e.kind.is_disciple()));
+        assert!(!game.state.entities.iter().any(|e| e.kind.dao().is_some()));
         game.tick();
-        restored.tick();
-        let adept = game.state.entities.iter().find(|e| e.kind == kind).unwrap();
-        assert_eq!(adept.dao(), Some(required));
-        assert_eq!(adept.insight, 0);
-        assert_eq!(adept.insight_cap(), 200);
-        assert_eq!(adept.hp, adept.max_hp);
-        assert!(matches!(adept.order(), Order::AttackMove(_)));
-        assert_eq!(game.state.players[0].supply_used, 3);
-        assert_eq!(
-            game.replay_end_state_hash().unwrap(),
-            restored.replay_end_state_hash().unwrap()
-        );
-    }
-}
-
-#[test]
-fn cultivator_portal_adept_cancellation_refunds_55_oil() {
-    use crate::game::upgrade::UpgradeKind;
-    let mut game = empty_flat_game(&[cultivator_player()]);
-    game.state.players[0].set_resources(150, 55);
-    game.state.players[0]
-        .upgrades
-        .insert(UpgradeKind::DaoOfMagic);
-    let portal = game
-        .state
-        .entities
-        .spawn_building(1, EntityKind::Portal, 624.0, 624.0, true)
-        .unwrap();
-    game.enqueue(
-        1,
-        Command::Train {
-            building: portal,
-            unit: EntityKind::MagicAdept,
-        },
-    );
-    game.tick();
-    assert_eq!(game.state.players[0].oil, 0);
-    game.enqueue(
-        1,
-        Command::Cancel {
-            building: portal,
-            construction: false,
-        },
-    );
-    game.tick();
-    assert!(game
-        .state
-        .entities
-        .get(portal)
-        .unwrap()
-        .prod_queue()
-        .is_empty());
-    assert_eq!(game.state.players[0].oil, 55);
-    assert_eq!(game.state.players[0].steel, 150);
-    assert_eq!(game.state.players[0].supply_used, 0);
-}
-
-#[test]
-fn cultivator_portal_repeat_adept_waits_for_research_and_charges_each_output() {
-    use crate::game::upgrade::UpgradeKind;
-    let mut game = empty_flat_game(&[cultivator_player()]);
-    game.state.players[0].set_resources(300, 110);
-    let portal = game
-        .state
-        .entities
-        .spawn_building(1, EntityKind::Portal, 624.0, 624.0, true)
-        .unwrap();
-    game.enqueue(
-        1,
-        Command::AdjustProductionRepeat {
-            buildings: vec![portal],
-            unit: EntityKind::MagicAdept,
-            delta: 1,
-        },
-    );
-    game.tick();
-    assert!(game
-        .state
-        .entities
-        .get(portal)
-        .unwrap()
-        .prod_queue()
-        .is_empty());
-    assert_eq!(game.state.players[0].oil, 110);
-    game.state.players[0]
-        .upgrades
-        .insert(UpgradeKind::DaoOfMagic);
-    for _ in 0..605 {
-        game.tick();
-    }
-    assert_eq!(
-        game.state
+        let units: Vec<_> = game
+            .state
             .entities
             .iter()
-            .filter(|e| e.kind == EntityKind::MagicAdept)
-            .count(),
-        2
-    );
-    assert_eq!(game.state.players[0].oil, 0);
-    assert_eq!(game.state.players[0].steel, 0);
-    assert_eq!(game.state.players[0].supply_used, 6);
+            .filter(|e| e.kind.dao().is_some())
+            .collect();
+        assert_eq!(units.len(), 1);
+        let unit = units[0];
+        assert_eq!(unit.kind, EntityKind::WarAdept);
+        assert_eq!(unit.dao_master, master);
+        assert_eq!(unit.hp, unit.max_hp);
+        assert!(unit.pos_x() < 500.);
+    }
+}
+
+#[test]
+fn return_waits_for_a_completed_nexus_even_with_a_portal() {
+    let mut game = empty_flat_game(&[cultivator_player()]);
+    game.state.players[0].cosmic_energy = 100;
+    game.state
+        .entities
+        .spawn_building(1, EntityKind::Portal, 624., 624., true)
+        .unwrap();
+    game.tick();
+    let id = game
+        .state
+        .entities
+        .iter()
+        .find(|e| e.kind.dao().is_some())
+        .unwrap()
+        .id;
+    game.state
+        .entities
+        .get_mut(id)
+        .unwrap()
+        .apply_damage(u32::MAX, None);
+    game.tick();
+    game.state.tick += config::TICK_HZ * 10;
+    game.tick();
+    assert!(!game.state.entities.iter().any(|e| e.kind.dao().is_some()));
+    game.state
+        .entities
+        .spawn_building(1, EntityKind::ResourceDepot, 320., 320., true)
+        .unwrap();
+    game.tick();
+    assert!(game
+        .state
+        .entities
+        .iter()
+        .any(|e| e.kind.dao().is_some() && e.pos_x() < 500.));
 }

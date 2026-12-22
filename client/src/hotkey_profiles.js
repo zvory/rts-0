@@ -22,12 +22,6 @@ const CLASSIC_DIRECT_BINDINGS = Object.freeze({
   "cultivators.item.buyMenu": "KeyR",
   "cultivators.item.returnBuyMenu": "KeyV",
   "cultivators.item.escape": "KeyR",
-  "cultivators.dao-training.dao_wind": "KeyL",
-  "cultivators.dao-training.dao_of_heaviness": "KeyW",
-  "cultivators.dao-training.dao_of_magic": "KeyC",
-  [factionCommandId("cultivators", "ability", ABILITY.EVOLVE_WIND)]: "KeyL",
-  [factionCommandId("cultivators", "ability", ABILITY.EVOLVE_WAR)]: "KeyW",
-  [factionCommandId("cultivators", "ability", ABILITY.EVOLVE_MAGIC)]: "KeyC",
 
   "unit.move": "KeyM",
   "unit.attack": "KeyA",

@@ -3,15 +3,7 @@
 //! The profile is locked to the Cultivators faction (`live/factions.rs`). It owns all of its code
 //! and shares no decision helpers with Jeff's AI or the other bots.
 //!
-//! The plan copies soupman's Cultivator games:
-//! - Opening (every branch): the Serf builds a Portal at once, the Portal trains Novices up to
-//!   three, and the Serf builds the Three Dao Pavilion as soon as the Portal is up and 100 Steel /
-//!   25 Oil are in hand. The first Dao is researched the moment the Pavilion finishes.
-//! - Branch by first Dao. Only Magic is built so far (`build.rs`): Magic Adepts on repeat, a
-//!   natural Nexus after about four Adepts, more Portals as Oil allows, and Dao of War once
-//!   enemy Tanks show up.
-//! - Timing (`army.rs`): Novices alone lose to Kriegsia, so the army waits at home until four Dao
-//!   Adepts are out (about 2:00), then attacks while the opponent still has no Tanks.
+//! Portals repeat Sword Disciples. A single specialist joins after the team earns enough energy.
 //! - Micro (`magic.rs`): Shields go on friendly units that are under fire and not already under
 //!   a healthy Shield, so Shields are never stacked for nothing; Vector Field shoves enemy clumps
 //!   away from the army.
@@ -21,8 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use rts_rules::math::GameplayMath as _;
 
 use crate::sdk::{
-    AiActions, AiCompletion, AiDao, AiEntity, AiFrame, AiRulebook, AiStrategy, EntityKind,
-    UpgradeKind,
+    AiActions, AiCompletion, AiEntity, AiFrame, AiRulebook, AiStrategy, EntityKind, UpgradeKind,
 };
 
 mod army;
@@ -36,14 +27,11 @@ mod war;
 pub(crate) const JEFFS_CULT_ID: &str = "jeffs_cult";
 
 /// The Cultivator Nexus shares the global Resource Depot identity.
-const NEXUS: EntityKind = EntityKind::ResourceDepot;
+const NEXUS: EntityKind = rts_rules::faction::CULTIVATORS_NEXUS;
 /// The Cultivator Serf shares the global Worker identity.
 const SERF: EntityKind = EntityKind::Worker;
 /// The Cultivator Novice shares the global Warrior identity.
 const NOVICE: EntityKind = EntityKind::Warrior;
-
-/// The Dao this build researches first. Wind and War branches come later.
-const FIRST_DAO: AiDao = AiDao::Magic;
 
 #[derive(Default)]
 pub(crate) struct JeffsCultStrategy {
@@ -114,8 +102,6 @@ pub(super) struct Census {
     pub counts: BTreeMap<EntityKind, usize>,
     /// Owned units of each kind being trained right now.
     pub training: BTreeMap<EntityKind, usize>,
-    pub daos_done: BTreeSet<AiDao>,
-    pub daos_researching: BTreeSet<AiDao>,
     /// Every completed research, and every research being paid for and run now.
     pub upgrades_done: BTreeSet<UpgradeKind>,
     pub researching: BTreeSet<UpgradeKind>,
@@ -148,7 +134,7 @@ impl Census {
             .min_by(|a, b| dist(*a, home).total_cmp(&dist(*b, home)));
         let mut counts = BTreeMap::new();
         let mut training = BTreeMap::new();
-        let mut daos_researching = BTreeSet::new();
+
         let mut researching = BTreeSet::new();
         for e in frame.owned() {
             *counts.entry(e.kind).or_insert(0) += 1;
@@ -158,17 +144,10 @@ impl Census {
                 }
                 if let Some(upgrade) = production.current_upgrade {
                     researching.insert(upgrade);
-                    if let Some(dao) = dao_of_research(upgrade) {
-                        daos_researching.insert(dao);
-                    }
                 }
             }
         }
-        let daos_done = frame
-            .completed_upgrades()
-            .iter()
-            .filter_map(|u| dao_of_research(*u))
-            .collect();
+
         Self {
             tick: frame.tick(),
             tile,
@@ -178,8 +157,7 @@ impl Census {
             enemy,
             counts,
             training,
-            daos_done,
-            daos_researching,
+
             upgrades_done: frame.completed_upgrades().iter().copied().collect(),
             researching,
         }
@@ -203,10 +181,6 @@ impl Census {
         self.tick / rts_rules::balance::TICK_HZ
     }
 
-    pub fn has_dao(&self, dao: AiDao) -> bool {
-        self.daos_done.contains(&dao)
-    }
-
     pub fn has(&self, upgrade: UpgradeKind) -> bool {
         self.upgrades_done.contains(&upgrade)
     }
@@ -215,10 +189,6 @@ impl Census {
     pub fn has_or_researching(&self, upgrade: UpgradeKind) -> bool {
         self.has(upgrade) || self.researching.contains(&upgrade)
     }
-}
-
-fn dao_of_research(upgrade: UpgradeKind) -> Option<AiDao> {
-    AiDao::ALL.into_iter().find(|dao| dao.research() == upgrade)
 }
 
 pub(super) fn tile_center(tile: (u32, u32), size: f32) -> (f32, f32) {

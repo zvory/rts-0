@@ -1,9 +1,7 @@
 use super::*;
 
 #[test]
-fn disciple_insight_is_public_but_chosen_dao_stays_team_private() {
-    use crate::game::ability::AbilityKind;
-    use crate::game::upgrade::UpgradeKind;
+fn adept_insight_is_public() {
     let enemy = PlayerInit {
         id: 2,
         team_id: 2,
@@ -17,7 +15,7 @@ fn disciple_insight_is_public_but_chosen_dao_stays_team_private() {
     let unit = game
         .state
         .entities
-        .spawn_unit(1, EntityKind::Warrior, 400.0, 400.0)
+        .spawn_unit(1, EntityKind::MagicAdept, 400.0, 400.0)
         .unwrap();
     game.state
         .entities
@@ -29,7 +27,7 @@ fn disciple_insight_is_public_but_chosen_dao_stays_team_private() {
         .unwrap();
     game.tick();
     game.state.entities.get_mut(unit).unwrap().insight = 60;
-    game.state.entities.get_mut(unit).unwrap().chosen_dao = Some(UpgradeKind::DaoOfMagic);
+
     game.state
         .fog
         .recompute(&[1, 2, 3], &game.state.entities, &game.state.map);
@@ -50,38 +48,8 @@ fn disciple_insight_is_public_but_chosen_dao_stays_team_private() {
                 )
             });
         assert_eq!(view.insight, Some(60));
-        assert_eq!(view.chosen_dao.as_deref(), (viewer != 2).then_some("magic"));
-        assert_eq!(view.dao_ready, Some(true));
+        assert_eq!(view.dao_ready, Some(false));
     }
-    game.state.players[0].upgrades.insert(UpgradeKind::DaoWind);
-    game.enqueue(
-        1,
-        Command::UseAbility {
-            target_id: None,
-            ability: AbilityKind::EvolveWind,
-            units: vec![unit],
-            x: None,
-            y: None,
-            queued: false,
-        },
-    );
-    game.tick();
-    let enemy_view = game
-        .snapshot_for(2)
-        .entities
-        .into_iter()
-        .find(|e| e.id == unit)
-        .unwrap();
-    assert_eq!(enemy_view.insight, Some(0));
-    assert_eq!(enemy_view.dao_ready, Some(false));
-    assert!(enemy_view
-        .dao_advance_ticks
-        .is_some_and(|n| n > 0 && n <= 15));
-    for _ in 0..15 {
-        game.tick();
-    }
-    assert_eq!(game.state.entities.get(unit).unwrap().dao_advance_ticks, 0);
-
     // Partial Adept XP is public too, while fog still hides the whole unit.
     game.state.entities.get_mut(unit).unwrap().insight = 37;
     assert_eq!(

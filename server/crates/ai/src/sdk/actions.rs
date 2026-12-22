@@ -259,11 +259,8 @@ pub struct AiActions {
     requests: Vec<AiActionRequest>,
     chat_tags: BTreeSet<super::AiChatTag>,
     owned_kinds: BTreeMap<u32, EntityKind>,
-    owned_positions: BTreeMap<u32, (f32, f32)>,
     resource_ids: BTreeSet<u32>,
-    /// Dao researches that already hold a price tier: completed, paid and in progress, or
-    /// emitted earlier this step.
-    dao_tiers_taken: usize,
+
     shop_deliveries: BTreeSet<(u32, AbilityKind)>,
 }
 
@@ -285,17 +282,12 @@ impl AiActions {
                 .iter()
                 .map(|entity| (entity.id, entity.kind))
                 .collect(),
-            owned_positions: frame
-                .owned()
-                .iter()
-                .map(|entity| (entity.id, entity.position))
-                .collect(),
+
             resource_ids: frame
                 .resources()
                 .iter()
                 .map(|resource| resource.id)
                 .collect(),
-            dao_tiers_taken: dao_tiers_taken(frame),
             shop_deliveries: BTreeSet::new(),
         }
     }
@@ -308,25 +300,17 @@ impl AiActions {
             requests: Vec::new(),
             chat_tags: BTreeSet::new(),
             owned_kinds: BTreeMap::new(),
-            owned_positions: BTreeMap::new(),
+
             resource_ids: BTreeSet::new(),
-            dao_tiers_taken: 0,
             shop_deliveries: BTreeSet::new(),
         }
     }
 
-    /// What `research` would pay now for `upgrade`. Dao research gets dearer with each Dao the
-    /// player has completed, has paid for, or has emitted earlier this step.
     pub fn research_cost(&self, upgrade: UpgradeKind) -> AiCost {
-        if is_dao(upgrade) {
-            let (steel, oil, _) = rts_rules::balance::dao_research_tier(self.dao_tiers_taken);
-            AiCost { steel, oil }
-        } else {
-            let definition = upgrade::definition(upgrade);
-            AiCost {
-                steel: definition.cost_steel,
-                oil: definition.cost_oil,
-            }
+        let definition = upgrade::definition(upgrade);
+        AiCost {
+            steel: definition.cost_steel,
+            oil: definition.cost_oil,
         }
     }
 
@@ -550,6 +534,9 @@ impl AiActions {
         producers: &[u32],
         research: UpgradeKind,
     ) -> Result<u32, ActionError> {
+        if is_dao(research) {
+            return Err(ActionBlocker::NoKnownCandidate(ReservationNamespace::Producer).into());
+        }
         let definition = upgrade::definition(research);
         let producer =
             self.preflight_producer(producers, |kind| kind == definition.researched_at)?;
@@ -563,9 +550,7 @@ impl AiActions {
         self.preflight_capacity()?;
         self.budget.reserve(cost);
         self.reservations.reserve_production_building(producer);
-        if is_dao(research) {
-            self.dao_tiers_taken += 1;
-        }
+
         self.requests.push(AiActionRequest::Research {
             building: producer,
             upgrade: research,
@@ -580,15 +565,15 @@ impl AiActions {
         producers: &[u32],
         research: UpgradeKind,
     ) -> Result<u32, ActionError> {
+        if is_dao(research) {
+            return Err(ActionBlocker::NoKnownCandidate(ReservationNamespace::Producer).into());
+        }
         let definition = upgrade::definition(research);
         let producer =
             self.preflight_producer(producers, |kind| kind == definition.researched_at)?;
         self.preflight_capacity()?;
         self.reservations.reserve_production_building(producer);
-        // A queued Dao may be paid at once; price later Dao calls this step as if it were.
-        if is_dao(research) {
-            self.dao_tiers_taken += 1;
-        }
+
         self.requests.push(AiActionRequest::Research {
             building: producer,
             upgrade: research,
@@ -810,8 +795,7 @@ impl AiActions {
         )
     }
 
-    /// Cast a free self-targeted ability, such as a Novice's Dao choice (`EvolveWind`,
-    /// `EvolveWar`, `EvolveMagic`). Every unit must be owned and carry the ability.
+    /// Cast a free self-targeted ability carried by every unit in the group.
     ///
     /// Casts neither reserve their casters nor need them unreserved, so a strategy may cast and
     /// then move the same units in one step.
@@ -821,6 +805,12 @@ impl AiActions {
         ability: AbilityKind,
         queued: bool,
     ) -> Result<(), ActionError> {
+        if matches!(
+            ability,
+            AbilityKind::EvolveWind | AbilityKind::EvolveWar | AbilityKind::EvolveMagic
+        ) {
+            return Err(ActionBlocker::UnsupportedAbility(ability).into());
+        }
         self.preflight_cast(group, ability, AbilityTargetMode::SelfTarget)?;
         self.preflight_capacity()?;
         self.requests.push(AiActionRequest::UseAbility {
@@ -930,31 +920,6 @@ impl AiActions {
             queued: false,
         });
         Ok(shop)
-    }
-
-    /// Send owned Novices into an owned Tournament Grounds: four entrants make one random
-    /// Adept. Entering is a move onto the Grounds' exact centre, so it reserves the group like
-    /// any move.
-    pub fn enter_tournament(&mut self, group: &UnitGroup, grounds: u32) -> Result<(), ActionError> {
-        if self.owned_kinds.get(&grounds) != Some(&EntityKind::TournamentGrounds) {
-            return Err(ActionBlocker::NoKnownCandidate(ReservationNamespace::Producer).into());
-        }
-        if let Some(kind) = group
-            .0
-            .iter()
-            .map(|id| self.owned_kinds.get(id).copied())
-            .find(|kind| *kind != Some(EntityKind::Warrior))
-        {
-            return Err(match kind {
-                Some(kind) => ActionBlocker::UnsupportedKind(kind),
-                None => ActionBlocker::NoKnownCandidate(ReservationNamespace::Actor),
-            }
-            .into());
-        }
-        let Some(&(x, y)) = self.owned_positions.get(&grounds) else {
-            return Err(ActionBlocker::NoKnownCandidate(ReservationNamespace::Producer).into());
-        };
-        self.move_group(group, x, y, false)
     }
 
     /// Free abilities only: every unit is owned, carries `ability`, and pays nothing to cast it,
@@ -1107,26 +1072,6 @@ fn is_dao(upgrade: UpgradeKind) -> bool {
         upgrade,
         UpgradeKind::DaoWind | UpgradeKind::DaoOfHeaviness | UpgradeKind::DaoOfMagic
     )
-}
-
-/// Dao researches holding a price tier: completed ones, plus each owned producer's current Dao
-/// research once it is paid (no longer waiting for resources).
-fn dao_tiers_taken(frame: &AiFrame) -> usize {
-    let completed = frame
-        .completed_upgrades()
-        .iter()
-        .filter(|upgrade| is_dao(**upgrade))
-        .count();
-    let paid = frame
-        .owned()
-        .iter()
-        .filter_map(|entity| entity.production)
-        .filter(|production| {
-            production.current_upgrade.is_some_and(is_dao)
-                && production.waiting_for_resources == Some(false)
-        })
-        .count();
-    completed + paid
 }
 
 fn cost_for_unit(kind: EntityKind) -> ActionCost {

@@ -75,7 +75,10 @@ impl Entity {
 
     /// Credit actual hostile HP loss with exact fractional carry for building damage.
     pub(in crate::game) fn gain_insight(&mut self, damage: u32, target_kind: EntityKind) {
-        if !self.kind.is_disciple() || self.insight >= self.insight_cap() {
+        if !self.kind.is_disciple()
+            || self.dao_master
+            || (!self.kind.is_novice() && self.insight >= self.insight_cap())
+        {
             return;
         }
         let (numerator, denominator) = config::disciple_insight_ratio(self.kind, target_kind);
@@ -87,6 +90,13 @@ impl Entity {
                 1
             })
             .saturating_add(self.insight_fraction);
+        if self.kind.is_novice() {
+            self.cosmic_energy_pending = self
+                .cosmic_energy_pending
+                .saturating_add((total / denominator).min(u64::from(u32::MAX)) as u32);
+            self.insight_fraction = total % denominator;
+            return;
+        }
         let earned = (total / denominator).min(u64::from(self.insight_cap() - self.insight));
         self.insight += earned as u32;
         self.cosmic_energy_pending = self.cosmic_energy_pending.saturating_add(earned as u32);
@@ -111,7 +121,7 @@ impl Entity {
     }
 
     pub(in crate::game) fn gain_non_passive_insight(&mut self, amount: u32) {
-        if !self.kind.is_disciple() || self.hp == 0 || self.dao_master {
+        if self.dao().is_none() || self.hp == 0 || self.dao_master {
             return;
         }
         let before = self.insight;
@@ -147,54 +157,6 @@ impl Entity {
             }
             _ => true,
         }
-    }
-
-    /// Persistent intent is independent of combat/movement orders and can be replaced.
-    pub(in crate::game) fn choose_dao(&mut self, ability: AbilityKind) -> bool {
-        if !self.kind.is_novice() || self.hp == 0 {
-            return false;
-        }
-        self.chosen_dao = Some(match ability {
-            AbilityKind::EvolveWind => UpgradeKind::DaoWind,
-            AbilityKind::EvolveWar => UpgradeKind::DaoOfHeaviness,
-            AbilityKind::EvolveMagic => UpgradeKind::DaoOfMagic,
-            _ => return false,
-        });
-        true
-    }
-
-    /// Ready novices without player intent pick uniformly from the three paths.
-    pub(in crate::game) fn advance_dao(&mut self, rng: &mut impl rand::Rng) {
-        if !self.kind.is_novice()
-            || self.hp == 0
-            || self.insight < config::DISCIPLE_INSIGHT_REQUIRED
-        {
-            return;
-        }
-        if self.chosen_dao.is_none() {
-            self.chosen_dao = Some(match rng.gen_range(0..3) {
-                0 => UpgradeKind::DaoWind,
-                1 => UpgradeKind::DaoOfHeaviness,
-                _ => UpgradeKind::DaoOfMagic,
-            });
-        }
-        self.advance_chosen_dao();
-    }
-
-    pub(in crate::game) fn advance_chosen_dao(&mut self) {
-        let Some(choice) = self.chosen_dao else {
-            return;
-        };
-        if self.hp == 0 {
-            return;
-        }
-        let ability = match choice {
-            UpgradeKind::DaoWind => AbilityKind::EvolveWind,
-            UpgradeKind::DaoOfHeaviness => AbilityKind::EvolveWar,
-            UpgradeKind::DaoOfMagic => AbilityKind::EvolveMagic,
-            _ => return,
-        };
-        self.evolve_dao(ability);
     }
 
     /// Second-rank advancement preserves orders/reload and grants Wind its extra charge.

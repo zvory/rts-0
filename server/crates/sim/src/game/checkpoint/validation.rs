@@ -116,6 +116,7 @@ pub(super) fn validate_players(
                 id: player.id,
             });
         }
+        player.validate_respawn(tick)?;
         validate_count(
             "players.upgrades",
             player.upgrades.len(),

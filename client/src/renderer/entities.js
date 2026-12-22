@@ -437,7 +437,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     const icon = g.rtsDao;
     bar.clear(); icon.clear();
     if (isDiscipleKind(e.kind)) {
-      if (Number.isFinite(e.insight) && !e.daoMaster) {
+      if (e.dao && Number.isFinite(e.insight) && !e.daoMaster) {
         bar.rect(-halfW - 1, 5, barW + 2, 2.5).fill(0x8b2028);
         bar.rect(-halfW, 5.5, barW * clamp01(e.insight / (e.dao ? DISCIPLE_EVOLVED_INSIGHT_CAP : DISCIPLE_INSIGHT_REQUIRED)), 1.5).fill(0x368dff);
       }

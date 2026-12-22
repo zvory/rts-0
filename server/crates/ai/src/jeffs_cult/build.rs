@@ -1,19 +1,4 @@
-//! Build order: the shared opening, then the Magic-first branch through the late game.
-//!
-//! Opening (soupman, 9 replays): Portal placed at once and done at about 0:20; Novices from the
-//! Portal; Pavilion as soon as the Portal is up and 100 Steel / 25 Oil are in hand (about 0:35,
-//! done 0:54); first Dao researched the moment the Pavilion finishes (done about 1:20).
-//!
-//! Magic branch (soupman's Magic-first games, his long ones 556 and 557 for the late game):
-//! - Magic Adepts on repeat once Dao of Magic is done; the natural Nexus after the third Adept;
-//! - after the natural, the third 30 s later and one more every 40 s (up to eight) while the army
-//!   can hold one more base: faster than soupman (556: 3 at 4:00, 4 at 6:00, 5 at 8:00), since his
-//!   human losses came with both sides on 2-3 bases mid-game;
-//! - Portals keep up with income (soupman banked 3,000 Steel / 4,700 Oil on three Portals at
-//!   12:00; we do not copy that), see `production.rs`;
-//! - no Tournament Grounds: a third of its Adepts come out Wind, and Magic and War are what beat
-//!   Kriegsia;
-//! - production pauses only to save for a Nexus (45 s at most) or a Dao (as long as it takes).
+//! Build Portals, unlock techniques, then expand.
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{alive, armed_enemy, dist, is_fighter, power, toward, Census, NEXUS, SERF};
@@ -25,11 +10,11 @@ use crate::sdk::{
 mod production;
 
 const PORTAL: EntityKind = EntityKind::Portal;
-const PAVILION: EntityKind = EntityKind::ThreeDaoPavilion;
+
 const LIBRARY: EntityKind = EntityKind::TechniqueLibrary;
 
-/// The natural Nexus goes down after this many Adepts...
-const NATURAL_AFTER_ADEPTS: usize = 3;
+/// The natural Nexus goes down after this many fighters...
+const NATURAL_AFTER_FIGHTERS: usize = 3;
 /// ...or at this time, whichever comes first.
 const NATURAL_BY_SECONDS: u32 = 150;
 /// The third Nexus is due this long after the natural was ordered, each later one this long after
@@ -38,9 +23,9 @@ const NATURAL_BY_SECONDS: u32 = 150;
 /// (was 3.8), with no more Nexuses lost; 90 s / 120 s before...
 const THIRD_AFTER_NATURAL_SECONDS: u32 = 30;
 const EXPAND_EVERY_SECONDS: u32 = 40;
-/// ...and goes down only while the army can hold one more base: this many Adepts for every base
+/// ...and goes down only while the army can hold one more base: this many fighters for every base
 /// we would hold (3 for the third, 4 for the fourth; 2 a base held the fourth back)...
-const DEFEND_ADEPTS_PER_BASE: usize = 1;
+const DEFEND_FIGHTERS_PER_BASE: usize = 1;
 /// ...at least 0.8x as strong as the enemy army seen in the last minute...
 const DEFEND_EDGE: f32 = 0.8;
 /// ...and no attack on our bases right now (armed enemies this close to our buildings, with more
@@ -75,7 +60,7 @@ enum Saving {
     Nexus,
     /// A Nexus order is walking to its site; it pays on arrival, so keep the bank.
     NexusWalk,
-    /// A Dao or the Shield technique: worth any wait, since Oil always comes in.
+    /// Shield research: worth any wait, since Oil always comes in.
     Research(rts_rules::faction::UpgradeKind),
 }
 
@@ -98,8 +83,6 @@ pub(super) struct Builder {
     /// produce for `SAVE_RETRY_TICKS`, then it starts over).
     nexus_save_bank: (u32, u32),
     nexus_save_released: Option<u32>,
-    /// The War Portal nudge (-1, 0, +1), and when it was decided.
-    war_nudge: Option<(i64, u32)>,
     /// Shop items bought, by recipient, and when (deliveries in flight are not in the frame).
     bought: BTreeMap<(u32, rts_rules::faction::AbilityKind), u32>,
     /// When the last Nexus was ordered, and the most Nexuses we have held.
@@ -187,21 +170,19 @@ impl Builder {
         }
         self.portals(frame, census, actions);
         self.shop(frame, census, actions);
-        production::choose_novice_daos(frame, census, actions);
     }
 
-    /// How many of `portals` Portals stop to save. A Dao stops them all for as long as it takes
+    /// How many of `portals` Portals stop to save. Shield research stops them all for as long as it takes
     /// (Oil always comes in). A Nexus stops them all for the first expansion, and for later ones
     /// until the bank covers its price; after that later ones leave about half the
     /// income-matched production running, so the army keeps growing. A Nexus save gives up after
     /// 45 s (up to 90 s while the bank would cover it within 30 s) and tries again after 30 s of
     /// production. While the Serf walks to a paid Nexus site, Portals keep going
-    /// as long as the bank still covers the Nexus and one more Adept.
+    /// as long as the bank still covers the Nexus and one more Disciple.
     fn paused_portals(&self, frame: &AiFrame, census: &Census, portals: usize) -> usize {
         // Later Nexuses leave about half the income-matched production running, so the bank
         // fills at about half the income, but only once the bank already covers the Nexus:
-        // until then every Portal stops, or Adepts eat the Oil as it comes in and the Nexus's
-        // 135 Oil never builds up (probe games: third Nexus 1:45-2:45 late).
+        // reserve the full construction budget before resuming production.
         let (nexus_steel, nexus_oil) = rts_rules::economy::cost(NEXUS);
         let bank = frame.economy();
         let short = bank.steel < nexus_steel || bank.oil < nexus_oil;
@@ -223,9 +204,9 @@ impl Builder {
             }
             Some(Saving::NexusWalk) => {
                 let (steel, oil) = rts_rules::economy::cost(NEXUS);
-                let (adept_steel, adept_oil) = rts_rules::economy::cost(EntityKind::MagicAdept);
+                let (unit_steel, unit_oil) = rts_rules::economy::cost(super::NOVICE);
                 let bank = frame.economy();
-                if bank.steel >= steel + adept_steel && bank.oil >= oil + adept_oil {
+                if bank.steel >= steel + unit_steel && bank.oil >= oil + unit_oil {
                     0
                 } else {
                     share
@@ -494,28 +475,17 @@ fn next_building(frame: &AiFrame, census: &Census, gate: ExpansionGate) -> Optio
     };
     let portals = count(PORTAL);
     let nexuses = count(NEXUS);
-    let adepts = census.adepts()
-        + census.training(EntityKind::MagicAdept)
-        + census.training(EntityKind::WarAdept)
-        + census.training(EntityKind::WindAdept);
+    let fighters = census.adepts() + census.count(super::NOVICE);
     let seconds = census.seconds();
     if portals == 0 {
         return Some(PORTAL);
     }
-    if count(PAVILION) == 0 {
-        return (complete(PORTAL) > 0).then_some(PAVILION);
-    }
-    // The Technique Library once the first Dao is paid: Shield is researched there.
-    if count(LIBRARY) == 0 && census.has_or_researching(super::FIRST_DAO.research()) {
+    if count(LIBRARY) == 0 && complete(PORTAL) > 0 {
         return Some(LIBRARY);
     }
-    if census.daos_done.is_empty() && census.daos_researching.is_empty() {
-        return None;
-    }
     if nexuses < 2 && gate.site {
-        // An earlier natural (after the first or second Adept) dies to Rush: 3 Nexuses lost
-        // against Rush before 10:00 in 32 games -> 6-11.
-        return (adepts >= NATURAL_AFTER_ADEPTS || seconds >= NATURAL_BY_SECONDS).then_some(NEXUS);
+        return (fighters >= NATURAL_AFTER_FIGHTERS || seconds >= NATURAL_BY_SECONDS)
+            .then_some(NEXUS);
     }
     if portals < 2 {
         return Some(PORTAL);
@@ -589,7 +559,8 @@ impl Builder {
             .map(power)
             .sum();
         let defended = threat < DEFEND_THREAT_POWER
-            && census.adepts() >= DEFEND_ADEPTS_PER_BASE * (nexuses + 1)
+            && census.adepts() + census.count(super::NOVICE)
+                >= DEFEND_FIGHTERS_PER_BASE * (nexuses + 1)
             && ours >= census.enemy.power * DEFEND_EDGE;
         ExpansionGate {
             site: true,
@@ -599,26 +570,22 @@ impl Builder {
     }
 }
 
-/// Enough Portals to spend the extractors' income on Adepts, plus one to burn the bank, plus
+/// Enough Portals to spend the extractors' income on Disciples, plus one to burn the bank, plus
 /// one more while Steel and Oil pile up. At least two once the natural is down.
 fn portal_target(frame: &AiFrame, census: &Census) -> usize {
     let floating = frame.economy().steel >= 600 && frame.economy().oil >= 200;
     (income_portals(census).ceil() as usize + 1 + usize::from(floating)).clamp(2, MAX_PORTALS)
 }
 
-/// How many Portals repeating Adepts the extractors pay for (by the scarcer of Steel and Oil).
+/// Sword Disciples cost only steel.
 fn income_portals(census: &Census) -> f32 {
-    // One Portal repeating Magic Adepts spends their price once per build time.
-    let (steel, oil) = rts_rules::economy::cost(EntityKind::MagicAdept);
-    let build_ticks = rts_rules::balance::unit_stats(EntityKind::MagicAdept)
+    let (steel, _) = rts_rules::economy::cost(super::NOVICE);
+    let build_ticks = rts_rules::balance::unit_stats(super::NOVICE)
         .map_or(300, |s| s.build_ticks)
         .max(1);
     let per_minute = (rts_rules::balance::TICK_HZ * 60) as f32 / build_ticks as f32;
-    let by_steel = census.count(EntityKind::SteelMine) as f32 * EXTRACTOR_PER_MINUTE
-        / (steel as f32 * per_minute).max(1.0);
-    let by_oil = census.count(EntityKind::PumpJack) as f32 * EXTRACTOR_PER_MINUTE
-        / (oil as f32 * per_minute).max(1.0);
-    by_steel.min(by_oil)
+    census.count(EntityKind::SteelMine) as f32 * EXTRACTOR_PER_MINUTE
+        / (steel as f32 * per_minute).max(1.0)
 }
 
 /// The nearest free base site (by ground distance from the main) that has a legal Nexus

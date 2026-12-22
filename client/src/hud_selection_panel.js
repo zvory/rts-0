@@ -459,7 +459,7 @@ export class HudSelectionPanel {
     node.innerHTML =
       `<div class="sel-name">${resourcePatchName(e) || st.label || e.kind}</div>` +
       hpHtml +
-      (isDiscipleKind(e.kind) && e.daoMaster ? `<div class="sel-stat">Master · Dao of ${e.dao[0].toUpperCase() + e.dao.slice(1)}</div>` : isDiscipleKind(e.kind) && Number.isFinite(e.insight) ? `<div class="sel-stat">Insight: ${e.insight ?? 0} / ${e.dao ? DISCIPLE_EVOLVED_INSIGHT_CAP : DISCIPLE_INSIGHT_REQUIRED}${e.dao ? ` · Dao of ${e.dao[0].toUpperCase() + e.dao.slice(1)}` : e.chosenDao ? ` · Following ${e.chosenDao[0].toUpperCase() + e.chosenDao.slice(1)}` : ""}</div>` : "") +
+      (isDiscipleKind(e.kind) && e.daoMaster ? `<div class="sel-stat">Master · Dao of ${e.dao[0].toUpperCase() + e.dao.slice(1)}</div>` : e.dao && Number.isFinite(e.insight) ? `<div class="sel-stat">Insight: ${e.insight ?? 0} / ${e.dao ? DISCIPLE_EVOLVED_INSIGHT_CAP : DISCIPLE_INSIGHT_REQUIRED}${e.dao ? ` · Dao of ${e.dao[0].toUpperCase() + e.dao.slice(1)}` : e.chosenDao ? ` · Following ${e.chosenDao[0].toUpperCase() + e.chosenDao.slice(1)}` : ""}</div>` : "") +
       (unitsKilledHtml || (entityIdHtml ? `<div class="sel-stat">${entityIdHtml}</div>` : "")) +
       (e.dao === "war" ? `<div class="sel-stat">Armor: 50% · reduced by armor piercing</div>` : armorHtml) +
       resourceRemainingHtml +

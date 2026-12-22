@@ -137,7 +137,6 @@ const AREA_BY_FILE = new Map(Object.entries({
   "hud_inspection_card.js": "ui",
   "hud_command_card_contexts.js": "ui",
   "hud_train_card_helpers.js": "ui",
-  "hud_dao_training_card.js": "ui",
   "hud_shop_card.js": "ui",
   "hud_shop_tooltip.js": "ui",
   "hud_control_groups.js": "ui",

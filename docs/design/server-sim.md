@@ -2341,73 +2341,11 @@ Tank tile entry exhausts the entire wire segment immediately, without damage or 
 
 ### Disciple insight and Dao specializations
 
-See [Dao evolution playtest](dao-insight.md). Entity-owned `insight` and authoritative unit `kind` persist
-through checkpoints. Evolution changes Novice `warrior` (29) to `wind_adept` (35),
-`war_adept` (36), or `magic_adept` (37), preserving the entity id and orders.
-Permanent Dao identity is derived from kind; the engine stores no separate mutable `dao`. Visible Disciple snapshots append `insight` (compact slot 45) and
-`dao` (slot 46: wind/war/magic). Evolution buttons set replaceable, entity-owned `chosenDao` intent (team-private compact slot 49), independent of orders. Codes 14–16 and order stages 22–24 retain their positions.
-Evolution automatically occurs once 60 insight is ready, without research or a Pavilion.
-Evolution clears all insight and raises the cap to 200. Evolved Disciples continue earning
-insight from actual hostile unit HP damage at one insight per HP or quarter-rate building HP
-damage, carrying exact fractional remainders through checkpoints. War Adepts earn two insight
-per actual Tank HP removed. Both legs of Throw Sword count
-toward insight. Reaching 200 automatically advances a living Adept to its matching
-[Master](dao-masters.md), resets insight and fully heals. Public
-`daoMaster` (compact slot 52) persists alongside the authoritative Adept kind. Research ids are
-`dao_wind`, `dao_of_heaviness` (War), `dao_of_magic` (Magic).
-
-Dao body growth: Novice evolution and Adept-to-Master advancement share
-`services/movement/body_growth.rs` after the post-production/death occupancy rebuild.
-The existing bounded local clearance search validates the finished body against terrain,
-buildings and hostile units before committing rank, healing and position. Blocked Novices retain their
-chosen Dao (including an automatic RNG choice), insight and HP and retry without rerolling.
-Training exits separately validate their queued Adept’s body before spawning/evolving it.
-
-Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md).
-
-### Tournament Grounds
-
-The tournament service admits own base Disciples at the arena perimeter before movement.
-Entry targets live in MovementState; entrant counts and RNG-selected winners live in
-ProductionState and checkpoint with the entity store. Ordinary paid production items hold
-150 ticks for the winner, reserving three supply.
-Production emits all available winners together using existing legal exit and rally logic;
-blocked exits retain the queue. Cancellation is rejected; death releases supply without
-refunding the free winners. No public Game API or room state changes.
-See [Tournament Grounds](tournament-grounds.md).
-
-Portal first-stage rallies to the exact owned completed Grounds center automatically issue
-entry movement to newly trained base Disciples. Busy grounds retain waiting entry intents.
+See [balance](balance.md#disciple-insight-and-dao-specializations) for specialist progression. The server rejects evolution, Dao research and specialist training orders. Legacy IDs remain available for scenario and replay decoding.
 
 ### Portal Adept production
 
-A completed Cultivator Portal trains Novices and, after matching Pavilion research,
-Wind, War and Magic Adepts. Each Adept costs **150 steel, 45 oil, three supply**
-and takes **300 ticks (ten seconds)**, without a Novice input. Use normal train/repeat
-commands, queue payment/refunds, legal spawn exits and rally behavior. An unresearched
-Dao cannot be trained. Combat-earned evolution and Tournament Grounds are unchanged.
-
-### Proving Grounds
-
-Retired from the playable Cultivator catalog: Serfs cannot construct it, it is not a
-production anchor, and the build menu no longer offers it. Its gate artwork is reused by the
-Portal's Jade Silk Gate effect. Direct researched Adept production remains at Portals.
-The internal kind and training machinery below remain for authored fixtures; they are not an
-available progression path in normal matches.
-
-The retained `proven_grounds` fixture has the former construction baseline: 100 steel, zero oil,
-200-tick construction, 3×3 tiles, 120 HP, armored, one-tile sight, no weapon or supply.
-Select the building to queue a mix of researched Dao training plans (maximum 64). Right-click
-base Disciples inside or rally a Portal there. Each admission consumes one base Disciple and
-100 oil, reserving three supply for its Adept replacement. One full-health chosen
-Dao specialist emerges after 300 ticks (10 seconds), using legal exits and the full rally plan.
-Blocked exits retry; destruction loses the trainee and oil. Unpaid plans can be canceled; active
-training cannot. Combat-earned 60-insight evolution requires no research.
-See [Proving Grounds brief and rules](proven-grounds.md) for details and deferred audio/AI work.
-
-Empty Proving Grounds training-plan vectors are omitted from checkpoint serialization, preserving
-existing replay fingerprints for games that never use this building; nonempty plans remain semantic
-authority and survive checkpoint restore. Native/WASM RNG portability tests pin this boundary.
+After death cleanup, before spatial rebuild, the Adept service checks each Cultivator's shared rank slot. Initial awards use simulation RNG over sorted completed Portal IDs and the three Dao kinds. For returns, the lowest living completed Nexus ID wins. Search nearby positions with rank-aware clearance and retry if blocked. Escape Treasure resolves before scheduling death. The optional player checkpoint field `adeptRespawn` stores the absolute due tick, kind, Master flag and whole insight. Only the owner receives the death notice with the wait in seconds.
 
 Lab unit spawning accepts an optional `dao` (`wind`, `war`, or `magic`) on
 `spawnEntity` and each `spawnEntities` entry. Only the Novice (`warrior`) kind accepts
@@ -2447,11 +2385,7 @@ every ten ticks to living carriers, capped at max HP. It consumes a slot and rej
 ### Cosmic Energy settlement and Breakthrough aura
 
 `PlayerState.cosmic_energy` is authoritative serialized player state under `GameState.players`,
-covered by its existing checkpoint policy and fingerprint. Insight helpers record
-only whole insight actually gained in serialized entity `cosmic_energy_pending`. The death
-service settles and clears pending credits after field rewards and before entity removal,
-including credits from attackers dying in the same tick. Cultivators earn no passive insight.
-Training and tournament promotion use the same non-passive helper. Cosmic Energy has no spender.
+covered by its existing checkpoint policy and fingerprint. Each unit accumulates whole credits in `cosmic_energy_pending`. Death cleanup settles those credits for every Cultivator on the same team, including rewards earned by units dying that tick. Base units retain only fractional damage carry. See [Cosmic Energy](balance.md#cosmic-energy).
 Before movement, Shop item policy rebuilds each entity's skipped/derived `breakthrough_aura`
 from living friendly carriers at pre-movement positions. Movement speed multiplies by 1.25 once
 when covered. See [Shop rules](shop.md#breakthrough-utility-item).

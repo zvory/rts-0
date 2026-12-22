@@ -1,12 +1,4 @@
-//! Army: hold at home on Novices, hit the timing with the first Adepts, retreat from fights it
-//! cannot win, and come home when the base is attacked. Once past the natural, every Nexus keeps a
-//! few guards of the army's own Adept mix (twice as many at the front one) that fight raids they
-//! outnumber, pull back from bigger attacks until the army gives them the numbers, and join the
-//! army whenever it attacks.
-//!
-//! soupman moves out at about 2:00 with four Magic Adepts and his Novices, and his first Shields
-//! go up roughly 100 tiles from his own Nexus on Classic, beside the enemy natural or main, by
-//! 2:30-2:45. New Adepts walk straight to the army.
+//! Assemble a force of Disciples and the available specialist, then reinforce it.
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{alive, armed_enemy, dist, is_fighter, power, toward, Census, NEXUS};
@@ -16,8 +8,8 @@ use crate::sdk::{
 use rts_rules::balance::TICK_HZ;
 use rts_rules::math::GameplayMath as _;
 
-/// The timing starts with this many Dao Adepts (soupman: four by about 2:00).
-const ATTACK_ADEPTS: usize = 4;
+/// Count all fighters so an opening attack can earn the first Adept.
+const ATTACK_FIGHTERS: usize = 4;
 /// Staging point distance from the front Nexus toward the enemy.
 const STAGING_TILES: f32 = 8.0;
 /// Enemies this close to any own building are attacking the base.
@@ -300,11 +292,12 @@ impl Army {
                 let fresh = self.retreat_from.is_none_or(|(enemy, since)| {
                     strength >= enemy * 1.2 || census.tick.saturating_sub(since) >= TICK_HZ * 60
                 });
-                // Before Tanks: the timing, at four Adepts. After: only with a clear edge.
+                // Before Tanks: the timing, at four fighters. After: only with a clear edge.
                 let window = census.tank_seen_tick.is_none();
                 let edge = strength >= census.enemy.power * ATTACK_EDGE;
                 let maxed = frame.economy().supply_used >= MAXED_SUPPLY;
-                let ready = census.adepts() >= ATTACK_ADEPTS && (window || edge);
+                let ready = census.adepts() + census.count(super::NOVICE) >= ATTACK_FIGHTERS
+                    && (window || edge);
                 if (ready || maxed) && fresh && threat.is_none() {
                     self.retreat_from = None;
                     self.target = pick_target(frame, census, centre, &self.cleared);
@@ -315,7 +308,7 @@ impl Army {
             }
             Mode::Attack => {
                 let outmatched = theirs >= 4.0 && theirs > ours * RETREAT_RATIO;
-                let tank_wall = tanks_near >= 2 && war < 2;
+                let tank_wall = tanks_near >= 2 && war == 0;
                 if outmatched || tank_wall {
                     self.retreat_from = Some((theirs.max(ours), census.tick));
                     self.set_mode(Mode::Retreat, census.tick);

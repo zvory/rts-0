@@ -13,6 +13,7 @@ impl PlayerState {
         self.start_tile = start_tile;
         self.steel = 0;
         self.cosmic_energy = 0;
+        self.adept_respawn = None;
         self.oil = 10_000;
         self.supply_used = 0;
         self.score = Default::default();

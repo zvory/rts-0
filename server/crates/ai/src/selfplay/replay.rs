@@ -1289,12 +1289,12 @@ mod tests {
     }
 
     #[test]
-    fn jeffs_cult_opens_like_soupman_and_replays_exactly() {
+    fn jeffs_cult_opens_with_disciples_and_replays_exactly() {
         let result = run_profile_matchup_result(ProfileMatchupOptions {
             profile_a: "jeffs_cult".to_string(),
             profile_b: "eco_ai".to_string(),
             seed: 3,
-            // 1:45: soupman's first Magic Adept comes at about 1:30.
+            // Check the opening and early expansion after 1:45.
             max_ticks: 3_150,
             verify_replay: true,
             save_replay_name: None,
@@ -1315,13 +1315,14 @@ mod tests {
         // Cultivators, not Kriegsia: no Riflemen. Eco keeps Kriegsia's.
         assert_eq!(count(0, "rifleman"), 0);
         assert!(count(1, "rifleman") > 0);
-        // soupman's opening: Portal, Novices up to three, Pavilion, Dao of Magic, Magic Adepts.
+        // Portals repeat Disciples. Combat determines whether a specialist has arrived.
         assert!(count(0, "portal") >= 1);
-        assert_eq!(count(0, "three_dao_pavilion"), 1);
-        // The Technique Library follows the first Dao (Shield is researched there).
+        assert_eq!(count(0, "three_dao_pavilion"), 0);
+        assert_eq!(count(0, "tournament_grounds"), 0);
         assert_eq!(count(0, "technique_library"), 1);
-        assert!((1..=3).contains(&count(0, "warrior")));
-        assert!(count(0, "magic_adept") >= 1);
+        assert!(count(0, "warrior") > 2);
+        let specialists = count(0, "magic_adept") + count(0, "wind_adept") + count(0, "war_adept");
+        assert!(specialists <= 1);
         // Extractors are switched on, so the Nexus adds to its 6 mines and 1 pump.
         assert!(count(0, "steel_mine") + count(0, "pump_jack") > 7);
     }

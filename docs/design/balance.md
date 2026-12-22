@@ -864,44 +864,21 @@ Tank entry immediately destroys the segment; other ground unit entries consume o
 Infantry and mortar teams additionally take 10 direct HP
 damage and move at 70% speed on a live completed segment. See [rules](barbed-wire.md).
 
-### Three Dao Pavilion prototype
-
-Cultivator Serfs can construct the Three Dao Pavilion after a completed Nexus and Portal.
-It inherits the Training Centre baseline: 100 Steel, 25 Oil, 560 ticks construction,
-120 HP, armored, one tile sight, no weapon, no supply or production. Its approved
-art uses a 3x3 placement and collision footprint.
-Its three independent, permanent researches (Dao of Wind, Dao of War, and
-Dao of Magic) share a player-wide escalating price, in any order: the first costs
-50 Steel / 100 Oil and takes 600 ticks (20 seconds), the second costs 100 Steel /
-200 Oil and takes 1200 ticks (40 seconds), and the third costs 200 Steel / 400 Oil
-and takes 2400 ticks (80 seconds). The rules/client catalog retains the second-tier
-baseline; runtime pricing applies ½×, 1×, or 2× to costs and duration. Completed
-researches and paid active Dao researches across all owned pavilions reserve tiers.
-Unpaid entries select their tier when payment starts; a paid entry keeps its duration
-and refund value even if another research is cancelled or its pavilion destroyed.
-Each unlocks its corresponding 150-steel / 60-oil Adept production at Portals. Existing research queue, cancellation,
-refund, completion, and destruction rules apply; completed research persists.
-See [Cultivators](cultivators.md#three-dao-pavilion-prototype) for the approved brief.
-
 ### Disciple insight and Dao specializations
 
-Player-facing base units are **Sword Disciple** (`warrior`) and **Bow Novice** (`bow_novice`), which can permanently evolve into **Wind Adept**,
-**War Adept**, or **Magic Adept**. Each base and Adept is a distinct authoritative unit kind.
+Portals train Sword Disciples and Bow Novices. Both gather team Cosmic Energy from actual damage without gaining insight or changing kind. The Pavilion, Tournament Grounds and Proving Grounds are retired from live play. Technique Library research remains available.
 
+### Portal Adept production
 
-See [Dao evolution playtest](dao-insight.md). Entity-owned `insight` and authoritative unit `kind` persist
-through checkpoints. Evolution changes Novice `warrior` (29) to `wind_adept` (35),
-`war_adept` (36), or `magic_adept` (37), preserving the entity id and orders.
-Permanent Dao identity is derived from kind; the engine stores no separate mutable `dao`. Visible Disciple snapshots append `insight` (compact slot 45) and
-`dao` (slot 46: wind/war/magic). Evolution buttons set replaceable, entity-owned `chosenDao` intent (team-private compact slot 49), independent of orders. Codes 14–16 and order stages 22–24 retain their positions.
-Evolution automatically occurs once 60 insight is ready, without research or a Pavilion.
-Cultivators gain no passive insight from time alive.
-Evolution clears all insight and raises the cap to 200. Wind and War Adepts continue earning
-insight from actual hostile HP damage (one insight per unit HP removed, quarter-rate building damage, with exact fractional carry; Wind earns full one-per-HP insight from Pumpjacks and Steel Mines; War Adepts earn double insight from actual Tank HP removed; both legs of Throw Sword earn Insight at these rates). Magic Adepts earn the same combat insight, plus 20 per enemy unit death inside their active Vector Field; Shield grants no insight; reaching 200 automatically advances a living Adept to its matching Master. Research ids are
-`dao_wind`, `dao_of_heaviness` (War), `dao_of_magic` (Magic).
+At 100 cumulative team Cosmic Energy, each Cultivator gets one free Adept at a uniformly selected completed Portal they own. Wind, War and Magic are equally likely. The grant does not consume energy or require free supply. Living Adepts and Masters still use three supply and share a single slot per player. A missing building or blocked exit delays spawning.
+
+A fallen specialist returns at full health at the owner's oldest surviving completed Nexus (lowest entity ID), keeping Dao, rank and whole insight. Inventory and cooldowns reset. The death tick fixes the delay using the [Summoner’s Rift death timer](https://wiki.leagueoflegends.com/en-us/Death). Use one level per full match minute starting at level 1, capped at 18. The base wait ranges from 10 to 52.5 seconds. Half-minute increases after minute 15 cap at 50% extra. Round up to simulation ticks.
+
+Wind and War Adepts continue earning
+insight from actual hostile HP damage (one insight per unit HP removed, quarter-rate building damage, with exact fractional carry; Wind earns full one-per-HP insight from Pumpjacks and Steel Mines; War Adepts earn double insight from actual Tank HP removed; both legs of Throw Sword earn Insight at these rates). Magic Adepts earn the same combat insight, plus 20 per enemy unit death inside their active Vector Field; Shield grants no insight. Insight stops at 200 without promotion or healing.
 
 `DISCIPLE_SHIELD_CAPACITY` (150), `DISCIPLE_SHIELD_RADIUS_TILES` (2.1), and `DISCIPLE_SHIELD_DURATION_TICKS` are mirrored for the Shield HP and lifetime bars and checked by faction catalog parity. `DISCIPLE_EVOLVED_INSIGHT_CAP` (200) is also parity-checked. Master Shield capacity and duration are sent as public cast-time maxima with each visible field for accurate bars.
-Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md). Wind Adepts and Masters have 14 tiles of base sight, one less than the Scout Car’s 15 (Novices, War, and Magic retain 11). Wind uses the base Disciple’s 0.75-tile sword reach, retaining 23 damage, 25% penetration (50% at Master rank), 61-tick cooldown, moving attacks, 2.7025 px/tick movement, and Blink. Its five-tile automatic engagement closes to melee reach. Magic uses a five-tile orb primary, retaining 23 damage, 25% penetration (50% at Master rank), and 91-tick cooldown, and stops to fire. Novices retain automatic Charge at 1.5× speed for one second. War Adepts and Masters charge at 2× speed for up to four seconds, ending on their first committed primary attack (including a miss), loss of a legal target, or replacement of the engagement order. Both use the existing 15-second cooldown from activation against a hostile unit within five tiles (center distance), at least two tiles away or moving away; Charge has no selectable command and does not grant moving attacks. Wind Blink reaches twelve tiles with no return recast, while Ekat retains its five-tile Dash and return. Wind Adepts hold one Blink charge; Masters hold two. Each spent charge recharges sequentially in eighteen seconds, and promotion grants the additional ready charge without resetting an existing recharge. War uses 1.75-tile spear reach (`DAO_WAR_RANGE_TILES`) and 100% primary armor penetration at both ranks, with 35 primary damage at Adept rank and 63 at Master rank (the ordinary rounded 42 multiplied by 1.5). Its cooldown, defensive armor and HP bonuses remain unchanged. Novice primary penetration remains 50%; ability weapons retain their own penetration. Its sprite scale remains 0.56. The Novice collision/interaction radius is 17 world pixels; Wind and Magic retain independent 26-pixel radii, while War retains 18.2 pixels (26 × `DAO_WAR_BODY_SCALE`, 0.7). Master body scaling is unchanged. Proving/Tournament Grounds choose spawn exits using the finished Adept’s body before materializing and evolving the queued Novice, so a smaller entrant cannot create an overlapping larger exit body. Novice artwork is unchanged, and its direct/outer click radius remains 19.5 pixels independently of the smaller collision/marquee footprint. The two starting Novices stand five tiles toward the enemy from the Nexus to clear the base with its larger body. These footprints cover the rendered torsos instead of allowing tightly stacked bodies. Sprite origins center each torso on the authoritative position, including the War atlas's forward-offset torso. Weapons, scarves, and the presentation-only 11.2-pixel War lunge may extend outside the body footprint. `DAO_WAR_BODY_SCALE` remains mirrored for artwork, selection, and collision geometry. `DAO_WAR_RANGE_TILES` and `DAO_RANGED_RANGE_TILES` are mirrored in client config and range overlays.
+Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md). Wind Adepts and Masters have 14 tiles of base sight, one less than the Scout Car’s 15 (Novices, War, and Magic retain 11). Wind uses the base Disciple’s 0.75-tile sword reach, retaining 23 damage, 25% penetration (50% at Master rank), 61-tick cooldown, moving attacks, 2.7025 px/tick movement, and Blink. Its five-tile automatic engagement closes to melee reach. Magic uses a five-tile orb primary, retaining 23 damage, 25% penetration (50% at Master rank), and 91-tick cooldown, and stops to fire. Novices retain automatic Charge at 1.5× speed for one second. War Adepts and Masters charge at 2× speed for up to four seconds, ending on their first committed primary attack (including a miss), loss of a legal target, or replacement of the engagement order. Both use the existing 15-second cooldown from activation against a hostile unit within five tiles (center distance), at least two tiles away or moving away; Charge has no selectable command and does not grant moving attacks. Wind Blink reaches twelve tiles with no return recast, while Ekat retains its five-tile Dash and return. Wind Adepts hold one Blink charge; Masters hold two. Each spent charge recharges sequentially in eighteen seconds, and promotion grants the additional ready charge without resetting an existing recharge. War uses 1.75-tile spear reach (`DAO_WAR_RANGE_TILES`) and 100% primary armor penetration at both ranks, with 35 primary damage at Adept rank and 63 at Master rank (the ordinary rounded 42 multiplied by 1.5). Its cooldown, defensive armor and HP bonuses remain unchanged. Novice primary penetration remains 50%; ability weapons retain their own penetration. Its sprite scale remains 0.56. The Novice collision/interaction radius is 17 world pixels; Wind and Magic retain independent 26-pixel radii, while War retains 18.2 pixels (26 × `DAO_WAR_BODY_SCALE`, 0.7). Master body scaling is unchanged. Novice artwork is unchanged, and its direct/outer click radius remains 19.5 pixels independently of the smaller collision/marquee footprint. The two starting Novices stand five tiles toward the enemy from the Nexus to clear the base with its larger body. These footprints cover the rendered torsos instead of allowing tightly stacked bodies. Sprite origins center each torso on the authoritative position, including the War atlas's forward-offset torso. Weapons, scarves, and the presentation-only 11.2-pixel War lunge may extend outside the body footprint. `DAO_WAR_BODY_SCALE` remains mirrored for artwork, selection, and collision geometry. `DAO_WAR_RANGE_TILES` and `DAO_RANGED_RANGE_TILES` are mirrored in client config and range overlays.
 
 War Adepts can cast Throw Sword with a 40-second cooldown; War Masters retain the normal 20-second cooldown. Advancement preserves a cooldown already in progress. It uses fractional ability range metadata: 7.5 tiles, 100/11 px/tick, and a
 0.9-tile damage width and zero armor penetration (5/10 damage against armored
@@ -909,43 +886,6 @@ targets, 20/40 against unarmored targets before other protection); see
 [Dao evolution](dao-insight.md). Ability catalog ranges
 support fractional tiles and remain mirrored in client descriptors.
 
-
-### Tournament Grounds
-
-Cultivator Engineer building: 100 steel, no oil, completed Portal prerequisite, 4×4,
-120 HP armored, sight 1, 200-tick construction. Four base Disciples are consumed
-for a free 150-tick tournament producing one full-health Disciple
-rolling an existing first Dao specialization uniformly. Three supply reserve the winner.
-See [Tournament Grounds rules](tournament-grounds.md).
-
-Portal first-stage rallies to the exact owned completed Grounds center automatically issue
-entry movement to newly trained base Disciples. Busy grounds retain waiting entry intents.
-
-### Portal Adept production
-
-A completed Cultivator Portal trains Novices and, after matching Pavilion research,
-Wind, War and Magic Adepts. Each Adept costs **150 steel, 55 oil, three supply**
-and takes **300 ticks (ten seconds)**, without a Novice input. Use normal train/repeat
-commands, queue payment/refunds, legal spawn exits and rally behavior. An unresearched
-Dao cannot be trained. Combat-earned evolution and Tournament Grounds are unchanged.
-
-### Proving Grounds
-
-Retired from the playable Cultivator catalog: Serfs cannot construct it, it is not a
-production anchor, and the build menu no longer offers it. Its gate artwork is reused by the
-Portal's Jade Silk Gate effect. Direct researched Adept production remains at Portals.
-The internal kind and training machinery below remain for authored fixtures; they are not an
-available progression path in normal matches.
-
-The retained `proven_grounds` fixture has the former construction baseline: 100 steel, zero oil,
-200-tick construction, 3×3 tiles, 120 HP, armored, one-tile sight, no weapon or supply.
-Select the building to queue a mix of researched Dao training plans (maximum 64). Right-click
-base Disciples inside or rally a Portal there. Each admission consumes one base Disciple and
-100 oil, reserving three supply for its Adept replacement. One full-health chosen
-Dao specialist emerges after 300 ticks (10 seconds), using legal exits and the full rally plan.
-Blocked exits retry; destruction loses the trainee and oil. Unpaid plans can be canceled; active
-training cannot. Combat-earned 60-insight evolution requires no research.
-See [Proving Grounds brief and rules](proven-grounds.md) for details and deferred audio/AI work.
 
 ## Cultivator Shop
 
@@ -956,8 +896,7 @@ placement, cancellation, damage, fog and destruction apply. See [Shop](shop.md) 
 
 ### Dao Master advancement
 
-At 200 insight, each living Adept automatically becomes its matching Master and fully
-heals. Relative to that path’s Adept, size/collision ×1.2, movement ×1.1, ordinary
+Master rank is available in authored scenarios. There is no automatic advancement. Relative to that path’s Adept, size/collision ×1.2, movement ×1.1, ordinary
 attack damage ×1.2 (nearest integer), maximum HP ×1.4. No resource or supply cost,
 research or attack-rate change; War Masters halve Throw Sword cooldown to 20 seconds and increase their otherwise rank-scaled primary damage by 50%, from 42 to 63; both War ranks share the four-second, 2× Charge; Magic Masters double Shield capacity to 300 HP and extend lifetime to fifteen seconds; Wind Masters gain a second Blink charge; no repeat advancement. Adept maximum HP is 150 (Wind/Magic) or 176 (War), a 30% increase rounded to
 whole HP; Novices have 58 HP. Master HP follows the existing ×1.4 advancement
@@ -1030,14 +969,7 @@ damage multiplier on Dao Adept bodies is unchanged.
 The Shop sells a permanent utility item with glyph **2X**, subtitle **2X XP**, hotkey **W**, and cost **35 oil** (no steel). After delivery it doubles all Insight gain, including combat, fractional building damage, War-versus-Tank bonuses, and Magic Vector Field death rewards. It uses one carried slot, does not stack, survives supplying-Shop destruction after delivery, and follows existing delivery, reservation, visibility, checkpoint, and rank-cap rules. Multiplication applies to new rewards before fractional carry and the existing Insight caps.
 ### Cosmic Energy
 
-Each player starts with zero **Cosmic Energy**, displayed with the **✨** sparkle icon.
-Every whole point of insight actually gained by an owned Cultivator also grants
-one Cosmic Energy. This includes hostile damage (with existing unit/building ratios and fractional
-carry), Throw Sword, Magic field death rewards, and insight granted by training or tournament
-promotion. Existing insight caps apply, so over-cap
-rewards and terminal Masters grant none. Spending/resetting insight on evolution does not remove
-Cosmic Energy. It accumulates with saturating u32 arithmetic, survives checkpoints/replays, and
-has no spending action or effect yet. Lab-authored initial insight does not generate income.
+Each Cultivator on a team receives the same cumulative total. Sword Disciples and Bow Novices contribute one point per hostile HP removed, at quarter rate against buildings with fractional carry. Double XP doubles this contribution before rounding. Adepts contribute whole insight actually earned, including support rewards, up to their cap. Masters contribute none. Energy is never spent.
 
 ### Breakthrough utility item
 
@@ -1059,7 +991,7 @@ Novice/War Charge, Magic Shield and War Throw Sword are gated at both ranks.
 Wind Blink and Magic Vector Field need no research.
 
 Bow Novice approved brief and complete rules: [Bow Novice](bow-novice.md). Both base kinds
-share the existing insight, shop inventory, tournament/training and Dao evolution rules.
+share Cosmic Energy and Shop inventory rules.
 Bow Novice uses the preserved Wind archer strip and `disciple_arrow` profile (5 damage,
 5 tiles, 32 ticks, zero penetration). Sword Disciple retains its existing melee rules.
 
