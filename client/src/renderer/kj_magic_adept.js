@@ -199,7 +199,7 @@ export function build(T, kind) {
     lower.quaternion.setFromUnitVectors(down, axis.subVectors(to, joint).normalize());
   }
 
-  function update({ moving = false, moveBlend = Number(moving), color = 0x357abe, shotAge = Infinity }) {
+  function update({ time = 0, moving = false, moveBlend = Number(moving), color = 0x357abe, shotAge = Infinity }) {
     team.color.setHex(color);
     shade.color.copy(team.color).multiplyScalar(0.39);
     const glide = T.MathUtils.smoothstep(moveBlend, 0, 1);
@@ -207,8 +207,10 @@ export function build(T, kind) {
     const gather = ease(0, 0.27) - ease(0.27, 0.47);
     const release = ease(0.27, 0.47) - ease(0.55, 0.9);
     const trail = ease(0.34, 0.56) - ease(0.59, 0.9);
-    // The caster rises once and glides level. Only casting shifts the shoulders.
-    torso.position.set(0, 21.9 + 4.3 * glide - 0.53 * gather - 0.86 * release,
+    // Float as one, settling into the cast to keep the low hem off the ground.
+    const phase = time * 1.85;
+    const rise = (0.64 + 0.35 * glide) * Math.sin(phase) * (1 - gather - release);
+    torso.position.set(0, 21.9 + 4.3 * glide + rise - 0.53 * gather - 0.86 * release,
       0.89 * release - 0.54 * gather);
     torso.rotation.set(-0.075 * gather + 0.1 * release, -0.23 * gather + 0.25 * release, 0, "YXZ");
     head.rotation.set(-torso.rotation.x * 0.79, -torso.rotation.y * 0.85, 0);
@@ -220,8 +222,8 @@ export function build(T, kind) {
 
     skirt.rotation.x = 0.32 * glide - torso.rotation.x;
     mantle.rotation.set(0.25 + 0.47 * glide + 0.15 * release,
-      -0.55 * torso.rotation.y, 0, "YXZ");
-    hem.rotation.x = 0.06 + 0.24 * glide + 0.2 * trail;
+      -0.55 * torso.rotation.y, 0.024 * Math.sin(phase - 0.55), "YXZ");
+    hem.rotation.x = 0.06 + 0.24 * glide + 0.2 * trail + 0.068 * Math.sin(phase - 1.15);
     for (const { s, arm, forearm, hand } of limbs) {
       // From the prayer pose both palms open around the charge. Reach through
       // it with the lead hand, folding the other back to the sternum.
