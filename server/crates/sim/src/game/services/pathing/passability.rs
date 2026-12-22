@@ -2,7 +2,6 @@ use super::{tree_detours, Occupancy, RouteShape};
 use crate::game::entity::EntityKind;
 use crate::game::map::Map;
 use crate::game::pathfinding::Passability;
-use crate::rules::terrain::{self, TerrainKind};
 
 const VEHICLE_ADJACENT_BLOCKER_COST: u32 = 2;
 const VEHICLE_CORNER_GRAZE_COST: u32 = 18;
@@ -23,18 +22,7 @@ pub(super) struct TerrainPassability<'a> {
 
 impl TerrainPassability<'_> {
     fn tile_passable(&self, tx: i32, ty: i32) -> bool {
-        if !self.map.is_passable(tx, ty) {
-            return false;
-        }
-        let Some(terrain_kind) =
-            TerrainKind::from_map_code(self.map.terrain_at(tx as u32, ty as u32))
-        else {
-            return false;
-        };
-        if !terrain::movement_allowed(self.kind, terrain_kind) {
-            return false;
-        }
-        self.occupancy.passable_for_kind(tx, ty, self.kind)
+        self.occupancy.path_tile_passable(tx, ty, self.kind)
     }
 
     pub(super) fn vehicle_corner_cost(&self, tx: i32, ty: i32) -> u32 {

@@ -342,7 +342,7 @@ fn body_hits_static_blocker(map: &Map, occ: &Occupancy, kind: EntityKind, body: 
         if !map.in_bounds(tx, ty) {
             return true;
         }
-        if (!map.is_passable(tx, ty) || !occ.passable_for_kind(tx, ty, kind))
+        if occ.static_tile_blocked(tx, ty, kind)
             && unit_body_intersects_rect(body, tile_rect(tx, ty))
         {
             return true;

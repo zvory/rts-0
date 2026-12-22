@@ -11,7 +11,6 @@ mod goal_search;
 mod landing_patch;
 mod layout;
 mod polyline;
-mod reachability;
 #[cfg(test)]
 mod tests;
 
@@ -19,7 +18,6 @@ pub(super) use polyline::{
     formation_goals_with_reachability as polyline_formation_goals_with_reachability,
     slots as polyline_slots,
 };
-pub(super) use reachability::FormationReachability;
 
 const FORMATION_TRENCH_PREFERENCE_RADIUS_PX: f32 = config::TILE_SIZE as f32 * 2.0;
 pub(super) const VEHICLE_BODY_FORMATION_GAP_TILES: u32 = 1;
