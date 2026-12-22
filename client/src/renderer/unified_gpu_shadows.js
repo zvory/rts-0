@@ -1,3 +1,4 @@
+import { FlashMask } from "./flash_mask.js";
 import { addRig, rigVertex, rigProject } from "./rig_shadows.js";
 import { ModelShadowBatches } from "./model_shadow_batches.js";
 import { OBSERVATION_POST_SHADOW_PARTS } from "./rigs/observation_post_shadow_geometry.js";
@@ -65,6 +66,8 @@ precision highp float;
 in vec2 vMapUv;
 in vec2 vWorldPosition;
 uniform sampler2D uStaticShadowTexture;
+uniform sampler2D uFlashMask;
+uniform float uFlashActive;
 uniform sampler2D uUnitShadowTexture;
 uniform vec2 uMapWorldSize;
 uniform float uAlpha;
@@ -81,14 +84,18 @@ void main(void) {
     : 0.0;
   float coverage = max(terrainCoverage, unitCoverage);
   float alpha = coverage * uAlpha;
+  if (uFlashActive > 0.0 && all(greaterThanEqual(unitUv, vec2(0))) && all(lessThanEqual(unitUv, vec2(1)))) {
+    alpha += (1.0 - alpha) * texture(uFlashMask, unitUv).r;
+  }
   if (alpha <= 0.001) discard;
   finalColor = vec4(vec3(0.075, 0.064, 0.052) * alpha, alpha);
 }
 `;
 
-const unitVertex = model => `#version 300 es
+const unitVertex = (model, flash = false) => `#version 300 es
 precision highp float;
 in vec3 aCorner;
+${flash ? "in vec4 aFlash; out float vOpacity;" : ""}
 ${typeof model === "string" ? rigVertex(model) : model ? `in vec4 aRowX;
 in vec4 aRowY;
 in vec4 aRowZ;
@@ -116,7 +123,7 @@ float terrainHeight(vec2 world) {
   return texture(uTerrainHeightTexture, uv).r * 255.0 * uTileSize;
 }
 void main(void) {
-  ${typeof model === "string" ? rigProject(model) : model ? `vec4 p = vec4(aCorner, 1.0);
+  ${typeof model === "string" ? rigProject(model, flash) : model ? `vec4 p = vec4(aCorner, 1.0);
   vec2 world = aGround.xy + vec2(dot(aRowX, p) * aGround.z, dot(aRowZ, p) * aGround.w);
   vHeight = dot(aRowY, p) * aGround.z;
   float worldHeight = terrainHeight(aGround.xy) + max(0.0, vHeight);` :
@@ -133,7 +140,9 @@ void main(void) {
   float pitchedZ = local.x * pitchSin + local.z * pitchCos;
   vec2 world = partCenter + mat2(yawCos, yawSin, -yawSin, yawCos) * vec2(pitchedX, local.y);
   float worldHeight = terrainHeight(aInstanceOrigin.xy) + max(0.0, aPartCenter.z + pitchedZ);`}
-  float distanceLimit = min(
+  ${flash ? `vOpacity = aFlash.z;
+  float height = max(0.0, ${model ? "vHeight" : "aPartCenter.z + pitchedZ"});
+  vec2 projectedWorld = world + aFlash.xy * min(height, 25.0);` : `float distanceLimit = min(
     uMapDiagonal,
     max(0.0, (worldHeight - uMapMinWorldHeight) * uInverseSunSlope + uTileSize)
   );
@@ -170,20 +179,21 @@ void main(void) {
     previousDistance = nextDistance;
     previousClearance = nextClearance;
   }
-  vec2 projectedWorld = world - uSunDirection * resolvedDistance;
+  vec2 projectedWorld = world - uSunDirection * resolvedDistance;`}
   vec2 maskPosition = (projectedWorld - uMaskOrigin) * uMaskScale;
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(maskPosition, 1.0)).xy, 0.0, 1.0);
 }
 `;
 
-const unitFragment = model => `#version 300 es
+const unitFragment = (model, flash = false) => `#version 300 es
 precision highp float;
 out vec4 finalColor;
+${flash ? "in float vOpacity;" : ""}
 ${model ? "in float vHeight;" : ""}
 void main(void) {
   ${model ? "if (vHeight < 0.0) discard;" : ""}
-  finalColor = vec4(1.0);
+  finalColor = ${flash ? "vec4(vOpacity, 0., 0., 1.)" : "vec4(1.0)"};
 }
 `;
 
@@ -220,7 +230,9 @@ export class UnifiedGpuShadowLayer {
       attributes: { aPosition: { buffer: new Float32Array(8), format: "float32x2" } },
       indexBuffer: new Uint16Array([0, 1, 2, 0, 2, 3]),
     });
+    this.flashTexture = createUnitMaskTexture(pixi, 1, 1);
     this.uniforms = new pixi.UniformGroup({
+      uFlashActive: { value: 0, type: "f32" },
       uMapWorldSize: { value: new Float32Array([1, 1]), type: "vec2<f32>" },
       uAlpha: { value: 0.25, type: "f32" },
       uUnitMaskOrigin: { value: new Float32Array([0, 0]), type: "vec2<f32>" },
@@ -267,6 +279,10 @@ export class UnifiedGpuShadowLayer {
 
   setMap(map) {
     if (!this.supported) return;
+    this.flash?.destroy();
+    this.flash = null;
+    this.pendingFlash = null;
+    this.uniforms.uniforms.uFlashActive = 0;
     this.modelBatches?.destroy();
     this.modelBatches = null;
     this.map = normalizedMap(map);
@@ -347,6 +363,8 @@ export class UnifiedGpuShadowLayer {
   }
 
   update(entities, viewport = null) {
+    this.pendingFlash = null;
+    if (this.uniforms) this.uniforms.uniforms.uFlashActive = 0;
     this.projectedEntityIds.clear();
     if (!this.supported || !this.enabled || !this.map || !this.unitShadowsEnabled) return 0;
     // The render-texture update and native-shadow suppression are one transaction. If the
@@ -390,6 +408,7 @@ export class UnifiedGpuShadowLayer {
     this.uniforms.uniforms.uUnitMaskWorldSize[0] = mask.widthWorld;
     this.uniforms.uniforms.uUnitMaskWorldSize[1] = mask.heightWorld;
     this._writeInstances(shapes);
+    if (viewport?.impacts?.length) this.pendingFlash = { viewport, mask };
     const drawMask = () => this.renderer.render({
       container: this.unitMesh,
       target: this.unitShadowTexture,
@@ -423,6 +442,15 @@ export class UnifiedGpuShadowLayer {
 
   flushModelShadows() {
     this.modelBatches?.flush(this.renderer, this.unitShadowTexture);
+    if (!this.pendingFlash) return;
+    this.flash ??= new FlashMask(this.pixi, (model, palette) => this.pixi.Shader.from({
+      gl: { vertex: unitVertex(model, true), fragment: unitFragment(model, true), name: "flash-silhouette" },
+      resources: { unitShadowUniforms: this.flash.uniforms, uTerrainHeightTexture: this.terrainHeightTexture.source,
+        ...(palette ? { uPalette: palette } : {}) },
+    }));
+    const draw = () => this.flash.draw(this, this.pendingFlash);
+    if (this.gpuTimer) this.gpuTimer.measure("renderer.flash.mask", draw);
+    else draw();
   }
 
   _writeInstances(shapes) {
@@ -463,7 +491,7 @@ export class UnifiedGpuShadowLayer {
   _createShader(terrain = this.staticShadowTexture, units = this.unitShadowTexture) {
     return this.pixi.Shader.from({
       gl: { vertex: VERTEX, fragment: FRAGMENT, name: "cached-unified-height-field-shadows" },
-      resources: { shadowUniforms: this.uniforms, uStaticShadowTexture: terrain.source, uUnitShadowTexture: units.source },
+      resources: { shadowUniforms: this.uniforms, uFlashMask: this.flashTexture.source, uStaticShadowTexture: terrain.source, uUnitShadowTexture: units.source },
     });
   }
 
@@ -475,6 +503,8 @@ export class UnifiedGpuShadowLayer {
   }
 
   destroy() {
+    this.flash?.destroy();
+    this.flashTexture?.destroy(true);
     this.modelBatches?.destroy();
     this.mesh?.parent?.removeChild?.(this.mesh);
     this.mesh?.destroy?.();

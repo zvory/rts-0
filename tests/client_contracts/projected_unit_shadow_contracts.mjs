@@ -270,3 +270,31 @@ layer.renderer.render = () => { throw new Error("planned texture render failure"
 assert.throws(() => layer.update(entities, camera), /planned texture render failure/);
 assert.equal(layer.mesh.visible, false, "failed uploads leave the projected mesh hidden");
 assert.equal(layer.hasShadowFor(entities[0].id), false, "failed uploads retain native shadows");
+
+// A distant vehicle in row zero must not shift the selected vehicle's palette
+// index. The strongest two flashes project in opposite directions here.
+{
+  const { FlashMask } = await import("../../client/src/renderer/flash_mask.js");
+  const projection = Object.create(FlashMask.prototype);
+  const source = { instanceCount: 2, attributes: { aGround: {
+    buffer: { data: new Float32Array([500, 500, 1, 1, 20, 20, 1, 1]) },
+    stride: 16, offset: 0,
+  } } };
+  const data = new Float32Array(16);
+  const mesh = { geometry: {} };
+  const buffer = { data, setDataWithSize: (_, length) => assert.equal(length, 16) };
+  projection.batches = new Map([[source, { buffer, mesh }]]);
+  projection.lights = [
+    { x: 10, y: 20, alpha: 0.5, radius2: 10000 },
+    { x: 20, y: 21, alpha: 0.1, radius2: 10000 },
+    { x: 30, y: 20, alpha: 0.9, radius2: 10000 },
+  ];
+  projection.submit(source, "rig");
+  assert.equal(mesh.geometry.instanceCount, 2);
+  assert.equal(data[7], 1);
+  assert.equal(data[15], 1);
+  assert.ok(data[4] > 0 && data[12] < 0);
+  assert.ok(data[6] < data[14]);
+  assert.equal(data[5], 0);
+  assert.equal(data[13], 0);
+}

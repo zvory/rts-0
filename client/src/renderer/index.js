@@ -728,6 +728,8 @@ export class Renderer {
       this._drawSafely(
         "projectedUnitShadows",
         () => this._projectedUnitShadows?.update(regularEntities, {
+          impacts: feedbackView.liveMortarImpacts(this.visualNow()),
+          now: this.visualNow(),
           x: camera?.x,
           y: camera?.y,
           zoom: camera?.zoom,
