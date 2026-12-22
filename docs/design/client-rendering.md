@@ -860,7 +860,16 @@ public, fog-gated `rocketRackCount` drives per-slot depletion. Launches retain t
 owner/facing and begin at server-provided rack coordinates. Projectiles reuse the existing Panzerfaust straight, constant-speed flight sampler,
 trail, and fade toward the already-authorized impact coordinate. Only their PNG body,
 team tint, and rack origin differ. Rocket-specific legacy rectangles, mortar muzzle flashes, and dashed impact
-warning overlays are suppressed. Mortar and Panzerfaust rendering remain unchanged.
+warning overlays are suppressed.
+
+Mortar shells, Tank HE and Rocket Truck rounds share the 500 ms impact effect.
+The worker scales it by the event's outer radius in world pixels, keeping the existing
+inner-radius-plus-eight minimum. A pooled pair of sprites overlays the scene with a
+50% opaque burst and a warm screen-blended glow that fades from 25% over 245 ms.
+Run `node scripts/art/compact-impact.mjs` to regenerate the three seeded low-poly
+animations and glow mask in `client/assets/effects/compact-impact.png`. Each animation
+has 30 frames with 48 fragments. The previous vector effect covers pending or failed loads.
+Damage, decals, visibility and Panzerfaust impacts are unchanged.
 
 ### Tank commander machine gun
 
