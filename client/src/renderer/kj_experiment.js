@@ -1,7 +1,7 @@
 import { isDiscipleKind, KIND } from "../protocol.js";
 import { updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN as span } from "./model_lighting.js";
-import { recordModelOutline } from "./model_outline.js";
+import { outlineDirection, recordModelOutline } from "./model_outline.js";
 import { VehicleAtlas } from "./vehicle_atlas.js";
 import { modelScale, modelViewport } from "./lab_model_render.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
@@ -133,7 +133,16 @@ export function createKjExperiment() {
       instance.container.scale.set(context.visualScale || 1);
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         entity.x, entity.y, instance.container.scale.x);
-      atlas.push(stage, kind, instance, false, shadow);
+      // Ignore cosmetic tread motion, breathing and recoil. The tank turret
+      // is excluded from the click body even when independently aimed.
+      const heading = outlineDirection(facing);
+      const aim = kind === KIND.TANK ? 0 : outlineDirection(context.weaponVisualFacing);
+      const setup = Math.round((motion.setupProgress ?? 0) * 8);
+      // Six bits per direction, four for deployment, three flags, then rack count.
+      const pose = heading | (aim << 6) | (setup << 12) |
+        (context.frameStripMoving ? 1 << 16 : 0) | (context.busy ? 1 << 17 : 0) |
+        (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19);
+      atlas.push(stage, kind, instance, false, shadow, pose);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
