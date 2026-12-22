@@ -1,0 +1,202 @@
+import { supportVertices } from "./model_outline.js";
+
+// Each loaded infantry clip drives every joint. Use Three's own interpolants
+// at the exact requested time, without stopping and rebinding a mixer per unit.
+function sampleClip(root, clip) {
+  const tracks = clip.tracks.map(track => {
+    const [name, field] = track.name.split(".");
+    const target = root.getObjectByName(name)[field];
+    const curve = track.createInterpolant(new Float64Array(track.getValueSize()));
+    return { target, curve };
+  });
+  return time => {
+    for (let i = 0; i < tracks.length; i++) {
+      const { target, curve } = tracks[i];
+      target.fromArray(curve.evaluate(time));
+    }
+  };
+}
+
+// Bake the existing rigid clips in model coordinates, without entity yaw.
+// Subdivide authored intervals to limit error when interpolating rotations.
+export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
+  const actions = new Map(clips.map(clip => [clip.name, {
+    duration: clip.duration,
+    once: gunner && ["setup", "shoot", "trench"].includes(clip.name),
+    sample: sampleClip(human, clip),
+  }]));
+  const { tube, head } = kit ?? {};
+  const BODY = 1, TUBE = 2, HEAD = 4, FLASH = 8;
+  function group(node) {
+    for (let p = node; p; p = p.parent) {
+      if (p === head) return HEAD;
+      if (p === tube) return TUBE;
+      if (p === muzzle) return FLASH;
+    }
+    return BODY;
+  }
+  if (kit) {
+    const shoot = actions.get("shoot").sample;
+    for (const [name, action] of actions) {
+      const sample = action.sample;
+      action.sample = time => {
+        sample(time);
+        kit.pose(0, false, true, name, time / action.duration);
+      };
+    }
+    actions.set("windup", { duration: 1, once: true, sample(progress) {
+      shoot(Math.min(0.297, progress * 0.78));
+      kit.pose(T.MathUtils.smoothstep(progress, 0, 0.68), false, true, "shoot", 0);
+    } });
+    actions.set("launch", { duration: 1, once: true, sample(release) {
+      shoot(0.35 + release * 0.55);
+      kit.pose(1 - T.MathUtils.smoothstep(release, 0.65, 1), true, true, "shoot", 0);
+    } });
+  }
+  function pickable(node) {
+    if (node.material.isMeshBasicMaterial || node.material.transparent) return false;
+    for (let p = node; p; p = p.parent) if (p.userData.excludeFromPicking) return false;
+    return true;
+  }
+  const parts = [];
+  human.traverse(node => {
+    if (node.isMesh) parts.push({ node, mask: group(node), support: pickable(node) ? supportVertices(node.geometry) : null, part: parts.length });
+  });
+  const nodes = [...parts.map(item => item.node), ...shoes, muzzle];
+  if (kit) nodes.push(kit.tip);
+  const stride = nodes.length * 16;
+  let rows = 0;
+  for (const action of actions.values()) {
+    action.start = rows;
+    action.steps = Math.max(1, Math.round(action.duration * 60)) * 8;
+    rows += action.steps + 1;
+  }
+  const data = new Float32Array(stride * rows);
+  for (const action of actions.values()) {
+    for (let i = 0; i <= action.steps; ++i) {
+      action.sample(i * action.duration / action.steps);
+      human.updateMatrixWorld(true);
+      for (let j = 0; j < nodes.length; ++j)
+        nodes[j].matrixWorld.toArray(data, (action.start + i) * stride + j * 16);
+    }
+    delete action.sample; // Release track interpolants after the one-time bake.
+  }
+  const texture = new T.DataTexture(data, stride / 4, rows, T.RGBAFormat, T.FloatType);
+  texture.needsUpdate = true;
+  const local = new T.Matrix4();
+  function project(node, index) {
+    const j = row * stride + index * 16;
+    const e = local.elements;
+    for (let k = 0; k < 16; k++) e[k] = data[j+k] + weight * (data[j+k+stride] - data[j+k]);
+    node.matrixWorld.multiplyMatrices(human.matrix, local);
+  }
+  let row, weight, visible;
+  const batches = {};
+  return {
+    texture, actions,
+    pose(action, t, loaded, spent, flash = true) {
+      visible = BODY | (flash ? FLASH : 0) | (loaded ? TUBE | (spent ? 0 : HEAD) : 0);
+      human.updateMatrix();
+      const u = t / action.duration;
+      const frame = action.steps * (action.once ? Math.min(1, Math.max(0, u)) : u - Math.floor(u));
+      const i = Math.min(action.steps - 1, Math.floor(frame));
+      row = action.start + i;
+      weight = frame - i;
+      for (let n = parts.length; n < nodes.length; ++n) project(nodes[n], n);
+    },
+    push(atlas, kind, entrenched, shadow, dx, dz) {
+      const list = batches[entrenched] ??= compile(atlas, kind, parts, texture, entrenched);
+      for (const batch of list) {
+        if (!(batch.mask & visible)) continue;
+        const index = batch.count++;
+        batch.setMatrixAt(index, human.matrix);
+        const a = batch.instanceMatrix.array;
+        a[index*16+12] += dx;
+        a[index*16+14] += dz;
+        a[index*16+3] = row;
+        a[index*16+7] = weight;
+        batch.setColorAt(index, batch.paint);
+      }
+      // The same texture backing data drives selection and detailed shadows.
+      // Reuse the sparse support vertices instead of baking every vertex
+      // into every frame of every clip.
+      for (const item of parts) {
+        const mesh = item.node;
+        if (!(item.mask & visible)) continue;
+        if (!item.support && !(shadow && mesh.castShadow)) continue;
+        project(mesh, item.part);
+        if (item.support) atlas.outline.add(item.support, mesh.matrixWorld);
+        if (shadow && mesh.castShadow) shadow.layer.addModelPart(mesh.geometry, mesh.matrixWorld.elements, shadow);
+      }
+    },
+  };
+}
+
+function compile(atlas, kind, parts, texture, entrenched) {
+  const T = atlas.T;
+  const groups = new Map();
+  for (const item of parts) {
+    const m = item.node.material;
+    const key = [item.mask, m.customProgramCacheKey(), m.roughness, m.metalness, ...m.emissive.toArray(),
+      m.emissiveIntensity, m.side, m.flatShading, m.userData.teamPaint].join(",");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  const batches = [];
+  for (const [key, group] of groups) {
+    const geometry = atlas.mergeGeometries(group.map(item => {
+      const mesh = item.node;
+      const source = mesh.geometry;
+      const g = new T.BufferGeometry();
+      const count = source.attributes.position.count;
+      for (const name of ["position", "normal"]) g.setAttribute(name, source.attributes[name]);
+      g.setIndex(source.index ?? Array.from({ length: count }, (_, i) => i));
+      let color = mesh.material.vertexColors && source.attributes.color;
+      if (!color) {
+        color = new T.BufferAttribute(new Float32Array(count * 3), 3);
+        const c = mesh.material.userData.teamPaint ? new T.Color(0xffffff) : mesh.material.color;
+        for (let i = 0; i < count; i++) color.setXYZ(i, c.r, c.g, c.b);
+      }
+      g.setAttribute("color", color);
+      g.setAttribute("rigPart", new T.BufferAttribute(new Float32Array(count).fill(item.part), 1));
+      return g;
+    }));
+    const original = group[0].node.material;
+    const material = original.clone();
+    material.userData.entrenched = entrenched;
+    material.vertexColors = true;
+    material.color.set(0xffffff);
+    material.customProgramCacheKey = () => "clip:" + original.customProgramCacheKey.call(material);
+    material.onBeforeCompile = function(shader) {
+      original.onBeforeCompile.call(this, shader);
+      shader.uniforms.posePalette = { value: texture };
+      shader.vertexShader = shader.vertexShader.replace("void main() {", `
+        uniform highp sampler2D posePalette;
+        attribute float rigPart;
+        mat4 readPose(ivec2 p) {
+          return mat4(texelFetch(posePalette,p,0),
+            texelFetch(posePalette,p+ivec2(1,0),0),
+            texelFetch(posePalette,p+ivec2(2,0),0),
+            texelFetch(posePalette,p+ivec2(3,0),0));
+        }
+        void main() {
+          mat4 yawMatrix = instanceMatrix;
+          ivec2 poseIndex = ivec2(int(rigPart)*4, int(yawMatrix[0].w));
+          float poseAlpha = yawMatrix[1].w;
+          yawMatrix[0].w = yawMatrix[1].w = 0.;
+          mat4 posed = yawMatrix * (readPose(poseIndex)*(1.-poseAlpha)
+                          + readPose(poseIndex+ivec2(0,1))*poseAlpha);
+          #define instanceMatrix posed
+      `);
+    };
+    const batch = new T.InstancedMesh(geometry, material, atlas.side ** 2);
+    batch.count = 0;
+    batch.frustumCulled = false;
+    batch.mask = group[0].mask;
+    batch.paint = original.userData.teamPaint ? original.color : new T.Color(0xffffff);
+    batches.push(batch);
+    atlas.scene.add(batch);
+    atlas.batches.set(kind + ":clip:" + entrenched + ":" + key, batch);
+  }
+  return batches;
+}

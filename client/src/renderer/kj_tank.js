@@ -1,3 +1,6 @@
+// Shared by the CPU contact/picking calculation and the atlas vertex shaders.
+export const tankBelt = { count: 54, straight: 6 * 0.786, radius: 0.397 };
+
 // A shot supplies the initial velocity. Gravity pulls the nose back down
 // immediately, then a fifth of the impact speed survives the first landing.
 function hullSlope(age) {
@@ -208,18 +211,23 @@ export function build(T, kind) {
   }
 
   // One instance carries both tracks' shoes, linked by the same axle.
-  const straight = 6 * 0.786,
-    radius = 0.397,
-    half = straight + pi * radius;
-  const count = 54;
+  const { count, straight, radius } = tankBelt;
+  const half = straight + pi * radius;
   const tracks = new T.InstancedMesh(shoe.children[0].geometry, fixed, count);
   chassis.add(tracks);
   const step = new T.Matrix4();
-  function moveTracks(distance) {
+  tracks.boundary = new Uint8Array(count);
+  function moveTracks(distance, boundaryOnly = false) {
+    tracks.travel = distance % (2 * half);
     for (let i = 0; i < count; i++) {
       const d = (distance + (i * 2 * half) / count) % (2 * half);
       const side = d < half ? 1 : -1;
       const u = d % half;
+      // Straight shoes have identical rotations. Only the two end shoes
+      // can contribute to a linear support or recoil pivot extremum.
+      const gap = 2 * half / count;
+      tracks.boundary[i] = u <= gap || u >= straight - gap;
+      if (boundaryOnly && !tracks.boundary[i]) continue;
       const angle = Math.max(0, u - straight) / radius;
       // Keep the edge of each rigid pad above ground as it rounds the wheel.
       const contact = 0.084 * Math.abs(Math.cos(angle)) + 0.065 * Math.sin(angle);
@@ -237,6 +245,7 @@ export function build(T, kind) {
     let distance = 0;
     const m = tracks.instanceMatrix.array;
     for (let i = 0; i < count * 16; i += 16) {
+      if (!tracks.boundary[i/16]) continue;
       const up = m[i + 5] + slope * z * m[i + 6];
       const forward = m[i + 9] + slope * z * m[i + 10];
       for (const [width, y, height, depth] of pads) {
@@ -265,10 +274,11 @@ export function build(T, kind) {
   }
   flash.visible = false;
   const axis = new T.Vector3();
-  let lastTime,
-    travel = 0;
+  const local = {};
   function update({
     time = 0,
+    wheelsState = local,
+    gpuTracks = false,
     moving = false,
     fire = 0,
     shotAge = Infinity,
@@ -285,12 +295,11 @@ export function build(T, kind) {
     turret.position.set(-x * kick, 1.56, 0.25 - z * kick);
     flash.visible = fire > 0.84;
     flash.scale.setScalar(0.55 + Math.max(0, fire - 0.84) * 4);
-    const dt = Math.max(0, time - (lastTime ?? 0));
-    lastTime = time;
-    if (moving) {
-      travel += dt * 4.8;
-      moveTracks(travel);
-    }
+    const dt = Math.max(0, time - (wheelsState.lastTime ?? 0));
+    wheelsState.lastTime = time;
+    wheelsState.travel ??= 0;
+    if (moving) wheelsState.travel += dt * 4.8;
+    moveTracks(wheelsState.travel, gpuTracks);
     const slope = hullSlope(age);
     const pitch = Math.atan(slope);
     chassis.quaternion.setFromAxisAngle(axis.set(-z, 0, x), pitch);

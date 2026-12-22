@@ -468,9 +468,7 @@ outline IDs across the sample matched and the largest support-line movement was 
 0.012 world pixels. This test does not establish exact click behavior for other poses.
 
 Use ticks 131, 150, 170, 177, 235, 398, 438, 557, 576, 752, 829 and 836 at 120000 ms for
-comparison. Check a second animation phase, detailed shadows, cold start, graphics memory,
-texture limits and unit types outside this roster before adopting. Try the lean variant
-first if memory matters. The benchmark alone does not establish a production speedup.
+comparison. The benchmark alone does not establish a production speedup.
 
 A separate component comparison ran control, vehicles only, infantry only, integrated,
 then reversed the order. Control averaged 69.25 FPS. Vehicles and support weapons alone
@@ -497,6 +495,42 @@ With detailed shadows enabled the extended build reached 81.3 and 80.6 FPS, brac
 by 66.5 and 66.8 FPS controls (+21.5%). All twelve frames at 1379 ms retained their
 click-outline IDs and changed 791 pixels in total, at most 94 per frame. The two detailed
 batches used different controls, so they do not isolate the incremental vehicle benefit.
+
+### Shipping the lean GPU renderer
+
+We chose the lean version with the vehicle depth shader. The repeated detailed-shadow
+batch on `043e97a1f` averaged 66.20 FPS for control, 76.00 with vehicle fallback
+and 81.70 with the depth shader (+23.4% over control). Mean worker update with the
+depth shader was 6.98 ms. Model draw calls fell from 319 to 128. Across the twelve
+1379 ms captures all 3,462 outline and 3,015 muzzle records matched by ID, with
+maximum outline movement of 0.011 world pixels. Of 15,552,000 pixels, 791 differed,
+including two with a channel change above 50. We accept minor raster differences
+from interpolating the original transforms while keeping the models, resolution,
+cadence, lighting, shadows and overlays.
+
+The three clip textures reuse 19.85 MB of CPU arrays and need about 20 MB on the GPU,
+excluding geometry and driver overhead. Avoid the additional 79 MB transformed point
+cache. Two cold starts per build measured worker ready at 851/794 ms for control and
+841/820 ms for the lean depth-shader build. This small sample cannot predict loading
+times on other machines.
+
+Final validation against `957505220` used the same uncapped ten-second Hellhole
+workload with detailed shadows. Main, candidate, candidate, main reached 57.2, 64.9,
+53.1 and 39.4 acknowledgments/s. The means were 48.3 → 59.0 (+22.2%). Control
+drift was substantial. An earlier batch before cleanup averaged 53.0 → 61.9 (+16.8%).
+These runs support the direction of the improvement, with considerable uncertainty
+about its size. Mean worker update fell from 13.91 to 9.71 ms, worker presentation
+from 4.04 to 3.76 ms, and main-thread `frame.work` stayed around 4 ms. No submissions
+failed, went stale or were superseded in the final batch.
+
+The shipping code reproduced both twelve-tick comparisons above, with 834 pixels
+changed at 120000 ms for terrain and 791 at 1379 ms for detailed shadows. Discard
+and retry any warmup with aborted asset requests. Switching between models, sprites
+and models again removed and restored the picking outlines. Switching detailed
+shadows back on also kept the model outlines. At 125° azimuth and 65° elevation,
+both sides used the directional shadow map in all twelve frames at 1379 ms. Model
+draws averaged 445 → 189. Visual review accepted 1,012 differing pixels in total,
+at most 128 per frame, with peak channel difference 59 and no lost outline IDs.
 
 ## Do not repeat these mistakes
 

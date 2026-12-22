@@ -1,3 +1,4 @@
+import { bakeClips } from "./infantry_clip.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
@@ -18,6 +19,9 @@ import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const pixels = new URL(self.location.href).searchParams.get("modelPixels");
   const SIZE = modelViewport(384, null, pixels);
+  const models = panzerfaust
+    ? [await loadModel("rifleman", true)]
+    : await Promise.all([loadModel("rifleman"), loadModel("machine-gunner")]);
   const canvas = new OffscreenCanvas(SIZE, SIZE);
   const gpu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   gpu.setSize(SIZE, SIZE, false);
@@ -26,9 +30,6 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   gpu.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
   const lighting = createModelLighting(THREE, scene);
-  const models = panzerfaust
-    ? [await loadModel("rifleman", true)]
-    : await Promise.all([loadModel("rifleman"), loadModel("machine-gunner")]);
   const span = 384 / 90;
   const worldScale = INFANTRY_MODEL_WORLD_PX_PER_METER * span / SIZE;
   const camera = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 30);
@@ -41,7 +42,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   // Clip and anchor at a single world height so turning never moves the trench cut.
   const soilY = 1.21;
   const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
-  const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE, soilY);
+  const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE, soilY, mergeGeometries);
   const instances = new Set();
   configureInfantryMaterials(models[0].resources, soilY);
   if (models[1]) configureInfantryMaterials(models[1].resources, soilY, true);
@@ -52,7 +53,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     render(renderer, entity, options) {
       lighting.sync(renderer._map?.sun);
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
-      const { human, kit, mixer, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
+      const { human, kit, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
       if (!instances.has(instance)) {
@@ -92,28 +93,20 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);
       const facing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
       human.rotation.y = Math.PI / 2 - facing;
-      mixer.stopAllAction();
       const action = actions.get(clip);
-      action.reset().play();
       const t = heldGun ? (burst ? context.recoilPhase : 0) : mounted
         ? burst
           ? context.recoilPhase
           : context.setupVisual.frameProgress
         : aiming
           ? Math.min(0.94, Math.max(instance.raised ? 0.305 : 0, age))
-          : (now / 1000 + entity.id * 0.283) % action.getClip().duration;
+          : (now / 1000 + entity.id * 0.283) % action.duration;
       const progress = windup ? entity.panzerfaustWindupProgress : 0;
       const release = launch ? (context.recoilPhase ?? 0) : 0;
-      mixer.setTime(windup ? Math.min(0.297, progress * 0.78) : launch ? 0.35 + release * 0.55 : t);
-      kit?.pose(
-        launch
-          ? 1 - THREE.MathUtils.smoothstep(release, 0.65, 1)
-          : THREE.MathUtils.smoothstep(progress, 0, 0.68),
-        launch,
-        windup || launch || entity.panzerfaustLoaded === true,
-        clip,
-        t / action.getClip().duration,
-      );
+      human.baked.pose(windup ? actions.get("windup") : launch ? actions.get("launch") : action,
+        windup ? progress : launch ? release : t,
+        windup || launch || entity.panzerfaustLoaded === true, launch,
+        windup ? progress === 0 : launch ? release >= 1 : true);
       const anchor = infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
       instance.container.rotation = 0;
@@ -126,7 +119,6 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       // Register the stance to the selection oval, retaining the jog's vertical bounce.
       let bottom = -Infinity;
       for (const shoe of shoes) {
-        shoe.updateWorldMatrix(true, false);
         for (const z of [-0.106, 0.21]) {
           sole.set(0, -0.082, z).applyMatrix4(shoe.matrixWorld).project(camera);
           bottom = Math.max(bottom, (1 - sole.y) / 2);
@@ -139,7 +131,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         anchor.x, anchor.y + (groundBase - base) * span * scale, scale, entrenched ? soilY : 0);
       atlas.push(human, entity.kind, instance, entrenched, shadow);
-      (kit && (windup || launch) ? kit.tip : muzzle).getWorldPosition(tip).project(camera);
+      tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld).project(camera);
       const unit = SIZE * worldScale * instance.container.scale.x;
       instance.muzzle = { x: anchor.x + (tip.x * unit) / 2, y: anchor.y + ((1 - tip.y) / 2 - base) * unit };
       instance.launchMuzzle = launch || windup ? instance.muzzle : null;
@@ -183,17 +175,8 @@ async function loadModel(name, panzerfaust = false) {
   const human = gltf.scene;
   const kit = panzerfaust ? equipPanzerfaust(THREE, human) : null;
   mergeHuman(THREE, human, gltf, mergeGeometries);
-  const mixer = new THREE.AnimationMixer(human);
-  const actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
   for (const clip of gunner ? ["idle", "run", "setup", "shoot", "trench"] : ["idle", "run", "shoot"])
-    if (!actions.has(clip)) throw Error(`Missing ${name} clip: ${clip}`);
-  if (gunner) {
-    for (const name of ["setup", "shoot", "trench"]) {
-      const action = actions.get(name);
-      action.setLoop(THREE.LoopOnce, 1);
-      action.clampWhenFinished = true;
-    }
-  }
+    if (!gltf.animations.some(c => c.name === clip)) throw Error(`Missing ${name} clip: ${clip}`);
   const resources = new Set();
   human.traverse((o) => {
     if (!o.isMesh) return;
@@ -208,18 +191,17 @@ async function loadModel(name, panzerfaust = false) {
   const muzzle = human.getObjectByName("MuzzleFire");
   const shoes = ["shoe_l", "shoe_r"].map((id) => human.getObjectByName(id));
   if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
+  human.baked = bakeClips(THREE, human, gltf.animations, shoes, muzzle, kit, gunner);
   return {
     human,
     kit,
     resources,
-    mixer,
-    actions,
+    actions: human.baked.actions,
     paint,
     shoes,
     muzzle,
     destroy() {
-      mixer.stopAllAction();
-      mixer.uncacheRoot(human);
+      human.baked?.texture.dispose();
       for (const resource of resources) resource.dispose();
     },
   };

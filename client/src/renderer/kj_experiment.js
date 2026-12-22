@@ -2,7 +2,7 @@ import { isDiscipleKind } from "../protocol.js";
 import { updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN as span } from "./model_lighting.js";
 import { recordModelOutline } from "./model_outline.js";
-import { ModelAtlas } from "./model_atlas.js";
+import { VehicleAtlas } from "./vehicle_atlas.js";
 import { modelScale, modelViewport } from "./lab_model_render.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
@@ -67,7 +67,7 @@ export function createKjExperiment() {
   const ground = new THREE.Vector3().project(camera);
 
   const tip = new THREE.Vector3();
-  const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE);
+  const atlas = new VehicleAtlas(THREE, gpu, scene, camera, SIZE, -Infinity, mergeGeometries);
   const instances = new Set();
   const shared = new Map();
   // Pay the cold shader, shadow and canvas-copy costs during renderer setup,
@@ -121,6 +121,7 @@ export function createKjExperiment() {
       instance.model.update({
         ...motion,
         wheelsState: instance.wheelsState,
+        gpuTracks: !renderer._projectedUnitShadows?.unitShadowsEnabled,
         time: context.now / 1000,
         moving: context.frameStripMoving,
 
@@ -189,10 +190,9 @@ export function createKjExperiment() {
     sprite.scale.set(span / SIZE);
     container.addChild(sprite);
     // Snapshotting into the atlas finishes before the next entity poses.
-    // Only tanks still retain per-unit track state in the builder.
-    const share = kind !== "tank";
+    // Wheel and tread travel live on the entity, outside the shared scratch rig.
     const rig = shared.get(kind) ?? buildRig(kind);
-    if (share) shared.set(kind, rig);
+    shared.set(kind, rig);
     const instance = {
       kjKind: kind,
       model: rig.model,
@@ -203,7 +203,6 @@ export function createKjExperiment() {
       destroy() {
         if (!instances.delete(instance)) return;
         if (isDiscipleKind(kind)) destroyItemRadiance(instance);
-        if (!share) rig.dispose();
         container.destroy({ children: true });
       },
     };
