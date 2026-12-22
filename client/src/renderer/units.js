@@ -114,7 +114,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     throw new Error(`missing live rig route for unit kind ${e.kind}`);
   }
 
-  if (!visualOverride && this._experimentalGraphicsEnabled && this._kjExperiment?.supports(e.kind)) {
+  if (!visualOverride && this._experimentalGraphicsEnabled && this._kjExperiment?.supports(e.kind, e)) {
     const route = frameStripDrawPlanFor(routePlan).unitRoute;
     const renderContext = pools.renderContext || this._rigRenderContextFor(e, colorByOwner, state);
     applyRigAlpha(renderContext, pools.alpha);

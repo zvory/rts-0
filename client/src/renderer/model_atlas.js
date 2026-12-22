@@ -221,6 +221,8 @@ function createPage(canvas, direct) {
           frame: new PIXI.Rectangle(index % cols * size, Math.floor(index / cols) * size, size, size),
         });
         instance.sprite.texture = texture;
+        if (instance.itemGlow) instance.itemGlow.texture = texture;
+        if (instance.uprightGlowMesh) instance.uprightGlowMesh.texture = texture;
         if (instance.uprightMesh) instance.uprightMesh.texture = texture;
       });
     },

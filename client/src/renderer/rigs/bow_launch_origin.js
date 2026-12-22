@@ -1,7 +1,11 @@
+import { KIND } from "../../protocol.js";
 import { uprightWorldPoint } from '../upright_unit_sprite.js';
 
 // Sample the actual sprite transform at release, including movement since the shot.
 export function bowLaunchOrigin(renderer, instance) {
+  if (instance?.kjKind === KIND.BOW_NOVICE && instance.container.visible && instance.muzzle) {
+    return uprightWorldPoint(renderer, instance.container.position, instance.muzzle);
+  }
   const strip = instance?.strip;
   if (!strip?.bowFull16 || !instance.container.visible) return null;
   const point = strip.poseGeometry?.bowRestByFrame?.[instance._frameIndex];
