@@ -406,8 +406,7 @@ assert(
       placementDraws += 1;
     };
 
-    let shadowViewport = null;
-    let modelShadowFlushes = 0;
+    let shadowViewport = null, modelShadowFlushes = 0;
     renderer._projectedUnitShadows = {
       update(_entities, viewport) { shadowViewport = viewport; },
       flushModelShadows() { modelShadowFlushes += 1; },
