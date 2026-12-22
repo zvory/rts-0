@@ -106,8 +106,7 @@ Matches and Lab use live Three.js models by default for the Worker, Tank, Scout 
 Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery, Rocket Launcher, Rifleman,
 Machine Gunner and Panzerfaust. The existing experimental graphics preference controls
 both model families. Turning it off restores sprites and saved opt-outs are respected.
-The Map Editor skips model loading. Unavailable model families fall back to sprites,
-as do entrenched gunners and Panzerfaust troops.
+The Map Editor skips model loading. Unavailable model families fall back to sprites.
 
 For Lab comparisons disable vehicles and equipment with `rtsKj3d=0` or infantry with
 `rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and
@@ -137,7 +136,10 @@ shot-reveal passes. It groups matching parts into Three.js instanced draws on
 55-degree orthographic texture atlases. Each tile snapshots its own transforms,
 visibility and paint. Rigid infantry leaves sharing a parent and compatible
 materials merge before upload, keeping animated joints and attachments separate.
-Entrenched Riflemen use distinct shader batches for clipping and soil shading.
+Entrenched Riflemen, Machine Gunners and Panzerfaust troops use distinct shader
+batches for clipping and soil shading. In trenches the gunner holds the weapon
+in both hands through setup and uses the trench clip for recoil. The tripod
+appears only on open ground. Setup timing still comes from the simulation.
 Vehicles and equipment share a shadow map on the atlas ground plane.
 
 Pages are limited by the WebGL device, 4800 pixels per axis and a 15×15 tile cap.
