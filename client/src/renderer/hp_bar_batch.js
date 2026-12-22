@@ -8,11 +8,15 @@ in vec2 aPosition;
 in vec4 aRect;
 in vec4 aColor;
 uniform mat3 uProjectionMatrix, uWorldTransformMatrix, uTransformMatrix;
+uniform vec4 uColor, uWorldColorAlpha;
 out vec4 vColor;
 void main(){
   vec2 p = aRect.xy + aPosition * aRect.zw;
   gl_Position = vec4((uProjectionMatrix*uWorldTransformMatrix*uTransformMatrix*vec3(p,1.)).xy,0.,1.);
-  vColor = aColor;
+  // Pixi packs local tint and alpha into bytes before premultiplication.
+  // A tilted world is a separate render group with its own global tint.
+  vec4 local = floor(aColor * uColor + 0.0001) / 255.;
+  vColor = vec4(local.rgb * local.a, local.a) * uWorldColorAlpha;
 }`;
 const fragment = `#version 300 es
 precision highp float;
@@ -59,10 +63,10 @@ export class HpBarBatch {
     a[i+1] = y;
     a[i+2] = w;
     a[i+3] = h;
-    a[i+4] = ((color >> 16) & 255) * alpha / 255;
-    a[i+5] = ((color >> 8) & 255) * alpha / 255;
-    a[i+6] = (color & 255) * alpha / 255;
-    a[i+7] = alpha;
+    a[i+4] = (color >> 16) & 255;
+    a[i+5] = (color >> 8) & 255;
+    a[i+6] = color & 255;
+    a[i+7] = alpha * 255;
   }
 
   flush(pool, seen) {
@@ -71,10 +75,10 @@ export class HpBarBatch {
       if (!seen.has(id) || !g.rtsBatchVisible) continue;
       const { x, y, rtsHalfWidth: half, rtsBarHeight: h, rtsDividers: ticks } = g;
       const left = x - half;
-      this.rect(left - 1, y - 1, half * 2 + 2, h + 2, COLORS.hpBack, 229 / 255);
+      this.rect(left - 1, y - 1, half * 2 + 2, h + 2, COLORS.hpBack, 0.9);
       this.rect(left, y, half * 2 * g.rtsFraction, h, g.rtsColor, 1);
       for (let i = 0; i < ticks.length; i += 2) {
-        this.rect(x + ticks[i], y, ticks[i+1], h, 0, 242 / 255);
+        this.rect(x + ticks[i], y, ticks[i+1], h, 0, 0.95);
       }
     }
     this.mesh.visible = this.count > 0;

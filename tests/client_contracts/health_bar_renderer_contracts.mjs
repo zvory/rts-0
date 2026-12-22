@@ -58,8 +58,10 @@ try {
     const rows = batch.buffer.upload;
     assert(!first.renderable && batch.mesh.geometry.instanceCount === 130 * 9,
       "ordinary bars upload a background, a fill and all dividers, growing as needed");
-    assert(rows[8] === 120 - first.rtsHalfWidth && rows[10] === first.rtsHalfWidth && rows[12] === 1,
+    assert(rows[8] === 120 - first.rtsHalfWidth && rows[10] === first.rtsHalfWidth && rows[12] === 255,
       "half health fills half the width with the owner tint");
+    assert(rows[7] === 229.5 && rows[15] === 255 && rows[23] === 242.25,
+      "alpha bytes retain fractional precision until the shader applies local tint");
     assert(rows[18] === 0.75 && rows[66] === 1.5, "minor and major dividers retain widths");
     seen.clear();
     draw(2, 90);
