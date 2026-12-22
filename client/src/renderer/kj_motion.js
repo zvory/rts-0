@@ -18,10 +18,30 @@ export function modelMotion(instance, entity, context) {
     const step = Math.hypot(entity.x - instance.lastX, entity.y - instance.lastY);
     instance.lastX = entity.x;
     instance.lastY = entity.y;
-    if (!context.frameStripMoving) instance.travel = 0;
-    else if (step > 0 && step < 32) instance.travel = (instance.travel ?? 0) + step;
-    const distance = (instance.travel ?? 0) / (modelScale[entity.kind] * (context.visualScale || 1));
-    return { distance, shotAge: disciplePoseAge(instance, entity, context, shotAge) };
+    // Ease into stride and settle from the last foot placement. Multiple
+    // passes at the same timestamp must not advance the transition twice.
+    const moving = context.frameStripMoving;
+    const dt = context.now - instance.motionTime;
+    instance.motionTime = context.now;
+    if (!(dt >= 0) || dt > 250 || step >= 32) {
+      instance.travel = 0;
+      instance.gait = moving ? 1 : 0;
+    } else {
+      const change = moving ? dt / 115 : -dt / 145;
+      instance.gait = Math.max(0, Math.min(1, instance.gait + change));
+      if (moving) instance.travel += step;
+      else if (!instance.gait) instance.travel = 0;
+    }
+    const moveBlend = instance.gait ** 2 * (3 - 2 * instance.gait);
+    // Stagger footfalls and breathing deterministically across a formation.
+    const phase = ((entity.id ?? 0) * 0.61803398875) % 1;
+    const distance = instance.travel / (modelScale[entity.kind] * (context.visualScale || 1));
+    return {
+      distance: distance + phase * 32,
+      time: context.now / 1000 + phase * 2,
+      moveBlend,
+      shotAge: disciplePoseAge(instance, entity, context, shotAge),
+    };
   }
   return {
     shotAge,

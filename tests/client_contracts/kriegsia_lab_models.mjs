@@ -151,7 +151,19 @@ for (const [kind, height, relative] of [
   context.frameStripMoving = false;
   entity.targetId = 1;
   const aiming = modelMotion(instance, entity, context);
-  assert.equal(aiming.distance, 0);
+  assert.equal(aiming.distance, moved.distance);
+  const settling = modelMotion(instance, entity, { ...context, now: 70 });
+  assert.ok(settling.moveBlend > 0 && settling.moveBlend < 1);
+  assert.equal(settling.distance, moved.distance);
+  const idle = modelMotion(instance, entity, { ...context, now: 150 });
+  assert.equal(idle.moveBlend, 0);
+  assert.equal(idle.distance, 0);
+  const start = { ...context, frameStripMoving: true, now: 210 };
+  const first = modelMotion(instance, entity, start);
+  assert.ok(first.moveBlend > 0 && first.moveBlend < 1);
+  assert.deepEqual(modelMotion(instance, entity, start), first);
+  assert.notEqual(modelMotion({}, { ...entity, id: 2 }, start).distance,
+    modelMotion({}, { ...entity, id: 3 }, start).distance);
   const pose = modelMotion(instance, entity, { ...context, now: 500, shotElapsedMs: 100 });
   const release = kind === KIND.BOW_NOVICE ? 0.593 : kind === KIND.MAGIC_ADEPT ? 0.46 : 0.1;
   assert.ok(Math.abs(pose.shotAge - release) < 1e-6);

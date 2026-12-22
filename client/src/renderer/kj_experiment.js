@@ -119,9 +119,9 @@ export function createKjExperiment() {
       sun.castShadow = gpu.shadowMap.enabled =
         renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && atlasShadow;
       instance.model.update({
-        ...motion,
         wheelsState: instance.wheelsState,
         time: context.now / 1000,
+        ...motion,
         moving: context.frameStripMoving,
 
         aim: facing - context.weaponVisualFacing,
