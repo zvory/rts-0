@@ -13,7 +13,7 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
   const result = new Map();
   for (const entity of entities) {
     if (infantryModelFor(renderer, entity) ||
-        (renderer._experimentalGraphicsEnabled && renderer._kjExperiment?.supports(entity.kind))) {
+        (renderer._experimentalGraphicsEnabled && renderer._kjExperiment?.supports(entity.kind, entity))) {
       result.set(entity.id, { volumes: [], model: true });
       continue;
     }

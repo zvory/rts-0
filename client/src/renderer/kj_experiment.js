@@ -1,3 +1,5 @@
+import { isDiscipleKind } from "../protocol.js";
+import { updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN as span } from "./model_lighting.js";
 import { recordModelOutline } from "./model_outline.js";
 import { ModelAtlas } from "./model_atlas.js";
@@ -19,7 +21,13 @@ import { build as anti_tank_gun } from "./kj_anti_tank_gun.js";
 import { build as mortar_team } from "./kj_mortar_team.js";
 import { build as rocket_launcher } from "./kj_rocket_launcher.js";
 import { build as tank } from "./kj_tank.js";
+import { build as magic_adept } from "./kj_magic_adept.js";
+import { build as war_adept } from "./kj_war_adept.js";
+import { build as wind_adept } from "./kj_wind_adept.js";
+import { build as warrior } from "./kj_warrior.js";
+import { build as bow_novice } from "./kj_bow_novice.js";
 const builders = {
+  magic_adept, war_adept, wind_adept, warrior, bow_novice,
   tank,
   rocket_launcher,
   mortar_team,
@@ -78,7 +86,7 @@ export function createKjExperiment() {
     throw error;
   }
   return {
-    supports: (kind) => Object.hasOwn(builders, kind),
+    supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
     flush: () => atlas.flush(),
     render(renderer, entity, options) {
       const atlasShadow = lighting.sync(renderer._map?.sun);
@@ -98,7 +106,11 @@ export function createKjExperiment() {
       renderer._seen[options.poolName]?.add(entity.id);
       if (!instance.container.parent) renderer.layers[options.layerName].addChild(instance.container);
       const context = options.renderContext;
-      const facing = context.carriageVisualFacing;
+      const disciple = isDiscipleKind(kind);
+      const motion = modelMotion(instance, entity, context);
+      const facing = disciple && Number.isFinite(entity.weaponFacing) &&
+        (motion.shotAge < 0.8 || (!context.frameStripMoving && entity.targetId != null))
+        ? entity.weaponFacing : context.carriageVisualFacing;
       stage.clear();
       stage.add(instance.model.root);
       stage.scale.setScalar(modelScale[kind]);
@@ -106,7 +118,6 @@ export function createKjExperiment() {
       stage.position.y = kind === "scout_plane" ? 30 : 0;
       sun.castShadow = gpu.shadowMap.enabled =
         renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && atlasShadow;
-      const motion = modelMotion(instance, entity, context);
       instance.model.update({
         ...motion,
         wheelsState: instance.wheelsState,
@@ -132,6 +143,11 @@ export function createKjExperiment() {
         instance.muzzle = { x: entity.x + tip.x * half, y: entity.y + (ground.y - tip.y) * half };
       }
       instance.sprite.visible = true;
+      if (disciple) {
+        // Keep insight and HP clear of the crown without following the weapon.
+        instance.visualTopY = entity.y - 35 * modelScale[kind] * instance.container.scale.x;
+        updateItemRadiance(instance, entity, context.now);
+      }
       updateUprightUnitSprite(renderer, instance);
       recordModelOutline(renderer, entity, instance);
       return instance;
@@ -186,6 +202,7 @@ export function createKjExperiment() {
       strip: { uprightBillboard: true, frameWidth: SIZE, frameHeight: SIZE },
       destroy() {
         if (!instances.delete(instance)) return;
+        if (isDiscipleKind(kind)) destroyItemRadiance(instance);
         if (!share) rig.dispose();
         container.destroy({ children: true });
       },

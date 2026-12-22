@@ -129,3 +129,30 @@ assert.deepEqual(calls, ["vehicles", "infantry", "launcher"], "default match loa
 await load({ _experimentalGraphicsEnabled: true }, "match", "kj3d=0");
 await load({ _experimentalGraphicsEnabled: true }, "match", "rifleman3d=0");
 assert.deepEqual(calls.slice(3), ["infantry", "launcher", "vehicles"], "Lab families can be isolated");
+
+// Height from sole to crown (including headwear, excluding weapons) in the idle rigs.
+for (const [kind, height, relative] of [
+  [KIND.WARRIOR, 44.69, 1],
+  [KIND.BOW_NOVICE, 44.23, 1],
+  [KIND.WIND_ADEPT, 44.35, 1.25],
+  [KIND.MAGIC_ADEPT, 45.32, 1.35],
+  [KIND.WAR_ADEPT, 43.3, 1.5],
+]) {
+  assert.ok(Math.abs(height * modelScale[kind] - 42.5 * relative) < 0.3);
+  const instance = {};
+  const entity = { kind, x: 0, y: 0 };
+  const context = { frameStripMoving: true, now: 0 };
+  assert.equal(modelMotion(instance, entity, context).distance, 0);
+  entity.x = 3;
+  entity.y = 4;
+  const moved = modelMotion(instance, entity, context);
+  assert.ok(Math.abs(moved.distance * modelScale[kind] - 5) < 1e-6);
+  assert.equal(modelMotion(instance, entity, context).distance, moved.distance);
+  context.frameStripMoving = false;
+  entity.targetId = 1;
+  const aiming = modelMotion(instance, entity, context);
+  assert.equal(aiming.distance, 0);
+  const pose = modelMotion(instance, entity, { ...context, now: 500, shotElapsedMs: 100 });
+  const release = kind === KIND.BOW_NOVICE ? 0.593 : kind === KIND.MAGIC_ADEPT ? 0.46 : 0.1;
+  assert.ok(Math.abs(pose.shotAge - release) < 1e-6);
+}

@@ -100,21 +100,22 @@ viewport axis. `Match` converts that tile count to a world-pixel span and both c
 combine it with their existing minimum framing scale on every viewport resize. Spectators,
 replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 
-### Kriegsia 3D models
+### Kriegsia and Cultivator 3D models
 
 Matches and Lab use live Three.js models by default for the Worker, Tank, Scout Car,
 Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery, Rocket Launcher, Rifleman,
-Machine Gunner and Panzerfaust. The existing experimental graphics preference controls
+Machine Gunner and Panzerfaust, plus the Sword Disciple, Bow Novice, Wind Adept,
+Magic Adept and War Adept. Masters retain their sprites. The experimental graphics preference controls
 both model families. Turning it off restores sprites and saved opt-outs are respected.
 The Map Editor skips model loading. Unavailable model families fall back to sprites.
 
-For Lab comparisons disable vehicles and equipment with `rtsKj3d=0` or infantry with
+For Lab comparisons disable procedural units (including Cultivators) with `rtsKj3d=0` or infantry with
 `rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and
 `RTS_INTERACT_RIFLEMAN_3D=0` on a fresh daemon. Add `rtsModelPixels=1` for
 full resolution or `rtsModelPixels=4` for quarter-width and quarter-height viewports
 with nearest-neighbor enlargement (Interact `RTS_INTERACT_MODEL_PIXELS=1` or `4`).
 The default is 2× pixelation for all models. Infantry render into 192×192 tiles and
-vehicles, crews and Workers into 320×320 tiles. Resolution changes neither world
+vehicles, crews, Workers and Cultivators into 320×320 tiles. Resolution changes neither world
 size nor muzzle projection.
 
 Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
@@ -126,10 +127,15 @@ on their original tracks.
 Model sizes are calibrated against the displayed east-facing sprites at equal zoom.
 Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,
 rocket truck and cars use extra scale for readability alongside standing infantry.
-The nine procedural models scale at the stage origin before shadow and muzzle projection.
+The procedural models scale at the stage origin before shadow and muzzle projection.
 The three infantry models share about 18.7 world pixels per meter. The Rifleman and
 Panzerfaust use the same body mesh and scale, including after firing the launcher.
 Equipment extending above the helmet does not affect body size.
+Standing Sword Disciples and Bow Novices match the Rifleman from sole to crown.
+Wind, Magic and War Adepts stand approximately 25%, 35% and 50% taller respectively.
+Each Cultivator tracks its own distance in model units so planted feet follow movement
+at the calibrated scale. Ranged fighters prepare while tracking a target and release
+100 ms after a shot event, preserving projectile and damage timing.
 The Rocket Truck rack uses the public `rocketRackCount` in both model and sprite paths.
 The six rockets nearest the cab launch first, followed by the middle and rear rows.
 
