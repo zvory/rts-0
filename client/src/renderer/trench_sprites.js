@@ -8,6 +8,7 @@ const CELL_HEIGHT = 210;
 const VARIANT_COUNT = 3;
 const ATLAS_ROWS = 3;
 const AUTHORED_DIAMETER = 24;
+const TRENCH_MODEL_SCALE = 0.75;
 const CELL_CORNERS = [[-22, -20], [24, -20], [24, 15], [-22, 15]];
 
 export function trenchSpriteCell(map, trench, tileSize) {
@@ -182,7 +183,7 @@ export class TrenchSpriteLayer {
 }
 
 function projectedTrenchCorners(trench, world, zoom, view) {
-  const scale = trench.radius * 2 / AUTHORED_DIAMETER;
+  const scale = trench.radius * 2 / AUTHORED_DIAMETER * TRENCH_MODEL_SCALE;
   const offsets = CELL_CORNERS.map(([x, y]) => ({ x: x * scale * zoom, y: y * scale * zoom }));
   if (!view.mapTilt) return offsets.flatMap(p => [p.x / zoom, p.y / zoom]);
   const anchor = {

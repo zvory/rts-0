@@ -74,6 +74,13 @@ assert.equal(grass.visible, true, "the excavation persists after its occupant le
 assert.equal(sprites.draw([...trenches], map, 32), painted);
 assert.equal(meshes.length, 4, "identical trenches reuse existing painted meshes");
 
+renderer._mapTiltDegrees = 0;
+sprites.draw(trenches, map, 32);
+for (const mesh of [grass, grassLip, sand, sandLip]) {
+  assert.deepEqual(mesh.corners, [-16.5, -15, 18, -15, 18, 11.25, -16.5, 11.25],
+    "both layers scale to 75% around the trench center");
+}
+
 sprites.draw([trenches[1]], map, 32);
 assert.equal(grass.destroyed, true, "fog-filtered trench removal releases both meshes");
 assert.equal(grassLip.destroyed, true);
