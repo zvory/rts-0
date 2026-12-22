@@ -138,7 +138,12 @@ Panzerfaust use the same body mesh and scale, including after firing the launche
 Equipment extending above the helmet does not affect body size.
 The standing 3D Machine Gunner steps back one foot at a time during setup.
 His anchor blends from the packed soles to the tripod center before the pads
-land. Firing holds that pivot and teardown reverses the step. Only the fallback
+land. The tripod keeps its planted heading while the gun and gunner rotate
+around the cradle. Turning alternates small knee bends and foot lifts by angular
+travel. Feet settle at rest, independently of recoil. Three additional rows in
+the clip texture hold the planted and raised-foot poses. Body, legs and tripod
+use separate transforms for rendering, picking and shadows. Teardown releases
+the tripod heading after the pads lift and reverses the step. Only the fallback
 sprite uses the midpoint switch to prone registration.
 Standing Sword Disciples and Bow Novices match the Rifleman from sole to crown.
 Wind, Magic and War Adepts stand approximately 25%, 35% and 50% taller respectively.

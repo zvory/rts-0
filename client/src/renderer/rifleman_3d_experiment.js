@@ -1,4 +1,4 @@
-import { gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "./gunner_deployment.js";
+import { gunnerTurn, gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "./gunner_deployment.js";
 import { fallPose } from "./rifleman_fall.js";
 import { bakeClips } from "./infantry_clip.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
@@ -158,11 +158,13 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
           : (now / 1000 + entity.id * 0.283) % action.duration;
       const progress = windup ? entity.panzerfaustWindupProgress : 0;
       const release = launch ? (context.recoilPhase ?? 0) : 0;
+      const stepping = mounted && !entrenched;
+      const turn = gunner ? gunnerTurn(THREE, instance, human.rotation.y,
+        stepping ? (burst ? 1 : t) : 0, now) : null;
       human.baked.pose(windup ? actions.get("windup") : launch ? actions.get("launch") : action,
         windup ? progress : launch ? release : t,
         windup || launch || entity.panzerfaustLoaded === true, launch,
-        windup ? progress === 0 : launch ? release >= 1 : true);
-      const stepping = mounted && !entrenched;
+        windup ? progress === 0 : launch ? release >= 1 : true, turn);
       const groundBase = entrenched ? trenchBase : (1 - ground.y) / 2;
       const anchor = stepping
         ? gunnerDeploymentAnchor(THREE, entity, context, burst ? 1 : t,
@@ -189,7 +191,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const phase = windup ? progress : launch ? release : mounted || aiming ? t : 0;
       const pose = outlineDirection(facing) | (stanceIndex[stance] << 6) |
         (entity.panzerfaustLoaded ? 1 << 9 : 0) | (gunner ? 1 << 10 : 0) |
-        (Math.round(phase * 8) << 11);
+        (Math.round(phase * 8) << 11) |
+        (turn ? (outlineDirection(turn.yaw) << 15) | (Math.round(2 + 2 * turn.shift) << 21) : 0);
       if (options.poolName === "liveUnitRigs") {
         instance.lastPose = entity.kind === KIND.RIFLEMAN && !entrenched && !kit
           ? { owner: entity.owner, clip, t, color, facing, shadow, alpha: instance.container.alpha }
