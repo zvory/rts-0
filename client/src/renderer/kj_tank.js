@@ -33,6 +33,7 @@ export function build(T, kind) {
   chassis.scale.setScalar(scale);
   const hull = make(chassis);
   const turret = make(hull, 0, 1.56, 0.25);
+  turret.userData.excludeFromPicking = true;
   const gun = make(turret);
   const batches = new Map();
   function add(part, c, geo, x, y, z, rx = 0, ry = 0, rz = 0) {

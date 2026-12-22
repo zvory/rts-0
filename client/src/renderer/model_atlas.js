@@ -87,7 +87,12 @@ export class ModelAtlas {
     const capacity = this.side ** 2 * (mesh.isInstancedMesh ? mesh.count : 1);
     const batch = new this.T.InstancedMesh(mesh.geometry.clone(), material, capacity);
     // Exclude transient emissive flashes and transparent effects.
-    if (!material.isMeshBasicMaterial && !material.transparent) batch.support = supportVertices(batch.geometry);
+    // Static builder tags apply to an entire attachment, including nested parts.
+    let pickable = !material.isMeshBasicMaterial && !material.transparent;
+    for (let part = mesh; pickable && part; part = part.parent) {
+      if (part.userData.excludeFromPicking) pickable = false;
+    }
+    if (pickable) batch.support = supportVertices(batch.geometry);
     batch.count = 0;
     batch.frustumCulled = false;
     batch.castShadow = mesh.castShadow;

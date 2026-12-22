@@ -124,6 +124,7 @@ export function build(T, kind) {
     cyl(hull, black, x, y, z, 0.112, 0.33);
     for (let i = 0; i < 4; i++) cyl(hull, steel, x, y + i * 0.06, z, 0.13, 0.033);
     const whip = make(hull, x, y + 0.16, z);
+    whip.userData.excludeFromPicking = true;
     whips.push(whip);
     cyl(whip, 0x282c37, 0, h / 2, 0, 0.071, h, "y", 8, 0.044);
     cyl(whip, edge, 0, h - 0.12, 0, 0.054, 0.11);

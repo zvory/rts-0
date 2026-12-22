@@ -31,7 +31,7 @@ export function projectModelClick(proxy, projection) {
       point(hi - b, b), point(min + b, b), point(l, l - min), point(l, lo - l),
     ]);
   }
-  const halo = Math.min(6, Math.max(3, 2 * scale));
+  const halo = Math.max(3, (right - left) * size * 0.1);
   return {
     screenDirectClickPolygon: polygon(0),
     screenClickPolygon: polygon(halo),
