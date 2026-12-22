@@ -374,7 +374,7 @@ SelectionProxyV1 = {
   minScreenRadiusCssPx: 6,
   clickFootprint, directClickFootprint, // same shape union as footprint
   clickMinScreenRadiusCssPx, directClickMinScreenRadiusCssPx,
-  modelOutline?, // posed tile bounds and billboard registration for point clicks
+  modelOutline?, // approximate tile bounds and billboard registration for point clicks
   interaction: DetachedEntityView
 }
 SelectionSceneV1 = { version: 1, generation, frameId, projection, proxies[] }
@@ -397,7 +397,13 @@ or mutable renderer state.
 For units drawn through ModelAtlas, the worker returns a modelOutlines map on the presented
 acknowledgement. Each unit id maps to the billboard foot x/y, world span, normalized anchor x/y
 and four min/max pairs for tile x, y, x+y and x−y. The atlas caches extreme vertices along
-26 local directions for each rigid batch. Each pose projects these samples through the actual
+26 local directions for each rigid batch. Each live instance keeps one tile-local click shape.
+The worker refreshes it when the heading changes bins (64 directions), the unit enters
+or leaves a trench, or a relevant stance, weapon or deployment state changes. It keeps the
+shape steady through small animation changes such as idle breathing and tread motion.
+The worker still records the current foot, scale and anchor every frame. A click near an
+animated edge can therefore select a different overlapping unit than full pose sampling.
+This approximation affects point picking alone. A refresh projects samples through the actual
 visible part and instance transforms before tile packing. It excludes transparent effects,
 basic-material flashes, shadows and samples below trench soil. Builders mark entire attachment
 groups with `userData.excludeFromPicking` before batching. The tank turret (including its gun)
