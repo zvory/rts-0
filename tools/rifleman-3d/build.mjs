@@ -352,8 +352,6 @@ function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
   head.position.add(V(-0.068 * raise, -0.06 * raise, 0.084 * raise - 0.047 * kick)).add(shoulderShift);
   head.rotation.set(head.rotation.x + 0.18 * raise - 0.216 * kick, head.rotation.y, -0.19 * raise);
   const local = (x, y, z) => V(x, y, z).applyQuaternion(trunk.quaternion).add(trunk.position);
-  gun.position.copy(local(-0.173, 0.126, 0.295));
-  gun.rotation.set(-0.055, twist - (run ? 0.48 : 0.74), run ? 0.32 : 0.218, "YXZ");
   let gripMount;
   if (mg) {
     gun.position.copy(local(-0.204, 0.166, 0.47));
@@ -361,6 +359,15 @@ function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
     gripMount = mount(setup, phase, trunk, head, trench);
     barrel.position.x = barrelOffset(T, phase);
     flash.scale.setScalar(phase > 0 ? Math.max(0, 2.08 - 4.6 * phase) : 0);
+  } else if (run) {
+    gun.position.copy(local(-0.173, 0.126, 0.295));
+    gun.rotation.set(-0.055, twist - 0.48, 0.32, "YXZ");
+  } else {
+    // Keep the rifle against the breathing torso until the raise begins.
+    gun.position.copy(local(-0.171, 0.154, 0.237));
+    gun.quaternion.copy(trunk.quaternion).multiply(
+      new T.Quaternion().setFromEuler(new T.Euler(-0.04, -0.087, 0.435, "YXZ")),
+    );
   }
   const rise = 0.245 * kick;
   gun.position.lerp(
@@ -395,7 +402,9 @@ function pose(p, run, t = -1, setup = 0, phase = 0, trench = false) {
     const shoulder = local((mg ? 0.27 : 0.221) * s, 0.37, 0),
       elbow = mg
         ? bentElbow(shoulder, h.position, s)
-        : local(s * 0.324, s > 0 ? 0.141 : 0.091, s > 0 ? 0.207 : 0.005);
+        : run
+          ? local(s * 0.324, s > 0 ? 0.141 : 0.091, s > 0 ? 0.207 : 0.005)
+          : local(s * 0.304, s > 0 ? 0.104 : 0.071, s > 0 ? 0.096 : 0.012);
     elbow.lerp(s > 0 ? V(0.097, 1.167, 0.472) : V(-0.456, 1.255, 0.034), raise);
     elbow.add(shoulderShift).add(V(s * 0.04 * kick, (s > 0 ? 0.139 : 0.088) * kick, -0.02 * kick));
     link(parts["arm_" + side], shoulder, elbow);
