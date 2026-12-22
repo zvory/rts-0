@@ -82,9 +82,11 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   const wheelsState = {};
   let radius = 0, above = 0, below = 0;
   const sin = Math.sin(MODEL_CAMERA_ELEVATION), cos = Math.cos(MODEL_CAMERA_ELEVATION);
+  // Include peak tank pitch, gun rollback and the fully settled pose.
+  const ages = [0, .02, .04, .06, .08, .18, .30, .39, Infinity];
   for (let i = 0; i < 108; ++i) {
     model.update({
-      time: i * .0214, moving: i % 2 === 0, shotAge: i % 5 * .02, aim: i * .89,
+      time: i * .0214, moving: i % 2 === 0, shotAge: ages[i % ages.length], aim: i * .89,
       fire: [0, .85, 1][Math.floor(i / 9) % 3], setupProgress: i % 9 / 8,
       turretKick: i % 4 / 3, wheelsState,
     });

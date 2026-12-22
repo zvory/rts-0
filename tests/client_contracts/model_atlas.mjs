@@ -17,7 +17,7 @@ const oldPixi = globalThis.PIXI;
 const oldCanvas = globalThis.OffscreenCanvas;
 const sheets = [];
 class Texture {
-  constructor({ source, frame }) { this.source = source; this.frame = frame; }
+  constructor({ source, frame, dynamic }) { Object.assign(this, { source, frame, dynamic }); }
   static from(canvas) {
     const sheet = new Texture({ source: { canvas, update() {}, resize() {} } });
     sheets.push(sheet);
@@ -159,12 +159,23 @@ try {
   mixed.flush();
   assert.equal(units[0].sprite.texture, texture);
   assert.equal(texture.frame.width, 320);
+  assert.equal(texture.dynamic, true);
   assert.ok(texture.uvChanges);
   assert.equal(units[1].sprite.texture.frame.y, 320);
   for (let i = 0; i < units.length; ++i) draw("worker", i);
   mixed.flush();
   assert.equal(units[0].sprite.texture.source.canvas.width, 576);
   assert.notEqual(units[0].sprite.texture.source, units[4].sprite.texture.source);
+  // Two planes fill one row. The third needs another 320px below
+  // the worker and plane rows, before the four-instance limit is hit.
+  draw("worker", 0);
+  for (let i = 1; i <= 3; ++i) draw("scout_plane", i);
+  mixed.flush();
+  const copied = units[0].sprite.texture.source;
+  assert.deepEqual([copied.canvas.width, copied.canvas.height], [640, 464]);
+  assert.equal(units[2].sprite.texture.source, copied);
+  assert.equal(units[3].sprite.texture.source.canvas, gpu.domElement);
+  assert.deepEqual(renders.at(-1).centers, [[160,160]]);
   gpu.shadowMap.enabled = true;
   draw("worker", 0);
   mixed.flush();

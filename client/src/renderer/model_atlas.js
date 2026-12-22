@@ -241,6 +241,9 @@ function createPage(canvas, direct) {
         const x = tile ? tile.x : index % cols * tileWidth;
         const y = tile ? tile.y : Math.floor(index / cols) * tileHeight;
         const texture = views[index] ??= new PIXI.Texture({
+          // A sprite can keep the same texture while its atlas slot moves
+          // or changes size. Notify attached views even on identity reuse.
+          dynamic: true,
           source: sheet.source,
           frame: new PIXI.Rectangle(x, y, tileWidth, tileHeight),
         });
