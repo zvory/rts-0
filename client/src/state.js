@@ -278,7 +278,7 @@ export class GameState extends VisualEffectBackedState {
    * events and the id->entity index are refreshed from the latest snapshot.
    * @param {object} msg a §2.4 snapshot payload.
    */
-  applySnapshot(msg, visualNow = this.visualNow(), { controlPolicy = null } = {}) {
+  applySnapshot(msg, visualNow = this.visualNow(), { controlPolicy = null, eventTimes } = {}) {
     // Snapshots can arrive batched in a single event-loop turn (a throttled or
     // backgrounded tab drains its socket buffer at once) and performance.now()
     // is clamped to a coarse resolution, so two consecutive snapshots could
@@ -351,7 +351,7 @@ export class GameState extends VisualEffectBackedState {
     this._pruneSelection({ controlPolicy, enforceCommandBudget: true });
     this._pruneControlGroups({ controlPolicy });
 
-    this.applySnapshotVisualEvents(this.events, visualNow);
+    this.applySnapshotVisualEvents(this.events, visualNow, eventTimes);
   }
 
   setObserverView(observerView = null) {

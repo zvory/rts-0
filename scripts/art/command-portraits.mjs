@@ -1,37 +1,11 @@
 // Run from the repository root. Set CHROME to override the local Chrome binary.
-import { readFile, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import puppeteer from "puppeteer-core";
+import { writeFile } from "node:fs/promises";
+import { bakeInChrome } from "./bake-in-chrome.mjs";
 import { COMMAND_PORTRAITS } from "../../client/src/renderer/rigs/command_portraits.js";
 import { PLAYER_PALETTE } from "../../client/src/config.js";
 
-const server = createServer(async (req, res) => {
-  const path = new URL(req.url, "http://localhost").pathname;
-  if (path === "/") return res.end("<!doctype html><title>Portrait bake</title>");
-  if (/^\/(src|assets)\/[\w./-]+\.(js|glb)$/.test(path)) {
-    try {
-      const bytes = await readFile("client" + path);
-      res.setHeader("Content-Type", path.endsWith(".js") ? "text/javascript" : "application/octet-stream");
-      return res.end(bytes);
-    } catch { /* missing asset */ }
-  }
-  res.writeHead(404).end();
-});
-await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-let browser;
-try {
-  browser = await puppeteer.launch({
-    executablePath: process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    args: ["--enable-unsafe-swiftshader"],
-  });
-  const page = await browser.newPage();
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  const webp = await page.evaluate(render, COMMAND_PORTRAITS, PLAYER_PALETTE);
-  await writeFile("client/assets/command-portraits.webp", Buffer.from(webp.split(",")[1], "base64"));
-} finally {
-  await browser?.close();
-  server.close();
-}
+const webp = await bakeInChrome(render, COMMAND_PORTRAITS, PLAYER_PALETTE);
+await writeFile("client/assets/command-portraits.webp", Buffer.from(webp.split(",")[1], "base64"));
 
 async function render(kinds, colors) {
   const path = "/assets/experiments/rifleman-live-3d/three/";

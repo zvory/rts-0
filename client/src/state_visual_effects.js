@@ -89,9 +89,13 @@ export class VisualEffectBuffers {
     }
   }
 
-  applySnapshotEvents(events, now, entityById, experimentalGraphicsEnabled = false) {
+  applySnapshotEvents(events, snapshotTime, entityById, experimentalGraphicsEnabled = false, eventTimes) {
     const burstIndices = new Map();
-    for (const ev of events) {
+    // Sampled replays combine several ticks. Only shots on the same tick share a burst.
+    for (let i = 0; i < events.length; i++) {
+      const ev = events[i];
+      const now = eventTimes?.[i] ?? snapshotTime;
+      if (eventTimes && i && now !== eventTimes[i - 1]) burstIndices.clear();
       if (ev && ev.e === EVENT.ATTACK && typeof ev.from === "number" && typeof ev.to === "number") {
         const targetPos = eventTargetPos(ev);
         const daoShot = DISCIPLE_PROJECTILE_KINDS.has(ev.weaponKind);
@@ -511,8 +515,9 @@ export class VisualEffectBackedState {
     }
   }
 
-  applySnapshotVisualEvents(events, now) {
-    this.visualEffects.applySnapshotEvents(events, now, (id) => this.entityById(id), this.experimentalGraphicsEnabled === true);
+  applySnapshotVisualEvents(events, now, eventTimes) {
+    this.visualEffects.applySnapshotEvents(events, now, (id) => this.entityById(id),
+      this.experimentalGraphicsEnabled === true, eventTimes);
   }
 
   get smokeCanisters() { return this.visualEffects.smokeCanisters; }
