@@ -137,3 +137,24 @@ for(const missing of strips){
  assert.equal(route.call(incomplete,south),null);
 }
 console.log('Sixteen-direction Panzerfaust: 192 source cells, unclipped layers, four-page readiness and reviewed hashes passed');
+
+// The opt-in Lab model follows the unit's sprite tuning, even after the launcher is spent.
+const { infantryModelWorldScale } = await import('../client/src/renderer/rigs/infantry_visual_scale.js');
+const { renderFrameStripUnit } = await import('../client/src/renderer/rigs/frame_strip_runtime.js');
+assert.equal(infantryModelWorldScale('rifleman'), 23.5);
+assert.ok(Math.abs(infantryModelWorldScale('panzerfaust') - 23.5 / 1.15) < 1e-6);
+const labRenderer = {
+  _experimentalGraphicsEnabled: true,
+  _panzerfaust3dExperiment: {render: () => 'launcher'},
+  _rifleman3dExperiment: {render: () => 'rifle'},
+};
+const draw = (kind, panzerfaustLoaded, options = {}) => renderFrameStripUnit(
+  labRenderer, {kind, panzerfaustLoaded}, strips[0], {}, {poolName:'units', layerName:'units', ...options},
+);
+assert.equal(draw('panzerfaust', true), 'launcher');
+assert.equal(draw('panzerfaust', false), 'launcher');
+assert.equal(draw('rifleman', false), 'rifle');
+assert.equal(draw('panzerfaust', true, {silhouetteShadow:true}), null);
+assert.equal(draw('panzerfaust', true, {renderContext:{occupiedTrench:true}}), null);
+labRenderer._experimentalGraphicsEnabled = false;
+assert.equal(draw('panzerfaust', true), null);

@@ -1,0 +1,135 @@
+import * as T from "/assets/experiments/rifleman-live-3d/three/three.module.js";
+
+// Object-space cloth stays attached to each rigid animated part, including meshes without UVs.
+function camouflage(m) {
+  m.color.setHex(0xffffff);
+  m.userData.cloth = true;
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      "varying vec3 cloth;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n cloth = position * vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));",
+      );
+    shader.fragmentShader =
+      `
+      varying vec3 cloth;
+      float fleck(vec3 p){
+        p=fract(p*vec3(.1031,.11369,.13787));
+        p+=dot(p,p.yzx+19.19);
+        return fract((p.x+p.y)*p.z);
+      }
+      float stain(vec3 p){
+        vec3 i=floor(p), f=smoothstep(vec3(0.),vec3(1.),fract(p));
+        vec3 x=vec3(1,0,0),y=x.zxy,z=x.yzx;
+        return mix(mix(mix(fleck(i),fleck(i+x),f.x),mix(fleck(i+y),fleck(i+y+x),f.x),f.y),
+                   mix(mix(fleck(i+z),fleck(i+z+x),f.x),mix(fleck(i+z+y),fleck(i+1.),f.x),f.y),f.z);
+      }
+    ` +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+      #include <color_fragment>
+      vec3 p=cloth*vec3(9.,14.,9.);
+      float v=stain(p)+.35*stain(p*3.)+.15*stain(p*8.);
+      float pattern=.38+.42*smoothstep(.57,.59,v)+.35*smoothstep(.83,.85,v)-.65*smoothstep(.99,1.01,v);
+      diffuseColor.rgb *= pattern*(.88+.22*fleck(floor(cloth*320.)));
+    `,
+      );
+  };
+}
+export function equipPanzerfaust(human) {
+  const rifle = human.getObjectByName("Rifle"),
+    coat = human.getObjectByName("Coat");
+  const flash = rifle.getObjectByName("MuzzleFire");
+  const mats = new Set();
+  human.traverse((o) => {
+    if (o.material?.userData.teamPaint) mats.add(o.material);
+  });
+  for (const m of mats) {
+    if (m.name === "Team_fa459e") continue;
+    if (["Team_86144e", "Team_64103e", "Team_99145b"].includes(m.name)) {
+      delete m.userData.teamPaint;
+      m.color.setHex(0x373929);
+    } else camouflage(m);
+  }
+  const steel = 0x343630,
+    brass = 0xb69754,
+    sand = 0xaa894c,
+    leather = 0x513523;
+  function part(parent, geometry, color, x, y, z) {
+    const mesh = new T.Mesh(
+      geometry,
+      new T.MeshStandardMaterial({ color, roughness: 0.66, metalness: color === steel ? 0.48 : 0.12 }),
+    );
+    mesh.position.set(x, y, z);
+    parent.add(mesh);
+    return mesh;
+  }
+  const box = (parent, color, x, y, z, w, h, d) => part(parent, new T.BoxGeometry(w, h, d), color, x, y, z);
+  for (const side of [-1, 1]) {
+    box(coat, leather, side * 0.123, 0.225, -0.139, 0.042, 0.48, 0.035).rotation.x = 0.12;
+    box(coat, brass, side * 0.123, 0.277, -0.153, 0.049, 0.036, 0.023);
+    for (let i = 0; i < 3; i++) {
+      const x = side * (0.052 + 0.065 * i);
+      box(coat, leather, x, 0.01, 0.167, 0.06, 0.108, 0.064);
+      box(coat, 0x795133, x, 0.04, 0.182, 0.062, 0.05, 0.05);
+      box(coat, brass, x, 0.022, 0.21, 0.014, 0.014, 0.006);
+    }
+  }
+  box(coat, 0x555037, 0, 0.21, -0.168, 0.286, 0.24, 0.11);
+  box(coat, 0x777051, 0, 0.265, -0.189, 0.3, 0.103, 0.095);
+  const tube = new T.Group(),
+    head = new T.Group(),
+    tip = new T.Group();
+  rifle.parent.add(tube);
+  tube.add(head, tip);
+  tip.position.x = 0.6;
+  function barrel(parent, color, a, b, r, s = r) {
+    const mesh = part(parent, new T.CylinderGeometry(s, r, b - a, 32), color, (a + b) / 2, 0, 0);
+    mesh.rotation.z = -Math.PI / 2;
+  }
+  barrel(tube, sand, -0.57, 0.58, 0.052);
+  barrel(tube, steel, -0.579, -0.57, 0.043);
+  barrel(tube, steel, 0.58, 0.586, 0.043);
+  for (const x of [-0.57, -0.34, 0.065, 0.32, 0.55]) barrel(tube, steel, x, x + 0.018, 0.056);
+  barrel(tube, 0x874024, -0.49, -0.42, 0.053);
+  box(tube, steel, 0.155, 0.064, 0, 0.28, 0.028, 0.041);
+  box(tube, brass, 0.108, 0.089, 0, 0.118, 0.016, 0.024);
+  for (const side of [-1, 1]) {
+    box(tube, steel, 0.256, 0.15, 0.024 * side, 0.014, 0.156, 0.009);
+    box(tube, brass, -0.21, 0, 0.052 * side, 0.125, 0.029, 0.004);
+  }
+  for (const y of [0.123, 0.174, 0.226]) box(tube, steel, 0.256, y, 0, 0.014, 0.01, 0.055);
+  barrel(head, 0x69613a, 0.55, 0.635, 0.045, 0.068);
+  barrel(head, sand, 0.635, 0.75, 0.068, 0.12);
+  barrel(head, 0xc4a364, 0.75, 0.86, 0.12, 0.118);
+  barrel(head, steel, 0.755, 0.77, 0.121);
+  barrel(head, 0x93452b, 0.829, 0.849, 0.121);
+  barrel(head, sand, 0.86, 0.934, 0.118, 0.088);
+  barrel(head, 0x786138, 0.934, 0.951, 0.088, 0.081);
+  const back = new T.Quaternion().setFromEuler(new T.Euler(0, 0, 1.31));
+  const sling = new T.Quaternion().setFromEuler(new T.Euler(0, 0, 1.91));
+  const pos = new T.Vector3(),
+    q = new T.Quaternion();
+  // Sample after the mixer. Both weapon grips use the rifle hand anchors.
+  return {
+    tip,
+    pose(draw, spent, loaded = true) {
+      tube.visible = loaded;
+      flash.visible = draw === 0;
+      head.visible = !spent;
+      tube.position.copy(rifle.position).add(pos.set(0, 0.055, 0).applyQuaternion(rifle.quaternion));
+      tube.quaternion.copy(rifle.quaternion);
+      const carry = (obj, x, rot, t) => {
+        pos.set(x, 0.22, -0.245).applyQuaternion(coat.quaternion).add(coat.position);
+        obj.position.lerp(pos, t);
+        obj.position.z += 0.21 * Math.sin(Math.PI * t);
+        obj.position.x += Math.sign(x) * 0.38 * Math.sin(Math.PI * t);
+        obj.quaternion.slerp(q.copy(coat.quaternion).multiply(rot), t);
+      };
+      carry(tube, -0.213, back, 1 - draw);
+      carry(rifle, 0.21, sling, draw);
+    },
+  };
+}
