@@ -81,7 +81,7 @@ export function recordModelOutline(renderer, entity, instance) {
   const { container, sprite, strip, modelBounds: bounds } = instance;
   if (!bounds || !(bounds[0] < bounds[1] && bounds[2] < bounds[3])) return;
   const span = strip.frameWidth * sprite.scale.x * container.scale.x;
-  // All atlas tiles are square upright billboards. Keep the actual foot
+  // Click bounds use the uncropped square projection. Keep the actual foot
   // registration so the presented camera can apply its own tilt/depth.
   renderer._modelOutlines.set(entity.id, [
     container.x, container.y, span, sprite.anchor.x, sprite.anchor.y, ...bounds,
