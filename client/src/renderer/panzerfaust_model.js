@@ -7,7 +7,7 @@ function camouflage(m) {
       "varying vec3 cloth;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\n cloth = position * vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));",
+        "#include <begin_vertex>\n cloth = position * vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));",
       );
     shader.fragmentShader =
       `
