@@ -1,25 +1,8 @@
-import { tankBelt } from "./kj_tank.js";
+import { tankBelt, tracksGLSL } from "./tank_tracks.js";
 import { ModelAtlas } from "./model_atlas.js";
 import { supportVertices } from "./model_outline.js";
 
 const families = new Set(["tank", "scout_car", "command_car", "anti_tank_gun", "mortar_team", "artillery"]);
-
-// The GPU reconstructs all 54 shoe transforms from one belt phase. These
-// constants and the ground clearance match moveTracks in kj_tank.
-export const tracksGLSL = `
-  float radius = ${tankBelt.radius};
-  float straight = ${tankBelt.straight};
-  float pathLength = straight + radius * 3.14159265359;
-  float d = mod(vehiclePose[0].w + float(gl_InstanceID % ${tankBelt.count}) * (2. * pathLength / ${tankBelt.count}.), 2. * pathLength);
-  vehiclePose[0].w = 0.;
-  float side = d < pathLength ? 1. : -1.;
-  float u = mod(d, pathLength);
-  float angle = max(0., u - straight) / radius;
-  float c = cos(angle), s = sin(angle);
-  float h = max(.084 * abs(c) + .065 * s, .481 + side * radius * c);
-  float z = side * (min(u, straight) - straight * .5 + radius * s);
-  vehiclePose *= mat4(1.,0.,0.,0., 0.,side*c,side*s,0., 0.,-side*s,side*c,0., 0.,h,z,1.);
-`;
 
 function paletteMaterial(source, texture, tracks) {
   const material = source.clone();
@@ -38,7 +21,7 @@ function paletteMaterial(source, texture, tracks) {
           texelFetch(vehiclePalette,v+ivec2(2,0),0),
           texelFetch(vehiclePalette,v+ivec2(3,0),0));
         if (vehiclePose[3].w == 0.) { gl_Position = vec4(2.,2.,2.,1.); return; }
-        ${tracks ? tracksGLSL : "vehiclePose[0].w = 0.;"}
+        ${tracks ? tracksGLSL(`float(gl_InstanceID % ${tankBelt.count})`) : "vehiclePose[0].w = 0.;"}
     `);
   };
   return material;

@@ -1,5 +1,4 @@
-// Shared by the CPU contact/picking calculation and the atlas vertex shaders.
-export const tankBelt = { count: 54, straight: 6 * 0.786, radius: 0.397 };
+import { tankBelt } from "./tank_tracks.js";
 
 // A shot supplies the initial velocity. Gravity pulls the nose back down
 // immediately, then a fifth of the impact speed survives the first landing.

@@ -1,4 +1,4 @@
-import { tracksGLSL } from "./vehicle_atlas.js";
+import { tracksGLSL } from "./tank_tracks.js";
 
 export function rigVertex(mode) {
   const clip = mode === "clip";
@@ -27,7 +27,7 @@ export function rigProject(mode) {
     mat4 vehiclePose = pose(gl_InstanceID);
     if (vehiclePose[3].w == 0.) {gl_Position = vec4(2.,2.,2.,1.); return;}
     if (aJoint.y >= 0.) {
-      ${tracksGLSL.replace(/float\(gl_InstanceID % \d+\)/, "aJoint.y")}
+      ${tracksGLSL("aJoint.y")}
     }
     vec3 pos = (vehiclePose * vec4(aCorner,1.)).xyz;`}
   vec2 world = aGround.xy + pos.xz * aGround.zw;
@@ -93,9 +93,21 @@ export function addRig(layer, rig, shadow, matrix, frame, weight, visible) {
   const batches = layer.modelBatches;
   let group = batches.rigs.get(rig);
   if (!group) batches.rigs.set(rig,group=[]);
-  let batch = group[0];
-  for (let i=1;batch?.count === batch?.capacity && batch;i++) batch=group[i];
-  if (!batch) group.push(batch=create(layer,rig,batches.container));
+  // Vehicle palette rows are addressed by gl_InstanceID within each draw.
+  // Overflow starts a fresh palette. Infantry all read one immutable clip
+  // texture per kind, so grow just the small per-soldier buffer instead.
+  let index = 0;
+  while (index < group.length && group[index].count === group[index].capacity && !group[index].clip) index++;
+  let batch = group[index];
+  if (!batch) {
+    batch = create(layer, rig, batches.container);
+    group.push(batch);
+  } else if (batch.count === batch.capacity) {
+    const data = new Float32Array(batch.data.length * 2);
+    data.set(batch.data);
+    batch.data = data;
+    batch.capacity *= 2;
+  }
   const start = batch.count++ * batch.stride, d=batch.data;
   d[start]=shadow.x;
   d[start+1]=shadow.y;

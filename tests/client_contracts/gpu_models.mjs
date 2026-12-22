@@ -16,9 +16,9 @@ import { ModelShadowBatches } from "../../client/src/renderer/model_shadow_batch
 class Stub {
   constructor(opts) {Object.assign(this,opts);}
   addChild() {}
-  destroy() {}
+  destroy() { assert.ok(!this.disposed); this.disposed = true; }
   update() {}
-  setDataWithSize() {}
+  setDataWithSize(data, size) { this.data = data; this.size = size; }
 }
 function rigLayer() {
   const pixi = { Container:Stub, Mesh:Stub, Geometry:Stub, BufferImageSource:Stub, Buffer:Stub, BufferUsage:{} };
@@ -106,7 +106,18 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   layer.modelBatches.flush({render(){}},null);
   assert.equal(first.mesh.geometry.instanceCount,128);
   assert.equal(first.count,0);
+  assert.equal(last.mesh.geometry.instanceCount, 1);
+  atlas.resetPage();
+  atlas.push(stage, kind, {model}, false, {layer, x:1, y:0, scale:1, soil:0});
+  layer.modelBatches.flush({render(){}}, null);
+  assert.equal(first.mesh.geometry.instanceCount, 1);
+  assert.equal(last.mesh.visible, false, "unused overflow batch cannot cast stale shadows");
+  layer.modelBatches.flush({render(){assert.fail("empty frame");}}, null);
+  assert.equal(first.mesh.visible, false);
   layer.modelBatches.destroy();
+  for (const batch of [first,last]) {
+    assert.ok(batch.source.disposed && batch.shader.disposed && batch.mesh.geometry.disposed);
+  }
   let disposed = false;
   rig.texture.addEventListener("dispose", () => disposed = true);
   atlas.destroy();
@@ -184,8 +195,21 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
     assert.equal(shader.uniforms.posePalette.value, baked.texture);
     assert.match(shader.vertexShader, /mat4 posed/);
   }
+  const [rig, group] = [...layer.modelBatches.rigs][0];
+  const palette = group[0].source;
+  for (let i = 0; i < 513; i++) {
+    layer.addRig(rig, {x:i, y:5, scale:1, groundScale:1, soil:0}, human.matrix, 0, 0, 1);
+  }
+  layer.modelBatches.flush({render(){}}, null);
+  assert.equal(group.length, 1, "overflow reuses the immutable clip texture");
+  assert.equal(group[0].source, palette);
+  assert.equal(group[0].mesh.geometry.instanceCount, 513);
+  assert.equal(group[0].buffer.size, 513 * 24);
+  assert.equal(group[0].buffer.data[512 * 24], 512);
+  assert.equal(group[0].buffer.data[24], 1);
   atlas.destroy();
   layer.modelBatches.destroy();
+  assert.ok(palette.disposed);
   baked.texture.dispose();
 }
 assert.ok(bytes < 21_000_000, "retain only the compact pose palette for all three rigs");
