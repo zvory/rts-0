@@ -27,7 +27,7 @@ mod war;
 pub(crate) const JEFFS_CULT_ID: &str = "jeffs_cult";
 
 /// The Cultivator Nexus shares the global Resource Depot identity.
-const NEXUS: EntityKind = EntityKind::ResourceDepot;
+const NEXUS: EntityKind = rts_rules::faction::CULTIVATORS_NEXUS;
 /// The Cultivator Serf shares the global Worker identity.
 const SERF: EntityKind = EntityKind::Worker;
 /// The Cultivator Novice shares the global Warrior identity.

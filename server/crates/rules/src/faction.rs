@@ -861,6 +861,9 @@ mod dao;
 pub use ability_targeting::{AbilityQueuePolicy, AbilityTargetMode};
 use dao::CULTIVATOR_ABILITIES;
 
+/// The Nexus shares the global Resource Depot identity.
+pub const CULTIVATORS_NEXUS: EntityKind = EntityKind::ResourceDepot;
+
 pub const CULTIVATORS_CATALOG: FactionCatalog = FactionCatalog {
     id: CULTIVATORS_FACTION_ID,
     loadout: CULTIVATORS_LOADOUT,

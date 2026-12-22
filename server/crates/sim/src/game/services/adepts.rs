@@ -86,7 +86,7 @@ pub(in crate::game) fn spawn_due(
             continue;
         }
         let anchor = if pending.is_some() {
-            EntityKind::ResourceDepot
+            crate::rules::faction::CULTIVATORS_NEXUS
         } else {
             EntityKind::Portal
         };
