@@ -130,6 +130,8 @@ The nine procedural models scale at the stage origin before shadow and muzzle pr
 The three infantry models share about 18.7 world pixels per meter. The Rifleman and
 Panzerfaust use the same body mesh and scale, including after firing the launcher.
 Equipment extending above the helmet does not affect body size.
+The Rocket Truck rack uses the public `rocketRackCount` in both model and sprite paths.
+The six rockets nearest the cab launch first, followed by the middle and rear rows.
 
 The worker samples each pose on every submitted frame, including outline and
 shot-reveal passes. It groups matching parts into Three.js instanced draws on

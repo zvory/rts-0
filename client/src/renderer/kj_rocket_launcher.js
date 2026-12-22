@@ -172,8 +172,8 @@ export function build(T, kind) {
     box(rack, black, x, 0.9, 0, 2.6, 0.8, 30);
     for (const s of sides) box(rack, edge, x + s * 1.13, 1.55, 0, 0.33, 0.58, 30);
     for (let j = 0; j < 3; j++) {
-      const rocket = group(rack, x, 2.35, 9.75 * (j - 1));
-      // Match rocketRackSlot's rear-to-front count order.
+      // Match the sprite rack: the six rounds nearest the cab launch first.
+      const rocket = group(rack, x, 2.35, 9.75 * (1 - j));
       rounds[j * 6 + i] = rocket;
       tube(rocket, 0x666b4b, 0, 0, -0.8, 1.08, 7, "z");
       tube(rocket, ivory, 0, 0, 1.38, 1.1, 0.28, "z");

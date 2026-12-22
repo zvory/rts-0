@@ -63,6 +63,24 @@ const launch = (count, now) => modelMotion(rack, { kind: KIND.ROCKET_LAUNCHER, r
 assert.equal(launch(18, 0).fire, 0);
 assert.equal(launch(17, 10).fire, 1);
 assert.equal(launch(18, 900).fire, 0);
+const { build: buildRocketTruck } = await import("../../client/src/renderer/kj_rocket_launcher.js");
+const truck = buildRocketTruck(T);
+const rounds = [];
+truck.root.traverse(part => {
+  if (part.isGroup && part.children.length === 6 && part.children.every(child => child.isMesh)) {
+    rounds.push(part);
+  }
+});
+assert.equal(rounds.length, 18);
+const launchOrder = rounds.toSorted((a, b) => b.position.z - a.position.z || a.position.x - b.position.x);
+for (let spent = 0; spent <= rounds.length; spent++) {
+  truck.update({ rocketRackCount: rounds.length - spent });
+  assert.deepEqual(launchOrder.map(round => round.visible),
+    launchOrder.map((_, index) => index >= spent),
+    `Rocket Truck depletes from the front of the rails after ${spent} launches`);
+}
+truck.update({ rocketRackCount: 18 });
+assert.ok(rounds.every(round => round.visible), "Rocket Truck reload restores every round");
 console.log("Kriegsia Lab weapon motion contracts passed");
 
 const { ensureUnitModels } = await import("../../client/src/renderer/unit_model_loader.js");
