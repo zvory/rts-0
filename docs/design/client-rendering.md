@@ -344,6 +344,7 @@ SelectionProxyV1 = {
   minScreenRadiusCssPx: 6,
   clickFootprint, directClickFootprint, // same shape union as footprint
   clickMinScreenRadiusCssPx, directClickMinScreenRadiusCssPx,
+  modelOutline?, // posed tile bounds and billboard registration for point clicks
   interaction: DetachedEntityView
 }
 SelectionSceneV1 = { version: 1, generation, frameId, projection, proxies[] }
@@ -351,7 +352,7 @@ SelectionSceneV1 = { version: 1, generation, frameId, projection, proxies[] }
 
 Candidates come only from already fog-filtered interpolated views. The producer uses mirrored
 semantic stats and authoritative building footprints. Authored client-only click geometry is
-separate from collision bodies and marquee footprints; it never reads runtime asset geometry. Click, hover,
+separate from collision bodies and marquee footprints. Click, hover,
 entity-target commands, ctrl-in-viewport, control groups, marquee, and Lab entity tools use
 projected proxies. Ground commands/tools alone use nullable `groundAtScreen`.
 
@@ -360,10 +361,24 @@ visual target remains beneath the cursor. They never issue a command or replace 
 successfully presented `SelectionSceneV1` used by ground-command input.
 
 The marquee is the actual CSS-pixel screen rectangle. A render failure leaves the previous
-successfully presented selection scene active. Selection never uses mesh picking, GPU ids, asset
-bounds at runtime, shadow proxies, or fresh mutable state.
+successfully presented selection scene active. Input never queries meshes, GPU ids, shadows
+or mutable renderer state.
 
-`input/click_geometry.js` owns point-click tolerances. Engineer, Rifleman, Panzerfaust and
+For units drawn through ModelAtlas, the worker returns a modelOutlines map on the presented
+acknowledgement. Each unit id maps to the billboard foot x/y, world span, normalized anchor x/y
+and four min/max pairs for tile x, y, x+y and x−y. The atlas caches extreme vertices along
+26 local directions for each rigid batch. Each pose projects these samples through the actual
+visible part and instance transforms before tile packing. It excludes transparent effects,
+basic-material flashes, shadows and samples below trench soil. The resulting convex octagon
+can bridge small gaps between limbs or between a gun and its chassis.
+
+Only an already admitted unit in that exact frame can receive an outline. The app projects
+it upright with the presented foot depth. The direct polygon follows the outline. The outer
+polygon offsets each edge by two world pixels clamped to 3–6 CSS pixels. Neither adds a ground
+anchor circle. These polygons supersede sprite tolerances for point picking only. Missing
+models and sprites use the existing fallback below.
+
+`input/click_geometry.js` owns fallback point-click tolerances. Engineer, Rifleman, Panzerfaust and
 Machine Gunner radii grow 50%. Novice, Wind Adept and Magic Adept radii shrink 25%;
 Wind/Magic Masters keep their existing radii. War Adept grows 25% and War Master grows
 50%, after the existing Master body multiplier. Tank and Rocket Truck gain 10% total local
@@ -385,12 +400,12 @@ Both click polygons use the presented projection and reject depth-plane gaps. Ho
 entity-target commands share this picker; marquee and viewport admission retain original bodies.
 Simulation collision, placement, formation spacing, visuals and selection rings are unchanged.
 
-With the experimental-graphics preference enabled (on by default after its one-time rollout), standing infantry point-click proxies
+With the experimental-graphics preference enabled (on by default after its one-time rollout), standing infantry sprite point-click proxies
 use an authored upright body box: 22×46 world pixels centered 20 pixels above the foot anchor,
 with a 28×52 near-miss box. The normal ground circle remains the marquee footprint. This is a
 presentation-only preference, sent to the Pixi worker as `experimentalGraphicsEnabled`; it
 never changes the authoritative entity, fog admission, collision, or command coordinates.
-Deployed MG point-click proxies instead follow a ground rectangle around the abdomen,
+Deployed MG sprite point-click proxies instead follow a ground rectangle around the abdomen,
 while their collision and marquee footprints remain unchanged.
 
 ## 4. Presentation frame

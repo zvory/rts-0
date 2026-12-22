@@ -1,5 +1,6 @@
 import { collectMatchFrameContext } from "./frame_profiler.js";
 import { buildFrameEntityViews } from "./frame_entity_views.js";
+import { withModelOutlines } from "./input/model_click.js";
 import { buildSelectionScene } from "./input/selection_projection.js";
 import { prepareEntitySnapshots } from "./presentation/entity_snapshot.js";
 import { buildRendererFeedbackView } from "./renderer/feedback_view_model.js";
@@ -234,7 +235,7 @@ export function recordFrameError(state, err) {
 function presentationCoordinatorFor(match) {
   if (match.presentationCoordinator) return match.presentationCoordinator;
   match.presentationCoordinator = new PresentationCoordinator({
-    publishSelectionScene: (scene) => match.input?.publishSelectionScene?.(scene),
+    publishSelectionScene: (scene, outlines) => match.input?.publishSelectionScene?.(withModelOutlines(scene, outlines)),
     acknowledgeGroundDecals: (revision) => match.state?.acknowledgeReconciledGroundDecals?.(revision),
     recordCounter: (label, amount) => match.frameProfiler?.recordDiagnosticCounter?.(label, amount),
     recordFailure: (error) => {

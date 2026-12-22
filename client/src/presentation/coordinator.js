@@ -152,7 +152,7 @@ export class PresentationCoordinator {
       } else {
         this._latestPresented = Object.freeze({ generation: pending.generation, frameId: pending.frameId });
         this._displayedFrameCount += 1;
-        safelyCall(this._publishSelectionScene, pending.selectionScene);
+        safelyCall(this._publishSelectionScene, pending.selectionScene, outcome.modelOutlines);
       }
     }
 

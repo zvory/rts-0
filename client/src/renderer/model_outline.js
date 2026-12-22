@@ -1,0 +1,67 @@
+// Approximate each rigid part once with support vertices in the 26 face,
+// edge and corner directions of a cube. Unlike a box, these points lie on
+// the mesh even when a barrel and its carriage share a batch.
+export function supportVertices(geometry) {
+  const position = geometry.getAttribute("position");
+  const indices = new Set();
+  for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+    if (!x && !y && !z) continue;
+    let best = -Infinity, index = -1;
+    for (let i = 0; i < position.count; i++) {
+      const dot = x * position.getX(i) + y * position.getY(i) + z * position.getZ(i);
+      if (dot > best) {
+        best = dot;
+        index = i;
+      }
+    }
+    if (index >= 0) indices.add(index);
+  }
+  return Float32Array.from([...indices].flatMap(i => [position.getX(i), position.getY(i), position.getZ(i)]));
+}
+
+// Accumulate an eight-sided convex outline in the single tile's camera
+// coordinates before atlas packing. No framebuffer reads or per-vertex allocations.
+export class ModelOutline {
+  constructor(T, camera, soilY) {
+    this.view = new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    this.transform = new T.Matrix4();
+    this.soilY = soilY;
+  }
+
+  reset(entrenched) {
+    this.clip = entrenched ? this.soilY : -Infinity;
+    this.bounds = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
+  }
+
+  add(points, matrix) {
+    const m = this.transform.multiplyMatrices(this.view, matrix).elements;
+    const w = matrix.elements;
+    const b = this.bounds;
+    for (let i = 0; i < points.length; i += 3) {
+      const x = points[i], y = points[i+1], z = points[i+2];
+      if (w[1]*x + w[5]*y + w[9]*z + w[13] < this.clip) continue;
+      const u = (1 + m[0]*x + m[4]*y + m[8]*z + m[12]) / 2;
+      const v = (1 - m[1]*x - m[5]*y - m[9]*z - m[13]) / 2;
+      b[0] = Math.min(b[0], u);
+      b[1] = Math.max(b[1], u);
+      b[2] = Math.min(b[2], v);
+      b[3] = Math.max(b[3], v);
+      b[4] = Math.min(b[4], u+v);
+      b[5] = Math.max(b[5], u+v);
+      b[6] = Math.min(b[6], u-v);
+      b[7] = Math.max(b[7], u-v);
+    }
+  }
+}
+
+export function recordModelOutline(renderer, entity, instance) {
+  if (!renderer._modelOutlines || entity.shotReveal || entity.visionOnly) return;
+  const { container, sprite, strip, modelBounds: bounds } = instance;
+  if (!bounds || !(bounds[0] < bounds[1] && bounds[2] < bounds[3])) return;
+  const span = strip.frameWidth * sprite.scale.x * container.scale.x;
+  // All atlas tiles are square upright billboards. Keep the actual foot
+  // registration so the presented camera can apply its own tilt/depth.
+  renderer._modelOutlines.set(entity.id, [
+    container.x, container.y, span, sprite.anchor.x, sprite.anchor.y, ...bounds,
+  ]);
+}

@@ -642,6 +642,7 @@ export class Renderer {
     time("renderer.doodads", () => this._doodads?.updateVisibility(camera, this));
     for (const key of Object.keys(this._seen)) this._seen[key].clear();
     let entities = [];
+    this._modelOutlines = new Map();
     let regularEntities = [];
     let shotReveals = [];
     let selection = new Set();
