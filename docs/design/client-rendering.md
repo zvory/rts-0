@@ -134,7 +134,9 @@ Equipment extending above the helmet does not affect body size.
 Standing Sword Disciples and Bow Novices match the Rifleman from sole to crown.
 Wind, Magic and War Adepts stand approximately 25%, 35% and 50% taller respectively.
 Each Cultivator tracks its own distance in model units so planted feet follow movement
-at the calibrated scale. Ranged fighters prepare while tracking a target and release
+at the calibrated scale. The renderer staggers stride and breathing by entity ID.
+It blends from rest over 115 ms and holds the last stride phase while settling
+over 145 ms. A seek or teleport resets the transition. Ranged fighters prepare while tracking a target and release
 100 ms after a shot event, preserving projectile and damage timing.
 The Rocket Truck rack uses the public `rocketRackCount` in both model and sprite paths.
 The six rockets nearest the cab launch first, followed by the middle and rear rows.

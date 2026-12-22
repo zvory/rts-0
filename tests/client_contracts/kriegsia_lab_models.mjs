@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
-import { KIND, WEAPON_KIND } from "../../client/src/protocol.js";
+import { isDiscipleKind, KIND, WEAPON_KIND } from "../../client/src/protocol.js";
 import { createRigRenderContext } from "../../client/src/renderer/rigs/animation.js";
 import { modelMotion } from "../../client/src/renderer/kj_motion.js";
 import { sampleWeaponRecoilCycle } from "../../client/src/weapon_recoil_cycle.js";
@@ -38,6 +38,11 @@ for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
       time: 1 + i / 10, moving: (i < 4) === Boolean(id), aim: id, fire: id,
       color: id ? 0x883300 : 0x003388, rocketRackCount: id * 12,
     };
+    if (isDiscipleKind(kind)) {
+      pose.distance = 11 * i;
+      pose.moveBlend = [0, 1, 0.25, 0.75, 0.5, 0.25, 1, 0][i];
+      pose.shotAge = i === 4 ? 0.32 : Infinity;
+    }
     shared.update({ ...pose, wheelsState: states[id] });
     dedicated[id].update(pose);
     assert.deepEqual(snapshot(shared), snapshot(dedicated[id]), kind + " isolates each entity's pose");
@@ -151,7 +156,19 @@ for (const [kind, height, relative] of [
   context.frameStripMoving = false;
   entity.targetId = 1;
   const aiming = modelMotion(instance, entity, context);
-  assert.equal(aiming.distance, 0);
+  assert.equal(aiming.distance, moved.distance);
+  const settling = modelMotion(instance, entity, { ...context, now: 70 });
+  assert.ok(settling.moveBlend > 0 && settling.moveBlend < 1);
+  assert.equal(settling.distance, moved.distance);
+  const idle = modelMotion(instance, entity, { ...context, now: 150 });
+  assert.equal(idle.moveBlend, 0);
+  assert.equal(idle.distance, 0);
+  const start = { ...context, frameStripMoving: true, now: 210 };
+  const first = modelMotion(instance, entity, start);
+  assert.ok(first.moveBlend > 0 && first.moveBlend < 1);
+  assert.deepEqual(modelMotion(instance, entity, start), first);
+  assert.notEqual(modelMotion({}, { ...entity, id: 2 }, start).distance,
+    modelMotion({}, { ...entity, id: 3 }, start).distance);
   const pose = modelMotion(instance, entity, { ...context, now: 500, shotElapsedMs: 100 });
   const release = kind === KIND.BOW_NOVICE ? 0.593 : kind === KIND.MAGIC_ADEPT ? 0.46 : 0.1;
   assert.ok(Math.abs(pose.shotAge - release) < 1e-6);

@@ -11,9 +11,10 @@ export function build(THREE, kind) {
   };
   const paint = (color, roughness = 0.86, metalness = 0) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness, flatShading: true });
-  const silk = paint(0x357abe, 0.6), lining = paint(0x20446c), ink = paint(0x111c2e);
-  const leather = paint(0x492a23), sole = paint(0x1e181c), brass = paint(0xdca64d, 0.42, 0.4);
-  const skin = paint(0xbe7e58), hair = paint(0x151323, 0.55), ivory = paint(0xedd9aa);
+  const silk = paint(0x357abe, 0.6), lining = paint(0x20446c), ink = paint(0x302820);
+  const leather = paint(0x885234), sole = paint(0x39251d), brass = paint(0xbb8f52, 0.42, 0.4);
+  const olive = paint(0x626343);
+  const skin = paint(0xbe7e58), hair = paint(0x211b19, 0.55), ivory = paint(0xedd9aa);
   const steel = paint(0x739abd, 0.35, 0.32), edge = paint(0xe6f8ff, 0.25, 0.16);
   const box = new THREE.BoxGeometry();
   const ring = new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
@@ -48,25 +49,24 @@ export function build(THREE, kind) {
   }
 
   const torso = group(root);
+  loft(torso, olive, [[-2, 6.4, 4.1], [-0.3, 8, 5.6], [2.4, 7.4, 5.4]]);
   loft(torso, silk, [
-    [-1.6, 9, 6], [1, 8.3, 5.8], [4, 7.4, 5], [7.8, 9, 6.1],
-    [10.5, 10.6, 6.8, 0.2], [12.3, 11, 5.6], [13.6, 4, 4],
+    [1, 7.95, 5.75], [3.9, 6.94, 5], [7.8, 8.1, 5.9],
+    [10.5, 9.65, 6.35, 0.2], [12.3, 9.7, 5.3], [13.6, 4, 4],
   ]);
-  // Overlapping lapels, raised collar, waist cincher and bronze clasp.
-  part(torso, ring, ivory, 0, 13.6, 0, 4.8, 1.7, 4.4);
-  part(torso, ring, ink, 0, 13.2, 0, 5.7, 1.7, 5.2);
+  // Tucked wrap tunic and a narrow leather belt.
+  part(torso, ring, ivory, 0, 13.6, 0, 4.4, 1.4, 4.1);
+  part(torso, ring, lining, 0, 13.2, 0, 5, 1.6, 4.8);
   for (const s of [-1, 1]) {
-    const fold = group(torso, s * 1.2, 10.6, 3.08 + 0.21 * s);
+    const fold = group(torso, s * 1.2, 10.6, 2.98 + 0.16 * s);
     fold.rotation.set(-0.12, s * 0.27, -s * 0.56, "YXZ");
-    part(fold, box, ink, 0, -0.6, 0, 1.8, 8.1, 0.55);
-    part(fold, box, brass, -s * 0.62, -0.55, 0.3, 0.32, 8.1, 0.14);
-    part(fold, box, ivory, -s * 1, 1.1, 0, 0.6, 5, 0.4);
+    part(fold, box, lining, 0, -0.6, 0, 1.35, 8.1, 0.48);
+    part(fold, box, ivory, -s * 0.54, 1.1, 0.2, 0.38, 5, 0.24);
   }
-  part(torso, ring, lining, 0, 3, 0, 8.8, 3.6, 6.4);
-  part(torso, ring, leather, 0, 3, 0, 9, 2, 6.7);
-  for (const y of [2.2, 3.8]) part(torso, ring, brass, 0, y, 0, 9.15, 0.24, 6.9);
-  part(torso, box, brass, 0, 3, 3.5, 1.7, 1.7, 0.38).rotation.z = Math.PI / 4;
-  part(torso, box, ink, 0, 3, 3.72, 1, 1, 0.3).rotation.z = Math.PI / 4;
+  part(torso, ring, lining, 0, 3, 0, 8.12, 3.35, 6.1);
+  part(torso, ring, leather, 0, 3, 0, 8.42, 1.75, 6.35);
+  part(torso, box, brass, 0, 3, 3.21, 1.8, 1.54, 0.36);
+  part(torso, box, leather, 0, 3, 3.4, 1.19, 0.96, 0.16);
   part(torso, ring, skin, 0, 14.5, 0, 3, 3, 3.2);
 
   const head = group(torso, 0, 14.2, 0.4);
@@ -97,18 +97,6 @@ export function build(THREE, kind) {
   loft(tail, hair, [[-10, 0.13, 0.24, -2, 1.5], [-7.8, 1.36, 1.15, -2.7, 1],
     [-4.8, 2.25, 1.9, -2.55], [-1.3, 1.88, 1.6, -1.35], [0, 1.29, 1.2]], 8);
 
-  // Split silk coat behind the legs, long streaming ends of the waist sash.
-  const skirts = [-1, 1].map(s => {
-    const panel = group(torso, s * 1.84, 1.96, -2.1);
-    loft(panel, lining, [[-12.3, 6, 1.6, -1.45], [-5, 5.5, 2.5, -1], [0, 4.2, 1.9]]);
-    loft(panel, silk, [[-11, 6.2, 1.8, -1.36], [-4.8, 5.55, 2.7, -1], [0, 4.3, 2]]);
-    part(panel, ring, brass, 0, -11.38, -1.4, 6.25, 0.34, 1.9);
-    const sash = group(torso, 3.7, 3.4, -1.3);
-    loft(sash, silk, [[-14 + 2 * s, 0.66, 0.25, -0.6, s * 1.88],
-      [-10 + 2 * s, 1.85, 0.35, 0.5, s * 1.5], [-5, 1.83, 0.44, -0.56], [0, 1.65, 0.65]], 6);
-    return { s, panel, sash };
-  });
-
   const sword = group(root);
   // A willow-leaf dao with a blued fuller, broad polished bevel and upswept tip.
   function blade(material, shape, depth) {
@@ -133,27 +121,25 @@ export function build(THREE, kind) {
     const thigh = group(root), shin = group(root), boot = group(root);
     const arm = group(root), forearm = group(root), hand = group(root);
     // +Y runs from the proximal joint to the distal joint in bone space.
-    loft(thigh, ink, [[-0.1, 4, 4.2], [0.3, 4.6, 5.2], [0.78, 4, 4.4], [1.08, 3.25, 3.46]]);
-    loft(thigh, silk, [[-0.12, 4.1, 4.8], [0.34, 5, 5.8], [0.65, 5.3, 6.04]]);
-    part(thigh, ring, lining, 0, 0.66, 0, 5.4, 0.09, 6.17);
-    part(thigh, ring, brass, 0, 0.6, 0, 5.4, 0.032, 6.12);
-    loft(shin, leather, [[-0.1, 3.1, 3.3], [0.16, 3.62, 3.72], [0.42, 3.5, 3.71],
-      [0.85, 2.5, 2.6], [1.06, 2.52, 2.75]]);
-    part(shin, ring, sole, 0, 0.2, 0, 3.76, 0.16, 3.92);
-    part(shin, ring, brass, 0, 0.17, 0, 3.81, 0.033, 3.99);
-    part(shin, ring, sole, 0, 0.82, 0, 2.82, 0.12, 3.07);
-    loft(boot, sole, [[-1.85, 2.78, 5.82, 1.42], [-1.37, 2.95, 5.95, 1.42]]);
-    loft(boot, leather, [[-1.45, 2.89, 5.88, 1.41], [-0.74, 2.85, 5.72, 1.4],
-      [-0.38, 2.7, 4.32, 0.81], [0.55, 2.48, 2.76]]);
-    loft(arm, silk, [[-0.21, 2.14, 2.31], [-0.07, 4.18, 4.52],
-      [0.31, 4.43, 4.65], [0.85, 3.78, 4.03], [1.09, 3, 3.3]]);
-    const guard = s > 0 ? ink : lining;
-    loft(arm, guard, [[-0.29, 1.9, 2.2], [-0.13, 4.55, 4.84], [0.26, 5.06, 5.4]]);
-    part(arm, ring, brass, 0, 0.26, 0, 5.11, 0.065, 5.44);
-    loft(forearm, silk, [[-0.1, 3, 3.2], [0.05, 3.95, 4.08], [0.32, 3.29, 3.43]]);
-    loft(forearm, ink, [[0.27, 3.48, 3.6], [0.6, 2.85, 3], [0.92, 2.17, 2.33]]);
-    for (const [y, w] of [[0.3, 3.56], [0.8, 2.58]]) {
-      part(forearm, ring, brass, 0, y, 0, w, 0.065, w + 0.1);
+    loft(thigh, olive, [[-0.1, 3.65, 4.85], [0.25, 4.14, 5.1],
+      [0.68, 3.75, 4.3], [0.88, 3.08, 3.48], [1.1, 3.02, 3.3]]);
+    loft(shin, leather, [[-0.1, 2.87, 3.14], [0.16, 3.31, 3.42], [0.42, 3.18, 3.55],
+      [0.85, 2.31, 2.46], [1.06, 2.35, 2.57]]);
+    part(shin, ring, sole, 0, 0.18, 0, 3.48, 0.12, 3.61);
+    part(shin, ring, sole, 0, 0.82, 0, 2.51, 0.09, 2.79);
+    loft(boot, sole, [[-1.85, 2.62, 5.72, 1.36], [-1.42, 2.73, 5.88, 1.36]]);
+    loft(boot, leather, [[-1.48, 2.71, 5.78, 1.4], [-0.74, 2.63, 5.64, 1.4],
+      [-0.38, 2.49, 4.27, 0.81], [0.55, 2.32, 2.63]]);
+    loft(arm, silk, [[-0.21, 1.95, 2.1], [-0.07, 3.39, 3.73],
+      [0.31, 3.5, 3.81], [0.85, 2.85, 3.18], [1.09, 2.54, 2.78]]);
+    if (s < 0) {
+      loft(arm, leather, [[-0.26, 1.5, 1.8], [-0.13, 3.48, 3.76], [0.2, 3.77, 4.1]]);
+      part(arm, ring, sole, 0, 0.2, 0, 3.85, 0.05, 4.19);
+    }
+    loft(forearm, silk, [[-0.1, 2.58, 2.78], [0.05, 2.98, 3.15], [0.32, 2.72, 2.9]]);
+    loft(forearm, leather, [[0.27, 2.92, 3.1], [0.6, 2.46, 2.62], [0.93, 1.88, 2.09]]);
+    for (const [y, w] of [[0.32, 3], [0.81, 2.24]]) {
+      part(forearm, ring, sole, 0, y, 0, w, 0.06, w + 0.19);
     }
     // Fingers curl around the grip in the sword's local frame.
     part(hand, box, leather, 0, 0, -0.58, 1.84, 2.31, 1.15);
@@ -187,7 +173,7 @@ export function build(THREE, kind) {
   }
 
   // Time, torso turn, lunge, grip XYZ relative to hips, blade pitch and yaw.
-  const guard = [0.28, 0, -6.9, 1.7, 8.5, 1.98, -0.46];
+  const guard = [0.22, 0, -6.55, -1.5, 4.45, 2.29, -0.28];
   const slash = [
     [0, ...guard],
     [0.08, -0.54, 0.03, -11, 12.4, 3, 0.8, -1.9],
@@ -203,63 +189,76 @@ export function build(THREE, kind) {
     slash.map(row => row[0]), slash.flatMap(row => row.slice(1)), 7, new Float32Array(7),
   );
 
-  function update({ time = 0, distance = time * 90, moving = false, shotAge = Infinity, color }) {
+  const { smoothstep, lerp } = THREE.MathUtils;
+  function update({ time = 0, distance = time * 60, moving = false, moveBlend = Number(moving),
+    shotAge = Infinity, color }) {
     silk.color.setHex(color ?? 0x357abe);
     lining.color.copy(silk.color).multiplyScalar(0.34);
     const attacking = shotAge >= 0 && shotAge < 0.75;
-    const run = moving && !attacking ? 1 : 0;
-    const cycle = 28, contact = 0.38;
-    const phase = run * (distance / cycle + 0.5 - contact / 2);
-    const stride = -run * Math.sin(2 * Math.PI * phase);
-    const bounce = run * Math.cos(4 * Math.PI * phase);
-    const [turn, lunge, x, y, z, pitch, yaw] = curve.evaluate(attacking ? shotAge : 0.75);
-    const breath = 0.19 * Math.sin(time * 3.4) * (1 - run);
-    torso.position.set(-0.73 * lunge, 21.65 + breath - run * 1.26 - 0.67 * bounce - 3.1 * lunge, 4.4 * lunge);
-    torso.rotation.set(0.07 + run * 0.29 + lunge * 0.24, run ? -0.21 * stride : turn, -0.07 * lunge);
-    head.rotation.set(-0.08 - 0.23 * run - 0.22 * lunge, -torso.rotation.y * 0.82, 0);
-    tail.rotation.set(0.33 + 0.76 * run + 0.43 * lunge + 0.1 * bounce, 0, 0.19 * stride + 0.4 * turn);
-    for (const { s, panel, sash } of skirts) {
-      panel.rotation.set(0.16 + run * 0.54 + s * 0.18 * stride + 0.31 * lunge, s * 0.41, s * 0.2);
-      sash.rotation.set(0.64 + 0.48 * run + 0.11 * stride + 0.39 * lunge, s * 0.21, 0.4 + 0.22 * s);
-    }
-    if (run) {
-      sword.position.set(-8.2, 4.6 - stride * 2, 5.4 - 6.3 * stride);
-      sword.rotation.set(1.89 + stride * 0.21, -0.68 - stride * 0.21, 0, "YXZ");
-    } else {
-      sword.position.set(x, y, z);
-      sword.rotation.set(pitch, yaw, 0, "YXZ");
-    }
+    const t = attacking ? shotAge : 0;
+    const run = attacking ? 0 : moveBlend;
+    const slashWeight = smoothstep(t, 0, 0.1) * (1 - smoothstep(t, 0.44, 0.69));
+    const idle = 1 - run - slashWeight;
+    const [turn, lunge, x, y, z, pitch, yaw] = curve.evaluate(t);
+
+    // Right foot strikes at phase zero. The shoulders turn against the driving hip.
+    const cycle = 36;
+    const phase = distance / cycle;
+    const angle = 2 * Math.PI * (phase - 0.12);
+    const drive = Math.sin(angle);
+    const compression = Math.cos(2 * angle);
+    const breath = idle * Math.sin(time * 2.55);
+    const shift = idle * Math.sin(time * 1.43);
+    torso.position.set(0.77 * idle + 0.23 * shift - 0.43 * run * Math.cos(angle) - 0.73 * lunge,
+      21.65 + 0.11 * breath - run * (2.06 + 0.96 * compression) - 3.1 * lunge,
+      -0.8 * idle + 4.4 * lunge);
+    torso.rotation.set(0.07 + 0.24 * lunge + run * (0.26 - 0.026 * compression) - 0.012 * breath,
+      lerp(turn, 0.26 * drive, run) + 0.025 * shift, 0.05 * idle - 0.07 * lunge + 0.06 * run * drive);
+    head.rotation.set(-0.08 - 0.21 * run - 0.22 * lunge, -torso.rotation.y * 0.86, -torso.rotation.z * 0.7);
+    tail.rotation.set(0.33 + run * (0.76 + 0.12 * Math.sin(2 * angle)) + 0.43 * lunge + 0.04 * breath,
+      0, 0.4 * turn * (1 - run) - 0.21 * run * Math.sin(angle - 0.52));
+
+    // Carry the dao outside the knee. The wrist trails the shoulder through each reversal.
+    const swing = Math.sin(angle - 0.23);
+    sword.position.set(lerp(x, -7.34 + 0.86 * swing, run), lerp(y, 3.74 + 1.62 * swing, run) + 0.17 * breath,
+      lerp(z, 5.61 + 5.87 * swing, run) + 0.23 * shift).add(torso.position);
+    sword.rotation.set(lerp(pitch, 1.94 - 0.14 * swing, run) - 0.018 * breath,
+      lerp(yaw, -0.35 + 0.12 * swing, run), 0, "YXZ");
     sword.rotateY(-0.35);
-    sword.position.add(torso.position);
     for (const { s, thigh, shin, boot, arm, forearm, hand } of limbs) {
       const foot = boot.position;
+      const step = s < 0 ? Math.max(0, Math.min(1, lunge * 1.5)) : 0;
+      foot.set(s * lerp(3.02, 3.74, slashWeight), 1.85 + 5 * step * (1 - step),
+        -s * lerp(3.15, 4.52, slashWeight) + 6.2 * step);
+      const toeOut = s > 0 ? lerp(0.39, 0.63, slashWeight) : -0.06;
+      boot.rotation.set(0, toeOut, 0);
       if (run) {
-        // Countertranslate throughout support. Match that velocity at both ends of flight.
-        const t = (phase + contact / 2 + (s > 0 ? 0.5 : 0)) % 1;
-        const u = Math.max(0, (t - contact) / (1 - contact));
-        const lift = Math.sin(Math.PI * u);
-        const roll = lift * (0.36 + 0.88 * Math.cos(Math.PI * u));
-        const forward = cycle * (contact / 2 - t + u * u * (3 - 2 * u));
-        foot.set(s * 1.92, 1.85 + lift * (5.6 + 3.4 * Math.cos(Math.PI * u)), forward);
-        boot.rotation.set(roll, s * 0.04, 0);
-      } else {
-        const step = s < 0 ? Math.max(0, Math.min(1, lunge * 1.5)) : 0;
-        foot.set(s * 3.74, 1.85 + 5 * step * (1 - step), -s * 4.52 + 6.2 * step);
-        boot.rotation.set(0, s > 0 ? 0.63 : -0.06, 0);
+        // Keep the toe planted through push-off. Lift the heel behind the hip
+        // before the knee leads the foot forward for the next landing.
+        const f = (phase + (s > 0 ? 0.5 : 0)) % 1;
+        const roll = run * (smoothstep(f, 0.21, 0.47) - smoothstep(f, 0.52, 0.84));
+        const lift = smoothstep(f, 0.35, 0.57) - smoothstep(f, 0.57, 1);
+        const forward = 4.65 + cycle * (smoothstep(f, 0.43, 0.94) - f);
+        const ankle = 1.85 * Math.cos(roll) + 4.22 * Math.sin(roll);
+        const pivot = 4.22 * (1 - Math.cos(roll)) + 1.85 * Math.sin(roll);
+        foot.set(lerp(foot.x, s * (1.62 + 0.51 * lift), run), ankle + 6.28 * lift * run,
+          lerp(foot.z, forward, run) + pivot);
+        boot.rotation.set(roll, lerp(toeOut, s * 0.04, run), 0);
       }
-      const hip = vec(s * 2, 0, 0).add(torso.position);
-      bend(thigh, shin, hip, foot, vec(s * (run ? 0.1 : 0.46), 0, 1), 10.45);
-      const shoulder = vec(s * 5.1, 11.58, 0).applyQuaternion(torso.quaternion).add(torso.position);
+      const hip = vec(s * 1.88, 0, s * 0.76 * drive * run).add(torso.position);
+      bend(thigh, shin, hip, foot, vec(s * lerp(0.42, 0.07, run), 0, 1), 10.45);
+      const shoulder = vec(s * 4.69, 11.58, 0).applyQuaternion(torso.quaternion).add(torso.position);
       if (s < 0) {
         hand.position.copy(sword.position);
         hand.quaternion.copy(sword.quaternion);
       } else {
-        if (run) hand.position.set(6.8 - 2 * stride, 6.9 + stride * 3, 6.2 + stride * 6.9);
-        else hand.position.set(4.9 + lunge * 5.9, 9.8 - lunge * 5.8, 7.4 - 12.2 * lunge);
-        hand.position.add(torso.position);
-        hand.rotation.set(-0.21, 0.91, 0.46);
+        hand.position.set(6.12 + 0.21 * shift, -0.95 + 0.18 * breath, 2.87)
+          .lerp(vec(4.9 + lunge * 5.9, 9.8 - lunge * 5.8, 7.4 - 12.2 * lunge), slashWeight)
+          .lerp(vec(5.88 + 1.57 * swing, 5.4 - 2.91 * swing + 1.7 * swing * swing, 6.34 - 6.79 * swing), run)
+          .add(torso.position);
+        hand.rotation.set(-0.21 - 0.61 * idle - 0.38 * swing * run, 0.91, 0.46);
       }
-      bend(arm, forearm, shoulder, hand.position, vec(s * 0.52, -1, -0.88), 7.28);
+      bend(arm, forearm, shoulder, hand.position, vec(s * 0.52, -1, -0.88 - 0.55 * run), 7.28);
     }
   }
   update({});

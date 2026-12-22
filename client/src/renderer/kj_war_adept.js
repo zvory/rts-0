@@ -9,19 +9,23 @@ export function build(T, kind) {
     mid = (a, b, t = 0.5) => a.clone().lerp(b, t);
   const rot = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z));
   const team = "#eb27b4",
-    edge = team,
-    gold = "#d8aa5e",
-    bevel = "#93a4b8",
-    iron = "#273142",
-    steel = "#50617a",
-    dark = "#1b1d26",
+    gold = "#cf9842",
+    bevel = "#f4cc7b",
+    iron = "#222833",
+    steel = "#424e5e",
+    dark = "#15171c",
     pale = "#e0f3fc";
   const materials = new Map();
   function paint(color) {
     if (!materials.has(color))
       materials.set(
         color,
-        new T.MeshStandardMaterial({ color, roughness: 0.65, flatShading: true, side: T.DoubleSide }),
+        new T.MeshStandardMaterial({
+          color,
+          roughness: color === gold ? 0.43 : 0.65,
+          flatShading: true,
+          side: T.DoubleSide,
+        }),
       );
     return materials.get(color);
   }
@@ -131,6 +135,7 @@ export function build(T, kind) {
     weapon = group(root);
   function breastplate(scene) {
     const { shell, rod, plate } = kit(scene);
+    scene.scale.set(1.17, 1, 1.09);
     const torso = rot(0, 0, 0),
       chest = v(0, 0.306, 0),
       pelvis = v();
@@ -150,7 +155,7 @@ export function build(T, kind) {
     );
     const cuirass = (side, u, t, layer = 0) => {
       const angle = 1.53 * u;
-      const width = 0.168 + 0.044 * t;
+      const width = 0.168 + 0.062 * t;
       const depth = side > 0 ? 0.149 + 0.031 * t + 0.024 * t ** 4 : 0.121 + 0.012 * t;
       const armhole = 0.05 * Math.pow(Math.abs(u), 4) * t;
       const collarDip = 0.021 * Math.exp((-u * u) / 0.13) * t ** 5;
@@ -174,14 +179,14 @@ export function build(T, kind) {
           scene,
           "Overlapping lower cuirass band " + side + " " + i,
           (u, t, f) => cuirass(side, u, i * 0.13 + t * 0.16, 0.008 * (1 - t) - f * 0.008),
-          i === 1 ? team : iron,
+          i === 1 ? gold : iron,
         );
       }
       curvedPlate(
         scene,
         "Bound neckline " + side,
-        (u, t, f) => cuirass(side, u, 0.969 + 0.045 * t, 0.007 - f * 0.01),
-        dark,
+        (u, t, f) => cuirass(side, u, 0.947 + 0.067 * t, 0.007 - f * 0.01),
+        gold,
       );
     }
     // Paired clavicle plates bridge the breastplate to the shoulder harness.
@@ -197,7 +202,7 @@ export function build(T, kind) {
             const z = 0.194 - 0.036 * band - 0.039 * t - 0.09 * across ** 2 - f * 0.009;
             return place(chest, x, y, z);
           },
-          band === 0 ? bevel : iron,
+          band === 0 ? gold : iron,
         );
       }
       curvedPlate(
@@ -210,7 +215,7 @@ export function build(T, kind) {
           const z = 0.109 - 0.215 * t - 0.04 * across ** 2;
           return place(chest, x, y, z);
         },
-        iron,
+        gold,
       );
     }
     for (const sign of [-1, 1]) {
@@ -246,7 +251,13 @@ export function build(T, kind) {
     );
 
     for (const sign of [-1, 1]) {
-      rod("Chest braid", v(sign * 0.133, 0.46, 0.149), v(0, 0.322, 0.186), 0.009, 0.009, gold, 8);
+      rod("Chest braid", v(sign * 0.133, 0.46, 0.16), v(0, 0.322, 0.19), 0.016, 0.014, gold, 8);
+      curvedPlate(
+        scene,
+        "Gilt back harness " + sign,
+        (u, t, f) => cuirass(-1, sign * (0.04 + 0.48 * t + u * 0.075), 0.53 + 0.47 * t, 0.009 - f * 0.012),
+        gold,
+      );
     }
     plate(
       "Breastplate insignia",
@@ -273,7 +284,7 @@ export function build(T, kind) {
     );
     rod("Collar", v(0, 0.43, 0), v(0, 0.68, 0), 0.149, 0.102, dark);
   }
-  breastplate(body);
+  breastplate(group(body));
   function kabuto(scene) {
     const { add, shell, plate, rod } = kit(scene);
     const helm = v(0, 0.171, 0.018);
@@ -361,7 +372,7 @@ export function build(T, kind) {
       helm.clone().add(v(0, -0.012, 0)),
       0.129,
       0.121,
-      iron,
+      gold,
       14,
     );
 
@@ -396,7 +407,7 @@ export function build(T, kind) {
           const z = -0.02 - (0.108 + 0.013 * band + 0.02 * t - 0.008 * f) * Math.cos(angle);
           return v(x, y, z).applyQuaternion(helmRot).add(helm);
         },
-        band ? steel : team,
+        band ? iron : team,
       );
     }
     for (const sign of [-1, 1]) {
@@ -447,9 +458,9 @@ export function build(T, kind) {
     const at = (d) => base.clone().addScaledVector(axis, d);
     rod("Lacquered ash spear shaft", at(0.044), at(2.12), 0.021, 0.019, "#743e29", 12);
     rod("Iron ground shoe", at(0), at(0.105), 0.014, 0.017, steel, 8);
-    rod("Gilt spear socket", at(2.025), at(2.18), 0.022, 0.027, edge, 8);
+    rod("Gilt spear socket", at(2.025), at(2.18), 0.022, 0.029, gold, 8);
     for (const t of [0.103, 0.17, 1.92, 1.98, 2.09])
-      rod("Socket band " + t, at(t), at(t + 0.021), 0.025, 0.026, gold, 10);
+      rod("Socket band " + t, at(t), at(t + 0.021), 0.029, 0.03, bevel, 10);
     const width = v(1, 0, 0).addScaledVector(axis, -axis.x).normalize(),
       ridge = axis.clone().cross(width).normalize();
     const coords = [
@@ -493,10 +504,12 @@ export function build(T, kind) {
       wrist = segment(),
       boot = segment(),
       hand = segment();
-    thigh.rod("Trouser", v(), v(0, -1, 0), 0.108, 0.078, dark);
+    thigh.rod("Trouser", v(), v(0, -1, 0), 0.126, 0.089, dark);
+    shin.g.scale.set(1.14, 1, 1.12);
+    boot.g.scale.x = 1.16;
     for (let i = 0; i < 4; i++) {
       const start = -0.06 - 0.148 * i,
-        radius = 0.123 - i * 0.007;
+        radius = 0.139 - i * 0.009;
       thigh.shell(
         "Tasset",
         [
@@ -509,9 +522,9 @@ export function build(T, kind) {
         "Tasset edge",
         [
           [start - 0.185, radius + 0.011, radius + 0.017],
-          [start - 0.16, radius + 0.011, radius + 0.017],
+          [start - 0.142, radius + 0.011, radius + 0.017],
         ],
-        steel,
+        i === 3 ? gold : steel,
       );
     }
     shin.shell(
@@ -524,7 +537,7 @@ export function build(T, kind) {
       steel,
     );
     shin.rod("Greave", v(), v(0, -1, 0), 0.084, 0.055, iron);
-    shin.rod("Binding", v(0, -0.68, 0), v(0, -0.76, 0), 0.069, 0.068, team);
+    shin.rod("Binding", v(0, -0.68, 0), v(0, -0.76, 0), 0.069, 0.068, gold);
     boot.shell(
       "Sole",
       [
@@ -553,50 +566,53 @@ export function build(T, kind) {
       steel,
     );
 
-    arm.rod("Sleeve", v(), v(0, -1, 0), 0.096, 0.066, dark);
+    arm.rod("Sleeve", v(), v(0, -1, 0), 0.109, 0.078, dark);
     arm.shell(
       "Lacquered shoulder",
       [
-        [-0.145, 0.132, 0.132],
-        [0.13, 0.121, 0.119],
-        [0.25, 0.085, 0.08],
+        [-0.145, 0.154, 0.158],
+        [0.105, 0.152, 0.15],
+        [0.245, 0.123, 0.122],
+        [0.32, 0.081, 0.08],
       ],
       team,
     );
-    arm.rod("Gilt cord", v(0, 0.1, 0), v(0, 0.135, 0), 0.124, 0.122, gold, 8);
+    arm.rod("Gilt cord", v(0, 0.062, 0), v(0, 0.136, 0), 0.156, 0.153, gold, 8);
     for (let i = 0; i < 3; i++) {
       const y = -0.065 - i * 0.16,
-        r = 0.131 - i * 0.009;
+        r = 0.153 - i * 0.014;
       arm.shell(
         "Shoulder lame",
         [
           [y - 0.194, r + 0.01, r + 0.01],
           [y, r, r],
         ],
-        i === 1 ? team : iron,
+        i < 2 ? team : iron,
       );
       arm.rod(
         "Plate lip",
-        v(0, y - 0.17, 0),
+        v(0, y - 0.141, 0),
         v(0, y - 0.198, 0),
         r + 0.011,
         r + 0.011,
-        i === 2 ? gold : steel,
+        i === 1 ? iron : gold,
         8,
       );
     }
+    wrist.g.scale.set(1.15, 1, 1.15);
     wrist.shell(
       "Arm guard",
       [
-        [-0.85, 0.04, 0.04],
+        [-0.802, 0.042, 0.042],
         [-0.24, 0.078, 0.075],
         [0.049, 0.071, 0.07],
         [0.18, 0.051, 0.055],
       ],
       steel,
     );
-    wrist.rod("Cuff", v(0, -0.66, 0), v(0, -0.795, 0), 0.062, 0.053, team);
+    wrist.rod("Cuff", v(0, -0.61, 0), v(0, -0.75, 0), 0.062, 0.052, gold);
     // Each glove is mounted directly on the shaft. Local Y follows the wood.
+    hand.g.scale.set(1.22, 1.1, 1.22);
     hand.shell(
       "Glove",
       [
@@ -638,68 +654,90 @@ export function build(T, kind) {
     connect(first, start, joint);
     connect(second, joint, end);
   }
-  function update({ time = 0, moving = false, distance = time * 90, shotAge = Infinity, color = 0x357abe }) {
+  function update({
+    time = 0,
+    moving = false,
+    moveBlend: run = Number(moving),
+    distance = time * 90,
+    shotAge = Infinity,
+    color = 0x357abe,
+  }) {
     paint(team).color.setHex(color);
-    const ramp = (start, end) => T.MathUtils.smoothstep(shotAge, start, end);
+    const { smoothstep, lerp } = T.MathUtils;
+    const ramp = (start, end) => smoothstep(shotAge, start, end);
     const ready = ramp(0, 0.21) - ramp(0.56, 0.8);
     const lunge = ramp(0.21, 0.33) - ramp(0.39, 0.61);
-    const run = moving ? 1 : 0;
-    const cycle = 1.5;
+    const cycle = 1.81;
     const phase = distance / (cycle * root.scale.x);
-    const swing = run * Math.sin(phase * Math.PI * 2);
-    const breath = 0.009 * Math.sin(time * 3);
+    const angle = phase * Math.PI * 2;
+    // Each foot receives the weight before the hips drive up and across.
+    const shift = run * Math.sin(angle + 0.24);
+    const turn = run * Math.cos(angle);
+    const load = run * (0.5 + 0.5 * Math.cos(2 * angle - 1.59));
+    const breath = (1 - run) * (1 - ready) * Math.sin(time * 2.55);
     body.position.set(
-      0,
-      0.999 + breath - run * (0.097 + 0.037 * swing ** 2) - 0.066 * ready - (moving ? 0.031 : 0.102) * lunge,
-      moving ? 0 : 0.216 * lunge - 0.044 * ready,
+      0.048 * shift + 0.039 * lunge,
+      0.999 + 0.006 * breath - 0.053 * run - 0.071 * load - 0.052 * ready - (0.108 - 0.07 * run) * lunge,
+      (1 - run) * (0.216 * lunge - 0.044 * ready),
     );
     body.rotation.set(
-      0.076 + 0.162 * run + 0.049 * ready + 0.149 * lunge,
-      -0.433 + 0.097 * swing - 0.085 * ready - 0.289 * lunge,
-      0,
+      0.078 - 0.012 * breath + 0.225 * run + 0.061 * load + 0.049 * ready + 0.149 * lunge,
+      -0.48 + 0.138 * turn - 0.085 * ready - 0.289 * lunge,
+      -0.059 * shift,
     );
-    helmet.rotation.set(-body.rotation.x * 0.84, -body.rotation.y, 0, "YXZ");
+    helmet.rotation.set(-body.rotation.x * 0.84, -body.rotation.y, -body.rotation.z * 0.7, "YXZ");
 
-    // Carry the yari outside the rear hip. The point converges on the forward
-    // centreline beyond the lead hand, keeping the butt clear of the cuirass.
-    const grip = v(-0.383, 0.185, -0.106 + swing * 0.06)
-      .lerp(v(-0.412 + 0.133 * lunge, 0.222 + 0.104 * lunge, -0.203 + 0.402 * lunge), ready)
+    // Brace the yari outside the rear hip. The lead hand levels the point
+    // during the charge and absorbs part of the shoulder drop on impact.
+    const grip = v(-0.423, 0.188 + 0.022 * load, -0.098 + 0.074 * turn)
+      .lerp(v(-0.435 + 0.108 * lunge, 0.222 + 0.059 * lunge, -0.166 + 0.338 * lunge), ready)
       .add(body.position);
-    const axis = v(0.257, 0.51 - run * 0.224 + 0.042 * swing, 1)
-      .lerp(v(0.245 - 0.094 * lunge, 0.068, 1), ready)
+    const axis = v(0.264, 0.52 - run * 0.411 + 0.041 * shift + 0.018 * breath, 1)
+      .lerp(v(0.245 - 0.073 * lunge, 0.068, 1), ready)
       .normalize();
     weapon.quaternion.setFromUnitVectors(up, axis);
     weapon.position.copy(grip).addScaledVector(axis, -0.578);
     const local = (x, y, z) => v(x, y, z).applyQuaternion(body.quaternion).add(body.position);
     for (const { side, thigh, shin, arm, wrist, hand, boot } of limbs) {
       const foot = boot.g.position;
-      if (moving) {
-        // During stance subtract exactly the distance travelled. Smoothly bring
-        // the boot forward in flight, matching the stance velocity on landing.
-        const step = T.MathUtils.euclideanModulo(phase + (side > 0 ? 0 : 0.5), 1);
-        const flight = Math.max(0, (step - 0.43) / 0.57);
-        const lift = Math.sin(Math.PI * flight) ** 2;
-        foot.set(
-          side * 0.122,
-          0.085 + 0.196 * lift,
-          cycle * (0.215 - step + T.MathUtils.smoothstep(flight, 0, 1)),
-        );
-        boot.g.rotation.set(0.74 * lift * (1 - flight), side * 0.07, 0);
-      } else {
-        const advance = side > 0 ? lunge : 0;
-        foot.set(side * 0.181, 0.085 + 0.074 * Math.sin(Math.PI * advance), side * 0.196 + 0.34 * advance);
-        boot.g.rotation.set(0, side > 0 ? 0.074 : -0.46, 0);
-      }
-      bend(thigh, shin, v(side * 0.112, body.position.y, body.position.z), foot, v(0.19 * side, 0, 1), 0.471);
+      const advance = side > 0 ? lunge : 0;
+      const step = T.MathUtils.euclideanModulo(phase + (side > 0 ? 0 : 0.5), 1);
+      // Keep the sole planted for nearly half a stride. Roll off the toe,
+      // recover heel first, then reach out to catch the next step.
+      const flight = Math.max(0, (step - 0.47) / 0.53);
+      const lift = Math.sin(Math.PI * flight) ** 2;
+      const roll = smoothstep(step, 0.365, 0.535) - smoothstep(step, 0.535, 0.82);
+      const heel = 1 - smoothstep(step, 0, 0.08) + smoothstep(step, 0.855, 1);
+      const pitch = run * (0.89 * roll - 0.16 * heel);
+      const yaw = lerp(side > 0 ? 0.14 : -0.59, side * 0.09, run);
+      const pivot = pitch > 0 ? 0.22 : -0.078;
+      const height = 0.085 * Math.cos(pitch) + pivot * Math.sin(pitch);
+      const reach = pivot * (1 - Math.cos(pitch)) + 0.085 * Math.sin(pitch);
+      foot.set(
+        side * lerp(0.252, 0.146, run) + reach * Math.sin(yaw),
+        height + lerp(0.074 * Math.sin(Math.PI * advance), 0.169 * lift, run),
+        reach * Math.cos(yaw) + lerp(
+          side * 0.228 + 0.34 * advance,
+          cycle * (0.235 - step + smoothstep(flight, 0, 1)),
+          run,
+        ),
+      );
+      boot.g.rotation.set(pitch, yaw, 0, "YXZ");
+      const hip = v(
+        body.position.x + side * 0.133,
+        body.position.y + side * 0.022 * shift,
+        body.position.z + side * (0.045 * (1 - run) + 0.049 * turn),
+      );
+      bend(thigh, shin, hip, foot, v(side * lerp(0.47, 0.19, run), 0, 1), 0.49);
       hand.g.position.copy(grip).addScaledVector(axis, side > 0 ? 0.547 : 0);
       hand.g.quaternion.copy(weapon.quaternion);
       bend(
         arm,
         wrist,
-        local(side * 0.249, 0.451, 0),
+        local(side * 0.295, 0.451, 0),
         hand.g.position,
-        side < 0 ? v(-1, 0.38, 0.03) : v(0.65, -1, 0.73),
-        0.343,
+        side < 0 ? v(-1, 0.54, -0.15) : v(0.85, -0.85, 0.62),
+        0.356,
       );
     }
   }
