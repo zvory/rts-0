@@ -1,3 +1,4 @@
+import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
@@ -807,6 +808,10 @@ export class Renderer {
     // while the ring remains visible around the silhouette. Forest outlines and HP
     // bars stay above the unit layer.
     time("renderer.selectionHp", () => {
+      if (PIXI.BufferUsage) {
+        this._hpBatch ??= new HpBarBatch(PIXI, this.layers.hpBars);
+        this._hpBatch.active = this._hpBatch.canBatch(regularEntities);
+      }
       for (const e of regularEntities) {
         liveIds.add(e.id);
         this._drawSafely(`selectionHp:${e.kind || "unknown"}`, () => {
@@ -815,6 +820,7 @@ export class Renderer {
           else this._drawSelectionAndHp(e, selection, feedbackView, ownerColor);
         });
       }
+      this._hpBatch?.flush(this._pools.hpBars, this._seen.hpBars);
     });
     time("renderer.shotReveals", () => {
       for (const e of shotReveals) {
@@ -1306,6 +1312,7 @@ export class Renderer {
       for (const t of this._missToastPool.values()) t.destroy();
       this._missToastPool.clear();
     }
+    this._hpBatch?.destroy();
     this._jadeSilkPortal?.destroy();
     this._unseen.clear();
     this._fogRenderFog = null;
