@@ -10,6 +10,7 @@ import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 const SIZE = 384,
+  RIFLEMAN_SIZE = SIZE / 4,
   PPM = 90;
 // A shared, depth-tested Three renderer draws the animated model every submitted
 // frame. Pixi composites each live canvas in its existing fog/depth layer. This is an
@@ -118,9 +119,12 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         windup || launch || entity.panzerfaustLoaded === true,
       );
       scene.updateMatrixWorld(true);
+      // Keep the shared canvas at full resolution for the other infantry models.
+      const size = entity.kind === KIND.RIFLEMAN ? RIFLEMAN_SIZE : SIZE;
+      gpu.setViewport(0, SIZE - size, size, size);
       gpu.render(scene, camera);
       instance.context.clearRect(0, 0, SIZE, SIZE);
-      instance.context.drawImage(canvas, 0, 0);
+      instance.context.drawImage(canvas, 0, 0, size, size, 0, 0, SIZE, SIZE);
       instance.texture.source.update();
       const anchor = infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
@@ -158,6 +162,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   };
   function createInstance() {
     const output = new OffscreenCanvas(SIZE, SIZE);
+    const context = output.getContext("2d");
+    context.imageSmoothingEnabled = false;
     const texture = PIXI.Texture.from(output);
     texture.source.scaleMode = "nearest";
     const container = new PIXI.Container();
@@ -171,7 +177,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       sprite,
       texture,
       strip: { uprightBillboard: true, frameWidth: SIZE, frameHeight: SIZE },
-      context: output.getContext("2d"),
+      context,
       destroy() {
         if (!instances.delete(instance)) return;
         container.destroy({ children: true });
