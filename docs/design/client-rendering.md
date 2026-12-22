@@ -117,6 +117,12 @@ with nearest-neighbor enlargement (Interact `RTS_INTERACT_MODEL_PIXELS=1` or `4`
 Omitting it keeps the 4× effect on the Rifleman alone. The viewport changes neither
 world size nor muzzle projection.
 
+Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
+and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
+adjusts the shared Rifleman rig after clip sampling. Idle narrows the stance. Idle
+and run anchor the rifle to the right hand, leaving the shooting and launcher poses
+on their original tracks.
+
 Model sizes are calibrated against the displayed east-facing sprites at equal zoom.
 Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,
 rocket truck and cars use extra scale for readability alongside standing infantry.
@@ -650,7 +656,9 @@ The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its
 canvas and worker. Every match start must either transfer that preparation to one compatible live
 or replay match or await its destruction before constructing another renderer; Lab starts cannot
-strand a prewarmed surface. A normal countdown can upgrade that preparation to a frozen battlefield
+strand a prewarmed surface. When 3D equipment is enabled, setup draws one unassigned
+Worker offscreen to warm the shader, shadow and canvas copy. Its first visible use redraws
+the model with the actual entity and team colour. A normal countdown can upgrade that preparation to a frozen battlefield
 using only its server-projected starting snapshot. A bounded hidden camera tour prepares admitted
 starting units and team colours, then restores the initial home view and waits for ready
 presentations before acknowledging the countdown. The server holds the same authoritative world
