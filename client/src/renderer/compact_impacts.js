@@ -12,6 +12,8 @@ export class CompactImpacts {
     this.layer = renderer.layers.feedback;
     this.frames = [];
     this.pool = [];
+    this.lights = [];
+    this.used = 0;
     renderer._trackVisualAsset("compact-impact", load(pixi, "/assets/effects/compact-impact.png").then(sheet => {
       if (this.destroyed) {
         sheet.destroy(true);
@@ -71,7 +73,23 @@ export class CompactImpacts {
     return true;
   }
 
+  resetLights() {
+    for (const light of this.lights) light.visible = false;
+    this.used = 0;
+  }
+
+  muzzleLight(x, y, radius, age) {
+    if (!this.sheet || age >= 165) return;
+    const light = this.lights[this.used++] ??= this.sprite(this.frame(GLOW));
+    light.visible = true;
+    light.blendMode = "screen";
+    light.position.set(x, y);
+    light.scale.set(radius * 8 / CELL);
+    light.alpha = 0.52 * (1 - age / 165) ** 1.6;
+  }
+
   destroy() {
+    for (const light of this.lights) light.destroy();
     this.destroyed = true;
     for (const { glow, burst } of this.pool) {
       glow.destroy();

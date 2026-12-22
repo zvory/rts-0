@@ -886,6 +886,14 @@ animations and glow mask in `client/assets/effects/compact-impact.png`. Each ani
 has 30 frames with 48 fragments. The previous vector effect covers pending or failed loads.
 Damage, decals, visibility and Panzerfaust impacts are unchanged.
 
+### Cannon muzzle flares
+
+Tank main guns and deployed anti-tank guns draw a directional flare at the animated
+muzzle in place of a tracer. The white core and orange facets fade within 144 ms.
+A separate pool reuses the compact impact glow mask for 165 ms of screen-blended
+light. Short sparks fade over the existing 240 ms shot lifetime. The Tank commander
+machine gun retains its own tracer and muzzle flash.
+
 ### Tank commander machine gun
 
 The Tank keeps its raster hull, turret, and cannon. The Scout Car gun/commander sprite is reused

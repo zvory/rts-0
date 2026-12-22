@@ -8,6 +8,10 @@ const RIFLE_TRACER_WIDTH_SCALE = 0.3;
 const MACHINE_GUN_TRACER_WIDTH_SCALE = 0.5;
 
 export function muzzleFeedbackStyle(feedbackKind, weaponKind) {
+  if (weaponKind !== WEAPON_KIND.TANK_COAX &&
+      (feedbackKind === KIND.TANK || feedbackKind === KIND.ANTI_TANK_GUN)) {
+    return { cannonFlare: true, flashRadius: muzzleFlashRadius(feedbackKind), tracerWidth: 0 };
+  }
   const widthScale = tracerWidthScale(feedbackKind, weaponKind);
   if (weaponKind === WEAPON_KIND.TANK_COAX) {
     return {
@@ -22,7 +26,7 @@ export function muzzleFeedbackStyle(feedbackKind, weaponKind) {
   }
   return {
     flashRadius: muzzleFlashRadius(feedbackKind),
-    tracerWidth: (feedbackKind === KIND.ANTI_TANK_GUN ? 2.5 : 1.5) * widthScale,
+    tracerWidth: 1.5 * widthScale,
     tracerColor: 0xffe066,
     tracerAlpha: 0.92,
     tracerCoreWidth: 0,
