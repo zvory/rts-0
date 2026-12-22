@@ -108,6 +108,18 @@ Three.js models. Add `&rtsRifleman3d=1` for the separate infantry study. Interac
 `RTS_INTERACT_KJ_3D=1` on a fresh daemon. The worker loads these models only for this
 Lab option. The default renderer and ordinary matches retain their existing art.
 
+For a full roster comparison enable both model flags. Add `rtsModelPixels=1` for
+full resolution or `rtsModelPixels=4` for quarter-width and quarter-height viewports
+with nearest-neighbor enlargement (Interact `RTS_INTERACT_MODEL_PIXELS=1` or `4`).
+Omitting it keeps the 4× effect on the Rifleman alone. The viewport changes neither
+world size nor muzzle projection.
+
+Model sizes are calibrated against the displayed east-facing sprites at equal zoom.
+Use hull length, wingspan and gun length for equipment, tool-icon width for the Worker,
+and standing infantry height for the gunner whose sprite is prone. The nine procedural
+models scale at the stage origin before shadow and muzzle projection. Infantry apply
+their individual sprite tuning even when sharing a renderer.
+
 The Lab uses one orthographic 55-degree Three scene and separate Pixi textures per visible
 instance. This is intended for small scenes. Each instance owns its projected shadow and
 uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish

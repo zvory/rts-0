@@ -1,3 +1,4 @@
+import { modelViewport, renderModel } from "./lab_model_render.js";
 import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
 import { infantryModelWorldScale } from "./rigs/infantry_visual_scale.js";
 import { equipPanzerfaust } from "./panzerfaust_model.js";
@@ -10,13 +11,12 @@ import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 const SIZE = 384,
-  RIFLEMAN_SIZE = SIZE / 4,
   PPM = 90;
 // A shared, depth-tested Three renderer draws the animated model every submitted
 // frame. Pixi composites each live canvas in its existing fog/depth layer. This is an
 // intentionally small-scene experiment, not an army-scale rendering architecture.
 export async function createRifleman3dExperiment(panzerfaust = false) {
-  const worldScale = infantryModelWorldScale(panzerfaust ? KIND.PANZERFAUST : KIND.RIFLEMAN) / PPM;
+  const pixels = new URL(self.location.href).searchParams.get("modelPixels");
   const canvas = new OffscreenCanvas(SIZE, SIZE);
   const gpu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   gpu.setSize(SIZE, SIZE, false);
@@ -55,6 +55,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   const tip = new THREE.Vector3();
   return {
     render(renderer, entity, options) {
+      const worldScale = infantryModelWorldScale(panzerfaust ? KIND.PANZERFAUST : entity.kind) / PPM;
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
       const { human, kit, mixer, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
       for (const model of models) model.human.visible = model.human === human;
@@ -119,13 +120,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         windup || launch || entity.panzerfaustLoaded === true,
       );
       scene.updateMatrixWorld(true);
-      // Keep the shared canvas at full resolution for the other infantry models.
-      const size = entity.kind === KIND.RIFLEMAN ? RIFLEMAN_SIZE : SIZE;
-      gpu.setViewport(0, SIZE - size, size, size);
-      gpu.render(scene, camera);
-      instance.context.clearRect(0, 0, SIZE, SIZE);
-      instance.context.drawImage(canvas, 0, 0, size, size, 0, 0, SIZE, SIZE);
-      instance.texture.source.update();
+      renderModel(gpu, scene, camera, instance, modelViewport(SIZE, entity.kind, pixels));
       const anchor = infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
       instance.container.rotation = 0;
@@ -144,6 +139,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         }
       }
       const base = entrenched ? trenchBase : moving ? (1 - ground.y) / 2 + 0.057 : bottom;
+      instance.sprite.scale.set(worldScale);
       instance.sprite.anchor.set(0.5, base);
       (kit && (windup || launch) ? kit.tip : muzzle).getWorldPosition(tip).project(camera);
       const unit = SIZE * worldScale * instance.container.scale.x;
@@ -168,7 +164,6 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     texture.source.scaleMode = "nearest";
     const container = new PIXI.Container();
     const sprite = new PIXI.Sprite(texture);
-    sprite.scale.set(worldScale);
     // Directional shadow supplied by the game.
     container.addChild(sprite);
     const instance = {

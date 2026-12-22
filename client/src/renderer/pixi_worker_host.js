@@ -47,13 +47,12 @@ export class PixiWorkerPresentationAdapter {
     try {
       const offscreen = canvas.transferControlToOffscreen();
       const workerUrl = new URL("./pixi_render_worker.js", import.meta.url);
-      if (globalThis.location?.pathname === "/lab" &&
-          new URLSearchParams(globalThis.location.search).get("rtsRifleman3d") === "1") {
-        workerUrl.searchParams.set("rifleman3d", "1");
-      }
-      if (globalThis.location?.pathname === "/lab" &&
-          new URLSearchParams(globalThis.location.search).get("rtsKj3d") === "1") {
-        workerUrl.searchParams.set("kj3d", "1");
+      if (globalThis.location?.pathname === "/lab") {
+        const params = new URLSearchParams(globalThis.location.search);
+        if (params.get("rtsRifleman3d") === "1") workerUrl.searchParams.set("rifleman3d", "1");
+        if (params.get("rtsKj3d") === "1") workerUrl.searchParams.set("kj3d", "1");
+        const pixels = params.get("rtsModelPixels");
+        if (pixels === "1" || pixels === "4") workerUrl.searchParams.set("modelPixels", pixels);
       }
       worker = new Worker(workerUrl, { type: "module" });
       adapter = new PixiWorkerPresentationAdapter(canvasParent, canvas, worker, sources, options);

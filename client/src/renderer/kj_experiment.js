@@ -1,3 +1,4 @@
+import { modelScale, modelViewport, renderModel } from "./lab_model_render.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
@@ -32,6 +33,7 @@ const span = (640 * 23.5) / 90;
 // frame. Pixi composites each live canvas in its existing fog/depth layer. This is an
 // intentionally small-scene experiment, not an army-scale rendering architecture.
 export function createKjExperiment() {
+  const pixels = new URL(self.location.href).searchParams.get("modelPixels");
   const canvas = new OffscreenCanvas(SIZE, SIZE);
   const gpu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   gpu.setSize(SIZE, SIZE, false);
@@ -89,6 +91,7 @@ export function createKjExperiment() {
       const facing = context.carriageVisualFacing;
       stage.clear();
       stage.add(instance.model.root);
+      stage.scale.setScalar(modelScale[kind]);
       stage.rotation.y = Math.PI / 2 - facing;
       stage.position.y = kind === "scout_plane" ? 30 : 0;
       plane.visible = renderer._castShadowsEnabled;
@@ -101,10 +104,7 @@ export function createKjExperiment() {
         aim: facing - context.weaponVisualFacing,
         color: hexToInt(context.teamColor),
       });
-      gpu.render(scene, camera);
-      instance.context.clearRect(0, 0, SIZE, SIZE);
-      instance.context.drawImage(canvas, 0, 0);
-      instance.texture.source.update();
+      renderModel(gpu, scene, camera, instance, modelViewport(SIZE, entity.kind, pixels));
       instance.container.position.set(entity.x, entity.y);
       instance.container.rotation = 0;
       instance.container.scale.set(context.visualScale || 1);
