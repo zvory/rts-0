@@ -1,4 +1,5 @@
-import { modelScale, modelViewport, renderModel } from "./lab_model_render.js";
+import { ModelAtlas } from "./model_atlas.js";
+import { modelScale, modelViewport } from "./lab_model_render.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
@@ -27,13 +28,10 @@ const builders = {
   scout_plane,
   worker,
 };
-const SIZE = 640;
 const span = (640 * 23.5) / 90;
-// A shared, depth-tested Three renderer draws the animated model every submitted
-// frame. Pixi composites each live canvas in its existing fog/depth layer. This is an
-// intentionally small-scene experiment, not an army-scale rendering architecture.
 export function createKjExperiment() {
   const pixels = new URL(self.location.href).searchParams.get("modelPixels");
+  const SIZE = modelViewport(640, null, pixels);
   const canvas = new OffscreenCanvas(SIZE, SIZE);
   const gpu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   gpu.setSize(SIZE, SIZE, false);
@@ -50,16 +48,16 @@ export function createKjExperiment() {
   scene.add(fill);
 
   const stage = new THREE.Group();
-  scene.add(stage);
   gpu.shadowMap.enabled = true;
   gpu.shadowMap.type = THREE.PCFShadowMap;
   sun.position.multiplyScalar(32);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -85, right: 85, top: 85, bottom: -85, near: 1, far: 400 });
+  const resolution = Math.min(3072, gpu.capabilities.maxTextureSize);
+  sun.shadow.mapSize.set(resolution, resolution);
+  Object.assign(sun.shadow.camera, { left: -1950, right: 1950, top: 1950, bottom: -1950, near: -3000, far: 3000 });
   sun.shadow.normalBias = 0.17;
-  sun.shadow.bias = -0.0002;
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(270, 270), new THREE.ShadowMaterial({ opacity: 0.36 }));
+  sun.shadow.bias = -0.000018;
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.36 }));
   plane.rotation.x = -Math.PI / 2;
   plane.position.y = -0.1;
   plane.receiveShadow = true;
@@ -73,6 +71,7 @@ export function createKjExperiment() {
   const ground = new THREE.Vector3().project(camera);
 
   const tip = new THREE.Vector3();
+  const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE);
   const instances = new Set();
   // Pay the cold shader, shadow and canvas-copy costs during renderer setup,
   // before the timed battlefield countdown. Keep this instance for the first
@@ -82,7 +81,8 @@ export function createKjExperiment() {
     warmWorker = createInstance("worker");
     stage.add(warmWorker.model.root);
     stage.scale.setScalar(modelScale.worker);
-    renderModel(gpu, scene, camera, warmWorker, modelViewport(SIZE, "worker", pixels));
+    atlas.push(stage, "worker", warmWorker);
+    atlas.flush();
     stage.clear();
   } catch (error) {
     destroy();
@@ -90,6 +90,7 @@ export function createKjExperiment() {
   }
   return {
     supports: (kind) => Object.hasOwn(builders, kind),
+    flush: () => atlas.flush(),
     render(renderer, entity, options) {
       const { kind } = entity;
       const pool = renderer._liveRigPools[options.poolName];
@@ -113,7 +114,7 @@ export function createKjExperiment() {
       stage.scale.setScalar(modelScale[kind]);
       stage.rotation.y = Math.PI / 2 - facing;
       stage.position.y = kind === "scout_plane" ? 30 : 0;
-      plane.visible = renderer._castShadowsEnabled;
+      plane.visible = sun.castShadow = gpu.shadowMap.enabled = renderer._castShadowsEnabled;
       const motion = modelMotion(instance, entity, context);
       instance.model.update({
         ...motion,
@@ -123,7 +124,7 @@ export function createKjExperiment() {
         aim: facing - context.weaponVisualFacing,
         color: hexToInt(context.teamColor),
       });
-      renderModel(gpu, scene, camera, instance, modelViewport(SIZE, entity.kind, pixels));
+      atlas.push(stage, kind, instance);
       instance.container.position.set(entity.x, entity.y);
       instance.container.rotation = 0;
       instance.container.scale.set(context.visualScale || 1);
@@ -144,6 +145,7 @@ export function createKjExperiment() {
   };
   function destroy() {
     for (const instance of [...instances]) instance.destroy();
+    atlas.destroy();
     sun.shadow.dispose();
     plane.geometry.dispose();
     plane.material.dispose();
@@ -151,17 +153,17 @@ export function createKjExperiment() {
     gpu.forceContextLoss();
   }
   function createInstance(kind) {
-    const output = new OffscreenCanvas(SIZE, SIZE);
-    const texture = PIXI.Texture.from(output);
-    texture.source.scaleMode = "nearest";
     const container = new PIXI.Container();
-    const sprite = new PIXI.Sprite(texture);
+    const sprite = new PIXI.Sprite();
     sprite.scale.set(span / SIZE);
     container.addChild(sprite);
     const model = builders[kind](THREE, kind, mergeGeometries);
     const assets = new Set();
     model.root.traverse((part) => {
-      if (part.isMesh && !part.material.transparent) part.castShadow = part.receiveShadow = true;
+      // Muzzle flashes emit light. Casting their shadows can spill into adjacent tiles.
+      if (part.isMesh && !part.material.transparent && !part.material.isMeshBasicMaterial) {
+        part.castShadow = part.receiveShadow = true;
+      }
       if (part.geometry) assets.add(part.geometry);
       if (part.material) assets.add(part.material);
       if (part.isInstancedMesh) assets.add(part);
@@ -171,15 +173,12 @@ export function createKjExperiment() {
       model,
       container,
       sprite,
-      texture,
       strip: { uprightBillboard: true, frameWidth: SIZE, frameHeight: SIZE },
-      context: output.getContext("2d"),
       destroy() {
         if (!instances.delete(instance)) return;
         model.root.removeFromParent();
         for (const asset of assets) asset.dispose();
         container.destroy({ children: true });
-        texture.destroy(true);
       },
     };
     instances.add(instance);

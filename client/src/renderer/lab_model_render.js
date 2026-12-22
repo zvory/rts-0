@@ -15,20 +15,6 @@ export const modelScale = Object.freeze({
   [KIND.SCOUT_PLANE]: 1,
 });
 
-export function modelViewport(size, kind, pixels) {
-  const coarse = pixels === "4" || (pixels !== "1" && kind === KIND.RIFLEMAN);
-  return coarse ? size / 4 : size;
-}
-
-// WebGL's viewport starts at bottom left, drawImage reads from top left.
-// Keep the texture and projection fixed so resolution never changes registration.
-export function renderModel(gpu, scene, camera, instance, size) {
-  const width = gpu.domElement.width;
-  gpu.setViewport(0, width - size, size, size);
-  gpu.render(scene, camera);
-  const ctx = instance.context;
-  ctx.clearRect(0, 0, width, width);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(gpu.domElement, 0, 0, size, size, 0, 0, width, width);
-  instance.texture.source.update();
+export function modelViewport(size, _kind, pixels) {
+  return size / (pixels === "1" ? 1 : pixels === "4" ? 4 : 2);
 }

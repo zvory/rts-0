@@ -826,6 +826,12 @@ export class Renderer {
         });
       }
     });
+    // Include outline and shot-reveal poses in the same sheets as regular units.
+    time("renderer.modelAtlases", () => {
+      for (const models of [this._kjExperiment, this._rifleman3dExperiment, this._panzerfaust3dExperiment]) {
+        if (models) this._drawSafely("modelAtlas", () => models.flush());
+      }
+    });
     // Hide pooled objects whose id was not touched this frame.
     time("renderer.sweeps", () => {
       this._sweep();

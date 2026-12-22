@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { GLTFLoader } from "../../client/assets/experiments/rifleman-live-3d/three/loaders/GLTFLoader.js";
+import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { equipPanzerfaust } from "../../client/src/renderer/panzerfaust_model.js";
+import { mergeHuman } from "../../client/src/renderer/merge_infantry.js";
 
 const url = new URL("../../client/assets/experiments/rifleman-live-3d/rifleman-animated.glb", import.meta.url);
 const bytes = await readFile(url);
@@ -10,6 +12,7 @@ const { scene, animations } = await new GLTFLoader().parseAsync(
   bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), "",
 );
 const kit = equipPanzerfaust(T, scene);
+mergeHuman(T, scene, { animations }, mergeGeometries);
 const mixer = new T.AnimationMixer(scene);
 const part = (name) => scene.getObjectByName(name);
 const rifle = part("Rifle");

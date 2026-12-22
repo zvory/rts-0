@@ -1,4 +1,7 @@
-import { modelViewport, renderModel } from "./lab_model_render.js";
+import { mergeHuman } from "./merge_infantry.js";
+import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
+import { ModelAtlas } from "./model_atlas.js";
+import { modelViewport } from "./lab_model_render.js";
 import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
 import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "./rigs/infantry_visual_scale.js";
 import { equipPanzerfaust } from "./panzerfaust_model.js";
@@ -10,14 +13,9 @@ import { applyWorldYDepth } from "./world_y_depth.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
-const SIZE = 384,
-  PPM = 90;
-const worldScale = INFANTRY_MODEL_WORLD_PX_PER_METER / PPM;
-// A shared, depth-tested Three renderer draws the animated model every submitted
-// frame. Pixi composites each live canvas in its existing fog/depth layer. This is an
-// intentionally small-scene experiment, not an army-scale rendering architecture.
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const pixels = new URL(self.location.href).searchParams.get("modelPixels");
+  const SIZE = modelViewport(384, null, pixels);
   const canvas = new OffscreenCanvas(SIZE, SIZE);
   const gpu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   gpu.setSize(SIZE, SIZE, false);
@@ -35,8 +33,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   const models = panzerfaust
     ? [await loadModel("rifleman", true)]
     : await Promise.all([loadModel("rifleman"), loadModel("machine-gunner")]);
-  for (const { human } of models) scene.add(human);
-  const span = SIZE / PPM;
+  const span = 384 / 90;
+  const worldScale = INFANTRY_MODEL_WORLD_PX_PER_METER * span / SIZE;
   const camera = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 30);
   const target = new THREE.Vector3(0, 1.16, 0);
   const elevation = (55 * Math.PI) / 180;
@@ -46,19 +44,17 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   const ground = new THREE.Vector3().project(camera);
   // Clip and anchor at a single world height so turning never moves the trench cut.
   const soilY = 1.21;
-  const trenchPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -soilY)];
-  const openPlanes = [];
   const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
+  const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE);
   const instances = new Set();
-  const inSoil = { value: 0 };
-  configureRiflemanMaterials(models[0].resources, inSoil, soilY);
+  configureRiflemanMaterials(models[0].resources, soilY);
   const sole = new THREE.Vector3();
   const tip = new THREE.Vector3();
   return {
+    flush: () => atlas.flush(),
     render(renderer, entity, options) {
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
       const { human, kit, mixer, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
-      for (const model of models) model.human.visible = model.human === human;
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
       if (!instances.has(instance)) {
@@ -97,8 +93,6 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);
       const facing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
       human.rotation.y = Math.PI / 2 - facing;
-      inSoil.value = entrenched ? 1 : 0;
-      gpu.clippingPlanes = entrenched ? trenchPlanes : openPlanes;
       mixer.stopAllAction();
       const action = actions.get(clip);
       action.reset().play();
@@ -121,8 +115,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         clip,
         t / action.getClip().duration,
       );
-      scene.updateMatrixWorld(true);
-      renderModel(gpu, scene, camera, instance, modelViewport(SIZE, entity.kind, pixels));
+      atlas.push(human, entity.kind, instance, entrenched);
       const anchor = infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
       instance.container.rotation = 0;
@@ -153,18 +146,14 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     destroy() {
       for (const instance of [...instances]) instance.destroy();
       for (const model of models) model.destroy();
+      atlas.destroy();
       gpu.dispose();
       gpu.forceContextLoss();
     },
   };
   function createInstance() {
-    const output = new OffscreenCanvas(SIZE, SIZE);
-    const context = output.getContext("2d");
-    context.imageSmoothingEnabled = false;
-    const texture = PIXI.Texture.from(output);
-    texture.source.scaleMode = "nearest";
     const container = new PIXI.Container();
-    const sprite = new PIXI.Sprite(texture);
+    const sprite = new PIXI.Sprite();
     sprite.scale.set(worldScale);
     // Directional shadow supplied by the game.
     container.addChild(sprite);
@@ -172,13 +161,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       rawRifleman3d: true,
       container,
       sprite,
-      texture,
       strip: { uprightBillboard: true, frameWidth: SIZE, frameHeight: SIZE },
-      context,
       destroy() {
         if (!instances.delete(instance)) return;
         container.destroy({ children: true });
-        texture.destroy(true);
       },
     };
     instances.add(instance);
@@ -191,6 +177,7 @@ async function loadModel(name, panzerfaust = false) {
   const gltf = await new GLTFLoader().loadAsync(`/assets/experiments/rifleman-live-3d/${name}-animated.glb`);
   const human = gltf.scene;
   const kit = panzerfaust ? equipPanzerfaust(THREE, human) : null;
+  mergeHuman(THREE, human, gltf, mergeGeometries);
   const mixer = new THREE.AnimationMixer(human);
   const actions = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
   for (const clip of gunner ? ["idle", "run", "setup", "shoot"] : ["idle", "run", "shoot"])
@@ -245,7 +232,7 @@ function configureGunnerMaterials(resources) {
   }
 }
 
-function configureRiflemanMaterials(resources, inSoil, soilY) {
+function configureRiflemanMaterials(resources, soilY) {
   for (const material of resources) {
     if (!material.isMaterial) continue;
     // The trench shadow covers only the lower body, leaving the barrel above the lip.
@@ -253,20 +240,22 @@ function configureRiflemanMaterials(resources, inSoil, soilY) {
     const applyCloth = material.userData.cloth ? material.onBeforeCompile : null;
     // Keep the Panzerfaust camouflage at full display brightness.
     const gain = teamPaint && !applyCloth ? "0.665" : "1.0";
-    material.customProgramCacheKey = () => applyCloth ? "camo" : teamPaint ? "paint" : "fixed";
-    material.onBeforeCompile = (shader) => {
+    material.customProgramCacheKey = function () {
+      return (applyCloth ? "camo" : teamPaint ? "paint" : "fixed") + (this.userData.entrenched ? "-trench" : "");
+    };
+    material.onBeforeCompile = function (shader) {
       applyCloth?.(shader);
-      shader.uniforms.inSoil = inSoil;
       shader.vertexShader = "varying float heightAboveSoil;\n" + shader.vertexShader.replace(
         "#include <project_vertex>",
         `#include <project_vertex>
-          heightAboveSoil = (modelMatrix * vec4(transformed, 1.0)).y - ${soilY};`,
+          heightAboveSoil = (instanceMatrix * vec4(transformed, 1.0)).y - ${soilY};`,
       );
       // Match the directional sprite's display brightness after ACES, including highlights.
-      shader.fragmentShader = "varying float heightAboveSoil; uniform float inSoil;\n" + shader.fragmentShader.replace(
+      shader.fragmentShader = "varying float heightAboveSoil; \n" + shader.fragmentShader.replace(
         "#include <colorspace_fragment>",
         `#include <colorspace_fragment>
-          gl_FragColor.rgb *= ${gain} * mix(1.0, smoothstep(-0.03, 0.32, heightAboveSoil), inSoil);`,
+          ${this.userData.entrenched ? "if (heightAboveSoil < 0.0) discard; gl_FragColor.rgb *= smoothstep(-0.03, 0.32, heightAboveSoil);" : ""}
+          gl_FragColor.rgb *= ${gain};`,
       );
     };
   }
