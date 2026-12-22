@@ -219,12 +219,17 @@ export function build(T, kind) {
   spark.position.z = 0.184;
   flash.add(spark);
   flash.visible = false;
-  let lastTime = null;
-  function update({ time = 0, moving = false, fire = 0, aim = 0, color = 0x497bad }) {
+  const local = {};
+  function update({ time = 0, moving = false, fire = 0, aim = 0, color = 0x497bad, wheelsState = local }) {
     paints.color.setHex(color);
-    const dt = lastTime === null ? 0 : Math.max(0, time - lastTime);
-    lastTime = time;
-    if (moving) for (const { part, r } of wheels) part.rotation.x = (part.rotation.x + (dt * 8) / r) % (2 * pi);
+    const dt = Math.max(0, time - (wheelsState.previous ?? time));
+    wheelsState.previous = time;
+    const angles = wheelsState.angles ??= new Float64Array(wheels.length);
+    for (let i = 0; i < wheels.length; i++) {
+      const { part, r } = wheels[i];
+      if (moving) angles[i] = (angles[i] + (dt * 8) / r) % (2 * pi);
+      part.rotation.x = angles[i];
+    }
     hull.position.y = moving ? 0.022 * Math.sin(time * 18) : 0;
     hull.rotation.x = (moving ? 0.014 * Math.sin(time * 13) : 0) - 0.009 * fire;
     turret.rotation.y = aim;

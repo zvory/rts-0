@@ -136,7 +136,11 @@ The six rockets nearest the cab launch first, followed by the middle and rear ro
 The worker samples each pose on every submitted frame, including outline and
 shot-reveal passes. It groups matching parts into Three.js instanced draws on
 55-degree orthographic texture atlases. Each tile snapshots its own transforms,
-visibility and paint. Rigid infantry leaves sharing a parent and compatible
+visibility and paint. The atlas compiles each fixed model hierarchy into a flat
+parent-first list and writes visible parts directly to instance buffers. Procedural
+models share a scratch rig per kind except tanks, which retain independent track
+state. Scout and Command Cars store wheel travel per entity.
+Rigid infantry leaves sharing a parent and compatible
 materials merge before upload, keeping animated joints and attachments separate.
 Entrenched Riflemen, Machine Gunners and Panzerfaust troops use distinct shader
 batches for clipping and soil shading. In trenches the gunner holds the weapon

@@ -29,6 +29,7 @@ export class ModelAtlas {
     this.matrix = new T.Matrix4();
     this.inner = new T.Matrix4();
     this.batches = new Map();
+    this.plans = new WeakMap();
     this.targets = [];
     this.pages = [];
     this.finalPage = null;
@@ -42,39 +43,76 @@ export class ModelAtlas {
     const dx = (index % this.side - middle) * this.span;
     const dz = (Math.floor(index / this.side) - middle) * this.rowStep;
     this.targets.push(instance);
-    root.updateMatrixWorld(true);
     this.outline.reset(entrenched);
     if (shadow) shadow.groundScale = this.groundScale;
-    // Each builder has a stable mesh order, including hidden rounds and
-    // flashes. Snapshot transforms and paint before the next infantry pose.
-    let part = 0;
-    root.traverse((mesh) => {
-      if (!mesh.isMesh) return;
-      const key = kind + ":" + part++ + (entrenched ? ":trench" : "");
-      for (let p = mesh; p; p = p.parent) if (!p.visible) return;
-      let batch = this.batches.get(key);
+    // Vehicles reuse the stage but swap its child. Infantry poses the
+    // same root repeatedly. Each builder fixes its hierarchy at creation.
+    const source = instance.model?.root ?? root;
+    const plan = this.plans.get(source);
+    const slots = plan?.kind === kind ? plan.slots : this.compile(source, root, kind);
+    const slot = entrenched ? "trench" : "normal";
+    for (let n = 0; n < slots.length; n++) {
+      const item = slots[n];
+      const mesh = item.node;
+      item.visible = mesh.visible && (!item.parent || item.parent.visible);
+      if (!item.visible) continue;
+      if (mesh.matrixAutoUpdate) mesh.updateMatrix();
+      if (item.parent) mesh.matrixWorld.multiplyMatrices(item.parent.node.matrixWorld, mesh.matrix);
+      else mesh.matrixWorld.copy(mesh.matrix);
+      if (!mesh.isMesh) continue;
+      let batch = item[slot];
       if (!batch) {
-        batch = this.createBatch(mesh, entrenched);
-        this.batches.set(key, batch);
-        this.scene.add(batch);
+        const key = kind + ":" + item.part + (entrenched ? ":trench" : "");
+        batch = this.batches.get(key);
+        if (!batch) {
+          batch = this.createBatch(mesh, entrenched);
+          this.batches.set(key, batch);
+          this.scene.add(batch);
+        }
+        item[slot] = batch;
       }
       const count = mesh.isInstancedMesh ? mesh.count : 1;
+      const color = mesh.material.color;
+      const colors = batch.instanceColor.array;
+      const matrices = batch.instanceMatrix.array;
       for (let i = 0; i < count; ++i) {
-        const m = this.matrix.copy(mesh.matrixWorld);
+        let m = mesh.matrixWorld;
         if (mesh.isInstancedMesh) {
           mesh.getMatrixAt(i, this.inner);
-          m.multiply(this.inner);
+          m = this.matrix.multiplyMatrices(m, this.inner);
         }
         if (batch.support) this.outline.add(batch.support, m);
-        // Capture before atlas packing, while the animated part is still in model space.
-        if (shadow && batch.castShadow) shadow.layer.addModelPart(batch.geometry, m.elements, shadow);
-        m.elements[12] += dx;
-        m.elements[14] += dz;
-        batch.setColorAt(batch.count, mesh.material.color);
-        batch.setMatrixAt(batch.count++, m);
+        const e = m.elements;
+        if (shadow && batch.castShadow) shadow.layer.addModelPart(batch.geometry, e, shadow);
+        const row = batch.count++;
+        const c = row * 3;
+        colors[c] = color.r;
+        colors[c+1] = color.g;
+        colors[c+2] = color.b;
+        // Add tile offsets before rounding the translation to float32.
+        const j = row * 16;
+        for (let k = 0; k < 12; k++) matrices[j+k] = e[k];
+        matrices[j+12] = e[12] + dx;
+        matrices[j+13] = e[13];
+        matrices[j+14] = e[14] + dz;
+        matrices[j+15] = e[15];
       }
-    });
+    }
     instance.modelBounds = this.outline.bounds;
+  }
+
+  compile(source, root, kind) {
+    const slots = [];
+    let part = 0;
+    function visit(node, parent) {
+      const item = { node, parent, part: node.isMesh ? part++ : -1, visible: true,
+        normal: null, trench: null };
+      slots.push(item);
+      for (const child of node.children) visit(child, item);
+    }
+    visit(root, null);
+    this.plans.set(source, { kind, slots });
+    return slots;
   }
 
   createBatch(mesh, entrenched) {
@@ -86,6 +124,7 @@ export class ModelAtlas {
     material.userData.entrenched = entrenched;
     const capacity = this.side ** 2 * (mesh.isInstancedMesh ? mesh.count : 1);
     const batch = new this.T.InstancedMesh(mesh.geometry.clone(), material, capacity);
+    batch.setColorAt(0, mesh.material.color); // Allocate Three’s instanceColor buffer once.
     // Exclude transient emissive flashes and transparent effects.
     if (!material.isMeshBasicMaterial && !material.transparent) batch.support = supportVertices(batch.geometry);
     batch.count = 0;
