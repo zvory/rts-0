@@ -119,7 +119,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const my = origin.y;
 
     if (targetPos && f.shotOrigin) {
-      const sx = modelMuzzle || experimental || tank ? mx : f.shotOrigin[0], sy = modelMuzzle || experimental || tank ? my : f.shotOrigin[1];
+      const useMuzzle = modelMuzzle || experimental || tank || renderedInstance?.rawRifleman3d;
+      const sx = useMuzzle ? mx : f.shotOrigin[0], sy = useMuzzle ? my : f.shotOrigin[1];
       const dx = targetPos.x - sx, dy = targetPos.y - sy;
       const distance = Math.hypot(dx, dy);
       const head = Math.min(distance, age * 2.7);

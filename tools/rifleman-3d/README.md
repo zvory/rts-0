@@ -17,3 +17,9 @@ The rifleman calibration includes its 1.15 sprite multiplier. Removing that boos
 puts the Panzerfaust at about 20.43 world pixels per metre throughout the run,
 windup, launch and return to rifle fire. The projected muzzle uses the same scale.
 The existing directional sprites still supply trench poses and shadow silhouettes.
+
+## Standing machine gunner candidate
+
+The same opt-in Lab flags also render the [machine gunner](../../client/assets/experiments/rifleman-live-3d/machine-gunner-animated.glb) in the open. Rebuild and verify from the repository root with `(cd tools/rifleman-3d && npm ci && node build.mjs --gunner && node check-gunner.mjs)`. The [earlier human model](../../client/assets/rigs/machine-gunner-human-v1/README.md) supplied the proportions, equipment and uniform reference. The geometry in gunner.mjs adapts that design to the animated rifleman rig and adds a folding tripod and cradle. The gunner is 6% taller with a wider chest and heavier arms.
+
+Setup and pack-up sample the same one-second clip in opposite directions. The operator changes from a two-handed carry to the cradle handles. The shoot clip uses the weapon recoil phase to slide half the exposed barrel length into the receiver and return it. The cradle rocks slightly with the hands, followed by a smaller shoulder movement. Shoes and tripod pads stay planted. The checks sample grip registration, elbow angles, mounted recoil travel and the planted feet and pads. Shadow volumes are approximate. The directional trench art remains in use inside trenches. Normal matches are unchanged.

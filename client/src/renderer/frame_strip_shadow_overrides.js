@@ -22,6 +22,23 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
     const liveEntry = liveFrameStripEntryFor(renderer, liveFrameStripKeyForEntity(entity));
     if (!override && !liveEntry && !experimentalVehicle && !renderer._experimentalRiflemanFrameStrip?.(entity) && !renderer._experimentalMortarFrameStrip?.(entity) && !renderer._experimentalAntiTankFrameStrip?.(entity)) continue;
     const context = renderer._rigRenderContextFor(entity, colorByOwner, state);
+    if (renderer._rifleman3dExperiment && renderer._experimentalGraphicsEnabled &&
+        entity.kind === KIND.MACHINE_GUNNER && !context.occupiedTrench) {
+      const progress = context.setupVisual.frameProgress;
+      const volumes = [
+        { center: [0, 0, 14], size: [10, 13, 28], yaw: 0, pitch: 0 },
+        { center: [2, 0, 32], size: [8, 8, 9], yaw: 0, pitch: 0 },
+      ];
+      if (progress > 0) {
+        volumes.push({ center: [17, 0, 26], size: [30 * progress, 4, 4], yaw: 0, pitch: 0 });
+        for (const side of [-1, 0, 1]) {
+          volumes.push({ center: [side ? 11 : 22, side * 6, 13], size: [2, 2, 26 * progress], yaw: 0, pitch: 0 });
+        }
+      }
+      result.set(entity.id, { volumes, groundOffsetY: infantryGroundAnchor(entity, context).y - entity.y,
+        facing: (progress ? entity.weaponFacing : entity.facing) ?? entity.facing ?? 0 });
+      continue;
+    }
     // Routing can change during launcher recovery before the body updates its
     // cached context. Select the same strip as the body using this frame's recoil.
     if (entity.kind !== KIND.BOW_NOVICE

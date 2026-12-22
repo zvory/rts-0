@@ -28,7 +28,9 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
     return renderer._panzerfaust3dExperiment.render(renderer, entity, options);
   }
   if (renderer._rifleman3dExperiment && renderer._experimentalGraphicsEnabled
-      && entity.kind === KIND.RIFLEMAN && !entity.panzerfaustLoaded && !options.silhouetteShadow) {
+      && !options.silhouetteShadow
+      && ((entity.kind === KIND.RIFLEMAN && !entity.panzerfaustLoaded)
+        || (entity.kind === KIND.MACHINE_GUNNER && !options.renderContext?.occupiedTrench))) {
     return renderer._rifleman3dExperiment.render(renderer, entity, options);
   }
   const pool = renderer._liveRigPools?.[options.poolName];
