@@ -67,6 +67,8 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
   });
   const nodes = [...parts.map(item => item.node), ...shoes, muzzle];
   if (kit) nodes.push(kit.tip);
+  const cradle = gunner && human.getObjectByName("Cradle");
+  if (cradle) nodes.push(cradle);
   const stride = nodes.length * 16;
   let rows = 0;
   for (const action of actions.values()) {
@@ -101,6 +103,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
   const body = { matrix: human.matrix };
   const tripod = { matrix: new T.Matrix4() };
   const legs = { matrix: human.matrix };
+  const pivot = new T.Vector3(), offset = new T.Vector3();
   let turning, visible;
   function transform(mask) {
     if (turning && mask === TRIPOD) return tripod;
@@ -113,6 +116,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
     const e = local.elements;
     for (let k = 0; k < 16; k++) e[k] = data[j+k] + weight * (data[j+k+stride] - data[j+k]);
     node.matrixWorld.multiplyMatrices(matrix, local);
+    return local;
   }
   const batches = {};
   const shadowRig = { parts, texture, stride };
@@ -135,8 +139,17 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
         legs.row = turn.shift ? plantedRow + first : body.row;
         legs.weight = turn.shift ? turn.shift - first : body.weight;
       }
-      for (let n = parts.length; n < nodes.length; ++n)
-        project(nodes[n], n, n < parts.length + shoes.length ? LEGS : BODY);
+      for (let n = parts.length; n < nodes.length; ++n) {
+        const node = nodes[n];
+        const model = project(node, n, n < parts.length + shoes.length ? LEGS : BODY);
+        if (turn && node === cradle && action === actions.get("setup")) {
+          // The folding cradle moves off the yaw axis. Rotate the supports
+          // around that joint so they stay attached to the carried gun.
+          pivot.setFromMatrixPosition(model).applyMatrix4(tripod.matrix);
+          offset.setFromMatrixPosition(node.matrixWorld).sub(pivot);
+          tripod.matrix.setPosition(offset);
+        }
+      }
     },
     push(atlas, kind, entrenched, shadow, dx, dz) {
       const list = batches[entrenched] ??= compile(atlas, kind, parts, texture, entrenched);

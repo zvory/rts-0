@@ -10,7 +10,7 @@ export function gunnerTurn(T, instance, yaw, progress, now) {
     instance.tripod = null;
     return null;
   }
-  const state = instance.tripod ??= { planted: yaw, previous: yaw, travel: 0, lastTurn: now };
+  const state = instance.tripod ??= { relative: 0, previous: yaw, travel: 0, lastTurn: now };
   const delta = yaw - state.previous;
   const arc = Math.atan2(Math.sin(delta), Math.cos(delta));
   state.previous = yaw;
@@ -20,8 +20,11 @@ export function gunnerTurn(T, instance, yaw, progress, now) {
   }
   // Recover the carry heading only after the pads lift clear of the ground.
   const planted = T.MathUtils.smoothstep(progress, 0.5, 0.88);
-  const relative = state.planted - yaw;
-  state.yaw = yaw + planted * Math.atan2(Math.sin(relative), Math.cos(relative));
+  // Choose the short way back while planted, then keep that arc through
+  // teardown even if the gun crosses the opposite heading mid-fold.
+  state.relative -= arc;
+  if (planted === 1) state.relative = Math.atan2(Math.sin(state.relative), Math.cos(state.relative));
+  state.yaw = yaw + planted * state.relative;
   const settle = 1 - T.MathUtils.smoothstep(now - state.lastTurn, 40, 180);
   state.shift = Math.sin(6 * state.travel) * settle * T.MathUtils.smoothstep(progress, .86, 1);
   return state;

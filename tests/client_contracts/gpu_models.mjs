@@ -318,6 +318,31 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
     assert.ok(gunnerTurn(T, instance, Math.PI * 2, 1, 4000).shift === 0);
     assert.equal(gunnerTurn(T, instance, 1, 0, 4100), null);
     assert.equal(gunnerTurn(T, instance, 1, 1, 4200).yaw, 1);
+
+    // Fold after tracking across the opposite heading. The cradle must
+    // follow the gun even while the tripod still has a different yaw.
+    const setup = baked.actions.get("setup");
+    const cradle = human.getObjectByName("Cradle");
+    const mount = pads[3];
+    const joint = new T.Matrix4();
+    for (let node = mount; node !== cradle; node = node.parent) joint.premultiply(node.matrix);
+    joint.invert();
+    let previous;
+    for (let i = 0; i <= 40; i++) {
+      const t = .89 - i * .01;
+      const yaw = 1 + Math.PI + (i - 20) * .001;
+      human.rotation.y = yaw;
+      const turn = gunnerTurn(T, instance, yaw, t, 4300 + i * 16);
+      baked.pose(setup, t, false, false, true, turn);
+      atlas.push(human, kind, instance);
+      const center = new T.Vector3().setFromMatrixPosition(mount.matrixWorld.clone().multiply(joint));
+      assert.ok(center.distanceTo(new T.Vector3().setFromMatrixPosition(cradle.matrixWorld)) < 1e-5,
+        "folding tripod stays attached at the cradle");
+      const pad = new T.Vector3().setFromMatrixPosition(pads[0].matrixWorld);
+      if (previous) assert.ok(pad.distanceTo(previous) < .15, "teardown keeps a continuous turn");
+      previous = pad;
+      atlas.resetPage();
+    }
   }
   checkOutlineReuse(atlas, human, kind);
   const [rig, group] = [...layer.modelBatches.rigs][0];
