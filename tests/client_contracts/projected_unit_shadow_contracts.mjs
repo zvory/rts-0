@@ -297,4 +297,14 @@ assert.equal(layer.hasShadowFor(entities[0].id), false, "failed uploads retain n
   assert.ok(data[6] < data[14]);
   assert.equal(data[5], 0);
   assert.equal(data[13], 0);
+  assert.equal(data[4], 1.75);
+
+  const viewport = { impacts: [{ x: 10, y: 20, createdAt: 0, radiusTiles: 2 }], now: 0 };
+  const empty = { unitGeometry: { attributes: { aInstanceOrigin: source.attributes.aGround }, instanceCount: 0 } };
+  projection.draw(empty, { viewport });
+  assert.equal(projection.lights[0].alpha, 0.55);
+  assert.equal(projection.lights[0].radius2, 114 ** 2);
+  viewport.now = 245;
+  projection.draw(empty, { viewport });
+  assert.equal(projection.lights.length, 0);
 }

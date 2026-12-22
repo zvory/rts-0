@@ -197,8 +197,9 @@ Only vehicle self-shading uses the atlas shadow map, limited to displacement per
 unit height of at most 1.05 on each axis to prevent shadows crossing tiles.
 Sprite fallbacks retain their existing shadow volumes.
 
-In the flash shadow prototype, compact impacts project nearby casters away from
-the two strongest local flashes. A separate camera-sized mask shares mesh buffers
+With detailed shadows enabled, compact impacts project nearby casters away from
+the two strongest local flashes. Flash shadows peak at 55% opacity and fade over
+245 ms. Their reach scales with impact radius. A separate camera-sized mask shares mesh buffers
 and palette rows with the sunlight pass. Projection assumes locally flat ground.
 Overlapping triangles write coverage once and the terrain shader composites the
 result over sunlight. This effect uses visible impact feedback only and never

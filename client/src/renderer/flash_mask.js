@@ -1,6 +1,9 @@
 // Reuse the sun pass's static mesh buffers and pose palettes. Only nearby
 // instances are submitted, with the original palette row in aFlash.w.
-const BOOSTED = true;
+const PEAK_OPACITY = 0.55;
+const FADE_MS = 245;
+const BASE_RADIUS = 114;
+const LENGTH_PER_HEIGHT = 1.75;
 
 export class FlashMask {
   constructor(P, shader) {
@@ -54,7 +57,7 @@ export class FlashMask {
       // Opaque mask writes prevent overlapping triangles darkening the body.
       for (let k = second ? 1 : 0; k >= 0; k--) {
         const light = k ? second : first;
-        const scale = (BOOSTED ? 3.1 : 1.75) / Math.hypot(x - light.x, y - light.y);
+        const scale = LENGTH_PER_HEIGHT / Math.hypot(x - light.x, y - light.y);
         let out = batch.buffer.data;
         if (offset === out.length) {
           out = new Float32Array(offset * 2);
@@ -79,11 +82,11 @@ export class FlashMask {
   draw(layer, { viewport, mask }) {
     this.lights = [];
     for (const impact of viewport.impacts) {
-      const t = (viewport.now - impact.createdAt) / (BOOSTED ? 335 : 245);
+      const t = (viewport.now - impact.createdAt) / FADE_MS;
       if (t < 0 || t >= 1) continue;
-      const radius = (BOOSTED ? 150 : 114) * Math.max(0.55, impact.radiusTiles / 2);
+      const radius = BASE_RADIUS * Math.max(0.55, impact.radiusTiles / 2);
       this.lights.push({ x: impact.x, y: impact.y, radius2: radius ** 2,
-        alpha: (BOOSTED ? 0.94 : 0.55) * (1 - t) });
+        alpha: PEAK_OPACITY * (1 - t) });
     }
     if (!this.lights.length) return;
     this.active = false;
