@@ -90,6 +90,19 @@ try {
   atlas.flush();
   assert.deepEqual(scene.children.filter(mesh => mesh.visible).map(mesh => mesh.material.userData.entrenched),
     [false, false, true, true], "mixed poses use separate clipping shaders");
+  const poses = [];
+  const shadow = { layer: { addModelPart(geometry, m) { poses.push([m[12], m[13], m[14]]); } } };
+  body.castShadow = tracks.castShadow = true;
+  flash.visible = true;
+  body.position.set(1, 2, 3);
+  tracks.setMatrixAt(1, new T.Matrix4().makeTranslation(4, 5, 6));
+  atlas.push(root, "posed", units[0], false, shadow);
+  body.position.x = 7;
+  tracks.visible = false;
+  atlas.push(root, "posed", units[1], false, shadow);
+  assert.deepEqual(poses, [[1,2,3], [0,0,0], [4,5,6], [0,0,0], [7,2,3]],
+    "only visible casters use the current pose before tile offsets, including nested instances");
+  atlas.flush();
   atlas.destroy();
   assert.equal(scene.children.length, 0);
   assert.ok(sheets.every(sheet => sheet.destroyed));
@@ -112,13 +125,12 @@ for (const sun of [classic, low, { azimuthDegrees: 180, elevationDegrees: 89 }, 
   assert.ok(Math.abs(-x / y + Math.sin(azimuth) * length) < 1e-9);
   assert.ok(Math.abs(-z / y * Math.sin(MODEL_CAMERA_ELEVATION) - Math.cos(azimuth) * length) < 1e-9);
   assert.equal(atlasShadow, sun !== low);
-  const renderer = { _map: { sun }, _experimentalGraphicsEnabled: true, _kjExperiment: { supports: () => true } };
-  const entities = ["tank", "rocket_launcher", "scout_car", "worker", "scout_plane"].map(kind => ({ kind, id: kind }));
+  const renderer = { _map: { sun }, _experimentalGraphicsEnabled: true, _kjExperiment: { supports: kind => !["rifleman", "machine_gunner", "panzerfaust"].includes(kind) },
+    _rifleman3dExperiment: {}, _panzerfaust3dExperiment: {} };
+  const entities = ["rifleman", "machine_gunner", "panzerfaust", "tank", "rocket_launcher", "scout_car", "worker", "scout_plane"].map(kind => ({ kind, id: kind }));
   const overrides = frameStripShadowOverrides(renderer, entities, new Map());
   for (const { id } of entities) {
-    if (atlasShadow) assert.deepEqual(overrides.get(id)?.volumes, [], id + " suppresses duplicate shadows");
-    else if (id === "worker" || id === "scout_plane") assert.ok(overrides.get(id)?.volumes.length > 0);
-    else assert.ok(!overrides.has(id), id + " uses its normal world projection");
+    assert.deepEqual(overrides.get(id), { volumes: [], model: true }, id + " uses mesh shadows at every elevation");
   }
 }
 

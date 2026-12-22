@@ -20,19 +20,19 @@ import { rigContainerScale } from "./animation.js";
 import { applyWorldYDepth } from "../world_y_depth.js";
 import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGroundAnchor, infantryTrenchFrameTuning, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
 
+export function infantryModelFor(renderer, entity) {
+  if (!renderer._experimentalGraphicsEnabled) return null;
+  if (entity.kind === KIND.PANZERFAUST || (entity.kind === KIND.RIFLEMAN && entity.panzerfaustLoaded))
+    return renderer._panzerfaust3dExperiment;
+  if (entity.kind === KIND.RIFLEMAN || entity.kind === KIND.MACHINE_GUNNER)
+    return renderer._rifleman3dExperiment;
+  return null;
+}
+
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
   if (!strip || !texture || !options.poolName || !options.layerName) return null;
-  if (renderer._panzerfaust3dExperiment && renderer._experimentalGraphicsEnabled
-      && (entity.kind === KIND.PANZERFAUST || (entity.kind === KIND.RIFLEMAN && entity.panzerfaustLoaded))
-      && !options.silhouetteShadow) {
-    return renderer._panzerfaust3dExperiment.render(renderer, entity, options);
-  }
-  if (renderer._rifleman3dExperiment && renderer._experimentalGraphicsEnabled
-      && !options.silhouetteShadow
-      && ((entity.kind === KIND.RIFLEMAN && !entity.panzerfaustLoaded)
-        || entity.kind === KIND.MACHINE_GUNNER)) {
-    return renderer._rifleman3dExperiment.render(renderer, entity, options);
-  }
+  const model = !options.silhouetteShadow && infantryModelFor(renderer, entity);
+  if (model) return model.render(renderer, entity, options);
   const pool = renderer._liveRigPools?.[options.poolName];
   if (!pool) return null;
   const renderContext = options.renderContext || {};

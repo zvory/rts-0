@@ -199,6 +199,13 @@ assert.equal(layer.hasShadowFor(entities[0].id), true);
 assert.equal(layer.hasShadowFor(entities[1].id), false, "concealment-only units do not cast shadows");
 assert.equal(gpuLabels.at(-1), "renderer.unitShadows.mask", "optional GPU diagnostics wrap the exact mask draw");
 
+const modelOverrides = new Map(entities.map(e => [e.id, { model: true, volumes: [] }]));
+layer.update(entities, { ...camera, frameStripShadowOverrides: modelOverrides });
+assert.deepEqual(uploadedShapes, [], "models suppress the previous sprite boxes");
+assert.ok(layer.modelShadow(1, "liveUnitRigs", 16, 16, 1));
+assert.equal(layer.modelShadow(2, "liveUnitRigs", 16, 16, 1), null, "vision-only models cast nothing");
+assert.equal(layer.modelShadow(1, "outline", 16, 16, 1), null, "outline passes do not duplicate shadows");
+
 const prototypePairs = [
   KIND.PANZERFAUST,
   KIND.ANTI_TANK_GUN,

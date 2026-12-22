@@ -18,7 +18,8 @@ export class ModelAtlas {
     this.span = camera.right - camera.left;
     // Keep the page on the XZ ground plane so every model sees the same
     // trench height, sun direction and shadow receiver.
-    this.rowStep = this.span / Math.sin(-camera.rotation.x);
+    this.groundScale = Math.sin(-camera.rotation.x);
+    this.rowStep = this.span / this.groundScale;
     const depth = this.rowStep * this.side + camera.far;
     this.camera.near = -depth;
     this.camera.far = depth;
@@ -31,7 +32,7 @@ export class ModelAtlas {
     this.pageIndex = 0;
   }
 
-  push(root, kind, instance, entrenched = false) {
+  push(root, kind, instance, entrenched = false, shadow = null) {
     if (this.targets.length === this.side ** 2) this.renderPage();
     const index = this.targets.length;
     const middle = (this.side - 1) / 2;
@@ -39,6 +40,7 @@ export class ModelAtlas {
     const dz = (Math.floor(index / this.side) - middle) * this.rowStep;
     this.targets.push(instance);
     root.updateMatrixWorld(true);
+    if (shadow) shadow.groundScale = this.groundScale;
     // Each builder has a stable mesh order, including hidden rounds and
     // flashes. Snapshot transforms and paint before the next infantry pose.
     let part = 0;
@@ -59,6 +61,8 @@ export class ModelAtlas {
           mesh.getMatrixAt(i, this.inner);
           m.multiply(this.inner);
         }
+        // Capture before atlas packing, while the animated part is still in model space.
+        if (shadow && batch.castShadow) shadow.layer.addModelPart(batch.geometry, m.elements, shadow);
         m.elements[12] += dx;
         m.elements[14] += dz;
         batch.setColorAt(batch.count, mesh.material.color);
