@@ -1513,6 +1513,20 @@ movement do not affect owner-independent topology. Spatial indexes continue to r
 boundary. This preserves the named phase semantics without repeating the two full-map
 clearance-field builds after unit-only movement.
 
+`EntityStore` derives its ascending ID list once per membership change. Insert and remove
+invalidate it immediately. The list is absent from checkpoints and serialization. Read-only
+iteration borrows that order and mutating passes take an ID snapshot. Collision uses the
+pre-collision index for its first pass. Later passes rebuild a scratch grid in the same ID
+order for non-ghost units only, clearing just the occupied cells and reading positions after
+the previous pass. Extractor placement rejects distant or reserved nodes before computing
+building footprints and shares those footprints only within one target search.
+
+Player and selected observer snapshots use the actionable sight union for entity projection.
+For terrain presentation they recheck only firing-reveal tiles against each source's ordinary
+sight. Exploration accumulates the ordinary spans without clearing prior exploration.
+An omniscient replay observer can request the full event union. Selected perspectives still
+receive the union scoped to their players, even when sharing a room with that observer.
+
 `PathGraph` is the longer-lived pathing projection inside `DerivedState.pathing`. Its authored-map
 content key is computed when the room/map owner is created and covers dimensions, row-major
 terrain/roads, elevation, doodads/trees, no-vehicle tiles, slow-movement tiles, and the remaining
@@ -1598,7 +1612,11 @@ Each occupancy snapshot lazily stores one connectivity grid per requested unit k
 and rally requests share these grids for the lifetime of the snapshot. Cardinal steps suffice for
 connectivity because a legal diagonal already has both side tiles open. Static movement checks
 use zero clearance for the unit's movement body to detect terrain and occupancy blockers. Path
-and formation checks also apply the unit's terrain rules.
+and formation checks also apply the unit's terrain rules. For each stored pose along a sweep,
+a padded bounding circle smaller than a tile can bypass exact static checks when the center tile
+and all eight neighbors are clear. Vehicles also require the surrounding five-by-five area to be
+free of tree centers and the padded radius plus trunk radius to fit within two tiles. Other poses
+use the full body tests. The sweep samples and dynamic contact checks stay unchanged.
 
 `FormationMove` accepts a bounded, sanitized world-space polyline and assigns deterministic slots
 by arc length. A stroke with enough length uses a single rank across the complete stroke; a shorter

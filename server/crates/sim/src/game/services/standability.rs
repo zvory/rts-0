@@ -93,6 +93,11 @@ pub(crate) fn unit_static_standable_with_radius(
             circle.radius = radius;
         }
     }
+    occ.body_definitely_clear(x, y, movement_body_class(kind), body.bounding_radius())
+        || body_standable_exact(map, occ, kind, body)
+}
+
+fn body_standable_exact(map: &Map, occ: &Occupancy, kind: EntityKind, body: UnitBody) -> bool {
     if !unit_body_inside_world(map, body) {
         return false;
     }
@@ -1165,6 +1170,8 @@ mod tests {
             to,
         ));
     }
+
+    mod clearance;
 
     fn flat_map(size: u32) -> Map {
         Map {

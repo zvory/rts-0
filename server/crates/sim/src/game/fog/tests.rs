@@ -625,3 +625,41 @@ fn rooftop_observation_post_sees_through_buildings_but_respects_terrain_and_smok
         "buildings still do not block sight"
     );
 }
+
+#[test]
+fn sparse_firing_reveals_preserve_ally_sight_and_prior_exploration() {
+    let mut fog = Fog::new(7, 1);
+    fog.grids.insert(1, vec![true; 7]);
+    fog.grids
+        .insert(2, vec![false, true, true, false, false, false, false]);
+    fog.explored_grids
+        .insert(1, vec![false, false, true, false, false, false, false]);
+    for (player, entity, tile) in [
+        (1, 1, 0),
+        (1, 2, 1),
+        (1, 3, 2),
+        (2, 4, 2),
+        (1, 5, 6),
+        (1, 6, 6),
+    ] {
+        fog.firing_reveal_visibility
+            .entry(player)
+            .or_default()
+            .insert(
+                entity,
+                FiringRevealVisibility {
+                    episode_started_at_tick: 1,
+                    reveal_only: true,
+                    terrain_reveal_only: true,
+                    revealed_tile: Some(tile),
+                },
+            );
+    }
+    let mut visible = fog.union_for(0, &[1, 2]).visible_tiles_for(0);
+    assert_eq!(visible, vec![1; 7]);
+    fog.mask_firing_reveals(&[1, 2], &mut visible);
+    assert_eq!(visible, vec![0, 1, 0, 1, 1, 1, 0]);
+    fog.accumulate_explored_for_viewers(&[(1, vec![1, 2]), (2, vec![2, 1])]);
+    assert_eq!(fog.explored_tiles_for(1), vec![0, 1, 1, 1, 1, 1, 0]);
+    assert_eq!(fog.explored_tiles_for(2), visible);
+}

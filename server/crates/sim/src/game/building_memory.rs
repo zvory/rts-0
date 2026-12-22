@@ -74,6 +74,9 @@ impl BuildingMemory {
         for &player_id in player_ids {
             self.remove_ineligible_or_scouted_destroyed(player_id, entities, fog, teams, tick);
             for entity in entities.iter() {
+                if !entity.is_building() {
+                    continue;
+                }
                 let map_authored = self
                     .entries
                     .get(&(player_id, entity.id))
