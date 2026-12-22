@@ -93,9 +93,7 @@ pub(in crate::game) fn plan_spawn(
     }
     sites.sort_unstable();
     let (site, kind) = if let Some(r) = pending {
-        if r.kind.dao().is_none() {
-            return None;
-        }
+        r.kind.dao()?;
         (sites[0], r.kind)
     } else {
         let kinds = [
