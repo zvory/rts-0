@@ -59,12 +59,15 @@ assert(
   sync.observeSnapshot(3, {
     afterRevision: 1,
     decals: [inlineDecal(20), inlineDecal(21)],
-  }, [{ e: "death", kind: KIND.RIFLEMAN, x: 53, y: 48 }]);
+  }, [{ e: "death", id: 929, kind: KIND.RIFLEMAN, x: 53, y: 48 }]);
   assert(buffer.authoritativeRevision === 3 && buffer.pendingCount === 2,
     "an overlapping covered range advances and queues only the newly learned row");
   assert(buffer.peekPending().find((decal) => decal.id === 21)?.animateInfantryDeath === true,
     "new deaths on later inline snapshots retain transient presentation eligibility");
 
+  assert(buffer.peekPending().find(d => d.id === 21).deathEntityId === 929
+    && !("deathEntityId" in buffer.authoritativeDecals.get(21)),
+    "the visible event ID only accompanies transient delivery, never durable repair");
   sync.observeSnapshot(70, { afterRevision: 6, decals: [inlineDecal(22)] });
   assert(buffer.authoritativeRevision === 3 && buffer.pendingCount === 3,
     "a forward gap presents entitled recent rows without claiming missing cache coverage");
@@ -349,6 +352,14 @@ assert(
     ]) === 1 && corpseLayer._corpseSprites.length === 3
       && corpseLayer.texture.sourceUpdateCount === 1,
     "historical authored infantry records are consumed without resurrecting corpse sprites");
+    const animated = [];
+    corpseLayer.falls = { start: d => animated.push(d.deathEntityId), reset() {} };
+    const mark = { id: 55, decalClass: "infantry", kind: KIND.RIFLEMAN, x: 32, y: 32, deathEntityId: 929 };
+    assert(corpseLayer.stampBatch([
+      { ...mark, animateInfantryDeath: true },
+      { ...mark, id: 56, animateInfantryDeath: false },
+    ]) === 2 && animated.join() === "929" && corpseLayer._corpseSprites.length === 3,
+      "a visible 3D fall replaces its corpse sprite once and historical marks stay silent");
     corpseLayer.updateInfantryCorpseFades(4000);
     assert(corpseLayer._corpseSprites.every(({ sprite }) => sprite.alpha === 0.47),
       "authored infantry deaths fade after their 1.8 second hold interval");

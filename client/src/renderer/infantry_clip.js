@@ -2,7 +2,7 @@ import { supportVertices } from "./model_outline.js";
 
 // Each loaded infantry clip drives every joint. Use Three's own interpolants
 // at the exact requested time, without stopping and rebinding a mixer per unit.
-function sampleClip(root, clip) {
+export function sampleClip(root, clip) {
   const tracks = clip.tracks.map(track => {
     const [name, field] = track.name.split(".");
     const target = root.getObjectByName(name)[field];

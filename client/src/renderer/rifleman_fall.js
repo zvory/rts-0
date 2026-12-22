@@ -1,0 +1,84 @@
+// The live model has rigid segments in model space.
+// Re-sample the last live clip on each frame so no transform accumulates.
+export function fallPose(T, human, ms) {
+  const V = T.Vector3,
+    Q = T.Quaternion;
+  const part = (name) => human.getObjectByName(name);
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  const smooth = (x) => {
+    const u = clamp(x);
+    return u * u * (3 - 2 * u);
+  };
+  const pitch = (a) => new Q().setFromAxisAngle(new V(1, 0, 0), a);
+  const recoil = smooth(ms / 100);
+  const drop = clamp(ms / 330) ** 1.85;
+  const settle = smooth((ms - 270) / 150);
+  const release = smooth((ms - 93) / 330);
+  const lean = 0.19 * recoil + 1.43 * clamp(ms / 390) ** 2 - 0.068 * Math.sin(Math.PI * clamp((ms - 390) / 78));
+  const rotation = pitch(-lean);
+  const origin = part("Coat").position.clone();
+  const hip = origin.clone().lerp(new V(0, 0.192, -0.64), drop);
+  const torso = (p) => p.sub(origin).applyQuaternion(rotation).add(hip);
+  for (const name of ["Coat", "Helmet"]) {
+    const node = part(name);
+    torso(node.position);
+    node.quaternion.premultiply(rotation);
+  }
+  const skirt = part("Skirt");
+  skirt.position.copy(hip);
+  skirt.quaternion.slerp(pitch(-1.68), smooth(ms / 350));
+  part("Helmet").rotateY(-0.43 * settle);
+  // Each long bone runs along its own positive Y axis, from joint to joint.
+  function connect(node, start, end) {
+    const axis = new V(0, 1, 0).applyQuaternion(node.quaternion);
+    const delta = end.clone().sub(start);
+    node.position.copy(start);
+    node.scale.y = delta.length();
+    node.quaternion.premultiply(new Q().setFromUnitVectors(axis, delta.normalize()));
+  }
+  for (const side of ["l", "r"]) {
+    const s = side === "l" ? 1 : -1;
+    const leg = part("leg_" + side),
+      boot = part("boot_" + side),
+      shoe = part("shoe_" + side);
+    const thigh = leg.position.clone().sub(origin).applyQuaternion(rotation).add(hip);
+    const ankle = shoe.position.clone().lerp(new V(0.25 * s, 0.102, s === 1 ? 0.235 : 0.086), settle);
+    const delta = ankle.clone().sub(thigh);
+    const knee = thigh.clone().lerp(ankle, 0.5);
+    const bend = Math.sqrt(Math.max(0, 0.434 ** 2 - delta.lengthSq() / 4));
+    knee.addScaledVector(new V(0.18 * s, delta.z, -delta.y).normalize(), bend);
+    knee.lerp(boot.position, 1 - smooth(ms / 165));
+    connect(leg, thigh, knee);
+    connect(boot, knee, ankle);
+    shoe.position.copy(ankle);
+    shoe.quaternion.premultiply(pitch(-1.25 * settle));
+    const arm = part("arm_" + side),
+      sleeve = part("sleeve_" + side),
+      hand = part("hand_" + side);
+    const shoulder = torso(arm.position.clone());
+    const upper = sleeve.position.clone().sub(arm.position).applyQuaternion(rotation);
+    const lower = hand.position.clone().sub(sleeve.position).applyQuaternion(rotation);
+    function swing(link, target) {
+      const length = link.length();
+      const arc = new Q().setFromUnitVectors(link.clone().normalize(), target.normalize());
+      return link.applyQuaternion(new Q().slerp(arc, release)).setLength(length);
+    }
+    const elbow = shoulder.clone().add(swing(upper, new V(0.18 * s, -0.105, 0.29)));
+    const wrist = elbow.clone().add(swing(lower, new V(0.25 * s, -0.015, s === 1 ? 0.27 : -0.16)));
+    connect(arm, shoulder, elbow);
+    connect(sleeve, elbow, wrist);
+    hand.position.copy(wrist);
+    hand.quaternion.premultiply(rotation);
+  }
+  const rifle = part("Rifle");
+  const free = clamp((ms - 105) / 340);
+  const carried = pitch(-Math.min(lean, 0.3));
+  rifle.position.sub(origin).applyQuaternion(carried).add(hip.clone().lerp(origin, free));
+  rifle.position.x += (-0.8 - rifle.position.x) * free;
+  rifle.position.z += (-0.46 - rifle.position.z) * free;
+  rifle.position.y += (0.064 - rifle.position.y) * free ** 2 + 0.049 * Math.sin(Math.PI * clamp((ms - 445) / 64));
+  rifle.quaternion
+    .premultiply(carried)
+    .slerp(new Q().setFromEuler(new T.Euler(1.48, -1.48, 0, "YXZ")), smooth(free));
+  part("MuzzleFire").visible = false;
+}

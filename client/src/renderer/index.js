@@ -246,6 +246,11 @@ export class Renderer {
     this._groundDecals = new GroundDecalLayer({
       layer: this.layers.decals,
       corpseLayer: this.layers.corpses,
+      falls: {
+        start: (decal) => this._experimentalGraphicsEnabled
+          && this._rifleman3dExperiment?.beginFall(this, decal, this.visualNow()),
+        reset: () => this._rifleman3dExperiment?.resetFalls(),
+      },
       pixi: PIXI,
       recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
     });
@@ -789,6 +794,7 @@ export class Renderer {
         }
       }
     });
+    this._drawSafely("riflemanFalls", () => this._rifleman3dExperiment?.drawFalls(this, this.visualNow()));
     this._drawSafely("modelShadows", () => this._projectedUnitShadows?.flushModelShadows());
     time("renderer.forestUnitOutlines", () => {
       this._drawSafely(
