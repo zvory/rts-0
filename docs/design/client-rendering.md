@@ -222,7 +222,8 @@ shots, damage, projectiles, windup and deployment clocks remain authoritative.
 
 Experimental Graphics uses three model-rendered trench sprites on grass and sand. The
 authoritative trench center and diameter register both layers, and the trench ID chooses the
-shape. The model sources and packing command are recorded with the
+shape. Both layers render at 75% scale around the trench center. This leaves unit size and
+trench occupation unchanged. The model sources and packing command are recorded with the
 [atlas provenance](../../client/assets/entrenchments/model-earthworks-v1.json). The base sits in the ground layer. The front rim and a soft cavity shadow draw just
 ahead of the occupant in the world-Y-sorted unit layer. Selected unit headings use a lower
 cavity shadow so it covers less of the pose. The procedural trench handles the
