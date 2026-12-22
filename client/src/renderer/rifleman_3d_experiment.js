@@ -1,3 +1,4 @@
+import { gunnerDeploymentAnchor, prepareGunnerDeployment } from "./gunner_deployment.js";
 import { bakeClips } from "./infantry_clip.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
@@ -55,7 +56,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     render(renderer, entity, options) {
       lighting.sync(renderer._map?.sun);
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
-      const { human, kit, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
+      const { human, kit, actions, paint, shoes, packedSoles, muzzle } = models[gunner ? 1 : 0];
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
       if (!instances.has(instance)) {
@@ -99,7 +100,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const t = heldGun ? (burst ? context.recoilPhase : 0) : mounted
         ? burst
           ? context.recoilPhase
-          : context.setupVisual.frameProgress
+          : context.setupVisual.frameProgress ?? context.setupVisual.prongFactor
         : aiming
           ? Math.min(0.94, Math.max(instance.raised ? 0.305 : 0, age))
           : (now / 1000 + entity.id * 0.283) % action.duration;
@@ -109,7 +110,9 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         windup ? progress : launch ? release : t,
         windup || launch || entity.panzerfaustLoaded === true, launch,
         windup ? progress === 0 : launch ? release >= 1 : true);
-      const anchor = infantryGroundAnchor(entity, context);
+      const stepping = mounted && !entrenched;
+      const anchor = stepping ? gunnerDeploymentAnchor(THREE, entity, context, burst ? 1 : t)
+        : infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
       instance.container.rotation = 0;
       instance.container.scale.set(rigContainerScale(context));
@@ -120,16 +123,21 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       if (entrenched) instance.container.zIndex += 0.002;
       // Register the stance to the selection oval, retaining the jog's vertical bounce.
       let bottom = -Infinity;
-      for (const shoe of shoes) {
+      if (stepping) {
+        for (const point of packedSoles) {
+          sole.copy(point).applyMatrix4(human.matrix).project(camera);
+          bottom = Math.max(bottom, (1 - sole.y) / 2);
+        }
+      } else for (const shoe of shoes) {
         for (const z of [-0.106, 0.21]) {
           sole.set(0, -0.082, z).applyMatrix4(shoe.matrixWorld).project(camera);
           bottom = Math.max(bottom, (1 - sole.y) / 2);
         }
       }
-      const base = entrenched ? trenchBase : moving ? (1 - ground.y) / 2 + 0.057 : bottom;
+      const groundBase = entrenched ? trenchBase : (1 - ground.y) / 2;
+      const base = entrenched ? trenchBase : moving ? groundBase + 0.057 : THREE.MathUtils.lerp(bottom, groundBase, anchor.weight ?? 0);
       instance.sprite.anchor.set(0.5, base);
       const scale = INFANTRY_MODEL_WORLD_PX_PER_METER * instance.container.scale.x;
-      const groundBase = entrenched ? trenchBase : (1 - ground.y) / 2;
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         anchor.x, anchor.y + (groundBase - base) * span * scale, scale, entrenched ? soilY : 0);
       // Hold the body steady through stride and idle loops. Track large
@@ -200,8 +208,16 @@ async function loadModel(name, panzerfaust = false) {
   const muzzle = human.getObjectByName("MuzzleFire");
   const shoes = ["shoe_l", "shoe_r"].map((id) => human.getObjectByName(id));
   if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
+  if (gunner) prepareGunnerDeployment(THREE, human, gltf.animations);
   human.baked = bakeClips(THREE, human, gltf.animations, shoes, muzzle, kit, gunner);
+  const packedSoles = [];
+  if (gunner) {
+    human.baked.pose(human.baked.actions.get("setup"), 0);
+    for (const shoe of shoes) for (const z of [-0.106, 0.21])
+      packedSoles.push(new THREE.Vector3(0, -0.082, z).applyMatrix4(shoe.matrixWorld));
+  }
   return {
+    packedSoles,
     human,
     kit,
     resources,

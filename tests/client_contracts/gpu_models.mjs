@@ -7,6 +7,7 @@ import { ModelAtlas } from "../../client/src/renderer/model_atlas.js";
 import { VehicleAtlas } from "../../client/src/renderer/vehicle_atlas.js";
 import { equipPanzerfaust } from "../../client/src/renderer/panzerfaust_model.js";
 import { mergeHuman } from "../../client/src/renderer/merge_infantry.js";
+import { gunnerDeploymentAnchor, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
 import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
 
 import { addRig, rigProject } from "../../client/src/renderer/rig_shadows.js";
@@ -165,7 +166,45 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
   const shoes = ["shoe_l", "shoe_r"].map(n => human.getObjectByName(n));
   const muzzle = human.getObjectByName("MuzzleFire");
   const anchors = [...shoes, muzzle, ...(kit ? [kit.tip] : [])];
+  if (kind === "machine-gunner") {
+    prepareGunnerDeployment(T, human, gltf.animations);
+    const track = (clip, joint) => gltf.animations.find(c => c.name === clip).tracks
+      .find(t => t.name === joint + ".position").createInterpolant();
+    const left = track("setup", "shoe_l"), right = track("setup", "shoe_r");
+    const start = [left, right].map(t => [...t.evaluate(0)]);
+    assert.ok(left.evaluate(.25)[1] > start[0][1] + .08);
+    assert.equal(right.evaluate(.25)[2], start[1][2]);
+    assert.ok(right.evaluate(.62)[1] > start[1][1] + .08);
+    assert.equal(left.evaluate(.62)[2], left.evaluate(1)[2]);
+    for (const [i, foot] of [left, right].entries()) {
+      assert.ok(Math.abs(foot.evaluate(1)[2] - start[i][2] + .78) < 1e-5);
+      assert.deepEqual([...foot.evaluate(0)], start[i]);
+    }
+    for (const clip of ["setup", "shoot"]) {
+      const cradle = track(clip, "Cradle");
+      assert.ok(Math.abs(cradle.evaluate(1)[2]) < .1);
+      if (clip === "shoot") assert.ok(Math.abs(cradle.evaluate(.5)[2]) < .1);
+    }
+  }
   const baked = bakeClips(T, human, gltf.animations, shoes, muzzle, kit, kind === "machine-gunner");
+  if (kind === "machine-gunner") {
+    const entity = { kind: "machine_gunner", setupState: "setting_up", x: 100, y: 200 };
+    const sole = new T.Vector3();
+    for (let heading = 0; heading < 16; heading++) {
+      human.rotation.y = heading * Math.PI / 8;
+      let previous;
+      for (let i = 0; i <= 60; i++) {
+        const t = i / 60;
+        const anchor = gunnerDeploymentAnchor(T, entity, { setupVisual: { frameProgress: t } }, t);
+        baked.pose(baked.actions.get("setup"), t);
+        const foot = sole.setFromMatrixPosition(shoes[0].matrixWorld).multiplyScalar(18.7);
+        foot.z += anchor.y;
+        if (previous) assert.ok(foot.distanceTo(previous) < 2, "no mid-setup jump at heading " + heading);
+        previous = foot.clone();
+        if (i === 60) assert.equal(anchor.y, entity.y);
+      }
+    }
+  }
   bytes += baked.texture.image.data.byteLength;
   const atlas = new ModelAtlas(T, gpu, new T.Scene(), camera, 192, 1.21, mergeGeometries);
   const layer = rigLayer();

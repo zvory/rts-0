@@ -136,6 +136,10 @@ The procedural models scale at the stage origin before shadow and muzzle project
 The three infantry models share about 18.7 world pixels per meter. The Rifleman and
 Panzerfaust use the same body mesh and scale, including after firing the launcher.
 Equipment extending above the helmet does not affect body size.
+The standing 3D Machine Gunner steps back one foot at a time during setup.
+His anchor blends from the packed soles to the tripod center before the pads
+land. Firing holds that pivot and teardown reverses the step. Only the fallback
+sprite uses the midpoint switch to prone registration.
 Standing Sword Disciples and Bow Novices match the Rifleman from sole to crown.
 Wind, Magic and War Adepts stand approximately 25%, 35% and 50% taller respectively.
 Each Cultivator tracks its own distance in model units so planted feet follow movement
