@@ -117,9 +117,10 @@ world size nor muzzle projection.
 Model sizes are calibrated against the displayed east-facing sprites at equal zoom.
 Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,
 rocket truck and cars use extra scale for readability alongside standing infantry.
-The Rifleman sets the infantry reference at 21.5 world pixels per meter. The nine procedural
-models scale at the stage origin before shadow and muzzle projection. Infantry apply
-their individual sprite tuning even when sharing a renderer.
+The nine procedural models scale at the stage origin before shadow and muzzle projection.
+The three infantry models share about 18.7 world pixels per meter. The Rifleman and
+Panzerfaust use the same body mesh and scale, including after firing the launcher.
+Equipment extending above the helmet does not affect body size.
 
 The Lab uses one orthographic 55-degree Three scene and separate Pixi textures per visible
 instance. This is intended for small scenes. Each instance owns its projected shadow and

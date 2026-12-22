@@ -1,6 +1,6 @@
 import { modelViewport, renderModel } from "./lab_model_render.js";
 import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
-import { infantryModelWorldScale } from "./rigs/infantry_visual_scale.js";
+import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "./rigs/infantry_visual_scale.js";
 import { equipPanzerfaust } from "./panzerfaust_model.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { GLTFLoader } from "/assets/experiments/rifleman-live-3d/three/loaders/GLTFLoader.js";
@@ -12,6 +12,7 @@ import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 const SIZE = 384,
   PPM = 90;
+const worldScale = INFANTRY_MODEL_WORLD_PX_PER_METER / PPM;
 // A shared, depth-tested Three renderer draws the animated model every submitted
 // frame. Pixi composites each live canvas in its existing fog/depth layer. This is an
 // intentionally small-scene experiment, not an army-scale rendering architecture.
@@ -55,7 +56,6 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   const tip = new THREE.Vector3();
   return {
     render(renderer, entity, options) {
-      const worldScale = infantryModelWorldScale(panzerfaust ? KIND.PANZERFAUST : entity.kind) / PPM;
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
       const { human, kit, mixer, actions, paint, shoes, muzzle } = models[gunner ? 1 : 0];
       for (const model of models) model.human.visible = model.human === human;
@@ -139,7 +139,6 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         }
       }
       const base = entrenched ? trenchBase : moving ? (1 - ground.y) / 2 + 0.057 : bottom;
-      instance.sprite.scale.set(worldScale);
       instance.sprite.anchor.set(0.5, base);
       (kit && (windup || launch) ? kit.tip : muzzle).getWorldPosition(tip).project(camera);
       const unit = SIZE * worldScale * instance.container.scale.x;
@@ -164,6 +163,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     texture.source.scaleMode = "nearest";
     const container = new PIXI.Container();
     const sprite = new PIXI.Sprite(texture);
+    sprite.scale.set(worldScale);
     // Directional shadow supplied by the game.
     container.addChild(sprite);
     const instance = {
