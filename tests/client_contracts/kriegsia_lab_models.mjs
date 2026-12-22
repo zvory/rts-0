@@ -64,3 +64,23 @@ assert.equal(launch(18, 0).fire, 0);
 assert.equal(launch(17, 10).fire, 1);
 assert.equal(launch(18, 900).fire, 0);
 console.log("Kriegsia Lab weapon motion contracts passed");
+
+const { ensureUnitModels } = await import("../../client/src/renderer/unit_model_loader.js");
+const { readExperimentalGraphicsEnabled } = await import("../../client/src/experimental_graphics_settings.js");
+const calls = [];
+const vehicles = async () => ({ createKjExperiment: () => calls.push("vehicles") });
+const infantry = async () => ({
+  createRifleman3dExperiment: async launcher => calls.push(launcher ? "launcher" : "infantry"),
+});
+const load = (renderer, surface = "match", query = "") =>
+  ensureUnitModels(renderer, surface, new URLSearchParams(query), vehicles, infantry);
+const ordinary = { _experimentalGraphicsEnabled: readExperimentalGraphicsEnabled(null) };
+await load(ordinary, "mapEditor");
+await load({ _experimentalGraphicsEnabled: false });
+assert.deepEqual(calls, []);
+await load(ordinary);
+await load(ordinary);
+assert.deepEqual(calls, ["vehicles", "infantry", "launcher"], "default match loads all models once");
+await load({ _experimentalGraphicsEnabled: true }, "match", "kj3d=0");
+await load({ _experimentalGraphicsEnabled: true }, "match", "rifleman3d=0");
+assert.deepEqual(calls.slice(3), ["infantry", "launcher", "vehicles"], "Lab families can be isolated");

@@ -49,8 +49,8 @@ export class PixiWorkerPresentationAdapter {
       const workerUrl = new URL("./pixi_render_worker.js", import.meta.url);
       if (globalThis.location?.pathname === "/lab") {
         const params = new URLSearchParams(globalThis.location.search);
-        if (params.get("rtsRifleman3d") === "1") workerUrl.searchParams.set("rifleman3d", "1");
-        if (params.get("rtsKj3d") === "1") workerUrl.searchParams.set("kj3d", "1");
+        if (params.get("rtsRifleman3d") === "0") workerUrl.searchParams.set("rifleman3d", "0");
+        if (params.get("rtsKj3d") === "0") workerUrl.searchParams.set("kj3d", "0");
         const pixels = params.get("rtsModelPixels");
         if (pixels === "1" || pixels === "4") workerUrl.searchParams.set("modelPixels", pixels);
       }
