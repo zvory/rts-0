@@ -1,3 +1,4 @@
+import { addRig, rigVertex, rigProject } from "./rig_shadows.js";
 import { ModelShadowBatches } from "./model_shadow_batches.js";
 import { OBSERVATION_POST_SHADOW_PARTS } from "./rigs/observation_post_shadow_geometry.js";
 import { TANK_TRAP_SHADOW_PARTS, TANK_TRAP_SCALES, TANK_TRAP_ANGLES, tankTrapVariant } from "./rigs/tank_trap_shadow_geometry.js";
@@ -88,7 +89,7 @@ void main(void) {
 const unitVertex = model => `#version 300 es
 precision highp float;
 in vec3 aCorner;
-${model ? `in vec4 aRowX;
+${typeof model === "string" ? rigVertex(model) : model ? `in vec4 aRowX;
 in vec4 aRowY;
 in vec4 aRowZ;
 in vec4 aGround;
@@ -115,7 +116,7 @@ float terrainHeight(vec2 world) {
   return texture(uTerrainHeightTexture, uv).r * 255.0 * uTileSize;
 }
 void main(void) {
-  ${model ? `vec4 p = vec4(aCorner, 1.0);
+  ${typeof model === "string" ? rigProject(model) : model ? `vec4 p = vec4(aCorner, 1.0);
   vec2 world = aGround.xy + vec2(dot(aRowX, p) * aGround.z, dot(aRowZ, p) * aGround.w);
   vHeight = dot(aRowY, p) * aGround.z;
   float worldHeight = terrainHeight(aGround.xy) + max(0.0, vHeight);` :
@@ -410,6 +411,11 @@ export class UnifiedGpuShadowLayer {
     return { layer: this, x, y, scale, soil };
   }
 
+  addRig(rig, shadow, matrix, frame, weight, visible) {
+    this.modelBatches ??= new ModelShadowBatches(this.pixi, this._createUnitShader(this.terrainHeightTexture, true));
+    return addRig(this, rig, shadow, matrix, frame, weight, visible);
+  }
+
   addModelPart(source, matrix, shadow) {
     this.modelBatches ??= new ModelShadowBatches(this.pixi, this._createUnitShader(this.terrainHeightTexture, true));
     this.modelBatches.add(source, matrix, shadow);
@@ -461,10 +467,10 @@ export class UnifiedGpuShadowLayer {
     });
   }
 
-  _createUnitShader(terrain = this.terrainHeightTexture, model = false) {
+  _createUnitShader(terrain = this.terrainHeightTexture, model = false, palette = null) {
     return this.pixi.Shader.from({
       gl: { vertex: unitVertex(model), fragment: unitFragment(model), name: "instanced-projected-unit-shadows" },
-      resources: { unitShadowUniforms: this.unitUniforms, uTerrainHeightTexture: terrain.source },
+      resources: { unitShadowUniforms: this.unitUniforms, uTerrainHeightTexture: terrain.source, ...(palette ? {uPalette:palette} : {}) },
     });
   }
 

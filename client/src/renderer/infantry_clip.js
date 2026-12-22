@@ -92,6 +92,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
   }
   let row, weight, visible;
   const batches = {};
+  const shadowRig = { parts, texture, stride };
   return {
     texture, actions,
     pose(action, t, loaded, spent, flash = true) {
@@ -116,6 +117,10 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
         a[index*16+3] = row;
         a[index*16+7] = weight;
         batch.setColorAt(index, batch.paint);
+      }
+      if (shadow?.layer.addRig) {
+        shadow.layer.addRig(shadowRig, shadow, human.matrix, row, weight, visible);
+        shadow = null;
       }
       // The same texture backing data drives selection and detailed shadows.
       // Reuse the sparse support vertices instead of baking every vertex

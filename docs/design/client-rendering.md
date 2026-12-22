@@ -148,9 +148,9 @@ visibility and paint. Procedural models share a scratch rig per kind.
 Each Tank retains its own tread travel, and each Scout or Command Car retains
 its own wheel state. Tanks, both cars, AT guns, mortars and artillery merge
 rigid meshes by material. A vertex joint index selects a transform from the
-unit's row in a per-kind texture. Color and directional depth shaders reconstruct
+unit's row in a per-kind texture. Color, directional depth and terrain shadow shaders reconstruct
 all 54 Tank shoe transforms from the same phase. Picking and recoil use curved
-shoes and straight-run endpoints. Terrain shadows also need the interior shoes.
+shoes and straight-run endpoints.
 Other procedural models still use a flat parent-first list of visible parts.
 
 At load time each infantry rig samples its authored tracks at roughly 480 Hz,
@@ -167,9 +167,17 @@ appears only on open ground. Setup timing still comes from the simulation.
 Both model renderers light bodies from the effective map sun. The light compensates
 for the atlas camera's ground foreshortening so shadows align with world projections.
 With detailed shadows enabled, all live 3D units project their visible solid mesh
-parts into the terrain shadow mask at every sun angle. The atlas submits each
-posed transform before tile placement, including nested instances. Pixi reuses
-the position and index data and projects onto the same terrain as sprite shadows.
+parts into the terrain shadow mask at every sun angle. The Pixi terrain pass
+batches casters by rig and projects onto the same terrain as sprite shadows.
+Riflemen, Machine Gunners and Panzerfaust troops share one immutable clip
+texture per rig in the terrain context. Each soldier supplies the clip rows,
+blend weight, visibility bits, soil offset and transform before atlas placement.
+Only the instance buffer grows when more soldiers appear. The six vehicle and
+support rigs above copy their pre-atlas joint matrices into palettes of 128
+units each. Overflow uses another palette in the same frame. The tread phase
+and paired shoe index reconstruct each shoe position on the GPU. Other models
+submit posed transforms per part, including nested instances. The terrain
+layer releases its batches and textures on map replacement and teardown.
 The mask excludes muzzle flashes, below-soil fragments, outlines and shot reveals.
 Only vehicle self-shading uses the atlas shadow map, limited to displacement per
 unit height of at most 1.05 on each axis to prevent shadows crossing tiles.

@@ -120,7 +120,7 @@ export function createKjExperiment() {
         renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && atlasShadow;
       instance.model.update({
         wheelsState: instance.wheelsState,
-        gpuTracks: !renderer._projectedUnitShadows?.unitShadowsEnabled,
+        gpuTracks: true,
         time: context.now / 1000,
         ...motion,
         moving: context.frameStripMoving,

@@ -532,6 +532,66 @@ both sides used the directional shadow map in all twelve frames at 1379 ms. Mode
 draws averaged 445 → 189. Visual review accepted 1,012 differing pixels in total,
 at most 128 per frame, with peak channel difference 59 and no lost outline IDs.
 
+### GPU terrain shadows, shared WebGL and tank treads
+
+**Keep the spinning treads. Move terrain shadow transforms to the GPU.** The
+terrain-only change was the fastest prototype in both rounds against `26d857901`.
+It retained full geometry and reduced worker update time by 0.90 ms on average.
+
+These serial ten-second `fixed-roster-hellhole-stream` trials used Chrome at
+1440×900, DPR 1, minimap enabled and `RTS_CLIENT_PERF_UNCAPPED=1`,
+`RTS_CLIENT_PERF_EXPERIMENTAL_GRAPHICS=1`, `RTS_CLIENT_PERF_SHADOW_MODE=full`.
+FPS counts worker acknowledgments per second. Display refresh and GPU completion
+were outside this measurement.
+
+| Prototype | First FPS | Repeat FPS | Mean FPS | Change | Mean worker update (ms) |
+|---|---:|---:|---:|---:|---:|
+| Control pairs | 66.40 | 56.75 | 61.58 | — | 9.26 |
+| GPU terrain shadows | 71.2 | 60.6 | 65.90 | +7.0% | 8.36 |
+| Shared WebGL context | 68.0 | 58.5 | 63.25 | +2.7% | 8.96 |
+| Specialized tread transforms | 66.9 | 57.5 | 62.20 | +1.0% | 8.99 |
+| Shared context plus GPU shadows | 70.9 | 56.9 | 63.90 | +3.8% | 8.41 |
+
+Run order was control, shadows, shared, treads, control, combined, control,
+treads, shared, shadows, combined, control. Changes compare two trials per
+prototype with all four controls (67.2, 65.6, 60.1 and 53.4). The load drift
+makes small gains uncertain. In a single match, alternating original and GPU
+shadow passes in ABBA order reduced median worker intervals from 13.97 to
+13.48 ms (33 and 34 blocks respectively). Both paths stayed resident. Each
+26-frame block discarded six transition frames and timed the next 20.
+
+- **Terrain shadows.** The GPU reconstructs shadow casters for nine families
+  from infantry clip rows, vehicle joint palettes and tread phase. In the
+  combined capture, active meshes for the model contribution to the terrain
+  mask fell from 214 to 57 and mean instance count from 8,478 to 457. These
+  counts exclude the color pass. Duplicating clip textures in the terrain
+  prototype cost about 20 MB of GPU memory plus geometry and vehicle palettes.
+- **Shared context.** Three rendered atlas tiles into 4× multisampled targets
+  in Pixi’s context, preserving world order. This required private texture
+  handles and retained peak allocations. Combining the prototypes still
+  duplicated clip textures. Revisit only with a concrete plan to remove
+  duplicate work or storage and measure the cost of resetting GL state.
+- **Tank cost.** A tank without muzzle flash had 13,400 triangles, including
+  5,936 for wheels and 3,888 for 54 pairs of tread shoes. The color pass
+  batched the shoes across tanks. With roughly 63 tanks, `moveTracks` cost
+  about 0.21 ms per frame. Specializing the matrix math and reusing identical
+  phases matched 3,200 poses but gained little. In a separate block test,
+  median worker intervals were 12.58 ms normally, 13.20 hiding shoes,
+  12.16 skipping their terrain casts and 12.26 removing shoes, movement
+  calculations and their picking and recoil contribution. Those diagnostic
+  omissions break the image or behavior. They give little reason to remove
+  spinning treads. They do not isolate wheel cost or establish a safe
+  triangle budget for other scenes.
+
+At 1379 ms the same twelve seeded frames listed above matched exactly for GPU
+terrain shadows and specialized treads. Both shared-context variants changed
+134 of 15,552,000 pixels, at most 36 per frame. All variants preserved 3,462
+outline IDs and 3,015 sampled muzzle positions with no measured drift. GPU
+terrain shadows also matched exactly across twelve frames at 120000 ms with
+model lighting at 125° azimuth and 65° elevation, vehicle self-shadows active
+and terrain projection using the map sun. Aborted asset requests invalidated
+captures and required retries.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.
