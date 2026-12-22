@@ -1,4 +1,4 @@
-import { isDiscipleKind } from "../protocol.js";
+import { isDiscipleKind, KIND } from "../protocol.js";
 import { updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN as span } from "./model_lighting.js";
 import { recordModelOutline } from "./model_outline.js";
@@ -144,8 +144,9 @@ export function createKjExperiment() {
       }
       instance.sprite.visible = true;
       if (disciple) {
-        // Keep insight and HP clear of the crown without following the weapon.
-        instance.visualTopY = entity.y - 35 * modelScale[kind] * instance.container.scale.x;
+        // Leave room for the upright bow and lifted mantle without making bars bob with each step.
+        const clearance = kind === KIND.BOW_NOVICE ? 42 : kind === KIND.MAGIC_ADEPT ? 39 : 35;
+        instance.visualTopY = entity.y - clearance * modelScale[kind] * instance.container.scale.x;
         updateItemRadiance(instance, entity, context.now);
       }
       updateUprightUnitSprite(renderer, instance);
