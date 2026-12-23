@@ -1222,13 +1222,22 @@ impl Serialize for CompactEvent<'_> {
                 seq.serialize_element(to)?;
                 seq.end()
             }
-            Event::Death { id, x, y, kind } => {
-                let mut seq = serializer.serialize_seq(Some(5))?;
+            Event::Death {
+                id,
+                x,
+                y,
+                kind,
+                quiet_wreck,
+            } => {
+                let mut seq = serializer.serialize_seq(Some(5 + usize::from(*quiet_wreck)))?;
                 seq.serialize_element(&event_code("death"))?;
                 seq.serialize_element(id)?;
                 seq.serialize_element(x)?;
                 seq.serialize_element(y)?;
                 seq.serialize_element(&kind_code(kind))?;
+                if *quiet_wreck {
+                    seq.serialize_element(quiet_wreck)?;
+                }
                 seq.end()
             }
             Event::Build { id, kind } => {

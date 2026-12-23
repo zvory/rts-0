@@ -1218,6 +1218,7 @@ mod tests {
         );
         collector.observe_event(
             &Event::Death {
+                quiet_wreck: false,
                 id: 2,
                 x: 0.0,
                 y: 0.0,
@@ -1227,6 +1228,7 @@ mod tests {
         );
         collector.observe_event(
             &Event::Death {
+                quiet_wreck: false,
                 id: 2,
                 x: 0.0,
                 y: 0.0,

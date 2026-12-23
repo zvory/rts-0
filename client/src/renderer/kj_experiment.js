@@ -185,7 +185,7 @@ export function createKjExperiment() {
     },
     destroy,
   };
-  function drawFall(renderer, instance, pose, age, shadow) {
+  function drawFall(renderer, instance, pose, age, shadow, quietWreck) {
     const { model } = instance;
     const { kind, facing, params } = pose;
     stage.clear();
@@ -196,10 +196,10 @@ export function createKjExperiment() {
     if (pose.wreck) {
       model.update({
         ...params, moving: false, fire: 0, pintleFire: 0, shotAge: Infinity, turretKick: 0,
-        wreckMs: age, wreckVariant: pose.variant,
+        wreckMs: age, wreckVariant: pose.variant, quietWreck,
       });
       groups.push(renderer, stage, kind, instance, false, shadow);
-      drawWreckEffect(instance, kind, pose.variant, age);
+      if (!quietWreck) drawWreckEffect(instance, kind, pose.variant, age);
       return;
     }
     // Shared builders update only the axes animated by their regular clips.

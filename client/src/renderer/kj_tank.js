@@ -288,6 +288,30 @@ export function build(T, kind) {
   }
   const phase = t => Math.min(1, Math.max(0, t));
   const arc = t => 4 * t * (1 - t);
+  function dipBarrel(pitch) {
+    gun.rotation.x = pitch;
+    gun.position.y = 0.39 * (1 - Math.cos(pitch)) + 1.82 * Math.sin(pitch);
+    gun.position.z = 1.82 * (1 - Math.cos(pitch)) - 0.39 * Math.sin(pitch);
+  }
+  function settle(ms, variant) {
+    // The running gear stays planted. Both springs give way together,
+    // the nose goes first, or one side sags before the other catches up.
+    const nose = variant === 1;
+    const lean = variant === 2;
+    const duration = nose ? 230 : lean ? 340 : 420;
+    const fall = phase(ms / duration);
+    const rebound = arc(phase((ms - duration) / 165));
+    const drop = fall * fall - 0.14 * rebound;
+    hull.position.y = -(nose ? 0.26 : lean ? 0.29 : 0.38) * drop;
+    hull.rotation.x = (nose ? 0.095 : 0.025) * drop;
+    hull.rotation.z = lean ? -0.13 * drop : 0;
+    const delay = nose ? 210 : lean ? 70 : 310;
+    const dip = phase((ms - delay) / 380);
+    dipBarrel((nose ? 0.19 : lean ? 0.26 : 0.23) * dip * dip
+      - 0.026 * arc(phase((ms - delay - 380) / 130)));
+    paints.color.multiplyScalar(1 - 0.55 * phase(ms / 710));
+    fixed.color.setScalar(1 - 0.35 * phase(ms / 710));
+  }
   function wreck(ms, variant, aim) {
     const burn = phase((ms - 40) / (variant === 0 ? 430 : 650));
     paints.color.lerp({ r: 0.024, g: 0.022, b: 0.023 }, burn * (variant ? 0.94 : 1));
@@ -330,9 +354,7 @@ export function build(T, kind) {
       const pitch = 0.46 * buckle * buckle - 0.09 * arc(phase((ms - 680) / 235));
       turret.position.set(-1.48 * slip, 1.56 + 0.57 * arc(slip) - 0.59 * slip * slip, 0.25 - 0.71 * slip);
       turret.rotation.set(0, aim - 1.25 * slip, 0.83 * slip * slip);
-      gun.rotation.x = pitch;
-      gun.position.y = 0.39 * (1 - Math.cos(pitch)) + 1.82 * Math.sin(pitch);
-      gun.position.z = 1.82 * (1 - Math.cos(pitch)) - 0.39 * Math.sin(pitch);
+      dipBarrel(pitch);
     }
     // Detached skirts fly in chassis space, independent of hull pitch.
     inverseHull.copy(hull.quaternion).invert();
@@ -364,6 +386,7 @@ export function build(T, kind) {
     color = 0xffffff,
     wreckMs,
     wreckVariant = 0,
+    quietWreck = false,
   }) {
     if (wrecked) resetWreck();
     wrecked = Number.isFinite(wreckMs);
@@ -396,7 +419,8 @@ export function build(T, kind) {
     hull.position.y = moving ? 0.016 * Math.sin(time * 25) : 0;
     hull.quaternion.setFromAxisAngle(axis.set(-z, 0, x), tankRockAngle(age));
     if (moving) hull.rotateX(0.009 * Math.cos(time * 17));
-    if (wrecked) wreck(wreckMs, wreckVariant, aim);
+    if (wrecked && quietWreck) settle(wreckMs, wreckVariant);
+    else if (wrecked) wreck(wreckMs, wreckVariant, aim);
   }
   const projectedCasters = () => tankShadowMesh(T, chassis, hull, turret, gun);
   const pintleHeight = scale * (turret.position.y + pintle.position.y + mg.flash.position.y * pintle.scale.y);

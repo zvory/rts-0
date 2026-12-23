@@ -239,11 +239,23 @@ pub(super) fn apply_direct_hit(
         teams,
     );
     let damaged = entities.get_mut(victim).is_some_and(|target| {
-        if hostile {
+        use combat_rules::WeaponKind;
+        let applied = if hostile {
             target.apply_damage_from_entity(damage, owner, attacker, source, tick)
         } else {
             target.apply_damage(damage, None)
+        };
+        if applied && target.hp == 0 && target.kind == crate::game::entity::EntityKind::Tank {
+            target.quiet_wreck = !matches!(
+                weapon.id,
+                WeaponKind::TankCannon
+                    | WeaponKind::AntiTankGun
+                    | WeaponKind::PanzerfaustLoadedShot
+                    | WeaponKind::MortarTeamMortar
+                    | WeaponKind::ArtilleryGun
+            );
         }
+        applied
     });
     if damaged && hostile {
         let actual = entities

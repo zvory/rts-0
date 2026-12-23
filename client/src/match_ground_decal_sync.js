@@ -162,7 +162,7 @@ function liveDeathMatcher(events) {
     ) continue;
     const key = `${event.kind}:${event.x}:${event.y}`;
     // Coincident casualties have no reliable decal-to-unit ordering.
-    deaths.set(key, !deaths.has(key) && Number.isSafeInteger(event.id) && event.id > 0 ? event.id : true);
+    deaths.set(key, !deaths.has(key) && Number.isSafeInteger(event.id) && event.id > 0 ? event : true);
   }
   return (decal) => deaths.get(`${decal?.kind}:${decal?.x}:${decal?.y}`) ?? false;
 }

@@ -1,3 +1,5 @@
+import { decodeCompactEvent } from "../../client/src/protocol_snapshot_events.js";
+import { KIND_CODE } from "../../client/src/protocol_constants.js";
 import { assert } from "./assertions.mjs";
 import { GroundDecalSync } from "../../client/src/match_ground_decal_sync.js";
 import { GroundDecalBuffer } from "../../client/src/state_ground_decals.js";
@@ -23,6 +25,21 @@ assert(
   }),
   "ground-decal request builder mirrors the reliable wire contract",
 );
+
+{
+  const buffer = new GroundDecalBuffer();
+  const sync = new GroundDecalSync({ state: { groundDecals: buffer } });
+  const row = [2, 929, 53, 48, KIND_CODE[KIND.TANK]];
+  assert(!decodeCompactEvent(row, 0).quietWreck, "legacy deaths retain explosive wrecks");
+  sync.observeSnapshot(1, {
+    afterRevision: 0,
+    decals: [inlineDecal(21, { decalClass: "scorch", sourceKind: KIND.TANK })],
+  }, [decodeCompactEvent([...row, true], 0)]);
+  const mark = buffer.peekPending()[0];
+  assert(mark.deathEntityId === 929 && mark.quietWreck === true
+    && !("quietWreck" in buffer.authoritativeDecals.get(21)),
+    "the light-hit cue travels only with the visible tank's live wreck");
+}
 
 {
   const requests = [];

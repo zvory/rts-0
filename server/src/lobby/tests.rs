@@ -1343,6 +1343,7 @@ fn wire_compaction_does_not_rewrite_authoritative_resource_knowledge_from_events
         remembered_buildings: Vec::new(),
         remembered_anti_tank_guns: Vec::new(),
         events: vec![Event::Death {
+            quiet_wreck: false,
             id: 200,
             x: 30.0,
             y: 40.0,

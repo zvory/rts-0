@@ -249,3 +249,46 @@ fn resolved_and_armor_bypassing_damage_is_not_halved_again() {
         "raw HP mutation receives already-resolved damage"
     );
 }
+
+#[test]
+fn only_the_lethal_weapon_selects_the_tank_wreck() {
+    use combat_rules::WeaponKind::*;
+    for (first, last, quiet) in [
+        (TankCannon, TankCoax, true),
+        (TankCoax, TankCannon, false),
+        (AntiTankGun, MachineGunnerMg, true),
+        (ScoutCarMg, AntiTankGun, false),
+    ] {
+        let map = open_map(16);
+        let mut entities = EntityStore::new();
+        let attacker = entities
+            .spawn_unit(1, EntityKind::Tank, 100., 100.)
+            .unwrap();
+        let victim = entities
+            .spawn_unit(2, EntityKind::Tank, 180., 100.)
+            .unwrap();
+        let fog = visible_fog(&map, &entities);
+        let mut events = HashMap::new();
+        for (weapon, damage) in [(first, 10), (last, 10000), (first, 10000)] {
+            super::super::damage::apply_direct_hit(
+                &map,
+                &mut entities,
+                &default_team_relations(),
+                &mut events,
+                &fog,
+                attacker,
+                victim,
+                combat_rules::weapon_profile(weapon).unwrap(),
+                damage,
+                1,
+                (100., 100.),
+                None,
+                10,
+            )
+            .unwrap();
+        }
+        let tank = entities.get(victim).unwrap();
+        assert_eq!(tank.hp, 0);
+        assert_eq!(tank.quiet_wreck, quiet, "{last:?}");
+    }
+}
