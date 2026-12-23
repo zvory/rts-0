@@ -32,6 +32,21 @@ float noise(vec2 p){
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
              mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
+// Short, branching fractures along the nearest stress boundaries. Distort the
+// cells and interrupt the lines so the surface never reads as paving stones.
+float fractures(vec2 p,float distress,float chips){
+  if(distress<.47) return 0.;
+  vec2 q=(p+vec2(noise(p/18.),noise(p/13.+17.))*11.+(chips-.5)*5.)/63.;
+  vec2 nearest=vec2(9.);
+  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
+    vec2 i=floor(q)+vec2(x,y);
+    vec2 delta=i+.15+.7*vec2(hash(i),hash(i+37.))-q;
+    float d=dot(delta,delta);
+    nearest=vec2(min(nearest.x,d),min(nearest.y,max(nearest.x,d)));
+  }
+  float split=sqrt(nearest.y)-sqrt(nearest.x);
+  return (1.-smoothstep(.008,.056,split))*smoothstep(.47,.74,distress);
+}
 void main(){
   vec2 p=floor(vWorld*.5)*2.+1.;
   vec2 tile=p/uTileSize;
@@ -45,18 +60,29 @@ void main(){
   float alpha=smoothstep(.08,.46,edge);
   float shoulder=(1.-smoothstep(.44,.78,edge))*(1.-smoothstep(.85,1.,coverage));
 
-  // Broad, low-contrast facets keep the pavement quiet under moving units.
-  // Fine grit belongs only to the verge and the broken paint.
-  vec2 q=mat2(.94,.34,-.34,.94)*p/vec2(136.,92.);
-  vec2 base=floor(q), f=fract(q);
-  if(f.x+f.y>1.) {
-    base+=1.;
-    f-=1.;
-  }
-  vec2 stepDir=sign(f);
-  float tone=mix(hash(base),hash(base+vec2(stepDir.x,0)),abs(f.x))
-            +abs(f.y)*(hash(base+vec2(0,stepDir.y))-hash(base));
-  vec3 asphalt=mix(vec3(55.,56.,55.),vec3(68.,69.,66.),tone);
+  // Dust settles in broken areas. Exposed aggregate is concentrated there
+  // so intact stretches have only a faint tooth at gameplay zoom.
+  float age=noise(p/109.);
+  float scuff=noise(p/15.+31.);
+  float distress=.53*age+.32*mottle+.15*scuff;
+  float worn=smoothstep(.5,.79,distress+.12*(chips-.5));
+  float shade=59.+12.*(age-.5)+9.*(mottle-.5)+7.*(scuff-.5);
+  vec3 asphalt=vec3(shade+2.,shade+1.,shade-2.)+worn*vec3(21.,17.,11.);
+  asphalt+=(grain-.5)*(4.+10.*worn)+(chips-.5)*6.;
+  float crack=fractures(p,distress,chips);
+  asphalt*=1.-crack*.48;
+
+  // Ragged-edged tar repairs cover older cracks and occasionally cut the stripe.
+  vec2 grid=mat2(.98,.2,-.2,.98)*p/163.;
+  vec2 block=floor(grid);
+  vec2 center=.5+.31*(vec2(hash(block),hash(block+13.))-.5);
+  vec2 offset=abs(fract(grid)-center);
+  vec2 extent=vec2(.09,.08)+vec2(hash(block+52.),hash(block+71.))*.15;
+  vec2 margin=offset-extent;
+  float rim=max(max(margin.x,margin.y),.7*(margin.x+margin.y)+.025)
+           +.085*(scuff-.5)+.05*(chips-.5)+.022*(grain-.5);
+  float repair=step(.62,hash(block+6.))*(1.-smoothstep(-.012,.012,rim));
+  asphalt=mix(asphalt,vec3(45.,45.,42.)+8.*chips+6.*(grain-.5),repair);
   vec3 gravel=vec3(119.,105.,80.)+48.*(grain-.5)+35.*(chips-.5);
   gravel+=step(.91,grain)*29.;
   vec3 color=mix(asphalt,gravel,shoulder*.88);
@@ -66,7 +92,7 @@ void main(){
     float across=axis==1.?local.y:local.x;
     float d=axis<3.?abs(across):abs(local.x+(axis==3.?-local.y:local.y))*.707;
     float paint=1.-smoothstep(.055,.093,d+.035*(grain-.5));
-    color=mix(color,vec3(221.,179.,74.),paint*(.61+.33*chips)*smoothstep(.02,.14,grain));
+    color=mix(color,vec3(221.,179.,74.),paint*(1.-repair)*(1.-.65*crack)*(.61+.33*chips)*smoothstep(.02,.14,grain));
     alpha=max(alpha,paint);
   }
   vec3 light=texture(uLighting,uv).rgb*(255./128.);
