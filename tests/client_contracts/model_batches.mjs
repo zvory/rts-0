@@ -1,3 +1,4 @@
+import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
 import { frameStripShadowOverrides } from "../../client/src/renderer/frame_strip_shadow_overrides.js";
@@ -121,7 +122,7 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
   const camera = new T.OrthographicCamera(-80, 80, 80, -80, 0.01, 500);
   const models = new VehicleBatches(T, new T.Scene(), camera, 320);
   models.capacity = 64;
-  const model = buildRocketTruck(T);
+  const model = buildRocketTruck(T, "rocket_launcher", mergeGeometries);
   model.root.traverse(node => { if (node.isMesh) node.castShadow = true; });
   const casters = new Set();
   const shadow = { layer: { addModelPart(source) { casters.add(source); } } };
@@ -143,7 +144,9 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
       assert.equal(casters.size, count, "flash masks retain a separate identity per visible truck part");
     }
     models.prepareBatches();
-    assert.ok(models.batches.size < 80, "repeated truck parts share draws");
+    assert.ok(models.batches.size <= 20, "repeated rigid truck assemblies share draws");
+    assert.ok(Math.max(...expected) <= 45, "truck shadow cost stays bounded at full load");
+    if (mixed) assert.equal(expected[18] - expected[0], 18, "one caster per loaded round");
     for (const batch of models.batches.values()) {
       assert.ok(batch.count <= batch.instanceMatrix.count && batch.count <= batch.instanceColor.count);
       assert.ok(batch.count <= batch.directSlots.length);
@@ -153,7 +156,7 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
   }
   // A second page of the same rig shares only the solid sunlight shapes.
   const shapes = new Set([...casters].map(source => source.shadowShape));
-  assert.ok(shapes.size < 80 && !shapes.has(undefined));
+  assert.ok(shapes.size <= 20 && !shapes.has(undefined));
   const firstPage = new Set(casters);
   const overflow = new VehicleBatches(T, new T.Scene(), camera, 320);
   casters.clear();
