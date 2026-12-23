@@ -221,6 +221,14 @@ Overlapping triangles write coverage once and the terrain shader composites the
 result over sunlight. This effect uses visible impact feedback only and never
 invalidates the terrain horizon cache.
 
+Within each model family, batches that always draw the same roster
+share projection attributes within a model group. Infantry with the same
+visibility mask also share their pose matrices. The first material owns the
+stream and all siblings retire with the group. The worker still evaluates each
+frame, compares live rows with CPU copies and publishes changes before drawing.
+Vehicle texture heights grow with use up to the existing capacity. Model, sun,
+flash and health bar buffers retain their previous storage when unchanged.
+
 The render worker borrows Pixi's WebGL2 context for one Three.js renderer. A
 model family opens a new group after 225 bodies to bound palette dimensions.
 All groups share the same depth buffer and draw in the same frame. Vehicle

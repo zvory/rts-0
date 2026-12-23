@@ -1,3 +1,4 @@
+import { sync } from "./resident_stream.js";
 import { ModelPixels } from "./model_pixels.js";
 
 // Model coordinates use the original orthographic camera. Unproject the
@@ -54,6 +55,13 @@ function install(batch, T, uniforms) {
     shader.fragmentShader = "uniform vec3 directTint;\n" + shader.fragmentShader.replace(
       "#include <dithering_fragment>", "#include <dithering_fragment>\n gl_FragColor.rgb *= directTint;");
   };
+  if (batch.streamOwner) {
+    const display = batch.streamOwner.display;
+    batch.geometry.setAttribute("screenBox", display.box);
+    batch.geometry.setAttribute("modelDepth", display.depth);
+    batch.geometry.setAttribute("modelLens", display.lens);
+    return display;
+  }
   const n = batch.instanceMatrix.count / batch.directCopies;
   function attribute(name, size) {
     const attr = new T.InstancedBufferAttribute(new Float32Array(n * size), size, false, batch.directCopies);
@@ -74,6 +82,7 @@ function update(group, uniforms, world, cx, cy) {
   for (const batch of group.scene.children) {
     if (!batch.visible || !batch.directSlots) continue;
     const { box, depth, lens } = batch.display ??= install(batch, group.T, uniforms);
+    if (batch.streamOwner) continue;
     for (let i = 0; i < batch.count / batch.directCopies; ++i) {
       const slot = batch.directSlots[i];
       const body = group.targets[slot];
@@ -92,7 +101,10 @@ function update(group, uniforms, world, cx, cy) {
       const offset = group.offsets?.[slot];
       depth.setXYZ(i, offset?.[0] ?? 0, offset?.[1] ?? 0, world ? body.directDepth : 0);
     }
-    box.needsUpdate = lens.needsUpdate = depth.needsUpdate = true;
+    const count = batch.count / batch.directCopies;
+    sync(box, count);
+    sync(lens, count);
+    sync(depth, count);
   }
 }
 

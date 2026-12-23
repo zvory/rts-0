@@ -1,3 +1,4 @@
+import { publish } from "./resident_stream.js";
 import { FlashMask } from "./flash_mask.js";
 import { addRig, rigVertex, rigProject } from "./rig_shadows.js";
 import { ModelShadowBatches } from "./model_shadow_batches.js";
@@ -472,7 +473,7 @@ export class UnifiedGpuShadowLayer {
       offset += INSTANCE_FLOATS;
     }
     this.unitGeometry.instanceCount = shapes.length;
-    this.instanceBuffer.setDataWithSize(this.instanceData, offset, true);
+    publish(this.instanceBuffer, this.instanceData, offset);
   }
 
   hasShadowFor(entityId) { return this.projectedEntityIds.has(entityId); }
