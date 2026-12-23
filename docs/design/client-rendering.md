@@ -164,7 +164,9 @@ its own wheel state. Tanks, both cars, AT guns, mortars and artillery merge
 rigid meshes by material. A vertex joint index selects a transform from the
 unit's row in a per-kind texture. Color, directional depth and terrain shadow shaders reconstruct
 all 54 Tank shoe transforms from the same phase. Picking uses curved shoes and straight-run
-endpoints. Cannon fire leaves the Tank tracks and wheels planted. The hull
+endpoints. Cannon fire pushes the entire 3D Tank back along the ground,
+opposite the aim direction. The chassis eases into a 3.5 px kick over
+65 ms and returns with the gun. The hull
 rocks along the shot axis with a damped rebound, while the barrel slides
 back 8 world pixels through the mantlet. The turret stays on its ring.
 The flat sprite has a combined turret and gun layer, so that layer travels

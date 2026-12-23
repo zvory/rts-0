@@ -20,8 +20,12 @@ import { ModelAtlas, atlasSide } from "../../client/src/renderer/model_atlas.js"
     tank.update({ aim });
     const rest = turret.position.clone();
     const pitch = [0, 0.08, 0.28, 0.48, 0.65].map(shotAge => {
-      tank.update({ aim, shotAge, turretKick: shotAge === 0 ? 1 : 0 });
-      assert.equal(chassis.position.length(), 0);
+      const turretKick = 1 - shotAge / 0.65;
+      tank.update({ aim, shotAge, turretKick });
+      const rollback = shotAge === 0 ? 0 : 3.5 * turretKick;
+      assert(chassis.position.distanceTo(axis.clone().multiplyScalar(-rollback)) < 1e-9);
+      assert.equal(chassis.position.y, 0);
+      assert(Math.abs(tank.muzzle.parent.position.z * chassis.scale.x + 8 * turretKick) < 1e-9);
       assert.equal(chassis.quaternion.w, 1, "tracks stay grounded");
       if (shotAge === 0) {
         assert.deepEqual(turret.position, rest);

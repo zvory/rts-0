@@ -268,6 +268,11 @@ export function build(T, kind) {
     gun.position.z = -(8 / scale) * turretKick;
     const x = Math.sin(aim),
       z = Math.cos(aim);
+    // Let the barrel lead by two ticks, then recover on the same clock.
+    // Chassis translation is in world pixels, outside its model scale.
+    const impulse = Math.min(1, age / 0.065);
+    const rollback = 3.5 * impulse * (2 - impulse) * turretKick;
+    chassis.position.set(-x * rollback, 0, -z * rollback);
     flash.visible = fire > 0.84;
     flash.scale.setScalar(0.55 + Math.max(0, fire - 0.84) * 4);
     const dt = Math.max(0, time - (wheelsState.lastTime ?? 0));
