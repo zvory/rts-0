@@ -118,9 +118,11 @@ For Lab comparisons disable procedural units (including Cultivators) with `rtsKj
 `rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and
 `RTS_INTERACT_RIFLEMAN_3D=0` on a fresh daemon.
 
-Models draw at the battlefield's native resolution. The former Lab tile resolution
-override no longer applies. Their world size and muzzle projection remain independent
-of the screen resolution.
+Opaque 3D units use 2× pixelation in matches and Lab. Each sample covers a
+2×2 block of framebuffer pixels at even viewport sizes. The grid follows the
+screen, so zooming in reveals more detail than the old fixed per-unit tiles.
+The former Lab tile resolution override no longer applies. World size and
+muzzle projection remain independent of screen resolution.
 
 Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
 and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
@@ -215,13 +217,17 @@ model family opens a new group after 225 bodies to bound palette dimensions.
 All groups share the same depth buffer and draw in the same frame. Vehicle
 self-shading alone needs a separated grid for the light camera. The color shader
 removes that displacement before applying each unit's 55-degree camera projection.
-The direct pass uses the battlefield's existing sample count. Fine edges can
-look sharper or more jagged than the earlier multisampled sprite tiles.
+The worker reuses one color and depth target at half the framebuffer width
+and height, rounding up for odd dimensions. A nearest-neighbor pass copies
+both color and depth into the battlefield, discarding empty samples so terrain
+remains visible. Pixi depth markers use the copied depth for sprite ordering.
 
 Pixi still needs a complete silhouette for a filtered forest or concealment
 outline, item glow or fading body. The worker draws these and out-of-layer models
 such as shot reveals into reusable single-body Pixi textures in the same context.
-Pixi applies filters, opacity, projection and layer ordering to the complete image.
+These textures retain the original 2× model tiles (192×192 infantry, 320×320
+other models) with nearest sampling. Pixi applies filters, opacity, projection
+and layer ordering to the complete image.
 The worker releases model batches, effect textures and renderer resources on teardown.
 Each unit uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish
 returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual

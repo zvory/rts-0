@@ -1,3 +1,5 @@
+import { ModelPixels } from "./model_pixels.js";
+
 // Model coordinates use the original orthographic camera. Unproject the
 // billboard displacement onto the tilted map, retaining homogeneous W so
 // interpolation across each triangle survives the final perspective divide.
@@ -99,9 +101,10 @@ export class DirectGpu {
     // texture is allocated. Preserve normal tone mapping on that target.
     this.target = new T.WebGLRenderTarget(1, 1, { colorSpace: T.SRGBColorSpace });
     this.target.isXRRenderTarget = true;
+    this.pixels = new ModelPixels(T);
     const set = gpu.state.setMaterial;
     gpu.state.setMaterial = (material, cw) =>
-      set(material, this.flipped && gpu.getRenderTarget() === this.target ? !cw : cw);
+      set(material, this.flipped && gpu.getRenderTarget() === this.modelTarget ? !cw : cw);
     this.uniforms = {
       directTint: { value: new T.Vector3() },
       directStep: { value: 0 },
@@ -145,16 +148,22 @@ export class DirectGpu {
       gpu.resetState();
       target.viewport.set(x, y, width, height);
       gpu.setRenderTargetFramebuffer(target, fb);
+      this.modelTarget = isolated ? target : this.pixels.target;
       gpu.setRenderTarget(target);
       gl.depthRange(0, 1);
       gl.depthMask(true);
       gl.clearDepth(1);
       gl.clear(gl.DEPTH_BUFFER_BIT);
+      if (!isolated) this.pixels.begin(gpu, width, height);
       for (const group of groups) {
         if (!group.targets.length) continue;
         update(group, uniforms, isolated ? null : world, cx, cy);
         gpu.shadowMap.enabled = !!group.selfShadow;
         gpu.render(group.scene, group.camera);
+      }
+      if (!isolated) {
+        gpu.setRenderTarget(target);
+        gpu.render(this.pixels.quad, this.pixels.camera);
       }
       this.active = true;
     } finally {
@@ -191,6 +200,7 @@ export class DirectGpu {
 
   destroy() {
     this.finish();
+    this.pixels?.destroy();
     this.target?.dispose();
     this.gpu?.dispose();
   }

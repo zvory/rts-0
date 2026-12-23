@@ -20,8 +20,13 @@ class WebGLRenderer {
   state = { setMaterial() {} };
   resetState() { gl.fb = null; }
   setRenderTargetFramebuffer(_, fb) { this.fb = fb; }
-  setRenderTarget() { gl.fb = this.fb; }
-  render() { if (this.fail) throw new Error("draw failed"); }
+  setRenderTarget(target) { this.current = target; gl.fb = this.fb; }
+  clear(...args) { assert.deepEqual(args, [true, true, false]); }
+  draws = [];
+  render(scene) {
+    if (this.fail) throw new Error("draw failed");
+    this.draws.push([scene, this.current]);
+  }
   dispose() { this.disposed = true; }
 }
 const T = { ...Three, WebGLRenderer };
@@ -53,6 +58,12 @@ const group = {
 };
 
 direct.draw([group], 2);
+const { target: pixels, quad } = direct.pixels;
+assert.deepEqual([pixels.width, pixels.height], [240, 160]);
+assert.equal(pixels.texture.magFilter, T.NearestFilter);
+assert.equal(pixels.depthTexture.magFilter, T.NearestFilter);
+assert.equal(quad.material.uniforms.depthMap.value, pixels.depthTexture);
+assert.deepEqual(direct.gpu.draws, [[group.scene, pixels], [quad, direct.target]]);
 const { screenBox, modelDepth } = batch.geometry.attributes;
 assert.equal(screenBox.meshPerAttribute, 2);
 assert.deepEqual([...screenBox.array.slice(0, 4)], [-194, -91, 24, -12]);
@@ -62,6 +73,8 @@ direct.finish();
 assert.deepEqual(calls.slice(-2), [[.4, .4], [0, 1]]);
 assert.equal(gl.fb, surface);
 direct.draw([group], 1, true);
+assert.equal(direct.gpu.draws.length, 3);
+assert.equal(direct.gpu.draws[2][1], direct.target);
 assert.deepEqual([...screenBox.array.slice(0, 4)], [0, 0, 1, 0]);
 assert.deepEqual(direct.uniforms.directTint.value.toArray(), [1, 1, 1]);
 direct.finish();
@@ -88,6 +101,16 @@ assert.equal(system.renderSurface, surface);
 assert.equal(system.renderTarget, target);
 assert.equal(gl.fb, surface);
 assert.deepEqual(gl.view, [0, 0, 480, 320]);
+direct.gpu.fail = false;
+system.viewport = { width: 481, height: 321 };
+direct.draw([group], 2);
+assert.equal(direct.pixels.target, pixels);
+assert.deepEqual([pixels.width, pixels.height], [241, 161]);
+let disposals = 0;
+for (const resource of [pixels, quad.geometry, quad.material]) {
+  resource.addEventListener("dispose", () => disposals++);
+}
 direct.destroy();
+assert.equal(disposals, 3);
 assert.equal(direct.gpu.disposed, true);
 console.log("Direct GPU projection, depth markers, isolation and framebuffer restoration passed");
