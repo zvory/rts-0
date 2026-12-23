@@ -349,13 +349,13 @@ export class HudSelectionPanel {
         : [];
       this.state.setSelection(
         sel.filter((e) => e.kind === entity.kind && !!e.daoMaster === !!entity.daoMaster).map((e) => e.id),
-        { controlPolicy: this.controlPolicy },
+        { controlPolicy: this.controlPolicy, userInitiated: true },
       );
       return;
     }
 
     if (typeof this.state.setSelection === "function") {
-      this.state.setSelection([id], { controlPolicy: this.controlPolicy });
+      this.state.setSelection([id], { controlPolicy: this.controlPolicy, userInitiated: true });
     }
   }
 

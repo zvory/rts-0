@@ -60,6 +60,7 @@ export function _handleControlGroupHotkey(ev) {
   const doubleTap = last && last.slot === slot && now - last.t <= CONTROL_GROUP_DOUBLE_TAP_MS;
   const ids = this._visibleSelectionIds(this.state.controlGroups?.[slot] || []);
   this.state.setSelection(ids, {
+    userInitiated: true,
     entityById: (id) => this._selectionEntityById(id),
     controlPolicy: this.controlPolicy,
   });

@@ -2,7 +2,25 @@
  * Sound manifest. URLs are served by the Rust process from `client/assets`.
  * IDs are stable seams referenced by app, input, HUD, match, and lobby modules.
  */
+function takes(name) {
+  return [1, 2, 3].map((i) => `select-${name}-${i}`);
+}
+
+export const SELECTION_TAKES = Object.freeze({
+  rifleman: takes("rifleman"),
+  panzerfaust: takes("panzerfaust"),
+  machine_gunner: takes("machine-gunner"),
+  anti_tank_gun: takes("anti-tank"),
+  mortar_team: takes("mortar"),
+  tank: takes("tank"),
+  scout_car: takes("scout-car"),
+  command_car: takes("command-car"),
+});
+
 export const SOUND_MANIFEST = Object.freeze([
+  ...Object.values(SELECTION_TAKES).flat().map((id) => ({
+    id, url: `/assets/sound/units/${id}.mp3`, category: "unit_voice",
+  })),
   { id: "combat_lightness_dash_01", url: "/assets/sound/combat/combat_lightness_dash_01.mp3", category: "combat_other" },
   { id: "combat_magic_shield_01", url: "/assets/sound/combat/combat_magic_shield_01.mp3", category: "combat_other" },
   { id: "combat_vector_field_01", url: "/assets/sound/combat/combat_vector_field_01.mp3", category: "combat_other" },
@@ -41,3 +59,20 @@ export const SOUND_MANIFEST = Object.freeze([
   { id: "victory", url: "/assets/sound/ui/ui_victory_01.mp3", category: "ui" },
   { id: "defeat", url: "/assets/sound/ui/ui_defeat_01.mp3", category: "ui" },
 ]);
+
+/**
+ * Pick a notice sound id from a server `Notice` message text, or null when
+ * there is no matching voice line.
+ */
+export function noticeSoundId(msg) {
+  const m = (msg || "").toLowerCase();
+  if (m.includes("under_attack") || m.includes("under attack")) return "notice_under_attack";
+  if (m.includes("supply") || m.includes("depot")) return "notice_supply";
+  if (m.includes("steel")) return "notice_steel";
+  if (m.includes("oil")) return "notice_oil";
+  if (m.includes("cannot build") || m.includes("can't build") || m.includes("blocked")) {
+    return "notice_cannot_build";
+  }
+  if (m.includes("out of range") || m.includes("too far")) return "notice_out_of_range";
+  return null;
+}
