@@ -35,8 +35,8 @@ export class ModelPixels {
     this.quad.frustumCulled = false;
   }
 
-  begin(gpu, width, height) {
-    this.target.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
+  begin(gpu, width, height, resolution) {
+    this.target.setSize(sampleCount(width, resolution), sampleCount(height, resolution));
     gpu.setRenderTarget(this.target);
     gpu.clear(true, true, false);
   }
@@ -46,4 +46,11 @@ export class ModelPixels {
     this.quad.material.dispose();
     this.target.dispose();
   }
+}
+
+// Undo framebuffer rounding before halving so fractional resolutions don't
+// add a column to an even CSS viewport. Never supersample a low-res target.
+function sampleCount(pixels, resolution) {
+  const cssPixels = Math.round(pixels / resolution);
+  return Math.max(1, Math.min(pixels, Math.ceil(cssPixels / 2)));
 }

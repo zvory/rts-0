@@ -118,9 +118,13 @@ For Lab comparisons disable procedural units (including Cultivators) with `rtsKj
 `rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and
 `RTS_INTERACT_RIFLEMAN_3D=0` on a fresh daemon.
 
-Opaque 3D units use 2× pixelation in matches and Lab. Each sample covers a
-2×2 block of framebuffer pixels at even viewport sizes. The grid follows the
-screen, so zooming in reveals more detail than the old fixed per-unit tiles.
+Opaque 3D units in matches and Lab use one sample per roughly 2×2 CSS pixels.
+Divide the active framebuffer viewport by Pixi's current resolution, round to
+whole CSS pixels, then halve each dimension, rounding up for odd sizes.
+The target never exceeds the framebuffer. Nearest sampling copies color and
+depth together, so fractional densities can produce alternating block widths
+(e.g. four and five device pixels at 2.2×). Isolated model textures bypass
+this pass. The grid follows the screen, so zooming in reveals more detail.
 The former Lab tile resolution override no longer applies. World size and
 muzzle projection remain independent of screen resolution.
 

@@ -68,7 +68,7 @@ const group = {
 
 direct.draw([group], 2);
 const { target: pixels, quad } = direct.pixels;
-assert.deepEqual([pixels.width, pixels.height], [240, 160]);
+assert.deepEqual([pixels.width, pixels.height], [120, 80]);
 assert.equal(pixels.texture.internalFormat, "RGBA8");
 assert.equal(quad.material.uniforms.colorMap.value, pixels.texture);
 assert.equal(pixels.texture.magFilter, T.NearestFilter);
@@ -120,10 +120,30 @@ assert.equal(system.renderTarget, target);
 assert.equal(gl.fb, surface);
 assert.deepEqual(gl.view, [0, 0, 480, 320]);
 direct.gpu.fail = false;
-system.viewport = { width: 481, height: 321 };
-direct.draw([group], 2);
-assert.equal(direct.pixels.target, pixels);
-assert.deepEqual([pixels.width, pixels.height], [241, 161]);
+// Reuse one pass across resizes, resolution changes and camera zoom.
+target.isRoot = true;
+for (const [width, height, resolution, zoom, expected] of [
+  [320, 200, .25, 1, [320, 200]],
+  [481, 321, 1, 1, [241, 161]],
+  [1280, 800, 1, 1, [640, 400]],
+  [2560, 1600, 2, 1, [640, 400]],
+  [2816, 1760, 2.2, 1, [640, 400]],
+  [2816, 1760, 2.2, 3, [640, 400]],
+  [2825, 1762, 2.2, 3, [642, 401]], // 1284 × 801 CSS, rounded in opposite directions
+  [1601, 1001, 1.25, 1, [641, 401]],
+]) {
+  system.viewport = { width, height };
+  renderer.resolution = resolution;
+  renderer.screen = { width: width / resolution, height: height / resolution };
+  owner.world.scale.x = zoom;
+  direct.draw([group], 2);
+  assert.equal(direct.pixels.target, pixels);
+  assert.deepEqual([pixels.width, pixels.height], expected);
+  assert.deepEqual(gl.view, [0, 0, width, height]);
+  assert.equal(direct.uniforms.directSheet.value.x, 2 * resolution / width);
+  assert.equal(screenBox.array[2], 12 * zoom);
+  direct.finish();
+}
 let disposals = 0;
 for (const resource of [pixels, quad.geometry, quad.material]) {
   resource.addEventListener("dispose", () => disposals++);
