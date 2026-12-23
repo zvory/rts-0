@@ -604,6 +604,13 @@ Back-to-front layer ids are exact:
 
 Each descriptor is `{id, order, space, visibilityPolicy, depthPolicy}`. Later work may add optional
 namespaced metadata but cannot rename/reorder layers or weaken visibility policy.
+
+Pixi splits admitted `tacticalFeedback` records by visual depth. The ground pass sits above
+resource nodes and below buildings, units and fog. It holds range rings, live and remembered
+AT cones, order paths, targeting previews, impact warnings and the mortar shell’s dotted
+ground track and shadow. The shell itself, blasts, muzzle flashes and miss labels stay above
+the battlefield. This split does not change frame admission or reveal hidden entities.
+
 The bundled forest placements are baked from `forestSpans` using the current normalized canopy
 bounds. Regeneration changes saved tree species/root positions, while retaining the forest gameplay
 mask and independent doodads. Classic's legacy generated ids were replaced during the rebake to
@@ -913,8 +920,8 @@ The model and projectile share the resting tube geometry in `mortar_geometry.js`
 The renderer freezes the launch heading from the shot snapshot and clips the
 shell at the muzzle until its tail clears the bore. Constant horizontal velocity
 and the tube pitch determine a quadratic altitude that reaches zero at the
-server impact time. The shell rotates with its velocity and uses the carriage’s pixel size at each model resolution. Its shadow follows the
-ground track and the warning dots sample the same projected arc. Only recipients
+server impact time. The shell rotates with its velocity and uses the carriage’s pixel size at each model resolution. Its shadow and warning dots follow the
+ground track beneath the airborne shell. Only recipients
 of the launch see this path. Target-only warnings retain the ground marker.
 The carriage supplies the flash and recoil, with a short burst of dust fanning out
 behind the wheels along the reverse launch heading. Dust and its shadow use

@@ -2630,9 +2630,9 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   intel remains below authoritative fog. Under-attack notices retain their red ring/white rim and
   flash the affected unit's silhouette white (or the building box) on the existing timed phases.
 
-- Layers (back→front): terrain → ground decals → trench terrain → transient infantry corpses → local visual samples → resource nodes → building shadows → buildings →
-  building overlays → unit shadows → occupied-trench shadows → occupied-trench lips → units → smoke/ability ground effects → selection rings →
-  health bars → fog overlay → local visual-sample labels → shot-revealed units → damaged actionable-reveal health bars → command/hover feedback and miss toasts → placement ghost and Lab ruler →
+- Layers (back→front): terrain → ground decals → trench terrain → transient infantry corpses → local visual samples → resource nodes → ground feedback → building shadows → buildings →
+  building overlays → unit shadows → occupied-trench shadows → occupied-trench lips → selection rings → units → smoke/ability effects →
+  health bars → fog overlay → local visual-sample labels → shot-revealed units → damaged actionable-reveal health bars → projectiles, impacts and miss toasts → placement ghost and Lab ruler →
   selection drag-box → (HUD is DOM, not Pixi). Occupied-trench shadows and lips render only when the
   snapshot's `occupiedTrenchId` matches authoritative trench terrain; orphaned ids do not synthesize
   client-only trench geometry. The below-unit occupied-trench berm cue renders at 115% of the
@@ -2821,7 +2821,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   receiving unit on the feedback layer. The client anchors it only to the current projected entity,
   so hidden or no-longer-visible targets do not gain inferred positions.
   Mortar launch events draw launch dust/recoil for recipients that can see the mortar, a black
-  shell arcing from the mortar to the impact point, and a darker red dotted line/crosshair warning
+  shell arcing from the mortar to the impact point, and a darker red dotted ground track and crosshair warning
   that lasts until the reported shell delay elapses or the impact event arrives. The shell
   compresses near launch and impact and stretches near mid-flight so it reads as an overhead round
   rather than a flat tracer. Mortar impacts draw a larger, denser, longer-lived dust cloud with an

@@ -483,7 +483,7 @@ import { RecordingGraphics } from "./pixi_fakes.mjs";
   const deployedArtillery = { ...selectedArtillery, setupState: SETUP.DEPLOYED, setupFacing: 0 };
   const artilleryRangeGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: artilleryRangeGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: artilleryRangeGfx, _map: { tileSize: 32 } },
     {
       playerId: 1,
       showUnitRangesEnabled: true,
@@ -534,7 +534,7 @@ import { RecordingGraphics } from "./pixi_fakes.mjs";
   );
   const targetingConeGfx = new RecordingGraphics();
   _drawAbilityTargetPreview.call(
-    { _feedbackGfx: targetingConeGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: targetingConeGfx, _map: { tileSize: 32 } },
     { abilityTargetPreview: pointFireInput.clientIntent.abilityTargetPreview },
   );
   const targetingConeArcs = targetingConeGfx.calls.filter((call) => call[0] === "arc");
@@ -549,7 +549,7 @@ import { RecordingGraphics } from "./pixi_fakes.mjs";
 
   const previewGfx = new RecordingGraphics();
   _drawAbilityTargetPreview.call(
-    { _feedbackGfx: previewGfx },
+    { _groundFeedbackGfx: previewGfx },
     { abilityTargetPreview: { ...pointFireInput.clientIntent.abilityTargetPreview, carriers: [] } },
   );
   const validHorizontalStroke = previewGfx.calls.some(
@@ -568,7 +568,7 @@ import { RecordingGraphics } from "./pixi_fakes.mjs";
   pointFireInput._refreshAbilityTargetPreview();
   const lockedGfx = new RecordingGraphics();
   _drawAbilityTargetPreview.call(
-    { _feedbackGfx: lockedGfx },
+    { _groundFeedbackGfx: lockedGfx },
     { abilityTargetPreview: { ...pointFireInput.clientIntent.abilityTargetPreview, carriers: [] } },
   );
   const lockedHorizontalStroke = lockedGfx.calls.some(
@@ -598,7 +598,7 @@ import { RecordingGraphics } from "./pixi_fakes.mjs";
   );
   const blanketPreviewGfx = new RecordingGraphics();
   _drawAbilityTargetPreview.call(
-    { _feedbackGfx: blanketPreviewGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: blanketPreviewGfx, _map: { tileSize: 32 } },
     { abilityTargetPreview: pointFireInput.clientIntent.abilityTargetPreview },
   );
   assert(

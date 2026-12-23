@@ -107,16 +107,19 @@ function drawBomb(g, point, heading, travel) {
 export function drawMortarFlight(renderer, shell, t, color, alpha) {
   const g = renderer._feedbackGfx;
   const { sample, speed, heading } = mortarFlight(renderer, shell);
-  gfxReset(g);
-  gfxFill(g, color, alpha);
+  const ground = renderer._groundFeedbackGfx;
+  gfxReset(ground);
+  gfxFill(ground, color, alpha);
   const count = Math.min(90, Math.ceil(speed / 10));
   for (let i = 1; i < count; i++) {
-    const dot = sample(i / count);
-    gfxCircle(g, dot.x, dot.y, 1.55);
+    const dot = sample(i / count).ground;
+    gfxCircle(ground, dot.x, dot.y, 1.55);
   }
   const point = sample(t);
-  gfxFill(g, 0x14120e, 0.32 / (1 + point.z / 100));
-  gfxEllipse(g, point.ground.x, point.ground.y, 4.4, 2.2);
+  gfxFill(ground, 0x14120e, 0.32 / (1 + point.z / 100));
+  gfxEllipse(ground, point.ground.x, point.ground.y, 4.4, 2.2);
+  gfxReset(ground);
+  gfxReset(g);
   drawBomb(g, point, heading, t * speed / Math.cos(MORTAR_PITCH));
   gfxReset(g);
 }
@@ -133,9 +136,12 @@ const dustFacets = Array.from({ length: 9 }, (_, i) => {
 
 export function drawMortarDust(renderer, launch, t) {
   const g = renderer._feedbackGfx;
+  const ground = renderer._groundFeedbackGfx;
   const spread = 1 - (1 - t) ** 3;
   const opacity = Math.min(1, t * 14) * (1 - t) ** 1.5;
   gfxReset(g);
+  gfxReset(ground);
+  gfxFill(ground, 0x624c33, 0.26 * opacity);
   const heading = launch.facing ?? Math.atan2(launch.toY - launch.y, launch.toX - launch.x);
   const c = Math.cos(heading), s = Math.sin(heading);
   const puffs = [];
@@ -156,8 +162,7 @@ export function drawMortarDust(renderer, launch, t) {
     // Snap both layers to one grid so overlapping puffs share pixel boundaries.
     const snap = value => Math.round(value / texel) * texel;
     const center = { x: launch.x + snap(p.x - launch.x), y: launch.y + snap(p.y - launch.y) };
-    gfxFill(g, 0x624c33, 0.26 * opacity);
-    drawPixelFace(g, launch, dustFacets.flatMap(face =>
+    drawPixelFace(ground, launch, dustFacets.flatMap(face =>
       [x - launch.x + radius * face.x, y - launch.y + radius * face.y * 0.55]));
     for (const face of dustFacets) {
       gfxFill(g, face.shade, 0.72 * opacity);
@@ -165,5 +170,6 @@ export function drawMortarDust(renderer, launch, t) {
         radius * face.x, radius * face.y, radius * face.u, radius * face.v]);
     }
   }
+  gfxReset(ground);
   gfxReset(g);
 }

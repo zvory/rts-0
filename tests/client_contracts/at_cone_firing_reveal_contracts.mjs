@@ -33,7 +33,7 @@ for (const spectator of [false, true]) {
     assert(threats[0].setupFacing === gun.setupFacing,
       "firing reveal cone retains fixed setup facing rather than tracked weapon facing");
     const gfx = new RecordingGraphics();
-    _drawSelectedUnitRanges.call({ _feedbackGfx: gfx, _map: map }, feedback);
+    _drawSelectedUnitRanges.call({ _groundFeedbackGfx: gfx, _map: map }, feedback);
     assert(gfx.calls.some((call) => call[0] === "arc"), "above-fog live cone reaches drawing");
     assert(!gfx.calls.some((call) => call[0] === "lineStyle" && call[1] === 1.25 && call[2] === 0xfff1f5),
       "live cone has no stale question-mark marker");
@@ -42,7 +42,7 @@ for (const spectator of [false, true]) {
   assertDeepEqual(expired.enemyAntiTankGunThreats().map((e) => [e.id, e.threatMemory, e.facing]),
     [[gun.id, true, gun.setupFacing]], "expired firing reveal becomes a fixed last-observed memory cone");
   const gfx = new RecordingGraphics();
-  _drawSelectedUnitRanges.call({ _feedbackGfx: gfx, _map: map }, expired);
+  _drawSelectedUnitRanges.call({ _groundFeedbackGfx: gfx, _map: map }, expired);
   assert(gfx.calls.some((call) => call[0] === "lineStyle" && call[1] === 1.25 && call[2] === 0xfff1f5),
     "expired reveal draws the question-mark memory marker");
   for (const excluded of [{ ...revealed, shotReveal: true }, { ...revealed, visionOnly: true },

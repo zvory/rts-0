@@ -45,7 +45,7 @@ export function _drawSelectedMortarRanges(state) {
 
 export function _drawSelectedUnitRanges(state) {
   if (!state) return;
-  drawEnemyAntiTankGunThreats(this._feedbackGfx, state, (this._map && this._map.tileSize) || 32);
+  drawEnemyAntiTankGunThreats(this._groundFeedbackGfx, state, (this._map && this._map.tileSize) || 32);
   const drawEveryVisibleRange = !!state.showAllUnitRangesEnabled;
   const rangeEntities = drawEveryVisibleRange
     ? state.unitRangeEntities?.()
@@ -53,7 +53,7 @@ export function _drawSelectedUnitRanges(state) {
   if (!Array.isArray(rangeEntities)) return;
   const drawAllRanges = !!state.showUnitRangesEnabled;
   const drawSelectedFieldOfFire = !!state.showSelectedFieldOfFireEnabled;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const tileSize = (this._map && this._map.tileSize) || 32;
 
   for (const e of rangeEntities) {

@@ -25,7 +25,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 // positioned/scaled from the Camera each frame, plus a screen-space overlay layer
 // for the drag selection box. Layers are drawn back-to-front in this order:
 //
-//   terrain → decals → trenches → corpses → visual-samples → doodad-understory → resources → building-shadows → buildings
+//   terrain → decals → trenches → corpses → visual-samples → doodad-understory → resources → ground-feedback → building-shadows → buildings
 //   → building-overlays → unit-shadows → trench-occupant-shadows → trench-occupant-lips
 //   → selection-rings → world-Y-sorted units/tree-canopies
 //   → forest-unit-outlines → smokes → hp-bars → fog → concealment-unit-outlines → visual-sample-labels
@@ -87,7 +87,7 @@ import { _drawSelectedMortarRanges, _drawSelectedUnitRanges } from "./unit_range
 import { _drawFog, _fogLevel } from "./fog.js";
 import { buildRendererFeedbackView } from "./feedback_view_model.js";
 import { LabRulerOverlay } from "./lab_ruler_overlay.js";
-import { createEntityPools, LAYERS, _sweep } from "./layers.js";
+import { createEntityPools, createWorldLayers, _sweep } from "./layers.js";
 import { unitFallsFor } from "./unit_falls.js";
 import { GroundDecalLayer, _drawGroundDecals, _initGroundDecalsForMap } from "./decals.js";
 import {
@@ -224,14 +224,7 @@ export class Renderer {
     this.app.stage.addChild(this.world);
     if (app.renderer.shader) this._worldProjection = installWorldProjection(app);
 
-    // One persistent container per layer, in the documented draw order.
-    /** @type {Record<string, PIXI.Container>} */
-    this.layers = {};
-    for (const name of LAYERS) {
-      const c = new PIXI.Container();
-      this.layers[name] = c;
-      this.world.addChild(c);
-    }
+    this.layers = createWorldLayers(PIXI, this.world);
     configureOverlayBatching(this);
     this.layers.units.sortableChildren = true;
     this.layers.forestUnitOutlines.sortableChildren = true;
@@ -284,6 +277,8 @@ export class Renderer {
     this._terrainSprite = null; // PIXI.Sprite of the cached terrain RenderTexture
     this._fogGfx = new PIXI.Graphics();
     this.layers.fog.addChild(this._fogGfx);
+    this._groundFeedbackGfx = new PIXI.Graphics();
+    this.layers.groundFeedback.addChild(this._groundFeedbackGfx);
     this._feedbackGfx = new PIXI.Graphics();
     this.layers.feedback.addChild(this._feedbackGfx);
     this._compactImpacts = new CompactImpacts(PIXI, this);
@@ -864,6 +859,10 @@ export class Renderer {
     });
     time("renderer.fogDraw", () => this._drawSafely("fog", () => this._drawFog(fog)));
     time("renderer.feedbackOverlays", () => {
+      this._recordRenderDiagnostic("renderer.graphics.clear.groundFeedback");
+      gfxReset(this._groundFeedbackGfx.clear());
+      this._recordRenderDiagnostic("renderer.graphics.clear.feedback");
+      gfxReset(this._feedbackGfx.clear());
       this._drawSafely("smokeCanisters", () => this._drawSmokeCanisters(feedbackView));
       this._drawSafely("commandFeedback", () => this._drawCommandFeedback(feedbackView));
       this._drawSafely("attackTargetPreview", () => this._drawAttackTargetPreview(feedbackView));
@@ -882,7 +881,7 @@ export class Renderer {
       this._drawSafely("selectedUnitRanges", () => this._drawSelectedUnitRanges(feedbackView));
       this._drawSafely("breakthroughAuras", () => this._drawBreakthroughAuras(feedbackView, regularEntities));
       this._drawSafely("abilityTargetPreview", () => this._drawAbilityTargetPreview(feedbackView));
-      this._drawSafely("pointTargetPreview", () => drawTankPointPreview(this._feedbackGfx, feedbackView.pointTargetPreview));
+      this._drawSafely("pointTargetPreview", () => drawTankPointPreview(this._groundFeedbackGfx, feedbackView.pointTargetPreview));
       this._drawSafely("antiTankGunSetupPreview", () => this._drawAntiTankGunSetupPreview(feedbackView));
       this._drawSafely("orderPlan", () => this._drawOrderPlan(feedbackView));
       this._drawSafely("debugPathOverlay", () => this._drawDebugPathOverlay(feedbackView, regularEntities));
@@ -1341,6 +1340,7 @@ export class Renderer {
     this._throwSwordVisuals?.destroy();
     this._compactImpacts?.destroy();
     this._discipleProjectiles?.destroy();
+    this._groundFeedbackGfx.destroy();
     this._feedbackGfx.destroy();
     this._smokeGfx.destroy();
     this._abilityObjectGfx.destroy();
