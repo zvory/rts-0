@@ -123,17 +123,6 @@ import { RecordingGraphics, installFakePixi } from "./pixi_fakes.mjs";
   );
 }
 
-function polygonCenter(points) {
-  let x = 0;
-  let y = 0;
-  const count = points.length / 2;
-  for (let i = 0; i < points.length; i += 2) {
-    x += points[i];
-    y += points[i + 1];
-  }
-  return { x: x / count, y: y / count };
-}
-
 function nearPoint(call, point, epsilon = 0.001) {
   return Math.abs(call[1] - point.x) <= epsilon && Math.abs(call[2] - point.y) <= epsilon;
 }
@@ -1359,11 +1348,13 @@ function nearPoint(call, point, epsilon = 0.001) {
     "shot reaches the target on the ground");
   const shadow = feedbackGfx.calls.find((call) => call[0] === "drawEllipse");
   assert(shadow && nearPoint(shadow, current.ground), "shadow follows the ground track");
-  const facets = feedbackGfx.calls.filter((call) => call[0] === "drawPolygon");
-  assert(facets.length > 8 && facets.every(call => {
-    const p = polygonCenter(call[1]);
-    return Math.hypot(p.x - current.x, p.y - current.y) < 8 && p.y < shadow[2];
-  }), "projected shell surrounds the elevated flight point");
+  const rows = feedbackGfx.calls.filter(call => call[0] === "drawRect");
+  const texel = 192 * 1.2 / 320;
+  const onGrid = value => Math.abs(value / texel - Math.round(value / texel)) < 1e-6;
+  assert(rows.length > 8 && rows.every(([, x, y, w, h]) =>
+    onGrid(x - current.x) && onGrid(y - current.y) && onGrid(w) && h === texel &&
+    Math.hypot(x + w / 2 - current.x, y + h / 2 - current.y) < 8 && y < shadow[2]),
+    "shell pixels match the mortar model resolution around the elevated flight point");
   const dots = feedbackGfx.calls.filter(call => call[0] === "drawCircle");
   assert(dots.length > 10 && dots.every((dot, i) => nearPoint(dot, sample((i + 1) / (dots.length + 1)))),
     "every warning dot lies on the shell trajectory");

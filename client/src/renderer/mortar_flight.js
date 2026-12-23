@@ -1,6 +1,7 @@
-import { gfxCircle, gfxEllipse, gfxFill, gfxPoly, gfxReset } from "./native_graphics.js";
+import { gfxCircle, gfxEllipse, gfxFill, gfxPoly, gfxRect, gfxReset } from "./native_graphics.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
-import { MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
+import { modelViewport } from "./lab_model_render.js";
+import { MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN } from "./model_lighting.js";
 import {
   MORTAR_PITCH, MORTAR_PIVOT, MORTAR_REST, MORTAR_LENGTH, MORTAR_VISUAL_SCALE,
 } from "./mortar_geometry.js";
@@ -34,6 +35,32 @@ export function mortarFlight(renderer, shell) {
   return { sample, heading: Math.atan2(dy, dx), speed };
 }
 
+const pixels = globalThis.location?.href && new URL(globalThis.location.href).searchParams.get("modelPixels");
+const texel = VEHICLE_TILE_SPAN * MORTAR_VISUAL_SCALE / modelViewport(640, "mortar_team", pixels);
+
+// Rasterize each convex face on the carriage's texel grid. Keep the grid
+// local to the shell so its center can move smoothly along the arc.
+function drawPixelFace(g, point, vertices) {
+  const ys = [vertices[1], vertices[3], vertices[5], vertices[7]];
+  const first = Math.ceil(Math.min(...ys) / texel - 0.5);
+  const end = Math.ceil(Math.max(...ys) / texel - 0.5);
+  for (let row = first; row < end; row++) {
+    const y = (row + 0.5) * texel;
+    let left = Infinity, right = -Infinity;
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      if ((ys[i] > y) === (ys[j] > y)) continue;
+      const t = (y - ys[i]) / (ys[j] - ys[i]);
+      const x = vertices[2 * i] * (1 - t) + vertices[2 * j] * t;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+    }
+    const start = Math.ceil(left / texel - 0.5);
+    const width = Math.ceil(right / texel - 0.5) - start;
+    if (width > 0) gfxRect(g, point.x + start * texel, point.y + row * texel, width * texel, texel);
+  }
+}
+
 // Revolve a bomb profile around the instantaneous 3D velocity.
 // Project the rings with the same orthographic elevation as the gun.
 function drawBomb(g, point, heading, travel) {
@@ -55,7 +82,7 @@ function drawBomb(g, point, heading, travel) {
       const up = radius * Math.sin(j * Math.PI / 4);
       const forward = axis * cp - up * sp;
       const y = forward * s + side * c, z = axis * sp + up * cp;
-      ring.push([point.x + forward * c - side * s, point.y + y * depth - z * lift, y * lift + z * depth]);
+      ring.push([forward * c - side * s, y * depth - z * lift, y * lift + z * depth]);
     }
     if (prev) for (let j = 0; j < 8; j++) {
       const k = (j + 1) % 8;
@@ -73,7 +100,7 @@ function drawBomb(g, point, heading, travel) {
   }
   for (const face of faces.sort((a, b) => a.depth - b.depth)) {
     gfxFill(g, face.tint);
-    gfxPoly(g, face.vertices);
+    drawPixelFace(g, point, face.vertices);
   }
 }
 
