@@ -55,7 +55,8 @@ impl EntityKind {
         match self {
             EntityKind::Tank => 25_000.0,
             EntityKind::AntiTankGun => 1_425.0,
-            EntityKind::Artillery | EntityKind::ScoutCar => 5_000.0,
+            EntityKind::ScoutCar => 2_500.0,
+            EntityKind::Artillery => 5_000.0,
             EntityKind::RocketLauncher => 7_500.0,
             EntityKind::CommandCar => 3_000.0,
             EntityKind::MortarTeam => 400.0,

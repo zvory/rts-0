@@ -379,8 +379,8 @@ The server treats every client as potentially hostile. Scout Planes are exposed 
   the first rally stage as its active move/attack-move order plus later stages as queued orders;
   with no rally plan the legacy first-found candidate is used and the unit spawns idle.
 - **Unit collision**: Friendly overlap correction uses representative loaded masses in kg.
-  Foot units default to 100, mortar teams 400, AT guns 1,425, command cars 3,000, scout cars
-  and artillery 5,000, rocket launchers 7,500 and tanks 25,000. Stance multiplies this mass
+  Foot units default to 100, mortar teams 400, AT guns 1,425, command cars 3,000, scout cars 2,500,
+  artillery 5,000, rocket launchers 7,500 and tanks 25,000. Stance multiplies this mass
   by 3 for firm footing, 8 while bracing or deployed and 60 for rooted combatants. Heavy
   equipment already contributes its mass. Steering and ability forces keep their own scale.
   Each side takes the other side’s weight divided by the total. At 10:1 or above the lighter
