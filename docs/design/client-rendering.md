@@ -373,7 +373,12 @@ the compensated meshes immediately; pooled rig/container teardown releases their
 In matches, both graphics settings use ground-aligned, orthographic renders of the
 steel, oil, steel mine and pump jack models. Rebuild the shared sheet with
 `node scripts/art/bake-resources.mjs`. Each pose pairs fixed materials and shadow with
-owner paint in adjacent cells. Active pump jacks cycle in 2.4 seconds and steel mines strike
+owner paint in adjacent cells. At load time the worker resamples the 156-pixel
+source cells into a nearest-sampled sheet. Extractors use 64-pixel cells for
+their 64-world-pixel span. Both deposits have a frame for each whole size from
+35 to 64 pixels. Depletion selects the nearest frame while the displayed span
+shrinks continuously to 55%. Camera zoom never changes the selected frame.
+Active pump jacks cycle in 2.4 seconds and steel mines strike
 five times per second. Construction and inactive extractors hold a resting pose. Node size,
 fog dimming, gold rims and mining marks remain independent of the baked art. The older
 building rigs and procedural deposits cover loading or asset failure.

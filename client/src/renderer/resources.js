@@ -1,3 +1,4 @@
+import { MIN_DEPOSIT_SCALE } from "./resource_models.js";
 import { gfxNoFill, gfxCircle, gfxRect, gfxStrokePaths, gfxFill, gfxStroke } from "./native_graphics.js";
 import {
   COLORS,
@@ -76,10 +77,10 @@ export function drawResourceNodeGraphic(graphics, kind, { remaining = null, mine
   // Scale a little with remaining amount (clamped) so depleted nodes shrink.
   const full = (RESOURCE_AMOUNTS[kind] || 1) * (golden ? 2 : 1);
   const frac = remaining == null ? 1 : clamp01(remaining / full);
-  const radius = base * (0.55 + 0.45 * frac);
+  const scale = MIN_DEPOSIT_SCALE + (1 - MIN_DEPOSIT_SCALE) * frac;
+  const radius = base * scale;
 
   if (models) {
-    const scale = radius / base;
     if (golden) {
       gfxNoFill(graphics);
       gfxStroke(graphics, 3 * scale, 0xffcd54);
