@@ -173,6 +173,28 @@ pub(crate) struct AiDecisionMemory {
 }
 
 impl AiDecisionMemory {
+    /// Jeff's AI V1.1 (`mainvis`): notes which enemy start tiles Jeff sees this decision, for
+    /// `frontal::update_enemy_main_state`.
+    pub(crate) fn note_start_views(&mut self, frame: &crate::sdk::AiFrame) {
+        if !self
+            .profile_id()
+            .is_some_and(crate::ai_core::profiles::is_jeff_v1_1)
+            || super::jeff_v1_1::off("mainvis")
+        {
+            return;
+        }
+        let me = frame.player_id();
+        self.jeff_v1_1.start_views = Some(
+            frame
+                .players()
+                .iter()
+                .filter(|player| player.id != me)
+                .map(|player| player.start_tile)
+                .filter(|&(x, y)| frame.tile_visible(x, y))
+                .collect(),
+        );
+    }
+
     /// Records the fighters each side has lost so far, from the host's loss counts: Jeff's own, and
     /// the enemy's as Jeff saw them die. Engineers are left out: this is the fights' trade, which
     /// Jeff's AI V1.1's opening reads (`ecafter`).

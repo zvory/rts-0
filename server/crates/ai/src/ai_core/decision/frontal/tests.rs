@@ -1365,3 +1365,28 @@ fn a_natural_mined_out_or_beside_our_own_depot_is_no_push_objective() {
         enemy_base
     ));
 }
+
+#[test]
+fn jeffs_ai_v1_1_takes_the_enemy_main_for_gone_only_with_its_tile_in_view() {
+    let base = EnemyBaseFact {
+        player_id: 2,
+        start_tile: (30, 20),
+        x: 30.5 * 32.0,
+        y: 20.5 * 32.0,
+    };
+    // A Tank 5 tiles from the main, whose Depot was seen before and is not in sight now.
+    let observation = regroup_test_observation(vec![AiEntitySummary {
+        owner: 1,
+        ..target_test_entity(7, EntityKind::Tank, 25.5 * 32.0, 20.5 * 32.0)
+    }]);
+    let gone = |views: Option<Vec<(u32, u32)>>| {
+        let mut memory = AiDecisionMemory::for_profile(&crate::ai_core::profiles::JEFFS_AI_V1_1);
+        memory.enemy_main_resource_depot = Some(99);
+        memory.jeff_v1_1.start_views = views;
+        update_enemy_main_state(&observation, base, &[7], &[], &mut memory);
+        memory.enemy_main_destroyed
+    };
+    assert!(!gone(Some(Vec::new())), "the main's tile is out of view");
+    assert!(gone(Some(vec![(30, 20)])));
+    assert!(gone(None), "no view noted: distance alone, as before");
+}

@@ -50,6 +50,11 @@ pub(super) mod third_base;
 /// What V1.1 remembers between decisions.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct V1_1Memory {
+    /// The enemy start tiles in view this decision (`mainvis`), from the host's visibility grid;
+    /// `None` until the controller first notes them (unit tests that skip the controller).
+    pub(super) start_views: Option<Vec<(u32, u32)>>,
+    /// Decisions on which `mainvis` kept the main from counting as gone (the push trace's `mvb`).
+    pub(super) main_unseen_blocks: u32,
     /// Entrenchment waits for Methamphetamines this decision: Meth's Oil comes in before
     /// Entrenchment's research would end, so the Training Centre stays free for Meth.
     pub(super) entrenchment_waits: bool,

@@ -684,7 +684,21 @@ fn update_enemy_main_state(
             };
             dist2(unit.x, unit.y, enemy_base.x, enemy_base.y) <= radius2
         });
-    if force_confirms_site {
+    // Jeff's AI V1.1 (`mainvis`) also needs the main's tile in view: a unit within sight range
+    // can still fail to see it past stone or buildings. On The River against Rush AI a Scout Car
+    // 13.5 tiles off, its view of the standing Depot blocked, took the main for destroyed at 9:06,
+    // and the push searched elsewhere to the tick cap with 43 Tanks against no army (2026-12-22).
+    let main_unseen = memory.profile_id().is_some_and(is_jeff_v1_1)
+        && !jeff_v1_1::off("mainvis")
+        && memory
+            .jeff_v1_1
+            .start_views
+            .as_ref()
+            .is_some_and(|seen| !seen.contains(&enemy_base.start_tile));
+    if force_confirms_site && main_unseen {
+        memory.jeff_v1_1.main_unseen_blocks += 1;
+    }
+    if force_confirms_site && !main_unseen {
         memory.enemy_main_destroyed = true;
         memory.endgame_search_waypoint = 0;
         memory.containment.stationary_since = None;
