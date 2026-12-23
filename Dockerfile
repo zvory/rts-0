@@ -58,21 +58,12 @@ RUN test -s ./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream \
     && test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/vendor/sim-wasm/rts_sim_wasm_bg.wasm \
     && test -s ./client/assets/entrenchments/model-earthworks-v1.png \
-    && test -s ./client/assets/rigs/anti-tank-gun-noshield-lowdetail/anti-tank-gun-noshield-lowdetail-white-v1-alpha.png \
-    && test -s ./client/assets/rigs/artillery-a19-pass-03/generated/artillery-a19-components-pass-03-alpha.png \
-    && test -s ./client/assets/rigs/building-emblems-preview/barracks-atlas-m14-team-tint.png \
-    && test -s ./client/assets/rigs/building-emblems-preview/factory-atlas-team-tint.png \
-    && test -s ./client/assets/rigs/building-emblems-preview/engineering_complex-atlas-team-tint.png \
-    && test -s ./client/assets/rigs/building-emblems-preview/steelworks-atlas-team-tint.png \
-    && test -s ./client/assets/rigs/building-emblems-preview/training_centre-atlas-mg42-panzerfaust-team-tint.png \
     && test -s ./client/assets/rigs/extractor-animation-poc/pump-jack-atlas.png \
     && test -s ./client/assets/rigs/barbed-wire-tangled/barbed-wire.png \
     && test -s ./client/assets/rigs/tank-trap-grounded-v2/atlas.png \
     && test -s ./client/assets/rigs/observation-post/atlas.png \
     && test -s ./client/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png \
     && test -s ./client/assets/rigs/resource-machinery/models.png \
-    && test -s ./client/assets/rigs/resource-depot-worksite-preview/resource_depot-atlas.png \
-    && test -s ./client/assets/rigs/resource-depot-warehouse-v1/atlas.png \
     && test -s ./client/assets/rigs/resource-depot-warehouse-v1/lookout/atlas.png \
     && test -s ./client/assets/rigs/military-buildings-v1/barracks/atlas.png \
     && test -s ./client/assets/rigs/military-buildings-v1/training/atlas.png \
@@ -158,7 +149,6 @@ RUN test -s ./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-1-fixed.png \
     && test -s ./client/assets/rigs/sword-disciple-sixteen-v1/generated/page-1-paint.png \
     && test -s ./client/assets/rigs/command-car-packed-radio-preview/generated/command-car-packed-radio-stars-30-atlas-v4.png \
-    && test -s ./client/assets/rigs/mortar-bulky-white/generated/mortar-bulky-white-atlas.png \
     && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-fixed.png \
     && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-paint.png \
     && test -s ./client/assets/rigs/mortar-approved-five-v1/generated/north-neutral.png \
@@ -210,7 +200,6 @@ RUN test -s ./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream \
     && test -s ./client/assets/rigs/rifleman-experimental-v3/neutral-atlas.png \
     && test -s ./client/assets/rigs/rifleman-experimental-v3/fixed-atlas.png \
     && test -s ./client/assets/rigs/rifleman-experimental-v3/paint-atlas.png \
-    && test -s ./client/assets/rigs/scout-plane-fw189-pass-01/generated/scout-plane-fw189-pass-01-alpha.png \
     && test -s ./client/assets/rigs/warrior-placeholder-pass-01/generated/warrior-runtime-strip.png \
     && test -s ./client/assets/rigs/disciple-dao/generated/wind-runtime-strip.png \
     && test -s ./client/assets/rigs/disciple-dao/generated/wind-melee-b-runtime-strip.png \
@@ -304,8 +293,7 @@ RUN test -s ./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream \
     && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/fixed-2.png \
     && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/paint-2.png \
     && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/neutral-2.png \
-    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/projectile.png \
-    && test -s ./client/assets/rigs/tank-ps1/generated/tank-tiger-i-pass-11-white-alpha.png
+    && test -s ./client/assets/rigs/rocket-truck-gameplay-v1/projectile.png
 
 ENV RTS_ADDR=0.0.0.0:8080
 ENV RUST_LOG=info

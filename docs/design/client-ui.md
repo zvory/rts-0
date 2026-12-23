@@ -16,7 +16,7 @@ styles.css        # HUD, lobby, menus, command card
 hud_command.css   # Command-card ability status, cooldown clocks/countdowns, and Dao choices
 lobby_map_selector.css # Custom lobby map picker layout and responsive preview popover
 live_pause.css    # live-match pause overlay and actions
-assets/decals/    # SVG decal source art plus generated worker-decodable PNG mask atlas
+assets/decals/    # Local legacy source art and PNG mask atlas for art checks
 src/
   protocol.js     # PINNED — message tag constants + builder helpers (mirror of §2)
   config.js       # PINNED — stable public facade for render/UI constants and balance mirrors
@@ -584,11 +584,10 @@ The field affects only rendering. The client masks water when writing crater pix
 so ground marks (including shoreline blast footprints) never paint water. During an observer-perspective repair it temporarily retains the old
 visible surface and hydrates a hidden replacement in batches of at most 48 durable records per
 presented frame. Completion atomically adopts the replacement and destroys the old surface; a
-newer reset cancels only the unfinished replacement. A ready decal atlas transfers to the hidden
-surface rather than being fetched and decoded again. SVG files remain source art;
-`scripts/generate-ground-decal-atlas.mjs` creates
-the checked-in `ground-decals-v1.png` plus deterministic rect metadata, and runtime loads that one
-PNG through `fetch`/`createImageBitmap`. A visible unit death paired with an inline mark by kind and position carries
+newer reset cancels only the unfinished replacement. The legacy PNG atlas, its SVG and PNG
+sources and `scripts/generate-ground-decal-atlas.mjs` remain available for local art checks.
+The live renderer uses the source manifest's variant counts and draws marks procedurally.
+The deployment excludes `client/assets/decals`. A visible unit death paired with an inline mark by kind and position carries
 the death event's unit ID only in the transient delivery. A confirmed death also ends any temporary
 firing reveal for that ID, including a last shot in the same snapshot. Projectiles still play.
 The renderer retains the matching visible instance in its original fog and depth layer until the
@@ -604,14 +603,11 @@ Mortars use the infantry mark path. Historical marks never start a breakup.
 Perspective and map resets discard pending falls. Entrenched units, fallback non-Master sprites,
 and missing or ambiguous poses retain the fallback path. Historical Cultivator infantry marks do
 not replay deaths or add permanent stains. Vehicle and building scorch records use the seeded
-pixel pattern described under ground decal rendering. For atlas-backed marks,
-an unavailable or failed atlas remains a reported blocking asset error and never silently chooses a
-procedural replacement. Historical decals are retained as normalized records in `GameState` for
+pixel pattern described under ground decal rendering. Historical decals are retained as normalized records in `GameState` for
 rehydration but are not retained display objects or iterated during ordinary frames. `diagnostics()`
 exposes total stamped decals, queued decals, texture update
 count, texture dimensions/downsample, child count, and asset-load status for stress checks. The
-renderer tears down the decal sprite, texture, canvas, tint scratch canvas, loaded atlas masks, and
-late async asset loads through `Renderer.destroy()` / rematch cleanup.
+renderer tears down the decal sprite, texture and canvas through `Renderer.destroy()` / rematch cleanup.
 
 `renderer/tank_tread_layer.js`
 ```js

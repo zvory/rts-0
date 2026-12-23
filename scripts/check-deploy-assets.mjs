@@ -4,6 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createLiveFrameStrips } from "../client/src/renderer/rigs/frame_strip_routing.js";
 import { createLivePngRigAtlases } from "../client/src/renderer/rigs/png_routing.js";
+import { TREE_VARIANTS, treeShadowAtlasPath } from "../client/src/renderer/tree_variants.js";
+import { SOUND_MANIFEST } from "../client/src/sound_manifest.js";
 import { KIND } from "../client/src/protocol.js";
 import { liveUnitIconMarkupFor } from "../client/src/renderer/rigs/unit_icon_sources.js";
 
@@ -111,16 +113,50 @@ for (const excludedPath of [
   "client/vendor/sim-wasm/rts_sim_wasm_bg.wasm",
   "client/assets/rigs/**/*.*",
   "client/assets/entrenchments/**/*.*",
+  "client/assets/decals",
+  "client/assets/doodads/trees-v3/**/*.*",
 ]) {
   if (!dockerignoreEntries.has(excludedPath)) {
     throw new Error(`.dockerignore must exclude deploy-irrelevant path ${excludedPath}`);
   }
 }
-for (const buildInput of [`!${stressTestRecording}`, "!docs/context", "!docs/design", "!scripts/build-sim-wasm.sh"]) {
+for (const buildInput of [
+  `!${stressTestRecording}`,
+  "!docs/context",
+  "!docs/design",
+  "!scripts/build-sim-wasm.sh",
+  "!client/assets/doodads/trees-v2/*/cards.png",
+  "!client/assets/doodads/trees-v3/*/sprite.png",
+]) {
   if (!dockerignoreEntries.has(buildInput)) {
     throw new Error(`.dockerignore must retain Docker build input ${buildInput}`);
   }
 }
+
+// Sound exclusions are literal files or folders. Every deployed take must be
+// in the preload manifest, including those reached through generated voice IDs.
+const soundRoot = "client/assets/sound";
+const soundExclusions = [...dockerignoreEntries].filter(entry => entry.startsWith(soundRoot + "/"));
+const sounds = new Set(SOUND_MANIFEST.map(({ url }) => "client" + new URL(url, "http://localhost").pathname));
+for (const file of fs.readdirSync(path.join(repoRoot, soundRoot), { recursive: true })) {
+  if (!/\.(mp3|wav|ogg|webm)$/i.test(file)) continue;
+  const asset = soundRoot + "/" + file.split(path.sep).join("/");
+  const excluded = soundExclusions.some(entry => asset === entry || asset.startsWith(entry + "/"));
+  if (excluded === sounds.has(asset)) {
+    throw new Error(`Reconcile .dockerignore and SOUND_MANIFEST for ${asset}`);
+  }
+  sounds.delete(asset);
+}
+if (sounds.size) throw new Error(`Missing manifest sounds: ${[...sounds].join(", ")}`);
+
+const variantCards = new Set(TREE_VARIANTS.map(({ id }) => "!client" + treeShadowAtlasPath(id))
+  .filter(entry => entry.startsWith("!client/assets/doodads/trees-v3/")));
+for (const entry of dockerignoreEntries) {
+  if (entry.startsWith("!client/assets/doodads/trees-v3/") && entry.endsWith("/cards.png") && !variantCards.delete(entry)) {
+    throw new Error(`Unused variant tree cards in .dockerignore: ${entry}`);
+  }
+}
+if (variantCards.size) throw new Error(`Missing tree cards in .dockerignore: ${[...variantCards].join(", ")}`);
 
 if (!wasmBindgenLockVersion) {
   throw new Error("server/Cargo.lock must include a wasm-bindgen package entry");
@@ -221,6 +257,11 @@ for (const kind of Object.values(KIND)) {
       throw new Error(`${kind} unit icon must use a deployed /assets/rigs/ image URL, got ${match[1]}`);
     }
     runtimeSpriteAssets.add(`./client${pathname}`);
+  }
+}
+for (const entry of dockerignoreEntries) {
+  if (entry.startsWith("!client/assets/rigs/") && !entry.endsWith("/") && !runtimeSpriteAssets.has("./" + entry.slice(1))) {
+    throw new Error(`Unused rig texture in .dockerignore: ${entry}`);
   }
 }
 // Stacked authoring rows are decoded on the CPU; separate fixed/paint images
