@@ -2268,7 +2268,8 @@ recovery motion, body growth, and friendly collision pushes cannot create or dee
 intersection. Swept motion includes translation and rotation, with conservative expanded samples
 to cover between-sample poses and stored-coordinate rounding. Existing authored overlaps may
 separate without moving the opponent. Opposing collision pairs never exchange separation pushes.
-Same-owner and same-team traffic retains footing-weighted separation; workers on work orders keep
+Same-owner and same-team traffic uses [mass and stance](hardening.md) for separation and
+sideways passing. Workers on work orders keep
 friendly pass-through, but still respect enemy blockers. Friendly pushes rejected by enemy bodies
 can leave compressed friendly overlap; the debug overlap invariant therefore applies to opponents,
 with the existing tolerance retained for authored/legacy overlap. Global paths remain static;

@@ -50,6 +50,20 @@ pub enum EntityKind {
 }
 
 impl EntityKind {
+    /// Representative loaded mass for friendly contact, before stance bonuses.
+    pub fn collision_mass_kg(self) -> f32 {
+        match self {
+            EntityKind::Tank => 25_000.0,
+            EntityKind::AntiTankGun => 1_425.0,
+            EntityKind::ScoutCar => 2_500.0,
+            EntityKind::Artillery => 5_000.0,
+            EntityKind::RocketLauncher => 7_500.0,
+            EntityKind::CommandCar => 3_000.0,
+            EntityKind::MortarTeam => 400.0,
+            _ => 100.0,
+        }
+    }
+
     pub const ALL: [EntityKind; 42] = [
         EntityKind::Worker,
         EntityKind::Golem,

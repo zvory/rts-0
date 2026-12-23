@@ -28,26 +28,14 @@ const COLLISION_PASSES: usize = 8;
 /// non-overlapping. Avoids endless micro-pushes from floating-point noise.
 pub(super) const COLLISION_EPS_PX: f32 = 0.001;
 
-/// Scale applied to the extra lateral nudge that moves stationary blockers away from a moving
-/// unit's centerline. The normal overlap-resolution push is unchanged.
+/// Scale for the extra lateral step shared by a mover and a stationary blocker.
 const CENTERLINE_LATERAL_PUSH_SCALE: f32 = 0.5;
 
-/// Resolve friendly unit-unit overlaps with iterative pair-wise pushes so units do not stack on top of
-/// each other. Push direction and depth come from the shared body geometry: infantry resolve as
-/// circles while tanks resolve as oriented hulls. Non-ghost units split the overlap by footing
-/// resistance, so lower-resistance units move more. Enemies never exchange pushes; every friendly
-/// displacement is rejected if its sweep would deepen an enemy intersection. Enemy-pinned
-/// friendly traffic may retain overlap.
-///
-/// **Friendly ghost pass-through exception.** Workers on gather or build orders are exempt
-/// from friendly collision: they neither push nor are pushed. This is intentional — work orders must
-/// keep moving through traffic, and walking units must be able to pass through active workers
-/// without kicking them backward each tick, which would deadlock the economy or strand
-/// construction.
-///
-/// Pushes that would land on impassable terrain or a building footprint are skipped, so a
-/// unit cornered by terrain or enemies may retain friendly overlap. Enemy admission remains
-/// independent of footing and friendly overlap cleanup.
+/// Separate friendly bodies along their contact normal by mass and stance.
+/// Workers on gather, build, repair or deconstruct orders pass through allies.
+/// Terrain can transfer a blocked share to the other unit. Enemies never exchange
+/// pushes, and a sweep that deepens an enemy intersection is rejected even when
+/// that leaves friendly bodies overlapping.
 ///
 /// Pair iteration is deterministic (sorted ids, then spatial-index order, both stable per
 /// tick), which is required by the replay harness.
@@ -89,7 +77,6 @@ pub(crate) fn resolve_collisions(
                 continue;
             };
             let ar = body.bounding_radius();
-            let a_profile = footing_profile(entity);
             let (ax_idx, ay_idx) = (entity.pos_x(), entity.pos_y());
 
             // Broad-phase: collect candidate neighbor ids using the (possibly stale) spatial
@@ -191,11 +178,12 @@ pub(crate) fn resolve_collisions(
                     moved_any |= moved;
                     continue;
                 }
-                let (a_lateral, b_lateral) = centerline_lateral_offsets(a_side, b_side, overlap);
+                let (a_share, b_share) = collision_push_shares(a_side, b_side);
+                let (a_lateral, b_lateral) =
+                    centerline_lateral_offsets(a_side, b_side, overlap, a_share, b_share);
                 // Both sides are non-ghost at this point: split overlap by resistance. If one
                 // side's weighted push lands on impassable terrain or a building footprint, the
                 // other side tries to absorb the blocked side's remaining share.
-                let (a_share, b_share) = collision_push_shares(a_profile, b_profile);
                 let a_base_target = (ax - nx * overlap * a_share, ay - ny * overlap * a_share);
                 let b_base_target = (bx + nx * overlap * b_share, by + ny * overlap * b_share);
                 let a_target = legal_lateral_target(occ, map, a_side, a_base_target, a_lateral);
@@ -270,29 +258,31 @@ pub(crate) fn resolve_collisions(
                     }
                 };
 
-                let a_push = a_push.filter(|&pos| {
-                    entities
-                        .get(a)
-                        .is_some_and(|e| blockers.motion_clear(e, pos, e.facing(), teams))
-                });
-                if let Some((nax, nay)) = a_push {
-                    if let Some(e) = entities.get_mut(a) {
-                        e.set_position(nax.clamp(0.0, world_max_x), nay.clamp(0.0, world_max_y));
-                        blockers.update(e);
-                        moved_any = true;
+                for (side, push, target, base) in [
+                    (a_side, a_push, a_target, a_base_target),
+                    (b_side, b_push, b_target, b_base_target),
+                ] {
+                    let (Some(mut pos), Some(e)) = (push, entities.get_mut(side.id)) else {
+                        continue;
+                    };
+                    if pos == (side.x, side.y) {
+                        continue;
                     }
-                }
-                let b_push = b_push.filter(|&pos| {
-                    entities
-                        .get(b)
-                        .is_some_and(|e| blockers.motion_clear(e, pos, e.facing(), teams))
-                });
-                if let Some((nbx, nby)) = b_push {
-                    if let Some(e) = entities.get_mut(b) {
-                        e.set_position(nbx.clamp(0.0, world_max_x), nby.clamp(0.0, world_max_y));
-                        blockers.update(e);
-                        moved_any = true;
+                    // An enemy can block the optional passing step while leaving
+                    // the normal separation clear. Never bypass either clearance check.
+                    if !blockers.motion_clear(e, pos, side.facing, teams) {
+                        if pos != target
+                            || target == base
+                            || !unit_static_standable(occ, map, side, base.0, base.1, side.facing)
+                            || !blockers.motion_clear(e, base, side.facing, teams)
+                        {
+                            continue;
+                        }
+                        pos = base;
                     }
+                    e.set_position(pos.0.clamp(0.0, world_max_x), pos.1.clamp(0.0, world_max_y));
+                    blockers.update(e);
+                    moved_any = true;
                 }
             }
         }
@@ -319,11 +309,26 @@ fn centerline_lateral_offsets(
     a: CollisionSide,
     b: CollisionSide,
     overlap: f32,
+    a_share: f32,
+    b_share: f32,
 ) -> ((f32, f32), (f32, f32)) {
-    (
-        lateral_offset_one_way(b, a, overlap).unwrap_or((0.0, 0.0)),
-        lateral_offset_one_way(a, b, overlap).unwrap_or((0.0, 0.0)),
-    )
+    // Preserve the full passing nudge for equal peers. Redirect the portion a
+    // heavier blocker resists back onto the mover in the opposite direction.
+    let (offset, share, reverse) = if let Some(offset) = lateral_offset_one_way(a, b, overlap) {
+        (offset, b_share, false)
+    } else if let Some(offset) = lateral_offset_one_way(b, a, overlap) {
+        (offset, a_share, true)
+    } else {
+        return ((0.0, 0.0), (0.0, 0.0));
+    };
+    let yield_fraction = (2.0 * share).min(1.0);
+    let blocker = (offset.0 * yield_fraction, offset.1 * yield_fraction);
+    let mover = (blocker.0 - offset.0, blocker.1 - offset.1);
+    if reverse {
+        (blocker, mover)
+    } else {
+        (mover, blocker)
+    }
 }
 
 fn lateral_offset_one_way(
@@ -424,21 +429,29 @@ fn collision_axis_and_depth(
     ))
 }
 
-fn collision_push_shares(a_profile: FootingProfile, b_profile: FootingProfile) -> (f32, f32) {
-    match (a_profile, b_profile) {
-        (FootingProfile::Heavy, FootingProfile::Soft) => (0.0, 1.0),
-        (FootingProfile::Soft, FootingProfile::Heavy) => (1.0, 0.0),
-        (FootingProfile::Heavy, FootingProfile::Firm) => (0.1, 0.9),
-        (FootingProfile::Firm, FootingProfile::Heavy) => (0.9, 0.1),
-        _ => {
-            let a_resistance = footing_resistance(a_profile);
-            let b_resistance = footing_resistance(b_profile);
-            let total_resistance = a_resistance + b_resistance;
-            (
-                b_resistance / total_resistance,
-                a_resistance / total_resistance,
-            )
-        }
+// Representative loaded masses in kg. Heavy already has its equipment
+// included. Only stance bonuses multiply mass, leaving steering and spells
+// on their existing footing scale.
+fn collision_weight(kind: EntityKind, profile: FootingProfile) -> f32 {
+    let kg = kind.collision_mass_kg();
+    match profile {
+        FootingProfile::Heavy => kg,
+        _ => kg * footing_resistance(profile),
+    }
+}
+
+fn collision_push_shares(a: CollisionSide, b: CollisionSide) -> (f32, f32) {
+    let a = collision_weight(a.kind, a.profile);
+    let b = collision_weight(b.kind, b.profile);
+    // At a full order of magnitude of advantage, discard the small
+    // residual share so repeated contacts cannot walk the blocker away.
+    const HOLD_RATIO: f32 = 10.0;
+    if a >= HOLD_RATIO * b {
+        (0.0, 1.0)
+    } else if b >= HOLD_RATIO * a {
+        (1.0, 0.0)
+    } else {
+        (b / (a + b), a / (a + b))
     }
 }
 

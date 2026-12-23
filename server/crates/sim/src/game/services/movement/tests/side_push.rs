@@ -106,3 +106,112 @@ fn infantry_side_push_respects_wall_clearance() {
     }
     assert!(body_overlap_depth(&entities, mover, blocker) <= COLLISION_EPS_PX);
 }
+
+#[test]
+fn light_traffic_passes_without_walking_heavy_blockers_sideways() {
+    for kind in [EntityKind::Tank, EntityKind::AntiTankGun] {
+        for reversed in [false, true] {
+            let map = flat_map(1);
+            let mut entities = EntityStore::new();
+            let (x, y) = map.tile_center(20, 20);
+            let spawn = |store: &mut EntityStore, kind, x| store.spawn_unit(1, kind, x, y).unwrap();
+            let (mover, blocker) = if reversed {
+                let blocker = spawn(&mut entities, kind, x + 40.0);
+                (spawn(&mut entities, EntityKind::Panzerfaust, x), blocker)
+            } else {
+                (
+                    spawn(&mut entities, EntityKind::Panzerfaust, x),
+                    spawn(&mut entities, kind, x + 40.0),
+                )
+            };
+            if kind == EntityKind::AntiTankGun {
+                entities
+                    .get_mut(blocker)
+                    .unwrap()
+                    .set_weapon_setup(WeaponSetup::Deployed);
+            }
+            let start = pos(&entities, blocker);
+            mark_moving(&mut entities, mover, (x + 200.0, y));
+            let occ = Occupancy::build(&map, &entities);
+            for tick in 0..150 {
+                let spatial = SpatialIndex::build(&entities, map.width, map.height);
+                movement_system(&map, &mut entities, &[], &occ, &spatial, tick);
+                let spatial = SpatialIndex::build(&entities, map.width, map.height);
+                resolve_collisions(&mut entities, &spatial, &map, &occ);
+                assert_eq!(pos(&entities, blocker), start, "{kind:?} at tick {tick}");
+                assert!(body_overlap_depth(&entities, blocker, mover) <= COLLISION_EPS_PX);
+            }
+            assert!(
+                pos(&entities, mover).0 > start.0 + 40.0,
+                "failed to pass {kind:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn deploying_shifts_more_of_the_overlap_to_the_same_neighbor() {
+    let map = flat_map(1);
+    let (x, y) = map.tile_center(20, 20);
+    let gun_shift = |deployed| {
+        let mut entities = EntityStore::new();
+        let gun = entities
+            .spawn_unit(1, EntityKind::AntiTankGun, x, y)
+            .unwrap();
+        if deployed {
+            entities
+                .get_mut(gun)
+                .unwrap()
+                .set_weapon_setup(WeaponSetup::Deployed);
+        }
+        let car = entities
+            .spawn_unit(1, EntityKind::ScoutCar, x + 18.0, y)
+            .unwrap();
+        let before = pos(&entities, gun);
+        let occ = Occupancy::build(&map, &entities);
+        let spatial = SpatialIndex::build(&entities, map.width, map.height);
+        resolve_collisions(&mut entities, &spatial, &map, &occ);
+        assert!(body_overlap_depth(&entities, gun, car) <= COLLISION_EPS_PX);
+        moved_distance(before, pos(&entities, gun))
+    };
+    let mobile = gun_shift(false);
+    let deployed = gun_shift(true);
+    assert!(
+        deployed > 0.0 && mobile > 2.0 * deployed,
+        "{mobile} vs {deployed}"
+    );
+}
+
+#[test]
+fn enemy_beside_mover_blocks_only_the_passing_nudge() {
+    let map = flat_map(2);
+    let mut entities = EntityStore::new();
+    let (x, y) = map.tile_center(20, 20);
+    let mover = entities.spawn_unit(1, EntityKind::Rifleman, x, y).unwrap();
+    let radius = entities.get(mover).unwrap().radius();
+    let hull = unit_body_with_facing(EntityKind::Tank, x, y, 0.0).unwrap();
+    let tank_x = x + (x - hull.aabb().min_x) + radius - 1.0;
+    let tank = entities.spawn_unit(1, EntityKind::Tank, tank_x, y).unwrap();
+    let tank_start = pos(&entities, tank);
+    entities.get_mut(tank).unwrap().set_facing(0.0);
+    mark_moving(&mut entities, mover, (x + 200.0, y));
+    entities.get_mut(mover).unwrap().set_facing(0.0);
+    // The lower-ID mover would step toward negative Y to pass the tank.
+    let enemy = entities
+        .spawn_unit(2, EntityKind::Rifleman, x, y - 2.0 * radius - 0.5)
+        .unwrap();
+    let occ = Occupancy::build(&map, &entities);
+    let spatial = SpatialIndex::build(&entities, map.width, map.height);
+    assert!(body_overlap_depth(&entities, mover, tank) > COLLISION_EPS_PX);
+    resolve_collisions_with_teams(
+        &mut entities,
+        &spatial,
+        &map,
+        &occ,
+        &crate::game::teams::TeamRelations::from_player_teams([(1, 1), (2, 2)]),
+    );
+    assert!(body_overlap_depth(&entities, mover, tank) <= COLLISION_EPS_PX);
+    assert!(body_overlap_depth(&entities, mover, enemy) <= COLLISION_EPS_PX);
+    assert_eq!(pos(&entities, mover).1, y);
+    assert_eq!(pos(&entities, tank), tank_start);
+}
