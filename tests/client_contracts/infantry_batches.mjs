@@ -191,6 +191,10 @@ for (const kind of ["rifleman", "panzerfaust", "machine_gunner"]) {
   unit.targetId = null;
   unit.state = "move";
   assert.ok(sample(start + 40, 105.5).moving, "orders still animate immediately");
+  const speed = kind === "machine_gunner" ? 1.28 : 1.6;
+  for (let i = 1; i <= 30; i++) {
+    assert.ok(sample(start + 40 + i, 105.5 + i * speed).moving, "normal travel stays animated");
+  }
 }
 
 // A barracks rally leaves attack-move active after arrival on the road.
@@ -214,8 +218,15 @@ for (const kind of ["rifleman", "panzerfaust", "machine_gunner"]) {
   assert.equal(sample(start + 1, 626.4).moving, false);
   assert.equal(sample(start + 2, 628.8).moving, true);
   assert.equal(rig.watch, null);
-  assert.equal(sample(start + 10, 628.8).moving, false);
-  assert.ok(rig.watch.start >= start + 1810);
+  // Corrections begin immediately on arrival, with no stationary frame
+  // between the run and the crowd settling around the rally point.
+  for (let i = 1; i <= 10; i++) {
+    const { moving } = sample(start + 2 + i, 628.8 + (i % 2 ? 0.8 : -0.8));
+    if (i >= 4) assert.equal(moving, false, "corrections cannot prolong a run");
+  }
+  const next = rig.watch.start;
+  assert.ok(next >= start + 1806);
+  assert.ok(sample(next, 628.8).pose);
 }
 
 // Either source can lead while interpolation catches up.

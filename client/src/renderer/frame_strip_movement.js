@@ -10,16 +10,16 @@ const DEFAULT_RADIUS_SQ = 0.05 ** 2;
 
 export function frameStripMovementVisual(e, state, motion, now) {
   const previousMotion = motion?.get?.(e.id);
-  // Rally attack-moves retain MOVE after arrival. Require displacement to
-  // start a run, and keep normal sensitivity during travel and pursuit.
+  // Rally attack-moves retain MOVE after arrival. Track the same radius
+  // throughout travel so crowd corrections cannot keep renewing the hold.
+  // Still respond immediately to the first displacement on a new order.
   const untargetedInfantry = e.targetId == null &&
     (e.kind === KIND.RIFLEMAN || e.kind === KIND.PANZERFAUST || e.kind === KIND.MACHINE_GUNNER);
-  const settledMove = e.state === STATE.MOVE && previousMotion?.state === STATE.MOVE &&
-    (previousMotion.lastMovementAt == null || now - previousMotion.lastMovementAt > FRAME_STRIP_MOVEMENT_HOLD_MS);
-  const resting = untargetedInfantry && (e.state === STATE.IDLE || settledMove);
-  const radiusSq = resting ? IDLE_INFANTRY_RADIUS_SQ : DEFAULT_RADIUS_SQ;
-  const renderAnchor = resting ? previousMotion?.renderAnchor : null;
-  const snapshotAnchor = resting ? previousMotion?.snapshotAnchor : null;
+  const trackRest = untargetedInfantry && (e.state === STATE.IDLE || e.state === STATE.MOVE);
+  const newMove = e.state === STATE.MOVE && previousMotion?.state !== STATE.MOVE;
+  const radiusSq = trackRest && !newMove ? IDLE_INFANTRY_RADIUS_SQ : DEFAULT_RADIUS_SQ;
+  const renderAnchor = trackRest && !newMove ? previousMotion?.renderAnchor : null;
+  const snapshotAnchor = trackRest && !newMove ? previousMotion?.snapshotAnchor : null;
   const snapshotMotion = snapshotMovementSample(e, state, radiusSq, snapshotAnchor);
   const renderMoving = positionChanged(e, renderAnchor ?? previousMotion, radiusSq);
   // Automatic pursuit can displace a unit whose public order state is still idle.
@@ -44,8 +44,8 @@ export function frameStripMovementVisual(e, state, motion, now) {
     const x = finite(e.x, 0), y = finite(e.y, 0);
     motion.set(e.id, {
       x, y,
-      renderAnchor: resting && (renderMoving || !renderAnchor) ? { x, y } : renderAnchor,
-      snapshotAnchor: resting && (snapshotMotion?.moving || !snapshotAnchor) ? snapshotMotion : snapshotAnchor,
+      renderAnchor: trackRest && (renderMoving || !renderAnchor) ? { x, y } : renderAnchor,
+      snapshotAnchor: trackRest && (snapshotMotion?.moving || !snapshotAnchor) ? snapshotMotion : snapshotAnchor,
       state: e?.state ?? null,
       snapshotTick: snapshotMotion?.tick ?? null,
       snapshotX: snapshotMotion?.x ?? null,
