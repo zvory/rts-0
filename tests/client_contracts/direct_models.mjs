@@ -8,6 +8,7 @@ class Container {
     this.children = [];
     this.visible = this.renderable = true;
     this.alpha = 1;
+    this.scale = { x: 1 };
     parent?.addChild(this);
   }
   addChild(child) { this.children.push(child); child.parent = this; }
@@ -20,7 +21,7 @@ class Container {
   sortChildren() { this.children.sort((a, b) => a.y - b.y); }
 }
 class Batch {
-  constructor(_, scene) { this.targets = []; this.scene = scene; }
+  constructor(_, scene) { this.capacity = MODEL_BATCH_CAPACITY; this.targets = []; this.scene = scene; }
   push(root, kind, instance) { this.targets.push(instance); }
   reset() { this.targets.length = 0; }
   destroy() { this.destroyed = true; }
@@ -31,7 +32,9 @@ const disposed = [];
 globalThis.PIXI = {
   Container,
   RenderContainer: class extends Container { constructor({render}) { super(); this.render = render; } },
-  RenderTexture: { create: options => ({ ...options, destroy() { disposed.push(this); } }) },
+  Rectangle: class { constructor(x,y,width,height) { Object.assign(this, { x,y,width,height }); } },
+  Texture: class { constructor(options) { Object.assign(this, options); } destroy(source) { assert.equal(source, false); } },
+  RenderTexture: { create: options => ({ ...options, source: {}, destroy() { disposed.push(this); } }) },
   Sprite: class { anchor = { set() {} }; scale = { set() {} }; },
 };
 try {
@@ -50,39 +53,54 @@ try {
   });
   const direct = renderer._directModels;
   direct.gpu = {
-    draw(groups, n, isolated) { events.push([groups.length, n, !!isolated]); },
-    marker(z) { events.push(z); },
-    finish() { events.push("end"); },
+    draw(group, views) { events.push([group.targets.length, views.length]); },
     destroy() {},
   };
   const faded = {container: new Container(units), modelAnchor: .5, modelSize: 80};
   faded.container.y = 1.5;
   faded.container.alpha = .35;
   family.push(renderer, {}, "rifleman", faded);
-  assert.deepEqual(events, [[1, 1, true], "end"]);
+  assert.deepEqual(events, [[1, 1]]);
   assert.equal(family.effect.targets.length, 0);
   assert.equal(faded.sprite.texture.scaleMode, "nearest");
-  new Container(units).y = 1.6;
-  new Container(units).y = 80.5;
+  bodies[1].container.scale.x = .85;
   direct.prepare();
-  for (const c of units.children) for (const marker of c.children) marker.render?.();
-  assert.deepEqual(events.slice(2), [[2, count, false], 1-1/count, 1-80/count, "end"]);
-  assert.ok(bodies[0].directDepth < bodies.at(-1).directDepth);
+  assert.deepEqual(events.slice(1), [[225,225],[2,2]]);
+  assert.equal(bodies[0].sprite.texture.source, bodies[1].sprite.texture.source);
+  assert.notEqual(bodies[0].sprite.texture.source, bodies.at(-1).sprite.texture.source);
+  assert.deepEqual({...bodies[1].sprite.texture.frame}, {x:80,y:0,width:68,height:68});
+  assert.equal(bodies[1].strip.frameWidth, 68);
+  assert.equal(bodies[15].sprite.texture.frame.y, 80);
   direct.reset();
   family.reset();
-  assert.ok(bodies.every(body => body.container.children.length === 0));
   faded.container.alpha = 1;
-  family.push(renderer, {}, "rifleman", faded);
+  bodies[1].container.scale.x = 1;
+  for (const body of [faded, bodies[1]]) family.push(renderer, {}, "rifleman", body);
   direct.prepare();
-  assert.equal(faded.sprite.visible, false);
+  assert.equal(faded.sprite.visible, true);
+  assert.equal(faded.sprite.texture.source, bodies[0].sprite.texture.source);
+  assert.equal(bodies[1].strip.frameWidth, 80);
+  assert.equal(bodies[1].sprite.texture.frame.width, 80);
   assert.equal(direct.groups.length, 1);
-  assert.equal(faded.directDepth, 0);
+  const vehicles = new ModelGroups(Batch, T, new T.Scene(), null, 192);
+  for (let i=0; i<65; i++) {
+    const container = new Container(units);
+    container.scale.x = i === 0 ? 1.2 : i === 1 ? .75 : 1;
+    vehicles.push(renderer, {}, "vehicle", {container, modelSize:192, modelAnchor:.5});
+  }
+  direct.prepare();
+  assert.equal(vehicles.groups.length, 2);
+  assert.deepEqual(vehicles.groups[0].targets.slice(0,3).map(b=>b.sprite.texture.frame.width), [230,144,192]);
+  assert.equal(direct.pages.get(vehicles.groups[0]).target.width, 1840);
+  for (let i=0; i<60; i++) direct.reset();
+  assert.equal(direct.pages.size, 0);
   direct.destroy();
   family.destroy();
-  assert.equal(disposed.length, 1);
+  vehicles.destroy();
+  assert.equal(disposed.length, 5);
   assert.ok(family.groups.every(group => group.destroyed));
 } finally {
   if (previous === undefined) delete globalThis.PIXI;
   else globalThis.PIXI = previous;
 }
-console.log("Direct model ordering, overflow and isolated opacity passed");
+console.log("Direct model pixel density, overflow and isolated opacity passed");

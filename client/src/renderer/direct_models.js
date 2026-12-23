@@ -1,24 +1,40 @@
 import { DirectGpu } from "./direct_gpu.js";
+import { bodyPixels, ModelPage } from "./model_pixels.js";
 import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
 
-// Opaque bodies occupy disjoint intervals in a shared depth buffer. The first
-// marker draws all of them. Later markers put ordinary Pixi draws between the
-// right two bodies without switching targets or writing depth themselves.
+function present(instance, texture, size) {
+  if (!instance.sprite) {
+    instance.sprite = new PIXI.Sprite(texture);
+    instance.container.addChild(instance.sprite);
+    instance.strip = { uprightBillboard: true };
+  }
+  instance.strip.frameWidth = instance.strip.frameHeight = size;
+  instance.sprite.texture = texture;
+  instance.sprite.anchor.set(.5, instance.modelAnchor);
+  instance.sprite.scale.set(instance.modelSize / size);
+  instance.sprite.visible = true;
+}
+
 export class DirectModels {
   constructor(owner) {
     this.owner = owner;
     this.gpu = new DirectGpu(owner);
     this.groups = [];
-    this.markers = [];
+    this.pages = new Map();
     this.effects = [];
     this.pools = new Map();
-    this.bodies = new Map();
+    this.root = new PIXI.Container();
+    this.root.addChild(new PIXI.RenderContainer({ render: () => this.gpu.draw(this.group, this.views) }));
   }
 
   reset() {
-    for (const marker of this.markers) if (!marker.destroyed) marker.removeFromParent();
+    for (const [group, page] of this.pages) {
+      if (++page.idle >= 60) {
+        page.destroy();
+        this.pages.delete(group);
+      }
+    }
     for (const pool of this.pools.values()) {
-      // Gradually give back surplus targets after a burst of reveals.
       if (pool.textures.length > pool.used && ++pool.idle === 60) {
         for (const texture of pool.textures.splice(pool.used)) texture.destroy(true);
         pool.idle = 0;
@@ -27,88 +43,54 @@ export class DirectModels {
       pool.used = 0;
     }
     this.groups.length = this.effects.length = 0;
-    this.bodies.clear();
+  }
+
+  render(group, target, views) {
+    this.group = group;
+    this.views = views;
+    try {
+      this.owner.app.renderer.render({ container: this.root, target, clear: true });
+    } finally {
+      this.group = this.views = null;
+    }
   }
 
   isolate(group, instance) {
-    // Only a filtered or translucent model needs a Pixi texture. Reuse these
-    // slots across entities and frames. No canvas transfer or pixel readback.
-    const size = instance.kjKind ? 320 : 192;
+    // Item effects can inspect the sprite immediately, before the batch flush.
+    const size = bodyPixels(instance);
     let pool = this.pools.get(size);
     if (!pool) this.pools.set(size, pool = { textures: [], used: 0, idle: 0 });
     const texture = pool.textures[pool.used++] ??= PIXI.RenderTexture.create({
-      width: size, height: size, antialias: true, scaleMode: "nearest",
+      width: size, height: size, resolution: 1, antialias: true, scaleMode: "nearest",
     });
-    if (!this.effectRoot) {
-      this.effectRoot = new PIXI.Container();
-      this.effectRoot.addChild(new PIXI.RenderContainer({ render: () => {
-        try { this.gpu.draw([this.effect], 1, true); }
-        finally { this.gpu.finish(); }
-      } }));
-    }
-    instance.directDepth = 0;
-    this.effect = group;
-    try {
-      this.owner.app.renderer.render({ container: this.effectRoot, target: texture, clear: true });
-    } finally {
-      this.effect = null;
-    }
-    if (!instance.sprite) {
-      instance.sprite = new PIXI.Sprite(texture);
-      instance.container.addChild(instance.sprite);
-      instance.strip = { frameWidth: size, frameHeight: size, uprightBillboard: true };
-    }
-    instance.sprite.texture = texture;
-    instance.sprite.anchor.set(.5, instance.modelAnchor);
-    instance.sprite.scale.set(instance.modelSize / size);
-    instance.sprite.visible = true;
+    this.render(group, texture, [texture]);
+    present(instance, texture, size);
     this.effects.push(instance);
   }
 
   prepare() {
     for (const instance of this.effects) updateUprightUnitSprite(this.owner, instance);
-    const { bodies, groups, markers, gpu } = this;
-    for (const group of groups) {
-      for (const body of group.targets) bodies.set(body.container, body);
-    }
-    if (!bodies.size) return;
-    const layer = this.owner.layers.units;
-    layer.sortChildren();
-    let count = 0, slot = 0, previous;
-    const place = (parent, run) => {
-      let marker = markers[slot];
-      if (!marker || marker.destroyed) {
-        marker = markers[slot] = new PIXI.RenderContainer({render: () => marker.run()});
-      }
-      marker.run = run;
-      parent.addChild(marker);
-      slot++;
-    };
-    for (const child of layer.children) {
-      const body = bodies.get(child);
-      if (!body) {
-        if (previous && child.visible && child.renderable && child.alpha > 0) {
-          const depth = 1 - count / bodies.size;
-          place(previous, () => gpu.marker(depth));
-          previous = null;
-        }
-        continue;
-      }
-      if (!count) place(child, () => gpu.draw(groups, bodies.size));
-      body.directDepth = 1 - (2 * count + 1) / bodies.size;
-      previous = child;
-      if (++count === bodies.size) {
-        place(child, () => gpu.finish());
-        break;
+    for (const group of this.groups) {
+      if (!group.targets.length) continue;
+      let page = this.pages.get(group);
+      if (!page) this.pages.set(group, page = new ModelPage());
+      page.idle = 0;
+      page.layout(group.targets);
+      this.render(group, page.target, page.views);
+      for (let i = 0; i < group.targets.length; i++) {
+        const body = group.targets[i], view = page.views[i];
+        present(body, view, view.frame.width);
+        updateUprightUnitSprite(this.owner, body);
       }
     }
   }
 
   destroy() {
-    this.reset();
-    for (const marker of this.markers) if (!marker.destroyed) marker.destroy();
-    this.effectRoot?.destroy({children:true});
+    this.root.destroy({ children: true });
+    for (const page of this.pages.values()) page.destroy();
+    this.pages.clear();
     for (const pool of this.pools.values()) for (const texture of pool.textures) texture.destroy(true);
+    this.pools.clear();
     this.gpu.destroy();
   }
 }

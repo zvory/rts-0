@@ -118,15 +118,17 @@ For Lab comparisons disable procedural units (including Cultivators) with `rtsKj
 `rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and
 `RTS_INTERACT_RIFLEMAN_3D=0` on a fresh daemon.
 
-Opaque 3D units in matches and Lab use one sample per roughly 2×2 CSS pixels.
-Divide the active framebuffer viewport by Pixi's current resolution, round to
-whole CSS pixels, then halve each dimension, rounding up for odd sizes.
-The target never exceeds the framebuffer. Nearest sampling copies color and
-depth together, so fractional densities can produce alternating block widths
-(e.g. four and five device pixels at 2.2×). Isolated model textures bypass
-this pass. The grid follows the screen, so zooming in reveals more detail.
-The former Lab tile resolution override no longer applies. World size and
-muzzle projection remain independent of screen resolution.
+In matches and Lab, render each 3D body to an antialiased square with one
+sample per world pixel, rounded to the nearest whole texture dimension.
+Use the orthographic model span times the body's display scale, including
+the 0.85 trench, 1.2 mortar and 0.75 artillery multipliers. The resulting
+squares are 80 pixels for standing infantry, 68 for entrenched infantry,
+192 for tanks, 230 for mortars and 144 for artillery. Pixi uses nearest
+sampling and compensates for rounding to preserve the exact world span.
+Zoom and display density change the size of the displayed pixels without
+adding model detail. Fractional scales can produce alternating block widths.
+The same rule covers isolated effects, shot reveals and 3D buildings using
+the vehicle renderer. Picking and muzzle positions retain world coordinates.
 
 Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
 and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
@@ -231,23 +233,21 @@ frame, compares live rows with CPU copies and publishes changes before drawing.
 Vehicle texture heights grow with use up to the existing capacity. Model, sun,
 flash and health bar buffers retain their previous storage when unchanged.
 
-The render worker borrows Pixi's WebGL2 context for one Three.js renderer. A
-model family opens a new group after 225 bodies to bound palette dimensions.
-All groups share the same depth buffer and draw in the same frame. Vehicle
-self-shading alone needs a separated grid for the light camera. The color shader
-removes that displacement before applying each unit's 55-degree camera projection.
-The worker reuses one color and depth target at half the framebuffer width
-and height, rounding up for odd dimensions. A nearest-neighbor pass copies
-both color and depth into the battlefield, discarding empty samples so terrain
-remains visible. Pixi depth markers use the copied depth for sprite ordering.
+The render worker borrows Pixi's WebGL2 context for one Three.js renderer.
+A group holds up to 225 infantry or 64 vehicle-family poses. Each group
+renders to a reusable Pixi texture page with one square per pose. The page
+grows to fit the largest square and occupied rows and columns. An 8 by 8
+vehicle page with mortar-sized cells uses 1840 by 1840 pixels. Overflow
+opens another group in the same frame. Vehicle self-shading uses a separate
+light-camera grid. The color shader removes this displacement and clips
+fragments to their assigned frame to prevent neighboring poses from bleeding
+together. Pixi places the completed sprites in world-Y order alongside
+trench rims, effects and other sprites.
 
-Pixi still needs a complete silhouette for a filtered forest or concealment
-outline, item glow or fading body. The worker draws these and out-of-layer models
-such as shot reveals into reusable single-body Pixi textures in the same context.
-These textures retain the original 2× model tiles (192×192 infantry, 320×320
-other models) with nearest sampling. Pixi applies filters, opacity, projection
-and layer ordering to the complete image.
-The worker releases model batches, effect textures and renderer resources on teardown.
+Out-of-layer models, fading bodies and item glow use pooled single-body
+textures so their sprites can be consumed immediately. All paths share the
+same pixel density, projection and layer ordering. Unused pages retire after
+60 frames. The worker releases batches and render textures on teardown.
 Each unit uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish
 returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
 only and never move the simulation entity or the selection anchor.
@@ -270,13 +270,13 @@ focal distance `d=3*viewportHeight`, projection is
 `(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
 there is no orbit or yaw. In the direct renderer the worker applies this projection
 to Pixi world vertices in the root framebuffer. The Pixi 8.19.0 WebGL2 shader adapter
-changes homogeneous W and scales clip Y after the normal vertex shader. Three projects
+changes homogeneous W and scales clip Y after the normal vertex shader. Pixi projects
 model anchors with the same denominator. Each 3D unit vertex also contributes its
 camera-facing depth relative to the model origin. For local screen offsets (dx,dy)
 and depth dz in zoomed pixels, the result is
 `((u+dx)/(1-(v*sin(a)+dz)/d), (v*cos(a)+dy)/(1-(v*sin(a)+dz)/d))`.
 This changes the visible side as the camera pans without rotating the unit.
-The same per-instance correction applies inside isolated model textures before
+The same per-instance correction applies inside each model tile before
 Pixi places their upright quads. Muzzle points retain depth for reprojection.
 Model depth ordering, flat mode, shadow geometry and sprite art stay unchanged.
 A render boundary resets projection before screen overlays. Intermediate filter and shadow
@@ -334,7 +334,9 @@ shots, damage, projectiles, windup and deployment clocks remain authoritative.
 
 Experimental Graphics uses three model-rendered trench sprites on grass and sand. The
 authoritative trench center and diameter register both layers, and the trench ID chooses the
-shape. Both layers render at 75% scale around the trench center. This leaves unit size and
+shape. Both layers render at 75% scale around the trench center. On load the
+worker downsamples each 276 by 210 source cell to 35 by 26 pixels, including
+both shadow variants. Bases and rims use matching nearest sampling. This leaves unit size and
 trench occupation unchanged. The model sources and packing command are recorded with the
 [atlas provenance](../../client/assets/entrenchments/model-earthworks-v1.json). The base sits in the ground layer. The front rim and a soft cavity shadow draw just
 ahead of the occupant in the world-Y-sorted unit layer. Selected unit headings use a lower
@@ -964,7 +966,7 @@ The model and projectile share the resting tube geometry in `mortar_geometry.js`
 The renderer freezes the launch heading from the shot snapshot and clips the
 shell at the muzzle until its tail clears the bore. Constant horizontal velocity
 and the tube pitch determine a quadratic altitude that reaches zero at the
-server impact time. The shell rotates with its velocity and uses the carriage’s pixel size at each model resolution. Its shadow follows the ground track.
+server impact time. The shell rotates with its velocity and uses the same one-world-pixel grid as the carriage. Its shadow follows the ground track.
 Dots stay fixed on the projected arc ahead of the shell and disappear as it passes.
 Each blast retires one matching flight. If the impact arrives early, the client
 finishes the descent and starts the blast on the same visual deadline, allowing

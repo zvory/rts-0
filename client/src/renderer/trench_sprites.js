@@ -1,15 +1,43 @@
 import { TERRAIN } from "../protocol.js";
-import { loadWorkerSafeTexture } from "./raster_primitives.js";
+import { modelPixels } from "./model_pixels.js";
+import { createWorkerSafeCanvas, loadWorkerSafeTexture } from "./raster_primitives.js";
 import { uprightBodyCorners } from "./upright_unit_sprite.js";
 
 const ATLAS_URL = "/assets/entrenchments/model-earthworks-v1.png?v=lower-shadow";
-const CELL_WIDTH = 276;
-const CELL_HEIGHT = 210;
+const SOURCE_WIDTH = 276;
+const SOURCE_HEIGHT = 210;
 const VARIANT_COUNT = 3;
 const ATLAS_ROWS = 3;
 const AUTHORED_DIAMETER = 24;
 const TRENCH_MODEL_SCALE = 0.75;
 const CELL_CORNERS = [[-22, -20], [24, -20], [24, 15], [-22, 15]];
+
+// Six authored samples per world pixel. Resample each layer independently
+// so color or alpha from adjacent variants cannot bleed into the rim.
+const CELL_WIDTH = modelPixels(SOURCE_WIDTH / 6 * TRENCH_MODEL_SCALE);
+const CELL_HEIGHT = modelPixels(SOURCE_HEIGHT / 6 * TRENCH_MODEL_SCALE);
+
+function pixelateAtlas(pixi, atlas, createCanvas) {
+  try {
+    if (atlas.width !== SOURCE_WIDTH * VARIANT_COUNT || atlas.height !== SOURCE_HEIGHT * ATLAS_ROWS)
+      throw new Error("Invalid trench sprite atlas dimensions.");
+    const canvas = createCanvas(CELL_WIDTH * VARIANT_COUNT, CELL_HEIGHT * ATLAS_ROWS);
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    for (let row = 0; row < ATLAS_ROWS; row++) {
+      for (let col = 0; col < VARIANT_COUNT; col++) {
+        ctx.drawImage(atlas.source.resource, col * SOURCE_WIDTH, row * SOURCE_HEIGHT, SOURCE_WIDTH, SOURCE_HEIGHT,
+          col * CELL_WIDTH, row * CELL_HEIGHT, CELL_WIDTH, CELL_HEIGHT);
+      }
+    }
+    const texture = pixi.Texture.from(canvas);
+    texture.source.scaleMode = "nearest";
+    return texture;
+  } finally {
+    atlas.destroy(true);
+  }
+}
 
 export function trenchSpriteCell(map, trench, tileSize) {
   const x = Math.floor(trench.x / tileSize);
@@ -24,7 +52,8 @@ export function trenchSpriteCell(map, trench, tileSize) {
 }
 
 export class TrenchSpriteLayer {
-  constructor({ renderer, pixi, normalize, loadTexture = loadWorkerSafeTexture }) {
+  constructor({ renderer, pixi, normalize, loadTexture = loadWorkerSafeTexture, createCanvas = createWorkerSafeCanvas }) {
+    this.createCanvas = createCanvas;
     this.renderer = renderer;
     this.pixi = pixi;
     this.normalize = normalize;
@@ -67,11 +96,7 @@ export class TrenchSpriteLayer {
           atlas.destroy(true);
           return null;
         }
-        if (atlas.width !== CELL_WIDTH * VARIANT_COUNT || atlas.height !== CELL_HEIGHT * ATLAS_ROWS) {
-          atlas.destroy(true);
-          throw new Error("Invalid trench sprite atlas dimensions.");
-        }
-        atlas.source.scaleMode = "linear";
+        atlas = pixelateAtlas(this.pixi, atlas, this.createCanvas);
         this.atlas = atlas;
         for (let row = 0; row < ATLAS_ROWS; row += 1) {
           for (let col = 0; col < VARIANT_COUNT; col += 1) {
