@@ -4,7 +4,7 @@ The user approved the complete sixteen-view family in the fixed-anchor Scout com
 
 ## Runtime and review scope
 
-Normal experimental graphics and the retained `command-sixteen-review` Lab profile select exactly `COMMAND_SIXTEEN_STRIP`. All sixteen body directions are reachable in 22.5-degree steps, clockwise from north. The historical `COMMAND_ACCEPTED_EIGHT_STRIP` remains a preserved authoring reference. Default graphics, gameplay, collision, portraits and minimap art retain their existing routes.
+The directional fallback and the retained `command-sixteen-review` Lab profile select exactly `COMMAND_SIXTEEN_STRIP`. All sixteen body directions are reachable in 22.5-degree steps, clockwise from north. The historical `COMMAND_ACCEPTED_EIGHT_STRIP` remains a preserved authoring reference. Gameplay, collision, portraits and minimap art retain their existing routes.
 
 The sixteen source cells, body scale, frame origins, team materials and model-derived shadows are unchanged from the reviewed comparison. Original cardinal/diagonal cells occupy even indices, and intermediate views odd indices. There are no locomotion/firing-state animations. The runtime texture is 1600 x 1600 (16 cells, four columns).
 
@@ -23,6 +23,6 @@ The first intermediate sheet repeated SSW in the NNE slot. A full-sheet correcti
 - `node scripts/art/prepare-command-sixteen.mjs [--check]`: reproducible posed guides. The exact historical generation sheet remains alongside the deterministic area-filtered rebuild rather than being silently replaced.
 - `node scripts/art/pack-command-sixteen.mjs [--check]`: area filtering, original eight-cell preservation, source hashes, size registration, model shadows and runtime metadata.
 - `node tests/client_contracts/command_sixteen_contracts.mjs`: sixteen reachable frames, immutable accepted pixels, normal-match selection of the exact approved family, HP clearance, world anchors, snapped model-shadow containment and palette/alpha invariance.
-- `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1 node scripts/art/capture-command-sixteen.mjs`: sixteen real Lab captures at one fixed anchor/camera with a matching Scout. Interact owns the ephemeral scene; no arbitrary browser scripting is used. The `target/art-review/command-sixteen` evidence remains local, outside Git.
+- `node scripts/art/capture-command-sixteen.mjs`: sixteen real Lab captures at one fixed anchor/camera with a matching Scout. Interact owns the ephemeral scene; no arbitrary browser scripting is used. The `target/art-review/command-sixteen` evidence remains local, outside Git.
 
 Packing separates magenta team materials before exact rectangle-area filtering in premultiplied form. Fixed gold/rubber/glass/steel remain invariant under team changes. No body/antenna pixels clip and reconstructed alpha differs by at most one byte. These are technical guarantees, not appearance approval.
