@@ -1197,7 +1197,7 @@ the renderer's deterministic size variation. Interior canopies must remain subst
 painted mask. Perimeter trees are placed first so their foliage joins along exposed sides; bottom-edge
 tree roots sit in the immediately adjacent tile below the forest while their foliage terminates on
 the semantic boundary. The grounded root location is therefore not itself evidence that a tile is a
-forest tile.
+forest tile. Tilted views [fit the model crowns](client-rendering.md) to the concealment mask at render time. This leaves the saved brush records intact.
 
 The Gameplay overlays palette can select any combination of Concealment, No vehicles, No buildings,
 No entrenchment, Damage reduction, and Slowed movement, then paint or erase the selected layers in one brush or box stroke. Forest is a
