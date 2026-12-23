@@ -22,6 +22,11 @@ for (const color of PLAYER_PALETTE) {
   }
   assert.notEqual(dark, light, 'every player palette retains distinct support-weapon paint values');
   assert.equal(unitTeamColor(color, 'command_car'), light);
+  const carIcon = liveUnitIconMarkupFor('command_car', { teamColor: color });
+  const carTint = light.toString(16).padStart(6, '0');
+  assert.ok(carIcon.includes(`flood-color="#${carTint}"`), 'Command Car icon lightens owner paint once');
+  assert.match(carIcon, /data-unit-icon-component="sprite\.paint"[^>]* filter=/);
+  assert.doesNotMatch(carIcon, /data-unit-icon-component="sprite\.fixed"[^>]* filter=/);
   assert.equal(unitTeamColor(color, 'scout_car'), owner);
   assert.equal(unitTeamColor(color, 'tank'), owner, 'other units keep their owner tint');
   for (const [kind, tint] of [['anti_tank_gun', dark], ['mortar_team', light]]) {
@@ -142,7 +147,7 @@ try {
   assert.equal(created.length, 3, 'neutral and two shared palettes; no per-entity texture');
   assert.deepEqual([...r.source.resource.data.slice(4)], [...pixels.slice(4, 8)], 'gold attack pixels never receive player tint');
   assert.deepEqual([...original.source.resource.data.slice(0, 4)], [...pixels.slice(0, 4)], 'item glow keeps the neutral source');
-  const rolePalettes = new Map(['anti_tank_gun', 'mortar_team'].map(kind =>
+  const rolePalettes = new Map(['anti_tank_gun', 'mortar_team', 'command_car'].map(kind =>
     [kind, teamPaintTextureFor(original, unitTeamColor(0x009e73, kind))]));
   const restorePixi = installFakePixi();
   try {
@@ -160,9 +165,10 @@ try {
     const recolored = draw(1, false, 0x0000ff);
     assert.equal(recolored.texture, b);
     assert.equal(body._destroyed, true, 'owner color changes release the prior instance');
-    for (const [id, kind] of [[3, 'anti_tank_gun'], [4, 'mortar_team']]) {
+    let id = 2;
+    for (const [kind, expected] of rolePalettes) {
+      id++;
       const roleBody = draw(id, false, 0x009e73, kind);
-      const expected = rolePalettes.get(kind);
       assert.equal(roleBody.texture, expected, `${kind} frame strip selects the role palette`);
       assert.equal(draw(id, false, 0x009e73, kind), roleBody, 'role tint reuses the existing instance');
       assert.deepEqual([...roleBody.texture.source.resource.data.slice(4)], [...pixels.slice(4, 8)],

@@ -29,6 +29,11 @@ for (const [kind, expected] of [
   model.update({ color: 0x009e73 });
   const changed = [...materials].filter(([mat, before]) => mat.color.getHex() !== before);
   assert.deepEqual(changed.map(([mat]) => mat.color.getHex()), [expected], kind);
+  if (kind === KIND.MORTAR_TEAM) {
+    const slide = model.muzzle.parent;
+    assert.ok(slide.children.some(node => node.material === changed[0][0]),
+      "the recoiling tube carries team paint independently of the stationary yoke");
+  }
 }
 
 // A scratch model alternates two entities, one stopping as the other
