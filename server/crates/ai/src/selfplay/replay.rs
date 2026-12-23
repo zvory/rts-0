@@ -863,6 +863,7 @@ fn command_units(command: &rts_sim::game::command::SimCommand) -> Option<&[u32]>
         | rts_sim::game::command::SimCommand::UseAbility { units, .. }
         | rts_sim::game::command::SimCommand::ArtilleryFire { units, .. }
         | rts_sim::game::command::SimCommand::RecastAbility { units, .. }
+        | rts_sim::game::command::SimCommand::SetAutoRepair { units, .. }
         | rts_sim::game::command::SimCommand::SetAutocast { units, .. }
         | rts_sim::game::command::SimCommand::Gather { units, .. }
         | rts_sim::game::command::SimCommand::Stop { units }

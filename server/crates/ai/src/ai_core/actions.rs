@@ -363,6 +363,11 @@ fn command_trace_label(command: &Command) -> String {
             target_object_id,
             queued
         ),
+        Command::SetAutoRepair { units, enabled } => format!(
+            "set_auto_repair units={} enabled={}",
+            id_list(units),
+            enabled
+        ),
         Command::SetAutocast {
             units,
             ability,

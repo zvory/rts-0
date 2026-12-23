@@ -29,6 +29,7 @@ const CLASSIC_DIRECT_BINDINGS = Object.freeze({
   "unit.stop": "KeyS",
   "unit.pointTanks": "KeyO",
   "unit.setupSupportWeapon": "KeyU",
+  "worker.repair": "KeyR",
   "worker.buildMenu": "KeyB",
   "worker.advancedBuildMenu": "KeyX",
   "worker.return": "KeyW",

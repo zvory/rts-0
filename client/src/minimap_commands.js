@@ -8,6 +8,7 @@ import { abilityTargetRadiusTiles, commandUpgrades, ownOwner,
 
 export function issueMinimapOrder(wx, wy, queued = false) {
   const commandTarget = this._intent()?.commandTarget;
+  if (commandTarget === "repair") return false;
   if (ABILITIES[commandTarget?.ability]?.targetMode === "friendlyUnit") return false;
   const sel = this.state.selectedEntities() || [];
   if (commandTarget === "pointTanks") {

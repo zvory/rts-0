@@ -296,6 +296,9 @@ pub(crate) fn run_tick(
         PostMovementDerivedState::rebuild(map, entities, occupancy_cache)
     });
 
+    if tick.is_multiple_of(10) {
+        services::repair::acquire_repairs(entities, &post_movement.spatial, &mut coordinator);
+    }
     crate::perf::timed(perf.as_deref_mut(), "combat", || {
         let methamphetamines_researched = |owner| {
             players

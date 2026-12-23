@@ -1028,6 +1028,10 @@ impl Entity {
         damaged
     }
 
+    pub(crate) fn auto_repair_enabled(&self) -> bool {
+        self.kind == EntityKind::Worker && self.worker.as_ref().is_some_and(|w| w.auto_repair)
+    }
+
     pub(in crate::game) fn can_be_repaired_by(&self, owner: u32) -> bool {
         self.owner == owner
             && (self.kind.is_building() || crate::rules::target::is_repairable_unit(self.kind))
