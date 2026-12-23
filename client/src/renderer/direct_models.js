@@ -37,7 +37,7 @@ export class DirectModels {
     let pool = this.pools.get(size);
     if (!pool) this.pools.set(size, pool = { textures: [], used: 0, idle: 0 });
     const texture = pool.textures[pool.used++] ??= PIXI.RenderTexture.create({
-      width: size, height: size, antialias: true,
+      width: size, height: size, antialias: true, scaleMode: "nearest",
     });
     if (!this.effectRoot) {
       this.effectRoot = new PIXI.Container();
