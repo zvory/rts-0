@@ -148,7 +148,10 @@ export class VisualEffectBuffers {
   applySnapshotEvents(events, snapshotTime, entityById, eventTimes, entities = [], tileSize, previous) {
     for (const shot of this.panzerfaustShots) {
       const target = shot.targetId != null && entityById?.(shot.targetId);
-      if (target && !target.shotReveal && !target.aboveFogReveal) shot.contact = hullContact(shot, target);
+      if (target && !target.shotReveal && !target.aboveFogReveal) {
+        const contact = hullContact(shot, target);
+        shot.contact = shot.launchContact?.turret ? this.vehicleHits.turretContact(target, contact, true) : contact;
+      }
     }
     const burstIndices = new Map();
     // Sampled replays combine several ticks. Only shots on the same tick share a burst.
@@ -170,7 +173,7 @@ export class VisualEffectBuffers {
             const range = Math.hypot(end.x - source.x, end.y - source.y);
             const durationMs = Math.max(1, Math.ceil(range * TICK_HZ / 2100)) * 1000 / TICK_HZ;
             const contact = !missed && target && !target.shotReveal && !target.aboveFogReveal
-              ? hullContact({ fromX: source.x, fromY: source.y }, target, tileSize)
+              ? this.vehicleHits.turretContact(target, hullContact({ fromX: source.x, fromY: source.y }, target, tileSize))
               : null;
             cannon = { x: source.x, y: source.y, toX: contact?.x ?? end.x, toY: contact?.y ?? end.y, durationMs };
             this.vehicleHits.add(target, contact, now + durationMs, true);
@@ -419,7 +422,7 @@ export class VisualEffectBuffers {
     if (typeof ev.from === "number") {
       this.weaponRecoilById.set(ev.from, recoilRecord(now, WEAPON_KIND.PANZERFAUST_LOADED_SHOT));
     }
-    const contact = hullContact(ev, target);
+    const contact = this.vehicleHits.turretContact(target, hullContact(ev, target));
     this.panzerfaustShots.push({
       targetId: target?.id, contact, launchContact: contact,
       from: typeof ev.from === "number" ? ev.from : undefined,
@@ -440,7 +443,7 @@ export class VisualEffectBuffers {
     for (const [i, shot] of this.panzerfaustShots.entries()) {
       const target = shot.targetId != null && entityById?.(shot.targetId);
       if (target && !target.shotReveal && !target.aboveFogReveal && Math.hypot(target.x - ev.x, target.y - ev.y) <= 2) {
-        contact = hullContact(shot, target);
+        contact = shot.contact ?? hullContact(shot, target);
         this.vehicleHits.add(target, contact, now, true);
       } else if (Math.hypot(shot.toX - ev.x, shot.toY - ev.y) <= 2) {
         contact = shot.launchContact;

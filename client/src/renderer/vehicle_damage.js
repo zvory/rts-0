@@ -9,27 +9,35 @@ export function damageTier(e) {
 
 // The unindexed triangles have flat normals. Unwrap the four outward
 // faces into disjoint strips in rest space. The same two floats now encode
-// distance along the plate and height. Decks and unrelated parts stay clear.
-export function hullCoordinates(T, geometry, part, hull, halfWidth, halfLength, hitHeight) {
+// distance along the plate and height. Top faces store planar coordinates for edge soot.
+export function hullCoordinates(T, geometry, part, hull, halfWidth, halfLength, hitHeight, turret = false) {
   const { position: p, normal: n } = geometry.attributes;
   const coords = new Float32Array(p.count * 2);
   const attached = part === hull || part.parent === hull && part.userData.hullPanel;
+  const offset = part === hull ? { x: 0, y: 0, z: 0 } : part.position;
   for (let i = 0; i < p.count; i += 3) {
     // Classify the whole triangle to avoid interpolating between strips.
     coords[i*2] = coords[i*2+2] = coords[i*2+4] = -6;
-    if (!attached || Math.abs(n.getY(i)) > .65) continue;
+    if (!attached || n.getY(i) < -.65) continue;
+    if (n.getY(i) > .65) {
+      for (let j = i; j < i + 3; ++j) {
+        coords[j*2] = (turret ? -18 : -12) + (p.getX(j) + offset.x) / halfWidth;
+        coords[j*2+1] = (p.getZ(j) + offset.z) / halfLength;
+      }
+      continue;
+    }
     const flank = Math.abs(n.getX(i)) >= Math.abs(n.getZ(i));
     const sign = Math.sign(flank ? n.getX(i) : n.getZ(i));
     const depth = flank
-      ? ((p.getX(i) + p.getX(i+1) + p.getX(i+2)) / 3 + part.position.x) / halfWidth
-      : ((p.getZ(i) + p.getZ(i+1) + p.getZ(i+2)) / 3 + part.position.z) / halfLength;
+      ? ((p.getX(i) + p.getX(i+1) + p.getX(i+2)) / 3 + offset.x) / halfWidth
+      : ((p.getZ(i) + p.getZ(i+1) + p.getZ(i+2)) / 3 + offset.z) / halfLength;
     if (sign * depth < .55) continue;
-    const face = (flank ? 0 : 2) + (sign > 0 ? 1 : 0);
+    const face = (turret ? 4 : 0) + (flank ? 0 : 2) + (sign > 0 ? 1 : 0);
     for (let j = i; j < i + 3; ++j) {
-      const along = flank ? (p.getZ(j) + part.position.z) / halfLength * 1.75
-        : (p.getX(j) + part.position.x) / halfWidth;
+      const along = flank ? (p.getZ(j) + offset.z) / halfLength * (turret ? 1.16 : 1.75)
+        : (p.getX(j) + offset.x) / halfWidth;
       coords[j*2] = face * 6 + along;
-      coords[j*2+1] = (p.getY(j) + part.position.y - hitHeight) / halfWidth;
+      coords[j*2+1] = (p.getY(j) + offset.y - hitHeight) / halfWidth;
     }
   }
   geometry.setAttribute("hullPoint", new T.BufferAttribute(coords, 2));
@@ -61,8 +69,8 @@ export function scorchTexture(T) {
   return map;
 }
 
-// Match the four 15-cell strips in VehicleHits, inset from the corners
-// to keep the crater on the armor even where the hull tapers.
+// Four hull strips of 11 cells followed by four turret strips of four.
+// Fold roofs away from the strike so only the outer soot reaches the lip.
 export function addScorches(shader) {
   shader.vertexShader = `
     attribute vec2 hullPoint;
@@ -72,11 +80,21 @@ export function addScorches(shader) {
     vec2 strikeUV(int code, float tier) {
       int cell = (code & 63) - 1;
       if (cell < 0) return vec2(-1.);
-      int face = cell / 15;
-      float along = float(cell % 15 - 7) * (face < 2 ? .22 : .115);
-      vec2 center = vec2(float(face) * 6. + along, 0.);
+      bool turret = cell >= 44;
+      int face = turret ? (cell - 44) / 4 : cell / 11;
+      bool flank = face < 2;
+      float along = turret ? (float(cell % 4) - 1.5) * .43
+        : float(cell % 11 - 5) * (flank ? .31 : .16);
       float radius = code >= 64 ? .49 + .09 * tier : .16 + .025 * tier;
-      return .5 + (hullPoint - center) * vec2(.5, .72) / radius;
+      vec2 delta = hullPoint - vec2(float(face) * 6. + (turret ? 24. : 0.) + along, 0.);
+      if (hullPoint.x < -9.) {
+        if (turret != (hullPoint.x < -15.)) return vec2(-1.);
+        vec2 top = hullPoint + vec2(turret ? 18. : 12., 0.);
+        float edge = (flank ? top.x : top.y) * (face % 2 == 0 ? -1. : 1.);
+        delta.x = (flank ? top.y * (turret ? 1.16 : 1.75) : top.x) - along;
+        delta.y = .47 + max(0., 1. - edge) * 1.45;
+      }
+      return .5 + delta * vec2(.5, .72) / radius;
     }
   ` + shader.vertexShader.replace("#include <project_vertex>", `
     #include <project_vertex>

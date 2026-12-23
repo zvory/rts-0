@@ -190,9 +190,10 @@ visibility and paint. Procedural models share a scratch rig per kind.
 On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
 
 Tank and Scout Car damage is cosmetic and local to the viewer. The display-only
-`vehicleHits` field carries up to three distinct, hull-relative contacts across
-four armor faces (seven bits per contact, low six bits index 15 positions each
-on −X, +X, rear and front in order, bit six selects a shell crater). Bit 21 fixes the side of loose panels at the first hit. The
+`vehicleHits` field carries up to three seven-bit contacts. The low six bits
+index hull cells 1–44 (11 per face) or turret cells 45–60 (four per face),
+ordered −X, +X, rear and front. Bit six selects a shell crater.
+Bit 21 fixes the side of loose panels at the first hit. The
 worker replaces that bit with the HP tier in the existing model depth attribute.
 The color pass samples a shared 64×64 scorch texture. No damage state travels on
 the wire. A repaired-to-full vehicle, visibility loss or a runtime reset clears
@@ -201,7 +202,11 @@ the history. Damage sustained outside vision can still show through HP-based wea
 Direct marks reuse visible spark or explosion contacts at visual arrival.
 The dominant normalized contact axis selects the face before rounding. Marks
 use a model-specific strike height and the rest pose of each outward plate.
-Horizontal decks receive no marks and far-side scars rotate into view with the hull.
+Projectile height is cosmetic. On tanks with a known gun bearing, two slots in a
+three-shot cycle allow central cannon or Panzerfaust strikes on the turret. The
+vehicle ID sets the initial slot. The turret scar uses the gun bearing at visual
+arrival and follows subsequent turret rotation. Grazing shots and bullets stay
+on the hull. Only the outer soot can spill onto the adjacent roof edge.
 Area blasts approximate the side from the visible blast center and require an
 observed HP drop within the blast radius. At 55% HP or below, grilles bend,
 the Tank loses a skirt panel, the Scout Car loses windshield glass and four

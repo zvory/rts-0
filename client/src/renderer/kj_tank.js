@@ -216,7 +216,8 @@ export function build(T, kind) {
       geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
       geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
       geo.computeVertexNormals();
-      if (part !== shoe) hullCoordinates(T, geo, part, hull, 1.8, 3, 1.18);
+      if (part === turret) hullCoordinates(T, geo, part, turret, 1.25, 1.45, .51, true);
+      else if (part !== shoe) hullCoordinates(T, geo, part, hull, 1.8, 3, 1.18);
       part.add(new T.Mesh(geo, mat));
     }
   }

@@ -14,7 +14,7 @@ function contactCell(side, front) {
   const flank = Math.abs(side) >= Math.abs(front);
   const face = (flank ? 0 : 2) + ((flank ? side : front) > 0 ? 1 : 0);
   const along = flank ? front : side;
-  return 1 + face * 15 + Math.round(Math.max(0, Math.min(14, 7 + 14 * along)));
+  return 1 + face * 11 + Math.round(Math.max(0, Math.min(10, 5 + 10 * along)));
 }
 
 function visible(target) {
@@ -27,6 +27,22 @@ function visible(target) {
 export class VehicleHits {
   records = new Map();
 
+  // The simulation gives us a direction but no projectile height. Vary
+  // central direct shell hits by vehicle and shot, keeping grazing hits low.
+  turretContact(target, contact, inFlight = false) {
+    if (!contact || target?.kind !== KIND.TANK || !Number.isFinite(target.weaponFacing)) return contact;
+    const sequence = this.records.get(target.id)?.shells ?? 0;
+    if (!inFlight && (target.id + sequence) % 3 === 2) return contact;
+    const dx = contact.x - target.x, dy = contact.y + CONTACT_LIFT - target.y;
+    const c = Math.cos(target.facing || 0), s = Math.sin(target.facing || 0);
+    const side = dx * s - dy * c, front = dx * c + dy * s;
+    if (Math.abs(side) > 13 && Math.abs(front - 2.75) > 13) return contact;
+    // The turret pivot is .25 model units ahead of center at 11 px/unit.
+    const angle = Math.atan2(dy - 2.75 * s, dx - 2.75 * c);
+    return { x: target.x + 2.75 * c + 14 * Math.cos(angle),
+      y: target.y + 2.75 * s + 14 * Math.sin(angle) - 15, normal: angle, turret: true };
+  }
+
   add(target, contact, at, explosive) {
     if (!visible(target) || !contact || !Number.isFinite(at)) return;
     const hull = modelHull[target.kind];
@@ -37,14 +53,15 @@ export class VehicleHits {
     if (!Number.isFinite(code)) return;
     let record = this.records.get(target.id);
     if (!record) {
-      record = { kind: target.kind, pending: [], marks: [], word: 0 };
+      record = { kind: target.kind, shells: 0, pending: [], marks: [], word: 0 };
       this.records.set(target.id, record);
     }
+    if (explosive && Number.isFinite(contact.normal)) record.shells++;
     const hits = record.pending;
     // Retain pending shots without displacing the last visible strike.
     let i = hits.length;
     while (i && hits[i-1].at > at) i--;
-    hits.splice(i, 0, { at, code });
+    hits.splice(i, 0, { at, code, turretAngle: contact.turret ? contact.normal : undefined });
     if (hits.length > MAX_PENDING) hits.pop();
   }
 
@@ -77,13 +94,24 @@ export class VehicleHits {
     if (!record || !visible(target)) return 0;
     const { pending, marks } = record;
     while (pending.length && pending[0].at <= now) {
-      const { code } = pending.shift();
+      const { code: hullCode, turretAngle } = pending.shift();
+      let code = hullCode;
       // Anchor the loose panels to the first hit. Never swap missing parts
       // to the other side when another gun starts firing.
       if (!marks.length) {
         const cell = (code & 63) - 1;
-        const side = cell < 15 ? -1 : cell < 30 ? 1 : cell % 15 - 7;
+        const side = turretAngle !== undefined ? Math.sin((target.facing || 0) - turretAngle)
+          : cell < 11 ? -1 : cell < 22 ? 1 : cell % 11 - 5;
         record.side = side ? Math.sign(side) : (target.id % 2 ? 1 : -1);
+      }
+      if (turretAngle !== undefined) {
+        // Lock to the gun bearing at visual arrival, including cannon flight time.
+        const angle = (target.weaponFacing ?? target.facing ?? 0) - turretAngle;
+        const x = Math.sin(angle), z = Math.cos(angle);
+        const flank = Math.abs(x) >= Math.abs(z);
+        const face = flank ? (x > 0 ? 1 : 0) : (z > 0 ? 3 : 2);
+        const along = flank ? z / Math.abs(x) : x / Math.abs(z);
+        code = 64 + 45 + face * 4 + Math.round(1.5 * (1 + along));
       }
       const old = marks.indexOf(code);
       if (old >= 0) marks.splice(old, 1);
