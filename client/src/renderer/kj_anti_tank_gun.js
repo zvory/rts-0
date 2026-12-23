@@ -1,3 +1,4 @@
+import { carriageDamage } from "./vehicle_damage.js";
 import { carriageWheel } from "./kj_carriage_wheel.js";
 import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 import { antiTankTrailAngle } from "./rigs/anti_tank_trails.js";
@@ -185,10 +186,11 @@ export function build(T, kind, mergeGeometries) {
     });
   }
   batches.clear();
+  const damage = carriageDamage(T, frame, wheels, arms, R, trailLength);
   const reset = carriageReset(root, fixed);
 
   function update({
-    wreckMs,
+    wreckMs, wear, hitSide,
     time = 0,
     moving = false,
     setupProgress = moving ? 0 : 1,
@@ -232,6 +234,7 @@ export function build(T, kind, mergeGeometries) {
       arm.rotation.y = -s * yaw;
       arm.rotation.x = pitch;
     }
+    damage(wear, hitSide);
     if (wreckMs === undefined) return;
     breakCarriage(wreckMs, fixed, paint, flash, frame, wheels, arms, R);
     // Barrel jumps the rails and skids nose-first past the buckling mount.

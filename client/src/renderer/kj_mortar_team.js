@@ -1,3 +1,4 @@
+import { carriageDamage } from "./vehicle_damage.js";
 import { carriageWheel } from "./kj_carriage_wheel.js";
 import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 import { MORTAR_PITCH, MORTAR_PIVOT, MORTAR_REST, MORTAR_LENGTH } from "./mortar_geometry.js";
@@ -197,9 +198,10 @@ export function build(T, kind, mergeGeometries) {
     });
   }
   batches.clear();
+  const damage = carriageDamage(T, frame, wheels, arms, R, trailLength);
   const reset = carriageReset(root, fixed);
 
-  function update({ wreckMs, time = 0, moving = false, fire = 0, shotAge, color = 0x3869a1 }) {
+  function update({ wreckMs, wear, hitSide, time = 0, moving = false, fire = 0, shotAge, color = 0x3869a1 }) {
     reset(wreckMs);
     paint.color.setHex(color);
     const recoil = shotAge === undefined ? fire : mortarKick(shotAge);
@@ -218,6 +220,7 @@ export function build(T, kind, mergeGeometries) {
       const w = 1.5;
       arm.rotation.x = moving ? -0.025 : -Math.asin((R - 0.68 * w) / trailLength);
     }
+    damage(wear, hitSide);
     if (wreckMs === undefined) return;
     breakCarriage(wreckMs, fixed, paint, flash, frame, wheels, arms, R);
     // The panniers burst apart as the tube pitches forward out of its yoke.

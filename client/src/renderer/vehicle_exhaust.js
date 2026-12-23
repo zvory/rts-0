@@ -117,7 +117,7 @@ export class VehicleExhaust {
   engineSmoke(e, tier, now, scale, project) {
     const critical = tier === 3;
     const facing = e.facing || 0;
-    const offset = e.kind === KIND.TANK ? -23 : 14;
+    const offset = e.kind === KIND.TANK ? -23 : e.kind === KIND.ROCKET_LAUNCHER ? 21 : 14;
     const origin = project(e, {
       x: e.x + offset * Math.cos(facing),
       y: e.y + offset * Math.sin(facing) - 11,

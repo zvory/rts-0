@@ -1,7 +1,7 @@
-import { KIND } from "../protocol.js";
+import { VEHICLE_HULLS } from "../config.js";
 
 export function damageTier(e) {
-  if ((e.kind !== KIND.TANK && e.kind !== KIND.SCOUT_CAR) || e.shotReveal ||
+  if (!VEHICLE_HULLS[e.kind] || e.shotReveal ||
       e.aboveFogReveal || e.visionOnly || !(e.maxHp > 0 && e.hp > 0)) return 0;
   const health = e.hp / e.maxHp;
   return health <= .25 ? 3 : health <= .55 ? 2 : health < 1 ? 1 : 0;
@@ -129,4 +129,44 @@ export function addScorches(shader) {
     }
     #include <opaque_fragment>
   `);
+}
+
+// An open carriage has no continuous side plate. Lay the wheels, split
+// trails and gun mount onto the same strips used by the armored vehicles.
+// These are indexed meshes, so map each rigid assembly in its local space.
+export function carriageDamage(T, frame, wheels, arms, radius, trailLength) {
+  frame.traverse(mesh => {
+    if (!mesh.isMesh || mesh.material.isMeshBasicMaterial) return;
+    const part = mesh.parent;
+    const wheel = wheels.indexOf(part);
+    const trail = arms.find(a => a.arm === part || a.rack === part);
+    const p = mesh.geometry.attributes.position;
+    const coords = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) {
+      if (wheel >= 0) {
+        coords[i*2] = wheel * 6 + p.getZ(i) * .85;
+        coords[i*2+1] = p.getY(i) * .65;
+      } else if (trail) {
+        const rack = part === trail.rack;
+        coords[i*2] = 12 + trail.s * .29 + p.getX(i) / (2 * radius);
+        coords[i*2+1] = (p.getZ(i) + (rack ? part.position.z : 0)) / trailLength + .65;
+      } else {
+        coords[i*2] = 18 + p.getX(i) / (2 * radius);
+        coords[i*2+1] = (p.getZ(i) / radius - .4) * .4;
+      }
+    }
+    mesh.geometry.setAttribute("hullPoint", new T.BufferAttribute(coords, 2));
+  });
+  let previous = 0;
+  return (wear = 0, hitSide = 1) => {
+    const bend = Math.max(0, wear - 1) * hitSide;
+    if (!bend && !previous) return;
+    for (let i = 0; i < wheels.length; i++) {
+      const { arm, s } = arms[i];
+      const tilt = s === hitSide ? bend : 0;
+      wheels[i].rotation.z = tilt * .23;
+      arm.rotation.z = tilt * .32;
+    }
+    previous = bend;
+  };
 }

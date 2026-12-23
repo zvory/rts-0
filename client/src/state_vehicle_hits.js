@@ -1,11 +1,7 @@
+import { VEHICLE_HULLS } from "./config.js";
 import { KIND } from "./protocol.js";
 
-// Full extents of the visible body, excluding weapons. The contact effects
-// draw six pixels above the ground plane. Undo that lift before rotating.
-export const modelHull = {
-  [KIND.TANK]: { length: 65, width: 38 },
-  [KIND.SCOUT_CAR]: { length: 44, width: 23 },
-};
+// Contact effects draw six pixels above the ground plane.
 export const CONTACT_LIFT = 6;
 const MAX_PENDING = 24;
 // Choose the face before rounding, so neighboring hits at a corner
@@ -18,7 +14,7 @@ function contactCell(side, front) {
 }
 
 function visible(target) {
-  return target && modelHull[target.kind] && !target.shotReveal && !target.aboveFogReveal &&
+  return target && VEHICLE_HULLS[target.kind] && !target.shotReveal && !target.aboveFogReveal &&
     !target.visionOnly && target.hp !== 0;
 }
 
@@ -45,7 +41,7 @@ export class VehicleHits {
 
   add(target, contact, at, explosive) {
     if (!visible(target) || !contact || !Number.isFinite(at)) return;
-    const hull = modelHull[target.kind];
+    const hull = VEHICLE_HULLS[target.kind];
     const dx = contact.x - target.x, dy = contact.y + CONTACT_LIFT - target.y;
     const c = Math.cos(target.facing || 0), s = Math.sin(target.facing || 0);
     const cell = contactCell((dx * s - dy * c) / hull.width, (dx * c + dy * s) / hull.length);
@@ -84,7 +80,7 @@ export class VehicleHits {
       const dx = impact.x - e.x, dy = impact.y - e.y;
       const distance = Math.hypot(dx, dy);
       if (distance > impact.radiusTiles * tileSize) continue;
-      const scale = Math.min(1, modelHull[e.kind].width / 2 / (distance || 1));
+      const scale = Math.min(1, VEHICLE_HULLS[e.kind].width / 2 / (distance || 1));
       this.add(e, { x: e.x + dx * scale, y: e.y + dy * scale - CONTACT_LIFT }, impact.createdAt, true);
     }
   }

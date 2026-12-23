@@ -1,5 +1,5 @@
-import { CONTACT_LIFT, modelHull, VehicleHits } from "./state_vehicle_hits.js";
-import { TICK_HZ, STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
+import { CONTACT_LIFT, VehicleHits } from "./state_vehicle_hits.js";
+import { VEHICLE_HULLS as modelHull, TICK_HZ, STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
 import { EVENT, KIND, STATE, WEAPON_KIND, daoForKind, isBuilding, isUnit } from "./protocol.js";
 import { sampleWeaponRecoilCycle } from "./weapon_recoil_cycle.js";
 
@@ -251,7 +251,7 @@ export class VisualEffectBuffers {
       } else if (ev && ev.e === EVENT.ARTILLERY_IMPACT) {
         this.vehicleHits.blast(this.addArtilleryImpact(ev, now), entities, previous, tileSize);
       } else if (ev && ev.e === EVENT.PANZERFAUST_LAUNCH) {
-        const target = entities.find(e => STATS[e.kind]?.body && !e.shotReveal && !e.aboveFogReveal
+        const target = entities.find(e => (modelHull[e.kind] || STATS[e.kind]?.body) && !e.shotReveal && !e.aboveFogReveal
           && Math.hypot(e.x - ev.toX, e.y - ev.toY) <= 2);
         this.addPanzerfaustShot(ev, now, target);
       } else if (ev && ev.e === EVENT.PANZERFAUST_IMPACT) {

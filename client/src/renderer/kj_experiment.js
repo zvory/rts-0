@@ -1,3 +1,4 @@
+import { VEHICLE_HULLS } from "../config.js";
 import { damageTier } from "./vehicle_damage.js";
 import { groupDiscipleParts } from "./disciple_parts.js";
 import { stageBuilding } from "./building_construction.js";
@@ -155,7 +156,7 @@ export function createKjExperiment() {
         aim: facing - context.weaponVisualFacing,
         color: hexToInt(context.teamColor),
       };
-      if (kind === KIND.TANK || kind === KIND.SCOUT_CAR) {
+      if (VEHICLE_HULLS[kind]) {
         const hits = entity.vehicleHits ?? 0;
         const tier = damageTier(entity);
         if (tier >= 2) {

@@ -1,3 +1,4 @@
+import { carriageDamage } from "./vehicle_damage.js";
 import { carriageWheel } from "./kj_carriage_wheel.js";
 import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 // Carriages use a right-handed +Z bore axis. Dimensions in world pixels.
@@ -200,10 +201,11 @@ export function build(T, kind, mergeGeometries) {
     });
   }
   batches.clear();
+  const damage = carriageDamage(T, frame, wheels, arms, R, trailLength);
   const reset = carriageReset(root, fixed);
 
   function update({
-    wreckMs,
+    wreckMs, wear, hitSide,
     time = 0,
     moving = false,
     setupProgress = moving ? 0 : 1,
@@ -224,6 +226,7 @@ export function build(T, kind, mergeGeometries) {
       arm.rotation.y = -s * (0.033 + (0.54 - 0.033) * setupProgress);
       arm.rotation.x = -0.025 + (0.025 - Math.asin((R - 0.68 * w) / trailLength)) * setupProgress;
     }
+    damage(wear, hitSide);
     if (wreckMs === undefined) return;
     breakCarriage(wreckMs, fixed, paint, flash, frame, wheels, arms, R);
     // The entire upper mount tears off and lands on its side.

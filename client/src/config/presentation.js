@@ -4,6 +4,18 @@
 import { KIND, TERRAIN } from "../protocol.js";
 import { entityBodyRadius } from "./rules_mirror.js";
 
+// Ground vehicles only. Contact bounds enclose the simulation body so
+// scattered bullet endpoints can be extended to the visible silhouette.
+export const VEHICLE_HULLS = Object.freeze({
+  [KIND.TANK]: { length: 65, width: 38 },
+  [KIND.SCOUT_CAR]: { length: 44, width: 23 },
+  [KIND.COMMAND_CAR]: { length: 39, width: 20 },
+  [KIND.ROCKET_LAUNCHER]: { length: 55, width: 26.4 },
+  [KIND.ANTI_TANK_GUN]: { length: 42, width: 24 },
+  [KIND.ARTILLERY]: { length: 38, width: 22 },
+  [KIND.MORTAR_TEAM]: { length: 50.4, width: 28.8 },
+});
+
 // Approved readability enlargement; physical radii are mirrored separately in STATS.
 export const DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER = 1.1;
 

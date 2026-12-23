@@ -138,3 +138,52 @@ for (const [build, kind] of [[tank, KIND.TANK], [scout, KIND.SCOUT_CAR]]) {
   game.applySnapshot({ tick: 3, entities: [vehicle], events: [] });
   assert.equal(game.entityById(2).vehicleHits, undefined);
 }
+
+// Cover the same vehicle set as the simulation's ground selection bodies.
+{
+  const { VEHICLE_HULLS } = await import("../../client/src/config.js");
+  const { isVehicleBodyKind } = await import("../../client/src/input/placement.js");
+  const { mergeGeometries } = await import("../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js");
+  assert.deepEqual(new Set(Object.keys(VEHICLE_HULLS)), new Set(Object.values(KIND).filter(isVehicleBodyKind)));
+  const motors = [KIND.TANK, KIND.SCOUT_CAR, KIND.COMMAND_CAR, KIND.ROCKET_LAUNCHER];
+  for (const kind of Object.keys(VEHICLE_HULLS)) {
+    const target = { ...victim, kind, hp: 20, maxHp: 100 };
+    const effects = new VisualEffectBuffers();
+    effects.applySnapshotEvents([{ ...attack, weaponKind: WEAPON_KIND.RIFLEMAN_RIFLE,
+      shotOrigin: [140, 240] }], 0, id => id === 2 ? target : gun);
+    assert.equal(effects.vehicleHits.sample(target, 500) & 127, 6, kind + " flank");
+    assert.equal(damageTier(target), 3);
+    assert.equal(damageTier({ ...target, shotReveal: true }), 0);
+    const exhaust = new VehicleExhaust(null, null);
+    let puffs = 0;
+    exhaust.puff = () => puffs++;
+    exhaust.update([target], [], 0, (_, p) => p);
+    assert.equal(puffs, motors.includes(kind) ? 5 : 0, kind + " smoke");
+    const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+    const model = build(T, kind, mergeGeometries);
+    const faces = new Set();
+    model.root.traverse(node => {
+      const uv = node.geometry?.attributes.hullPoint;
+      if (!uv) return;
+      assert.equal(uv.count, node.geometry.attributes.position.count);
+      for (let i = 0; i < uv.count; ++i) {
+        assert.ok(Number.isFinite(uv.getX(i)) && Number.isFinite(uv.getY(i)));
+        const face = Math.round(uv.getX(i) / 6);
+        if (face >= 0 && face < 4) faces.add(face);
+      }
+    });
+    assert.deepEqual(faces, new Set([0,1,2,3]), kind + " four directions");
+    const pose = params => {
+      model.update(params);
+      const result = [];
+      model.root.traverse(p => result.push(p.visible, ...p.position.toArray(), ...p.quaternion.toArray()));
+      return result;
+    };
+    const clean = pose({});
+    const left = pose({ wear: 2, hitSide: -1 });
+    assert.notDeepEqual(left, clean, kind + " deformation");
+    assert.notDeepEqual(pose({ wear: 2, hitSide: 1 }), left, kind + " side");
+    assert.notDeepEqual(pose({ wear: 3, hitSide: -1 }), left, kind + " critical");
+    assert.deepEqual(pose({}), clean, kind + " reused rig");
+  }
+}

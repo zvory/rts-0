@@ -189,7 +189,9 @@ the shared battlefield framebuffer. Each instance snapshots its own transforms,
 visibility and paint. Procedural models share a scratch rig per kind.
 On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
 
-Tank and Scout Car damage is cosmetic and local to the viewer. The display-only
+Ground vehicle damage is cosmetic and local to the viewer. The shared
+`VEHICLE_HULLS` table supplies visual contact bounds for the seven ground vehicle
+bodies. The Scout Plane and infantry are excluded. The display-only
 `vehicleHits` field carries up to three seven-bit contacts. The low six bits
 index hull cells 1–44 (11 per face) or turret cells 45–60 (four per face),
 ordered −X, +X, rear and front. Bit six selects a shell crater.
@@ -208,12 +210,17 @@ vehicle ID sets the initial slot. The turret scar uses the gun bearing at visual
 arrival and follows subsequent turret rotation. Grazing shots and bullets stay
 on the hull. Only the outer soot can spill onto the adjacent roof edge.
 Area blasts approximate the side from the visible blast center and require an
-observed HP drop within the blast radius. At 55% HP or below, grilles bend,
-the Tank loses a skirt panel, the Scout Car loses windshield glass and four
-pooled engine smoke puffs rise above the vehicle. At 25% or below, more armor
-or a fender comes off and smoke increases to five puffs. Every shared rig
-restores panel transforms and visibility for the next instance. Smoke has no
-gameplay effect on sight.
+observed HP drop within the blast radius. On the Anti-Tank Gun, Mortar Team
+and Artillery, side hits mark the wheels, rear hits mark the split trails and
+front hits mark the mount. These unpowered carriages show bent wheels and
+twisted supports without engine smoke.
+
+At 55% HP or below, the Tank loses a skirt panel, the Scout Car and Rocket
+Truck lose windshield glass and the Command Car antenna bends. At 25% or
+below, more armor, a fender or an antenna tip comes off and the truck wheel
+tilts further. The four motorized vehicles use four pooled smoke puffs at
+55% and five at 25%. Each shared rig restores transforms and visibility for
+the next instance. Damage has no effect on sight, movement or firing.
 
 Each live wreck reuses one mesh for its smoke, sparks and fire. The renderer
 writes colored triangles in particle order every frame and releases the buffers
