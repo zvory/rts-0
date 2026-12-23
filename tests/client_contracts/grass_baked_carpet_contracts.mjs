@@ -77,6 +77,16 @@ try {
     for (const color of ["#b4a363", "#d4cda0", "#dbb659", "#394e24", "#716d50"]) {
       assert(draws.some(draw => draw.color === color), "seed heads, flowers, clover and stones");
     }
+    assert(draws.filter(draw => draw.color === "#394e24").length >= 600, "clover beds and satellite colonies");
+    const direction = Math.sign(Math.sin(frame * Math.PI / 4));
+    for (const [i, draw] of draws.entries()) {
+      if (draw.color !== "rgba(14,25,10,.16)") continue;
+      const centerBlade = draws[i + 2].points;
+      const displacement = centerBlade[2][0] - (draw.points[0][0] + 3);
+      assert(Math.abs(displacement) < 3.88, "limit the reach of tall blades");
+      if (frame % 4 === 0) assert(Math.abs(displacement) < 1e-9, "shared neutral crossing");
+      else assert.equal(Math.sign(displacement), direction, "all heights follow the same wind");
+    }
     return shadows.map(({ points }) => [points[0][0] + 3, points[0][1] - 1 - frame * 512]);
   });
   const uniqueRoots = roots[0].filter(([x, y]) => x >= 0 && x < 512 && y >= 0 && y < 512);

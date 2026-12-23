@@ -124,11 +124,12 @@ corrected); these are isolated material timings, not whole-game frame rate or pl
 claims. Matching-clock 120-frame Interact captures confirmed irregular atmospheric motion with
 unchanged waving blade artwork; exact before/after pixel equality is intentionally not expected.
 
-### Meadow study (local visual prototype)
+### Denser meadow grass
 
 Style 9 intentionally changes pixels. Its 512-square tile contains 4,206 grass tufts
 (previously 2,304 over the same area) plus clustered flowers, broad leaves, clover and
-pebbles. Seeded soil and plant placement share periodic moisture noise. Eight poses
+pebbles. Neighboring blades share a slower wind cycle, with height controlling bend
+distance. Five of nine clover colonies spread into larger beds. Seeded soil and plant placement share periodic moisture noise. Eight poses
 still blend on every frame under the existing world-space lighting. The larger atlas
 costs an extra 6 MiB of raw RGBA storage and takes longer to paint at layer creation.
 
@@ -138,6 +139,6 @@ claimed by an off-camera flash. The existing tread bed has greater opacity acros
 eligible terrain, obscuring blades without changing their state. Existing craters
 and scorch decals are unchanged. No gameplay state or decal history changes.
 
-Compared with 4c9893341 on the fixed-roster Hellhole stream at 1440×900 DPR 1,
+In the initial study compared with 4c9893341 on the fixed-roster Hellhole stream at 1440×900 DPR 1,
 the 12 sampled frames (seed framewins-phase-1) changed 70.07–81.70% of pixels.
-This is pending art review.
+The subsequent art review led to the calmer sway and expanded clover beds above.

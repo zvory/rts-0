@@ -25,7 +25,7 @@ void main(){
  vec2 p=floor(vWorld/1.25)*1.25;
  vec2 field=texture(uWind,p/650.+vec2(-uTime*.025,uTime*.008)).rg;
  // The atlas has fixed roots and eight bending poses. Blend current poses every frame.
- float phase=(dot(p,vec2(.022,.013))-uTime*1.7+field.r*3.)*(8./6.28318530718);
+ float phase=(dot(p,vec2(.014,.008))-uTime*1.35+field.r*2.)*(8./6.28318530718);
  // Steer the wind toward the outward pose via the shortest arc of the cycle.
  if(uBlast.w>0.){
    vec2 d=(p-uBlast.xy)/uBlast.z;
@@ -93,10 +93,22 @@ function clumps() {
     const color = (offset) => `rgb(${Math.round(82 + light + gold * 98 + offset)},${Math.round(106 + light + gold * 32 + offset)},${Math.round(46 + light * .55 + gold * 32 + offset)})`;
     result.push({ x, y, r, height, color: color(7), shade: color(-12), seed: height > 13 && random() < .28 });
   }
-  // Small colonies with several satellite plants, away from the repeating tile edges.
+  // Separate seed so expanding clover beds leaves the other colonies in place.
+  const spread = randomSource(941);
   for (const [kind, count] of [["stone", 14], ["clover", 9], ["weed", 7], ["flower", 5]]) {
     for (let i = 0; i < count; i++) {
       const cx = 30 + random() * (SIZE - 60), cy = 30 + random() * (SIZE - 60);
+      if (kind === "clover" && i % 2 === 0) {
+        for (let patch = 0; patch < 5; patch++) {
+          const px = cx + (spread() - .5) * 76;
+          const py = cy + (spread() - .5) * 42;
+          for (let leaf = 0; leaf < 18; leaf++) {
+            const x = px + (spread() + spread() - 1) * 19;
+            const y = py + (spread() + spread() - 1) * 14;
+            result.push({ x, y, kind, height: 6, r: spread() });
+          }
+        }
+      }
       const n = kind === "clover" ? 20 : kind === "stone" ? 4 : 8;
       for (let j = 0; j < n; j++) {
         const r = random(), angle = random() * 6.283;
@@ -177,10 +189,10 @@ function paintPose(ctx, frame, roots) {
   ctx.beginPath();
   ctx.rect(0, offset, SIZE, SIZE);
   ctx.clip();
+  // Neighbors follow the same breeze. Height affects reach, never direction.
+  const sway = 2.15 * Math.sin(frame / FRAMES * Math.PI * 2);
   for (const root of roots) {
-    const phase = frame / FRAMES * Math.PI * 2;
-    const bend = (Math.sin(phase) * 3 + Math.sin(phase * 2 + root.r * Math.PI * 2) * .65)
-      * Math.min(1.8, root.height / 10);
+    const bend = sway * Math.min(1.8, root.height / 10);
     const x = root.x, y = root.y + offset;
     if (root.kind) {
       detail(ctx, root, x, y, bend);
