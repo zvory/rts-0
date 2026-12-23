@@ -898,9 +898,8 @@ The Rocket Truck uses the selected PNG with team-light multiplication and a 20% 
 render scale. `rocket_truck_visuals.js` draws the same generated rocket PNG on the six
 rack rails and in flight. The 16 physical slots mirror `rules::balance::rocket_rack_slot`;
 public, fog-gated `rocketRackCount` drives per-slot depletion. Launches retain their shooter
-owner/facing and begin at server-provided rack coordinates. Projectiles reuse the existing Panzerfaust straight, constant-speed flight sampler,
-trail, and fade toward the already-authorized impact coordinate. Only their PNG body,
-team tint, and rack origin differ. Rocket-specific legacy rectangles, mortar muzzle flashes, and dashed impact
+owner/facing and begin at server-provided rack coordinates. The team-tinted PNG rockets follow their
+own curved flight path with red exhaust toward the authorized impact coordinate. Rocket-specific legacy rectangles, mortar muzzle flashes, and dashed impact
 warning overlays are suppressed.
 
 Mortar shells, Tank HE and Rocket Truck rounds share the 500 ms impact effect.
@@ -910,11 +909,17 @@ inner-radius-plus-eight minimum. A pooled pair of sprites overlays the scene wit
 Run `node scripts/art/compact-impact.mjs` to regenerate the three seeded low-poly
 animations and glow mask in `client/assets/effects/compact-impact.png`. Each animation
 has 30 frames with 48 fragments. The previous vector effect covers pending or failed loads.
-Panzerfaust direct hits use the same frames and glow in an independent sprite pool
-at an 18 world-pixel visual radius. Damage, decals and visibility are unchanged.
+Panzerfaust hits use an independent sprite pool at an 18 world-pixel visual radius.
+For a launch aligned with a visible vehicle, the client intersects the incoming
+line with the oriented hull and tracks that contact while visible. A matching
+impact freezes the point and rotates a separate one-sided burst (cells 100–129)
+along the struck face’s outward normal. Eleven short fragments surround a
+yellow spike pointing back toward the launch position. The spike fades in
+180 ms and leaves no mark on the vehicle. Impacts without a matched hull retain
+the radial effect so they disclose no unseen firing direction. Damage, decals and visibility are unchanged.
 The flying round shares the loaded model’s warhead profile. The worker projects
-its faceted 3D mesh and deployed fins along the existing flight path, retaining
-the launch origin, trail and end-of-flight fade.
+its faceted 3D mesh and deployed fins along a straight line from the muzzle,
+without a tracer or second projectile sprite. It fades over the final 8% of flight.
 
 ### Cannon muzzle flares
 

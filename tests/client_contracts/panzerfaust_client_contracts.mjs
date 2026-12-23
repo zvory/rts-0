@@ -112,3 +112,22 @@ const start = {
   assert(loadedDefinition.id === "rifleman.panzerfaust-loaded.raster", "loaded Panzerfaust uses raster-native metadata");
   assert(spentDefinition.id === "rifleman.raster", "spent Panzerfaust immediately returns to normal Rifleman raster art");
 }
+
+{
+  const state = new GameState(start);
+  state.experimentalGraphicsEnabled = true;
+  const tank = { id: 42, kind: KIND.TANK, owner: 2, x: 200, y: 200, facing: Math.PI / 2, hp: 290 };
+  const launch = { e: EVENT.PANZERFAUST_LAUNCH, from: 5, fromX: 80, fromY: 200, toX: 200, toY: 200 };
+  state.applySnapshot({ tick: 1, entities: [tank], events: [launch] });
+  assert(state.panzerfaustShots[0].contact.x === 181, "round heads to near side of rotated tank");
+  state.applySnapshot({ tick: 16, entities: [{ ...tank, y: 208 }],
+    events: [{ e: EVENT.PANZERFAUST_IMPACT, x: 200, y: 208 }] });
+  const hit = state.panzerfaustImpacts[0];
+  assert(hit.x === 181 && hit.y > 194 && Math.cos(hit.normal) < -0.99,
+    "impact follows visible tank and ejects outward from the near side");
+  assert(Math.abs(hit.backAngle - Math.atan2(-8, -120)) < 1e-6,
+    "spike points back to the launch position, independent of plate orientation");
+  assert(!state.panzerfaustShots.length, "moving hit consumes its projectile");
+  state.applySnapshot({ tick: 17, entities: [], events: [{ e: EVENT.PANZERFAUST_IMPACT, x: 10, y: 20 }] });
+  assert(state.panzerfaustImpacts.at(-1).normal == null, "impact alone reveals no direction");
+}
