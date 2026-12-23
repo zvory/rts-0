@@ -1,4 +1,4 @@
-import { mortarFlight } from "../../client/src/renderer/mortar_flight.js";
+import { drawMortarDust, mortarFlight } from "../../client/src/renderer/mortar_flight.js";
 // tests/client_contracts/renderer_feedback_contracts.mjs
 // Domain contract assertions imported by ../client_contracts.mjs.
 
@@ -1319,12 +1319,9 @@ function nearPoint(call, point, epsilon = 0.001) {
   const priorNow = performance.now;
   const fixedNow = 2000;
   const shell = {
-    fromX: 100,
-    fromY: 50,
-    toX: 300,
-    toY: 250,
-    durationMs: 2000,
-    createdAt: 1500,
+    fromX: 100, fromY: 50,
+    toX: 300, toY: 250,
+    durationMs: 2000, createdAt: 1500,
   };
   const feedbackGfx = new RecordingGraphics();
 
@@ -1355,6 +1352,17 @@ function nearPoint(call, point, epsilon = 0.001) {
     onGrid(x - current.x) && onGrid(y - current.y) && onGrid(w) && h === texel &&
     Math.hypot(x + w / 2 - current.x, y + h / 2 - current.y) < 8 && y < shadow[2]),
     "shell pixels match the mortar model resolution around the elevated flight point");
+  for (const facing of [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI / 4, undefined]) {
+    const dust = new RecordingGraphics();
+    const launch = { x: 101, y: 53, toX: 101, toY: 253, facing, seed: 42 };
+    drawMortarDust({ _feedbackGfx: dust }, launch, 0.3);
+    const heading = facing ?? Math.PI / 2;
+    const pixels = dust.calls.filter(call => call[0] === "drawRect");
+    assert(pixels.length > 10 && pixels.every(([, x, y, w, h]) =>
+      onGrid(x - launch.x) && onGrid(y - launch.y) && onGrid(w) && h === texel &&
+      (x + w / 2 - launch.x) * Math.cos(heading) + (y + h / 2 - launch.y) * Math.sin(heading) < 0),
+      "launch dust and shadow share the shell grid behind the frozen heading or target fallback");
+  }
   const dots = feedbackGfx.calls.filter(call => call[0] === "drawCircle");
   assert(dots.length > 10 && dots.every((dot, i) => nearPoint(dot, sample((i + 1) / (dots.length + 1)))),
     "every warning dot lies on the shell trajectory");

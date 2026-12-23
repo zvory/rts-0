@@ -901,7 +901,9 @@ and the tube pitch determine a quadratic altitude that reaches zero at the
 server impact time. The shell rotates with its velocity and uses the carriage’s pixel size at each model resolution. Its shadow follows the
 ground track and the warning dots sample the same projected arc. Only recipients
 of the launch see this path. Target-only warnings retain the ground marker.
-The carriage supplies the flash and recoil, with a short burst of dust at its feet.
+The carriage supplies the flash and recoil, with a short burst of dust fanning out
+behind the wheels along the reverse launch heading. Dust and its shadow use
+the same pixel size as the shell, anchored at the launch position.
 
 ### Rocket Truck raster preview
 
