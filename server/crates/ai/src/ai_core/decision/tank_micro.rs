@@ -638,6 +638,7 @@ fn units_mut(command: &mut Command) -> Option<&mut Vec<u32>> {
         | Command::Attack { units, .. }
         | Command::AttackTankTrapCluster { units, .. }
         | Command::Repair { units, .. }
+        | Command::SetAutoRepair { units, .. }
         | Command::Deconstruct { units, .. }
         | Command::SetupAntiTankGuns { units, .. }
         | Command::TearDownAntiTankGuns { units }

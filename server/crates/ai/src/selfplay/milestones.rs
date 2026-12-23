@@ -477,6 +477,7 @@ impl PlayerMilestones {
             | Command::Gather { .. }
             | Command::Build { .. }
             | Command::Repair { .. }
+            | Command::SetAutoRepair { .. }
             | Command::Deconstruct { .. }
             | Command::Train { .. }
             | Command::AdjustProductionRepeat { .. }
