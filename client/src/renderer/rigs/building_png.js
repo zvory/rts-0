@@ -1,7 +1,7 @@
 import { modelPixels } from "../model_pixels.js";
 import { OBSERVATION_POST_VISUAL_TOP } from "./observation_post_shadow_geometry.js";
 import { tankTrapVariant } from "./tank_trap_shadow_geometry.js";
-import { CULTIVATORS_FACTION_ID, STATS } from "../../config.js";
+import { STATS } from "../../config.js";
 import { KIND } from "../../protocol.js";
 import { RIG_SCHEMA_VERSION, validateRigDefinition } from "./schema.js";
 
@@ -24,11 +24,9 @@ function buildingSpec(kind, frameWidth, frameHeight, image, {
   visualScale = 1,
   componentRig = null,
   omitFootprintShadow = false,
-  factionId = null,
 } = {}) {
   return Object.freeze({
     kind,
-    factionId,
     frameWidth,
     frameHeight,
     image,
@@ -79,12 +77,6 @@ const BUILDING_PNG_SPECS = Object.freeze([
         { id: "part.tint", drawOrder: 11, column: 1, originX: 512, originY: 470, tintSlot: "team" },
       ], animations: [] } }),
 
-  buildingSpec(KIND.SHOP, 384, 384,
-    "/assets/rigs/cultivator-shop/shop-atlas.png?v=gourd-01",
-    { silhouetteShadow: false, omitFootprintShadow: true, visualScale: 1.1 }),
-  buildingSpec(KIND.PORTAL, 384, 384,
-    "/assets/rigs/proven-grounds/proven-atlas.png?v=training-gate-01",
-    { silhouetteShadow: false, omitFootprintShadow: true, visualScale: 1.1 }),
   buildingSpec(KIND.PROVEN_GROUNDS, 384, 384,
     "/assets/rigs/proven-grounds/proven-atlas.png?v=training-gate-01",
     { silhouetteShadow: false, omitFootprintShadow: true, visualScale: 1.1 }),
@@ -93,9 +85,6 @@ const BUILDING_PNG_SPECS = Object.freeze([
     { silhouetteShadow: false, omitFootprintShadow: true, visualScale: 1.1 }),
   buildingSpec(KIND.THREE_DAO_PAVILION, 384, 384,
     "/assets/rigs/three-dao-pavilion/pavilion-atlas.png?v=triad-01",
-    { silhouetteShadow: false, omitFootprintShadow: true, visualScale: 1.1 }),
-  buildingSpec(KIND.TECHNIQUE_LIBRARY, 384, 384,
-    "/assets/rigs/technique-library/library-atlas.png?v=library-02",
     { silhouetteShadow: false, omitFootprintShadow: true, visualScale: 1.1 }),
   buildingSpec(KIND.BARBED_WIRE, 256, 256,
     "/assets/rigs/barbed-wire-tangled/barbed-wire.png?v=tangled-01",
@@ -130,21 +119,6 @@ const BUILDING_PNG_SPECS = Object.freeze([
     "/assets/rigs/extractor-animation-poc/pump-jack-atlas.png?v=extractor-animation-poc-01",
     { silhouetteShadow: false, componentRig: PUMP_JACK_COMPONENT_RIG, omitFootprintShadow: true }),
 ]);
-
-const NEXUS_PNG_SPEC = buildingSpec(KIND.RESOURCE_DEPOT, 384, 384,
-  "/assets/rigs/cultivator-nexus/nexus-atlas.png?v=lotus-01",
-  {
-    factionId: CULTIVATORS_FACTION_ID,
-    silhouetteShadow: false,
-    omitFootprintShadow: true,
-    visualScale: 1.1,
-  });
-
-export function buildingPngRigKey(kind, factionId) {
-  return kind === KIND.RESOURCE_DEPOT && factionId === CULTIVATORS_FACTION_ID
-    ? `${kind}.${CULTIVATORS_FACTION_ID}`
-    : kind;
-}
 
 function deepFreeze(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
@@ -197,7 +171,7 @@ function definition(spec) {
   if (emblem) parts.push(part("part.emblem", 12, "team"));
   if (silhouetteShadow) parts.push(part("part.shadow", 0, "fixed", 0.3));
   const validation = validateRigDefinition({
-    id: `${buildingPngRigKey(kind, spec.factionId)}.building-raster`,
+    id: `${kind}.building-raster`,
     kind,
     schemaVersion: RIG_SCHEMA_VERSION,
     parts,
@@ -371,8 +345,8 @@ function fortificationAtlas(source) {
 }
 
 const BUILDING_PNG_ATLASES = new Map();
-for (const spec of [...BUILDING_PNG_SPECS, NEXUS_PNG_SPEC]) {
-  const key = buildingPngRigKey(spec.kind, spec.factionId);
+for (const spec of BUILDING_PNG_SPECS) {
+  const key = spec.kind;
   BUILDING_PNG_DEFINITIONS.set(key, definition(spec));
   const source = atlas(spec);
   BUILDING_PNG_ATLASES.set(key, key === KIND.TANK_TRAP || key === KIND.BARBED_WIRE

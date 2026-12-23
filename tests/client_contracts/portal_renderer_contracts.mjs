@@ -1,4 +1,9 @@
-import { assert } from "./assertions.mjs";
+import strict from "node:assert/strict";
+import * as THREE from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
+import { cultivatorBuildings } from "../../client/src/renderer/cultivator_models.js";
+import { cultivatorBuilding } from "../../client/src/renderer/cultivator_buildings.js";
+import { uprightWorldPoint } from "../../client/src/renderer/upright_unit_sprite.js";
 import { KIND } from "../../client/src/protocol.js";
 import { Renderer } from "../../client/src/renderer/index.js";
 import { installFakePixi } from "./pixi_fakes.mjs";
@@ -27,65 +32,81 @@ try {
   const ownerColors = new Map([[1, 0x4878c8]]);
   const state = { playerId: 1, players: [{ id: 1, color: "#4878c8" }] };
 
-  renderer._buildingPngRigAtlasTextures.delete(KIND.PORTAL);
-  renderer._drawBuilding(portal, ownerColors, state);
-  assert(!renderer._jadeSilkPortal && !renderer._pools.buildingShadows.has(portal.id),
-    "unavailable gate atlas keeps the circular fallback without a mismatched aperture");
-  renderer._buildingPngRigAtlasTextures.set(KIND.PORTAL, PIXI.Texture.from("portal-test-atlas"));
-  renderer._drawBuilding(portal, ownerColors, state);
-  assert(renderer._liveRigPools.buildingRigs.get(portal.id)?.matchesPngAtlasRig,
-    "loaded gate atlas replaces the circular fallback before rendering its aperture");
-  const aperture = renderer._pools.buildingShadows.get(portal.id);
-  const texture = renderer._jadeSilkPortal.texture;
-  assert(aperture?.silk.length === 3, "completed Portal renders three silk layers");
-  const [background, mask, flow] = aperture.children;
-  assert(flow.mask === mask, "animated layers are clipped behind the gate frame");
-  assert(background.calls.some(call => call[0] === "beginFill"),
-    "opaque background seals the full opening behind the animated layers");
-  const rotations = aperture.silk.map(sprite => sprite.rotation);
-  const staticCalls = JSON.stringify([background.calls, mask.calls]);
+  const calls = [];
+  renderer._kjExperiment = { renderBuilding: (_, entity, tint, time) => calls.push([entity.kind, tint, time]) };
+  renderer._drawBuilding({ ...portal, prodProgress: 0.5 }, ownerColors, state);
+  const overlay = renderer._pools.buildingOverlays.get(portal.id);
+  const [, , barY, , height] = overlay.calls.find(([op]) => op === "drawRect");
+  strict.ok(barY + height < portal.y - cultivatorBuilding(portal).roof);
+  const hp = renderer._hpBarSlot(portal.id);
+  renderer._hpBar(hp, portal);
+  strict.ok(hp.y + 5 < barY, "health and production bars occupy separate rows");
+
+  renderer.app.renderer.screen = { width: 640, height: 480 };
+  renderer.world.scale.x = 1;
+  renderer.world.x = renderer.world.y = 0;
+  renderer._mapTiltDegrees = 40;
+  renderer._drawBuilding({ ...portal, prodProgress: 0.5 }, ownerColors, state);
+  const tilted = uprightWorldPoint(renderer, portal, { x: portal.x, y: barY });
+  strict.equal(overlay.rtsStaticRedraw, false);
+  strict.notEqual(overlay.y, 0);
+  strict.equal(overlay.y + barY, tilted.y, "cached progress follows the upright gate");
   renderNow = 2600;
-  // Exercise the effect at a second visual time without replacing pooled GPU resources.
   renderer._drawBuilding(portal, ownerColors, state);
-  assert(aperture.silk.some((sprite, i) => sprite.rotation !== rotations[i]),
-    "silk animation advances with renderer visual time");
-  assert(aperture.silk.every(sprite => sprite.texture === texture),
-    "all layers share the single reusable texture");
-  assert(JSON.stringify([background.calls, mask.calls]) === staticCalls,
-    "animation does not rebuild aperture geometry");
-  assert(texture.sourceUpdateCount === 0, "animation never uploads new texture pixels");
-  renderer._seen.buildingShadows.clear();
-  renderer._sweep();
-  assert(!aperture.visible, "portal effect disappears when no longer rendered/visible");
-  renderer._drawBuilding(portal, ownerColors, state);
-  assert(aperture.visible && renderer._pools.buildingShadows.get(portal.id) === aperture,
-    "returning visibility reuses the aperture");
-
-  const producingPortal = { ...portal, id: 508, prodProgress: 0.5 };
-  renderer._drawBuilding(producingPortal, ownerColors, state);
-  assert(
-    renderer._pools.buildingShadows.get(producingPortal.id)?.silk.length === 3 &&
-      renderer._pools.buildingOverlays.get(producingPortal.id)?.calls.length > 0,
-    "Portal effects coexist with production and status overlays",
-  );
-
-  const portalScaffold = { ...portal, id: 507, buildProgress: 0.5 };
-  renderer._drawBuilding(portalScaffold, ownerColors, state);
-  assert(
-    !renderer._pools.buildingShadows.has(portalScaffold.id),
-    "Portal vortex remains dormant during construction",
-  );
-  assert(
-    renderer.world.children.indexOf(renderer.layers.buildingShadows) <
-      renderer.world.children.indexOf(renderer.layers.buildings),
-    "Portal aperture renders behind gate artwork and overlays",
-  );
-
-  renderer.destroy();
-  assert(texture.destroyed, "renderer teardown releases shared portal texture");
+  strict.deepEqual(calls, [[KIND.PORTAL, 0x4878c8, 1.6], [KIND.PORTAL, 0x4878c8, 1.6], [KIND.PORTAL, 0x4878c8, 2.6]]);
+  delete renderer._kjExperiment;
   renderer.destroy();
 } finally {
   restorePixi();
 }
 
+for (const factionId of [undefined, "kriegsia"]) {
+  strict.equal(cultivatorBuilding({ kind: KIND.RESOURCE_DEPOT, factionId }), null);
+}
+for (const kind of [KIND.PORTAL, KIND.SHOP, KIND.TECHNIQUE_LIBRARY, KIND.RESOURCE_DEPOT]) {
+  const entity = { kind, factionId: "cultivators" };
+  const { key, roof } = cultivatorBuilding(entity);
+  strict.equal(key, kind === KIND.RESOURCE_DEPOT ? "nexus" : kind);
+  const rig = cultivatorBuildings[key](THREE);
+  let triangles = 0;
+  let top = -Infinity;
+  const streams = [];
+  const meshes = [];
+  rig.root.traverse(part => {
+    if (!part.isMesh) return;
+    meshes.push(part);
+    const { index, attributes } = part.geometry;
+    for (const attr of Object.values(attributes)) strict.ok(attr.array.every(Number.isFinite));
+    triangles += (index?.count ?? attributes.position.count) / 3;
+    if (part.material.transparent) streams.push(part);
+    else {
+      const { position } = attributes;
+      for (let i = 0; i < position.count; i++) {
+        top = Math.max(top, position.getY(i) * Math.cos(MODEL_CAMERA_ELEVATION)
+          - position.getZ(i) * Math.sin(MODEL_CAMERA_ELEVATION));
+      }
+    }
+  });
+  strict.equal(roof, Math.ceil(top), key + " projected roof clearance");
+  strict.ok(triangles > 0 && triangles <= 2000, key + " triangle budget");
+  strict.ok(meshes.length <= 6);
+  strict.equal(streams.length, kind === KIND.PORTAL ? 3 : 0);
+  const assets = meshes.map(m => [m.geometry, m.material, m.material.map]);
+  rig.update(0, 0xff0000, { ...entity, buildProgress: 0.4 });
+  strict.ok(rig.root.scale.y > 0 && rig.root.scale.y < 1);
+  strict.ok(streams.every(m => !m.visible));
+  strict.ok(meshes.some(m => m.material.color.getHex() === 0xff0000));
+  rig.update(1, 0x0072b2, entity);
+  strict.equal(rig.root.scale.y, 1);
+  strict.ok(meshes.some(m => m.material.color.getHex() === 0x0072b2));
+  strict.ok(streams.every(m => m.visible));
+  const before = streams.map(m => m.quaternion.clone());
+  rig.update(2, 0x0072b2, entity);
+  streams.forEach((m, i) => strict.ok(!before[i].equals(m.quaternion)));
+  meshes.forEach((m, i) => {
+    strict.equal(m.geometry, assets[i][0]);
+    strict.equal(m.material, assets[i][1]);
+    strict.equal(m.material.map, assets[i][2]);
+  });
+}
 console.log("portal_renderer_contracts: ok");

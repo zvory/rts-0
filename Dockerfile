@@ -73,12 +73,9 @@ RUN test -s ./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream \
     && test -s ./client/assets/rigs/observation-post/atlas.png \
     && test -s ./client/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png \
     && test -s ./client/assets/rigs/resource-machinery/models.png \
-    && test -s ./client/assets/rigs/cultivator-nexus/nexus-atlas.png \
     && test -s ./client/assets/rigs/three-dao-pavilion/pavilion-atlas.png \
-    && test -s ./client/assets/rigs/technique-library/library-atlas.png \
     && test -s ./client/assets/rigs/tournament-grounds/tournament-atlas.png \
     && test -s ./client/assets/rigs/proven-grounds/proven-atlas.png \
-    && test -s ./client/assets/rigs/cultivator-shop/shop-atlas.png \
     && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-0-fixed.png \
     && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-0-paint.png \
     && test -s ./client/assets/rigs/bow-disciple-full16-candidate-v1/generated/page-1-fixed.png \

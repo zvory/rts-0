@@ -20,7 +20,6 @@ import { Renderer } from "../../client/src/renderer/index.js";
 import {
   createBuildingPngRigAtlases,
   createBuildingPngRigDefinitions,
-  buildingPngRigKey,
 } from "../../client/src/renderer/rigs/building_png.js";
 import {
   createRigRenderContext,
@@ -36,10 +35,7 @@ import { installFakePixi } from "./pixi_fakes.mjs";
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const expectedFootprints = new Map([
   [KIND.THREE_DAO_PAVILION, [3, 3]],
-  [KIND.TECHNIQUE_LIBRARY, [3, 3]],
-  [KIND.PORTAL, [3, 3]],
   [KIND.PROVEN_GROUNDS, [3, 3]],
-  [KIND.SHOP, [3, 4]],
   [KIND.BARBED_WIRE, [1, 1]],
   [KIND.TANK_TRAP, [1, 1]],
   [KIND.TOURNAMENT_GROUNDS, [4, 4]],
@@ -57,10 +53,10 @@ strictAssert.equal(depotFallback.anchors.hp.y, -64);
 
 const definitions = createBuildingPngRigDefinitions();
 const atlases = createBuildingPngRigAtlases();
-strictAssert.equal(definitions.size, expectedFootprints.size + 1);
-strictAssert.equal(atlases.size, expectedFootprints.size + 1);
+strictAssert.equal(definitions.size, expectedFootprints.size);
+strictAssert.equal(atlases.size, expectedFootprints.size);
 for (const excludedKind of [KIND.DEPOT, KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
-  KIND.ENGINEERING_COMPLEX, KIND.STEELWORKS, KIND.RESOURCE_DEPOT]) {
+  KIND.ENGINEERING_COMPLEX, KIND.STEELWORKS, KIND.RESOURCE_DEPOT, KIND.SHOP, KIND.TECHNIQUE_LIBRARY, KIND.PORTAL]) {
   strictAssert.equal(definitions.has(excludedKind), false);
   strictAssert.equal(atlases.has(excludedKind), false);
 }
@@ -131,7 +127,7 @@ for (const [kind, footprint] of expectedFootprints) {
         && sprite.frame.y + sprite.frame.h <= atlas.grid.height,
       `${kind}.${sprite.id} frame fits grid`,
     );
-    const expectedVisualScale = kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
+    const expectedVisualScale = kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.THREE_DAO_PAVILION || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PROVEN_GROUNDS
       ? 1.1
       : kind === KIND.TANK_TRAP
         ? 16 / 9
@@ -211,24 +207,6 @@ for (const sprite of pavilionAtlas.sprites) {
 const pavilionTint = pavilionAtlas.sprites.find((sprite) => sprite.id === "sprite.tint").frame;
 strictAssert.ok(alphaBounds(pavilionPixels, pavilionTint).maxY <= Math.ceil(384 * 0.46),
   "Pavilion team paint stays above the natural scrolls and stone dais");
-
-const nexusKey = buildingPngRigKey(KIND.RESOURCE_DEPOT, "cultivators");
-const nexusAtlas = atlases.get(nexusKey);
-strictAssert.equal(buildingPngRigKey(KIND.RESOURCE_DEPOT, "kriegsia"), KIND.RESOURCE_DEPOT);
-strictAssert.equal(buildingPngRigKey(KIND.RESOURCE_DEPOT, null), KIND.RESOURCE_DEPOT);
-strictAssert.equal(buildingPngRigKey(KIND.BARRACKS, "cultivators"), KIND.BARRACKS);
-strictAssert.equal(nexusAtlas.unit, KIND.RESOURCE_DEPOT);
-strictAssert.deepEqual(nexusAtlas.routes.shadow, []);
-strictAssert.equal(nexusAtlas.omitFootprintShadow, true, "Nexus never draws the placeholder dark rectangle");
-const nexusPixels = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client", nexusAtlas.image.split("?")[0])));
-strictAssert.equal(nexusPixels.width, nexusAtlas.grid.width);
-strictAssert.equal(nexusPixels.height, nexusAtlas.grid.height);
-strictAssert.equal(pngAtlasCanRenderRoute(definitions.get(nexusKey), nexusAtlas, { parts: nexusAtlas.routes.body }), true);
-for (const sprite of nexusAtlas.sprites) {
-  const bounds = alphaBounds(nexusPixels, sprite.frame);
-  strictAssert.ok(bounds.minX > 0 && bounds.minY > 0 && bounds.maxX < 384 && bounds.maxY < 384,
-    "Nexus layers have fully transparent borders after chroma keying");
-}
 
 const extractorCycleMs = (HARVEST_TICKS / TICK_HZ) * 1000;
 const steelDefinition = definitions.get(KIND.STEEL_MINE);
@@ -424,13 +402,6 @@ try {
     "loaded extractor component art suppresses the temporary fallback shadow",
   );
   const nexus = { ...steelMine, id: 508, kind: KIND.RESOURCE_DEPOT, factionId: "cultivators" };
-  renderer._buildingPngRigAtlasTextures.set(nexusKey, PIXI.Texture.from("nexus-test-texture"));
-  renderer._drawBuilding(nexus, colorByOwner, state);
-  const nexusBody = renderer._liveRigPools.buildingRigs.get(nexus.id);
-  assert(nexusBody.atlas === nexusAtlas, "Cultivator owner selects the Nexus atlas");
-  assert(nexusBody.parts.size === 2, "Nexus has no industrial depot emblem");
-  assert(nexusBody.parts.get("sprite.tint").display.tint === 0xc85050, "Nexus uses runtime player tint");
-  assert(!renderer._pools.buildingShadows.get(nexus.id)?.visible, "Nexus omits rectangular footprint shadow");
   nexus.factionId = "kriegsia";
   const models = [];
   renderer._kjExperiment = { renderBuilding: (_, e) => models.push(!!e.observationPost) };
@@ -440,8 +411,8 @@ try {
   nexus.factionId = "cultivators";
   renderer._drawBuilding(nexus, colorByOwner, state);
   renderer._drawBuilding({ ...nexus, buildProgress: 0.3 }, colorByOwner, state);
-  strictAssert.deepEqual(models, [false, true, false], "only industrial depots route to the direct model");
-  const modelKinds = [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX];
+  strictAssert.deepEqual(models, [false, true, false, false, false], "both factions route completed and unfinished depots to models");
+  const modelKinds = [KIND.PORTAL, KIND.SHOP, KIND.TECHNIQUE_LIBRARY, KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX];
   const directModels = [];
   renderer._kjExperiment.renderBuilding = (_, e, tint) => directModels.push([e.kind, tint, e.buildProgress]);
   for (const kind of modelKinds) {
@@ -452,11 +423,6 @@ try {
   strictAssert.deepEqual(directModels, modelKinds.flatMap(kind => [[kind, 0xc85050, military.buildProgress], [kind, 0xc85050, 0.5]]),
     "completed and unfinished military and industrial buildings with model graphics route to the direct renderer with owner tint");
   delete renderer._kjExperiment;
-  renderer._buildingPngRigAtlasTextures.delete(nexusKey);
-  renderer._drawBuilding(nexus, colorByOwner, state);
-  assert(typeof renderer._liveRigPools.buildingRigs.get(nexus.id)?.matches === "function",
-    "missing Nexus texture retains the existing SVG fallback");
-
 } finally {
   renderer?.destroy();
   restorePixi();
