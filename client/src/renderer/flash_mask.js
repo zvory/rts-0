@@ -1,3 +1,4 @@
+import { publish } from "./resident_stream.js";
 // Reuse the sun pass's static mesh buffers and pose palettes. Only nearby
 // instances are submitted, with the original palette row in aFlash.w.
 const PEAK_OPACITY = 0.55;
@@ -78,7 +79,7 @@ export class FlashMask {
     if (!offset) return;
     batch.mesh.visible = true;
     batch.mesh.geometry.instanceCount = offset / (stride + 4);
-    batch.buffer.setDataWithSize(batch.buffer.data, offset, true);
+    publish(batch.buffer, batch.buffer.data, offset);
     this.active = true;
   }
 

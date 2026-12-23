@@ -13,16 +13,11 @@ fn flat_map(size: u32) -> Map {
 }
 
 #[test]
-fn slot_candidates_and_boundary_queries_use_the_physical_grid() {
+fn trench_boundary_queries_use_the_physical_grid() {
     let map = flat_map(32);
     let mut trenches = TrenchStore::new();
     trenches.create(&map, 320.0, 320.0).unwrap();
     let trench = trenches.all()[0];
-    let entity = Entity::new_unit(1, EntityKind::Rifleman, 344.0, 327.0).unwrap();
-    for (x, y) in slot_positions(&entity, trench) {
-        let stored = Entity::new_unit(1, EntityKind::Rifleman, x, y).unwrap();
-        assert_eq!((stored.pos_x(), stored.pos_y()), (x, y));
-    }
     let edge = trench.x.to_world() + trench_radius_px(trench);
     // A point just outside the float circle rounds onto the inclusive physical boundary.
     assert!(trench.contains_point(edge + 0.25 / Coord::SCALE as f32, trench.y.to_world(),));
@@ -38,25 +33,12 @@ fn occupation_search_skips_nearest_trench_without_legal_slot() {
     let farther = trenches.create(&map, 368.0, 320.0).expect("farther trench");
     let mut entities = EntityStore::new();
     let unit = entities
-        .spawn_unit(1, EntityKind::Rifleman, 344.0, 320.0)
+        .spawn_unit(1, EntityKind::Rifleman, 342.0, 320.0)
         .expect("rifleman");
     let snapshot = entities.get(unit).expect("rifleman should exist").clone();
-    let nearest_trench = trenches.all().first().copied().expect("nearest trench");
-    let blocking_slots = slot_positions(&snapshot, nearest_trench)
-        .into_iter()
-        .filter(|candidate| {
-            distance((snapshot.pos_x(), snapshot.pos_y()), *candidate) <= SLOT_MAX_CORRECTION_PX
-        })
-        .collect::<Vec<_>>();
-    assert!(
-        !blocking_slots.is_empty(),
-        "fixture should have slots to block"
-    );
-    for (x, y) in blocking_slots {
-        entities
-            .spawn_unit(2, EntityKind::Rifleman, x, y)
-            .expect("blocker");
-    }
+    entities
+        .spawn_unit(2, EntityKind::Rifleman, 320.0, 320.0)
+        .expect("center blocker");
     let occ = Occupancy::build(&map, &entities);
     let indexes = EntrenchmentIndexes::build(&map, &entities, &trenches);
 
@@ -82,8 +64,7 @@ fn occupation_search_queries_only_local_trench_cells() {
     let nearby = trenches
         .create(&map, center.0, center.1)
         .expect("nearby trench should seed");
-    let search_radius =
-        config::ENTRENCHMENT_TRENCH_RADIUS_TILES * config::TILE_SIZE as f32 + SLOT_EXTRA_RADIUS_PX;
+    let search_radius = SLOT_MAX_CORRECTION_PX;
     for ty in (2..94).step_by(8) {
         for tx in (2..94).step_by(8) {
             let position = map.tile_center(tx, ty);
@@ -210,6 +191,23 @@ fn no_entrenchment_tiles_block_digging_and_trench_occupation() {
         .is_none(),
         "the same overlay must also reject occupation of a restored or injected trench",
     );
+
+    let adjacent = map.tile_center(tile.0 - 1, tile.1);
+    entities
+        .get_mut(rifleman)
+        .unwrap()
+        .set_position(adjacent.0, adjacent.1);
+    entrenchment_system(
+        &map,
+        &mut entities,
+        &|_| false,
+        &|_| None,
+        &occ,
+        &mut trenches,
+    );
+    let unit = entities.get(rifleman).unwrap();
+    assert_eq!(active_trench_occupation(unit), None);
+    assert_eq!((unit.pos_x(), unit.pos_y()), adjacent);
 }
 
 #[test]
@@ -260,4 +258,42 @@ fn healing_seal_does_not_obstruct_trench_slots() {
         &unit,
         (336.0, 336.0)
     ));
+}
+
+#[test]
+fn occupation_centers_even_inside_the_rim_but_never_moves_over_one_tile() {
+    let map = flat_map(32);
+    let mut trenches = TrenchStore::new();
+    let trench = trenches.create(&map, 320.0, 320.0).unwrap();
+    let tile = config::TILE_SIZE as f32;
+    for (dx, dy, expected) in [
+        (10.0, 0.0, Some(trench)),
+        (tile, 0.0, Some(trench)),
+        // Squaring these offsets in f32 rounds the sum down to exactly one tile squared.
+        (tile, 1.0 / Coord::SCALE as f32, None),
+        (tile + 1.0, 0.0, None),
+    ] {
+        let start = (320.0 + dx, 320.0 + dy);
+        let mut entities = EntityStore::new();
+        let id = entities
+            .spawn_unit(1, EntityKind::Rifleman, start.0, start.1)
+            .unwrap();
+        let occ = Occupancy::build(&map, &entities);
+        entrenchment_system(
+            &map,
+            &mut entities,
+            &|_| false,
+            &|_| None,
+            &occ,
+            &mut trenches,
+        );
+        let unit = entities.get(id).unwrap();
+        assert_eq!(active_trench_occupation(unit), expected, "start {start:?}");
+        let end = if expected.is_some() {
+            (320.0, 320.0)
+        } else {
+            start
+        };
+        assert_eq!((unit.pos_x(), unit.pos_y()), end);
+    }
 }

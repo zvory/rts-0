@@ -45,9 +45,10 @@ export function decodeCompactEvent(record, index) {
         to: readU32(fields[1], "event.miss.to"),
       };
     case EVENT.DEATH:
-      requireLength(fields, 5, `death event ${index}`);
+      if (fields.length !== 6 || fields[5] !== true) requireLength(fields, 5, `death event ${index}`);
       return {
         e: EVENT.DEATH,
+        ...(fields[5] === true ? { quietWreck: true } : {}),
         id: readU32(fields[1], "event.id"),
         x: readNumber(fields[2], "event.x"),
         y: readNumber(fields[3], "event.y"),

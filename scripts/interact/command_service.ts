@@ -110,10 +110,11 @@ export class InteractService {
   async open(input: ServiceInput, kind: "lab" | "game" | "scenario" | "map-editor" = "lab") {
     if (this.closed) throw new InteractError("serviceClosed", "Interact is shutting down.");
     const workspaceRoot = resolveRequestedWorkspace(input.workspaceRoot, this.workspaceRoot);
-    let existing = this.sessions.values().next().value;
-    if (existing) return this.describeExistingSession(existing, kind);
     await this.closePromise;
-    existing = this.sessions.values().next().value;
+    const existing = this.sessions.values().next().value;
+    if (input.exclusive && (existing || this.openPromise)) {
+      throw new InteractError("sessionActive", "A session is active or opening. Check status before starting a review.");
+    }
     if (existing) return this.describeExistingSession(existing, kind);
     if (this.openPromise) {
       if (this.openingKind !== kind) throw new InteractError("sessionKindMismatch", `A ${this.openingKind} session is already opening.`);

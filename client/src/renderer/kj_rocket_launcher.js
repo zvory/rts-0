@@ -1,3 +1,4 @@
+import { frontWheelYaw } from "./wheel_steering.js";
 import { progress, arc, scorch } from "./kj_car_wreck.js";
 
 // Kriegsia rocket truck candidate. Y is height, +Z is forward. All distances are world pixels.
@@ -74,7 +75,9 @@ export function build(T, kind) {
     if (axis === "z") m.rotation.x = half;
     return m;
   }
-  const chassis = group(root),
+  // The cab and rack ride together until the rack detaches in a wreck.
+  const body = group(root),
+    chassis = group(body),
     wheels = [],
     rounds = [];
   box(chassis, black, 0, 5, 0, 12, 3.6, 46, 0.4);
@@ -162,7 +165,7 @@ export function build(T, kind) {
     ).rotation.y = half;
     tube(turn, edge, s * 5, 5, 0, 1.35, 2, "x");
   }
-  const rack = group(root, 0, 16, -14.2);
+  const rack = group(body, 0, 16, -14.2);
   for (const s of sides) {
     box(rack, paint, s * 8.75, 0.65, 0, 0.7, 1.65, 29.8, 0.2);
     for (const z of [-13, -5, 5, 13]) tube(rack, edge, s * 9.15, 0.6, z, 0.33, 0.24, "x");
@@ -191,20 +194,29 @@ export function build(T, kind) {
   const core = tube(flash, 0xffefbf, 0, 0, 1.5, 1.78, 4, "z", 0.18);
   core.material.emissive.setHex(0xffefbf);
   flash.visible = false;
-  function update({ wreckMs, time = 0, moving = false, aim = 0, fire = 0, color = 0x6d89b8, rocketRackCount }) {
+  function update({
+    wreckMs, wheelTravel = 0, curvature = 0, ridePitch = 0, rideRoll = 0,
+    aim = 0, fire = 0, color = 0x6d89b8, rocketRackCount,
+  }) {
     const ms = wreckMs ?? 0;
     const brightness = scorch(paint, color, ms);
     for (const [base, material] of materials) {
       if (base !== paint) material.color.setHex(base).multiplyScalar(brightness);
     }
-    chassis.position.y = moving ? 0.17 * Math.sin(time * 24) : 0;
+    // Pivot at axle height and ease out the last lean as the wreck takes over.
+    const ride = 1 - progress(ms, 100);
+    body.rotation.set(-ridePitch * ride, 0, -rideRoll * ride);
+    body.position.set(0, -4.2, 0).applyQuaternion(body.quaternion);
+    body.position.y += 4.2;
     const buck = progress(ms, 395);
-    chassis.position.y += 5 * arc(buck) - 1.4 * buck;
+    chassis.position.y = 5 * arc(buck) - 1.4 * buck;
     chassis.rotation.x = 0.24 * arc(buck) - 0.073 * buck;
     for (const { w, s, z } of wheels) {
       const t = z === -18 ? progress(ms, 540 + 80 * s) : 0;
       w.position.set(s * (7.75 + 18 * t), 4.2 + 12 * arc(t) - 2.3 * t, z - (8 + 6 * s) * t);
-      w.rotation.set((moving ? time * 12 : 0) - 6 * t, s * t, s * half * t, "YZX");
+      // Use the midpoint of the tandem rear axles as the steering reference.
+      const yaw = z > 0 ? frontWheelYaw(curvature, w.position.x, z + 13.3) : 0;
+      w.rotation.set(wheelTravel / 4.2 - 6 * t, yaw + s * t, s * half * t, "YZX");
     }
     turn.rotation.y = aim;
     // The entire rack tumbles clear of the cradle and slams down inverted.

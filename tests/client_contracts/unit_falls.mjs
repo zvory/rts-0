@@ -141,16 +141,18 @@ for (const kind of [
 ]) {
   const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
   const rig = build(T, kind, mergeGeometries);
-  function sample(wreckMs, wreckVariant) {
+  function sample(wreckMs, wreckVariant, quietWreck = false) {
     rig.update({
       time: 0,
       wreckMs,
       wreckVariant,
+      quietWreck,
       aim: 0.12,
       rocketRackCount: 18,
       color: 0x0072b2,
       shotAge: Infinity,
-      wheelsState: {},
+      wheelTravel: -17,
+      curvature: 0.012, ridePitch: 0.05, rideRoll: 0.07, whipPitch: 0.22, whipRoll: 0.18,
     });
     rig.root.updateMatrixWorld(true);
     const values = [];
@@ -175,6 +177,14 @@ for (const kind of [
     for (let ms = 0; ms <= 1150; ms += 25) sample(ms, i);
     assert.deepEqual(sample(720, i), wreck);
     assert.deepEqual(sample(), start);
+    if (kind === "tank") {
+      const quiet = sample(720, i, true);
+      assert.notDeepEqual(quiet, wreck);
+      assert.notDeepEqual(quiet, sample(720, (i + 1) % 3, true));
+      sample(415, i);
+      assert.deepEqual(sample(720, i, true), quiet);
+      assert.deepEqual(sample(), start);
+    }
   }
 }
 console.log("Unit fall continuity, vehicle breakups, reveal cleanup and shared poses passed");

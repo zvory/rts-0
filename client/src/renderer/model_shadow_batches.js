@@ -1,5 +1,7 @@
-// The body atlas and terrain renderer use separate WebGL contexts. Share the
-// immutable position/index arrays, and upload only posed transforms each frame.
+import { changed, heightFor, publish } from "./resident_stream.js";
+
+// Pixi terrain casts use immutable model geometry and independently indexed
+// pose rows. They share these rows with the flash mask.
 const STRIDE = 16;
 
 export class ModelShadowBatches {
@@ -55,7 +57,7 @@ export class ModelShadowBatches {
       if (!batch.count) continue;
       active = true;
       batch.mesh.geometry.instanceCount = batch.count;
-      batch.buffer.setDataWithSize(batch.data, batch.count * STRIDE, true);
+      publish(batch.buffer, batch.data, batch.count * STRIDE);
       batch.count = 0;
     }
     for (const group of this.rigs.values()) for (const batch of group) {
@@ -63,8 +65,16 @@ export class ModelShadowBatches {
       if (!batch.count) continue;
       active = true;
       batch.mesh.geometry.instanceCount = batch.count;
-      batch.buffer.setDataWithSize(batch.data, batch.count * batch.stride, true);
-      if (!batch.clip) batch.source.update();
+      publish(batch.buffer, batch.data, batch.count * batch.stride);
+      if (!batch.clip) {
+        const resized = !batch.rows || batch.count > batch.rows;
+        if (resized) {
+          batch.rows = heightFor(batch.count, batch.capacity);
+          batch.source.resize(batch.source.width, batch.rows);
+        }
+        if (changed(batch, batch.palette, batch.count * batch.palette.length / batch.capacity) || resized)
+          batch.source.update();
+      }
       batch.count = 0;
     }
     if (active) renderer.render({ container: this.container, target, clear: false });

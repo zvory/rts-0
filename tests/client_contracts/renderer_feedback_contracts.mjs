@@ -543,7 +543,7 @@ function nearPoint(call, point, epsilon = 0.001) {
   assertApprox(coax.tracerCoreWidth, 0.375, 0.0001, "tank coax tracer core width is 50% of the old coax core");
 
   const antiTankGun = muzzleFeedbackStyle(KIND.ANTI_TANK_GUN, WEAPON_KIND.ANTI_TANK_GUN);
-  assertApprox(antiTankGun.tracerWidth, 0, 0.0001, "anti-tank gun has no tracer");
+  assertApprox(antiTankGun.tracerWidth, 0, 0.0001, "anti-tank gun has no full-length tracer");
 }
 
 {
@@ -1341,7 +1341,7 @@ function nearPoint(call, point, epsilon = 0.001) {
   const shadow = groundGfx.calls.find((call) => call[0] === "drawEllipse");
   assert(shadow && nearPoint(shadow, current.ground), "shadow follows the ground track");
   const rows = feedbackGfx.calls.filter(call => call[0] === "drawRect");
-  const texel = 192 * 1.2 / 320;
+  const texel = 1;
   const onGrid = value => Math.abs(value / texel - Math.round(value / texel)) < 1e-6;
   assert(rows.length > 8 && rows.every(([, x, y, w, h]) =>
     onGrid(x - current.x) && onGrid(y - current.y) && onGrid(w) && h === texel &&

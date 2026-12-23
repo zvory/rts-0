@@ -94,6 +94,9 @@ pub struct Entity {
     /// Entity id that most recently dealt hostile damage. Used for per-unit kill attribution.
     #[serde(default)]
     last_damage_entity: Option<u32>,
+    /// Presentation only, consumed by death processing in the same tick.
+    #[serde(skip)]
+    pub(in crate::game) quiet_wreck: bool,
     /// Enemy units and buildings this entity has killed over its lifetime.
     #[serde(default)]
     units_killed: u32,
@@ -138,6 +141,7 @@ impl Entity {
             invulnerable: false,
             last_damage_owner: None,
             last_damage_entity: None,
+            quiet_wreck: false,
             units_killed: 0,
             insight: 0,
             cosmic_energy_pending: 0,
@@ -200,6 +204,7 @@ impl Entity {
             invulnerable: false,
             last_damage_owner: None,
             last_damage_entity: None,
+            quiet_wreck: false,
             units_killed: 0,
             insight: 0,
             cosmic_energy_pending: 0,
@@ -264,6 +269,7 @@ impl Entity {
             invulnerable: false,
             last_damage_owner: None,
             last_damage_entity: None,
+            quiet_wreck: false,
             units_killed: 0,
             insight: 0,
             cosmic_energy_pending: 0,
@@ -992,6 +998,7 @@ impl Entity {
         }
         // Hit producers resolve armor and penetration before mutating health.
         self.hp = self.hp.saturating_sub(amount);
+        self.quiet_wreck = false;
         if let Some((owner, pos, tick)) = attribution {
             self.last_damage_owner = Some(owner);
             self.last_damage_entity = None;

@@ -15,7 +15,12 @@ assert.deepEqual(trenchSpriteCell(map, { ...trenches[0], id: 4 }, 32), { col: 0,
 assert.equal(trenchSpriteCell(map, trenches[2], 32), null);
 assert.equal(trenchSpriteCell(map, { id: 1, x: 96, y: 16 }, 32), null);
 
+const samples = [];
 class Texture {
+  static from(canvas) {
+    assert.deepEqual([canvas.width, canvas.height], [105, 78]);
+    return Object.assign(new Texture({}), {source:{}});
+  }
   constructor({ frame }) { this.frame = frame; }
   destroy(destroySource) { this.destroyedWithSource = destroySource; }
 }
@@ -49,13 +54,21 @@ const sprites = new TrenchSpriteLayer({
   renderer, normalize: normalizedTrenches,
   pixi: { Texture, Rectangle, PerspectiveMesh },
   loadTexture: async () => atlas,
+  createCanvas: (width, height) => ({width, height, getContext: () => ({
+    drawImage(...args) { samples.push(args.slice(1)); }
+  })}),
 });
 assert.equal(sprites.draw(trenches, map, 32), null, "the procedural layer still owns unready assets");
 await sprites.loadPromise;
+assert.equal(atlas.destroyedWithSource, true);
+assert.equal(sprites.atlas.source.scaleMode, "nearest");
+assert.equal(samples.length, 9);
+assert.deepEqual(samples[8], [552,420,276,210,70,52,35,26]);
+const reduced = sprites.atlas;
 const painted = sprites.draw(trenches, map, 32);
 assert.deepEqual([...painted], [1, 3]);
 const [grass, grassLip, sand, sandLip] = meshes;
-assert.deepEqual([grass.texture.frame.y, grassLip.texture.frame.y, sand.texture.frame.y, sandLip.texture.frame.y], [0, 210, 0, 210]);
+assert.deepEqual([grass.texture.frame.y, grassLip.texture.frame.y, sand.texture.frame.y, sandLip.texture.frame.y], [0, 26, 0, 26]);
 assert.deepEqual(grass.corners, grassLip.corners);
 assert.equal(grass.visible, true);
 assert.equal(grassLip.visible, false, "empty trench draws just its base");
@@ -63,9 +76,9 @@ assert.equal(sprites.drawOccupant(1, { y: 16 }), true);
 assert.equal(grassLip.visible, true);
 assert(grassLip.zIndex > 16);
 assert.equal(sprites.drawOccupant(1, { y: 16 }, true), true);
-assert.equal(grassLip.texture.frame.y, 420, "the reduced shadow keeps the same rim mesh");
+assert.equal(grassLip.texture.frame.y, 52, "the reduced shadow keeps the same rim mesh");
 assert.equal(sprites.drawOccupant(1, { y: 16 }), true);
-assert.equal(grassLip.texture.frame.y, 210, "the next occupant restores the regular shadow");
+assert.equal(grassLip.texture.frame.y, 26, "the next occupant restores the regular shadow");
 assert.equal(sprites.drawOccupant(5, { y: 16 }), false, "unsupported terrain retains its procedural lip");
 
 sprites.beginOccupants();
@@ -90,5 +103,6 @@ assert.equal(sprites.draw(trenches, map, 32), null);
 assert.equal(sand.destroyed, true);
 const frameTextures = [...sprites.cells];
 sprites.destroy();
+assert.equal(reduced.destroyedWithSource, true);
 assert.equal(atlas.destroyedWithSource, true);
 assert(frameTextures.every(texture => texture.destroyedWithSource === false));

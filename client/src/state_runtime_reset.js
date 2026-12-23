@@ -7,6 +7,8 @@ export function resetAuthoritativeRuntime(state) {
   state._cur = null;
   state._prevRecvTime = 0;
   state._curRecvTime = 0;
+  state.prevSampleMs = null;
+  state.currSampleMs = null;
   state._prevById = new Map();
   state._curById = new Map();
   state.resources = { steel: 0, oil: 0, supplyUsed: 0, supplyCap: 0 };

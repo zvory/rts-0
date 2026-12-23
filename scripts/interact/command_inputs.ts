@@ -78,7 +78,8 @@ export function validateCommandInput(command: string, value: unknown): CommandIn
     return value;
   }
   if (command === "open") {
-    exact(value, ["workspaceRoot", "map", "seed", "scenario", "visualProfile", "viewport"], "open");
+    exact(value, ["workspaceRoot", "map", "seed", "scenario", "visualProfile", "viewport", "exclusive"], "open");
+    optionalBoolean(value.exclusive, "open.exclusive");
     if (value.workspaceRoot != null && (typeof value.workspaceRoot !== "string" || !value.workspaceRoot)) invalid("open.workspaceRoot", "must be a non-empty string");
     if (value.map != null) token(value.map, "open.map", 48);
     if (value.scenario != null) token(value.scenario, "open.scenario", 48);

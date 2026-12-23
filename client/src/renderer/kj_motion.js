@@ -1,3 +1,4 @@
+import { vehicleSuspension } from "./vehicle_suspension.js";
 import { modelScale } from "./lab_model_render.js";
 import { isDiscipleKind, KIND, WEAPON_KIND } from "../protocol.js";
 
@@ -44,6 +45,7 @@ export function modelMotion(instance, entity, context) {
     };
   }
   return {
+    ...vehicleSuspension(instance, entity, context),
     shotAge,
     pintleAim: context.carriageVisualFacing - context.commanderFacing,
     pintleFire: context.commanderRecoilProgress,

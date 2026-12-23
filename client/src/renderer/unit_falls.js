@@ -25,7 +25,8 @@ export function unitFallsFor(renderer) {
       const instance = pool()?.get(id);
       if (!instance?.container.visible || !matches(instance.lastPose, decal)) return false;
       if (pending.has(id)) return true;
-      pending.set(id, { instance, pose: instance.lastPose, received: renderer.visualNow(), start: null });
+      const quiet = decal.kind === KIND.TANK && decal.quietWreck === true;
+      pending.set(id, { instance, pose: instance.lastPose, received: renderer.visualNow(), start: null, quiet });
       return true;
     },
     reset() {
@@ -69,7 +70,7 @@ export function unitFallsFor(renderer) {
           const opacity = pose.wreck ? 1 - ease((age - 830) / 320)
             : rifle ? Math.min(1, (650 - age) / 175) : 1 - ease((age - 520) / 190);
           instance.container.alpha = pose.alpha * opacity;
-          pose.draw(renderer, instance, pose, age, shadow);
+          pose.draw(renderer, instance, pose, age, shadow, entry.quiet);
           // Isolation slots change as other units fade. Rebind the halo to this
           // frame's body and restore its visibility before upright projection.
           if (pose.itemRadianceTier) updateItemRadiance(instance, pose, now);

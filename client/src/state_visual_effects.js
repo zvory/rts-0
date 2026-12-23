@@ -1,5 +1,5 @@
-import { STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
-import { EVENT, KIND, STATE, WEAPON_KIND, daoForKind, isUnit } from "./protocol.js";
+import { TICK_HZ, STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
+import { EVENT, KIND, STATE, WEAPON_KIND, daoForKind, isBuilding, isUnit } from "./protocol.js";
 import { sampleWeaponRecoilCycle } from "./weapon_recoil_cycle.js";
 
 const SHOT_REVEAL_MS = 1500;
@@ -15,10 +15,14 @@ const modelHull = {
   [KIND.SCOUT_CAR]: { length: 44, width: 23 },
 };
 
-function hullContact(shot, target) {
-  const body = (shot.model && modelHull[target?.kind]) || STATS[target?.kind]?.body;
+function hullContact(shot, target, tileSize) {
+  const stats = STATS[target?.kind];
+  const building = tileSize && isBuilding(target?.kind);
+  const body = building
+    ? { length: stats?.footW * tileSize, width: stats?.footH * tileSize }
+    : (shot.model && modelHull[target?.kind]) || stats?.body;
   if (!body) return null;
-  const a = target.facing || 0, c = Math.cos(a), s = Math.sin(a);
+  const a = building ? 0 : target.facing || 0, c = Math.cos(a), s = Math.sin(a);
   const dx = shot.fromX - target.x, dy = shot.fromY - target.y;
   const forward = (dx * c + dy * s) * 2 / body.length;
   const side = (dy * c - dx * s) * 2 / body.width;
@@ -120,7 +124,7 @@ export class VisualEffectBuffers {
     }
   }
 
-  applySnapshotEvents(events, snapshotTime, entityById, experimentalGraphicsEnabled = false, eventTimes, entities = []) {
+  applySnapshotEvents(events, snapshotTime, entityById, experimentalGraphicsEnabled = false, eventTimes, entities = [], tileSize) {
     for (const shot of this.panzerfaustShots) {
       const target = shot.targetId != null && entityById?.(shot.targetId);
       if (target && !target.shotReveal && !target.aboveFogReveal) shot.contact = hullContact(shot, target);
@@ -133,14 +137,44 @@ export class VisualEffectBuffers {
       if (eventTimes && i && now !== eventTimes[i - 1]) burstIndices.clear();
       if (ev && ev.e === EVENT.ATTACK && typeof ev.from === "number" && typeof ev.to === "number") {
         const targetPos = eventTargetPos(ev);
+        let cannon;
+        if (ev.weaponKind === WEAPON_KIND.TANK_CANNON || ev.weaponKind === WEAPON_KIND.ANTI_TANK_GUN) {
+          const source = ev.reveal ?? entityById?.(ev.from);
+          const target = entityById?.(ev.to) ?? events.find(e => e?.e === EVENT.DEATH && e.id === ev.to);
+          const end = targetPos ?? target;
+          if (source && end) {
+            // Match DirectShotStore using center distance, even for a near-face strike.
+            const range = Math.hypot(end.x - source.x, end.y - source.y);
+            const durationMs = Math.max(1, Math.ceil(range * TICK_HZ / 2100)) * 1000 / TICK_HZ;
+            const next = events[i + 1];
+            const missed = next?.e === EVENT.MISS && next.to === ev.to;
+            const contact = !missed && target && !target.shotReveal && !target.aboveFogReveal
+              ? hullContact({ fromX: source.x, fromY: source.y, model: experimentalGraphicsEnabled }, target, tileSize)
+              : null;
+            cannon = { x: source.x, y: source.y, toX: contact?.x ?? end.x, toY: contact?.y ?? end.y, durationMs };
+            if (contact) this.addDirectImpact(target, now + durationMs, contact,
+              Math.atan2(source.y - target.y, source.x - target.x));
+          }
+        }
         const daoShot = DISCIPLE_PROJECTILE_KINDS.has(ev.weaponKind);
         const daoShooter = daoShot && typeof entityById === "function" ? entityById(ev.from) : null;
         const daoTarget = daoShot && !targetPos && typeof entityById === "function" ? entityById(ev.to) : null;
         if (ev.from !== ev.to && ev.weaponKind !== WEAPON_KIND.WARRIOR_SWORD) {
+          if (ev.weaponKind === WEAPON_KIND.ANTI_TANK_GUN) {
+            const gun = entityById?.(ev.from) ?? ev.reveal;
+            const facing = gun?.weaponFacing ?? gun?.facing;
+            if (Number.isFinite(gun?.x) && Number.isFinite(gun.y) && Number.isFinite(facing)) {
+              // Share the mortar dust animation without creating a shell or target marker.
+              this.mortarLaunches.push({
+                x: gun.x, y: gun.y, facing, seed: (ev.from + now) >>> 0, createdAt: now,
+              });
+            }
+          }
           this.muzzleFlashes.push({
             from: ev.from,
             to: ev.to,
             targetPos: targetPos || (daoTarget ? { x: daoTarget.x, y: daoTarget.y } : null),
+            cannon,
             daoOwner: daoShooter?.owner ?? null,
             daoOrigin: daoShooter ? { x: daoShooter.x, y: daoShooter.y } : null,
             weaponKind: normalizedWeaponKind(ev.weaponKind),
@@ -378,6 +412,10 @@ export class VisualEffectBuffers {
       this.panzerfaustShots.splice(i, 1);
       break;
     }
+    this.addDirectImpact(ev, now, contact, backAngle);
+  }
+
+  addDirectImpact(ev, now, contact, backAngle) {
     this.panzerfaustImpacts.push({
       x: ev.x, y: ev.y, ...contact, backAngle,
       seed: Math.floor(ev.x * 29 + ev.y * 31 + now) >>> 0,
@@ -470,7 +508,7 @@ export class VisualEffectBuffers {
   liveMuzzleFlashes(now) {
     const ttlMs = 240;
     this.muzzleFlashes = this.muzzleFlashes.filter((f) => now - f.createdAt <=
-      (DISCIPLE_PROJECTILE_KINDS.has(f.weaponKind) ? 600 : ttlMs));
+      (DISCIPLE_PROJECTILE_KINDS.has(f.weaponKind) ? 600 : Math.max(ttlMs, f.cannon?.durationMs || 0)));
     return this.muzzleFlashes;
   }
 
@@ -578,7 +616,7 @@ export class VisualEffectBackedState {
 
   applySnapshotVisualEvents(events, now, eventTimes) {
     this.visualEffects.applySnapshotEvents(events, now, (id) => this.entityById(id),
-      this.experimentalGraphicsEnabled === true, eventTimes, this._cur?.entities);
+      this.experimentalGraphicsEnabled === true, eventTimes, this._cur?.entities, this.map?.tileSize);
   }
 
   get smokeCanisters() { return this.visualEffects.smokeCanisters; }

@@ -42,6 +42,13 @@ import { _drawMuzzleFlashes } from "../../client/src/renderer/muzzle_feedback.js
     draw(30);
     draw(31, []);
     assert(!light.visible, "empty frame clears the muzzle light");
+    const round = { ...shot, cannon: { x: 100, y: 100, toX: 400, toY: 100, durationMs: 200 } };
+    const halfway = draw(100, [round]);
+    assert(halfway.some(([op, x]) => op === "lineTo" && x > 240 && x < 300),
+      "the shell crosses the gap without drawing a full-length beam");
+    assert(draw(175, []).some(([op, x]) => op === "lineTo" && x > 350 && x < 400),
+      "the tracer advances after the firing unit disappears");
+    assert(!draw(200, []).some(([op]) => op === "lineTo"), "the streak ends at impact");
     effects.destroy();
     assert(light.destroyed, "teardown releases the muzzle light");
   } finally {

@@ -1,3 +1,4 @@
+import { sync } from "./resident_stream.js";
 import { ModelOutline, supportVertices } from "./model_outline.js";
 
 // Bound per-draw palette memory. The renderer opens another group when full.
@@ -34,10 +35,11 @@ export class ModelBatches {
     if (!this.selfShadow || this.capacity === 1) return;
     if (!this.shadowGrid) {
       const span = this.camera.right - this.camera.left;
-      const mid = (SHADOW_SIDE - 1) / 2;
+      const side = Math.sqrt(this.capacity);
+      const mid = (side - 1) / 2;
       this.shadowGrid = Array.from({ length: this.capacity }, (_, i) => [
-        (i % SHADOW_SIDE - mid) * span,
-        (Math.floor(i / SHADOW_SIDE) - mid) * span / this.groundScale,
+        (i % side - mid) * span,
+        (Math.floor(i / side) - mid) * span / this.groundScale,
       ]);
     }
     this.offsets = this.shadowGrid;
@@ -46,6 +48,11 @@ export class ModelBatches {
 
   // A visible part may skip models, or repeat a model for every tread shoe.
   register(batch, row, copies = 1) {
+    if (batch.streamOwner) {
+      batch.directSlots = batch.streamOwner.directSlots;
+      batch.directCopies = copies;
+      return;
+    }
     batch.directSlots ??= new Uint16Array(batch.instanceMatrix.count / copies);
     batch.directSlots[row] = this.targets.length - 1;
     batch.directCopies = copies;
@@ -154,7 +161,10 @@ export class ModelBatches {
   prepareBatches() {
     for (const batch of this.batches.values()) {
       batch.visible = batch.count > 0;
-      if (batch.visible) batch.instanceMatrix.needsUpdate = batch.instanceColor.needsUpdate = true;
+      if (batch.visible) {
+        if (!batch.streamOwner) sync(batch.instanceMatrix, batch.count);
+        sync(batch.instanceColor, batch.count);
+      }
     }
   }
 

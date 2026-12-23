@@ -31,6 +31,7 @@ export function build(T, kind) {
   chassis.scale.setScalar(scale);
   const hull = make(chassis);
   const turret = make(hull, 0, 1.56, 0.25);
+  turret.visible = kind !== "assembly";
   turret.userData.excludeFromPicking = true;
   const gun = make(turret);
   const batches = new Map();
@@ -173,6 +174,15 @@ export function build(T, kind) {
 
   // Curved turret shell with a flat front, rear bustle bin and drum cupola.
   cyl(hull, black, 0, 1.513, 0.25, 1.225, 0.104, "y", 24);
+  if (kind === "assembly") {
+    cyl(hull, steel, 0, 1.57, 0.25, 1.17, 0.08, "y", 32);
+    cyl(hull, black, 0, 1.616, 0.25, 0.95, 0.025, "y", 32);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      cyl(hull, edge, Math.sin(a) * 1.06, 1.634, 0.25 + Math.cos(a) * 1.06, 0.052, 0.055, "y", 6);
+    }
+    box(hull, steel, 0, 1.645, 0.25, 0.12, 0.055, 1.86);
+  }
   cyl(turret, shade, 0, 0.051, 0, 1.2, 0.127, "y", 24);
   cyl(turret, team, 0, 0.475, -0.095, 1.25, 0.77, "y", 24);
   plate(turret, team, [0.095, 2.36, 1.42, 0.26, 0.53], [0.864, 2.36, 1.42, 0.26, 0.53]);
@@ -227,9 +237,11 @@ export function build(T, kind) {
   const step = new T.Matrix4();
   tracks.boundary = new Uint8Array(count);
   function moveTracks(distance, boundaryOnly = false) {
+    // Wrap reverse travel like GLSL mod so CPU contacts match the rendered belt.
     tracks.travel = distance % (2 * half);
+    if (tracks.travel < 0) tracks.travel += 2 * half;
     for (let i = 0; i < count; i++) {
-      const d = (distance + (i * 2 * half) / count) % (2 * half);
+      const d = (tracks.travel + (i * 2 * half) / count) % (2 * half);
       const side = d < half ? 1 : -1;
       const u = d % half;
       // Straight shoes have identical rotations. Only the two end shoes
@@ -266,7 +278,6 @@ export function build(T, kind) {
   }
   flash.visible = false;
   const axis = new T.Vector3();
-  const local = {};
   // A single rig feeds many palette rows. Sample from rest even when time
   // jumps backwards or two consecutive rows use different wreck variants.
   let wrecked = false;
@@ -288,6 +299,30 @@ export function build(T, kind) {
   }
   const phase = t => Math.min(1, Math.max(0, t));
   const arc = t => 4 * t * (1 - t);
+  function dipBarrel(pitch) {
+    gun.rotation.x = pitch;
+    gun.position.y = 0.39 * (1 - Math.cos(pitch)) + 1.82 * Math.sin(pitch);
+    gun.position.z = 1.82 * (1 - Math.cos(pitch)) - 0.39 * Math.sin(pitch);
+  }
+  function settle(ms, variant) {
+    // The running gear stays planted. Both springs give way together,
+    // the nose goes first, or one side sags before the other catches up.
+    const nose = variant === 1;
+    const lean = variant === 2;
+    const duration = nose ? 230 : lean ? 340 : 420;
+    const fall = phase(ms / duration);
+    const rebound = arc(phase((ms - duration) / 165));
+    const drop = fall * fall - 0.14 * rebound;
+    hull.position.y = -(nose ? 0.26 : lean ? 0.29 : 0.38) * drop;
+    hull.rotation.x = (nose ? 0.095 : 0.025) * drop;
+    hull.rotation.z = lean ? -0.13 * drop : 0;
+    const delay = nose ? 210 : lean ? 70 : 310;
+    const dip = phase((ms - delay) / 380);
+    dipBarrel((nose ? 0.19 : lean ? 0.26 : 0.23) * dip * dip
+      - 0.026 * arc(phase((ms - delay - 380) / 130)));
+    paints.color.multiplyScalar(1 - 0.55 * phase(ms / 710));
+    fixed.color.setScalar(1 - 0.35 * phase(ms / 710));
+  }
   function wreck(ms, variant, aim) {
     const burn = phase((ms - 40) / (variant === 0 ? 430 : 650));
     paints.color.lerp({ r: 0.024, g: 0.022, b: 0.023 }, burn * (variant ? 0.94 : 1));
@@ -330,9 +365,7 @@ export function build(T, kind) {
       const pitch = 0.46 * buckle * buckle - 0.09 * arc(phase((ms - 680) / 235));
       turret.position.set(-1.48 * slip, 1.56 + 0.57 * arc(slip) - 0.59 * slip * slip, 0.25 - 0.71 * slip);
       turret.rotation.set(0, aim - 1.25 * slip, 0.83 * slip * slip);
-      gun.rotation.x = pitch;
-      gun.position.y = 0.39 * (1 - Math.cos(pitch)) + 1.82 * Math.sin(pitch);
-      gun.position.z = 1.82 * (1 - Math.cos(pitch)) - 0.39 * Math.sin(pitch);
+      dipBarrel(pitch);
     }
     // Detached skirts fly in chassis space, independent of hull pitch.
     inverseHull.copy(hull.quaternion).invert();
@@ -351,7 +384,9 @@ export function build(T, kind) {
   const inverseHull = new T.Quaternion();
   function update({
     time = 0,
-    wheelsState = local,
+    wheelTravel = 0,
+    ridePitch = 0,
+    rideRoll = 0,
     gpuTracks = false,
     moving = false,
     fire = 0,
@@ -359,17 +394,20 @@ export function build(T, kind) {
     turretKick = 0,
     aim = 0,
     pintleAim = aim,
+    pintlePitch = 0,
     pintleFire = 0,
     color = 0xffffff,
     wreckMs,
     wreckVariant = 0,
+    quietWreck = false,
   }) {
     if (wrecked) resetWreck();
     wrecked = Number.isFinite(wreckMs);
     paints.color.setHex(color);
     turret.rotation.y = aim;
     // Both angles are hull-relative. Cancel the parent turret's yaw.
-    pintle.rotation.y = pintleAim - aim;
+    // Tilt around the fork's local axle so recoil stays on the bore.
+    pintle.rotation.set(pintlePitch, pintleAim - aim, 0, "YXZ");
     mg.gun.position.z = -0.21 * pintleFire;
     mg.flash.visible = pintleFire > 0.65;
     mg.flash.rotation.z = time * 28;
@@ -385,17 +423,18 @@ export function build(T, kind) {
     chassis.position.set(-x * rollback, 0, -z * rollback);
     flash.visible = fire > 0.84;
     flash.scale.setScalar(0.55 + Math.max(0, fire - 0.84) * 4);
-    const dt = Math.max(0, time - (wheelsState.lastTime ?? 0));
-    wheelsState.lastTime = time;
-    wheelsState.travel ??= 0;
-    if (moving) wheelsState.travel += dt * 4.8;
-    moveTracks(wheelsState.travel, gpuTracks);
+    moveTracks(wheelTravel / scale, gpuTracks);
     // Rotate only the sprung body, leaving both belts and wheels grounded.
     hull.position.y = moving ? 0.016 * Math.sin(time * 25) : 0;
     hull.quaternion.setFromAxisAngle(axis.set(-z, 0, x), tankRockAngle(age));
-    if (moving) hull.rotateX(0.009 * Math.cos(time * 17));
-    if (wrecked) wreck(wreckMs, wreckVariant, aim);
+    if (!wrecked) {
+      if (ridePitch) hull.rotateX(-ridePitch);
+      if (rideRoll) hull.rotateZ(-rideRoll);
+    }
+    if (wrecked && quietWreck) settle(wreckMs, wreckVariant);
+    else if (wrecked) wreck(wreckMs, wreckVariant, aim);
   }
   const projectedCasters = () => tankShadowMesh(T, chassis, hull, turret, gun);
-  return { root, update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash };
+  const pintleHeight = scale * (turret.position.y + pintle.position.y + mg.flash.position.y * pintle.scale.y);
+  return { root, update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash, pintleHeight };
 }

@@ -52,7 +52,7 @@ fn grant_ordinary_sight_near(game: &mut Game, owner: u32, target: u32) {
 
 #[test]
 fn ordinary_sight_bypasses_an_active_firing_reveal_before_reaction_starts() {
-    let (mut game, enemy_at, _counter_at) = hidden_enemy_at_gun_with_counter_fixture();
+    let (mut game, enemy_at, counter_at) = hidden_enemy_at_gun_with_counter_fixture();
     game.tick();
     let hp_after_reveal = game.state.entities.get(enemy_at).expect("enemy AT gun").hp;
     game.state
@@ -68,12 +68,7 @@ fn ordinary_sight_bypasses_an_active_firing_reveal_before_reaction_starts() {
         .active_firing_reveal_episode(1, enemy_at)
         .is_some());
     assert_eq!(game.state.fog.firing_reveal_only_episode(1, enemy_at), None);
-    game.tick();
-    assert!(game
-        .state
-        .entities
-        .get(enemy_at)
-        .is_none_or(|entity| entity.hp < hp_after_reveal));
+    assert_counterfire_next_tick(&mut game, counter_at, enemy_at, hp_after_reveal);
 }
 
 #[test]
@@ -101,12 +96,7 @@ fn ordinary_sight_bypasses_an_in_progress_firing_reveal_reaction_gate() {
     );
 
     grant_ordinary_sight_near(&mut game, 1, enemy_at);
-    game.tick();
-    assert!(game
-        .state
-        .entities
-        .get(enemy_at)
-        .is_none_or(|entity| entity.hp < hp_after_reveal));
+    assert_counterfire_next_tick(&mut game, counter_at, enemy_at, hp_after_reveal);
 }
 
 fn allied_reveal_reaction_fixture() -> (Game, u32, u32, (f32, f32), u32) {
@@ -183,25 +173,14 @@ fn allied_ordinary_sight_bypasses_reaction_for_explicit_team_visible_fire() {
             queued: false,
         },
     );
-    game.tick();
-    assert!(game
-        .state
-        .entities
-        .get(enemy)
-        .is_none_or(|entity| entity.hp < hp_after_reveal));
+    assert_counterfire_next_tick(&mut game, counter, enemy, hp_after_reveal);
 }
 
 #[test]
 fn allied_ordinary_sight_bypasses_reaction_for_team_visible_auto_acquisition() {
-    let (mut game, _counter, enemy, enemy_pos, hp_after_reveal) = allied_reveal_reaction_fixture();
+    let (mut game, counter, enemy, enemy_pos, hp_after_reveal) = allied_reveal_reaction_fixture();
     grant_allied_ordinary_sight(&mut game, enemy, enemy_pos);
-    game.tick();
-
-    assert!(game
-        .state
-        .entities
-        .get(enemy)
-        .is_none_or(|entity| entity.hp < hp_after_reveal));
+    assert_counterfire_next_tick(&mut game, counter, enemy, hp_after_reveal);
 }
 
 #[test]

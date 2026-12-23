@@ -22,7 +22,8 @@ class Stub {
   constructor(opts) {Object.assign(this,opts);}
   addChild() {}
   destroy() { assert.ok(!this.disposed); this.disposed = true; }
-  update() {}
+  update() { this.updates = (this.updates ?? 0) + 1; }
+  resize(width, height) { this.width = width; this.height = height; }
   setDataWithSize(data, size) { this.data = data; this.size = size; }
 }
 function rigLayer() {
@@ -73,12 +74,11 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     if (n.isMesh) n.castShadow = n.receiveShadow = !n.material.isMeshBasicMaterial && !n.material.transparent;
   });
   const stage = new T.Group().add(model.root);
-  const moving = {}, parked = {};
   const layer = rigLayer();
   for (let i = 0; i < 24; i++) {
     // Alternate between a rolling tank and a stopped one in the same scratch rig.
-    const wheelsState = i % 2 ? moving : parked;
-    const opts = { wheelsState, time: i * 0.521, moving: wheelsState === moving, shotAge: i % 11 * 0.038,
+    const moving = i % 2 === 1;
+    const opts = { wheelTravel: moving ? (i % 4 === 1 ? i : -i) : 0, time: i * 0.521, moving, shotAge: i % 11 * 0.038,
       aim: i * 0.3, fire: (i % 8) / 7, setupProgress: i % 9 / 8, turretKick: 0.33 };
     stage.rotation.y = i * 0.192;
     const expected = { model }, actual = { model };
@@ -97,13 +97,21 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
       const rig = models.rigs.get(kind);
       const belt = rig.joints.find(j => j.belt);
       const travel = rig.data[i * rig.stride + belt.index * 16 + 3];
-      assert.equal(travel > 0, wheelsState === moving, "tread phase is per tank");
+      assert.equal(travel > 0, moving, "tread phase is per tank");
     }
   }
   const rig = models.rigs.get(kind);
   models.prepareBatches();
+  assert.equal(rig.texture.image.height, 32);
+  const version = rig.texture.version;
+  models.prepareBatches();
+  assert.equal(rig.texture.version, version, "unchanged palette stays on GPU");
   for (const { mesh, copies } of rig.batches) {
     assert.equal(mesh.directCopies, copies);
+    if (mesh.streamOwner) {
+      assert.equal(mesh.streamOwner.directCopies, copies);
+      assert.equal(mesh.directSlots, mesh.streamOwner.directSlots);
+    }
     assert.equal(mesh.count, 24 * copies);
     assert.equal(mesh.directSlots[23], 23);
     if (!mesh.castShadow) continue;
@@ -116,7 +124,7 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   models.reset();
   assert.equal(rig.count, 0);
   for (let i=0;i<129;i++) {
-    model.update({wheelsState:moving,time:i/30,moving:true,gpuTracks:true,
+    model.update({wheelTravel:i,time:i/30,moving:true,gpuTracks:true,
       aim:i * 0.1, turretKick:0.33, shotAge:0.065});
     models.push(stage,kind,{model},false,{layer,x:i,y:10,scale:1,soil:0});
   }
@@ -151,13 +159,25 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     assert.deepEqual(last.palette.slice(offset, offset + 16), new Float32Array(joint.node.matrixWorld.elements));
   }
   layer.modelBatches.flush({render(){}},null);
+  assert.equal(first.source.height, 128);
+  assert.equal(last.source.height, 1);
   assert.equal(first.mesh.geometry.instanceCount,128);
+  models.prepareBatches();
+  assert.equal(rig.texture.image.height, models.capacity);
+  assert.ok(rig.texture.version > version);
   assert.equal(first.count,0);
   assert.equal(last.mesh.geometry.instanceCount, 1);
   models.reset();
   models.push(stage, kind, {model}, false, {layer, x:1, y:0, scale:1, soil:0});
   layer.modelBatches.flush({render(){}}, null);
   assert.equal(first.mesh.geometry.instanceCount, 1);
+  assert.equal(first.source.height, 128, "keep storage after shrinking the roster");
+  const uploads = first.source.updates;
+  models.reset();
+  models.push(stage, kind, {model}, false, {layer, x:2, y:0, scale:1, soil:0});
+  layer.modelBatches.flush({render(){}}, null);
+  assert.equal(first.source.updates, uploads, "movement alone keeps local pose");
+  assert.equal(first.buffer.data[0], 2);
   assert.equal(last.mesh.visible, false, "unused overflow batch cannot cast stale shadows");
   layer.modelBatches.flush({render(){assert.fail("empty frame");}}, null);
   assert.equal(first.mesh.visible, false);

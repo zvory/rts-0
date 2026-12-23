@@ -500,10 +500,49 @@ fn adjacent_tile_center_infantry_slots_into_existing_trench() {
         Some(trench),
         "eligible infantry stopped on the neighboring tile center should enter the trench"
     );
-    assert!(
-        trench_contains_point(game.state.trenches.all()[0], unit.pos_x(), unit.pos_y()),
-        "slotting should move the unit inside the trench footprint"
+    assert_eq!((unit.pos_x(), unit.pos_y()), trench_pos);
+}
+
+#[test]
+fn rifleman_can_step_back_into_cover_and_keep_firing_at_max_range() {
+    let mut game = empty_flat_game(&players());
+    let center = game.state.map.tile_center(24, 24);
+    let trench = game.spawn_trench_for_test(center.0, center.1).unwrap();
+    let tile = config::TILE_SIZE as f32;
+    let range = crate::rules::combat::attack_profile(EntityKind::Rifleman).range_tiles;
+    let shooter = game
+        .state
+        .entities
+        .spawn_unit(1, EntityKind::Rifleman, center.0 + tile, center.1)
+        .unwrap();
+    let target = game
+        .state
+        .entities
+        .spawn_unit(
+            2,
+            EntityKind::Worker,
+            center.0 + (range + 1.0) * tile,
+            center.1,
+        )
+        .unwrap();
+    repair_world(&mut game);
+    game.enqueue(
+        1,
+        SimCommand::Attack {
+            units: vec![shooter],
+            target,
+            queued: false,
+        },
     );
+    game.tick();
+    let after_entry = game.state.entities.get(target).unwrap().hp;
+    for _ in 0..40 {
+        let unit = game.state.entities.get(shooter).unwrap();
+        assert_eq!(active_trench_occupation(unit), Some(trench));
+        assert_eq!((unit.pos_x(), unit.pos_y()), center);
+        game.tick();
+    }
+    assert!(game.state.entities.get(target).unwrap().hp < after_entry);
 }
 
 #[test]

@@ -1,3 +1,4 @@
+import { stampCrater } from "./crater.js";
 import { STATS } from "../config.js";
 import { KIND, TERRAIN } from "../protocol.js";
 import {
@@ -23,6 +24,7 @@ const BLAST_CHAR = 0x1d170e;
 const MORTAR_BLAST_RADIUS_WORLD = 48;
 const ARTILLERY_BLAST_RADIUS_WORLD = 64;
 export class GroundDecalLayer {
+  craters = new Map();
   constructor({
     layer,
     falls = null,
@@ -85,8 +87,10 @@ export class GroundDecalLayer {
     }
     this.ctx.imageSmoothingEnabled = false;
     this.texture = this.pixi.Texture.from(this.canvas);
-    this.sprite = new this.pixi.Sprite(this.texture);
-    this.sprite.scale.set(this.downsample);
+    const soot = new this.pixi.Sprite(this.texture);
+    soot.scale.set(this.downsample);
+    this.sprite = new this.pixi.Container();
+    this.sprite.addChild(soot);
     this.layer.addChild(this.sprite);
     this.tankTreads.resetForMap(map);
     this.recordDiagnostic?.("renderer.groundDecals.displayObjects", this.displayObjectCount());
@@ -183,6 +187,7 @@ export class GroundDecalLayer {
 
   _stampSurface(decals, onError) {
     this.recordDiagnostic?.("renderer.groundDecals.pending", decals.length);
+    const dirtyCraters = new Set();
     let stamped = 0;
     for (const decal of decals) {
       try {
@@ -192,6 +197,7 @@ export class GroundDecalLayer {
           continue;
         }
         stamped += 1;
+        if (isBlastDecalClass(decal.decalClass)) stampCrater(this, decal, dirtyCraters);
         if (decal.decalClass === DECAL_CLASS_INFANTRY && decal.animateInfantryDeath === true) {
           this.falls?.start(decal);
         }
@@ -201,6 +207,7 @@ export class GroundDecalLayer {
       }
     }
     if (stamped > 0) {
+      for (const texture of dirtyCraters) updateTexture(texture);
       updateTexture(this.texture);
       this.textureUpdateCount += 1;
       this.recordDiagnostic?.("renderer.groundDecals.textureUpdates", 1);
@@ -223,6 +230,7 @@ export class GroundDecalLayer {
       textureWidth: this.canvas?.width || 0,
       textureHeight: this.canvas?.height || 0,
       downsample: this.downsample,
+      craterChunks: this.craters.size,
       layerChildCount: this.displayObjectCount(),
       assetStatus: "idle",
       perspectiveTransition: transition ? {
@@ -249,12 +257,13 @@ export class GroundDecalLayer {
   }
 
   _destroySurface() {
+    this.craters.clear();
     this.tankTreads.destroy();
     if (this.sprite) {
       if (this.sprite.parent && typeof this.sprite.parent.removeChild === "function") {
         this.sprite.parent.removeChild(this.sprite);
       }
-      this.sprite.destroy?.({ texture: true, textureSource: true });
+      this.sprite.destroy?.({ children: true, texture: true, textureSource: true });
       this.sprite = null;
     } else if (this.texture) {
       this.texture.destroy?.(true);
@@ -289,7 +298,7 @@ export class GroundDecalLayer {
     this._replacementExpectedCount = 0;
     this._destroySurface();
     for (const key of [
-      "canvas", "ctx", "texture", "sprite",
+      "canvas", "ctx", "texture", "sprite", "craters",
       "tankTreads", "totalStamped", "textureUpdateCount", "_map",
     ]) {
       this[key] = replacement[key];

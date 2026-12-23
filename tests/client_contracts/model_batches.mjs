@@ -137,3 +137,33 @@ for (const sun of [classic, low, { azimuthDegrees: 180, elevationDegrees: 89 }, 
 }
 
 console.log("Model batch slots, map sunlight, capacity, reuse and teardown passed");
+
+import { heightFor, publish, sync } from "../../client/src/renderer/resident_stream.js";
+{
+  const attr = new T.InstancedBufferAttribute(new Float32Array(24), 3);
+  sync(attr, 4);
+  const version = attr.version;
+  attr.array[20] = 2; // Dormant rows must upload when they become live again.
+  sync(attr, 4);
+  assert.equal(attr.version, version);
+  attr.array[4] = 3;
+  attr.array[8] = 4;
+  sync(attr, 4);
+  assert.deepEqual(attr.updateRanges, [{start: 4, count: 5}]);
+  attr.clearUpdateRanges();
+  sync(attr, 7);
+  assert.deepEqual(attr.updateRanges, [{start: 20, count: 1}]);
+  attr.clearUpdateRanges();
+  attr.array[20] = 0;
+  sync(attr, 1);
+  sync(attr, 7);
+  assert.deepEqual(attr.updateRanges, [{start: 20, count: 1}]);
+
+  const sizes = [];
+  const buffer = {setDataWithSize(data, count) {this.data = data; sizes.push(count);}};
+  const rows = new Float32Array(12);
+  for (const size of [8, 8, 4, 8]) publish(buffer, rows, size);
+  publish(buffer, rows.slice(), 8);
+  assert.deepEqual(sizes, [8, 4, 8, 8]);
+  assert.deepEqual([1, 2, 3, 16, 17, 129, 225].map(n => heightFor(n, 225)), [1, 2, 4, 16, 32, 225, 225]);
+}

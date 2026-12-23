@@ -619,6 +619,7 @@ fn representative_snapshot() -> Snapshot {
             },
             Event::Miss { to: 8 },
             Event::Death {
+                quiet_wreck: false,
                 id: 200,
                 x: 64.0,
                 y: 96.0,

@@ -79,11 +79,11 @@ const COMMAND_RECORDS = Object.freeze({
   }),
   open: descriptor(
     "Open or recover the one authoritative Interact session for this worktree.",
-    "{workspaceRoot?:string,map?:token,seed?:string|u32,scenario?:token,visualProfile?:token,viewport?:{width:int,height:int,deviceScaleFactor?:number}}",
+    "{exclusive?:boolean,workspaceRoot?:string,map?:token,seed?:string|u32,scenario?:token,visualProfile?:token,viewport?:{width:int,height:int,deviceScaleFactor?:number}}",
     {
       scope: "daemon", lane: "lifecycle", timeoutClass: "startup", recordable: false,
       defaults: ["workspaceRoot=current worktree", `map=${DEFAULT_LAB_MAP}`, "scenario=blank", "visualProfile=none", "seed=empty", "viewport=1440x900 at DPR 1"],
-      bounds: ["one session", "map/scenario/visualProfile <=48 safe-token characters", "viewport 320-4096 x 240-4096", "DPR >0 and <=4"],
+      bounds: ["one session, exclusive=true rejects an active or opening session", "map/scenario/visualProfile <=48 safe-token characters", "viewport 320-4096 x 240-4096", "DPR >0 and <=4"],
       example: { viewport: { width: 1000, height: 700, deviceScaleFactor: 1 } },
     },
   ),

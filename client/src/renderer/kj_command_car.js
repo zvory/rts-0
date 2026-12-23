@@ -1,3 +1,4 @@
+import { carWheels, poseCar } from "./kj_car_suspension.js";
 import { progress, arc, scorch } from "./kj_car_wreck.js";
 
 // Command car candidate, authored in metres. Each rigid part batches its painted
@@ -18,8 +19,7 @@ export function build(T, kind) {
     rim = "rim";
   const sides = [-1, 1],
     pi = Math.PI;
-  const wheels = [],
-    whips = [];
+  const whips = [];
   const make = (parent, x = 0, y = 0, z = 0) => {
     const part = new T.Group();
     parent.add(part);
@@ -98,26 +98,6 @@ export function build(T, kind) {
       0,
     );
   }
-  function axle(z, r, x, y, width) {
-    for (const s of sides) {
-      const part = make(body, s * x, y, z);
-      wheels.push({ part, r, s, x, y, z });
-      const face = width / 2;
-      cyl(part, black, 0, 0, 0, r * 0.94, width, "x", 20);
-      cyl(part, tire, 0, 0, 0, r, width * 0.8, "x", 20);
-      cyl(part, steel, s * face, 0, 0, r * 0.74, 0.055, "x");
-      cyl(part, black, s * (face + 0.03), 0, 0, r * 0.56, 0.02, "x");
-      cyl(part, edge, s * (face + 0.05), 0, 0, r * 0.33, 0.06, "x", 8);
-      for (let i = 0; i < 5; i++) {
-        const a = (i * 2 * pi) / 5;
-        cyl(part, steel, s * (face + 0.05), Math.cos(a) * r * 0.46, Math.sin(a) * r * 0.46, 0.026, 0.035, "x", 6);
-      }
-      for (let i = 0; i < 18; i++) {
-        const a = (i * pi) / 9;
-        box(part, 0x33333a, 0, 0.49 * Math.cos(a), 0.49 * Math.sin(a), width, 0.04, 0.088, a);
-      }
-    }
-  }
   function lamp(x, y, z, r) {
     cyl(hull, black, x, y, z, r, 0.145, "z");
     cyl(hull, edge, x, y, z + 0.077, r * 0.84, 0.04, "z");
@@ -128,12 +108,14 @@ export function build(T, kind) {
     for (let i = 0; i < 4; i++) cyl(hull, steel, x, y + i * 0.06, z, 0.13, 0.033);
     const whip = make(hull, x, y + 0.16, z);
     whip.userData.excludeFromPicking = true;
-    whips.push(whip);
-    cyl(whip, 0x282c37, 0, h / 2, 0, 0.071, h, "y", 8, 0.044);
-    cyl(whip, edge, 0, h - 0.12, 0, 0.054, 0.11);
-    cyl(whip, black, 0, h, 0, 0.074, 0.14);
+    const tip = make(whip, 0, h / 2, 0);
+    whips.push({ whip, tip });
+    cyl(whip, 0x282c37, 0, h / 4, 0, 0.071, h / 2, "y", 8, 0.0575);
+    cyl(tip, 0x282c37, 0, h / 4, 0, 0.0575, h / 2, "y", 8, 0.044);
+    cyl(tip, edge, 0, h / 2 - 0.12, 0, 0.054, 0.11);
+    cyl(tip, black, 0, h / 2, 0, 0.074, 0.14);
   }
-  for (const z of [-1.32, 1.34]) axle(z, 0.489, 1, 0.51, 0.411);
+  const wheels = carWheels(body, { make, cyl, box, black, tire, steel, edge });
   box(chassis, black, 0, 0.548, 0, 1.79, 0.36, 4.13);
   plate(hull, shade, [0.625, 1.779, 4.175, 0.123], [0.839, 1.838, 4.205, 0.097]);
   plate(
@@ -244,37 +226,34 @@ export function build(T, kind) {
     }
   }
   batches.clear();
-  // This support vehicle is unarmed. The mast tips trail when moving.
-  const local = {};
-  function update({ wreckMs, time = 0, moving = false, color = 0xffffff, wheelsState = wreckMs == null ? local : {} }) {
+  function update(params) {
+    const { wreckMs, whipPitch = 0, whipRoll = 0, color = 0xffffff } = params;
     const ms = wreckMs ?? 0;
     fixed.color.setScalar(scorch(paints, color, ms));
-    const dt = Math.max(0, time - (wheelsState.previous ?? 0));
-    wheelsState.previous = time;
-    wheelsState.distance ??= 0;
-    if (moving) wheelsState.distance += (dt * 30 * 2.35) / scale;
+    const live = poseCar(hull, wheels, scale, params);
     // Rear axle fails, pitching the radio deck down onto the road.
     const fall = progress(ms, 360);
     const kick = 0.66 * arc(fall) + 0.11 * arc(progress(ms, 145, 360));
     chassis.position.y = kick - 0.16 * fall;
     chassis.rotation.x = 0.25 * arc(fall) - 0.11 * fall;
-    for (const { part, r, s, x, y, z } of wheels) {
+    if (ms > 0) for (const { part, s, z } of wheels) {
+      if (z > 0) continue;
       const duration = s > 0 ? 560 : 410;
-      const toss = z < 0 ? progress(ms, duration) : 0;
-      const drift = z < 0 ? progress(ms, duration + 330) : 0;
+      const toss = progress(ms, duration);
+      const drift = progress(ms, duration + 330);
       const hop = arc(toss) + 0.18 * arc(progress(ms, 200, duration));
-      part.position.set(s * (x + (2 + s * 0.6) * drift),
-        y + (1.25 + s * 0.4) * hop - 0.3 * drift ** 4, z + s * 2.4 * drift);
-      part.rotation.set(wheelsState.distance / (r + 0.021) + s * 7 * drift,
-        0.6 * drift, s * pi / 2 * drift ** 4, "YZX");
+      part.position.x += s * (2 + s * 0.6) * drift;
+      part.position.y += (1.25 + s * 0.4) * hop - 0.3 * drift ** 4;
+      part.position.z += s * 2.4 * drift;
+      part.rotation.set(part.rotation.x + s * 7 * drift, 0.6 * drift, s * pi / 2 * drift ** 4, "YZX");
     }
-    hull.position.y = moving ? 0.022 * Math.sin(time * 18) : 0;
-    hull.rotation.x = moving ? 0.011 * Math.sin(time * 13) : 0;
-    whips.forEach((whip, i) => {
-      whip.rotation.x = moving ? -0.114 + 0.041 * Math.sin(time * 11 + i) : 0;
+    whips.forEach(({ whip, tip }, i) => {
       const fold = progress(ms, 285, 55 + i * 125);
-      whip.rotation.x -= (1.7 + 0.12 * i) * fold;
-      whip.rotation.z = (i ? 1 : -1) * (0.047 - 0.78 * fold);
+      // The taller mast flexes further. Concentrate the bend above the spring base.
+      const flex = live * (i ? 0.82 : 1);
+      whip.rotation.x = -0.6 * flex * whipPitch - (1.7 + 0.12 * i) * fold;
+      whip.rotation.z = -0.6 * flex * whipRoll + (i ? 1 : -1) * (0.047 - 0.78 * fold);
+      tip.rotation.set(-0.8 * flex * whipPitch, 0, -0.8 * flex * whipRoll);
     });
   }
   return { root, update };

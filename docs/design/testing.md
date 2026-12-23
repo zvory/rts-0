@@ -336,6 +336,11 @@ playback acceleration, full output decoding, and alignment rejection for differe
 operate on original RGB frames, never compressed outputs. These checks run in
 `tests/interact_media_contracts.mjs` via the existing selected `tests/media-contracts.sh` gate.
 
+The same media gate runs `tests/interact_review_sheet_contracts.mjs` and
+`tests/interact_review_contracts.mjs` for local frame selection and the scripted review API.
+`withLab` requests an exclusive open so a review cannot adopt or close an existing session.
+Ordinary opens remain recoverable. The session coordinator contracts exercise this distinction.
+
 Interact source, page-bridge, Rust artifact-bridge, focused-test, CLI-documentation, and local
 skill changes select `interact-contracts` plus the browser `client-smoke` shard. The fast
 Node/static gate installs the root lock and runs the strict no-emit Lab TypeScript check before the

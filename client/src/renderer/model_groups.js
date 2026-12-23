@@ -1,5 +1,5 @@
 import { updateModelPerspective } from "./model_perspective.js";
-import { MODEL_BATCH_CAPACITY } from "./model_batches.js";
+import { VEHICLE_MODEL_SPAN } from "./model_lighting.js";
 import { DirectModels } from "./direct_models.js";
 
 // Each family owns its lights, camera and animation data. Additional groups
@@ -11,14 +11,15 @@ export class ModelGroups {
       const target = new T.Scene();
       for (const light of this.lights) target.add(light.clone());
       const group = new Batches(T, target, camera, size, soilY, merge);
-      if (isolated) {
-        group.capacity = 1;
-        // One centered pose needs only a fraction of the light's normal
-        // coverage. Shrink both dimensions to keep the same texel density.
+      if (isolated || size === VEHICLE_MODEL_SPAN) {
+        group.capacity = isolated ? 1 : 64;
+        // Bound vehicle pages to 8 × 8 even with enlarged mortars. Keep
+        // shadow-map density constant on the smaller light grid.
+        const factor = isolated ? 1 / 8 : 8 / 15;
         for (const {shadow} of target.children) {
           if (!shadow) continue;
-          shadow.mapSize.multiplyScalar(1/8);
-          for (const edge of ["left", "right", "top", "bottom"]) shadow.camera[edge] /= 8;
+          shadow.mapSize.multiplyScalar(factor).floor();
+          for (const edge of ["left", "right", "top", "bottom"]) shadow.camera[edge] *= factor;
           shadow.camera.updateProjectionMatrix();
         }
       }
@@ -59,7 +60,8 @@ export class ModelGroups {
       if (instance.uprightMesh) instance.uprightMesh.visible = false;
       if (instance.uprightGlowMesh) instance.uprightGlowMesh.visible = false;
     }
-    if (this.groups[this.index]?.targets.length === MODEL_BATCH_CAPACITY) this.index++;
+    const current = this.groups[this.index];
+    if (current && current.targets.length === current.capacity) this.index++;
     const group = this.groups[this.index] ??= this.create();
     if (!group.targets.length) {
       this.start(group);

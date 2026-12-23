@@ -385,7 +385,7 @@ architecture failures.
 | `ability_runtime` | `authoritative/serialized` | Serialize active ability runtime state, object ids, world objects, projectiles, cooldown-linked runtime payloads, and expiry/return data. | `AbilityRuntime` owns deterministic active instances and non-entity world objects; systems and snapshots read it for Ekat return markers, line projectiles, anchors, and owner/enemy projection. |
 | `mortar_shells` | `authoritative/serialized` | Serialize all scheduled mortar impacts with owner, attacker, impact point, and impact tick. | `MortarShellStore::schedule` records delayed impacts; later ticks resolve area damage/events even if the firing mortar dies before impact. |
 | `artillery_shells` | `authoritative/serialized` | Serialize all scheduled artillery impacts with their owners, source data (including fixed launch coordinates used for shield crossing), impact points, and impact ticks. | The artillery store mirrors the delayed-shell contract used by the tick pipeline; dropping it would cancel future area damage and reveal/event output. |
-| `direct_shots` | `authoritative/serialized` | Keep the checkpoint and fingerprint key `discipleShots`. Serialize flight kind (defaults to Orb for legacy saves), target, owner, source/endpoint, damage, launch-rank penetration, and impact tick; restore and fingerprint pending impacts. | `shot::resolve_impacts_due` applies locked rifle hits after flight at 2,700 px/s (minimum one tick) and orbs after 100 ms release plus flight at 650 px/s (minimum 60 ms), rounded up to a simulation tick. Shots survive shooter death. Dead/missing/untargetable victims are ignored. Protection and shields apply at impact. |
+| `direct_shots` | `authoritative/serialized` | Keep the checkpoint and fingerprint key `discipleShots`. Serialize flight kind (defaults to Orb for legacy saves), target, owner, source/endpoint, damage, launch-rank penetration, and impact tick; restore and fingerprint pending impacts. | `shot::resolve_impacts_due` applies locked tank and AT cannon hits at 2,100 px/s, rifle hits after flight at 2,700 px/s (minimum one tick) and orbs after 100 ms release plus flight at 650 px/s (minimum 60 ms), rounded up to a simulation tick. Shots survive shooter death. Dead/missing/untargetable victims are ignored for direct damage. HE still bursts at the saved endpoint. Protection and shields apply at impact. |
 | `panzerfaust_shots` | `authoritative/serialized` | Serialize all launched Panzerfaust loaded shots with owner/source facts, locked target id, launch-safe impact point, and impact tick. | `PanzerfaustShotStore::schedule` records detached loaded-shot impacts; later ticks resolve the direct damage/event even if the firing Panzerfaust dies before impact. |
 | `seed` | `compatibility metadata` | Serialize the original match seed as setup/replay metadata. Do not use it as a substitute for `rng`. | Constructors and replay artifacts expose `seed`; the current map is stored separately and the current random stream lives in `rng`. |
 | `starting_loadouts` | `compatibility metadata` | Serialize per-player starting loadout records for replay/setup compatibility. | Replay constructors and artifacts persist these records so mixed faction/resource starts can be reconstructed without a global resource pair. |
@@ -716,7 +716,7 @@ Field map for Phase 2 DTO conversion:
 | `ability_runtime` | `AbilityRuntimeV1` with active ability instance ids, cooldown-linked runtime payloads, world objects, projectiles, return/expiry data, owner facts, and any visibility-relevant projection state. |
 | `mortar_shells` | `MortarShellStoreV1` scheduled impacts with owner, attacker/source, impact point, damage/reveal facts, and impact tick. |
 | `artillery_shells` | `ArtilleryShellStoreV1` scheduled impacts with owner/source, scatter/impact point, damage/reveal facts, and impact tick. |
-| `direct_shots` | Detached rifle and magic-orb impacts, capped at 4,096 on import; player/allocated entity references, in-map coordinates, damage, and future impact ticks are validated. |
+| `direct_shots` | Detached cannon, rifle and magic-orb impacts, capped at 4,096 on import; player/allocated entity references, in-map coordinates, damage, and future impact ticks are validated. |
 | `panzerfaust_shots` | `PanzerfaustShotStoreV1` scheduled loaded-shot impacts with owner/source facts, locked target id, launch-safe impact point, and impact tick. |
 | `seed` | Top-level `seed` compatibility value. It is retained for setup/replay metadata and for `rng.seed`, but it is never enough to restore current RNG state by itself. |
 | `starting_loadouts` | `startingLoadouts` compatibility records, preserving per-player faction/loadout/resource start facts. |
@@ -1346,13 +1346,13 @@ arrived Attack Move. Firing, target changes, body/weapon facing, and Machine Gun
 do not reset that timer; Move, Attack Move while still travelling, Gather, Build, Deconstruct,
 ability movement, artillery point-fire, path movement, and non-slotting forced movement reset it.
 
-Existing trenches are neutral. Any eligible Rifleman or Machine Gunner can occupy an empty
-one without owning Entrenchment research when it is stopped in the trench footprint. Each trench can
-actively hold only one infantry unit; once occupied, it is skipped as an occupation candidate for
-other units. A stopped eligible unit within one tile of an empty trench may be slotted by at most
-one tile into a legal position inside the trench footprint; slotting validates static
-standability, the swept static segment, and unit-body overlap against the current live entity
-positions. Slotting does not issue a move order or path, so the unit can still fire normally.
+Existing trenches are neutral. Stopped Riflemen, Panzerfausts and Machine Gunners can
+occupy the nearest legal empty trench without Entrenchment research. Each trench holds one
+unit at its exact center. The center must be within one tile of the unit, even if the unit
+already stands inside the footprint. The one-tile range bonus covers the maximum increase
+in distance to a stationary target on entry. Slotting validates static standability, the
+swept static segment and unit-body overlap against current live positions. A blocked center
+is skipped. Slotting issues no move order or path, so the unit can still fire normally.
 Move and attack-move formation assignment also prefers a nearby known, unoccupied trench for
 eligible infantry when the trench footprint is within two tiles of the unit's normal formation
 goal. This uses only current team-visible trench terrain plus the issuing player's remembered
@@ -1383,11 +1383,15 @@ Incoming direct-fire accuracy is weapon-specific: Anti-Tank Guns may deliberatel
 infantry-sized units, and those intended hits have no intrinsic miss roll but deal only 30% damage.
 Tank cannon shots have no intrinsic miss chance and entrenchment adds no miss
 chance.
+Tank main guns and Anti-Tank Guns lock the resolved victim at launch. Their rounds
+travel at 2,100 world pixels per second, rounded up to whole ticks (minimum one).
+Reload and reveal start immediately. Damage and armor reactions wait for impact,
+even if the shooter dies. Tank HE retains the launch point of aim and damage bonus.
 Direct shots normally damage only their resolved victim. Enemy tanks and blocking building
 footprints may intercept the shot before the intended target. Tank HE adds
 an exception when a cannon both targets and hits infantry: the primary takes its unchanged direct
 hit, and other eligible entities within 1.4 tiles take 30 base damage with mortar armor scaling,
-friendly fire, and direct (50%) trench protection. The blast is immediate, has no inner circle,
+friendly fire, and direct (50%) trench protection. The blast occurs at impact, has no inner circle,
 and emits the existing mortar impact effect only to teams that can see its location.
 Vehicle-targeted and intercepted non-infantry hits do not produce this blast.
 After a direct hit's normal
@@ -2264,7 +2268,8 @@ recovery motion, body growth, and friendly collision pushes cannot create or dee
 intersection. Swept motion includes translation and rotation, with conservative expanded samples
 to cover between-sample poses and stored-coordinate rounding. Existing authored overlaps may
 separate without moving the opponent. Opposing collision pairs never exchange separation pushes.
-Same-owner and same-team traffic retains footing-weighted separation; workers on work orders keep
+Same-owner and same-team traffic uses [mass and stance](hardening.md) for separation and
+sideways passing. Workers on work orders keep
 friendly pass-through, but still respect enemy blockers. Friendly pushes rejected by enemy bodies
 can leave compressed friendly overlap; the debug overlap invariant therefore applies to opponents,
 with the existing tolerance retained for authored/legacy overlap. Global paths remain static;

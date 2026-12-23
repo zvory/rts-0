@@ -74,7 +74,10 @@ export class GroundDecalBuffer {
         : !!animateInfantryDeath;
       const pending = { ...decal, animateInfantryDeath: !!animate };
       // Only the transient delivery carries the matching visible entity ID.
-      if (Number.isSafeInteger(animate)) pending.deathEntityId = animate;
+      if (Number.isSafeInteger(animate?.id)) {
+        pending.deathEntityId = animate.id;
+        if (animate.quietWreck === true) pending.quietWreck = true;
+      }
       this._pending.push(pending);
       queued += 1;
     }

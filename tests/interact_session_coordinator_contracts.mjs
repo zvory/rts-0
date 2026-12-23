@@ -66,7 +66,11 @@ const service = new InteractService({
 });
 
 try {
-  const opened = await service.execute("open", {});
+  const opening = service.execute("open", { exclusive: true });
+  await assert.rejects(service.execute("open", { exclusive: true }), { code: "sessionActive" });
+  const opened = await opening;
+  await assert.rejects(service.execute("open", { exclusive: true }), { code: "sessionActive" });
+  await assert.rejects(service.execute("open", { exclusive: "false" }), { code: "invalidInput" });
   const { sessionId } = opened;
 
   const firstTime = deferred();

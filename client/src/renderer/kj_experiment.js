@@ -5,6 +5,7 @@ import { cultivatorItemTier, updateItemRadiance, destroyItemRadiance } from "./i
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span } from "./model_lighting.js";
 import { outlineDirection, recordModelOutline } from "./model_outline.js";
 import { VehicleBatches } from "./vehicle_batches.js";
+import { pintlePitch } from "./pintle.js";
 import { modelMuzzle } from "./model_perspective.js";
 import { ModelGroups } from "./model_groups.js";
 import { modelScale } from "./lab_model_render.js";
@@ -29,6 +30,20 @@ import { build as war_adept } from "./kj_war_adept.js";
 import { build as wind_adept } from "./kj_wind_adept.js";
 import { build as warrior } from "./kj_warrior.js";
 import { build as bow_novice } from "./kj_bow_novice.js";
+import { build as resourceDepot } from "./resource_depot_model.js";
+import { build as barracks } from "./barracks_model.js";
+import { build as trainingCentre } from "./training_centre_model.js";
+import { factory, steelworks } from "./works_model.js";
+import { build as engineeringComplex } from "./engineering_complex_model.js";
+const buildingBuilders = {
+  [KIND.ENGINEERING_COMPLEX]: engineeringComplex,
+  [KIND.FACTORY]: factory,
+  [KIND.STEELWORKS]: steelworks,
+  [KIND.RESOURCE_DEPOT]: resourceDepot,
+  depot_lookout: (T) => resourceDepot(T, true),
+  [KIND.BARRACKS]: barracks,
+  [KIND.TRAINING_CENTRE]: trainingCentre,
+};
 const builders = {
   magic_adept, war_adept, wind_adept, warrior, bow_novice,
   tank,
@@ -64,6 +79,31 @@ export function createKjExperiment() {
   return {
     supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
     groups,
+    renderBuilding(renderer, entity, color, time) {
+      const modelKind = entity.kind === KIND.RESOURCE_DEPOT && entity.observationPost ? "depot_lookout" : entity.kind;
+      const pool = renderer._liveRigPools.liveUnitRigs;
+      let instance = pool.get(entity.id);
+      if (instance?.kjKind !== modelKind) {
+        instance?.destroy();
+        instance = createInstance(modelKind);
+        pool.set(entity.id, instance);
+      }
+      renderer._seen.liveUnitRigs.add(entity.id);
+      const { container, model } = instance;
+      if (!container.parent) renderer.layers.units.addChild(container);
+      container.visible = true;
+      container.position.set(entity.x, entity.y);
+      applyWorldYDepth(container, entity);
+      stage.clear();
+      stage.add(model.root);
+      stage.position.y = stage.rotation.y = 0;
+      stage.scale.setScalar(1);
+      model.update(time, hexToInt(color), entity);
+      const fits = lighting.sync(renderer._map?.sun);
+      sun.castShadow = groups.selfShadow =
+        renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && fits;
+      groups.push(renderer, stage, modelKind, instance, false, null, 0);
+    },
     render(renderer, entity, options) {
       const selfShadow = lighting.sync(renderer._map?.sun);
       const { kind } = entity;
@@ -79,6 +119,9 @@ export function createKjExperiment() {
       const context = options.renderContext;
       const disciple = isDiscipleKind(kind);
       const motion = modelMotion(instance, entity, context);
+      if (kind === KIND.TANK) {
+        motion.pintlePitch = pintlePitch(instance, entity, context, renderer._pintleShots?.get(entity.id));
+      }
       const facing = disciple && Number.isFinite(entity.weaponFacing) &&
         (motion.shotAge < 0.8 || (!context.frameStripMoving && entity.targetId != null))
         ? entity.weaponFacing : context.carriageVisualFacing;
@@ -90,7 +133,6 @@ export function createKjExperiment() {
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && selfShadow;
       const params = {
-        wheelsState: instance.wheelsState,
         gpuTracks: true,
         time: context.now / 1000,
         ...motion,
@@ -147,7 +189,7 @@ export function createKjExperiment() {
     },
     destroy,
   };
-  function drawFall(renderer, instance, pose, age, shadow) {
+  function drawFall(renderer, instance, pose, age, shadow, quietWreck) {
     const { model } = instance;
     const { kind, facing, params } = pose;
     stage.clear();
@@ -158,10 +200,10 @@ export function createKjExperiment() {
     if (pose.wreck) {
       model.update({
         ...params, moving: false, fire: 0, pintleFire: 0, shotAge: Infinity, turretKick: 0,
-        wreckMs: age, wreckVariant: pose.variant,
+        wreckMs: age, wreckVariant: pose.variant, quietWreck,
       });
       groups.push(renderer, stage, kind, instance, false, shadow);
-      drawWreckEffect(instance, kind, pose.variant, age);
+      if (!quietWreck) drawWreckEffect(instance, kind, pose.variant, age);
       return;
     }
     // Shared builders update only the axes animated by their regular clips.
@@ -182,7 +224,9 @@ export function createKjExperiment() {
     sun.shadow.dispose();
   }
   function buildRig(kind) {
-    const model = builders[kind](THREE, kind, mergeGeometries);
+    const model = buildingBuilders[kind]
+      ? buildingBuilders[kind](THREE)
+      : builders[kind](THREE, kind, mergeGeometries);
     const assets = new Set();
     model.root.traverse((part) => {
       // Muzzle flashes emit light and should never cast shadows.
@@ -191,6 +235,7 @@ export function createKjExperiment() {
       }
       if (part.geometry) assets.add(part.geometry);
       if (part.material) assets.add(part.material);
+      if (part.material?.map) assets.add(part.material.map);
       if (part.isInstancedMesh) assets.add(part);
     });
     return {
@@ -210,7 +255,6 @@ export function createKjExperiment() {
     const instance = {
       kjKind: kind,
       model: rig.model,
-      wheelsState: {},
       container,
       modelSize: span,
       modelAnchor: (1 - ground.y) / 2,
