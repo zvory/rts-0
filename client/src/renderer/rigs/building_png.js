@@ -1,3 +1,4 @@
+import { modelPixels } from "../model_pixels.js";
 import { MILITARY_BUILDING_PIXELS_PER_UNIT } from './building_visual_scale.js';
 import { OBSERVATION_POST_VISUAL_TOP } from "./observation_post_shadow_geometry.js";
 import { RESOURCE_DEPOT_VISUAL_SCALE } from "./resource_depot_visual_scale.js";
@@ -377,11 +378,34 @@ function atlas(spec) {
 }
 
 const BUILDING_PNG_DEFINITIONS = new Map();
+// Keep the authored padding and foot anchor in world coordinates. Only
+// the number of texture samples changes, including for each trap variant.
+function fortificationAtlas(source) {
+  const { grid, sprites } = source;
+  const frame = sprites[0].frame;
+  const w = modelPixels(frame.w / frame.pixelsPerUnitX);
+  const h = modelPixels(frame.h / frame.pixelsPerUnitY);
+  const sx = w / frame.w, sy = h / frame.h;
+  return deepFreeze({
+    ...source,
+    sourceGrid: grid,
+    grid: { ...grid, width: grid.columns * w, height: h },
+    sprites: [{ ...sprites[0], frame: {
+      ...frame, w, h,
+      originX: frame.originX * sx, originY: frame.originY * sy,
+      pixelsPerUnitX: frame.pixelsPerUnitX * sx,
+      pixelsPerUnitY: frame.pixelsPerUnitY * sy,
+    } }],
+  });
+}
+
 const BUILDING_PNG_ATLASES = new Map();
 for (const spec of [...BUILDING_PNG_SPECS, NEXUS_PNG_SPEC]) {
   const key = buildingPngRigKey(spec.kind, spec.factionId);
   BUILDING_PNG_DEFINITIONS.set(key, definition(spec));
-  BUILDING_PNG_ATLASES.set(key, atlas(spec));
+  const source = atlas(spec);
+  BUILDING_PNG_ATLASES.set(key, key === KIND.TANK_TRAP || key === KIND.BARBED_WIRE
+    ? fortificationAtlas(source) : source);
 }
 
 export function createBuildingPngRigDefinitions() {
@@ -407,7 +431,7 @@ export function tankTrapAtlasVariant(atlas, id) {
   let variants = TANK_TRAP_VARIANT_ATLASES.get(atlas);
   if (!variants) { variants = []; TANK_TRAP_VARIANT_ATLASES.set(atlas, variants); }
   if (!variants[variant]) variants[variant] = deepFreeze({...atlas,
-    sprites: atlas.sprites.map(sprite => ({...sprite, frame: {...sprite.frame, x: variant * 256}})),
+    sprites: atlas.sprites.map(sprite => ({...sprite, frame: {...sprite.frame, x: variant * sprite.frame.w}})),
   });
   return variants[variant];
 }

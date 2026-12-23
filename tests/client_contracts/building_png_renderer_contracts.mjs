@@ -1,3 +1,4 @@
+import { loadPngRigAtlasTexture } from "../../client/src/renderer/rigs/png_routing.js";
 import { build as trainingCentre } from "../../client/src/renderer/training_centre_model.js";
 import { build as depot } from "../../client/src/renderer/resource_depot_model.js";
 import { factory, steelworks } from "../../client/src/renderer/works_model.js";
@@ -197,10 +198,40 @@ for (const [kind, footprint] of expectedFootprints) {
   const assetPath = atlas.image.split("?", 1)[0].replace(/^\/assets\//, "client/assets/");
   const absoluteAssetPath = path.join(repoRoot, assetPath);
   strictAssert.equal(fs.existsSync(absoluteAssetPath), true, `missing ${assetPath}`);
+  const source = atlas.sourceGrid ?? atlas.grid;
   strictAssert.deepEqual(readPngDimensions(absoluteAssetPath), {
-    width: atlas.grid.width,
-    height: atlas.grid.height,
+    width: source.width,
+    height: source.height,
   });
+}
+
+for (const [kind, columns, size] of [[KIND.BARBED_WIRE, 1, 32], [KIND.TANK_TRAP, 4, 57]]) {
+  const atlas = atlases.get(kind);
+  const { w, h, originX } = atlas.sprites[0].frame;
+  strictAssert.deepEqual([w, h, originX], [size, size, size / 2]);
+  const draws = [];
+  let closed = 0;
+  const bitmap = { width: columns * 256, height: 256, close() { closed++; } };
+  const options = {
+    fetchFn: async () => ({ ok: true, blob: async () => bitmap }),
+    createImageBitmapFn: async image => image,
+    OffscreenCanvasCtor: class {
+      constructor(width, height) {
+        strictAssert.deepEqual([width, height], [columns * size, size]);
+      }
+      getContext() { return { drawImage: (...args) => draws.push(args) }; }
+    },
+  };
+  const pixi = { Texture: { from: () => ({ source: {} }) } };
+  const texture = await loadPngRigAtlasTexture(pixi, atlas, options);
+  strictAssert.equal(texture.source.scaleMode, "nearest");
+  strictAssert.equal(texture.rtsRendererOwnedTexture, true);
+  strictAssert.equal(closed, 1);
+  strictAssert.deepEqual(draws, Array.from({ length: columns }, (_, col) =>
+    [bitmap, col * 256, 0, 256, 256, col * size, 0, size, size]));
+  bitmap.width--;
+  await strictAssert.rejects(loadPngRigAtlasTexture(pixi, atlas, options), /atlas dimensions/);
+  strictAssert.equal(closed, 2);
 }
 
 for (const kind of [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX]) {

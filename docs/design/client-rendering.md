@@ -435,6 +435,12 @@ share the body's calibrated model scale. All six building kinds share one genera
 entity slot is destroyed. The former depot hardpack generator and bake remain historical
 provenance only; the runtime has no depot-only soil loader or texture. Cultivator depots keep their Nexus art.
 
+Barbed wire and experimental tank traps use the same one-sample-per-world-pixel
+scale as the unit models. At load time the renderer resamples each source view
+separately, then uses nearest filtering at every zoom. Wire uses a 32×32 frame.
+Each trap frame uses 57×57 including transparent padding, with the pivot scaled
+to keep the feet aligned with the ground marks.
+
 Experimental tank traps select the user-approved grounded four-view atlas in
 `client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
 silhouette spans 32 world pixels without changing the one-tile collision/selection footprint.
