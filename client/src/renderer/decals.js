@@ -1,12 +1,6 @@
 import { STATS } from "../config.js";
 import { KIND, TERRAIN } from "../protocol.js";
 import {
-  canLoadGroundDecalAtlas,
-  GROUND_DECAL_ATLAS_STATUS,
-  loadGroundDecalAtlas,
-} from "./decals/asset_loader.js";
-import {
-  createGroundDecalStampPlan,
   mulberry32,
   normalizeColorNumber,
   rgba,
@@ -28,14 +22,6 @@ const BLAST_SOIL = 0x5a4024;
 const BLAST_CHAR = 0x1d170e;
 const MORTAR_BLAST_RADIUS_WORLD = 48;
 const ARTILLERY_BLAST_RADIUS_WORLD = 64;
-const VEHICLE_SCORCH_MASK_LENGTH = 62;
-const VEHICLE_SCORCH_MASK_WIDTH = 38;
-const TANK_SCORCH_SCALE_X = 1.18;
-const TANK_SCORCH_SCALE_Y = 1.03;
-const TANK_SCORCH_OPACITY_SCALE = 1.28;
-const TANK_ASH_OPACITY_SCALE = 1.45;
-const TANK_PAINT_OPACITY_SCALE = 1.35;
-
 export class GroundDecalLayer {
   constructor({
     layer,
@@ -44,7 +30,6 @@ export class GroundDecalLayer {
     createCanvas = createWorkerSafeCanvas,
     downsample = GROUND_DECAL_TEXTURE_WORLD_SCALE,
     recordDiagnostic = null,
-    loadAtlas = loadGroundDecalAtlas,
   } = {}) {
     this.layer = layer;
     this.falls = falls;
@@ -52,17 +37,10 @@ export class GroundDecalLayer {
     this.createCanvas = createCanvas;
     this.downsample = downsample;
     this.recordDiagnostic = recordDiagnostic;
-    this.loadAtlas = loadAtlas;
     this.canvas = null;
     this.ctx = null;
     this.texture = null;
     this.sprite = null;
-    this.atlas = null;
-    this.assetStatus = GROUND_DECAL_ATLAS_STATUS.IDLE;
-    this.assetLoadPromise = null;
-    this.assetLoadError = null;
-    this._assetLoadGeneration = 0;
-    this._queuedUntilAssets = [];
     this.tankTreads = new TankTreadLayer({ layer, pixi, createCanvas, recordDiagnostic });
     this.totalStamped = 0;
     this.textureUpdateCount = 0;
@@ -70,7 +48,6 @@ export class GroundDecalLayer {
     this._replacement = null;
     this._replacementQueue = null;
     this._replacementExpectedCount = 0;
-    this._emptyReplacementComplete = false;
   }
 
   resetForMap(map) {
@@ -91,7 +68,7 @@ export class GroundDecalLayer {
       return false;
     }
     // Keep durable ground marks off water, including the water-facing part of shoreline blasts.
-    // Install once on the persistent context so authored/procedural stamps and history rebuilds
+    // Install once on the persistent context so live stamps and history rebuilds
     // share the same boundary without scanning terrain for every explosion.
     if (map?.terrain?.includes(TERRAIN.WATER)) {
       const scale = tileSize / this.downsample;
@@ -113,7 +90,6 @@ export class GroundDecalLayer {
     this.layer.addChild(this.sprite);
     this.tankTreads.resetForMap(map);
     this.recordDiagnostic?.("renderer.groundDecals.displayObjects", this.displayObjectCount());
-    this._beginAssetLoad();
     return true;
   }
 
@@ -127,25 +103,15 @@ export class GroundDecalLayer {
       createCanvas: this.createCanvas,
       downsample: this.downsample,
       recordDiagnostic: this.recordDiagnostic,
-      loadAtlas: this.loadAtlas,
     });
     if (!replacement.resetForMap(map)) {
       replacement.destroy();
       return false;
     }
-    if (this.assetStatus === GROUND_DECAL_ATLAS_STATUS.READY && this.atlas) {
-      replacement._assetLoadGeneration += 1;
-      replacement.assetLoadPromise = null;
-      replacement.atlas = this.atlas;
-      replacement.assetStatus = GROUND_DECAL_ATLAS_STATUS.READY;
-      this.atlas = null;
-      this.assetStatus = GROUND_DECAL_ATLAS_STATUS.IDLE;
-    }
     replacement.setVisible(false);
     this._replacement = replacement;
     this._replacementQueue = null;
     this._replacementExpectedCount = 0;
-    this._emptyReplacementComplete = false;
     this.recordDiagnostic?.("renderer.groundDecals.perspectiveTransitionStarted", 1);
     return true;
   }
@@ -157,16 +123,6 @@ export class GroundDecalLayer {
 
   completePerspectiveTransition() {
     if (!this._replacement || this._replacementQueue?.length) return false;
-    if (this._replacement.assetStatus === GROUND_DECAL_ATLAS_STATUS.PENDING) {
-      this._emptyReplacementComplete = true;
-      const replacement = this._replacement;
-      replacement.assetLoadPromise?.then(() => {
-        if (this._replacement !== replacement || !this._emptyReplacementComplete) return;
-        this._adoptReplacement();
-        this.recordDiagnostic?.("renderer.groundDecals.perspectiveTransitionCompleted", 1);
-      });
-      return false;
-    }
     this._adoptReplacement();
     this.recordDiagnostic?.("renderer.groundDecals.perspectiveTransitionCompleted", 1);
     return true;
@@ -185,24 +141,11 @@ export class GroundDecalLayer {
     const ordinary = decals.filter((decal) => decal?.decalClass !== "tankTreads");
     const trailStamped = this.tankTreads.stampAuthoritativeTrails(trails, fog);
     if (ordinary.length === 0) return trailStamped;
-    if (this.assetStatus === GROUND_DECAL_ATLAS_STATUS.FAILED) {
-      throw this.assetLoadError || new Error("ground decal PNG atlas is unavailable");
-    }
-    if (this.assetStatus === GROUND_DECAL_ATLAS_STATUS.PENDING) {
-      this.recordDiagnostic?.("renderer.groundDecals.awaitingAtlas", ordinary.length);
-      return trailStamped;
-    }
-    const batch = this._queuedUntilAssets.length > 0
-      ? this._queuedUntilAssets.splice(0).concat(ordinary)
-      : ordinary;
-    return trailStamped + this._stampDecodedBatch(batch, { onError });
+    return trailStamped + this._stampSurface(ordinary, onError);
   }
 
   _hydrateReplacement(decals, { onError = null, fog = null } = {}) {
     if (!Array.isArray(decals) || decals.length === 0) return 0;
-    // An empty correlated repair may have armed an asset-settlement callback. New durable rows
-    // supersede that empty completion and must finish hydrating before the replacement is exposed.
-    this._emptyReplacementComplete = false;
     if (this._replacementQueue === null) {
       this._replacementQueue = [...decals];
       this._replacementExpectedCount = decals.length;
@@ -218,7 +161,6 @@ export class GroundDecalLayer {
       );
       this._replacementExpectedCount = decals.length;
     }
-    if (this._replacement.assetStatus === GROUND_DECAL_ATLAS_STATUS.PENDING) return 0;
     const batch = this._replacementQueue.splice(0, PERSPECTIVE_HYDRATION_BATCH_SIZE);
     const stamped = this._replacement._stampBatchNow(batch, { onError, fog });
     if (stamped !== batch.length || this._replacementQueue.length > 0) return 0;
@@ -228,49 +170,7 @@ export class GroundDecalLayer {
     return completed;
   }
 
-  _beginAssetLoad() {
-    this._assetLoadGeneration += 1;
-    const generation = this._assetLoadGeneration;
-    this.atlas?.destroy?.();
-    this.atlas = null;
-    this.assetLoadError = null;
-    this.assetLoadPromise = null;
-
-    if (!canLoadGroundDecalAtlas()) {
-      this.assetStatus = GROUND_DECAL_ATLAS_STATUS.FAILED;
-      this.recordDiagnostic?.("renderer.groundDecals.assetFallback", 1);
-      return;
-    }
-
-    this.assetStatus = GROUND_DECAL_ATLAS_STATUS.PENDING;
-    this.recordDiagnostic?.("renderer.groundDecals.assetLoadPending", 1);
-    this.assetLoadPromise = this.loadAtlas().then((atlas) => {
-      if (generation !== this._assetLoadGeneration || !this.ctx) {
-        atlas?.destroy?.();
-        return null;
-      }
-      this.atlas = atlas;
-      this.assetStatus = GROUND_DECAL_ATLAS_STATUS.READY;
-      this.recordDiagnostic?.("renderer.groundDecals.assetLoadReady", 1);
-      return atlas;
-    }).catch((err) => {
-      if (generation !== this._assetLoadGeneration) return null;
-      this.assetLoadError = err;
-      this.assetStatus = GROUND_DECAL_ATLAS_STATUS.FAILED;
-      this.recordDiagnostic?.("renderer.groundDecals.assetLoadFailed", 1);
-      return null;
-    });
-  }
-
-  _stampQueuedAfterAssetSettled() {
-    if (!this.ctx || this.assetStatus === GROUND_DECAL_ATLAS_STATUS.PENDING) return 0;
-    if (this._queuedUntilAssets.length === 0) return 0;
-    const queued = this._queuedUntilAssets.splice(0);
-    return this._stampDecodedBatch(queued);
-  }
-
-  _stampDecodedBatch(decals, { onError = null } = {}) {
-    if (!this.ctx || !Array.isArray(decals) || decals.length === 0) return 0;
+  _stampSurface(decals, onError) {
     this.recordDiagnostic?.("renderer.groundDecals.pending", decals.length);
     let stamped = 0;
     for (const decal of decals) {
@@ -307,13 +207,13 @@ export class GroundDecalLayer {
     const transition = this._replacement;
     return {
       totalStamped: this.totalStamped,
-      pendingDecals: this._queuedUntilAssets.length,
+      pendingDecals: this._replacementQueue?.length || 0,
       textureUpdateCount: this.textureUpdateCount,
       textureWidth: this.canvas?.width || 0,
       textureHeight: this.canvas?.height || 0,
       downsample: this.downsample,
       layerChildCount: this.displayObjectCount(),
-      assetStatus: transition?.assetStatus || this.assetStatus,
+      assetStatus: "idle",
       perspectiveTransition: transition ? {
         pendingRecords: this._replacementQueue?.length || 0,
         expectedRecords: this._replacementExpectedCount,
@@ -339,13 +239,6 @@ export class GroundDecalLayer {
 
   _destroySurface() {
     this.tankTreads.destroy();
-    this._assetLoadGeneration += 1;
-    this.assetLoadPromise = null;
-    this.assetLoadError = null;
-    this.assetStatus = GROUND_DECAL_ATLAS_STATUS.IDLE;
-    this._queuedUntilAssets = [];
-    this.atlas?.destroy?.();
-    this.atlas = null;
     if (this.sprite) {
       if (this.sprite.parent && typeof this.sprite.parent.removeChild === "function") {
         this.sprite.parent.removeChild(this.sprite);
@@ -373,7 +266,6 @@ export class GroundDecalLayer {
     this._replacement = null;
     this._replacementQueue = null;
     this._replacementExpectedCount = 0;
-    this._emptyReplacementComplete = false;
     replacement?.destroy();
   }
 
@@ -384,26 +276,13 @@ export class GroundDecalLayer {
     this._replacement = null;
     this._replacementQueue = null;
     this._replacementExpectedCount = 0;
-    this._emptyReplacementComplete = false;
     this._destroySurface();
     for (const key of [
-      "canvas", "ctx", "texture", "sprite", "atlas", "assetStatus", "assetLoadPromise",
-      "assetLoadError", "_assetLoadGeneration", "_queuedUntilAssets",
+      "canvas", "ctx", "texture", "sprite",
       "tankTreads", "totalStamped", "textureUpdateCount", "_map",
     ]) {
       this[key] = replacement[key];
     }
-    replacement.canvas = null;
-    replacement.ctx = null;
-    replacement.texture = null;
-    replacement.sprite = null;
-    replacement.atlas = null;
-    replacement.tankTreads = new TankTreadLayer({
-      layer: replacement.layer,
-      pixi: replacement.pixi,
-      createCanvas: replacement.createCanvas,
-      recordDiagnostic: replacement.recordDiagnostic,
-    });
   }
 }
 
@@ -423,19 +302,6 @@ export function _drawGroundDecals(source, { fog = null } = {}) {
     onError: (label, err) => this._recordRenderError?.(label, err),
     fog,
   });
-}
-
-export function stampGroundDecal(
-  ctx,
-  decal,
-  downsample = GROUND_DECAL_TEXTURE_WORLD_SCALE,
-  { atlas = null, tintScratch = null } = {},
-) {
-  if (decal?.decalClass === DECAL_CLASS_BUILDING_SCORCH) {
-    return stampBuildingScorch(ctx, decal, downsample);
-  }
-  if (atlas && decal?.decalClass !== DECAL_CLASS_INFANTRY && stampAuthoredGroundDecal(ctx, decal, atlas, downsample, tintScratch)) return true;
-  return stampProceduralGroundDecal(ctx, decal, downsample);
 }
 
 function stampBuildingScorch(ctx, decal, downsample) {
@@ -521,84 +387,10 @@ function stampBuildingScorchAsh(ctx, x, y, width, height, edgeX, edgeY, decal, r
   }
 }
 
-function stampAuthoredGroundDecal(ctx, decal, atlas, downsample, tintScratch) {
-  if (!ctx || !tintScratch || !decal || !Number.isFinite(decal.x) || !Number.isFinite(decal.y)) {
-    return false;
+export function stampGroundDecal(ctx, decal, downsample = GROUND_DECAL_TEXTURE_WORLD_SCALE) {
+  if (decal?.decalClass === DECAL_CLASS_BUILDING_SCORCH) {
+    return stampBuildingScorch(ctx, decal, downsample);
   }
-  const plan = createGroundDecalStampPlan(decal, { assetCounts: atlasAssetCounts(atlas) });
-  if (!plan) return false;
-  const x = (decal.x + plan.offsetWorldX) / downsample;
-  const y = (decal.y + plan.offsetWorldY) / downsample;
-
-  if (isBlastDecalClass(plan.decalClass)) {
-    return stampAuthoredBlast(ctx, plan, atlas, tintScratch, x, y, downsample);
-  }
-
-  const scorch = atlas.vehicleScorch?.[plan.variantIndex];
-  if (!scorch) return false;
-  const paint = atlas.vehiclePaint?.[plan.paintVariantIndex];
-  const bodyScale = vehicleBodyScale(decal.kind);
-  const opacityScale = vehicleScorchOpacityScale(decal.kind);
-  if (decal.kind === KIND.TANK) {
-    drawTintedMask(ctx, tintScratch, scorch, SCORCH_DARK, x, y, downsample, {
-      rotation: plan.rotation,
-      scaleX: plan.scale * bodyScale.x * 1.14 * plan.flipX,
-      scaleY: plan.scale * bodyScale.y * 1.14 * plan.flipY,
-      opacity: 0.12,
-    });
-    drawTintedMask(ctx, tintScratch, scorch, SCORCH_DARK, x, y, downsample, {
-      rotation: plan.rotation,
-      scaleX: plan.scale * bodyScale.x * 1.07 * plan.flipX,
-      scaleY: plan.scale * bodyScale.y * 1.07 * plan.flipY,
-      opacity: 0.18,
-    });
-  }
-  drawTintedMask(ctx, tintScratch, scorch, SCORCH_DARK, x, y, downsample, {
-    rotation: plan.rotation,
-    scaleX: plan.scale * bodyScale.x * plan.flipX,
-    scaleY: plan.scale * bodyScale.y * plan.flipY,
-    opacity: clamp(plan.scorchOpacity * opacityScale.scorch, 0, 0.86),
-  });
-  drawTintedMask(ctx, tintScratch, scorch, SCORCH_ASH, x, y, downsample, {
-    rotation: plan.rotation,
-    scaleX: plan.scale * bodyScale.x * 0.66 * plan.flipX,
-    scaleY: plan.scale * bodyScale.y * 0.66 * plan.flipY,
-    opacity: clamp(plan.ashOpacity * opacityScale.ash, 0, 0.2),
-  });
-  if (paint) {
-    drawTintedMask(ctx, tintScratch, paint, plan.color, x, y, downsample, {
-      rotation: plan.rotation,
-      scaleX: plan.scale * bodyScale.x * plan.flipX,
-      scaleY: plan.scale * bodyScale.y * plan.flipY,
-      opacity: clamp(plan.paintOpacity * opacityScale.paint, 0, 0.32),
-    });
-  }
-  return true;
-}
-
-function stampAuthoredBlast(ctx, plan, atlas, tintScratch, x, y, downsample) {
-  const masks = plan.decalClass === DECAL_CLASS_MORTAR_BLAST
-    ? atlas.mortarBlast
-    : atlas.artilleryBlast;
-  const mask = masks?.[plan.variantIndex];
-  if (!mask) return false;
-  const scaleX = plan.scale * plan.flipX;
-  const scaleY = plan.scale * plan.flipY;
-  drawTintedMask(ctx, tintScratch, mask, BLAST_SOIL, x, y, downsample, {
-    rotation: plan.rotation,
-    scaleX,
-    scaleY,
-    opacity: plan.soilOpacity,
-  });
-  return drawTintedMask(ctx, tintScratch, mask, BLAST_CHAR, x, y, downsample, {
-    rotation: plan.rotation,
-    scaleX: scaleX * plan.charScale,
-    scaleY: scaleY * plan.charScale,
-    opacity: plan.charOpacity,
-  });
-}
-
-function stampProceduralGroundDecal(ctx, decal, downsample = GROUND_DECAL_TEXTURE_WORLD_SCALE) {
   if (!ctx || !decal || !Number.isFinite(decal.x) || !Number.isFinite(decal.y)) return false;
   if (
     decal.decalClass !== DECAL_CLASS_INFANTRY &&
@@ -625,96 +417,6 @@ function stampProceduralGroundDecal(ctx, decal, downsample = GROUND_DECAL_TEXTUR
   }
   ctx.restore();
   return true;
-}
-
-function drawTintedMask(ctx, scratch, mask, color, x, y, downsample, {
-  rotation,
-  scaleX,
-  scaleY,
-  opacity,
-}) {
-  if (!scratch?.ctx || !scratch?.canvas || !mask?.image) return false;
-  if (scratch.canvas.width !== mask.width || scratch.canvas.height !== mask.height) {
-    scratch.canvas.width = mask.width;
-    scratch.canvas.height = mask.height;
-    scratch.ctx.imageSmoothingEnabled = false;
-  }
-  const scratchCtx = scratch.ctx;
-  scratchCtx.globalAlpha = 1;
-  scratchCtx.globalCompositeOperation = "source-over";
-  scratchCtx.clearRect(0, 0, mask.width, mask.height);
-  scratchCtx.drawImage(
-    mask.image,
-    mask.sourceX,
-    mask.sourceY,
-    mask.width,
-    mask.height,
-    0,
-    0,
-    mask.width,
-    mask.height,
-  );
-  scratchCtx.globalCompositeOperation = "source-in";
-  scratchCtx.fillStyle = rgba(color, 1);
-  scratchCtx.fillRect(0, 0, mask.width, mask.height);
-  scratchCtx.globalCompositeOperation = "source-over";
-
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rotation);
-  ctx.scale(scaleX, scaleY);
-  ctx.globalAlpha = opacity;
-  ctx.drawImage(
-    scratch.canvas,
-    -mask.width / (2 * downsample),
-    -mask.height / (2 * downsample),
-    mask.width / downsample,
-    mask.height / downsample,
-  );
-  ctx.restore();
-  return true;
-}
-
-function atlasAssetCounts(atlas) {
-  return {
-    infantry: atlas?.infantry?.length || 0,
-    vehicleScorch: atlas?.vehicleScorch?.length || 0,
-    vehiclePaint: atlas?.vehiclePaint?.length || 0,
-    mortarBlast: atlas?.mortarBlast?.length || 0,
-    artilleryBlast: atlas?.artilleryBlast?.length || 0,
-  };
-}
-
-function vehicleBodyScale(kind) {
-  const stat = STATS[kind] || {};
-  const body = stat.body || {};
-  const length = Math.max(22, body.length || (stat.size || 16) * 2.4);
-  const width = Math.max(12, body.width || (stat.size || 16) * 1.25);
-  if (kind === KIND.TANK) {
-    return {
-      x: TANK_SCORCH_SCALE_X,
-      y: TANK_SCORCH_SCALE_Y,
-    };
-  }
-  return {
-    x: clamp(length / VEHICLE_SCORCH_MASK_LENGTH, 0.56, 1.08),
-    y: clamp(width / VEHICLE_SCORCH_MASK_WIDTH, 0.48, 0.98),
-  };
-}
-
-function vehicleScorchOpacityScale(kind) {
-  if (kind === KIND.TANK) {
-    return {
-      scorch: TANK_SCORCH_OPACITY_SCALE,
-      ash: TANK_ASH_OPACITY_SCALE,
-      paint: TANK_PAINT_OPACITY_SCALE,
-    };
-  }
-  return {
-    scorch: 1,
-    ash: 1,
-    paint: 1,
-  };
 }
 
 function stampInfantry(ctx, decal, rng, downsample) {

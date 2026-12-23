@@ -275,7 +275,6 @@ assert(
     const layer = new PIXI.Container();
     const decalLayer = new GroundDecalLayer({ layer });
     decalLayer.resetForMap(map);
-    decalLayer.assetStatus = "ready";
     decalLayer.stampBatch([{
       id: 1,
       decalClass: "infantry",
@@ -303,12 +302,10 @@ assert(
       },
     });
     deaths.resetForMap(map);
-    deaths.assetStatus = "ready";
-    deaths.atlas = { infantry: Array(8).fill({}) };
     deaths.ctx.fill = function () { fills.push(this.fillStyle); };
     const mark = {
       id: 55, decalClass: "infantry", kind: KIND.RIFLEMAN, x: 32, y: 32,
-      seed: 4, variant: 0, color: "#4878c8", animateInfantryDeath: true, deathEntityId: 929,
+      seed: 4, color: "#4878c8", animateInfantryDeath: true, deathEntityId: 929,
     };
     assert(deaths.stampBatch([
       mark,

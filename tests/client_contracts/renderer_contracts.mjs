@@ -3,7 +3,6 @@ import { FrameProfiler } from "../../client/src/frame_profiler.js";
 import { COLORS } from "../../client/src/config.js";
 import { KIND, STATE, TERRAIN } from "../../client/src/protocol.js";
 import { GROUND_DECAL_TEXTURE_WORLD_SCALE } from "../../client/src/renderer/decals.js";
-import { GROUND_DECAL_PNG_ATLAS } from "../../client/src/renderer/decals/atlas.generated.js";
 import { createRigRenderContext, rigContainerScale } from "../../client/src/renderer/rigs/animation.js";
 import { liveUnitIconMarkupFor } from "../../client/src/renderer/rigs/unit_icon_sources.js";
 import { inlineSvgImageSources } from "../../client/src/minimap_icon_image.js";
@@ -26,10 +25,6 @@ import {
   _drawResourceMiningPreview,
 } from "../../client/src/renderer/feedback.js";
 import { installFakePixi, RecordingGraphics } from "./pixi_fakes.mjs";
-function restoreGlobal(name, value) {
-  if (value === undefined) delete globalThis[name];
-  else globalThis[name] = value;
-}
 
 {
   const data = new Float32Array(32);
@@ -473,8 +468,6 @@ assert(
 {
   const restorePixi = installFakePixi();
   const priorDocument = globalThis.document;
-  const priorFetch = globalThis.fetch;
-  const priorCreateImageBitmap = globalThis.createImageBitmap;
   class FakeCanvasContext {
     constructor() {
       this.calls = [];
@@ -503,8 +496,6 @@ assert(
       };
     },
   };
-  globalThis.fetch = async () => ({ ok: true, blob: async () => ({}) });
-  globalThis.createImageBitmap = async () => ({ ...GROUND_DECAL_PNG_ATLAS, close() {} });
   try {
     const parent = {
       clientWidth: 640,
@@ -518,7 +509,6 @@ assert(
     };
     const renderer = await Renderer.create(parent);
     renderer.buildStaticMap({ width: 8, height: 8, tileSize: 32, terrain: new Array(64).fill(0) });
-    await renderer._groundDecals.assetLoadPromise;
     let decalLayerResets = 0;
     let trenchLayerResets = 0;
     renderer._initGroundDecalsForMap = () => { decalLayerResets += 1; };
@@ -550,8 +540,6 @@ assert(
   } finally {
     if (priorDocument === undefined) delete globalThis.document;
     else globalThis.document = priorDocument;
-    restoreGlobal("fetch", priorFetch);
-    restoreGlobal("createImageBitmap", priorCreateImageBitmap);
     restorePixi();
   }
 }
@@ -659,8 +647,6 @@ assert(
 {
   const restorePixi = installFakePixi();
   const priorDocument = globalThis.document;
-  const priorFetch = globalThis.fetch;
-  const priorCreateImageBitmap = globalThis.createImageBitmap;
   const canvasContexts = [];
   class FakeCanvasContext {
     constructor() {
@@ -696,8 +682,6 @@ assert(
       };
     },
   };
-  globalThis.fetch = async () => ({ ok: true, blob: async () => ({}) });
-  globalThis.createImageBitmap = async () => ({ ...GROUND_DECAL_PNG_ATLAS, close() {} });
   try {
     const parent = {
       clientWidth: 640,
@@ -711,7 +695,6 @@ assert(
     };
     const renderer = await Renderer.create(parent);
     renderer.buildStaticMap({ width: 8, height: 8, tileSize: 32, terrain: new Array(64).fill(0) });
-    await renderer._groundDecals.assetLoadPromise;
     assert(renderer.layers.decals.children.length === 1, "renderer creates exactly one permanent decal sprite");
     assert(renderer._groundDecals.downsample === GROUND_DECAL_TEXTURE_WORLD_SCALE, "decal texture uses the configured downsample");
 
@@ -737,19 +720,16 @@ assert(
       },
     };
     renderer._drawGroundDecals(state);
-    assert(renderer.layers.decals.children.length === 1, "stamping many fallback decals does not create per-death display objects");
+    assert(renderer.layers.decals.children.length === 1, "stamping many decals does not create per-death display objects");
     assert(renderer._groundDecals.totalStamped === 120, "renderer stamps all queued decals into the permanent texture");
     assert(renderer._groundDecals.textureUpdateCount === 1, "renderer updates the decal texture once per consumed batch");
     renderer._drawGroundDecals(state);
     assert(renderer._groundDecals.textureUpdateCount === 1, "renderer does not update the decal texture when no decals are pending");
-    assert(renderer._groundDecals.assetStatus === "ready", "ground decals stamp only after the PNG atlas is ready");
     renderer.destroy();
     renderer.destroy();
   } finally {
     if (priorDocument === undefined) delete globalThis.document;
     else globalThis.document = priorDocument;
-    restoreGlobal("fetch", priorFetch);
-    restoreGlobal("createImageBitmap", priorCreateImageBitmap);
     restorePixi();
   }
 }

@@ -535,16 +535,6 @@ export class Renderer {
         status: asset.status,
         message: asset.message || null,
       }));
-    const decal = this.groundDecalDiagnostics();
-    if (decal.assetStatus !== "idle") {
-      assets.push({
-        id: "ground-decals",
-        kind: null,
-        source: "groundDecalAtlas",
-        status: decal.assetStatus === "ready" ? "ready" : decal.assetStatus,
-        message: this._groundDecals?.assetLoadError?.message || null,
-      });
-    }
     const renderErrors = this._lastRenderErrorFrame === this._renderFrameCount
       ? [...this._renderErrors.entries()].map(([label, value]) => ({
         label,

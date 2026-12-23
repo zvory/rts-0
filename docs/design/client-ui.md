@@ -2501,10 +2501,10 @@ between terrain and trenches):
   per stamped batch, and draws the accumulated marks as one sprite. Old decals are not iterated or
   redrawn during normal frames.
 - `Renderer.groundDecalDiagnostics()` exposes the permanent layer's stamped count, pending count,
-  texture update count, texture dimensions/downsample, layer child count, asset-load status, and
+  texture update count, texture dimensions/downsample, layer child count, and
   tread tile/segment/upload counts for contract tests and local profiling.
-- `Renderer.destroy()` clears the decal and tread-tile textures/canvases and cancels late atlas
-  loads so rematches start with a fresh blank decal layer.
+- `Renderer.destroy()` clears the decal and tread-tile textures/canvases
+  so rematches start with a fresh blank decal layer.
 
 Trench terrain rendering (`renderer/trenches.js`; layer `trenches` between ground decals and
 resources):
