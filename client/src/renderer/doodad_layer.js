@@ -146,9 +146,11 @@ export class DoodadLayer {
           y: instance.record.y,
           heightPx: 0,
         }, cullMargin);
-      instance.display.visible = inView;
+      const modeled = tilted && instance.treeVariantKey;
+      if (modeled && instance.inView !== inView) this.canopies.invalidate();
+      instance.inView = inView;
+      instance.display.visible = inView && !modeled;
       if (instance.shadow) instance.shadow.visible = inView;
-      if (tilted && instance.treeVariantKey) instance.display.visible = false;
       if (!inView) continue;
       visible += 1;
     }

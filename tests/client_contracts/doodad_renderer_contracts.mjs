@@ -140,9 +140,21 @@ try {
   assert.equal(tree.shadow.texture, caster, "camera movement does not change the casting model");
   assert.notDeepEqual(meshes.at(-1).corners, first.at(-1), "the crown shifts with the camera");
   assert.deepEqual([sprite.x, sprite.y], [50, 50]);
-  tiltedRenderer.world.x += 1;
   layer.updateVisibility({ containsProjected: () => false }, tiltedRenderer);
-  assert.equal(sprite.visible, false, "culling hides the canopy");
+  assert.equal(sprite.visible, false, "culling hides the canopy even with an unchanged camera transform");
+  layer.updateVisibility(nearCamera, tiltedRenderer);
+  assert(sprite.visible, "a culled canopy returns when visibility changes without a pan");
+  const trunk = meshes[0].corners;
+  const stride = layer.canopies.page.stride;
+  assert(Math.abs((trunk[4] + trunk[6]) / 2 + 1 - sprite.anchorX * stride) < 1e-8);
+  assert(Math.abs((trunk[5] + trunk[7]) / 2 + 1 - sprite.anchorY * stride) < 1e-8,
+    "the midpoint of the trunk base lands on the sprite anchor including page padding");
+  tiltedRenderer.app.renderer.screen.height = 0;
+  layer.updateVisibility(nearCamera, tiltedRenderer);
+  assert(!sprite.visible, "a collapsed viewport skips projection during resize");
+  tiltedRenderer.app.renderer.screen.height = 700;
+  layer.updateVisibility(nearCamera, tiltedRenderer);
+  assert(sprite.visible, "restoring the same viewport rebuilds the canopy");
   const target = layer.canopies.page.target;
   layer.patch({ upserts: [{ id: 1, typeId: "tree.oak", x: 70, y: 80 }] });
   layer.updateVisibility(nearCamera, tiltedRenderer);

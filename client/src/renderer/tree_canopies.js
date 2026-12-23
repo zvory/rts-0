@@ -68,6 +68,13 @@ export class TreeCanopies {
     const zoom = world.scale.x;
     const key = [degrees, width, height, zoom, world.x, world.y].join(":");
     if (key === this.key) return;
+    if (!(width > 0 && height > 0 && zoom > 0)) {
+      for (const tree of instances.values()) {
+        if (tree.canopySprite) tree.canopySprite.visible = false;
+      }
+      this.key = key;
+      return;
+    }
     const angle = degrees * Math.PI / 180;
     const sheet = visibleSheet(width, height, degrees, 1);
     const view = {
@@ -79,7 +86,7 @@ export class TreeCanopies {
     for (const instance of instances.values()) {
       if (!instance.treeVariantKey) continue;
       if (instance.canopySprite) instance.canopySprite.visible = false;
-      if (!instance.shadow?.visible) continue;
+      if (!instance.inView) continue;
       const { record, variation, treeVariantKey } = instance;
       const { model, texture } = this.shadows.tiltedModel(treeVariantKey);
       const projection = project(model, record.x + (world.x - width) / zoom,
