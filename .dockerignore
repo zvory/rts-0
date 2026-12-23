@@ -9,6 +9,7 @@
 .codex-worktrees
 .config
 .github
+artifacts
 desktop
 hooks
 node_modules
