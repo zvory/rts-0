@@ -10,6 +10,11 @@ const ease = (x) => {
 // instance in its normal fog/depth layer until the animation has finished.
 export function unitFallsFor(renderer) {
   const pending = new Map();
+  function finish(id, { instance }) {
+    instance.plume?.destroy();
+    instance.plume = null;
+    pending.delete(id);
+  }
   const pool = () => renderer._liveRigPools?.liveUnitRigs;
   const matches = (pose, decal) => pose && pose.owner === decal.owner && pose.kind === decal.kind;
   return {
@@ -24,7 +29,7 @@ export function unitFallsFor(renderer) {
       return true;
     },
     reset() {
-      pending.clear();
+      for (const [id, entry] of pending) finish(id, entry);
       for (const instance of pool()?.values() ?? []) instance.lastPose = null;
     },
     draw(now) {
@@ -37,7 +42,7 @@ export function unitFallsFor(renderer) {
           (!renderer._experimentalGraphicsEnabled && !pose.master) ||
           (live && (entry.start !== null || now - entry.received > 500 || !matches(instance.lastPose, pose)))
         ) {
-          pending.delete(id);
+          finish(id, entry);
           continue;
         }
         if (live) {
@@ -48,20 +53,22 @@ export function unitFallsFor(renderer) {
         instance.lastPose = null;
         const age = now - entry.start;
         const rifle = pose.kind === KIND.RIFLEMAN && !pose.launcher;
-        if (age >= (pose.master ? 720 : rifle ? 650 : 710)) {
-          pending.delete(id);
+        const duration = pose.wreck ? 1150 : pose.master ? 720 : rifle ? 650 : 710;
+        if (age >= duration) {
+          finish(id, entry);
           continue;
         }
         if (pose.master) drawSpirit(instance, pose.kind, age);
         else {
           const shadow =
-            age < (rifle ? 500 : 530) &&
+            age < (pose.wreck ? 830 : rifle ? 500 : 530) &&
             pose.shadow?.layer === renderer._projectedUnitShadows &&
             pose.shadow?.layer?.unitShadowsEnabled
               ? pose.shadow
               : null;
-          instance.container.alpha =
-            pose.alpha * (rifle ? Math.min(1, (650 - age) / 175) : 1 - ease((age - 520) / 190));
+          const opacity = pose.wreck ? 1 - ease((age - 830) / 320)
+            : rifle ? Math.min(1, (650 - age) / 175) : 1 - ease((age - 520) / 190);
+          instance.container.alpha = pose.alpha * opacity;
           pose.draw(renderer, instance, pose, age, shadow);
           // Isolation slots change as other units fade. Rebind the halo to this
           // frame's body and restore its visibility before upright projection.

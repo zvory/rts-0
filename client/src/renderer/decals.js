@@ -137,8 +137,19 @@ export class GroundDecalLayer {
 
   _stampBatchNow(decals, { onError = null, fog = null } = {}) {
     if (!this.ctx || !Array.isArray(decals) || decals.length === 0) return 0;
-    const trails = decals.filter((decal) => decal?.decalClass === "tankTreads");
-    const ordinary = decals.filter((decal) => decal?.decalClass !== "tankTreads");
+    const trails = [];
+    const ordinary = [];
+    for (const decal of decals) {
+      if (decal?.decalClass === "tankTreads") {
+        trails.push(decal);
+        continue;
+      }
+      // A wreck needs the last live pose, even if the surface isn't ready to stamp yet.
+      if (decal?.decalClass === DECAL_CLASS_SCORCH && decal.deathEntityId != null) {
+        this.falls?.start(decal);
+      }
+      ordinary.push(decal);
+    }
     const trailStamped = this.tankTreads.stampAuthoritativeTrails(trails, fog);
     if (ordinary.length === 0) return trailStamped;
     return trailStamped + this._stampSurface(ordinary, onError);

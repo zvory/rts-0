@@ -402,6 +402,26 @@ assert(
       decalLayer.tankTreads.poses.get(tank.id)?.x === 96,
     "a tank that leaves fog is forgotten even between uploads, so reappearance starts a new trail");
 
+    const wrecks = [];
+    const wreckLayer = new GroundDecalLayer({
+      layer: new PIXI.Container(),
+      falls: { start: (decal) => wrecks.push(decal.deathEntityId), reset() {} },
+    });
+    wreckLayer.resetForMap(map);
+    wreckLayer.assetStatus = "ready";
+    const groundDecals = new GroundDecalBuffer();
+    const sync = new GroundDecalSync({ state: { groundDecals } });
+    const tankMark = inlineDecal(57, { sourceKind: KIND.TANK, decalClass: "scorch" });
+    sync.observeSnapshot(1, { afterRevision: 0, decals: [tankMark] },
+      [{ e: "death", id: 930, kind: KIND.TANK, x: tankMark.x, y: tankMark.y }]);
+    assert(wreckLayer.stampBatch(groundDecals.consumePending()) === 1 && wrecks.join() === "930"
+      && wreckLayer.texture.sourceUpdateCount === 1, "visible tank breakup still stamps its permanent scorch");
+    groundDecals.requeueAuthoritative();
+    assert(wreckLayer.stampBatch(groundDecals.consumePending()) === 1 && wrecks.join() === "930"
+      && wreckLayer.texture.sourceUpdateCount === 2, "rebuilding the scorch never plays the wreck twice");
+    sync.destroy();
+    wreckLayer.destroy();
+
     const trenchLayer = new TrenchDecalLayer({ layer: new PIXI.Container() });
     trenchLayer.resetForMap(map);
     trenchLayer.drawSnapshot([{ id: 2, x: 64, y: 64, radiusTiles: 0.375 }], { tileSize: 32 });

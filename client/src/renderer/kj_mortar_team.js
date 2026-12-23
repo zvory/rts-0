@@ -1,3 +1,4 @@
+import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 import { MORTAR_PITCH, MORTAR_PIVOT, MORTAR_REST, MORTAR_LENGTH } from "./mortar_geometry.js";
 
 // Match the game's 520 ms mortar cycle. Hold the kick through the flash.
@@ -125,7 +126,6 @@ export function build(T, kind, mergeGeometries) {
     cyl(turn, oil, s * 0.83 * R, 0, 0, 0.32 * R, 0.15 * R, "x");
     cyl(turn, edge, s * 0.93 * R, 0, 0, 0.18 * R, 0.12 * R, "x", 0.18 * R, 8);
     const arm = group(frame, x, R, -0.42 * R);
-    arms.push({ s, arm });
     const w = 1.5;
     const L = trailLength;
     box(arm, team, 0, 0, -0.5 * L, w, w * 0.84, L);
@@ -143,6 +143,7 @@ export function build(T, kind, mergeGeometries) {
     box(arm, team, 0, 0.43 * w, -L + 0.35 * w, w * 1.1, w * 0.41, w, 0.32);
     // Two low ammunition panniers with recessed lids and folded carrying handles.
     const rack = group(arm, s * 0.75, 1.67, -7.9);
+    arms.push({ s, arm, rack });
     box(rack, oil, 0, 0, 0, 3.55, 2.26, 6.36);
     box(rack, team, 0, 1.08, 0, 3.72, 0.49, 6.51);
     box(rack, steel, 0, 1.34, 0, 2.82, 0.12, 5.17);
@@ -215,8 +216,10 @@ export function build(T, kind, mergeGeometries) {
     });
   }
   batches.clear();
+  const reset = carriageReset(root, fixed);
 
-  function update({ time = 0, moving = false, fire = 0, shotAge, color = 0x3869a1 }) {
+  function update({ wreckMs, time = 0, moving = false, fire = 0, shotAge, color = 0x3869a1 }) {
+    reset(wreckMs);
     paint.color.setHex(color);
     const recoil = shotAge === undefined ? fire : mortarKick(shotAge);
     // Leave clearance between the muzzle collar and the stationary yoke at full travel.
@@ -233,6 +236,21 @@ export function build(T, kind, mergeGeometries) {
       arm.rotation.y = -s * (moving ? -0.042 : 0.18);
       const w = 1.5;
       arm.rotation.x = moving ? -0.025 : -Math.asin((R - 0.68 * w) / trailLength);
+    }
+    if (wreckMs === undefined) return;
+    breakCarriage(wreckMs, fixed, paint, flash, frame, wheels, arms, R);
+    // The panniers burst apart as the tube pitches forward out of its yoke.
+    const t = progress(wreckMs, 660);
+    cradle.rotation.x *= 1 - t;
+    slide.position.set(10 * t, 17 * bounce(wreckMs, 660) - 2.9 * t, 8 * t + slide.position.z);
+    slide.rotation.y = 1.12 * t;
+    for (const { s, rack } of arms) {
+      const duration = s < 0 ? 520 : 390;
+      const flight = progress(wreckMs, duration);
+      rack.position.x += s * 13 * flight;
+      rack.position.y += 12 * bounce(wreckMs, duration) - 1.35 * flight;
+      rack.position.z -= (s < 0 ? 5 : 11) * flight;
+      rack.rotation.set(0, s * flight, s * Math.PI * flight);
     }
   }
   update({});

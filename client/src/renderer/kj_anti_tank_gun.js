@@ -1,3 +1,4 @@
+import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 import { antiTankTrailAngle } from "./rigs/anti_tank_trails.js";
 
 // Carriages use a right-handed +Z bore axis. Dimensions in world pixels.
@@ -203,8 +204,10 @@ export function build(T, kind, mergeGeometries) {
     });
   }
   batches.clear();
+  const reset = carriageReset(root, fixed);
 
   function update({
+    wreckMs,
     time = 0,
     moving = false,
     setupProgress = moving ? 0 : 1,
@@ -213,6 +216,7 @@ export function build(T, kind, mergeGeometries) {
     aim = 0,
     color = 0x3869a1,
   }) {
+    reset(wreckMs);
     paint.color.setHex(color);
     turn.rotation.y = aim;
     // The breech recoils first. Let the carriage tip up and land on its
@@ -247,6 +251,16 @@ export function build(T, kind, mergeGeometries) {
       arm.rotation.y = -s * yaw;
       arm.rotation.x = pitch;
     }
+    if (wreckMs === undefined) return;
+    breakCarriage(wreckMs, fixed, paint, flash, frame, wheels, arms, R);
+    // Barrel jumps the rails and skids nose-first past the buckling mount.
+    const t = progress(wreckMs, 480);
+    cradle.rotation.x *= 1 - t;
+    slide.position.x = -12 * t;
+    slide.position.y = 12 * bounce(wreckMs, 480) - 5.7 * t;
+    slide.position.z += 18 * (1 - (1 - progress(wreckMs, 690)) ** 2);
+    slide.rotation.set(0, -0.71 * t, 3.1 * t, "YXZ");
+    turn.rotation.y += 0.32 * progress(wreckMs, 400);
   }
   update({});
   return { root, update, muzzle: flash };

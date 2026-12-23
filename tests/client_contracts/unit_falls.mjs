@@ -1,3 +1,4 @@
+import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { KIND } from "../../client/src/protocol.js";
@@ -64,6 +65,20 @@ falls.draw(200);
 assert.equal(calls.length, 3);
 assert(!falls.start(mark));
 
+{
+  const wreck = { ...pose, kind: KIND.TANK, wreck: true };
+  instance.lastPose = wreck;
+  assert(falls.start({ ...mark, kind: KIND.TANK, decalClass: "scorch" }));
+  let destroyed = false;
+  instance.plume = { destroy() { destroyed = true; } };
+  for (const t of [200, 1030, 1190, 1350]) {
+    renderer._seen.liveUnitRigs.clear();
+    falls.draw(t);
+  }
+  assert.deepEqual(calls.slice(3), [[2, 0, 1], [2, 830, 1], [2, 990, 0.5]]);
+  assert(destroyed && !renderer._seen.liveUnitRigs.has(12));
+}
+
 for (const kind of ["worker", "warrior", "bow_novice", "wind_adept", "magic_adept", "war_adept"]) {
   const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
   const model = build(T, kind);
@@ -114,4 +129,52 @@ for (const kind of [KIND.WIND_ADEPT, KIND.MAGIC_ADEPT, KIND.WAR_ADEPT]) {
   assert.equal(commands.filter(x => x === "circle").length, kind === KIND.WIND_ADEPT ? 0 : kind === KIND.WAR_ADEPT ? 1 : 2);
   assert(!renderer._seen.liveUnitRigs.has(12));
 }
-console.log("Unit fall continuity, reveal cleanup and shared poses passed");
+
+for (const kind of [
+  "tank",
+  "scout_car",
+  "command_car",
+  "rocket_launcher",
+  "anti_tank_gun",
+  "mortar_team",
+  "artillery",
+]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const rig = build(T, kind, mergeGeometries);
+  function sample(wreckMs, wreckVariant) {
+    rig.update({
+      time: 0,
+      wreckMs,
+      wreckVariant,
+      aim: 0.12,
+      rocketRackCount: 18,
+      color: 0x0072b2,
+      shotAge: Infinity,
+      wheelsState: {},
+    });
+    rig.root.updateMatrixWorld(true);
+    const values = [];
+    rig.root.traverse((n) => {
+      values.push(...n.matrixWorld.elements, Number(n.visible));
+      if (n.material) values.push(...n.material.color.toArray());
+    });
+    assert(values.every(Number.isFinite));
+    return values;
+  }
+  const start = sample();
+  for (let i = 0; i < (kind === "tank" ? 3 : 1); i++) {
+    const wreck = sample(720, i);
+    assert.notDeepEqual(start, wreck);
+    if (kind === "mortar_team") {
+      const racks = [];
+      rig.root.traverse((part) => {
+        if (part.isGroup && Math.abs(part.rotation.z) === Math.PI) racks.push(part.position.x);
+      });
+      assert.deepEqual(racks.sort((a, b) => a - b), [-13.75, 13.75], "each rack flies outward once");
+    }
+    for (let ms = 0; ms <= 1150; ms += 25) sample(ms, i);
+    assert.deepEqual(sample(720, i), wreck);
+    assert.deepEqual(sample(), start);
+  }
+}
+console.log("Unit fall continuity, vehicle breakups, reveal cleanup and shared poses passed");

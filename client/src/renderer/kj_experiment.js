@@ -1,3 +1,4 @@
+import { drawWreckEffect, wreckKinds } from "./wreck_effect.js";
 import { collapse, savePose } from "./articulated_fall.js";
 import { isDiscipleKind, KIND } from "../protocol.js";
 import { cultivatorItemTier, updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
@@ -115,8 +116,13 @@ export function createKjExperiment() {
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
       const itemRadianceTier = disciple ? cultivatorItemTier(entity) : 0;
       if (options.poolName === "liveUnitRigs") {
-        instance.lastPose = (disciple || kind === KIND.WORKER) && !context.occupiedTrench
-          ? { kind, owner: entity.owner, params, facing, shadow, itemRadianceTier, alpha: instance.container.alpha, draw: drawFall }
+        const wreck = wreckKinds.has(kind);
+        instance.lastPose = (wreck || disciple || kind === KIND.WORKER) && !context.occupiedTrench
+          ? {
+              kind, owner: entity.owner, params, facing, shadow, itemRadianceTier,
+              alpha: instance.container.alpha, draw: drawFall, wreck,
+              variant: entity.id % 3,
+            }
           : null;
       }
       instance.container.visible = true;
@@ -151,6 +157,15 @@ export function createKjExperiment() {
     stage.scale.setScalar(modelScale[kind]);
     stage.rotation.y = Math.PI / 2 - facing;
     stage.position.y = 0;
+    if (pose.wreck) {
+      model.update({
+        ...params, moving: false, fire: 0, pintleFire: 0, shotAge: Infinity, turretKick: 0,
+        wreckMs: age, wreckVariant: pose.variant,
+      });
+      groups.push(renderer, stage, kind, instance, false, shadow);
+      drawWreckEffect(instance, kind, pose.variant, age);
+      return;
+    }
     // Shared builders update only the axes animated by their regular clips.
     const restore = savePose(model.root);
     try {
