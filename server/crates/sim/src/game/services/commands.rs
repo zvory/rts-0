@@ -1042,7 +1042,7 @@ mod planned_actions {
                                 e.clear_queued_orders();
                             }
                             clear_staged_anti_tank_gun_setup(entities, &[unit]);
-                            coordinator.order_repair(entities, unit, target);
+                            coordinator.order_repair(entities, unit, target, false);
                         }
                     }
                     planner::OrderIntent::Deconstruct(target) => {

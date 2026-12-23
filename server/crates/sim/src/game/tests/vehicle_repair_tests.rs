@@ -288,3 +288,28 @@ fn auto_repair_respects_range_ownership_and_manual_work() {
         matches!(game.state.entities.get(worker).unwrap().order(), Order::Repair(o) if !o.automatic)
     );
 }
+
+#[test]
+fn leaving_auto_repair_range_releases_worker_for_queued_manual_repair() {
+    let (mut game, worker, target) = fixture(EntityKind::Tank);
+    toggle(&mut game, worker, true);
+    for _ in 0..10 {
+        game.tick();
+    }
+    assert!(matches!(game.state.entities.get(worker).unwrap().order(),
+        Order::Repair(order) if order.automatic));
+    issue(&mut game, worker, target, true);
+    game.state
+        .entities
+        .get_mut(target)
+        .unwrap()
+        .set_position(900.0, 600.0);
+    game.tick();
+    assert!(matches!(
+        game.state.entities.get(worker).unwrap().order(),
+        Order::Idle
+    ));
+    game.tick();
+    assert!(matches!(game.state.entities.get(worker).unwrap().order(),
+        Order::Repair(order) if !order.automatic && order.intent.target == target));
+}

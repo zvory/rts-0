@@ -96,9 +96,9 @@ impl Order {
         Order::Build(BuildOrder::new(kind, tile_x, tile_y))
     }
 
-    pub fn repair(target: u32) -> Self {
+    pub fn repair(target: u32, automatic: bool) -> Self {
         Order::Repair(RepairOrder {
-            automatic: false,
+            automatic,
             intent: TargetIntent { target },
             ticks: 0,
             routing: FootprintRouting::default(),

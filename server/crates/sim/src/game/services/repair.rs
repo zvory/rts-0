@@ -39,13 +39,7 @@ pub(in crate::game) fn acquire_repairs(
         })
         .collect();
     for (id, target) in jobs {
-        if coordinator.order_repair(entities, id, target) {
-            if let Some(m) = entities.get_mut(id).and_then(|w| w.movement.as_mut()) {
-                if let Order::Repair(order) = &mut m.order {
-                    order.automatic = true;
-                }
-            }
-        }
+        coordinator.order_repair(entities, id, target, true);
     }
 }
 
