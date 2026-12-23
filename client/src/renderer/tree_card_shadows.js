@@ -1,9 +1,10 @@
+import { createTreeModel } from './tree_model.js';
 import { TREE_ART } from './tree_art.js';
 import { createWorkerSafeCanvas } from './raster_primitives.js';
 import { shadowSunModel } from './unified_gpu_shadows.js';
 
-// Shared per-tree-variant shadow textures. The five alpha-cutout planes are invisible casters;
-// regeneration depends only on sun changes, never on unit or camera movement.
+// Flat art has its own invisible casters. Tilted shadows use the same planes as the visible
+// crowns and only need rebuilding when the sun or the caster family changes.
 export class TreeCardShadows {
   constructor({ pixi, loadTexture, trackAsset, models = TREE_ART, atlasPath = species => `/assets/doodads/trees-v2/${species}/cards.png` }) {
     this.pixi = pixi;
@@ -32,16 +33,28 @@ export class TreeCardShadows {
     }));
   }
 
-  sync(sun) {
+  tiltedModels = new Map();
+
+  tiltedModel(key) {
+    let entry = this.tiltedModels.get(key);
+    if (!entry) {
+      entry = createTreeModel(this.pixi, key);
+      this.tiltedModels.set(key, entry);
+    }
+    return entry;
+  }
+
+  sync(sun, tilted = false) {
     if (this.destroyed || this.atlases.size !== Object.keys(this.models).length) return false;
     const light = shadowSunModel(sun);
-    const key = `${light.directionX}:${light.directionY}:${light.slope}`;
+    const key = `${tilted}:${light.directionX}:${light.directionY}:${light.slope}`;
     if (key === this.sunKey) return false;
     const next = new Map();
     try {
       for (const [species, atlas] of this.atlases) {
-        next.set(species, renderTreeCardShadow(this.pixi, this.models[species],
-          atlas.source.resource, light));
+        const { model, texture } = tilted ? this.tiltedModel(species)
+          : { model: this.models[species], texture: atlas };
+        next.set(species, renderTreeCardShadow(this.pixi, model, texture.source.resource, light));
       }
     } catch (error) {
       for (const entry of next.values()) releaseTexture(entry.texture);
@@ -97,6 +110,8 @@ export class TreeCardShadows {
     this.opacity?.destroy();
     for (const entry of this.shadows.values()) releaseTexture(entry.texture);
     for (const texture of new Set(this.atlases.values())) releaseTexture(texture);
+    for (const { texture } of this.tiltedModels.values()) releaseTexture(texture);
+    this.tiltedModels.clear();
     this.shadows.clear();
     this.atlases.clear();
   }
@@ -114,7 +129,7 @@ export function projectedTreeCards(model, light) {
   return model.cards.map(card => {
     const [x, y, z] = card.center;
     const angle = card.index * Math.PI / 4;
-    const point = (u, v) => card.index === 4
+    const point = (u, v) => (card.horizontal ?? card.index === 4)
       ? [x + u * card.width, y, z + v * card.height]
       : [x + u * card.width * Math.cos(angle), y - v * card.height,
         z - u * card.width * Math.sin(angle)];

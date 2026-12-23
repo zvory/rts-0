@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 
-import { tiltScreen } from "../../client/src/camera_tilt.js";
 import { DoodadLayer } from "../../client/src/renderer/doodad_layer.js";
 import {
   DOODAD_MANIFEST,
@@ -94,46 +93,70 @@ try {
     "culling keeps a tall tree until its full zoomed canopy leaves the viewport",
   );
 
-  // The prewarped tree projects to an upright rectangle at the same ground anchor.
+  const NativeTexture = PIXI.Texture;
+  PIXI.Container = class extends PIXI.Container {
+    constructor() { super(); this.scale.x = this.scale.y = 1; }
+  };
+  PIXI.Texture = class extends NativeTexture {
+    constructor(options) { super(options); this.frame = options.frame; }
+  };
+  PIXI.RenderTexture = { create(options) { return new NativeTexture(options); } };
   PIXI.PerspectiveMesh = class extends PIXI.Container {
     constructor({ texture }) { super(); this.texture = texture; }
     setCorners(...corners) { this.corners = corners; }
-    destroy(options) { super.destroy(options); this.destroyed = true; }
   };
+  let draws = 0;
   const tiltedRenderer = {
-    _experimentalGraphicsEnabled: true, _mapTiltDegrees: 35,
-    app: { renderer: { screen: { width: 1000, height: 700 } } },
-    world: { x: 200, y: 100, scale: { x: 1.5 } },
+    _mapTiltDegrees: 35,
+    _map: { sun: { azimuthDegrees: 315, elevationDegrees: 35 } },
+    app: { renderer: { screen: { width: 1000, height: 700 }, render({ target, container }) {
+      assert.equal(target.resource.scaleMode, "nearest");
+      assert(target.resource.width <= 2048 && target.resource.height <= 2048);
+      assert(container.children.length > 0);
+      draws++;
+    } } },
+    world: { x: 900, y: 600, scale: { x: 1.5 } },
   };
   layer.updateVisibility(nearCamera, tiltedRenderer);
   const tree = layer.instances.get(1);
-  const mesh = tree.uprightMesh;
-  assert(mesh.visible && !tree.display.visible, "experimental trees use upright art");
-  assert(layer.occludesUnit({ x: 50, y: 49 }), "upright canopies still participate in unit occlusion");
-  assert.equal(mesh.zIndex, tree.display.zIndex, "upright art preserves world-Y sorting");
-  assert.equal(layer.instances.get(2).uprightMesh, undefined, "flowers remain on the ground plane");
-  const view = { viewW: 1000, viewH: 700, mapTilt: 35 };
-  const anchor = { x: 50 * 1.5 + 200 - 500, y: 50 * 1.5 + 100 - 350 };
-  const projected = [];
-  for (let i = 0; i < 8; i += 2) {
-    projected.push(tiltScreen(view, { x: anchor.x + mesh.corners[i] * 1.5,
-      y: anchor.y + mesh.corners[i + 1] * 1.5 }));
-  }
-  assert(Math.abs(projected[0].x - projected[3].x) < 1e-8, "left edge stays vertical");
-  assert(Math.abs(projected[0].y - projected[1].y) < 1e-8, "top edge stays horizontal");
-  const foot = tiltScreen(view, anchor);
-  const anchorY = projected[0].y + (projected[3].y - projected[0].y) * tree.manifest.anchorY;
-  assert(Math.abs(anchorY - foot.y) < 1e-8, "tree root remains attached to its projected ground point");
+  const sprite = tree.canopySprite;
+  assert(sprite.visible && !tree.display.visible, "tilted trees use the rendered model");
+  assert(layer.occludesUnit({ x: 50, y: 49 }), "tilted canopies participate in presentation queries");
+  assert.equal(sprite.zIndex, tree.display.zIndex, "tilted art preserves world-Y sorting");
+  assert.equal(layer.instances.get(2).canopySprite, undefined, "flowers remain on the ground plane");
+  const meshes = layer.canopies.slots[0].children;
+  assert.equal(meshes.length, 8, "a trunk and seven horizontal planes form the canopy");
+  const first = meshes.map(m => m.corners);
+  assert(first.flat().every(Number.isFinite));
+  const caster = tree.shadow.texture;
+  const model = layer.treeShadows.tiltedModel(tree.treeVariantKey);
+  assert.deepEqual(model.model.cards.map(c => !!c.horizontal), [false, ...Array(7).fill(true)]);
+  assert.equal(meshes[0].texture.resource.source, model.texture.source, "sun and visible cards share the atlas");
+  layer.updateVisibility(nearCamera, tiltedRenderer);
+  assert.equal(draws, 1, "stationary views reuse the completed page");
+  tiltedRenderer.world.x += 200;
+  layer.updateVisibility(nearCamera, tiltedRenderer);
+  assert.equal(draws, 2);
+  assert.equal(tree.shadow.texture, caster, "camera movement does not change the casting model");
+  assert.notDeepEqual(meshes.at(-1).corners, first.at(-1), "the crown shifts with the camera");
+  assert.deepEqual([sprite.x, sprite.y], [50, 50]);
+  tiltedRenderer.world.x += 1;
   layer.updateVisibility({ containsProjected: () => false }, tiltedRenderer);
-  assert.equal(mesh.visible, false, "culling hides the upright mesh");
-  layer.updateVisibility(nearCamera, { ...tiltedRenderer, _experimentalGraphicsEnabled: false });
-  assert(tree.display.visible && !mesh.visible, "disabling experimental graphics restores original art");
+  assert.equal(sprite.visible, false, "culling hides the canopy");
+  const target = layer.canopies.page.target;
+  layer.patch({ upserts: [{ id: 1, typeId: "tree.oak", x: 70, y: 80 }] });
+  layer.updateVisibility(nearCamera, tiltedRenderer);
+  assert.deepEqual([sprite.x, sprite.y, sprite.zIndex], [70, 80, 80], "edits move the root and depth together");
+  layer.patch({ upserts: [{ id: 1, typeId: "tree.oak", x: 80, y: 90 }] });
+  layer.updateVisibility(nearCamera, { ...tiltedRenderer, _mapTiltDegrees: 0 });
+  assert(tree.display.visible && sprite.destroyed && target.destroyed, "flat mode releases the canopy page");
+  assert(caster.destroyed, "flat mode restores the painted art's casters");
 
   layer.patch({
     upserts: [{ id: 2, typeId: "wildflower.cluster", x: 1000, y: 1000, color: "#44AA66" }],
     removedIds: [1, 4],
   });
-  assert(mesh.destroyed, "removing a tree releases its upright mesh");
+
   assert.equal(layer.instances.size, 1, "patch removes and upserts without a full static reconciliation");
   assert.equal(
     layer.updateVisibility(nearCamera),
@@ -156,7 +179,20 @@ try {
     "tree outlines stay below HP/fog while concealment reveal outlines and HP remain above fog",
   );
 
+  layer.replace(Array.from({ length: 100 }, (_, i) => ({
+    id: 10 + i, typeId: "tree.spruce", x: 20 + i, y: 30 + i,
+  })));
+  layer.updateVisibility(nearCamera, tiltedRenderer);
+  const densePage = layer.canopies.page.target;
+  assert.equal(layer.canopies.slots.length, 100, "dense view still renders every visible tree");
+  assert(layer.canopies.page.stride < 256, "large batches reduce sample density to fit one bounded page");
+  const removed = layer.instances.get(10).canopySprite;
+  layer.patch({ removedIds: Array.from({ length: 90 }, (_, i) => i + 10) });
+  layer.updateVisibility(nearCamera, tiltedRenderer);
+  assert(removed.destroyed && densePage.destroyed, "shrinking a dense forest frees removed sprites and the old page");
+  assert.equal(layer.canopies.page.stride, 256);
   layer.destroy();
+  assert(model.texture.destroyed, "tilted atlas released with renderer");
   assert.equal(layer.instances.size, 0, "doodad teardown releases every static instance");
   assert(textures.every((texture) => texture.destroyed), "doodad teardown releases renderer-owned textures");
 

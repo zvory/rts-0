@@ -299,9 +299,9 @@ physical texel grid at the current DPR. The mesh keeps its original triangles an
 their UVs into the crop to minimize sampling changes. The crop offset applies only during
 presentation, leaving camera, picking and culling coordinates unchanged. HUD and marquee
 remain in screen space.
-With experimental graphics enabled, tree artwork is inverse-warped around each tree's
-ground anchor so its sprite stays upright. Tree shadows and flowers remain on the ground
-plane; canopies retain their world-Y sorting, fog coverage, culling and teardown ownership.
+A tilted camera projects eight textured planes per tree around its ground anchor. Trees retain
+their world-Y sorting, fog coverage, culling and teardown ownership. Shadows and flowers
+remain on the ground plane. The flat camera continues to use painted tree sprites.
 Directional sprite art bakes in its own view: changing terrain tilt does not rotate the
 character inside a bitmap. New directional generations use 55-degree elevation above ground,
 with the same camera for standing, running, prone and trench poses; existing sources retain
@@ -376,7 +376,7 @@ Pavilion and Technique Library) and the fallback pump jack and steel mine rigs. 
 animated pivot, team tint, alpha and authored paint order. Portal silk and its aperture mask
 share the building anchor so the opening stays aligned. Ground shadows, selection/placement
 footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbacks, other unit
-kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
+kinds and world labels retain ground-sheet projection. Turning the preference off hides
 the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
 
 In matches, both graphics settings use ground-aligned, orthographic renders of the
@@ -470,7 +470,7 @@ uniform scaling, raw image hashes and the shared ring pivot; generated aspect di
 are retained rather than stretched into a different shape.
 
 This extra render pass has GPU/memory cost and is not performance-validated. Map bounds and
-overview fitting retain their orthographic policy, so map edges may be visible. Other upright unit kinds and trees remain outside this feature.
+overview fitting retain their orthographic policy, so map edges may be visible. Other upright unit kinds remain outside this feature.
 
 ## 3. Renderer-neutral selection
 
@@ -607,9 +607,8 @@ PresentationFrameV2 = {
 ```
 
 The static concealment mask crosses the renderer boundary because it drives the ordinary-unit
-readability outline. A unit is outlined when its ground point occupies concealment or when its
-presentation footprint overlaps a foreground concealment tile; decorative doodad pixels are never
-the semantic source of that cue.
+readability outline. The unit's displayed ground point selects the tile, including on bare ground.
+Neither foliage overlap nor a body extending into an adjacent tile triggers the forest cue.
 
 Presented entity records include backend-neutral `visualBounds` (`class`, `widthPx`, `depthPx`,
 `heightPx`) derived from the mirrored entity stats. Placement feedback includes a detached
@@ -686,8 +685,8 @@ avoid duplicating trees after its map dimensions changed. Map-bake contracts com
 to the current generator and pin unchanged gameplay fields. Whole sprites still have leaf gaps and
 small canopy overhang; this is approximate boundary fitting rather than alpha clipping.
 
-Tree sprites use five normalized species (oak, Scots pine, Norway spruce, alder, silver birch),
-with equal alpha-weighted canopy area and retained deterministic size variation. Static tree
+Flat-view tree sprites use five normalized species (oak, Scots pine, Norway spruce, alder, silver birch),
+with equal alpha-weighted canopy area and retained deterministic size variation. Flat-view tree
 shadows project four upright cutout cards and one horizontal card onto flat ground using the map
 sun. The fifteen shared species/variant caster textures are rebuilt only when the sun changes, readiness-tracked,
 and released with the renderer. Opaque tree silhouettes share an isolated ground-layer container:
@@ -712,6 +711,17 @@ The root-to-crown normalization/provenance and user approval hashes live in
 `client/assets/doodads/trees-v3/`; all variants retain 6,400 square world pixels of normalized canopy
 coverage. The four upright cards plus top card approximate volume rather than exact painted leaves.
 
+In tilted views, `tree_model.js` generates the approved Crossroads B art deterministically
+for the same species and variant assignments. A vertical trunk and seven horizontal crown
+layers use 64-pixel cutouts with a seven-color foliage ramp per species. The visible model
+and its sun projection share one atlas and the same geometry. Switching between flat and
+tilted views refreshes the shadow cache even when the sun is unchanged. Panning a tilted
+camera reprojects crowns while their roots and shadows stay on the map.
+`tree_canopies.js` composites these planes on the model pixel grid and reuses the page
+while the camera, viewport and doodads are stationary. Dense or highly stretched views fit
+the projected trees into a maximum 2048×2048 page by reducing per-tree sample density.
+This presentation change leaves the baked tree placements and gameplay mask intact.
+
 
 The ordinary HP layer batches bar backgrounds, fills and dividers as instanced rectangles
 in pool insertion order, using the current map tint and bar positions. In scenes with Disciples,
@@ -720,8 +730,8 @@ bars keep their own layer and visibility rules.
 
 Within Pixi's fog-gated world, tree canopies and unit body/overlay/effect containers share
 back-to-front world-Y ordering; tree understory and shadows remain below them, while selection, HP and private carried-item rosettes,
-and fog remain above. Any received ordinary unit occupying concealment, or overlapping a foreground
-concealment tile with its presentation footprint, gets a white outer edge plus an 85%-opacity
+and fog remain above. Any received ordinary unit whose ground point lies on a concealment
+tile gets a white outer edge plus an 85%-opacity
 owner/team-color silhouette derived from the alpha of its current production rig/frame above the
 canopy. Decorative tree overlap alone does not trigger this pass. Authoritative `visionOnly`
 concealment reveals omit that rig from the normal full-color layer, redraw the same current production
