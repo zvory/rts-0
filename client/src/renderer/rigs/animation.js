@@ -118,6 +118,7 @@ export function createRigRenderContext(entity, {
     mapTileSize: finite(map?.tileSize, 32),
     facing,
     commanderFacing,
+    commanderRecoilProgress: coaxProgress,
     // Positive local Y is the turret's right when its barrel points north.
     commanderMountX: -Math.sin(weaponFacing) * 5
       - Math.cos(commanderFacing) * commanderRecoil,

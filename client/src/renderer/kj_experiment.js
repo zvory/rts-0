@@ -127,6 +127,10 @@ export function createKjExperiment() {
         instance.model.muzzle.getWorldPosition(tip).project(camera);
         const half = (span * instance.container.scale.x) / 2;
         instance.muzzle = { x: entity.x + tip.x * half, y: entity.y + (ground.y - tip.y) * half };
+        if (instance.model.pintleMuzzle) {
+          instance.model.pintleMuzzle.getWorldPosition(tip).project(camera);
+          instance.pintleMuzzle = { x: entity.x + tip.x * half, y: entity.y + (ground.y - tip.y) * half };
+        }
       }
       if (disciple) {
         // Leave room for the upright bow and lifted mantle without making bars bob with each step.

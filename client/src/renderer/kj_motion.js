@@ -45,6 +45,8 @@ export function modelMotion(instance, entity, context) {
   }
   return {
     shotAge,
+    pintleAim: context.carriageVisualFacing - context.commanderFacing,
+    pintleFire: context.commanderRecoilProgress,
     turretKick: cannon ? context.rawRecoilProgress : 0,
     fire: entity.kind === KIND.WORKER ? Number(context.busy) : Math.max(0, 1 - shotAge / 0.45),
     setupProgress: context.setupVisual?.frameProgress ?? context.setupVisual?.prongFactor,

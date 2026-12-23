@@ -96,10 +96,10 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
       attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
       this._unitRenderContexts?.get?.(attacker.id)));
-    const modelMuzzle = renderedInstance?.kjKind && f.weaponKind !== WEAPON_KIND.TANK_COAX
-      && renderedInstance.muzzle;
-    if (modelMuzzle || (renderedInstance?.rawRifleman3d && renderedInstance.muzzle)) {
-      origin = uprightWorldPoint(this, renderedInstance.container.position, renderedInstance.muzzle);
+    const modelMuzzle = (renderedInstance?.kjKind || renderedInstance?.rawRifleman3d)
+      && (f.weaponKind === WEAPON_KIND.TANK_COAX ? renderedInstance.pintleMuzzle : renderedInstance.muzzle);
+    if (modelMuzzle) {
+      origin = uprightWorldPoint(this, renderedInstance.container.position, modelMuzzle);
     }
     const mx = origin.x;
     const my = origin.y;

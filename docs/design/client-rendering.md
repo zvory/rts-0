@@ -977,7 +977,13 @@ machine gun retains its own tracer and muzzle flash.
 
 ### Tank commander machine gun
 
-The Tank keeps its raster hull, turret, and cannon. The Scout Car gun/commander sprite is reused
+The 3D Tank mounts the Scout Car gun on the cupola at 0.66 local scale
+(about 75% of its rendered Scout Car size). The post rides with the turret.
+The pintle cancels turret yaw to follow commanderFacing through a full circle.
+The legacy TANK_COAX weapon ID drives only the pintle slide and flash. The
+projected tip follows the slide and supplies the MG feedback origin.
+
+The raster Tank keeps its raster hull, turret, and cannon. The Scout Car gun/commander sprite is reused
 at 70% of its Scout Car dimensions, packed into the Tank atlas at load time from the existing
 source image. SVG portraits and minimap layers resolve attached sprites back to their original
 image/crop; the Tank source-sheet dimensions stay unchanged while the worker allocates the
