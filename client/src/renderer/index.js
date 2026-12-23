@@ -861,8 +861,9 @@ export class Renderer {
     });
     time("renderer.fogDraw", () => this._drawSafely("fog", () => this._drawFog(fog)));
     time("renderer.feedbackOverlays", () => {
-      this._recordRenderDiagnostic("renderer.graphics.clear.feedback");
+      this._recordRenderDiagnostic("renderer.graphics.clear.groundFeedback");
       gfxReset(this._groundFeedbackGfx.clear());
+      this._recordRenderDiagnostic("renderer.graphics.clear.feedback");
       gfxReset(this._feedbackGfx.clear());
       this._drawSafely("smokeCanisters", () => this._drawSmokeCanisters(feedbackView));
       this._drawSafely("commandFeedback", () => this._drawCommandFeedback(feedbackView));

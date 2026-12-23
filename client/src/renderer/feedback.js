@@ -817,6 +817,7 @@ export function _drawArtilleryTargets(state) {
   const now = rendererVisualNow(this);
   const targets = state.liveArtilleryTargets(now);
   if (!targets.length) return;
+  gfxReset(g);
   const ts = (this._map && this._map.tileSize) || 32;
 
   for (const target of targets) {
