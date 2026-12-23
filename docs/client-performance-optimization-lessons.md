@@ -936,6 +936,61 @@ from 23.1 to 14.8 ms. Fences can cross block boundaries. Earlier runs on
 `1d34990c6` ranged from +0.9% under CPU contention to +23.4% with a longer
 GPU queue. Use paired timings and report background load when repeating.
 
+## Three.js-only render worker experiment (local, 9ac97bb9f)
+
+Keep the hybrid renderer. At 4K the replacement completed 7.3% fewer frames per
+second, increased the P99 frame interval by 24% and added code. This result applies
+to retaining our existing display API while replacing its implementation.
+
+The local experiment replaced the entire battlefield worker backend,
+including 2D terrain, trees, fog, effects, text, masks, paths, overlays and 3D models.
+Loaded modules confirmed Three r187 and no Pixi library on the candidate. The baseline
+worker used Pixi 8.19.0 and Three. Both kept the same game presentation code, 30 layers,
+35-degree camera and model resolution. The DOM HUD stayed unchanged.
+
+We removed cross-library WebGL state handoffs, private Pixi hooks and the separate
+world projection helper. The cost was 1,115 lines across five new modules and **802
+net additional client lines**. The prototype had to implement the display tree, batching, drawing, filters
+and resource management behind a Pixi-shaped API. The first pass stalled in buffer
+uploads. Rotating reusable geometry pages recovered much of the lost throughput.
+These results include that optimization.
+
+Six pairs of serial, order-balanced 12-second `fixed-roster-hellhole-stream` runs in
+uncapped Chrome on Apple M5 Pro used full shadows, experimental graphics and
+1920 × 1080 at DPR 2 (3840 × 2160). We sampled nonblocking GPU fences at worker
+frame starts, discarded the first 12 frames and averaged per-run statistics.
+Fence throughput measures completed GPU work. Display refresh and input latency
+require separate measurements.
+
+| Metric | Main | Three only |
+| --- | ---: | ---: |
+| GPU completions/s | 92.57 | 85.84 |
+| Median worker start interval (ms) | 10.52 | 11.33 |
+| P99 worker start interval (ms) | 17.38 | 21.58 |
+| Mean worker render time including submission (ms) | 9.89 | 10.68 |
+| Mean outstanding fences at frame start | 1.06 | 2.46 |
+
+Paired rates in order (main / candidate) were 101.15 / 94.45, 90.51 / 92.22,
+93.22 / 84.66, 91.52 / 77.08, 83.68 / 82.54 and 95.33 / 84.10.
+No failed or superseded presentations. The candidate trailed in five pairs and
+had worse P99 intervals in all six. Run variance limits precision.
+
+Exact parity failed. Across 12 deterministic UHD frames at visual time 1379 ms,
+4.59% of pixels differed, mean absolute RGB channel error was 0.0207 on a 255 scale,
+and 0.00119% of pixels changed by more than 32 in any RGB channel. Ticks were
+131, 150, 170, 177, 235, 398, 438, 557, 576, 752, 829 and 836. A normal AI match
+also rendered. Blur, joins and filtering are approximate. Rare UI states, all
+graphics modes and long-session resource lifetime remain unverified.
+
+The isolated shoreline check needed the current fragment entry point and a
+camera over water. Both backends differ from the historical shader at 4c429b3d2.
+With the current shader, all 12 main vs Three captures matched exactly in RGB
+across 21 million pixels at DPR 1 and 2.
+
+Revisit if the presentation code can emit a smaller set of native draw commands
+and retire display-tree behavior. Count the replacement code and benchmark the
+whole worker with effects enabled before attributing savings to removing a library.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.
