@@ -166,8 +166,15 @@ export function bakeCliffModel(
       }
     }
   }
-  // A continuous stone layer covers the crowns, leaving the broken stone
-  // exposed along the escarpment. Erode the silhouette inside ROCK cells.
+  // Probe the footprint in world space so a chunk boundary never creates a rim.
+  function exposed(x, y) {
+    return (
+      !field.rock(Math.floor(x / tileSize), Math.floor(y / tileSize)) ||
+      field.depthAt(x, y) < -0.04
+    );
+  }
+
+  // Round the back and side corners and expose the underlying mesh there.
   for (let i = 0; i < depth.length; i++) {
     const z = depth[i];
     if (!z) continue;
@@ -190,19 +197,45 @@ export function bakeCliffModel(
     }
     const groundY = y + z * slope;
     const crown = field.peakAt(x, groundY);
+    if (z <= 28 || z <= crown - 12 || field.depthAt(x, groundY) <= 0.075)
+      continue;
+
+    // A small fan follows the silhouette, including diagonal coves. Clipping
+    // the outermost chips keeps tile corners out of the visible cap.
+    const radius = 12 + 3 * Math.sin(x * 0.13 + y * 0.06) + grain * 2;
+    const north = exposed(x, y - radius);
+    const west = exposed(x - radius, y);
+    const east = exposed(x + radius, y);
+    const leftCorner = exposed(x - radius * 0.8, y - radius * 0.8);
+    const rightCorner = exposed(x + radius * 0.8, y - radius * 0.8);
+    const exposure =
+      Number(north) +
+      Number(west) +
+      Number(east) +
+      Number(leftCorner) +
+      Number(rightCorner);
+    const chip = 3 + 2 * Math.sin(x * 0.085 - y * 0.11) + grain * 2;
     if (
-      edge > 0.012 &&
-      z > 28 &&
-      z > crown - 12 &&
-      field.depthAt(x, groundY) > 0.075
+      exposure >= 2 &&
+      (exposed(x, y - chip) ||
+        exposed(x - chip, y) ||
+        exposed(x + chip, y) ||
+        (north &&
+          (west || east) &&
+          exposed(x, y - radius * 0.65) &&
+          (exposed(x - radius * 0.65, y) || exposed(x + radius * 0.65, y))))
     ) {
-      // Keep the face hue while muting contrast on the shaded plateau.
-      const shade = 0.42 + grain * 0.07 + (field.peakAt(x, y) - 52) * 0.006;
-      for (let k = 0; k < 3; k++)
-        pixels[i * 4 + k] = Math.round(stone[k] * shade);
-    } else if (edge <= 0.012 && z > 28 && z > crown - 12) {
-      for (let k = 0; k < 3; k++)
-        pixels[i * 4 + k] = Math.round((105 - k * 13) * (0.87 + grain * 0.28));
+      pixels.fill(0, i * 4, i * 4 + 4);
+      continue;
+    }
+    // Keep the facets of the same projected columns across the plateau.
+    const rim = edge <= 0.012 || exposure >= 2;
+    const shade = 0.345 + grain * 0.05 + (field.peakAt(x, y) - 52) * 0.004;
+    for (let k = 0; k < 3; k++) {
+      const faceColor = pixels[4 * i + k];
+      pixels[4 * i + k] = rim
+        ? faceColor * 0.69 + stone[k] * (0.29 + grain * 0.1)
+        : faceColor * 0.23 + stone[k] * shade;
     }
   }
   return new Uint8Array(pixels.buffer);

@@ -20,6 +20,28 @@ assert.equal(supportsUnifiedGpuShadowPass({...map,sun:null}),false);
 
 import { buildCliffLandform, CLIFF_FIELD_STEP } from "../../client/src/renderer/cliff_field.js";
 
+import { bakeCliffModel } from "../../client/src/renderer/cliff_model.js";
+
+// The far edge of a wide, level cliff should expose brighter stone before
+// the shaded top. Splitting the bake must not add another rim.
+{
+ const shelf = {
+  rock: (_x,y)=>y>=1, depthAt: ()=>.3, peakAt: ()=>52, heightAt: ()=>52,
+ };
+ const bake = (top,height)=>bakeCliffModel(shelf,{directionX:-.7,directionY:-.7,slope:.7},0,top,128,height,2,32);
+ const full=bake(32,96);
+ assert.deepEqual(full,new Uint8Array([...bake(32,48),...bake(80,48)]));
+ let rim=0,cap=0;
+ for(let x=0;x<64;x++){
+  let y=0;
+  while(y<12 && !full[(y*64+x)*4+3])y++;
+  assert(y<12,"back edge stays visible");
+  rim+=full[(y*64+x)*4];
+  cap+=full[(24*64+x)*4];
+ }
+ assert(rim>cap*1.25,"far rim reads against the shaded plateau");
+}
+
 const savedPixi=globalThis.PIXI;
 const live={texture:0,geometry:0,shader:0};
 class Display {
