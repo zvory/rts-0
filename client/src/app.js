@@ -363,7 +363,10 @@ export class App {
     }
     this.applyDevBanner();
     applyBetaBadge(this, dom);
-    if (!this.requiresConnectionOnStart()) return;
+    if (this.requiresConnectionOnStart()) await this.connectOnStart();
+  }
+
+  async connectOnStart() {
     try {
       await this.ensureConnected();
       if (this.labHandoffLaunch) await this.prepareLabHandoff();
@@ -374,7 +377,10 @@ export class App {
       else this.maybeAutoJoinDevWatch();
     } catch (err) {
       this.failMapPreviewStartup(err);
-      this.stressTestRunner?.fail("The Hellhole workload could not be loaded.");
+      if (this.stressTestRunner) {
+        this.stressTestRunner.fail("The Hellhole recording could not be loaded. Refresh to try again.");
+        return;
+      }
       this.showConnectionLost();
     }
   }

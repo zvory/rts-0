@@ -279,8 +279,9 @@ client/assets/effects/disciple-arrow/arrow-source.png
 !client/assets/rigs/rocket-truck-gameplay-v1/neutral-2.png
 !client/assets/rigs/rocket-truck-gameplay-v1/projectile.png
 
-# Local renderer benchmark recordings are not gameplay assets.
-client/assets/snapshot-streams
+# Only the public stress test needs a recording.
+client/assets/snapshot-streams/*
+!client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream
 
 # Approved Observation Post runtime atlas; source/reference art remains excluded.
 !client/assets/rigs/observation-post/atlas.png

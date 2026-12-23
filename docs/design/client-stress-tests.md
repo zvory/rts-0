@@ -8,7 +8,8 @@ This document owns the cross-file contract for the shareable client-only Hellhol
 `/stress-test` automatically launches the checked-in `fixed-roster-hellhole.rtsstream` through
 `SnapshotStreamNet`. It uses the normal snapshot decode, `GameState`, `Match`, Pixi module worker, fog, HUD,
 minimap, and animation-frame paths, but never opens a WebSocket or runs a server simulation.
-The canonical recording starts with 395 projected entities. It uses Player 1's view of the
+The release image must include this recording. Download or decode failures appear in the
+stress-test panel without the server disconnect warning. The canonical recording starts with 395 projected entities. It uses Player 1's view of the
 2v2 battle plus all 120 scattered Tank Traps. The server starts with 480 entities. Each player
 has 77 ground units (2 Workers, 13 Riflemen, 8 Machine Gunners, 8 Panzerfausts, 8 Mortar Teams,
 4 Rocket Trucks, 9 Scout Cars, 16 Tanks and 9 Command Cars). Up to four temporary Scout Planes
