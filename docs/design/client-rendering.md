@@ -130,6 +130,15 @@ adding model detail. Fractional scales can produce alternating block widths.
 The same rule covers isolated effects, shot reveals and 3D buildings using
 the vehicle renderer. Picking and muzzle positions retain world coordinates.
 
+Kriegsia tanks, rocket trucks, command cars and scout cars use per-entity
+springs driven by changes in signed speed and heading. The body pitches
+and rolls above grounded running gear. The tank adds cannon recoil to the
+same hull. Travel in model pixels drives tread or tire rotation in both
+directions. Front wheels steer about their own hubs with a tighter angle
+on the inside wheel. The command car's aerials flex and settle independently.
+These poses only affect presentation. A seek or large position jump resets
+motion history, and repeated draws at one timestamp do not advance it.
+
 Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
 and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
 adjusts the shared Rifleman rig after clip sampling. Idle narrows the stance. Idle
