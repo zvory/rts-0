@@ -19,6 +19,9 @@ import { ModelAtlas, atlasSide } from "../../client/src/renderer/model_atlas.js"
     const axis = new T.Vector3(Math.sin(aim), 0, Math.cos(aim));
     tank.update({ aim });
     const rest = turret.position.clone();
+    tank.update({ aim, shotAge: 0.0325, turretKick: 1 });
+    assert(chassis.position.distanceTo(axis.clone().multiplyScalar(-4.5 * 0.75)) < 1e-9,
+      "chassis covers three quarters of its kick halfway through the 65 ms impulse");
     const pitch = [0, 0.08, 0.28, 0.48, 0.65].map(shotAge => {
       const turretKick = 1 - shotAge / 0.65;
       tank.update({ aim, shotAge, turretKick });

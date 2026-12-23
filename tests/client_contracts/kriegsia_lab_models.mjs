@@ -78,9 +78,12 @@ for (const [kind, weapon] of [
   const rest = pose(-100);
   const first = pose(0);
   if (kind === KIND.TANK) {
-    assert.ok(Math.abs(rest.z - first.z - 3) < 1e-5);
-    assert.ok(pose(180).y > rest.y + 6);
-    assert.ok(pose(900).z < rest.z);
+    assert.ok(Math.abs(rest.z - first.z - 8) < 1e-5, "barrel retracts before the chassis moves");
+    const peak = pose(80);
+    assert.ok(peak.z < first.z - 4, "chassis follows the barrel back");
+    assert.ok(peak.y > rest.y + 3, "suspension lifts the muzzle");
+    assert.ok(pose(280).y < rest.y, "suspension rebounds through neutral");
+    assert.ok(pose(650).distanceTo(rest) < 1e-6, "tank settles at the cannon cycle boundary");
   } else if (kind === KIND.ANTI_TANK_GUN) {
     assert.ok(pose(90).y > rest.y + 3);
     assert.ok(pose(300).z < rest.z - 4.5);
