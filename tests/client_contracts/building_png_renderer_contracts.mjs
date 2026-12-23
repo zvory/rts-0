@@ -510,7 +510,15 @@ try {
   const depotBody = renderer._liveRigPools.buildingRigs.get(nexus.id);
   assert(depotBody.atlas === depotAtlas && nexusBody._destroyed,
     "owner faction changes replace the Nexus with unchanged Kriegsia depot art");
+  const models = [];
+  renderer._experimentalGraphicsEnabled = true;
+  renderer._kjExperiment = { renderBuilding: (_, e) => models.push(!!e.observationPost) };
+  renderer._drawBuilding(nexus, colorByOwner, state);
+  renderer._drawBuilding({ ...nexus, observationPost: true }, colorByOwner, state);
   nexus.factionId = "cultivators";
+  renderer._drawBuilding(nexus, colorByOwner, state);
+  strictAssert.deepEqual(models, [false, true], "only industrial depots route to the direct model");
+  delete renderer._kjExperiment;
   renderer._buildingPngRigAtlasTextures.delete(nexusKey);
   renderer._drawBuilding(nexus, colorByOwner, state);
   assert(typeof renderer._liveRigPools.buildingRigs.get(nexus.id)?.matches === "function",
