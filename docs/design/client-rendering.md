@@ -195,7 +195,18 @@ the shared battlefield framebuffer. Each instance snapshots its own transforms,
 visibility and paint. Procedural models share a scratch rig per kind.
 On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
 
-Each Tank retains its own tread travel, and each Scout or Command Car retains
+Live models use simplified geometry at the same world pixel density. Changes to
+small edge pixels, highlights, and projected shadows are intentional. Infantry
+keeps the authored rig, equipment pivots and animation channels. Small fittings
+use plain boxes and fewer radial segments. The moving rifle bolt and ammunition
+states remain independent. Disciple rigs use lower polygon counts on curved
+plates, clothing and trim. Copies of the same opaque geometry and material
+share an instanced draw while keeping separate poses and shadow records.
+
+Cars use smooth tires without individual tread blocks or hub bolts. Field guns
+retain spokes on the outer faces and inner rims visible during breakup. Each Tank
+shoe uses one pad per side. CPU contact and shader placement use the same pad
+half-depth and the original belt pitch. Each Tank retains its own tread travel, and each Scout or Command Car retains
 its own wheel state. Tanks, both cars, AT guns, mortars and artillery merge
 rigid meshes by material. A vertex joint index selects a transform from the
 unit's row in a per-kind texture. Color, directional depth and terrain shadow shaders reconstruct
@@ -215,7 +226,8 @@ blocks and bolts with smooth tires and reduces the grille, hood vents,
 rack hardware and rocket markings. Cab, rack, steering, launch order and
 wreck motion retain their original dimensions and pivots. World pixel scale
 is unchanged. Scout Planes instance matching boxes, cylinders and spheres
-of the same material. Workers share draws by geometry because their flat paints differ
+with matching roughness and metalness, supplying color per instance.
+Workers share draws by geometry because their flat paints differ
 only in color. Each visible copy keeps its own pose, color and
 destination tile. Identical parts also share a sunlight draw because every
 covered pixel receives the same value. Each part records its own instance
@@ -224,6 +236,12 @@ part order so overlapping silhouettes write the same strengths as before.
 Parts with the same ground coordinates can reuse the two strongest light
 projections within one frame. Each new flash pass recomputes them.
 Other procedural models still use a flat parent-first list of visible parts.
+
+Building rods use fewer sides at small radii. Roof ribs, fittings, chimneys and
+parked vehicles use simpler geometry. Pump jacks and mines combine opaque
+parts only within a common parent and material. Moving parts and separately
+rising construction groups retain their own pivots. Picking and footprint
+placement continue to use the existing building rules.
 
 At load time each infantry rig samples its authored tracks at roughly 480 Hz,
 including separate launcher windup and release poses. The shader interpolates
@@ -240,7 +258,7 @@ Both model renderers light bodies from the effective map sun. The light compensa
 for the model camera's ground foreshortening so shadows align with world projections.
 With detailed shadows enabled, live 3D units project solid mesh parts into
 the terrain shadow mask at every sun angle. The Tiger uses a dedicated
-692-triangle caster for terrain and flash masks. The wheel and
+564-triangle caster for terrain and flash masks. The wheel and
 shoe assemblies use two rounded belts. Hull, turret and barrel casters attach
 to their original joints, retaining suspension and recoil. Small details such as
 the pintle gun, grille slats and wheel hubs are omitted from the mask. Body shading,
