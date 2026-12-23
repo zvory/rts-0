@@ -2466,12 +2466,14 @@ overlay container as smoke clouds, below selection rings and HP bars):
   or local prediction. They disappear when absent from the next authoritative snapshot.
 
 Ground decal rendering (`state_ground_decals.js`, `renderer/decals.js`; durable layer `decals`
-between terrain and trenches, transient corpse layer `corpses` immediately above trenches):
+between terrain and trenches):
 - Decals are checkpointed server state. Snapshots expose a fog-safe, perspective-scoped revision
   plus a bounded repeated tail for immediate ordinary discovery. Reliable range requests repair
   late joins, reconnects, replay seeks, perspective changes, missed revisions, and cache recovery
   without replaying transient events.
-- Infantry deaths stamp translucent player-tinted SVG paint masks. Vehicle and support-weapon
+- Infantry deaths leave deterministic team-colored blood stains. Visible live deaths can also
+  animate from the last unit pose. Historical records restore only the stain, and missing poses
+  never produce a static body sprite. Vehicle and support-weapon
   deaths stamp neutral charcoal hull-shaped scorch masks with smaller, subdued player-colored paint
   fragments. Destroyed buildings stamp neutral charcoal rectangles exactly matching their rendered
   `footW` × `footH` footprint at the map's tile size, with a charcoal core eroded by deterministic
@@ -2630,7 +2632,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   intel remains below authoritative fog. Under-attack notices retain their red ring/white rim and
   flash the affected unit's silhouette white (or the building box) on the existing timed phases.
 
-- Layers (back→front): terrain → ground decals → trench terrain → transient infantry corpses → local visual samples → resource nodes → ground feedback → building shadows → buildings →
+- Layers (back→front): terrain → ground decals → trench terrain → local visual samples → resource nodes → ground feedback → building shadows → buildings →
   building overlays → unit shadows → occupied-trench shadows → occupied-trench lips → selection rings → units → smoke/ability effects →
   health bars → fog overlay → local visual-sample labels → shot-revealed units → damaged actionable-reveal health bars → projectiles, impacts and miss toasts → placement ghost and Lab ruler →
   selection drag-box → (HUD is DOM, not Pixi). Occupied-trench shadows and lips render only when the

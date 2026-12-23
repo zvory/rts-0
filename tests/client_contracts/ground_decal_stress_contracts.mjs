@@ -6,7 +6,6 @@ import { KIND } from "../../client/src/protocol.js";
 import { GroundDecalBuffer } from "../../client/src/state_ground_decals.js";
 import {
   GROUND_DECAL_TEXTURE_WORLD_SCALE,
-  MAX_TRANSIENT_CORPSE_SPRITES,
 } from "../../client/src/renderer/decals.js";
 import { GROUND_DECAL_PNG_ATLAS } from "../../client/src/renderer/decals/atlas.generated.js";
 import { Renderer } from "../../client/src/renderer/index.js";
@@ -136,9 +135,8 @@ class RecordingCanvasContext {
     assert(diagnostics.textureWidth === EXPECTED_DECAL_TEXTURE_SIZE, "126x126 map decal texture width is downsampled to 1008px");
     assert(diagnostics.textureHeight === EXPECTED_DECAL_TEXTURE_SIZE, "126x126 map decal texture height is downsampled to 1008px");
     assert(diagnostics.downsample === GROUND_DECAL_TEXTURE_WORLD_SCALE, "decal diagnostics expose the texture downsample");
-    assert(diagnostics.layerChildCount === 1 &&
-      renderer.layers.corpses.children.length === MAX_TRANSIENT_CORPSE_SPRITES,
-    "stress renderer caps transient corpses on their dedicated layer while retaining one permanent decal surface");
+    assert(diagnostics.layerChildCount === 1,
+    "stress renderer retains one permanent decal surface");
 
     const decalCtx = renderer._groundDecals.ctx;
     assert(canvasContexts.includes(decalCtx), "decal assertions use the decal surface rather than an unrelated terrain atlas");
@@ -149,18 +147,16 @@ class RecordingCanvasContext {
     diagnostics = renderer.groundDecalDiagnostics();
     assert(decalCtx.calls.length === callsAfterStamp, "normal render frames do not redraw old decal pixels");
     assert(diagnostics.textureUpdateCount === 1, "normal render frames do not update the decal texture without new deaths");
-    assert(diagnostics.layerChildCount === 1 &&
-      renderer.layers.corpses.children.length === MAX_TRANSIENT_CORPSE_SPRITES,
-      "normal render frames do not add historical corpse display objects");
+    assert(diagnostics.layerChildCount === 1,
+      "normal render frames do not add per-death display objects");
 
     pendingBatches.push(makeDecalBatch(40000, 9));
     renderer.render(state, { x: 0, y: 0, zoom: 1 }, null, 1);
     diagnostics = renderer.groundDecalDiagnostics();
     assert(diagnostics.totalStamped === STRESS_DECAL_COUNT + 9, "new deaths append to the existing decal texture");
     assert(diagnostics.textureUpdateCount === 2, "texture updates track new-death batches, not historical decal count");
-    assert(diagnostics.layerChildCount === 1 &&
-      renderer.layers.corpses.children.length === MAX_TRANSIENT_CORPSE_SPRITES,
-      "additional deaths evict the oldest transient corpses at the display-object cap");
+    assert(diagnostics.layerChildCount === 1,
+      "additional deaths reuse the permanent decal surface");
 
     const oldSprite = renderer._groundDecals.sprite;
     const replacementBatch = makeDecalBatch(50000, 49);
@@ -224,8 +220,8 @@ class RecordingCanvasContext {
     "the queued durable row hydrates before the replacement becomes visible");
 
     renderer.destroy();
-    assert(renderer.layers.decals.children.length === 0 && renderer.layers.corpses.children.length === 0,
-      "renderer teardown removes permanent decals and transient corpse sprites");
+    assert(renderer.layers.decals.children.length === 0,
+      "renderer teardown removes permanent decals");
     renderer.destroy();
   } finally {
     if (priorDocument === undefined) delete globalThis.document;

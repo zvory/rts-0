@@ -35,15 +35,10 @@ const TANK_SCORCH_SCALE_Y = 1.03;
 const TANK_SCORCH_OPACITY_SCALE = 1.28;
 const TANK_ASH_OPACITY_SCALE = 1.45;
 const TANK_PAINT_OPACITY_SCALE = 1.35;
-const CORPSE_SPRITE_SCALE = 0.32;
-const CORPSE_HOLD_MS = 1800;
-const CORPSE_FADE_MS = 2400;
-export const MAX_TRANSIENT_CORPSE_SPRITES = 256;
 
 export class GroundDecalLayer {
   constructor({
     layer,
-    corpseLayer = layer,
     falls = null,
     pixi = globalThis.PIXI,
     createCanvas = createWorkerSafeCanvas,
@@ -53,7 +48,6 @@ export class GroundDecalLayer {
   } = {}) {
     this.layer = layer;
     this.falls = falls;
-    this.corpseLayer = corpseLayer;
     this.pixi = pixi;
     this.createCanvas = createCanvas;
     this.downsample = downsample;
@@ -69,7 +63,6 @@ export class GroundDecalLayer {
     this.assetLoadError = null;
     this._assetLoadGeneration = 0;
     this._queuedUntilAssets = [];
-    this._tintScratch = null;
     this.tankTreads = new TankTreadLayer({ layer, pixi, createCanvas, recordDiagnostic });
     this.totalStamped = 0;
     this.textureUpdateCount = 0;
@@ -78,9 +71,6 @@ export class GroundDecalLayer {
     this._replacementQueue = null;
     this._replacementExpectedCount = 0;
     this._emptyReplacementComplete = false;
-    this._corpseSprites = [];
-    this._corpseTextures = new Map();
-    this._corpseVisualNowMs = 0;
   }
 
   resetForMap(map) {
@@ -133,7 +123,6 @@ export class GroundDecalLayer {
     this._destroyReplacement();
     const replacement = new GroundDecalLayer({
       layer: this.layer,
-      corpseLayer: this.corpseLayer,
       pixi: this.pixi,
       createCanvas: this.createCanvas,
       downsample: this.downsample,
@@ -149,10 +138,8 @@ export class GroundDecalLayer {
       replacement.assetLoadPromise = null;
       replacement.atlas = this.atlas;
       replacement.assetStatus = GROUND_DECAL_ATLAS_STATUS.READY;
-      replacement._tintScratch = this._tintScratch;
       this.atlas = null;
       this.assetStatus = GROUND_DECAL_ATLAS_STATUS.IDLE;
-      this._tintScratch = null;
     }
     replacement.setVisible(false);
     this._replacement = replacement;
@@ -165,28 +152,7 @@ export class GroundDecalLayer {
 
   setVisible(visible) {
     if (this.sprite) this.sprite.visible = !!visible;
-    for (const record of this._corpseSprites) record.sprite.visible = !!visible;
     this.tankTreads.setVisible(visible);
-  }
-
-  updateInfantryCorpseFades(nowMs = performance.now()) {
-    this._corpseVisualNowMs = nowMs;
-    const survivors = [];
-    for (const record of this._corpseSprites) {
-      const age = Math.max(0, nowMs - record.spawnedAtMs);
-      if (age >= CORPSE_HOLD_MS + CORPSE_FADE_MS) {
-        record.sprite.parent?.removeChild?.(record.sprite);
-        record.sprite.destroy?.();
-        continue;
-      }
-      const fade = age <= CORPSE_HOLD_MS
-        ? 1
-        : 1 - (age - CORPSE_HOLD_MS) / CORPSE_FADE_MS;
-      record.sprite.alpha = record.opacity * fade;
-      survivors.push(record);
-    }
-    this._corpseSprites = survivors;
-    return survivors.length;
   }
 
   completePerspectiveTransition() {
@@ -307,40 +273,23 @@ export class GroundDecalLayer {
     if (!this.ctx || !Array.isArray(decals) || decals.length === 0) return 0;
     this.recordDiagnostic?.("renderer.groundDecals.pending", decals.length);
     let stamped = 0;
-    let rasterStamped = 0;
-    const tintScratch = this.assetStatus === GROUND_DECAL_ATLAS_STATUS.READY
-      ? this._ensureTintScratch()
-      : null;
-    const atlas = this.assetStatus === GROUND_DECAL_ATLAS_STATUS.READY ? this.atlas : null;
     for (const decal of decals) {
       try {
-        const authoredCorpse = decal?.decalClass === DECAL_CLASS_INFANTRY
-          && isAuthoredInfantryCorpseKind(decal.kind);
-        // Durable repair/rebuild batches include historical deaths. Count those records as
-        // consumed without resurrecting their transient presentation.
-        let didStamp;
-        if (decal?.decalClass === DECAL_CLASS_INFANTRY && decal.animateInfantryDeath === true
-            && this.falls?.start(decal)) {
-          didStamp = true;
-        } else if ((authoredCorpse || decal.cultivatorInfantry) && decal.animateInfantryDeath === false) {
-          didStamp = true;
-        } else if (authoredCorpse && atlas) {
-          didStamp = this._stampInfantryCorpse(decal, atlas);
-        } else {
-          didStamp = stampGroundDecal(this.ctx, decal, this.downsample, {
-            atlas: authoredCorpse ? atlas : null,
-            tintScratch,
-          });
-          if (didStamp) rasterStamped += 1;
+        // A fall needs a live pose. The ground mark also survives repairs and replay seeks.
+        if (!stampGroundDecal(this.ctx, decal, this.downsample)) {
+          this.recordDiagnostic?.("renderer.groundDecals.skipped", 1);
+          continue;
         }
-        if (didStamp) stamped += 1;
-        else this.recordDiagnostic?.("renderer.groundDecals.skipped", 1);
+        stamped += 1;
+        if (decal.decalClass === DECAL_CLASS_INFANTRY && decal.animateInfantryDeath === true) {
+          this.falls?.start(decal);
+        }
       } catch (err) {
         this.recordDiagnostic?.("renderer.groundDecals.skipped", 1);
         onError?.("groundDecal", err);
       }
     }
-    if (rasterStamped > 0) {
+    if (stamped > 0) {
       updateTexture(this.texture);
       this.textureUpdateCount += 1;
       this.recordDiagnostic?.("renderer.groundDecals.textureUpdates", 1);
@@ -348,47 +297,6 @@ export class GroundDecalLayer {
     this.totalStamped += stamped;
     if (stamped > 0) this.recordDiagnostic?.("renderer.groundDecals.stamped", stamped);
     return stamped;
-  }
-
-  _stampInfantryCorpse(decal, atlas) {
-    const plan = createGroundDecalStampPlan(decal, { assetCounts: atlasAssetCounts(atlas) });
-    const source = plan && atlas.infantry?.[plan.variantIndex];
-    if (!source || !this.pixi?.Texture || !this.pixi?.Sprite) return false;
-    const textureKey = `${plan.variantIndex}:${plan.color}`;
-    let texture = this._corpseTextures.get(textureKey);
-    if (!texture) {
-      const canvas = createTeamTintedCorpseCanvas(this.createCanvas, source, plan.color);
-      if (!canvas) return false;
-      texture = this.pixi.Texture.from(canvas);
-      this._corpseTextures.set(textureKey, texture);
-    }
-    const sprite = new this.pixi.Sprite(texture);
-    sprite.anchor?.set?.(0.5);
-    sprite.position?.set?.(decal.x + plan.offsetWorldX, decal.y + plan.offsetWorldY);
-    sprite.rotation = plan.rotation;
-    sprite.scale?.set?.(
-      CORPSE_SPRITE_SCALE * plan.scale * plan.flipX,
-      CORPSE_SPRITE_SCALE * plan.scale * plan.flipY,
-    );
-    sprite.alpha = plan.opacity;
-    this.corpseLayer.addChild(sprite);
-    if (this._corpseSprites.length >= MAX_TRANSIENT_CORPSE_SPRITES) {
-      const expired = this._corpseSprites.shift();
-      expired?.sprite.parent?.removeChild?.(expired.sprite);
-      expired?.sprite.destroy?.();
-    }
-    this._corpseSprites.push({ sprite, spawnedAtMs: this._corpseVisualNowMs, opacity: plan.opacity });
-    return true;
-  }
-
-  _ensureTintScratch() {
-    if (this._tintScratch?.ctx) return this._tintScratch;
-    const canvas = this.createCanvas();
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) return null;
-    ctx.imageSmoothingEnabled = false;
-    this._tintScratch = { canvas, ctx };
-    return this._tintScratch;
   }
 
   displayObjectCount() {
@@ -436,20 +344,8 @@ export class GroundDecalLayer {
     this.assetLoadError = null;
     this.assetStatus = GROUND_DECAL_ATLAS_STATUS.IDLE;
     this._queuedUntilAssets = [];
-    for (const record of this._corpseSprites) {
-      record.sprite.parent?.removeChild?.(record.sprite);
-      record.sprite.destroy?.();
-    }
-    this._corpseSprites = [];
-    for (const texture of this._corpseTextures.values()) texture.destroy?.(true);
-    this._corpseTextures.clear();
     this.atlas?.destroy?.();
     this.atlas = null;
-    if (this._tintScratch?.canvas) {
-      this._tintScratch.canvas.width = 0;
-      this._tintScratch.canvas.height = 0;
-    }
-    this._tintScratch = null;
     if (this.sprite) {
       if (this.sprite.parent && typeof this.sprite.parent.removeChild === "function") {
         this.sprite.parent.removeChild(this.sprite);
@@ -492,8 +388,8 @@ export class GroundDecalLayer {
     this._destroySurface();
     for (const key of [
       "canvas", "ctx", "texture", "sprite", "atlas", "assetStatus", "assetLoadPromise",
-      "assetLoadError", "_assetLoadGeneration", "_queuedUntilAssets", "_tintScratch",
-      "_corpseSprites", "_corpseTextures", "_corpseVisualNowMs", "tankTreads", "totalStamped", "textureUpdateCount", "_map",
+      "assetLoadError", "_assetLoadGeneration", "_queuedUntilAssets",
+      "tankTreads", "totalStamped", "textureUpdateCount", "_map",
     ]) {
       this[key] = replacement[key];
     }
@@ -502,10 +398,6 @@ export class GroundDecalLayer {
     replacement.texture = null;
     replacement.sprite = null;
     replacement.atlas = null;
-    replacement._tintScratch = null;
-    replacement._corpseSprites = [];
-    replacement._corpseTextures = new Map();
-    replacement._corpseVisualNowMs = 0;
     replacement.tankTreads = new TankTreadLayer({
       layer: replacement.layer,
       pixi: replacement.pixi,
@@ -513,54 +405,6 @@ export class GroundDecalLayer {
       recordDiagnostic: replacement.recordDiagnostic,
     });
   }
-}
-
-function createTeamTintedCorpseCanvas(createCanvas, source, color) {
-  const canvas = createCanvas();
-  canvas.width = source.width;
-  canvas.height = source.height;
-  const ctx = canvas.getContext("2d", { alpha: true, willReadFrequently: true });
-  if (!ctx) return null;
-  ctx.imageSmoothingEnabled = true;
-  ctx.clearRect(0, 0, source.width, source.height);
-  ctx.drawImage(
-    source.image,
-    source.sourceX,
-    source.sourceY,
-    source.width,
-    source.height,
-    0,
-    0,
-    source.width,
-    source.height,
-  );
-  const pixels = ctx.getImageData(0, 0, source.width, source.height);
-  const targetR = (color >> 16) & 0xff;
-  const targetG = (color >> 8) & 0xff;
-  const targetB = color & 0xff;
-  for (let index = 0; index < pixels.data.length; index += 4) {
-    if (pixels.data[index + 3] === 0) continue;
-    const r = pixels.data[index];
-    const g = pixels.data[index + 1];
-    const b = pixels.data[index + 2];
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const luminance = (r + g + b) / 3;
-    // The generated white-painted costume contains mid-grey antialiasing and folds. Tint those
-    // neutral pixels too so downscaling cannot leave peppered grey gaps inside the team color.
-    // Very dark outlines and colored skin/leather/wood remain untouched.
-    if (luminance < 70 || max - min > 56) continue;
-    const shade = 0.32 + 0.68 * (luminance / 255);
-    pixels.data[index] = Math.round(targetR * shade);
-    pixels.data[index + 1] = Math.round(targetG * shade);
-    pixels.data[index + 2] = Math.round(targetB * shade);
-  }
-  ctx.putImageData(pixels, 0, 0);
-  return canvas;
-}
-
-function isAuthoredInfantryCorpseKind(kind) {
-  return kind === KIND.RIFLEMAN || kind === KIND.PANZERFAUST || kind === KIND.MACHINE_GUNNER;
 }
 
 export function _initGroundDecalsForMap(map) {
@@ -590,7 +434,7 @@ export function stampGroundDecal(
   if (decal?.decalClass === DECAL_CLASS_BUILDING_SCORCH) {
     return stampBuildingScorch(ctx, decal, downsample);
   }
-  if (atlas && stampAuthoredGroundDecal(ctx, decal, atlas, downsample, tintScratch)) return true;
+  if (atlas && decal?.decalClass !== DECAL_CLASS_INFANTRY && stampAuthoredGroundDecal(ctx, decal, atlas, downsample, tintScratch)) return true;
   return stampProceduralGroundDecal(ctx, decal, downsample);
 }
 
@@ -688,23 +532,6 @@ function stampAuthoredGroundDecal(ctx, decal, atlas, downsample, tintScratch) {
 
   if (isBlastDecalClass(plan.decalClass)) {
     return stampAuthoredBlast(ctx, plan, atlas, tintScratch, x, y, downsample);
-  }
-
-  if (plan.decalClass === DECAL_CLASS_INFANTRY) {
-    const mask = atlas.infantry?.[plan.variantIndex];
-    if (!mask) return false;
-    drawTintedMask(ctx, tintScratch, mask, SCORCH_DARK, x, y, downsample, {
-      rotation: plan.rotation,
-      scaleX: plan.scale * plan.flipX * 0.78,
-      scaleY: plan.scale * plan.flipY * 0.78,
-      opacity: plan.shadowOpacity,
-    });
-    return drawTintedMask(ctx, tintScratch, mask, plan.color, x, y, downsample, {
-      rotation: plan.rotation,
-      scaleX: plan.scale * plan.flipX,
-      scaleY: plan.scale * plan.flipY,
-      opacity: plan.opacity,
-    });
   }
 
   const scorch = atlas.vehicleScorch?.[plan.variantIndex];
@@ -892,7 +719,7 @@ function vehicleScorchOpacityScale(kind) {
 
 function stampInfantry(ctx, decal, rng, downsample) {
   const color = normalizeColorNumber(decal.color);
-  const blobs = 3 + (decal.variant % 3);
+  const blobs = 3 + ((decal.variant ?? 0) % 3);
   for (let i = 0; i < blobs; i += 1) {
     const angle = seededAngle(rng);
     const dist = (1.5 + rng() * 7) / downsample;
