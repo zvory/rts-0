@@ -326,6 +326,17 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
   scheduled.shift().callback();
   assert(events.at(-1) === "snapshot:21",
     "a restarted stream begins from the canonical first snapshot");
+  scheduled.length = 0;
+  net.restartFromBeginning({ paused: true });
+  net.primeOpeningFrame();
+  assert(events.slice(-2).join(",") === "start,snapshot:21" && scheduled.length === 0,
+    "a stress retry holds the recording on its first snapshot throughout renderer loading");
+  assertThrows(() => net.primeOpeningFrame(), "the opening frame cannot be applied twice");
+  net.startPrimedPlayback();
+  assert(scheduled.length === 1 && scheduled[0].delay === 1000 / net.header.tickRateHz,
+    "playback starts a new clock with one tick before the second frame");
+  scheduled.shift().callback();
+  assert(events.at(-1) === "snapshot:22", "resume neither repeats nor skips a snapshot");
   net.close();
 }
 
