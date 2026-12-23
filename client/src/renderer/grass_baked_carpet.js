@@ -26,12 +26,14 @@ void main(){
  vec2 field=texture(uWind,p/650.+vec2(-uTime*.025,uTime*.008)).rg;
  // The atlas has fixed roots and eight bending poses. Blend current poses every frame.
  float phase=(dot(p,vec2(.014,.008))-uTime*1.35+field.r*2.)*(8./6.28318530718);
- // Steer the wind toward the outward pose via the shortest arc of the cycle.
+ // Fold mirrored poses onto the same left-to-right range before blending.
+ // Choosing the shortest arc can flip direction abruptly near the blast center.
  if(uBlast.w>0.){
    vec2 d=(p-uBlast.xy)/uBlast.z;
    float push=(1.-smoothstep(.04,1.,dot(d,d)))*uBlast.w;
    float outward=2.*clamp(d.x*5.,-1.,1.);
-   phase+=(mod(outward-phase+4.,8.)-4.)*push;
+   float wind=2.-abs(mod(phase+2.,8.)-4.);
+   phase=mix(wind,outward,push);
  }
  float index=floor(phase);
  vec3 color=mix(pose(p/${SIZE}.,index),pose(p/${SIZE}.,index+1.),fract(phase));
@@ -59,13 +61,13 @@ function habitat(x, y) {
 }
 
 function ground(image) {
-  const base = grassGroundPixels(9).pixels;
+  const { pixels: base, width, height } = grassGroundPixels(9);
   const pixels = image.data;
   const random = randomSource(17);
   for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
     const { moisture, dry } = habitat(x, y);
     const i = 4 * (y * SIZE + x);
-    const j = 4 * ((y % 256) * 256 + x % 256);
+    const j = 4 * ((y % height) * width + x % width);
     const grain = random() - .5;
     const soil = Math.min(1, Math.max(0, (.29 - moisture + grain * .065) * 8));
     const straw = Math.max(0, dry - .5);

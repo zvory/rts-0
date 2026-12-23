@@ -153,6 +153,9 @@ export class GrassLayer {
   }
   update(nowMs) {
     if (this.uniforms) this.uniforms.uniforms.uTime = nowMs / 1000;
+  }
+  // Presentation updates the clock after feedback has selected this frame's flash.
+  resetBlast() {
     if (this.blast) this.blast[3] = 0;
   }
   // Keep the strongest active flash. Cost is bounded even in a large firefight.

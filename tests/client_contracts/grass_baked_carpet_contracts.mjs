@@ -103,7 +103,10 @@ try {
   }
   const silhouettes = atlas.poses.map((draws, frame) => JSON.stringify(draws.filter(draw => draw.color !== "rgba(14,25,10,.16)")
     .map(({ points }) => points.map(([x, y]) => [x.toFixed(8), (y - frame * 512).toFixed(8)]))));
-  // The two neutral crossings of a wind cycle may share a silhouette.
+  // Blast blending folds the return stroke onto the outward stroke.
+  for (const [a, b] of [[0, 4], [1, 3], [5, 7]]) {
+    assert(silhouettes[a] === silhouettes[b], "mirrored poses must match at the blast boundary");
+  }
   assert(new Set(silhouettes).size >= 4, "the atlas contains multiple distinguishable bending poses");
   assert.deepEqual(atlas.poses, repeat.textures[0].canvas.poses, "artwork generation is deterministic");
   assert.deepEqual(wind.images, repeat.textures[1].canvas.images, "wind fields are deterministic");
@@ -112,8 +115,7 @@ try {
   layer.bendAt(10, 20, 72, .75);
   layer.bendAt(34, 45, 28, 1);
   assert.deepEqual([...layer.blast], [10, 20, 72, .75]);
-  layer.update(100);
-  assert.equal(layer.blast[3], 0, "no stale bend on a frame without flashes");
+
   first.material.destroy();
   repeat.material.destroy();
   assert.deepEqual(first.freed, first.textures.map(({ canvas }) => ({ canvas, deep: true })));

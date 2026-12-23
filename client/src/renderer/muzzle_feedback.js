@@ -21,6 +21,7 @@ import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantr
 export function _drawMuzzleFlashes(state, colorByOwner) {
   const g = this._feedbackGfx;
   this._compactImpacts?.resetLights();
+  this._grassLayer?.resetBlast();
   if (!state || typeof state.liveMuzzleFlashes !== "function") return;
   const now = rendererVisualNow(this);
   const shells = this._cannonFlights ??= new Map();
