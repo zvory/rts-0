@@ -4,6 +4,7 @@ import { drawMortarDust, drawMortarFlight } from "../../client/src/renderer/mort
 import { drawRocketExhaust } from "../../client/src/renderer/rocket_truck_flight.js";
 import { drawPanzerfaustProjectile } from "../../client/src/renderer/panzerfaust_feedback.js";
 import { _drawMortarImpacts, _drawArtilleryImpacts } from "../../client/src/renderer/feedback.js";
+import { _drawSmokes } from "../../client/src/renderer/smoke_effect.js";
 
 let releases = 0;
 const P = {
@@ -117,4 +118,55 @@ for (const draw of [_drawMortarImpacts, _drawArtilleryImpacts]) {
 }
 air.destroy();
 assert.equal(releases, 2);
+// Smoke keeps its own layer, including the elevated contours at tilt.
+const smoke = feedbackMesh(P);
+const view = {
+  _smokeGfx: smoke, visualNow: () => 450,
+  world: { x: 0, y: 0, scale: { x: 1 } },
+  app: { renderer: { screen: { width: 640, height: 480 } } },
+};
+const state = { smokes: [
+  { id: 1, x: 230, y: 195, radiusTiles: 2 },
+  { id: 2, x: 275, y: 210, radiusTiles: 3 },
+] };
+for (const tilt of [0, 35, 45]) {
+  view._mapTiltDegrees = tilt;
+  smoke.clear();
+  _drawSmokes.call(view, state);
+  smoke.finish();
+  check(smoke);
+  // Compare the stream to the original Graphics calls in painter order.
+  // The polygon stub above emits a triangle fan for each contour.
+  const { buffer, indexBuffer } = smoke.geometry;
+  const colors = new Uint8Array(buffer.data.buffer);
+  let vertex = 0, index = 0;
+  const graphics = {
+    poly(points) { this.points = points; },
+    fill({ color, alpha }) {
+      const start = vertex;
+      for (let i = 0; i < this.points.length; i += 2, vertex++) {
+        assert.equal(buffer.data[vertex * 3], Math.fround(this.points[i]));
+        assert.equal(buffer.data[vertex * 3 + 1], Math.fround(this.points[i + 1]));
+        const offset = vertex * 12 + 8;
+        assert.deepEqual([...colors.subarray(offset, offset + 4)],
+          [color >> 16, (color >> 8) & 255, color & 255, Math.floor(alpha * 255)]);
+        if (i >= 4) {
+          assert.equal(indexBuffer.data[index++], start);
+          assert.equal(indexBuffer.data[index++], vertex - 1);
+          assert.equal(indexBuffer.data[index++], vertex);
+        }
+      }
+    },
+  };
+  _drawSmokes.call({ ...view, _smokeGfx: graphics }, state);
+  assert.equal(vertex * 3, buffer.size);
+  assert.equal(index, indexBuffer.data.length);
+  assert.equal(index, state.smokes.length * (tilt ? 753 : 315));
+  smoke.clear();
+  _drawSmokes.call(view, { smokes: [] });
+  smoke.finish();
+  assert(!smoke.visible);
+}
+smoke.destroy();
+assert.equal(releases, 4);
 console.log("Combat feedback stream checks passed");

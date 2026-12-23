@@ -125,6 +125,9 @@ function drawProjectedWorld(renderer) {
 }
 
 export function presentBattlefield(renderer) {
+  if (!renderer._mapTiltDegrees || !renderer._worldProjection) {
+    renderer._projectionOrigin?.position.set(0, 0);
+  }
   if (renderer._mapTiltDegrees) {
     if (renderer._worldProjection) return drawProjectedWorld(renderer);
     renderer._mapTiltPresentation ||= new MapTiltPresentation(renderer.app);

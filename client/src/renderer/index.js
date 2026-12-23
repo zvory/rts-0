@@ -222,7 +222,10 @@ export class Renderer {
     // World container — moved/scaled by the camera every frame.
     this.world = new PIXI.Container();
     this.world.sortableChildren = false;
-    this.app.stage.addChild(this.world);
+    // Keep the projection offset outside camera state and screen-space overlays.
+    this._projectionOrigin = new PIXI.Container();
+    this._projectionOrigin.addChild(this.world);
+    this.app.stage.addChild(this._projectionOrigin);
     if (app.renderer.shader) this._worldProjection = installWorldProjection(app);
 
     this.layers = createWorldLayers(PIXI, this.world);
@@ -293,7 +296,7 @@ export class Renderer {
     });
     this._missToastPool = new Map();
     this._vehicleExhaust = new VehicleExhaust(PIXI, this.layers.smokes);
-    this._smokeGfx = new PIXI.Graphics();
+    this._smokeGfx = feedbackMesh(PIXI);
     this.layers.smokes.addChild(this._smokeGfx);
     this._abilityObjectGfx = new PIXI.Graphics();
     this.layers.smokes.addChild(this._abilityObjectGfx);
@@ -821,6 +824,7 @@ export class Renderer {
       this._recordRenderDiagnostic("renderer.graphics.clear.smokes");
       gfxReset(this._smokeGfx.clear());
       this._drawSafely("smokes", () => this._drawSmokes(feedbackView));
+      this._smokeGfx.finish?.();
     });
     time("renderer.fogDraw", () => this._drawSafely("fog", () => this._drawFog(fog)));
     time("renderer.feedbackOverlays", () => {

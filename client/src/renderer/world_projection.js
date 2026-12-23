@@ -44,14 +44,15 @@ void main() {
 export function drawWorld(owner) {
   const { app, world, _worldProjection: camera } = owner;
   const { width, height } = app.renderer.screen;
-  const { x, y } = world;
-  world.position.set(x - width / 2, y - height / 2);
+  // A stationary camera should not mark every descendant transform dirty
+  // twice per frame. A plain parent contributes the same translation before
+  // the world scale. Keep world.x/y usable by offscreen passes and picking.
+  owner._projectionOrigin.position.set(-width / 2, -height / 2);
   world.visible = true;
   if (owner._mapTiltPresentation?.mesh) owner._mapTiltPresentation.mesh.visible = false;
   camera.degrees = owner._mapTiltDegrees;
   try { app.render(); }
   finally {
-    world.position.set(x, y);
     camera.degrees = 0;
   }
 }
