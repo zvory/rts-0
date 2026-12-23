@@ -5,6 +5,7 @@ import { DEFAULT_MAP_SUN } from "../../client/src/config.js";
 
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { build as buildRocketTruck } from "../../client/src/renderer/kj_rocket_launcher.js";
 import { build as buildTank } from "../../client/src/renderer/kj_tank.js";
 import { build as buildCommandCar } from "../../client/src/renderer/kj_command_car.js";
 import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
@@ -113,6 +114,42 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
   mixed.destroy();
   models.destroy();
   assert.equal(scene.children.length, 0);
+}
+{
+  const camera = new T.OrthographicCamera(-80, 80, 80, -80, 0.01, 500);
+  const models = new VehicleBatches(T, new T.Scene(), camera, 320);
+  models.capacity = 64;
+  const model = buildRocketTruck(T);
+  model.root.traverse(node => { if (node.isMesh) node.castShadow = true; });
+  const casters = new Set();
+  const shadow = { layer: { addModelPart(source) { casters.add(source); } } };
+  for (const mixed of [false, true]) {
+    models.reset();
+    const expected = [], actual = Array(models.capacity).fill(0);
+    for (let i = 0; i < models.capacity; i++) {
+      model.update({
+        rocketRackCount: mixed ? i % 19 : 18, wheelTravel: i, aim: i / 8,
+        fire: mixed && i % 2 ? 1 : 0, wreckMs: mixed && i % 3 === 0 ? 400 : undefined,
+      });
+      let count = 0;
+      model.root.traverseVisible(node => { if (node.isMesh) count++; });
+      expected.push(count);
+      const instance = { model };
+      casters.clear();
+      models.push(model.root, "rocket_launcher", instance, false, shadow);
+      assert.ok(instance.modelBounds.every(Number.isFinite));
+      assert.equal(casters.size, count, "flash masks retain a separate identity per visible truck part");
+    }
+    models.prepareBatches();
+    assert.ok(models.batches.size < 80, "repeated truck parts share draws");
+    for (const batch of models.batches.values()) {
+      assert.ok(batch.count <= batch.instanceMatrix.count && batch.count <= batch.instanceColor.count);
+      assert.ok(batch.count <= batch.directSlots.length);
+      for (let row = 0; row < batch.count; row++) actual[batch.directSlots[row]]++;
+    }
+    assert.deepEqual(actual, expected, "each truck receives its own visible parts across a full page");
+  }
+  models.destroy();
 }
 const lighting = createModelLighting(T, new T.Scene());
 const classic = { azimuthDegrees: 315, elevationDegrees: 35 };

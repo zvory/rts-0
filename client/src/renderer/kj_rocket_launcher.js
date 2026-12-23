@@ -5,6 +5,7 @@ import { progress, arc, scorch } from "./kj_car_wreck.js";
 export function build(T, kind) {
   const root = new T.Group();
   const materials = new Map();
+  const shapes = new Map();
   const paint = new T.MeshStandardMaterial({ roughness: 0.68 });
   paint.userData.teamPaint = true;
   const black = 0x17191c,
@@ -36,7 +37,17 @@ export function build(T, kind) {
               metalness: [edge, steel].includes(c) ? 0.35 : 0,
             }),
       );
-    return add(p, new T.Mesh(g, materials.get(c)), x, y, z);
+    const part = add(p, new T.Mesh(g, materials.get(c)), x, y, z);
+    // Box and cylinder parameters fully describe these primitives. Beveled
+    // panels also depend on their outline and baked translations.
+    if (g.type === "BoxGeometry" || g.type === "CylinderGeometry") {
+      const key = JSON.stringify([c === paint ? "paint" : c, g.type, g.parameters]);
+      let shape = shapes.get(key);
+      if (!shape) shapes.set(key, shape = { id: shapes.size, copies: 0 });
+      shape.copies++;
+      part.userData.batchPart = shape;
+    }
+    return part;
   }
   function box(p, c, x, y, z, w, h, d, r = 0) {
     if (!r) return mesh(p, c, new T.BoxGeometry(w, h, d), x, y, z);

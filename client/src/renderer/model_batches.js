@@ -82,12 +82,19 @@ export class ModelBatches {
       if (!mesh.isMesh) continue;
       let batch = item[slot];
       if (!batch) {
-        const key = kind + ":" + item.part + (entrenched ? ":trench" : "");
+        const part = mesh.userData.batchPart;
+        const id = part?.copies > 1 ? "shared" + part.id : item.part;
+        const key = kind + ":" + id + (entrenched ? ":trench" : "");
         batch = this.batches.get(key);
         if (!batch) {
           batch = this.createBatch(mesh, entrenched);
           this.batches.set(key, batch);
           this.scene.add(batch);
+        }
+        // Flash-mask writes depend on part order. Keep one shadow key per
+        // source part and page even when the color pass combines them.
+        if (part?.copies > 1) {
+          item.shadowGeometry = { attributes: batch.geometry.attributes, index: batch.geometry.index };
         }
         item[slot] = batch;
       }
@@ -103,7 +110,7 @@ export class ModelBatches {
         }
         if (this.outline.sampling && batch.support) this.outline.add(batch.support, m);
         const e = m.elements;
-        if (shadow && batch.castShadow) shadow.layer.addModelPart(batch.geometry, e, shadow);
+        if (shadow && batch.castShadow) shadow.layer.addModelPart(item.shadowGeometry ?? batch.geometry, e, shadow);
         const row = batch.count++;
         this.register(batch, row);
         const c = row * 3;
@@ -141,7 +148,8 @@ export class ModelBatches {
     material.onBeforeCompile = mesh.material.onBeforeCompile;
     material.customProgramCacheKey = mesh.material.customProgramCacheKey;
     material.userData.entrenched = entrenched;
-    const capacity = this.capacity * (mesh.isInstancedMesh ? mesh.count : 1);
+    const copies = mesh.isInstancedMesh ? mesh.count : mesh.userData.batchPart?.copies ?? 1;
+    const capacity = this.capacity * copies;
     const batch = new this.T.InstancedMesh(mesh.geometry.clone(), material, capacity);
     batch.setColorAt(0, mesh.material.color); // Allocate Three’s instanceColor buffer once.
     // Exclude transient emissive flashes and transparent effects.
