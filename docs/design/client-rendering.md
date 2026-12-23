@@ -351,12 +351,20 @@ and muzzle points are explicit packed metadata. Only the experimental preference
 these candidate strips; default graphics retain their existing assets.
 With experimental graphics enabled, PNG building bodies use the same upright compensation,
 including every Cultivator atlas (the lotus Nexus, Shop, Portal, Tournament Grounds, Three Dao
-Pavilion and Technique Library), pump jacks and steel mines. Every atlas part retains its
+Pavilion and Technique Library) and the fallback pump jack and steel mine rigs. Every atlas part retains its
 animated pivot, team tint, alpha and authored paint order. Portal silk and its aperture mask
 share the building anchor so the opening stays aligned. Ground shadows, selection/placement
 footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbacks, other unit
 kinds, trees and world labels retain ground-sheet projection. Turning the preference off hides
 the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
+
+In matches, both graphics settings use ground-aligned, orthographic renders of the
+steel, oil, steel mine and pump jack models. Rebuild the shared sheet with
+`node scripts/art/bake-resources.mjs`. Each pose pairs fixed materials and shadow with
+owner paint in adjacent cells. Active pump jacks cycle in 2.4 seconds and steel mines strike
+five times per second. Construction and inactive extractors hold a resting pose. Node size,
+fog dimming, gold rims and mining marks remain independent of the baked art. The older
+building rigs and procedural deposits cover loading or asset failure.
 
 Experimental Kriegsia resource depots use the user-approved slab-free warehouse atlas
 in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
