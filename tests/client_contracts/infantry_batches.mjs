@@ -179,7 +179,7 @@ for (const kind of ["rifleman", "panzerfaust", "machine_gunner"]) {
   sample(0, 100);
   const start = rig.watch.start;
   for (let tick = 1; tick < start; tick++) {
-    assert.equal(sample(tick, 100 + (tick % 8) * 0.2).moving, false);
+    assert.equal(sample(tick, 100 + (tick % 2 ? 2 : -2)).moving, false);
   }
   assert.match(sample(start, 100).pose.clip, /^step/);
   assert.ok(sample(start + 1, 100.01).pose);
@@ -191,6 +191,20 @@ for (const kind of ["rifleman", "panzerfaust", "machine_gunner"]) {
   unit.targetId = null;
   unit.state = "move";
   assert.ok(sample(start + 40, 105.5).moving, "orders still animate immediately");
+}
+
+// Either source can lead while interpolation catches up.
+for (const source of ["render", "snapshot"]) {
+  const unit = { id: 1, kind: "rifleman", state: "idle", x: 0, y: 0 };
+  const motion = new Map();
+  const snapshot = tick => ({ x: source === "snapshot" ? tick : 0, y: 0 });
+  for (let tick = 0; tick <= 4; tick++) {
+    unit.x = source === "render" ? tick : 0;
+    const state = { tick, _prevById: new Map([[1, snapshot(Math.max(0, tick - 1))]]),
+      _curById: new Map([[1, snapshot(tick)]]) };
+    assert.equal(frameStripMovementVisual(unit, state, motion, tick * 33).moving,
+      tick > 3, source + " displacement accumulates beyond the rest radius");
+  }
 }
 
 let totalWait = 0;
