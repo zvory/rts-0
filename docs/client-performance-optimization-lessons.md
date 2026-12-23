@@ -1021,6 +1021,25 @@ vertex/index references per frame across passes. The CPU still calculates live
 transforms and compares them with retained copies. This tests upload avoidance
 and sharing, leaving GPU-side simulation and draw generation untested.
 
+## Rocket Truck instancing
+
+Rocket Trucks now share draws for identical boxes and cylinders with the
+same material. The 368 meshes use at most 69 batches per page. Each copy
+keeps its own matrix, visibility, color and destination tile.
+
+On the expanded Hellhole stream, four 12-second uncapped 4K runs alternated
+candidate (3003070c7), baseline (450b9c364), baseline and candidate. Chrome
+159 on M5 Pro used 1920 × 1080 at DPR 2, experimental graphics and full
+shadows. After discarding the first 12 frames, nonblocking GPU fences
+measured 48.71, 37.90, 38.99 and 48.82 completions/s respectively (+26.8%
+on average). Mean p95 time between worker starts fell from 30.58 to 23.82 ms.
+All 12 deterministic UHD captures matched exactly (seed `rocket-palette`).
+
+An earlier vehicle palette prototype changed a few body pixels. Combining
+terrain casters also changed overlapping impact flashes because each mask
+write replaces the previous opacity. Keep a separate shadow key per source
+part and page until batching preserves that order.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.
