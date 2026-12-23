@@ -181,3 +181,37 @@ fn deploying_shifts_more_of_the_overlap_to_the_same_neighbor() {
         "{mobile} vs {deployed}"
     );
 }
+
+#[test]
+fn enemy_beside_mover_blocks_only_the_passing_nudge() {
+    let map = flat_map(2);
+    let mut entities = EntityStore::new();
+    let (x, y) = map.tile_center(20, 20);
+    let mover = entities.spawn_unit(1, EntityKind::Rifleman, x, y).unwrap();
+    let radius = entities.get(mover).unwrap().radius();
+    let hull = unit_body_with_facing(EntityKind::Tank, x, y, 0.0).unwrap();
+    let tank_x = x + (x - hull.aabb().min_x) + radius - 1.0;
+    let tank = entities.spawn_unit(1, EntityKind::Tank, tank_x, y).unwrap();
+    let tank_start = pos(&entities, tank);
+    entities.get_mut(tank).unwrap().set_facing(0.0);
+    mark_moving(&mut entities, mover, (x + 200.0, y));
+    entities.get_mut(mover).unwrap().set_facing(0.0);
+    // The lower-ID mover would step toward negative Y to pass the tank.
+    let enemy = entities
+        .spawn_unit(2, EntityKind::Rifleman, x, y - 2.0 * radius - 0.5)
+        .unwrap();
+    let occ = Occupancy::build(&map, &entities);
+    let spatial = SpatialIndex::build(&entities, map.width, map.height);
+    assert!(body_overlap_depth(&entities, mover, tank) > COLLISION_EPS_PX);
+    resolve_collisions_with_teams(
+        &mut entities,
+        &spatial,
+        &map,
+        &occ,
+        &crate::game::teams::TeamRelations::from_player_teams([(1, 1), (2, 2)]),
+    );
+    assert!(body_overlap_depth(&entities, mover, tank) <= COLLISION_EPS_PX);
+    assert!(body_overlap_depth(&entities, mover, enemy) <= COLLISION_EPS_PX);
+    assert_eq!(pos(&entities, mover).1, y);
+    assert_eq!(pos(&entities, tank), tank_start);
+}
