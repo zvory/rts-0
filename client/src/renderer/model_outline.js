@@ -19,8 +19,8 @@ export function supportVertices(geometry) {
   return Float32Array.from([...indices].flatMap(i => [position.getX(i), position.getY(i), position.getZ(i)]));
 }
 
-// Accumulate an eight-sided convex outline in the single tile's camera
-// coordinates before atlas packing. No framebuffer reads or per-vertex allocations.
+// Accumulate an eight-sided convex outline in the model camera
+// coordinates before projection. No framebuffer reads or per-vertex allocations.
 export class ModelOutline {
   constructor(T, camera, soilY) {
     this.view = new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -28,7 +28,7 @@ export class ModelOutline {
     this.soilY = soilY;
   }
 
-  // Cache only the last tile-local shape on its owning instance. The atlas
+  // Cache only the last model-local shape on its owning instance. The model
   // camera is fixed. Foot registration, position and scale are sampled anew
   // for every admitted entity, even when the body stays in the same pose.
   begin(instance, entrenched, pose) {
@@ -78,12 +78,12 @@ export function outlineDirection(angle) {
 
 export function recordModelOutline(renderer, entity, instance) {
   if (!renderer._modelOutlines || entity.shotReveal || entity.visionOnly) return;
-  const { container, sprite, strip, modelBounds: bounds } = instance;
+  const { container, modelAnchor, modelSize, modelBounds: bounds } = instance;
   if (!bounds || !(bounds[0] < bounds[1] && bounds[2] < bounds[3])) return;
-  const span = strip.frameWidth * sprite.scale.x * container.scale.x;
+  const span = modelSize * container.scale.x;
   // Click bounds use the uncropped square projection. Keep the actual foot
   // registration so the presented camera can apply its own tilt/depth.
   renderer._modelOutlines.set(entity.id, [
-    container.x, container.y, span, sprite.anchor.x, sprite.anchor.y, ...bounds,
+    container.x, container.y, span, 0.5, modelAnchor, ...bounds,
   ]);
 }

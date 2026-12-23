@@ -5,14 +5,13 @@ import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js
 import { mergeHuman } from "./merge_infantry.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { outlineDirection, recordModelOutline } from "./model_outline.js";
-import { ModelAtlas } from "./model_atlas.js";
-import { modelViewport } from "./lab_model_render.js";
+import { ModelBatches } from "./model_batches.js";
+import { ModelGroups } from "./model_groups.js";
 import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
 import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "./rigs/infantry_visual_scale.js";
 import { equipPanzerfaust } from "./panzerfaust_model.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { GLTFLoader } from "/assets/experiments/rifleman-live-3d/three/loaders/GLTFLoader.js";
-import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
 import { applyWorldYDepth } from "./world_y_depth.js";
 
 import { rigContainerScale } from "./rigs/animation.js";
@@ -21,21 +20,13 @@ import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
 const stanceIndex = { idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
 
 export async function createRifleman3dExperiment(panzerfaust = false) {
-  const pixels = new URL(self.location.href).searchParams.get("modelPixels");
-  const SIZE = modelViewport(384, null, pixels);
   const models = panzerfaust
     ? [await loadModel("rifleman", true)]
     : await Promise.all([loadModel("rifleman"), loadModel("machine-gunner")]);
-  const canvas = new OffscreenCanvas(SIZE, SIZE);
-  const gpu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  gpu.setSize(SIZE, SIZE, false);
-  gpu.outputColorSpace = THREE.SRGBColorSpace;
-  gpu.toneMapping = THREE.ACESFilmicToneMapping;
-  gpu.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
   const lighting = createModelLighting(THREE, scene);
   const span = 384 / 90;
-  const worldScale = INFANTRY_MODEL_WORLD_PX_PER_METER * span / SIZE;
+  const modelSize = INFANTRY_MODEL_WORLD_PX_PER_METER * span;
   const camera = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.01, 30);
   const target = new THREE.Vector3(0, 1.16, 0);
   const elevation = MODEL_CAMERA_ELEVATION;
@@ -46,14 +37,14 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   // Clip and anchor at a single world height so turning never moves the trench cut.
   const soilY = 1.21;
   const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
-  const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE, soilY, mergeGeometries);
+  const groups = new ModelGroups(ModelBatches, THREE, scene, camera, modelSize, soilY, mergeGeometries);
   const instances = new Set();
   configureInfantryMaterials(models[0].resources, soilY);
   if (models[1]) configureInfantryMaterials(models[1].resources, soilY, true);
   const sole = new THREE.Vector3();
   const tip = new THREE.Vector3();
   return {
-    flush: () => atlas.flush(),
+    groups,
     render(renderer, entity, options) {
       lighting.sync(renderer._map?.sun);
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
@@ -130,7 +121,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       // Register the stance to the selection oval, retaining the jog's vertical bounce.
       const base = entrenched ? trenchBase : moving ? groundBase + 0.057
         : anchor.base ?? infantrySoleBase(shoeMatrices, camera, sole);
-      instance.sprite.anchor.set(0.5, base);
+      instance.modelAnchor = base;
       const scale = INFANTRY_MODEL_WORLD_PX_PER_METER * instance.container.scale.x;
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         anchor.x, anchor.y + (groundBase - base) * span * scale, scale, entrenched ? soilY : 0);
@@ -151,41 +142,32 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
           alpha: instance.container.alpha, draw: drawFall,
         };
       }
-      atlas.push(human, entity.kind, instance, entrenched, shadow, pose);
+      groups.push(renderer, human, entity.kind, instance, entrenched, shadow, pose);
       tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld).project(camera);
-      const unit = SIZE * worldScale * instance.container.scale.x;
+      const unit = modelSize * instance.container.scale.x;
       instance.muzzle = { x: anchor.x + (tip.x * unit) / 2, y: anchor.y + ((1 - tip.y) / 2 - base) * unit };
       instance.launchMuzzle = launch || windup ? instance.muzzle : null;
-      instance.sprite.visible = true;
-      updateUprightUnitSprite(renderer, instance);
       recordModelOutline(renderer, entity, instance);
       return instance;
     },
     destroy() {
       for (const instance of [...instances]) instance.destroy();
       for (const model of models) model.destroy();
-      atlas.destroy();
-      gpu.dispose();
-      gpu.forceContextLoss();
+      groups.destroy();
     },
   };
   function drawFall(renderer, instance, pose, age, shadow) {
     const model = models[pose.gunner ? 1 : 0];
     for (const m of model.paint) m.color.setHex(pose.color).multiplyScalar(m.userData.teamPaint);
     drawInfantryPose(THREE, model, pose, age);
-    atlas.push(model.human, pose.kind, instance, false, shadow, undefined, true);
+    groups.push(renderer, model.human, pose.kind, instance, false, shadow, undefined, true);
   }
   function createInstance() {
     const container = new PIXI.Container();
-    const sprite = new PIXI.Sprite();
-    sprite.scale.set(worldScale);
-    // Directional shadow supplied by the game.
-    container.addChild(sprite);
     const instance = {
       rawRifleman3d: true,
       container,
-      sprite,
-      strip: { uprightBillboard: true, frameWidth: SIZE, frameHeight: SIZE },
+      modelSize,
       destroy() {
         if (!instances.delete(instance)) return;
         container.destroy({ children: true });

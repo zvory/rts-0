@@ -844,8 +844,15 @@ assert(
   assert(buffers.mortarShells.length === 0, "tentative aim has no flying shell");
   assert(buffers.liveMortarTargets(1151).length === 0, "canceled aim expires without normal impact grace");
   buffers.applySnapshotEvents([aim], 1200);
-  buffers.addMortarLaunch({ from: 7, fromX: 0, fromY: 240, toX: 320, toY: 240, radiusTiles: 2, delayTicks: 47 }, 1250);
+  const shooter = { facing: Math.PI / 4 };
+  const launch = { e: EVENT.MORTAR_LAUNCH, from: 7, fromX: 0, fromY: 240,
+    toX: 320, toY: 240, radiusTiles: 2, delayTicks: 47 };
+  buffers.applySnapshotEvents([launch], 1250, id => id === launch.from ? shooter : null);
+  shooter.facing = Math.PI;
   assert(buffers.mortarTargets.length === 1 && !buffers.mortarTargets[0].tentative,
     "launch replaces tentative marker with committed impact marker");
   assert(buffers.mortarShells.length === 1, "shell appears only at launch");
+  assert(buffers.liveMortarLaunches(1350)[0]?.facing === Math.PI / 4 &&
+    buffers.mortarShells[0].facing === Math.PI / 4,
+    "dust and shell retain the firing direction when the mortar turns");
 }
