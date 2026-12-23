@@ -1347,9 +1347,10 @@ function nearPoint(call, point, epsilon = 0.001) {
     onGrid(x - current.x) && onGrid(y - current.y) && onGrid(w) && h === texel &&
     Math.hypot(x + w / 2 - current.x, y + h / 2 - current.y) < 8 && y < shadow[2]),
     "shell pixels match the mortar model resolution around the elevated flight point");
-  const dots = groundGfx.calls.filter(call => call[0] === "drawCircle");
-  assert(dots.length > 10 && dots.every((dot, i) => nearPoint(dot, sample((i + 1) / (dots.length + 1)).ground)),
-    "every warning dot follows the ground beneath the shell");
+  assert(!groundGfx.calls.some(call => call[0] === "drawCircle"), "no duplicate trajectory on the ground");
+  const dots = feedbackGfx.calls.filter(call => call[0] === "drawCircle");
+  assert(dots.length > 10 && dots.every((dot, i) => nearPoint(dot, sample((i + 1) / (dots.length + 1)))),
+    "every airborne warning dot follows the projected shell arc");
   for (const facing of [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI / 4, undefined]) {
     const dust = new RecordingGraphics(), shadows = new RecordingGraphics();
     const launch = { x: 101, y: 53, toX: 101, toY: 253, facing, seed: 42 };

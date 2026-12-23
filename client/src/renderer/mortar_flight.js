@@ -108,14 +108,15 @@ export function drawMortarFlight(renderer, shell, t, color, alpha) {
   const g = renderer._feedbackGfx;
   const { sample, speed, heading } = mortarFlight(renderer, shell);
   const ground = renderer._groundFeedbackGfx;
-  gfxReset(ground);
-  gfxFill(ground, color, alpha);
+  gfxReset(g);
+  gfxFill(g, color, alpha);
   const count = Math.min(90, Math.ceil(speed / 10));
   for (let i = 1; i < count; i++) {
-    const dot = sample(i / count).ground;
-    gfxCircle(ground, dot.x, dot.y, 1.55);
+    const dot = sample(i / count);
+    gfxCircle(g, dot.x, dot.y, 1.55);
   }
   const point = sample(t);
+  gfxReset(ground);
   gfxFill(ground, 0x14120e, 0.32 / (1 + point.z / 100));
   gfxEllipse(ground, point.ground.x, point.ground.y, 4.4, 2.2);
   gfxReset(ground);
