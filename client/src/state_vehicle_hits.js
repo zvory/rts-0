@@ -76,7 +76,9 @@ export class VehicleHits {
   blast(impact, entities, previous, tileSize) {
     if (!previous || !impact || !(tileSize > 0)) return;
     for (const e of entities) {
-      if (!visible(e) || !(previous.get(e.id)?.hp > e.hp)) continue;
+      if (!visible(e)) continue;
+      const prior = previous.get(e.id);
+      if (!visible(prior) || prior.kind !== e.kind || !(prior.hp > e.hp)) continue;
       const dx = impact.x - e.x, dy = impact.y - e.y;
       const distance = Math.hypot(dx, dy);
       if (distance > impact.radiusTiles * tileSize) continue;

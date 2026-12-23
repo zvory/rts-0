@@ -144,8 +144,9 @@ export function carriageDamage(T, frame, wheels, arms, radius, trailLength) {
     const coords = new Float32Array(p.count * 2);
     for (let i = 0; i < p.count; i++) {
       if (wheel >= 0) {
-        coords[i*2] = wheel * 6 + p.getZ(i) * .85;
-        coords[i*2+1] = p.getY(i) * .65;
+        // The unit-radius wheel must cover all eleven flank centers (±1.55).
+        coords[i*2] = wheel * 6 + p.getZ(i) * 1.75;
+        coords[i*2+1] = p.getY(i) * 1.2;
       } else if (trail) {
         const rack = part === trail.rack;
         coords[i*2] = 12 + trail.s * .29 + p.getX(i) / (2 * radius);

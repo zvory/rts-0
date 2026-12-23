@@ -31,13 +31,13 @@ function hullContact(shot, target, tileSize) {
 
 // MG endpoints lie on the smaller simulation body. Walk back along the
 // actual scattered ray to the first model face, once when the event arrives.
-function bulletContact(ev, end, entityById) {
+function recordBulletContact(ev, end, entityById, hits, createdAt) {
   if (!end || !ev.to || (ev.weaponKind !== WEAPON_KIND.MACHINE_GUNNER_MG
       && ev.weaponKind !== WEAPON_KIND.SCOUT_CAR_MG && ev.weaponKind !== WEAPON_KIND.TANK_COAX
       && ev.weaponKind !== WEAPON_KIND.RIFLEMAN_RIFLE)) return;
   const target = entityById?.(ev.to);
   const body = modelHull[target?.kind];
-  if (!body || target.shotReveal || target.aboveFogReveal) return;
+  if (!body || target.shotReveal || target.aboveFogReveal || target.visionOnly) return;
   const source = ev.shotOrigin ? null : ev.reveal ?? entityById?.(ev.from);
   const dx = (ev.shotOrigin?.[0] ?? source?.x) - end.x;
   const dy = (ev.shotOrigin?.[1] ?? source?.y) - end.y;
@@ -50,7 +50,15 @@ function bulletContact(ev, end, entityById) {
   if (Math.abs(u) > halfL || Math.abs(v) > halfW) return;
   const t = Math.min(du ? (Math.sign(du) * halfL - u) / du : Infinity,
                      dv ? (Math.sign(dv) * halfW - v) / dv : Infinity);
-  if (t >= 0 && t < 1) return { x: end.x + dx * t, y: end.y + dy * t - CONTACT_LIFT };
+  if (!(t >= 0 && t < 1)) return;
+  // Rifles use simulation ticks between centers. MG tracers travel only
+  // to the visible strike, even when drawn from an animated muzzle.
+  const durationMs = ev.weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE
+    ? Math.max(1, Math.ceil(Math.hypot(dx, dy) * TICK_HZ / 2700)) * 1000 / TICK_HZ
+    : ev.shotOrigin ? Math.hypot(dx * (1 - t), dy * (1 - t) + CONTACT_LIFT) / 2.7 : 0;
+  const contact = { x: end.x + dx * t, y: end.y + dy * t - CONTACT_LIFT, durationMs };
+  hits.add(target, contact, createdAt + durationMs, false);
+  return contact;
 }
 
 export class VisualEffectBuffers {
@@ -196,16 +204,8 @@ export class VisualEffectBuffers {
             }
           }
           const createdAt = now + (ev.shotOrigin ? (burstIndices.get(ev.from) || 0) * 20 : 0);
-          const contact = !missed ? bulletContact(ev, targetPos, entityById) : undefined;
-          if (contact) {
-            const shooter = ev.shotOrigin ? null : ev.reveal ?? entityById(ev.from);
-            const range = Math.hypot((ev.shotOrigin?.[0] ?? shooter?.x) - targetPos.x,
-              (ev.shotOrigin?.[1] ?? shooter?.y) - targetPos.y);
-            const delay = ev.weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE
-              ? Math.max(1, Math.ceil(range * TICK_HZ / 2700)) * 1000 / TICK_HZ
-              : ev.shotOrigin ? range / 2.7 : 0;
-            this.vehicleHits.add(entityById(ev.to), contact, createdAt + delay, false);
-          }
+          const contact = !missed
+            ? recordBulletContact(ev, targetPos, entityById, this.vehicleHits, createdAt) : undefined;
           this.muzzleFlashes.push({
             from: ev.from,
             to: ev.to,

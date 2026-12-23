@@ -50,7 +50,11 @@ assert.equal(rocket.vehicleHits.sample(victim, 500) & 127, 64 + 6, "near side hi
 const bullets = new VisualEffectBuffers();
 bullets.applySnapshotEvents([{ ...attack, weaponKind: WEAPON_KIND.SCOUT_CAR_MG,
   shotOrigin: [275, 100], toPos: [165, 100] }], 0, lookup);
-assert.equal(bullets.vehicleHits.sample(victim, 0), 0);
+const bullet = bullets.muzzleFlashes[0].bulletContact;
+const arrival = Math.hypot(275 - bullet.x, 100 - bullet.y) / 2.7;
+assert.equal(bullet.durationMs, arrival);
+assert.equal(bullets.vehicleHits.sample(victim, arrival - .01), 0);
+assert.equal(bullets.vehicleHits.sample(victim, arrival) & 127, 39, "dent arrives with the sparks");
 assert.equal(bullets.vehicleHits.sample(victim, 60) & 127, 39, "front bullet dent");
 for (let n = 0; n < 80; n++) {
   hits.add(victim, { x: 172, y: 76 + n % 36 }, 200 + n, false);
@@ -71,6 +75,10 @@ const full = new Map([[2, { ...victim, hp: 292 }]]);
 const impact = { x: 140, y: 132, radiusTiles: 2, createdAt: 100 };
 blast.blast(impact, [victim], current, 32);
 assert.equal(blast.sample(victim, 200), 0, "nearby blast without damage");
+for (const flag of ["aboveFogReveal", "shotReveal", "visionOnly"]) {
+  blast.blast(impact, [victim], new Map([[2, { ...full.get(2), [flag]: true }]]), 32);
+  assert.equal(blast.sample(victim, 200), 0, "no blast inferred across " + flag);
+}
 blast.blast(impact, [victim], full, 32);
 assert.equal(blast.sample(victim, 200) & 127, 64 + 6);
 blast.prune(full, current);
@@ -162,6 +170,7 @@ for (const [build, kind] of [[tank, KIND.TANK], [scout, KIND.SCOUT_CAR]]) {
     const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
     const model = build(T, kind, mergeGeometries);
     const faces = new Set();
+    const flanks = [[], []];
     model.root.traverse(node => {
       const uv = node.geometry?.attributes.hullPoint;
       if (!uv) return;
@@ -170,9 +179,16 @@ for (const [build, kind] of [[tank, KIND.TANK], [scout, KIND.SCOUT_CAR]]) {
         assert.ok(Number.isFinite(uv.getX(i)) && Number.isFinite(uv.getY(i)));
         const face = Math.round(uv.getX(i) / 6);
         if (face >= 0 && face < 4) faces.add(face);
+        if (face === 0 || face === 1) flanks[face].push(uv.getX(i) - 6 * face);
       }
     });
     assert.deepEqual(faces, new Set([0,1,2,3]), kind + " four directions");
+    if (!motors.includes(kind)) {
+      for (const strip of flanks) {
+        assert.ok(Math.min(...strip) <= -1.55 && Math.max(...strip) >= 1.55,
+          kind + " wheel spans both outer flank cells");
+      }
+    }
     const pose = params => {
       model.update(params);
       const result = [];
