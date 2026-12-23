@@ -4,10 +4,10 @@ import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
 import {rigContainerScale} from "./rigs/animation.js";
 import {uprightWorldPoint} from "./upright_unit_sprite.js";
 import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
+import { drawRound } from "./panzerfaust_round.js";
 import { gfxNoFill, gfxCircle, gfxPoly, gfxStrokeLine, gfxStrokePaths, gfxFill, gfxStroke } from "./native_graphics.js";
 import {
   clamp01,
-  drawFreeRotatedRect,
   hash2,
   rendererVisualNow,
   smoothstep01,
@@ -120,15 +120,8 @@ export function drawRocketProjectileTrail(g, pose) {
 export function drawPanzerfaustProjectile(g, shot, now) {
   const pose = rocketProjectilePose(shot, now);
   if (pose.expired) return;
-  const { x, y, ux, uy, facing: angle, travelFade } = pose;
   drawRocketProjectileTrail(g, pose);
-  gfxStroke(g, 0, 0x000000, 0);
-  gfxFill(g, 0x19130d, 0.98 * travelFade);
-  drawFreeRotatedRect(g, x, y, 9.5, 3.2, angle);
-  gfxNoFill(g);
-  gfxFill(g, 0xd8d0b0, 0.72 * travelFade);
-  drawFreeRotatedRect(g, x + ux * 3.2, y + uy * 3.2, 3.2, 2.2, angle);
-  gfxNoFill(g);
+  if (pose.travelFade > 0) drawRound(g, pose);
 }
 
 export function _drawPanzerfaustImpacts(state) {
@@ -136,6 +129,7 @@ export function _drawPanzerfaustImpacts(state) {
   if (!state || typeof state.livePanzerfaustImpacts !== "function") return;
   const now = rendererVisualNow(this);
   const impacts = state.livePanzerfaustImpacts(now);
+  if (this._compactImpacts?.updatePanzerfaust(impacts, now)) return;
   if (!impacts.length) return;
 
   for (const impact of impacts) {

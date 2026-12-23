@@ -1,6 +1,6 @@
 import { assert, assertDeepEqual } from "./assertions.mjs";
 import { _drawMortarImpacts, _drawMortarShells } from "../../client/src/renderer/feedback.js";
-import { drawPanzerfaustProjectile } from "../../client/src/renderer/panzerfaust_feedback.js";
+import { _drawPanzerfaustImpacts, drawPanzerfaustProjectile } from "../../client/src/renderer/panzerfaust_feedback.js";
 import { RocketTruckVisuals } from "../../client/src/renderer/rocket_truck_visuals.js";
 import { movementBodyClass } from "../../client/src/input/placement.js";
 import { KIND } from "../../client/src/protocol.js";
@@ -48,6 +48,11 @@ assertDeepEqual(
   [],
   "PNG rockets do not also draw the old rectangle projectile",
 );
+const facets = panzerfaustGfx.calls.filter(([op]) => op === "drawPolygon");
+assert(facets.length > 20 && facets.every(([, points]) => points.every(Number.isFinite)),
+  "Panzerfaust draws a projected mesh in flight");
+const xs = facets.flatMap(([, points]) => points.filter((_, i) => i % 2 === 0));
+assert(Math.min(...xs) < 150 && Math.max(...xs) > 150, "round straddles the sampled flight position");
 assert(pngGfx.calls.length>0,'PNG rockets draw red exhaust');
 assert(sprite.position.y<100,'PNG rocket flight rises above the straight path');
 assert(Number.isFinite(sprite.rotation),'PNG rocket tracks the flight tangent');
@@ -92,6 +97,15 @@ try {
   assert(mortar.burst.texture === rocket.burst.texture, "equal seeds share impact frames");
   assert(mortar.burst.alpha === 0.5 && mortar.glow.alpha === 0.25, "compact burst and glow opacity");
   assert(Math.abs(tank.burst.scaleX / mortar.burst.scaleX - 0.7) < 1e-6, "tank HE follows its smaller radius");
+  _drawPanzerfaustImpacts.call(renderer, { livePanzerfaustImpacts: () => [impact] });
+  const [direct] = visuals.panzerfaustPool;
+  assert(direct.burst.texture === mortar.burst.texture && direct.glow.visible,
+    "Panzerfaust reuses the seeded burst and flash");
+  assert(direct.burst.scaleX / mortar.burst.scaleX === 18 / 64 && direct.glow.scaleX < tank.glow.scaleX,
+    "direct hit uses a smaller burst and glow independent of splash radius");
+  _drawPanzerfaustImpacts.call(renderer, { livePanzerfaustImpacts: () => [] });
+  assert(!direct.glow.visible && !direct.burst.visible && tank.burst.visible,
+    "clearing direct hits leaves concurrent HE sprites alone");
   const initial = mortar.burst.texture;
   visuals.update([impact], fixedNow, 32);
   assert(!mortar.glow.visible && mortar.burst.visible && mortar.burst.texture !== initial, "flash ends before fragments");
@@ -101,7 +115,7 @@ try {
   visuals.update([impact], impact.createdAt + 500, 32);
   assert(!mortar.burst.visible, "500 ms ends the effect");
   visuals.destroy();
-  assert(sheet.destroyed && initial.destroyed && mortar.burst.destroyed, "teardown releases views and sheet");
+  assert(sheet.destroyed && initial.destroyed && mortar.burst.destroyed && direct.burst.destroyed, "teardown releases views and sheet");
 } finally {
   restore();
 }
