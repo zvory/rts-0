@@ -1,3 +1,4 @@
+import { worldYDepth } from "./world_y_depth.js";
 import { UNIT_OCCLUSION_FRAME_BOUNDS } from "./rigs/unit_occlusion_frame_bounds.js";
 import { KIND } from "../protocol.js";
 import { projectRendererWorldPoint } from "./upright_unit_sprite.js";
@@ -65,8 +66,9 @@ export function observationPostsOccludeUnit(renderer, entity, occluders) {
   const corners = presentedUnitCorners(renderer, instance);
   if (!corners) return false;
   const bounds = rectangle(corners);
+  const depth = worldYDepth(entity);
   for (const post of occluders) {
-    if (!(Number(entity.y) < Number(post.entity.y))) continue;
+    if (depth >= worldYDepth(post.entity)) continue;
     if (bounds.right <= post.bounds.left || bounds.left >= post.bounds.right
       || bounds.bottom <= post.bounds.top || bounds.top >= post.bounds.bottom) continue;
     const projected = [
