@@ -195,7 +195,7 @@ export function build(T, kind) {
   core.material.emissive.setHex(0xffefbf);
   flash.visible = false;
   function update({
-    wreckMs, wheelTravel = 0, steer = 0, ridePitch = 0, rideRoll = 0,
+    wreckMs, wheelTravel = 0, curvature = 0, ridePitch = 0, rideRoll = 0,
     aim = 0, fire = 0, color = 0x6d89b8, rocketRackCount,
   }) {
     const ms = wreckMs ?? 0;
@@ -215,7 +215,7 @@ export function build(T, kind) {
       const t = z === -18 ? progress(ms, 540 + 80 * s) : 0;
       w.position.set(s * (7.75 + 18 * t), 4.2 + 12 * arc(t) - 2.3 * t, z - (8 + 6 * s) * t);
       // Use the midpoint of the tandem rear axles as the steering reference.
-      const yaw = z > 0 ? frontWheelYaw(steer, w.position.x, z + 13.3) : 0;
+      const yaw = z > 0 ? frontWheelYaw(curvature, w.position.x, z + 13.3) : 0;
       w.rotation.set(wheelTravel / 4.2 - 6 * t, yaw + s * t, s * half * t, "YZX");
     }
     turn.rotation.y = aim;

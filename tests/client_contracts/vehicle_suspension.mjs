@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { KIND } from "../../client/src/protocol.js";
 import { modelMotion } from "../../client/src/renderer/kj_motion.js";
 import { modelScale } from "../../client/src/renderer/lab_model_render.js";
@@ -45,11 +46,46 @@ for (const kind of [KIND.SCOUT_CAR, KIND.COMMAND_CAR, KIND.ROCKET_LAUNCHER, KIND
     const corner = driver(kind, 30, Math.PI - 0.01)(10, sign * 60, 1.5);
     assert.ok(corner.rideRoll * sign > 0.04);
     assert.ok(corner.wheelTravel * sign > 0);
-    if (kind === KIND.TANK) assert.equal(corner.steer, 0);
-    else assert.ok(corner.steer * sign < -0.4);
+    if (kind === KIND.TANK) assert.equal(corner.curvature, 0);
+    else {
+      // A 40 px turn radius grows slightly with the low-speed steering fade.
+      const radius = -sign * modelScale[kind] * 1.25 / corner.curvature;
+      assert.ok(radius > 40 && radius < 42);
+    }
     assert.equal(corner.whipRoll * sign > 0.1, kind === KIND.COMMAND_CAR);
     const fast = driver(kind, 120)(40, sign * 60, 1.5);
     assert.ok(Math.abs(fast.rideRoll - corner.rideRoll) < 0.005);
+  }
+}
+
+// Both front wheel axes should point at the same turn centre in model pixels,
+// even though each builder uses a different wheelbase and internal scale.
+for (const kind of [KIND.SCOUT_CAR, KIND.COMMAND_CAR, KIND.ROCKET_LAUNCHER]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const model = build(T, kind);
+  for (const radius of [-100, 100]) {
+    model.update({ curvature: 1 / radius, wheelTravel: -7, ridePitch: 0.06, rideRoll: -0.09 });
+    model.root.updateMatrixWorld(true);
+    const hubs = [];
+    model.root.traverse(node => {
+      if (node.rotation.order === "YZX") {
+        hubs.push({ centre: node.getWorldPosition(new T.Vector3()), node });
+      }
+    });
+    const front = hubs.filter(hub => hub.centre.z > 0);
+    const rear = hubs.filter(hub => hub.centre.z < 0);
+    assert.equal(front.length, 2);
+    assert.equal(rear.length, kind === KIND.ROCKET_LAUNCHER ? 4 : 2);
+    const rearZ = rear.reduce((sum, hub) => sum + hub.centre.z, 0) / rear.length;
+    for (const { centre, node } of hubs) {
+      assert.ok(Math.abs(node.rotation.x * centre.y + 7) < 1e-8, "reverse spin matches planted radius");
+      const axis = new T.Vector3(1, 0, 0).transformDirection(node.matrixWorld);
+      if (centre.z < 0) assert.equal(axis.z, 0);
+      else {
+        const wheelbase = centre.z - rearZ;
+        assert.ok(Math.abs(centre.x - wheelbase * axis.x / axis.z - radius) < 1e-8, kind);
+      }
+    }
   }
 }
 

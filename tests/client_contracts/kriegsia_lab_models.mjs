@@ -20,7 +20,6 @@ for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
   const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
   const shared = build(T, kind, mergeGeometries);
   const dedicated = [build(T, kind, mergeGeometries), build(T, kind, mergeGeometries)];
-  const states = [{}, {}];
   function snapshot(model) {
     model.root.updateMatrixWorld(true);
     const parts = [];
@@ -40,7 +39,10 @@ for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
       pose.moveBlend = [0, 1, 0.25, 0.75, 0.5, 0.25, 1, 0][i];
       pose.shotAge = i === 4 ? 0.32 : Infinity;
     }
-    shared.update({ ...pose, wheelsState: states[id] });
+    if (pose.moving) Object.assign(pose, {
+      wheelTravel: i * 2, curvature: -0.01, ridePitch: 0.06, rideRoll: -0.04, whipPitch: 0.2, whipRoll: -0.1,
+    });
+    shared.update(pose);
     dedicated[id].update(pose);
     assert.deepEqual(snapshot(shared), snapshot(dedicated[id]), kind + " isolates each entity's pose");
   }

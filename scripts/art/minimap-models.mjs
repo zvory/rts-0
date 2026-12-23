@@ -101,7 +101,6 @@ async function render(scales, colors) {
         const { build } = await import("/src/renderer/kj_" + kind + ".js");
         const model = build(T, kind, mergeGeometries);
         model.update({
-          wheelsState: {},
           time: 0.1,
           shotAge: Infinity,
           moveBlend: 0,

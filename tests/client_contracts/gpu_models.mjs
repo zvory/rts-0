@@ -74,12 +74,11 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     if (n.isMesh) n.castShadow = n.receiveShadow = !n.material.isMeshBasicMaterial && !n.material.transparent;
   });
   const stage = new T.Group().add(model.root);
-  const moving = {}, parked = {};
   const layer = rigLayer();
   for (let i = 0; i < 24; i++) {
     // Alternate between a rolling tank and a stopped one in the same scratch rig.
-    const wheelsState = i % 2 ? moving : parked;
-    const opts = { wheelsState, time: i * 0.521, moving: wheelsState === moving, shotAge: i % 11 * 0.038,
+    const moving = i % 2 === 1;
+    const opts = { wheelTravel: moving ? (i % 4 === 1 ? i : -i) : 0, time: i * 0.521, moving, shotAge: i % 11 * 0.038,
       aim: i * 0.3, fire: (i % 8) / 7, setupProgress: i % 9 / 8, turretKick: 0.33 };
     stage.rotation.y = i * 0.192;
     const expected = { model }, actual = { model };
@@ -98,7 +97,7 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
       const rig = models.rigs.get(kind);
       const belt = rig.joints.find(j => j.belt);
       const travel = rig.data[i * rig.stride + belt.index * 16 + 3];
-      assert.equal(travel > 0, wheelsState === moving, "tread phase is per tank");
+      assert.equal(travel > 0, moving, "tread phase is per tank");
     }
   }
   const rig = models.rigs.get(kind);
@@ -125,7 +124,7 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   models.reset();
   assert.equal(rig.count, 0);
   for (let i=0;i<129;i++) {
-    model.update({wheelsState:moving,time:i/30,moving:true,gpuTracks:true,
+    model.update({wheelTravel:i,time:i/30,moving:true,gpuTracks:true,
       aim:i * 0.1, turretKick:0.33, shotAge:0.065});
     models.push(stage,kind,{model},false,{layer,x:i,y:10,scale:1,soil:0});
   }

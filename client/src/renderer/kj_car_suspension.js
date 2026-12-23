@@ -30,7 +30,7 @@ export function carWheels(parent, { make, cyl, box, black, tire, steel, edge }) 
 }
 
 export function poseCar(hull, wheels, scale, {
-  ridePitch = 0, rideRoll = 0, steer = 0, wheelTravel = 0, wreckMs = 0, fire = 0,
+  ridePitch = 0, rideRoll = 0, curvature = 0, wheelTravel = 0, wreckMs = 0, fire = 0,
 }) {
   // Ease the last live pose out as the wreck animation takes over.
   const live = Math.max(0, 1 - wreckMs / 180);
@@ -40,7 +40,7 @@ export function poseCar(hull, wheels, scale, {
   hull.position.y += radius;
   const spin = wheelTravel / (scale * radius);
   for (const { part, s, z } of wheels) {
-    const yaw = z === front ? frontWheelYaw(steer, s, front - rear) : 0;
+    const yaw = z === front ? frontWheelYaw(curvature * scale, s, front - rear) : 0;
     part.position.set(s, radius, z);
     part.rotation.set(spin, yaw, 0, "YZX");
   }

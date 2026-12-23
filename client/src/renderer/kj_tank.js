@@ -278,7 +278,6 @@ export function build(T, kind) {
   }
   flash.visible = false;
   const axis = new T.Vector3();
-  const local = {};
   // A single rig feeds many palette rows. Sample from rest even when time
   // jumps backwards or two consecutive rows use different wreck variants.
   let wrecked = false;
@@ -385,8 +384,7 @@ export function build(T, kind) {
   const inverseHull = new T.Quaternion();
   function update({
     time = 0,
-    wheelsState = local,
-    wheelTravel,
+    wheelTravel = 0,
     ridePitch = 0,
     rideRoll = 0,
     gpuTracks = false,
@@ -425,12 +423,7 @@ export function build(T, kind) {
     chassis.position.set(-x * rollback, 0, -z * rollback);
     flash.visible = fire > 0.84;
     flash.scale.setScalar(0.55 + Math.max(0, fire - 0.84) * 4);
-    const dt = Math.max(0, time - (wheelsState.lastTime ?? 0));
-    wheelsState.lastTime = time;
-    wheelsState.travel ??= 0;
-    if (wheelTravel != null) wheelsState.travel = wheelTravel / scale;
-    else if (moving) wheelsState.travel += dt * 4.8;
-    moveTracks(wheelsState.travel, gpuTracks);
+    moveTracks(wheelTravel / scale, gpuTracks);
     // Rotate only the sprung body, leaving both belts and wheels grounded.
     hull.position.y = moving ? 0.016 * Math.sin(time * 25) : 0;
     hull.quaternion.setFromAxisAngle(axis.set(-z, 0, x), tankRockAngle(age));

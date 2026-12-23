@@ -151,7 +151,8 @@ for (const kind of [
       rocketRackCount: 18,
       color: 0x0072b2,
       shotAge: Infinity,
-      wheelsState: {},
+      wheelTravel: -17,
+      curvature: 0.012, ridePitch: 0.05, rideRoll: 0.07, whipPitch: 0.22, whipRoll: 0.18,
     });
     rig.root.updateMatrixWorld(true);
     const values = [];
