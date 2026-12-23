@@ -125,6 +125,8 @@ const start = {
   const hit = state.panzerfaustImpacts[0];
   assert(hit.x === 181 && hit.y > 194 && Math.cos(hit.normal) < -0.99,
     "impact follows visible tank and ejects outward from the near side");
+  assert(Math.abs(hit.backAngle - Math.atan2(-8, -120)) < 1e-6,
+    "spike points back to the launch position, independent of plate orientation");
   assert(!state.panzerfaustShots.length, "moving hit consumes its projectile");
   state.applySnapshot({ tick: 17, entities: [], events: [{ e: EVENT.PANZERFAUST_IMPACT, x: 10, y: 20 }] });
   assert(state.panzerfaustImpacts.at(-1).normal == null, "impact alone reveals no direction");

@@ -48,6 +48,8 @@ assertDeepEqual(
   [],
   "PNG rockets do not also draw the old rectangle projectile",
 );
+assert(panzerfaustGfx.calls.every(([op]) => op === "drawPolygon" || op === "beginFill"),
+  "only the projected mesh is drawn in flight, without a legacy tracer");
 const facets = panzerfaustGfx.calls.filter(([op]) => op === "drawPolygon");
 assert(facets.length > 20 && facets.every(([, points]) => points.every(Number.isFinite)),
   "Panzerfaust draws a projected mesh in flight");
@@ -127,18 +129,18 @@ try {
 }
 
 {
-  const hit = { ...impact, normal: Math.PI, strike: { targetId: 4, angle: 0, facing: 0, dx: -20, dy: 0 } };
-  function strikePolygons(age, target) {
+  function strikePolygons(age, backAngle) {
     const gfx = new RecordingGraphics();
+    const hit = { ...impact, normal: Math.PI, backAngle };
     _drawPanzerfaustImpacts.call({ _feedbackGfx: gfx, visualNow: () => hit.createdAt + age }, {
-      livePanzerfaustImpacts: () => [hit], entityById: () => target,
+      livePanzerfaustImpacts: () => [hit],
     });
     return gfx.calls.filter(([op]) => op === "drawPolygon").map(([, points]) => points);
   }
-  const pulse = strikePolygons(50, { x: 340, y: 246, facing: 0 }).at(-1);
-  assert(pulse[4] > 332 && pulse[5] === 240, "pulse points into armor along incoming path");
-  const scar = strikePolygons(700, { x: 410, y: 260, facing: Math.PI / 2 });
-  assert(scar.length === 2 && scar[0].every((n,i) => Math.abs(n - (i % 2 ? 237 : 410)) < 7),
-    "cooled mark stays on the moving, rotating plate");
-  assert(!strikePolygons(700, null).length, "hidden vehicle leaves no floating mark");
+  for (const angle of [0, Math.PI / 2, Math.PI, -Math.PI / 4]) {
+    const pulse = strikePolygons(50, angle).at(-1);
+    const dx = pulse[4] - impact.x, dy = pulse[5] - impact.y;
+    assert(dx * Math.cos(angle) + dy * Math.sin(angle) > 24, "bright core points toward shooter");
+  }
+  assert(!strikePolygons(180, 0).length, "no residual mark after the spike");
 }

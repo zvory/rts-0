@@ -5,7 +5,7 @@ import {rigContainerScale} from "./rigs/animation.js";
 import {uprightWorldPoint} from "./upright_unit_sprite.js";
 import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
 import { drawRound } from "./panzerfaust_round.js";
-import { gfxNoFill, gfxCircle, gfxPoly, gfxStrokeLine, gfxStrokePaths, gfxFill, gfxStroke } from "./native_graphics.js";
+import { gfxNoFill, gfxCircle, gfxPoly, gfxStrokePaths, gfxFill, gfxStroke } from "./native_graphics.js";
 import {
   clamp01,
   hash2,
@@ -88,41 +88,18 @@ export function _drawPanzerfaustShots(state) {
   }
 }
 
-// Shared flight and trail sampling keeps PNG rockets on the existing projectile animation.
-export function rocketProjectilePose(shot, now) {
-  const duration = Math.max(1, shot.durationMs || 1);
-  const age = now - shot.createdAt;
-  const t = clamp01(age / duration);
+export function drawPanzerfaustProjectile(g, shot, now) {
+  const t = clamp01((now - shot.createdAt) / Math.max(1, shot.durationMs || 1));
+  if (t >= 1) return;
   const dx = shot.toX - shot.fromX;
   const dy = shot.toY - shot.fromY;
   const len = Math.hypot(dx, dy);
-  const facing = len > 0.001 ? Math.atan2(dy, dx) : 0;
-  return {
-    x: shot.fromX + dx * t,
-    y: shot.fromY + dy * t,
-    facing,
-    ux: Math.cos(facing),
-    uy: Math.sin(facing),
-    t,
-    travelFade: 1 - smoothstep01(Math.max(0, t - 0.78) / 0.22),
-    tail: Math.min(34, Math.max(14, len * 0.22)),
-    expired: age > duration + 80,
-  };
-}
-
-export function drawRocketProjectileTrail(g, pose) {
-  const { x, y, ux, uy, tail, travelFade } = pose;
-  gfxStrokeLine(g, x - ux * tail, y - uy * tail, x, y,
-    3.2, 0x1d1812, 0.56 * travelFade);
-  gfxStrokeLine(g, x - ux * tail * 0.72, y - uy * tail * 0.72, x, y,
-    1.7, 0xffd65a, 0.86 * travelFade);
-}
-
-export function drawPanzerfaustProjectile(g, shot, now) {
-  const pose = rocketProjectilePose(shot, now);
-  if (pose.expired) return;
-  drawRocketProjectileTrail(g, pose);
-  if (pose.travelFade > 0) drawRound(g, pose);
+  if (len < 0.001) return;
+  drawRound(g, {
+    x: shot.fromX + dx * t, y: shot.fromY + dy * t,
+    ux: dx / len, uy: dy / len,
+    travelFade: 1 - smoothstep01((t - 0.92) / 0.08),
+  });
 }
 
 export function _drawPanzerfaustImpacts(state) {
@@ -131,14 +108,14 @@ export function _drawPanzerfaustImpacts(state) {
   const now = rendererVisualNow(this);
   const impacts = state.livePanzerfaustImpacts(now);
   for (const impact of impacts) {
-    if (impact.strike) drawArmorStrike(g, impact, state.entityById?.(impact.strike.targetId), now - impact.createdAt);
+    if (Number.isFinite(impact.backAngle)) drawArmorStrike(g, impact, now - impact.createdAt);
   }
   if (this._compactImpacts?.updatePanzerfaust(impacts, now)) return;
   if (!impacts.length) return;
 
   for (const impact of impacts) {
     const age = now - impact.createdAt;
-    if (impact.strike) continue;
+    if (Number.isFinite(impact.backAngle)) continue;
     const t = clamp01(age / 720);
     const flashFade = 1 - smoothstep01(Math.max(0, t - 0.18) / 0.32);
     const dustFade = 1 - smoothstep01(Math.max(0, t - 0.32) / 0.68);
@@ -183,41 +160,25 @@ function drawJaggedRing(g, cx, cy, radius, points, seed, minScale, maxScale, wid
   gfxStrokePaths(g, [path], width, color, alpha);
 }
 
-// The flash belongs to the collision. The cooling spot rides the struck plate.
-function drawArmorStrike(g, hit, target, age) {
-  if (age < 0 || age >= 1250) return;
-  const strike = hit.strike;
-  const visible = target && !target.shotReveal && !target.aboveFogReveal;
-  if (!visible && age > 150) return;
-  const turn = visible ? (target.facing || 0) - strike.facing : 0;
-  const c = Math.cos(turn), s = Math.sin(turn);
-  const x = visible ? target.x + strike.dx * c - strike.dy * s : hit.x;
-  const y = visible ? target.y + strike.dx * s + strike.dy * c - 6 : hit.y;
-  const u = Math.cos(strike.angle + turn), v = Math.sin(strike.angle + turn);
-  const fade = 1 - smoothstep01(clamp01((age - 800) / 450));
-  const heat = 1 - clamp01(age / 650);
+// A short flash back along the shot line, independent of the hull normal.
+function drawArmorStrike(g, { x, y, backAngle }, age) {
+  if (age < 0 || age >= 180) return;
+  const u = Math.cos(backAngle), v = Math.sin(backAngle);
+  const fade = 1 - smoothstep01((age - 55) / 125);
+  const reach = (17 + 16 * smoothstep01(age / 40)) * (0.45 + 0.55 * fade);
   gfxStroke(g, 0);
-  function spot(offset, radius, color, alpha) {
-    gfxFill(g, color, alpha);
-    drawJaggedBlob(g, x + u * offset, y + v * offset, radius, 13, hit.seed, 0.76, 1.1);
+  function spike(length, width, color, alpha) {
+    const w = width * Math.sqrt(fade);
+    gfxFill(g, color, alpha * fade);
+    gfxPoly(g, [
+      x - 5 * u, y - 5 * v,
+      x + 3 * u - w * v, y + 3 * v + w * u,
+      x + length * u, y + length * v,
+      x + 3 * u + w * v, y + 3 * v - w * u,
+    ]);
   }
-  spot(3, 5.7, 0x311c18, 0.62 * fade);
-  spot(3, 3.9, 0x130f11, fade);
-  if (heat > 0) {
-    spot(3, 3.6, 0xff4b10, heat);
-    spot(3, 2.7 * heat, 0xffcb47, heat);
-    spot(3, 1.7 + 0.9 * (1 - heat), 0x271413, 1 - heat ** 3);
-  }
-  // A very short tapered pulse along the incoming trajectory.
-  if (age < 150) {
-    const t = age / 150;
-    const reach = 6 + 10 * Math.sin(Math.PI * Math.min(1, t * 1.6));
-    for (const [width, color] of [[3.5, 0xff881c], [1.6, 0xfffee4]]) {
-      const w = width * (1 - t);
-      gfxFill(g, color, 1 - t * t);
-      gfxPoly(g, [x - u * 4, y - v * 4, x - v * w, y + u * w,
-        x + u * reach, y + v * reach, x + v * w, y - u * w]);
-    }
-  }
+  spike(reach * 1.08, 5, 0xff9c12, 0.65);
+  spike(reach, 3.6, 0xffed20, 1);
+  spike(reach * 0.78, 1.65, 0xffffdb, 1);
   gfxNoFill(g);
 }
