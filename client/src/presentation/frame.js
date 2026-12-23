@@ -397,6 +397,7 @@ function entityRecord(
     y,
     owner,
     relationship: relationshipForOwner(owner, context),
+    teamId: context.teams[owner] || 0,
     teamColor: context.colors[owner] || "#9aa0a8",
     factionId: context.factions[owner] || null,
     selected: !!selected,

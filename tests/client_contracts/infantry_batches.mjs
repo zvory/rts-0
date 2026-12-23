@@ -182,3 +182,31 @@ assert.equal(observe(152), null);
 assert.deepEqual(observe(rig.watch.start), { clip: "mountedSmoke", t: 0, yaw: 0 });
 gunner.targetId = 12;
 assert.equal(observe(rig.watch.start + 150), null);
+
+// Enemy contact interrupts an active drag on the very same frame, before
+// target acquisition. Neither allied troops nor below-fog intel count.
+for (const kind of ["rifleman", "machine_gunner", "panzerfaust"]) {
+  const unit = { id: 211, kind, owner: 1, teamId: 4, hp: 45, state: "idle", x: 15 * 32, y: 32 };
+  if (kind === "machine_gunner") unit.setupState = "deployed";
+  const map = { tileSize: 32, width: 40, elevation: new Uint8Array(80) };
+  const contact = { ...unit, id: 321, owner: 2, teamId: 2, x: 26 * 32 };
+  const current = {};
+  const view = (tick, ...contacts) => watchPose(current, unit, { tick, units: [unit, ...contacts], map }, true, 0);
+  view(120);
+  const drag = current.watch.start + 100;
+  assert.ok(view(drag, { ...contact, teamId: 4 }, { ...contact, owner: 0 },
+    { ...contact, visionOnly: true }, { ...contact, shotReveal: true },
+    { ...contact, aboveFogReveal: true }, { ...contact, x: 27 * 32 }));
+  assert.equal(view(drag, contact), null);
+  assert.equal(current.watch, null);
+  assert.equal(view(drag + 1), null);
+  assert.ok(current.watch.start >= drag + 1801);
+  map.elevation[55] = 2;
+  assert.equal(view(current.watch.start + 100, { ...contact, x: 27 * 32 }), null);
+  assert.equal(current.watch, null);
+  view(drag + 2);
+  const next = current.watch.start + 100;
+  assert.ok(view(next));
+  unit.hp--;
+  assert.equal(view(next + 1), null);
+}

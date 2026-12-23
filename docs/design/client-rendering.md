@@ -155,7 +155,12 @@ Equipment extending above the helmet does not affect body size.
 Standing infantry in the default 3D view wait 1,800 observed idle ticks before
 becoming eligible for a seven-second scan or a one-minute smoke break. Each eligible
 wait is exponentially distributed with a mean of 1,800 ticks. Movement,
-targets, weapon handling and trench occupancy interrupt the gesture. Turns
+targets, damage, weapon handling and trench occupancy interrupt the gesture.
+A visible hostile unit or building center within the soldier’s tile sight
+radius (including elevation) immediately cancels the gesture and resets the
+idle timer. The worker compares roster-derived team IDs, including when
+spectating, and ignores intel and shot reveals. This uses recipient visibility,
+so a teammate spotting an enemy behind nearby cover can also interrupt rest. Turns
 favor looking away from nearby visible infantry of the same owner. Each
 30° pivot takes 14 ticks. The hips lead while the boots stay low and
 alternate support. The gesture starts after the outward turn and ends before

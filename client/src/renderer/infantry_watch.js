@@ -1,4 +1,5 @@
-import { KIND, SETUP, STATE } from "../protocol.js";
+import { STATS } from "../config.js";
+import { KIND, SETUP, STATE, isUnit, isBuilding } from "../protocol.js";
 import { unitAnimationSeed } from "./rigs/unit_animation_timing.js";
 
 export const strideTicks = 14;
@@ -23,6 +24,59 @@ function schedule(unit, tick, sequence) {
   };
 }
 
+// Only index contacts admitted by fog. Team vision can include a contact
+// behind local cover, so err on the side of staying alert within sight range.
+const cellTiles = 16;
+const sideOf = entity => entity.teamId > 0 ? entity.teamId : -entity.owner;
+
+function visibleContacts(units, tileSize, columns) {
+  const teams = new Map();
+  for (const other of units) {
+    if (!(other.owner > 0 && other.hp > 0) || other.visionOnly || other.shotReveal || other.aboveFogReveal
+        || (!isUnit(other.kind) && !isBuilding(other.kind))) continue;
+    const side = sideOf(other);
+    let cells = teams.get(side);
+    if (!cells) teams.set(side, cells = new Map());
+    const x = Math.floor(other.x / tileSize), y = Math.floor(other.y / tileSize);
+    const key = Math.floor(y / cellTiles) * columns + Math.floor(x / cellTiles);
+    let cell = cells.get(key);
+    if (!cell) cells.set(key, cell = []);
+    cell.push(x, y);
+  }
+  return teams;
+}
+
+function enemyInSight(unit, frame) {
+  const map = frame.map;
+  if (!(map?.tileSize > 0 && map.width > 0)) return false;
+  const columns = Math.ceil(map.width / cellTiles);
+  // Build at most once per presented frame, only if infantry are idle.
+  const teams = frame.contacts ??= visibleContacts(frame.units, map.tileSize, columns);
+  const own = sideOf(unit);
+  if (teams.size === 1 && teams.has(own)) return false;
+  const x = Math.floor(unit.x / map.tileSize), y = Math.floor(unit.y / map.tileSize);
+  const height = map.elevation?.[y * map.width + x] ?? 0;
+  const radius = STATS[unit.kind].sight + Math.min(4, Math.floor(height / 2));
+  const left = Math.max(0, Math.floor((x - radius) / cellTiles));
+  const right = Math.min(columns - 1, Math.floor((x + radius) / cellTiles));
+  const top = Math.max(0, Math.floor((y - radius) / cellTiles));
+  const bottom = Math.floor((y + radius) / cellTiles);
+  for (const [side, cells] of teams) {
+    if (side === own) continue;
+    for (let row = top; row <= bottom; row++) {
+      for (let col = left; col <= right; col++) {
+        const cell = cells.get(row * columns + col);
+        if (!cell) continue;
+        for (let i = 0; i < cell.length; i += 2) {
+          const dx = cell[i] - x, dy = cell[i + 1] - y;
+          if (dx * dx + dy * dy <= radius * radius) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 // Use only visible squadmates. Weight the closest ones most heavily.
 function outward(unit, units, facing, side) {
   let x = 0, y = 0;
@@ -42,7 +96,9 @@ function outward(unit, units, facing, side) {
 
 export function watchPose(instance, unit, frame, idle, facing) {
   const tick = frame?.tick;
-  if (!idle || unit.state !== STATE.IDLE || unit.targetId != null || !Number.isFinite(tick)) {
+  if (!idle || unit.state !== STATE.IDLE || unit.targetId != null || !Number.isFinite(tick)
+      || unit.visionOnly || unit.shotReveal || unit.aboveFogReveal
+      || unit.hp < instance.watch?.hp || enemyInSight(unit, frame)) {
     instance.watch = null;
     return null;
   }
@@ -51,6 +107,7 @@ export function watchPose(instance, unit, frame, idle, facing) {
   }
   const w = instance.watch;
   w.last = tick;
+  w.hp = unit.hp;
   if (tick < w.start) return null;
   // Automatic setup happens during the initial quiet minute. A deployed
   // operator can look around but must keep the weapon on its bearing.
