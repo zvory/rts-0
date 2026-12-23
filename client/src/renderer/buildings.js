@@ -96,7 +96,9 @@ export function _drawBuilding(e, colorByOwner, state) {
   const bodyAlpha = underConstruction ? 0.45 : 1;
   const y0 = e.y - h / 2;
   const extractor = e.kind === KIND.STEEL_MINE || e.kind === KIND.PUMP_JACK;
-  if (extractor && this._resourceModels?.sheet) {
+  if (extractor && !underConstruction && this._experimentalGraphicsEnabled && this._kjExperiment) {
+    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
+  } else if (extractor && this._resourceModels?.sheet) {
     this._resourceModels.extractor(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this), underConstruction);
   } else {
     drawBuildingBody.call(this, e, colorByOwner, state, ts, w, h, underConstruction, bodyAlpha);

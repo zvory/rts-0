@@ -1,3 +1,4 @@
+import { steelMine, pumpJack } from "../../client/src/renderer/extractor_models.js";
 import { loadPngRigAtlasTexture } from "../../client/src/renderer/rigs/png_routing.js";
 import { build as trainingCentre } from "../../client/src/renderer/training_centre_model.js";
 import { build as depot } from "../../client/src/renderer/resource_depot_model.js";
@@ -646,6 +647,28 @@ try {
     strictAssert.deepEqual(snapshot({ prodProgress: 0.5, prodWaiting: true }), rest);
     strictAssert.deepEqual(snapshot({ prodProgress: 1 }), rest);
     strictAssert.deepEqual(snapshot({}), rest);
+  }
+  for (const build of [steelMine, pumpJack]) {
+    const model = build(THREE);
+    function sample(time, extractorActive, color = 0x207bc1) {
+      model.update(time, color, { id: 7, extractorActive });
+      model.root.updateMatrixWorld();
+      const parts = [];
+      model.root.traverseVisible(part => {
+        if (!part.isMesh) return;
+        const matrix = part.matrixWorld.toArray();
+        strictAssert.ok(matrix.every(Number.isFinite));
+        parts.push([part.material.color.getHex(), ...matrix]);
+      });
+      return parts;
+    }
+    const idle = sample(0, false);
+    const running = sample(0.1, true);
+    strictAssert.ok(running.some(([color]) => color === 0x207bc1));
+    strictAssert.notDeepEqual(sample(0.4, true), running);
+    strictAssert.notDeepEqual(sample(0.1, true, 0xffcc00), running);
+    strictAssert.deepEqual(sample(1, false), idle);
+    strictAssert.deepEqual(sample(0.1, true), running);
   }
   const rig = engineeringComplex(THREE);
   function pose(time, entity) {

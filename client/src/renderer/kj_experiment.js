@@ -35,7 +35,10 @@ import { build as barracks } from "./barracks_model.js";
 import { build as trainingCentre } from "./training_centre_model.js";
 import { factory, steelworks } from "./works_model.js";
 import { build as engineeringComplex } from "./engineering_complex_model.js";
+import { steelMine, pumpJack } from "./extractor_models.js";
 const buildingBuilders = {
+  [KIND.STEEL_MINE]: steelMine,
+  [KIND.PUMP_JACK]: pumpJack,
   [KIND.ENGINEERING_COMPLEX]: engineeringComplex,
   [KIND.FACTORY]: factory,
   [KIND.STEELWORKS]: steelworks,
