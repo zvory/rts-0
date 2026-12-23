@@ -25,7 +25,7 @@ mod spatial;
 use spatial::{EntrenchmentEntityIndex, EntrenchmentIndexes, TrenchSpatialIndex};
 
 const STATIONARY_EPS_PX: f32 = 0.05;
-const SLOT_EXTRA_RADIUS_PX: f32 = config::TILE_SIZE as f32;
+// A new occupant gains one tile of range, covering even a full step away from its target.
 const SLOT_MAX_CORRECTION_PX: f32 = config::TILE_SIZE as f32;
 
 type OccupiedTrenchCounts = BTreeMap<u32, usize>;
@@ -34,12 +34,6 @@ type OccupiedTrenchCounts = BTreeMap<u32, usize>;
 struct OccupationCandidate {
     trench_id: u32,
     slot: Option<(f32, f32)>,
-}
-
-#[derive(Clone, Copy)]
-struct RankedOccupationCandidate {
-    dist_sq: f32,
-    candidate: OccupationCandidate,
 }
 
 pub(crate) fn entrenchment_system(
@@ -210,48 +204,30 @@ fn best_occupation_candidate(
     occupied_trench_counts: &OccupiedTrenchCounts,
     entity: &Entity,
 ) -> Option<OccupationCandidate> {
-    let mut best: Option<RankedOccupationCandidate> = None;
-    for trench in indexes.trenches.occupation_candidates(entity) {
-        if trench_occupied_by_other(occupied_trench_counts, entity, trench.id) {
-            continue;
-        }
-        let Some(dist_sq) = occupation_search_distance_sq(trench, entity) else {
-            continue;
-        };
-        let Some(slot) = slot_candidate(map, entities, occ, &indexes.entities, entity, trench)
-        else {
-            continue;
-        };
-        if best
-            .map(|best| {
-                dist_sq > best.dist_sq
-                    || ((dist_sq - best.dist_sq).abs() <= f32::EPSILON
-                        && trench.id > best.candidate.trench_id)
-            })
-            .unwrap_or(false)
-        {
-            continue;
-        }
-        best = Some(RankedOccupationCandidate {
-            dist_sq,
-            candidate: OccupationCandidate {
-                trench_id: trench.id,
-                slot,
-            },
-        });
-    }
-    best.map(|best| best.candidate)
-}
-
-fn occupation_search_distance_sq(trench: Trench, entity: &Entity) -> Option<f32> {
-    let dx = entity.pos_x() - trench.x.to_world();
-    let dy = entity.pos_y() - trench.y.to_world();
-    let dist_sq = dx * dx + dy * dy;
-    if !dist_sq.is_finite() {
-        return None;
-    }
-    let radius = trench_radius_px(trench) + SLOT_EXTRA_RADIUS_PX;
-    (dist_sq <= radius * radius).then_some(dist_sq)
+    let position = (
+        Coord::from_world(entity.pos_x()),
+        Coord::from_world(entity.pos_y()),
+    );
+    let max_dist_sq = i128::from(Coord::from_world(SLOT_MAX_CORRECTION_PX).raw()).pow(2);
+    indexes
+        .trenches
+        .occupation_candidates(entity)
+        .filter(|trench| !trench_occupied_by_other(occupied_trench_counts, entity, trench.id))
+        .filter_map(|trench| {
+            let dist_sq = Coord::distance_squared(position, (trench.x, trench.y));
+            let center = (trench.x.to_world(), trench.y.to_world());
+            if dist_sq > max_dist_sq
+                || !slot_position_legal(map, entities, occ, &indexes.entities, entity, center)
+            {
+                return None;
+            }
+            Some((dist_sq, trench.id, center))
+        })
+        .min_by_key(|&(dist_sq, id, _)| (dist_sq, id))
+        .map(|(dist_sq, trench_id, center)| OccupationCandidate {
+            trench_id,
+            slot: (dist_sq > 0).then_some(center),
+        })
 }
 
 fn standing_in_trench(trenches: &TrenchSpatialIndex, x: f32, y: f32) -> bool {
@@ -260,109 +236,15 @@ fn standing_in_trench(trenches: &TrenchSpatialIndex, x: f32, y: f32) -> bool {
         .any(|trench| trench.contains_point(x, y))
 }
 
-fn slot_candidate(
-    map: &Map,
-    entities: &EntityStore,
-    occ: &Occupancy<'_>,
-    entity_index: &EntrenchmentEntityIndex,
-    entity: &Entity,
-    trench: Trench,
-) -> Option<Option<(f32, f32)>> {
-    if trench.contains_point(entity.pos_x(), entity.pos_y())
-        && slot_position_legal(
-            map,
-            entities,
-            occ,
-            entity_index,
-            entity,
-            trench,
-            (entity.pos_x(), entity.pos_y()),
-        )
-    {
-        return Some(None);
-    }
-
-    slot_positions(entity, trench)
-        .into_iter()
-        .filter(|candidate| {
-            distance((entity.pos_x(), entity.pos_y()), *candidate) <= SLOT_MAX_CORRECTION_PX
-        })
-        .filter(|candidate| {
-            slot_position_legal(map, entities, occ, entity_index, entity, trench, *candidate)
-        })
-        .min_by(|a, b| {
-            distance_sq((entity.pos_x(), entity.pos_y()), *a)
-                .total_cmp(&distance_sq((entity.pos_x(), entity.pos_y()), *b))
-                .then_with(|| a.0.total_cmp(&b.0))
-                .then_with(|| a.1.total_cmp(&b.1))
-        })
-        .map(Some)
-}
-
-fn slot_positions(entity: &Entity, trench: Trench) -> Vec<(f32, f32)> {
-    let mut candidates = Vec::new();
-    let from_center = (
-        entity.pos_x() - trench.x.to_world(),
-        entity.pos_y() - trench.y.to_world(),
-    );
-    let dist = (from_center.0 * from_center.0 + from_center.1 * from_center.1).det_sqrt();
-    if dist.is_finite() && dist > 0.001 {
-        let target_dist = trench_radius_px(trench) * 0.55;
-        let step = (dist - target_dist).clamp(0.0, SLOT_MAX_CORRECTION_PX);
-        candidates.push((
-            entity.pos_x() - from_center.0 / dist * step,
-            entity.pos_y() - from_center.1 / dist * step,
-        ));
-    }
-
-    candidates.push((trench.x.to_world(), trench.y.to_world()));
-    let base_angle = if dist.is_finite() && dist > 0.001 {
-        from_center.1.det_atan2(from_center.0)
-    } else {
-        (entity.id as f32 * 0.618_034).rem_euclid(std::f32::consts::TAU)
-    };
-    for radius in [
-        trench_radius_px(trench) * 0.45,
-        trench_radius_px(trench) * 0.75,
-        trench_radius_px(trench) * 0.85,
-    ] {
-        for offset in [
-            0.0,
-            std::f32::consts::FRAC_PI_4,
-            -std::f32::consts::FRAC_PI_4,
-            std::f32::consts::FRAC_PI_2,
-            -std::f32::consts::FRAC_PI_2,
-            std::f32::consts::PI,
-        ] {
-            let angle = base_angle + offset;
-            candidates.push((
-                trench.x.to_world() + angle.det_cos() * radius,
-                trench.y.to_world() + angle.det_sin() * radius,
-            ));
-        }
-    }
-    // Legality, ranking, and the spatial index must see the center that set_position stores.
-    candidates
-        .into_iter()
-        .filter_map(|(x, y)| {
-            Some((
-                Coord::try_from_world(x)?.to_world(),
-                Coord::try_from_world(y)?.to_world(),
-            ))
-        })
-        .collect()
-}
-
 fn slot_position_legal(
     map: &Map,
     entities: &EntityStore,
     occ: &Occupancy<'_>,
     entity_index: &EntrenchmentEntityIndex,
     entity: &Entity,
-    trench: Trench,
     candidate: (f32, f32),
 ) -> bool {
-    if !trench.contains_point(candidate.0, candidate.1) {
+    if !map.world_point_allows_entrenchment(candidate.0, candidate.1) {
         return false;
     }
     if !standability::unit_static_standable_with_facing(

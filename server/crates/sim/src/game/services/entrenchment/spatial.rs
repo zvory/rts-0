@@ -2,7 +2,7 @@
 
 use super::{
     building_rect_for_entity, config, trench_radius_px, unit_body_for_entity, Entity, EntityStore,
-    Map, Trench, TrenchStore, UnitBody, SLOT_EXTRA_RADIUS_PX,
+    Map, Trench, TrenchStore, UnitBody, SLOT_MAX_CORRECTION_PX,
 };
 
 /// A per-tick grid of trench centers. Its exact distance checks preserve the authoritative
@@ -12,7 +12,6 @@ pub(super) struct TrenchSpatialIndex {
     height: u32,
     cells: Vec<Vec<Trench>>,
     max_radius_px: f32,
-    max_search_radius_px: f32,
 }
 
 impl TrenchSpatialIndex {
@@ -22,7 +21,6 @@ impl TrenchSpatialIndex {
             height: map.height,
             cells: vec![Vec::new(); map.width.saturating_mul(map.height) as usize],
             max_radius_px: 0.0,
-            max_search_radius_px: 0.0,
         };
         for trench in trenches.all().iter().copied() {
             index.insert(trench);
@@ -36,9 +34,6 @@ impl TrenchSpatialIndex {
             return;
         }
         self.max_radius_px = self.max_radius_px.max(radius_px);
-        self.max_search_radius_px = self
-            .max_search_radius_px
-            .max(radius_px + SLOT_EXTRA_RADIUS_PX);
         let Some(cell) = self.cell_for(trench.x.to_world(), trench.y.to_world()) else {
             return;
         };
@@ -49,7 +44,7 @@ impl TrenchSpatialIndex {
         &self,
         entity: &Entity,
     ) -> impl Iterator<Item = Trench> + '_ {
-        self.trenches_near(entity.pos_x(), entity.pos_y(), self.max_search_radius_px)
+        self.trenches_near(entity.pos_x(), entity.pos_y(), SLOT_MAX_CORRECTION_PX)
     }
 
     pub(super) fn containing_candidates(

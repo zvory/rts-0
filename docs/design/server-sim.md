@@ -1346,13 +1346,13 @@ arrived Attack Move. Firing, target changes, body/weapon facing, and Machine Gun
 do not reset that timer; Move, Attack Move while still travelling, Gather, Build, Deconstruct,
 ability movement, artillery point-fire, path movement, and non-slotting forced movement reset it.
 
-Existing trenches are neutral. Any eligible Rifleman or Machine Gunner can occupy an empty
-one without owning Entrenchment research when it is stopped in the trench footprint. Each trench can
-actively hold only one infantry unit; once occupied, it is skipped as an occupation candidate for
-other units. A stopped eligible unit within one tile of an empty trench may be slotted by at most
-one tile into a legal position inside the trench footprint; slotting validates static
-standability, the swept static segment, and unit-body overlap against the current live entity
-positions. Slotting does not issue a move order or path, so the unit can still fire normally.
+Existing trenches are neutral. Stopped Riflemen, Panzerfausts and Machine Gunners can
+occupy the nearest legal empty trench without Entrenchment research. Each trench holds one
+unit at its exact center. The center must be within one tile of the unit, even if the unit
+already stands inside the footprint. The one-tile range bonus covers the maximum increase
+in distance to a stationary target on entry. Slotting validates static standability, the
+swept static segment and unit-body overlap against current live positions. A blocked center
+is skipped. Slotting issues no move order or path, so the unit can still fire normally.
 Move and attack-move formation assignment also prefers a nearby known, unoccupied trench for
 eligible infantry when the trench footprint is within two tiles of the unit's normal formation
 goal. This uses only current team-visible trench terrain plus the issuing player's remembered

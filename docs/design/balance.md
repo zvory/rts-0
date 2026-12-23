@@ -603,7 +603,8 @@ profiles and explicit activation/autocast policy instead of being folded into de
   non-infantry entities are excluded.
   Eligible infantry owned by a player with completed Entrenchment create neutral trenches after
   holding ground on untrenched terrain for 90 ticks (~3s), and any eligible infantry can occupy an
-  existing empty trench while stopped in its footprint. A trench can actively hold only one
+  existing empty trench when stopped within one tile of its reachable, clear center.
+  The unit moves to that center. A trench can actively hold only one
   infantry unit, so nearby eligible infantry dig their own adjacent trenches instead of sharing one.
   Leaving an occupied trench has no delay: movement orders release occupation immediately,
   and Machine Gunners skip weapon pack-up when leaving a trench, including Attack-order pursuit.
