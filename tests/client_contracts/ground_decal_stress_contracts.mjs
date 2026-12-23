@@ -2,10 +2,10 @@
 
 import { assert } from "./assertions.mjs";
 import { installFakePixi } from "./pixi_fakes.mjs";
-import { KIND } from "../../client/src/protocol.js";
+import { KIND, TERRAIN } from "../../client/src/protocol.js";
 import { GroundDecalBuffer } from "../../client/src/state_ground_decals.js";
 import {
-  GROUND_DECAL_TEXTURE_WORLD_SCALE,
+  GroundDecalLayer, GROUND_DECAL_TEXTURE_WORLD_SCALE,
 } from "../../client/src/renderer/decals.js";
 import { Renderer } from "../../client/src/renderer/index.js";
 
@@ -111,6 +111,38 @@ class RecordingCanvasContext {
       terrain: new Array(CURRENT_MAP_TILES * CURRENT_MAP_TILES).fill(0),
     };
     renderer.buildStaticMap(map);
+
+    // Two neighbouring strikes cross a chunk boundary. The midpoint must be
+    // deeper than either individual contribution and both sides must agree.
+    const craters = new GroundDecalLayer({ layer: new PIXI.Container() });
+    const shore = { width: 16, height: 2, tileSize: 32, terrain: new Array(32).fill(0) };
+    shore.terrain[24] = TERRAIN.WATER;
+    craters.resetForMap(shore);
+    const blast = { decalClass: "mortarBlast", seed: 5, y: 30 };
+    const pair = [{ ...blast, x: 249 }, { ...blast, x: 263 }];
+    craters.stampBatch(pair);
+    const chunks = [...craters.craters.values()];
+    assert(chunks.length === 2 && chunks.every(({ sprite }) =>
+      sprite.texture.sourceUpdateCount === 1 && sprite.texture.source.scaleMode === "nearest"),
+    "a batch uploads each affected pixelated crater texture once");
+    const [west, east] = chunks;
+    const center = 31 * 258 + 1;
+    const merged = east.field[center];
+    assert(merged > 0.52 && merged === west.field[center + 256],
+      "the seam halo includes both impacts in one continuous depression");
+    let checkedWater = false;
+    east.surface.putImageData = ({ data, width }, x, y) => {
+      const alpha = row => data[((row - y) * width - x) * 4 + 3];
+      checkedWater = alpha(30) > 0 && alpha(32) === 0;
+    };
+    craters.stampBatch([{ ...blast, x: 256 }]);
+    assert(checkedWater, "the same crater paints land and leaves water transparent");
+    craters.beginPerspectiveTransition(shore);
+    craters.stampBatch([pair[0]]);
+    assert(craters.craters.get("256,0").field[center] < merged,
+      "perspective repair replaces the previous crater field");
+    craters.destroy();
+    assert(craters.craters.size === 0, "teardown releases crater fields");
 
     const firstBatch = makeDecalBatch(20000, STRESS_DECAL_COUNT);
     const pendingBatches = [firstBatch];
