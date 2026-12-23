@@ -1,4 +1,6 @@
 import { machineGun } from "./kj_machine_gun.js";
+import { progress, arc, scorch } from "./kj_car_wreck.js";
+
 // Scout car candidate, authored in metres. Each rigid part batches its painted
 // and unpainted triangles separately so livery changes need no geometry rebuild.
 export function build(T, kind) {
@@ -23,10 +25,12 @@ export function build(T, kind) {
     part.position.set(x, y, z);
     return part;
   };
-  const chassis = make(root);
-  chassis.scale.setScalar(scale);
+  const body = make(root);
+  body.scale.setScalar(scale);
+  const chassis = make(body);
   const hull = make(chassis);
-  const turret = make(hull, 0, 2.12, -1.2);
+  const mount = make(body);
+  const turret = make(mount, 0, 2.12, -1.2);
   const batches = new Map();
   function add(part, c, geo, x, y, z, rx = 0, ry = 0, rz = 0) {
     if (!batches.has(part)) batches.set(part, new Map());
@@ -200,8 +204,9 @@ export function build(T, kind) {
   }
   batches.clear();
   const local = {};
-  function update({ time = 0, moving = false, fire = 0, aim = 0, color = 0x497bad, wheelsState = local }) {
-    paints.color.setHex(color);
+  function update({ wreckMs, time = 0, moving = false, fire = 0, aim = 0, color = 0x497bad, wheelsState = wreckMs == null ? local : {} }) {
+    const ms = wreckMs ?? 0;
+    fixed.color.setScalar(scorch(paints, color, ms));
     const dt = Math.max(0, time - (wheelsState.previous ?? time));
     wheelsState.previous = time;
     const angles = wheelsState.angles ??= new Float64Array(wheels.length);
@@ -212,9 +217,19 @@ export function build(T, kind) {
     }
     hull.position.y = moving ? 0.022 * Math.sin(time * 18) : 0;
     hull.rotation.x = (moving ? 0.014 * Math.sin(time * 13) : 0) - 0.009 * fire;
-    turret.rotation.y = aim;
+    // Roll onto the left fenders while the gun tears off to the right.
+    const roll = progress(ms, 485);
+    const bounce = arc(progress(ms, 175, 485));
+    chassis.position.set(-0.48 * roll, 1.26 * roll + 1.05 * arc(roll) + 0.17 * bounce, 0);
+    chassis.rotation.set(0.17 * arc(roll), -0.32 * roll, pi / 2 * roll - 0.14 * bounce);
+    mount.position.y = hull.position.y;
+    mount.rotation.x = hull.rotation.x;
+    const toss = progress(ms, 645);
+    turret.position.set(2.6 * toss, 2.12 - 1.70 * toss + 1.74 * arc(toss) +
+      0.24 * arc(progress(ms, 210, 645)), -1.2 - 0.55 * toss);
+    turret.rotation.set(2 * pi * toss, aim * (1 - toss) + 0.4 * toss, pi / 2 * toss, "YXZ");
     gun.position.z = -0.106 * fire;
-    flash.visible = fire > 0.84;
+    flash.visible = wreckMs == null && fire > 0.84;
     flash.rotation.z = time * 28;
   }
   return { root, update, muzzle: flash };

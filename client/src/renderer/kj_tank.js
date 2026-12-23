@@ -19,6 +19,7 @@ export function build(T, kind) {
   const sides = [-1, 1],
     pi = Math.PI;
   const wheels = [];
+  const skirts = [];
   const make = (parent, x = 0, y = 0, z = 0) => {
     const part = new T.Group();
     parent.add(part);
@@ -101,7 +102,7 @@ export function build(T, kind) {
   }
   function axle(z, r, x, y, width) {
     const part = make(chassis, 0, y, z);
-    wheels.push({ part, r });
+    wheels.push({ part, r, y, z });
     for (const s of sides) {
       const face = x + width / 2;
       cyl(part, black, s * x, 0, 0, r * 0.94, width, "x", 20);
@@ -140,8 +141,11 @@ export function build(T, kind) {
   plate(hull, team, [0.99, 3.32, 5.78, 0.055], [1.49, 3.32, 5.65, 0.055, -0.045]);
   for (const s of sides) {
     // Four skirt panels and separate front mudguards.
-    for (let i = 0; i < 4; i++)
-      box(hull, team, s * 1.74, 1.14, (i - 1.5) * 1.24, 0.09, 0.39, 1.21, 0, 0, -s * 0.37);
+    for (let i = 0; i < 4; i++) {
+      const panel = make(hull, s * 1.74, 1.14, (i - 1.5) * 1.24);
+      skirts.push({ panel, rest: panel.position.clone(), s, i });
+      box(panel, team, 0, 0, 0, 0.09, 0.39, 1.21, 0, 0, -s * 0.37);
+    }
     box(hull, shade, s * 1.43, 1.03, 2.72, 0.78, 0.12, 0.66, 0.21);
     box(hull, team, s * 1.43, 1.095, 2.72, 0.76, 0.05, 0.64, 0.21);
     lamp(s * 1.36, 1.32, 2.79, 0.124);
@@ -217,7 +221,8 @@ export function build(T, kind) {
   const { count, straight, radius } = tankBelt;
   const half = straight + pi * radius;
   const tracks = new T.InstancedMesh(shoe.children[0].geometry, fixed, count);
-  chassis.add(tracks);
+  const belts = make(chassis);
+  belts.add(tracks);
   const step = new T.Matrix4();
   tracks.boundary = new Uint8Array(count);
   function moveTracks(distance, boundaryOnly = false) {
@@ -261,6 +266,88 @@ export function build(T, kind) {
   flash.visible = false;
   const axis = new T.Vector3();
   const local = {};
+  // A single rig feeds many palette rows. Sample from rest even when time
+  // jumps backwards or two consecutive rows use different wreck variants.
+  let wrecked = false;
+  function resetWreck() {
+    fixed.color.setScalar(1);
+    hull.position.set(0, 0, 0);
+    turret.position.set(0, 1.56, 0.25);
+    turret.rotation.set(0, 0, 0);
+    gun.rotation.set(0, 0, 0);
+    gun.position.set(0, 0, 0);
+    belts.position.set(0, 0, 0);
+    belts.rotation.set(0, 0, 0);
+    belts.scale.setScalar(1);
+    for (const { part, y, z } of wheels) part.position.set(0, y, z);
+    for (const { panel, rest } of skirts) {
+      panel.position.copy(rest);
+      panel.rotation.set(0, 0, 0);
+    }
+  }
+  const phase = t => Math.min(1, Math.max(0, t));
+  const arc = t => 4 * t * (1 - t);
+  function wreck(ms, variant, aim) {
+    const burn = phase((ms - 40) / (variant === 0 ? 430 : 650));
+    paints.color.lerp({ r: 0.024, g: 0.022, b: 0.023 }, burn * (variant ? 0.94 : 1));
+    fixed.color.setScalar(1 - 0.72 * burn);
+    flash.visible = false;
+    chassis.position.set(0, 0, 0);
+    hull.quaternion.identity();
+    gun.position.z = 0;
+    if (variant === 0) {
+      // Magazine blast lifts the entire armored body off the running gear.
+      // The ring shears and the turret keeps climbing after the hull drops.
+      const lift = phase(ms / 600);
+      const toss = phase(ms / 890);
+      const bounce = arc(phase((ms - 600) / 205));
+      hull.position.set(-0.69 * lift, 2.15 * arc(lift) + 0.32 * bounce - 0.22 * lift, -0.55 * lift);
+      hull.rotation.set(0.23 * arc(lift), -0.36 * lift, 0.19 * lift);
+      turret.position.set(1.26 * toss, 1.56 + 4.3 * arc(toss) - hull.position.y, 0.25 + 0.63 * toss);
+      turret.rotation.set(-0.24 * arc(toss), aim + 2.37 * toss, -0.52 * toss);
+    } else if (variant === 1) {
+      // The thrown belts slew sideways. Axles walk out in sequence from
+      // front to rear and the unsupported hull digs into the ground.
+      const skid = phase(ms / 620);
+      const drop = phase((ms - 100) / 360);
+      belts.position.set(0.88 * skid, 0.54 * arc(skid), 0.83 * skid);
+      belts.rotation.y = -0.49 * skid;
+      belts.scale.set(1 + 0.34 * skid, 1 - 0.72 * skid, 1);
+      for (const { part, z } of wheels) {
+        const roll = phase((ms - (2.36 - z) * 65) / 630);
+        part.position.set(-roll * (0.9 + z * 0.44), 0.481 + 0.63 * arc(roll) - 0.09 * roll, z + roll * z * 0.62);
+        part.rotation.x += roll * z * 1.62;
+      }
+      hull.position.set(-0.31 * skid, -0.47 * drop * drop + 0.12 * arc(phase((ms - 460) / 170)), -0.38 * skid);
+      hull.rotation.set(0.12 * drop, 0.25 * skid, -0.23 * drop);
+      turret.rotation.y += 0.78 * skid;
+    } else {
+      // Turret tips over the side of its ring. Hinge the broken barrel
+      // around its sleeve, keeping the breech in place as the muzzle falls.
+      const slip = phase(ms / 710);
+      const buckle = phase((ms - 170) / 510);
+      const pitch = 0.46 * buckle * buckle - 0.09 * arc(phase((ms - 680) / 235));
+      turret.position.set(-1.48 * slip, 1.56 + 0.57 * arc(slip) - 0.59 * slip * slip, 0.25 - 0.71 * slip);
+      turret.rotation.set(0, aim - 1.25 * slip, 0.83 * slip * slip);
+      gun.rotation.x = pitch;
+      gun.position.y = 0.39 * (1 - Math.cos(pitch)) + 1.82 * Math.sin(pitch);
+      gun.position.z = 1.82 * (1 - Math.cos(pitch)) - 0.39 * Math.sin(pitch);
+    }
+    // Detached skirts fly in chassis space, independent of hull pitch.
+    inverseHull.copy(hull.quaternion).invert();
+    for (const { panel, rest, s, i } of skirts) {
+      if (variant === 2 && s > 0) continue;
+      const delay = variant === 0 ? 0 : variant === 1 ? (3 - i) * 65 : 220 + i * 55;
+      const t = phase((ms - delay) / (580 + i * 61 + s * 42));
+      if (!t) continue;
+      panel.position.set(rest.x + s * (1.3 + i * 0.44) * t,
+        rest.y + (1.12 + i * 0.38) * arc(t) - 1.04 * t, rest.z * (1 + 0.77 * t));
+      panel.position.sub(hull.position).applyQuaternion(inverseHull);
+      panel.rotation.set(2 * pi * t, s * (i - 1.4) * t, s * (pi * 1.5 + 0.37) * t);
+      panel.quaternion.premultiply(inverseHull);
+    }
+  }
+  const inverseHull = new T.Quaternion();
   function update({
     time = 0,
     wheelsState = local,
@@ -273,7 +360,11 @@ export function build(T, kind) {
     pintleAim = aim,
     pintleFire = 0,
     color = 0xffffff,
+    wreckMs,
+    wreckVariant = 0,
   }) {
+    if (wrecked) resetWreck();
+    wrecked = Number.isFinite(wreckMs);
     paints.color.setHex(color);
     turret.rotation.y = aim;
     // Both angles are hull-relative. Cancel the parent turret's yaw.
@@ -302,6 +393,7 @@ export function build(T, kind) {
     hull.position.y = moving ? 0.016 * Math.sin(time * 25) : 0;
     hull.quaternion.setFromAxisAngle(axis.set(-z, 0, x), tankRockAngle(age));
     if (moving) hull.rotateX(0.009 * Math.cos(time * 17));
+    if (wrecked) wreck(wreckMs, wreckVariant, aim);
   }
   return { root, update, muzzle: flash, pintleMuzzle: mg.flash };
 }

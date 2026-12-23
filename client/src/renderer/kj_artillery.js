@@ -1,3 +1,4 @@
+import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 // Carriages use a right-handed +Z bore axis. Dimensions in world pixels.
 export function build(T, kind, mergeGeometries) {
   const R = 8,
@@ -218,8 +219,10 @@ export function build(T, kind, mergeGeometries) {
     });
   }
   batches.clear();
+  const reset = carriageReset(root, fixed);
 
   function update({
+    wreckMs,
     time = 0,
     moving = false,
     setupProgress = moving ? 0 : 1,
@@ -227,6 +230,7 @@ export function build(T, kind, mergeGeometries) {
     aim = 0,
     color = 0x3869a1,
   }) {
+    reset(wreckMs);
     paint.color.setHex(color);
     turn.rotation.y = aim;
     cradle.rotation.x = -0.41 - fire * 0.028;
@@ -239,6 +243,15 @@ export function build(T, kind, mergeGeometries) {
       arm.rotation.y = -s * (0.033 + (0.54 - 0.033) * setupProgress);
       arm.rotation.x = -0.025 + (0.025 - Math.asin((R - 0.68 * w) / trailLength)) * setupProgress;
     }
+    if (wreckMs === undefined) return;
+    breakCarriage(wreckMs, fixed, paint, flash, frame, wheels, arms, R);
+    // The entire upper mount tears off and lands on its side.
+    const t = progress(wreckMs, 610);
+    turn.position.set(16 * t, height - 4 * t + 19 * bounce(wreckMs, 610), 14 * t);
+    turn.rotation.y -= 0.89 * t;
+    cradle.rotation.x *= 1 - t;
+    cradle.rotation.z = 1.53 * t;
+    slide.position.z += 9 * t;
   }
   update({});
   return { root, update, muzzle: flash };
