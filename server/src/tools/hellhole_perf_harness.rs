@@ -4,6 +4,9 @@
 //! the same full-world projection consumed by the visual Lab lane. It never starts HTTP,
 //! WebSockets, or a browser, so client frame rate cannot throttle the server measurement.
 
+mod coverage;
+
+use coverage::Coverage;
 use std::process;
 use std::time::{Duration, Instant};
 
@@ -43,6 +46,7 @@ struct HarnessSummary {
     final_entities: usize,
     serialized_snapshots: u32,
     snapshot_bytes: u64,
+    coverage: Coverage,
     attack_events: usize,
     projectile_events: usize,
     death_events: usize,
@@ -166,6 +170,8 @@ fn run_harness(config: CliConfig) -> Result<HarnessSummary, String> {
     let mut api_round_trip_series = DurationSeries::default();
     let mut payload_series = CountSeries::default();
     let mut snapshot_bytes = 0u64;
+    let mut coverage = Coverage::default();
+    let mut active_planes = 0;
     let mut attack_events = 0usize;
     let mut projectile_events = 0usize;
     let mut last_combat_tick = 0u32;
@@ -177,7 +183,10 @@ fn run_harness(config: CliConfig) -> Result<HarnessSummary, String> {
         let round_trip_started = Instant::now();
         action_counts.add(apply_hellhole_scenario_actions(&mut game, &mut driver)?);
         let post_action_counts = game.perf_entity_counts();
-        if post_action_counts.units != initial_counts.units
+        // Plane launches are queued commands processed inside tick(). Until then only
+        // planes from the last full snapshot may add to the fixed ground roster.
+        let expected_units = initial_counts.units + active_planes;
+        if post_action_counts.units != expected_units
             || post_action_counts.resources != initial_counts.resources
             || post_action_counts.buildings > initial_counts.buildings
         {
@@ -186,7 +195,7 @@ fn run_harness(config: CliConfig) -> Result<HarnessSummary, String> {
                 game.tick_count(),
                 post_action_counts.entities,
                 post_action_counts.units,
-                initial_counts.units,
+                expected_units,
                 post_action_counts.buildings,
                 initial_counts.buildings,
                 post_action_counts.resources,
@@ -233,6 +242,14 @@ fn run_harness(config: CliConfig) -> Result<HarnessSummary, String> {
         snapshot.net_status = Default::default();
         snapshot_build_series.record(snapshot_started.elapsed());
 
+        active_planes = coverage.record(&snapshot);
+        if active_planes > 4 {
+            return Err(format!(
+                "Hellhole exceeded four Scout Planes at tick {}: {active_planes}",
+                snapshot.tick
+            ));
+        }
+
         let compact_started = Instant::now();
         compact_snapshot_for_wire(&mut snapshot);
         snapshot_compact_series.record(compact_started.elapsed());
@@ -255,6 +272,7 @@ fn run_harness(config: CliConfig) -> Result<HarnessSummary, String> {
     }
 
     let elapsed = started.elapsed();
+    coverage.validate(game.tick_count())?;
     let simulated_seconds = f64::from(game.tick_count()) / f64::from(TICK_RATE_HZ);
     Ok(HarnessSummary {
         mode: "isolated-server-api",
@@ -272,6 +290,7 @@ fn run_harness(config: CliConfig) -> Result<HarnessSummary, String> {
         final_entities: game.perf_entity_counts().entities,
         serialized_snapshots: game.tick_count(),
         snapshot_bytes,
+        coverage,
         attack_events,
         projectile_events,
         death_events,
@@ -385,6 +404,8 @@ fn print_summary(summary: &HarnessSummary) {
         summary.death_events,
         summary.last_combat_tick
     );
+    println!("effects (full run): {}", summary.coverage.full_run);
+    println!("effects (ticks 91–240): {}", summary.coverage.client_window);
     println!(
         "churn: shuttle_commands={} selected_units={} respawn_batches={} respawned_units={} minimum_snapshot_entities={}",
         summary.shuttle_commands,
