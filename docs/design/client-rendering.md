@@ -134,6 +134,11 @@ on the inside wheel. The command car's aerials flex and settle independently.
 These poses only affect presentation. A seek or large position jump resets
 motion history, and repeated draws at one timestamp do not advance it.
 
+Mortars and Command Cars blend the owner's paint 40% toward white. AT guns
+use 65% of each owner color channel. Scout Cars retain the original team color.
+Models, command portraits and sprite fallbacks apply this adjustment once to
+team paint, leaving metal, tires and other fixed finishes unchanged.
+
 Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
 and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
 adjusts the shared Rifleman rig after clip sampling. Idle narrows the stance. Idle
@@ -149,7 +154,12 @@ Panzerfaust use the same body mesh and scale, including after firing the launche
 Equipment extending above the helmet does not affect body size.
 Standing infantry in the default 3D view wait 1,800 observed idle ticks before
 becoming eligible for a seven-second scan or a one-minute smoke break. Each eligible
-wait is exponentially distributed with a mean of 1,800 ticks. Movement,
+wait is exponentially distributed with a mean of 1,800 ticks. For idle Riflemen,
+Panzerfausts and Machine Gunners without a target, shifts within three world
+pixels of the last movement anchor count as rest for both the run animation
+and gesture timer. Stationary troops with a retained move order (including
+a completed rally attack-move) can also rest once movement feedback ends.
+Larger displacements, pursuit,
 targets, damage, weapon handling and trench occupancy interrupt the gesture.
 A visible hostile unit or building center within the soldier’s tile sight
 radius (including elevation) immediately cancels the gesture and resets the
@@ -955,6 +965,13 @@ is not serialized and changes neither terrain authority nor fog. Dynamic unit-sh
 use the authored elevation texture; cliff receiver projection and the ground-plane volume's
 perspective/height alignment remain prototype limitations.
 
+
+Roads render above grass and sand and below shoreline and cliff art. A world-space asphalt
+material samples a filtered road mask for gravel shoulders and unfiltered tile data for paint
+orientation. Cliff underlays extend pavement without copying lane markings. Shoulders
+overlap adjacent passable terrain visually. Movement bonuses, map data and minimap
+outlines still use the authored cells. Grass, sand and roads share the world sun tint
+and one lighting texture that the renderer releases when it replaces the static map.
 
 Dry ochre dirt (`DIRT_C`, map character `5`) renders as warm golden sandy soil with
 small pale grit and sparse sage tufts. A separate map-masked material uses the same static

@@ -1,4 +1,5 @@
 import { carriageDamage } from "./vehicle_damage.js";
+import { unitTeamColor } from "./rigs/unit_team_color.js";
 import { carriageWheel } from "./kj_carriage_wheel.js";
 import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 import { antiTankTrailAngle } from "./rigs/anti_tank_trails.js";
@@ -200,7 +201,7 @@ export function build(T, kind, mergeGeometries) {
     color = 0x3869a1,
   }) {
     reset(wreckMs);
-    paint.color.setHex(color);
+    paint.color.setHex(unitTeamColor(color, kind));
     turn.rotation.y = aim;
     // The breech recoils first. Let the carriage tip up and land on its
     // tires, then ease the gun back into battery after the short skid.

@@ -7,7 +7,6 @@ import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
 import { ensureGraphicsAssets } from "./graphics_assets.js";
-import { destroySandLayer } from "./sand.js";
 import { tankTrapReady } from "./rigs/building_png.js";
 import { VehicleExhaust } from "./vehicle_exhaust.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
@@ -15,8 +14,8 @@ import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
-import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
-import { reconcileGrassLayer, destroyGrassLayer, updateTerrainMaterials } from "./grass.js";
+import { reconcileShorelineLayer } from "./shoreline.js";
+import { reconcileGrassLayer, updateTerrainMaterials } from "./grass.js";
 import { drawTankPointPreview } from "./tank_point_preview.js";
 import { ThrowSwordVisuals } from "./throw_sword_visuals.js";
 import { RocketTruckVisuals } from "./rocket_truck_visuals.js";
@@ -128,6 +127,7 @@ import {
 import { applyWorldYDepth } from "./world_y_depth.js";
 import {
   buildStaticMap as buildStaticTerrainMap,
+  destroyTerrainMaterials,
   previewStaticTerrain,
   shouldBakeLongTerrainShadows,
   updateStaticTerrainTiles,
@@ -1329,11 +1329,7 @@ export class Renderer {
     this._gpuShadowTimer = null;
     this._doodads?.destroy();
     this._doodads = null;
-    destroyShorelineLayer(this);
-    destroySandLayer(this);
-    destroyGrassLayer(this, { releaseLighting: true });
-    this._waterLayer?.destroy();
-    this._waterLayer = null;
+    destroyTerrainMaterials(this);
     // Cached terrain sprite + its generated texture.
     if (this._terrainSprite) {
       this._terrainSprite.destroy(true);

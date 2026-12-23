@@ -111,7 +111,7 @@ try {
   destroyGrassLayer(renderer);
   assert.equal(active.mesh.destroyed,true);
   assert.equal(renderer.layers.terrain.children.length,0);
-  const { buildStaticMap, updateStaticTerrainTiles } = await import("../../client/src/renderer/terrain.js");
+  const { buildStaticMap, destroyTerrainMaterials, updateStaticTerrainTiles } = await import("../../client/src/renderer/terrain.js");
   buildStaticMap.call(renderer,{ width:2,height:1,tileSize:32,terrain:[0,0] });
   assert.equal(renderer._grassTechnique,9,"map construction initializes grass before any match frame");
   const editorGrass=renderer._grassLayer;
@@ -124,9 +124,24 @@ try {
   buildStaticMap.call(renderer,{ width:2,height:1,tileSize:32,terrain:[3,3] });
   assert.equal(replaced.mesh.destroyed,true,"map replacement frees the selected material");
   assert.equal(renderer._grassLayer.mesh,undefined,"a non-grass map allocates no mesh");
-  renderer._grassLightingField = { pixels: new Uint8Array(4) };
-  destroyGrassLayer(renderer, { releaseLighting: true });
-  assert.equal(renderer._grassLightingField,null,"final destruction releases the cached CPU lighting field");
+  const flatLight = renderer._terrainLighting.texture;
+  const road = renderer._roadLayer;
+  buildStaticMap.call(renderer, {
+    width: 3, height: 1, tileSize: 32, terrain: [0, 13, 4], elevation: [0, 1, 2],
+    sun: { azimuthDegrees: 90, elevationDegrees: 45 },
+  });
+  assert(road.mesh.destroyed && road.mask.destroyed && flatLight.destroyed,
+    "map replacement frees the previous road and neutral lighting");
+  const light = renderer._terrainLighting.texture;
+  assert.equal(renderer._grassLayer.lightingTexture, light);
+  assert.equal(renderer._sandLayer.shader.options.resources.uLighting, light.source);
+  assert.equal(renderer._roadLayer.shader.options.resources.uLighting, light.source);
+  reconcileGrassLayer(renderer, 3);
+  assert.equal(light.destroyed, false, "grass style changes retain the shared map lighting");
+  assert.equal(renderer._grassLayer.lightingTexture, light);
+  destroyTerrainMaterials(renderer);
+  assert(light.destroyed && light.destroyOptions, "map teardown releases the shared texture and source");
+  assert.equal(renderer._terrainLighting, null);
 } finally { restore(); }
 
 const { terrainLightingPixels } = await import("../../client/src/renderer/terrain_lighting.js");

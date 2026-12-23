@@ -1,4 +1,5 @@
 import { carriageDamage } from "./vehicle_damage.js";
+import { unitTeamColor } from "./rigs/unit_team_color.js";
 import { carriageWheel } from "./kj_carriage_wheel.js";
 import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 import { MORTAR_PITCH, MORTAR_PIVOT, MORTAR_REST, MORTAR_LENGTH } from "./mortar_geometry.js";
@@ -151,7 +152,7 @@ export function build(T, kind, mergeGeometries) {
   cyl(turn, brass, sight - 0.065 * R, 0.05 * R, -0.58 * R, 0.065 * R, 0.24 * R, "x");
 
   const r = caliber;
-  cyl(slide, oil, 0, 0, 5.25, r, 13.5, "z", r, 12);
+  cyl(slide, team, 0, 0, 5.25, r, 13.5, "z", r, 12);
   // The tube slides through the yoke while the bipod stays attached to the cradle.
   cyl(cradle, team, 0, 0, 8, r * 1.16, 2.7, "z", r * 1.16, 12);
   for (const z of [6.63, 9.37]) cyl(cradle, steel, 0, 0, z, r * 1.2, 0.31, "z", r * 1.2, 12);
@@ -203,7 +204,7 @@ export function build(T, kind, mergeGeometries) {
 
   function update({ wreckMs, wear, hitSide, time = 0, moving = false, fire = 0, shotAge, color = 0x3869a1 }) {
     reset(wreckMs);
-    paint.color.setHex(color);
+    paint.color.setHex(unitTeamColor(color, kind));
     const recoil = shotAge === undefined ? fire : mortarKick(shotAge);
     // Leave clearance between the muzzle collar and the stationary yoke at full travel.
     slide.position.z = -3 * recoil;

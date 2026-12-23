@@ -1,14 +1,15 @@
+import { RoadLayer } from "./road.js";
 import { buildCliffGroundMap } from "./cliff_ground.js";
 import { cliffLoamField } from "./cliff_loam_field.js";
 import { addCliffLoam, destroyCliffLoam } from "./cliff_loam.js";
 import { rebuildCliffs } from "./cliff_contour.js";
-import { rebuildSandLayer, destroySandLayer } from "./sand.js";
+import { SandLayer } from "./sand.js";
 import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer } from "./grass.js";
-import { terrainLightingPixels } from "./terrain_lighting.js";
+import { TerrainLighting, terrainLightingPixels } from "./terrain_lighting.js";
 import { WaterLayer } from "./water.js";
 import { COLORS } from "../config.js";
-import { TERRAIN } from "../protocol.js";
+import { TERRAIN, isRoadTerrain } from "../protocol.js";
 import { hash2 } from "./shared.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import {
@@ -143,7 +144,16 @@ function drawElevationRelief(ctx, map, tilePixels, sun) {
 
 function paintTerrainSurface(ctx, map, tilePixels, { bakeLongShadows = true, captureLighting = false } = {}) {
   for (let ty = 0; ty < map.height; ty++) {
-    for (let tx = 0; tx < map.width; tx++) drawTerrainTile(ctx, map, tx, ty, tilePixels);
+    for (let tx = 0; tx < map.width; tx++) {
+      // The road mesh supplies paint and shoulders. Keep plain soil underneath
+      // chipped corners instead of baking the palette preview's grass dither.
+      if (isRoadTerrain((map.cliffGroundMap || map).terrain[ty * map.width + tx])) {
+        ctx.fillStyle = "#685d47";
+        ctx.fillRect(tx * tilePixels, ty * tilePixels, tilePixels, tilePixels);
+      } else {
+        drawTerrainTile(ctx, map, tx, ty, tilePixels);
+      }
+    }
   }
   if (!hasElevationRelief(map) || !map.sun) return null;
   const before = captureLighting ? ctx.getImageData(0, 0, map.width * tilePixels, map.height * tilePixels) : null;
@@ -467,6 +477,19 @@ function drawRoadMarking(ctx, code, x, y, size) {
   }
 }
 
+export function destroyTerrainMaterials(renderer) {
+  destroyShorelineLayer(renderer);
+  renderer._roadLayer?.destroy();
+  renderer._roadLayer = null;
+  renderer._sandLayer?.destroy();
+  renderer._sandLayer = null;
+  destroyGrassLayer(renderer);
+  renderer._waterLayer?.destroy();
+  renderer._waterLayer = null;
+  renderer._terrainLighting?.destroy();
+  renderer._terrainLighting = null;
+}
+
 export function buildStaticMap(map, {
   preserveMapLayers = false,
   bakeLongShadows = true,
@@ -503,14 +526,11 @@ export function buildStaticMap(map, {
   this._terrainCanvas = canvas;
   this._terrainContext = ctx;
   this._terrainTextureTileSize = textureTileSize;
-  this._grassLightingField = paintTerrainSurface(ctx, this._map, textureTileSize, { bakeLongShadows, captureLighting: true });
+  destroyTerrainMaterials(this);
+  const lighting = paintTerrainSurface(ctx, this._map, textureTileSize, { bakeLongShadows, captureLighting: true });
+  this._terrainLighting = new TerrainLighting(PIXI, lighting);
   this.world.tint = worldSunTint(this._map.sun);
 
-  destroyShorelineLayer(this);
-  destroyGrassLayer(this);
-  destroySandLayer(this);
-  this._waterLayer?.destroy();
-  this._waterLayer = null;
   const layer = this.layers.terrain;
   if (reusable) {
     this._terrainSprite.texture.source.update();
@@ -527,7 +547,8 @@ export function buildStaticMap(map, {
   }
   rebuildWaterLayer(this, this._map);
   reconcileGrassLayer(this);
-  rebuildSandLayer(this);
+  this._sandLayer = new SandLayer(PIXI, layer, this._map.cliffGroundMap, this.world.tint, this._terrainLighting);
+  this._roadLayer = new RoadLayer(PIXI, layer, this._map, this.world.tint, this._terrainLighting);
   reconcileShorelineLayer(this);
   if (loamField) addCliffLoam(this, this._map, loamField);
   rebuildCliffs(this, this._map);
