@@ -158,13 +158,22 @@ export class InteractBridge {
     return match.enterFixedCapture();
   }
 
-  captureFixedFrame(input) {
+  async captureFixedFrame(input) {
     const { match } = this.session();
     const visualTimeMs = finiteNumber(input?.visualTimeMs, "captureFixedFrame.visualTimeMs");
-    return match.renderFixedCaptureFrame(visualTimeMs);
+    const frame = await match.renderFixedCaptureFrame(visualTimeMs);
+    const { width, height, rgba } = await match.renderer.readPresentedPixels(frame.rendererFrame);
+    // Encode the worker's top-down RGBA without sampling Chrome's compositor.
+    const canvas = this.captureCanvas ??= this.windowLike.document.createElement("canvas");
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const pixels = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength);
+    canvas.getContext("2d").putImageData(new ImageData(pixels, width, height), 0, 0);
+    return { ...frame, png: canvas.toDataURL("image/png") };
   }
 
   captureFixedExit() {
+    this.captureCanvas = null;
     const match = this.app?.match;
     return match?.exitFixedCapture?.() || { resumed: false };
   }
@@ -542,6 +551,7 @@ export class InteractBridge {
   destroy() {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.captureCanvas = null;
     if (this.windowLike?.[INTERACT_BRIDGE_KEY] === this.surface) delete this.windowLike[INTERACT_BRIDGE_KEY];
   }
 }

@@ -239,6 +239,8 @@ export class PixiWorkerPresentationAdapter {
       throw new Error(`Cannot capture worker frame ${frameId}; visible frame is ${this._lastPresentedFrameId}.`);
     }
     if (this._lastCapturedPixels?.frameId === frameId) return this._lastCapturedPixels;
+    // A later read of a non-preserved WebGL buffer may already be empty.
+    if (this._captureMode) throw new Error(`Missing presentation pixels for fixed frame ${frameId}.`);
     this._captureId += 1;
     const captureId = this._captureId;
     const request = deferred();
