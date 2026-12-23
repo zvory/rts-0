@@ -149,7 +149,10 @@ Panzerfaust use the same body mesh and scale, including after firing the launche
 Equipment extending above the helmet does not affect body size.
 Standing infantry in the default 3D view wait 1,800 observed idle ticks before
 becoming eligible for a seven-second scan or a one-minute smoke break. Each eligible
-wait is exponentially distributed with a mean of 1,800 ticks. Movement,
+wait is exponentially distributed with a mean of 1,800 ticks. For idle Riflemen,
+Panzerfausts and Machine Gunners without a target, shifts within three world
+pixels of the last movement anchor count as rest for both the run animation
+and gesture timer. Larger displacements, movement orders, pursuit,
 targets, damage, weapon handling and trench occupancy interrupt the gesture.
 A visible hostile unit or building center within the soldier’s tile sight
 radius (including elevation) immediately cancels the gesture and resets the

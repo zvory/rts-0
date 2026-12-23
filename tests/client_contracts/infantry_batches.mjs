@@ -1,3 +1,4 @@
+import { frameStripMovementVisual } from "../../client/src/renderer/frame_strip_movement.js";
 import { prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
 import { watchPose, stepProgress, strideAngle, strideTicks } from "../../client/src/renderer/infantry_watch.js";
 import { equipGestures } from "../../client/src/renderer/infantry_gestures.js";
@@ -162,6 +163,35 @@ const merged = group.children.find(child => child.material.vertexColors);
 assert.equal(merged.material.userData.teamPaint, 1);
 assert.deepEqual(new Set(merged.geometry.attributes.color.array), new Set([0.25, 0.5]));
 console.log("Infantry batching preserves geometry, paint and attachments");
+
+// Repeated crowd corrections must leave the first gesture on schedule.
+for (const kind of ["rifleman", "panzerfaust", "machine_gunner"]) {
+  const unit = { id: 1, kind, owner: 1, state: "idle", x: 100, y: 0 };
+  const rig = {}, motion = new Map();
+  function sample(tick, x) {
+    const previous = { ...unit };
+    unit.x = x;
+    const state = { tick, units: [unit], _prevById: new Map([[1, previous]]), _curById: new Map([[1, unit]]) };
+    const { moving } = frameStripMovementVisual(unit, state, motion, tick * 1000 / 30);
+    const pose = watchPose(rig, unit, state, !moving, 0);
+    return { moving, pose };
+  }
+  sample(0, 100);
+  const start = rig.watch.start;
+  for (let tick = 1; tick < start; tick++) {
+    assert.equal(sample(tick, 100 + (tick % 8) * 0.2).moving, false);
+  }
+  assert.match(sample(start, 100).pose.clip, /^step/);
+  assert.ok(sample(start + 1, 100.01).pose);
+  for (let i = 1; i <= 4; i++) sample(start + 1 + i, 100 + i);
+  assert.equal(rig.watch, null, "sustained displacement interrupts rest");
+  unit.targetId = 2;
+  assert.equal(sample(start + 19, 104).moving, false, "acquiring a target while stationary");
+  assert.ok(sample(start + 20, 105).moving, "automatic pursuit can run while idle");
+  unit.targetId = null;
+  unit.state = "move";
+  assert.ok(sample(start + 40, 105.5).moving, "orders still animate immediately");
+}
 
 let totalWait = 0;
 for (let id = 1; id <= 10000; id++) {

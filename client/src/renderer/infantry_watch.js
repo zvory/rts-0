@@ -110,8 +110,8 @@ export function watchPose(instance, unit, frame, idle, facing) {
   // A pivot belongs to the packed stance. Never carry it across deployment,
   // even if intermediate setup snapshots were skipped.
   if (instance.watch?.steps != null && instance.watch.mounted !== mounted) instance.watch = null;
-  if (!instance.watch || tick < instance.watch.last || unit.x !== instance.watch.x || unit.y !== instance.watch.y) {
-    instance.watch = { ...schedule(unit, tick + minute, tick), x: unit.x, y: unit.y };
+  if (!instance.watch || tick < instance.watch.last) {
+    instance.watch = schedule(unit, tick + minute, tick);
   }
   const w = instance.watch;
   w.last = tick;

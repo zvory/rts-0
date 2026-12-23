@@ -1,12 +1,21 @@
 import { SNAPSHOT_MS } from "../config.js";
-import { STATE } from "../protocol.js";
+import { KIND, STATE } from "../protocol.js";
 
 const FRAME_STRIP_MOVEMENT_HOLD_MS = SNAPSHOT_MS * 3;
 
+// Allow a few pixels of separation around a rally point. Keep the rendered
+// anchor until crossed so genuine travel still registers at high frame rates.
+const IDLE_INFANTRY_RADIUS_SQ = 3 ** 2;
+const DEFAULT_RADIUS_SQ = 0.05 ** 2;
+
 export function frameStripMovementVisual(e, state, motion, now) {
   const previousMotion = motion?.get?.(e.id);
-  const snapshotMotion = snapshotMovementSample(e, state);
-  const renderMoving = renderedPositionChanged(e, motion);
+  const resting = e.state === STATE.IDLE && e.targetId == null &&
+    (e.kind === KIND.RIFLEMAN || e.kind === KIND.PANZERFAUST || e.kind === KIND.MACHINE_GUNNER);
+  const radiusSq = resting ? IDLE_INFANTRY_RADIUS_SQ : DEFAULT_RADIUS_SQ;
+  const snapshotMotion = snapshotMovementSample(e, state, radiusSq);
+  const anchor = resting ? previousMotion?.restAnchor ?? previousMotion : previousMotion;
+  const renderMoving = renderedPositionChanged(e, anchor, radiusSq);
   // Automatic pursuit can displace a unit whose public order state is still idle.
   const moveState = e?.state === STATE.MOVE || e?.state === STATE.ATTACK || e?.state === STATE.IDLE;
   const freshSnapshot = snapshotMotion != null &&
@@ -25,9 +34,10 @@ export function frameStripMovementVisual(e, state, motion, now) {
         : null;
   }
   if (motion) {
+    const x = finite(e.x, 0), y = finite(e.y, 0);
     motion.set(e.id, {
-      x: finite(e.x, 0),
-      y: finite(e.y, 0),
+      x, y,
+      restAnchor: resting ? (!renderMoving && previousMotion?.restAnchor) || { x, y } : null,
       state: e?.state ?? null,
       snapshotTick: snapshotMotion?.tick ?? null,
       snapshotX: snapshotMotion?.x ?? null,
@@ -43,14 +53,14 @@ export function frameStripMovementVisual(e, state, motion, now) {
   };
 }
 
-function snapshotMovementSample(entity, state) {
+function snapshotMovementSample(entity, state, radiusSq) {
   const current = state?._curById?.get?.(entity?.id);
   const previous = state?._prevById?.get?.(entity?.id);
   if (!current || !previous) return null;
   if (!Number.isFinite(current.x) || !Number.isFinite(current.y)) return null;
   if (!Number.isFinite(previous.x) || !Number.isFinite(previous.y)) return null;
   return {
-    moving: distanceSq(current.x - previous.x, current.y - previous.y) > 0.0025,
+    moving: distanceSq(current.x - previous.x, current.y - previous.y) > radiusSq,
     tick: Number.isFinite(state?.tick) ? state.tick : null,
     x: current.x,
     y: current.y,
@@ -65,11 +75,10 @@ function authoritativeSampleChanged(sample, previousMotion) {
   return sample.x !== previousMotion.snapshotX || sample.y !== previousMotion.snapshotY;
 }
 
-function renderedPositionChanged(entity, motion) {
-  const previous = motion?.get?.(entity?.id);
+function renderedPositionChanged(entity, previous, radiusSq) {
   if (!previous) return false;
   if (!Number.isFinite(entity?.x) || !Number.isFinite(entity?.y)) return false;
-  return distanceSq(entity.x - previous.x, entity.y - previous.y) > 0.0025;
+  return distanceSq(entity.x - previous.x, entity.y - previous.y) > radiusSq;
 }
 
 function distanceSq(dx, dy) {
