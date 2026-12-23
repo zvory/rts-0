@@ -1,4 +1,5 @@
-import { ARTILLERY_OUTER_RADIUS_TILES, STATS } from "./config.js";
+import { isDiscipleKind, KIND } from "./protocol.js";
+import { ARTILLERY_OUTER_RADIUS_TILES, CULTIVATORS_FACTION_ID, STATS } from "./config.js";
 
 export const GROUND_DECAL_CLASS = Object.freeze({
   NONE: "none",
@@ -207,6 +208,9 @@ export function normalizeAuthoritativeGroundDecal(record, {
     y: record.y,
     owner,
     color: playerColor(players, owner),
+    ...(isDiscipleKind(kind) || (kind === KIND.WORKER && Array.isArray(players) &&
+      players.some(p => p?.id === owner && p.factionId === CULTIVATORS_FACTION_ID))
+      ? { cultivatorInfantry: true } : {}),
     facing,
     weaponFacing,
     seed,

@@ -585,12 +585,18 @@ newer reset cancels only the unfinished replacement. A ready decal atlas transfe
 surface rather than being fetched and decoded again. SVG files remain source art;
 `scripts/generate-ground-decal-atlas.mjs` creates
 the checked-in `ground-decals-v1.png` plus deterministic rect metadata, and runtime loads that one
-PNG through `fetch`/`createImageBitmap`. A visible Rifleman death paired with an inline mark by kind and position carries
-the death event's unit ID only in the transient delivery. The live 3D renderer keeps that unit's
-last on-screen pose, facing, anchor and team colors through a backward fall and rifle drop.
-The animation starts when the interpolated unit disappears and fades from 475 to 650 ms.
-Perspective and map resets discard pending falls. Classic art, trench occupants and ambiguous
-or missing pose matches retain the decal path. Other visible death and impact decals stamp from those rects;
+PNG through `fetch`/`createImageBitmap`. A visible infantry death paired with an inline mark by kind and position carries
+the death event's unit ID only in the transient delivery. A confirmed death also ends any temporary
+firing reveal for that ID, including a last shot in the same snapshot. Projectiles still play.
+The renderer retains the matching visible instance in its original fog and depth layer until the
+interpolated unit disappears. It then animates the last pose with the same team paint and ground anchor.
+Riflemen drop their rifle and fade from 475 to 650 ms. Machine Gunners, Panzerfausts, Cultivator
+Workers, Sword Disciples, Bow Novices and the three Adepts each have a distinct 3D fall, fading
+from 520 to 710 ms. A deployed gun stays on its tripod. A spent launcher stays spent. The three
+Dao Master sprites dissolve with school-specific effects lasting 720 ms.
+Perspective and map resets discard pending falls. Entrenched units, classic non-Master sprites,
+and missing or ambiguous poses retain the fallback path. Historical Cultivator infantry marks do
+not replay deaths or add permanent stains. Other visible death and impact decals stamp from those rects;
 an unavailable or failed atlas remains a reported blocking asset error and never silently chooses a
 procedural replacement. Historical decals are retained as normalized records in `GameState` for
 rehydration but are not retained display objects or iterated during ordinary frames. `diagnostics()`

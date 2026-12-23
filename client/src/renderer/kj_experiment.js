@@ -1,3 +1,4 @@
+import { collapse, savePose } from "./articulated_fall.js";
 import { isDiscipleKind, KIND } from "../protocol.js";
 import { updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN as span } from "./model_lighting.js";
@@ -118,7 +119,7 @@ export function createKjExperiment() {
       stage.position.y = kind === "scout_plane" ? 30 : 0;
       sun.castShadow = gpu.shadowMap.enabled =
         renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && atlasShadow;
-      instance.model.update({
+      const params = {
         wheelsState: instance.wheelsState,
         gpuTracks: true,
         time: context.now / 1000,
@@ -127,7 +128,8 @@ export function createKjExperiment() {
 
         aim: facing - context.weaponVisualFacing,
         color: hexToInt(context.teamColor),
-      });
+      };
+      instance.model.update(params);
       instance.container.position.set(entity.x, entity.y);
       instance.container.rotation = 0;
       instance.container.scale.set(context.visualScale || 1);
@@ -144,6 +146,11 @@ export function createKjExperiment() {
         (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19);
       atlas.push(stage, kind, instance, false, shadow, pose);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
+      if (options.poolName === "liveUnitRigs") {
+        instance.lastPose = (disciple || kind === KIND.WORKER) && !context.occupiedTrench
+          ? { kind, owner: entity.owner, params, facing, shadow, alpha: instance.container.alpha, draw: drawFall }
+          : null;
+      }
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
       instance.sprite.anchor.set(0.5, (1 - ground.y) / 2);
@@ -173,6 +180,29 @@ export function createKjExperiment() {
     },
     destroy,
   };
+  function drawFall(renderer, instance, pose, age, shadow) {
+    const { model } = instance;
+    const { kind, facing, params } = pose;
+    stage.clear();
+    stage.add(model.root);
+    stage.scale.setScalar(modelScale[kind]);
+    stage.rotation.y = Math.PI / 2 - facing;
+    stage.position.y = 0;
+    // Shared builders update only the axes animated by their regular clips.
+    const restore = savePose(model.root);
+    try {
+      model.update(params);
+      collapse(THREE, kind, model, age);
+      // The dropped shovel can extend beyond a packed standing Worker tile.
+      atlas.push(stage, kind === KIND.WORKER ? "fallenWorker" : kind, instance, false, shadow);
+      const tile = atlas.layout && instance.packedTile;
+      instance.strip.frameWidth = tile ? tile.width : SIZE;
+      instance.strip.frameHeight = tile ? tile.height : SIZE;
+      instance.sprite.anchor.set(0.5, tile ? (tile.top - ground.y * SIZE / 2) / tile.height : (1 - ground.y) / 2);
+    } finally {
+      restore();
+    }
+  }
   function destroy() {
     for (const instance of [...instances]) instance.destroy();
     for (const rig of shared.values()) rig.dispose();

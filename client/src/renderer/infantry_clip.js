@@ -21,6 +21,7 @@ function sampleClip(root, clip) {
 // Bake the existing rigid clips in model coordinates, without entity yaw.
 // Subdivide authored intervals to limit error when interpolating rotations.
 export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
+  // Keep interpolants to reconstruct the final pose when a visible soldier dies.
   const actions = new Map(clips.map(clip => [clip.name, {
     duration: clip.duration,
     once: gunner && ["setup", "shoot", "trench"].includes(clip.name),
@@ -95,8 +96,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
       action.sample(i * action.duration / action.steps);
       bakeRow(action.start + i);
     }
-    // Only ordinary Riflemen resample their last live pose for an articulated fall.
-    if (gunner || kit) delete action.sample;
+
   }
   const texture = new T.DataTexture(data, stride / 4, rows, T.RGBAFormat, T.FloatType);
   texture.needsUpdate = true;

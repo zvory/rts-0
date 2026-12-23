@@ -1,11 +1,33 @@
-import { ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
-import { EVENT, STATE, WEAPON_KIND, daoForKind, isUnit } from "./protocol.js";
+import { STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
+import { EVENT, KIND, STATE, WEAPON_KIND, daoForKind, isUnit } from "./protocol.js";
 import { sampleWeaponRecoilCycle } from "./weapon_recoil_cycle.js";
 
 const SHOT_REVEAL_MS = 1500;
 const MISS_TOAST_MS = 760;
 const WEAPON_KINDS = new Set(Object.values(WEAPON_KIND));
 const DISCIPLE_PROJECTILE_KINDS = new Set([WEAPON_KIND.DISCIPLE_ARROW, WEAPON_KIND.DISCIPLE_ORB]);
+
+// Intersect the incoming line with the near face of the visible hull.
+// Model hulls extend past the pathing footprint. Exclude barrels and turrets.
+const modelHull = {
+  [KIND.TANK]: { length: 65, width: 38 },
+  [KIND.SCOUT_CAR]: { length: 44, width: 23 },
+};
+
+function hullContact(shot, target) {
+  const body = (shot.model && modelHull[target?.kind]) || STATS[target?.kind]?.body;
+  if (!body) return null;
+  const a = target.facing || 0, c = Math.cos(a), s = Math.sin(a);
+  const dx = shot.fromX - target.x, dy = shot.fromY - target.y;
+  const forward = (dx * c + dy * s) * 2 / body.length;
+  const side = (dy * c - dx * s) * 2 / body.width;
+  const distance = Math.max(Math.abs(forward), Math.abs(side));
+  if (!(distance > 1)) return null;
+  const normal = Math.abs(forward) > Math.abs(side)
+    ? a + (forward < 0 ? Math.PI : 0)
+    : a + Math.sign(side) * Math.PI / 2;
+  return { x: target.x + dx / distance, y: target.y + dy / distance - 6, normal };
+}
 
 export class VisualEffectBuffers {
   constructor() {
@@ -87,9 +109,20 @@ export class VisualEffectBuffers {
       if (!reveal) continue;
       this.shotRevealsById.set(ev.from, reveal);
     }
+    // A final shot and a visible death can share a snapshot in either order.
+    // Keep the projectile, but never draw a standing ghost over the casualty.
+    if (this.shotRevealsById.size) {
+      for (const ev of events) {
+        if (ev?.e === EVENT.DEATH) this.shotRevealsById.delete(ev.id);
+      }
+    }
   }
 
-  applySnapshotEvents(events, snapshotTime, entityById, eventTimes) {
+  applySnapshotEvents(events, snapshotTime, entityById, experimentalGraphicsEnabled = false, eventTimes, entities = []) {
+    for (const shot of this.panzerfaustShots) {
+      const target = shot.targetId != null && entityById?.(shot.targetId);
+      if (target && !target.shotReveal && !target.aboveFogReveal) shot.contact = hullContact(shot, target);
+    }
     const burstIndices = new Map();
     // Sampled replays combine several ticks. Only shots on the same tick share a burst.
     for (let i = 0; i < events.length; i++) {
@@ -145,9 +178,11 @@ export class VisualEffectBuffers {
       } else if (ev && ev.e === EVENT.ARTILLERY_IMPACT) {
         this.addArtilleryImpact(ev, now);
       } else if (ev && ev.e === EVENT.PANZERFAUST_LAUNCH) {
-        this.addPanzerfaustShot(ev, now);
+        const target = entities.find(e => STATS[e.kind]?.body && !e.shotReveal && !e.aboveFogReveal
+          && Math.hypot(e.x - ev.toX, e.y - ev.toY) <= 2);
+        this.addPanzerfaustShot(ev, now, target, experimentalGraphicsEnabled);
       } else if (ev && ev.e === EVENT.PANZERFAUST_IMPACT) {
-        this.addPanzerfaustImpact(ev, now);
+        this.addPanzerfaustImpact(ev, now, entityById);
       }
     }
     this._trimQueues();
@@ -278,7 +313,7 @@ export class VisualEffectBuffers {
     });
   }
 
-  addPanzerfaustShot(ev, now = performance.now()) {
+  addPanzerfaustShot(ev, now = performance.now(), target, model = false) {
     if (
       !Number.isFinite(ev.fromX) ||
       !Number.isFinite(ev.fromY) ||
@@ -292,7 +327,9 @@ export class VisualEffectBuffers {
     if (typeof ev.from === "number") {
       this.weaponRecoilById.set(ev.from, recoilRecord(now, WEAPON_KIND.PANZERFAUST_LOADED_SHOT));
     }
+    const contact = hullContact({ ...ev, model }, target);
     this.panzerfaustShots.push({
+      targetId: target?.id, model, contact, launchContact: contact,
       from: typeof ev.from === "number" ? ev.from : undefined,
       fromX: ev.fromX,
       fromY: ev.fromY,
@@ -304,14 +341,23 @@ export class VisualEffectBuffers {
     });
   }
 
-  addPanzerfaustImpact(ev, now = performance.now()) {
+  addPanzerfaustImpact(ev, now = performance.now(), entityById) {
     if (!Number.isFinite(ev.x) || !Number.isFinite(ev.y)) return;
-    this.panzerfaustShots = this.panzerfaustShots.filter(
-      (shot) => Math.hypot(shot.toX - ev.x, shot.toY - ev.y) > 2,
-    );
+    let contact = null;
+    let backAngle;
+    for (const [i, shot] of this.panzerfaustShots.entries()) {
+      const target = shot.targetId != null && entityById?.(shot.targetId);
+      if (target && !target.shotReveal && !target.aboveFogReveal && Math.hypot(target.x - ev.x, target.y - ev.y) <= 2) {
+        contact = hullContact(shot, target);
+      } else if (Math.hypot(shot.toX - ev.x, shot.toY - ev.y) <= 2) {
+        contact = shot.launchContact;
+      } else continue;
+      if (contact) backAngle = Math.atan2(shot.fromY - ev.y, shot.fromX - ev.x);
+      this.panzerfaustShots.splice(i, 1);
+      break;
+    }
     this.panzerfaustImpacts.push({
-      x: ev.x,
-      y: ev.y,
+      x: ev.x, y: ev.y, ...contact, backAngle,
       seed: Math.floor(ev.x * 29 + ev.y * 31 + now) >>> 0,
       createdAt: now,
     });
@@ -394,8 +440,7 @@ export class VisualEffectBuffers {
   }
 
   livePanzerfaustImpacts(now) {
-    const ttlMs = 720;
-    this.panzerfaustImpacts = this.panzerfaustImpacts.filter((f) => now - f.createdAt <= ttlMs);
+    this.panzerfaustImpacts = this.panzerfaustImpacts.filter((f) => now - f.createdAt <= 720);
     return this.panzerfaustImpacts;
   }
 
@@ -509,7 +554,8 @@ export class VisualEffectBackedState {
   }
 
   applySnapshotVisualEvents(events, now, eventTimes) {
-    this.visualEffects.applySnapshotEvents(events, now, (id) => this.entityById(id), eventTimes);
+    this.visualEffects.applySnapshotEvents(events, now, (id) => this.entityById(id),
+      this.experimentalGraphicsEnabled === true, eventTimes, this._cur?.entities);
   }
 
   get smokeCanisters() { return this.visualEffects.smokeCanisters; }

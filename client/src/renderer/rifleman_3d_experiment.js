@@ -1,5 +1,5 @@
+import { drawInfantryPose, gunnerStances } from "./infantry_fall.js";
 import { gunnerTurn, gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "./gunner_deployment.js";
-import { fallPose } from "./rifleman_fall.js";
 import { bakeClips } from "./infantry_clip.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
@@ -48,62 +48,12 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
   const atlas = new ModelAtlas(THREE, gpu, scene, camera, SIZE, soilY, mergeGeometries);
   const instances = new Set();
-  const falls = new Map();
   configureInfantryMaterials(models[0].resources, soilY);
   if (models[1]) configureInfantryMaterials(models[1].resources, soilY, true);
   const sole = new THREE.Vector3();
   const tip = new THREE.Vector3();
   return {
     flush: () => atlas.flush(),
-    beginFall(renderer, decal, start) {
-      const id = decal.deathEntityId;
-      const instance = renderer._liveRigPools.liveUnitRigs.get(id);
-      if (!instances.has(instance) || !instance.container.visible || instance.lastPose?.owner !== decal.owner)
-        return false;
-      falls.set(id, { ...instance.lastPose, received: start, start: null, instance });
-      instance.lastPose = null;
-      return true;
-    },
-    resetFalls() {
-      falls.clear();
-      for (const instance of instances) instance.lastPose = null;
-    },
-    drawFalls(renderer, now) {
-      const { human, paint, actions } = models[0];
-      for (const [id, p] of falls) {
-        const { instance } = p;
-        // The interpolated view can still show the living unit for several
-        // frames after receipt. Start on its first absent frame, using the last pose.
-        const live = renderer._seen.liveUnitRigs.has(id);
-        if (now < p.received || !renderer._experimentalGraphicsEnabled ||
-            renderer._liveRigPools.liveUnitRigs.get(id) !== instance ||
-            (live && (p.start !== null || now - p.received > 500 || !instance.lastPose))) {
-          falls.delete(id);
-          continue;
-        }
-        if (live) {
-          Object.assign(p, instance.lastPose);
-          continue;
-        }
-        p.start ??= now;
-        const age = now - p.start;
-        if (age >= 650) {
-          falls.delete(id);
-          continue;
-        }
-        for (const m of paint) m.color.setHex(p.color).multiplyScalar(m.userData.teamPaint);
-        human.rotation.y = Math.PI / 2 - p.facing;
-        actions.get(p.clip).sample(p.t);
-        fallPose(THREE, human, age);
-        const shadow = age < 500 && p.shadow?.layer === renderer._projectedUnitShadows
-          && p.shadow?.layer.unitShadowsEnabled ? p.shadow : null;
-        atlas.push(human, KIND.RIFLEMAN, instance, false, shadow, undefined, true);
-        instance.container.alpha = p.alpha * Math.min(1, (650 - age) / 175);
-        instance.sprite.visible = true;
-        updateUprightUnitSprite(renderer, instance);
-        renderer._seen.liveUnitRigs.add(id);
-      }
-    },
     render(renderer, entity, options) {
       lighting.sync(renderer._map?.sun);
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
@@ -193,9 +143,13 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         (Math.round(phase * 8) << 11) |
         (turn ? (outlineDirection(turn.yaw) << 15) | (Math.round(2 + 2 * turn.shift) << 21) : 0);
       if (options.poolName === "liveUnitRigs") {
-        instance.lastPose = entity.kind === KIND.RIFLEMAN && !entrenched && !kit
-          ? { owner: entity.owner, clip, t, color, facing, shadow, alpha: instance.container.alpha }
-          : null;
+        instance.lastPose = entrenched ? null : {
+          kind: entity.kind, owner: entity.owner, clip: stance, color, facing, shadow,
+          t: windup ? progress : launch ? release : t, gunner, mounted, launcher: !!kit,
+          loaded: windup || launch || entity.panzerfaustLoaded === true,
+          turn: turn && { yaw: turn.yaw, shift: turn.shift },
+          alpha: instance.container.alpha, draw: drawFall,
+        };
       }
       atlas.push(human, entity.kind, instance, entrenched, shadow, pose);
       tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld).project(camera);
@@ -208,7 +162,6 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       return instance;
     },
     destroy() {
-      falls.clear();
       for (const instance of [...instances]) instance.destroy();
       for (const model of models) model.destroy();
       atlas.destroy();
@@ -216,6 +169,12 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       gpu.forceContextLoss();
     },
   };
+  function drawFall(renderer, instance, pose, age, shadow) {
+    const model = models[pose.gunner ? 1 : 0];
+    for (const m of model.paint) m.color.setHex(pose.color).multiplyScalar(m.userData.teamPaint);
+    drawInfantryPose(THREE, model, pose, age);
+    atlas.push(model.human, pose.kind, instance, false, shadow, undefined, true);
+  }
   function createInstance() {
     const container = new PIXI.Container();
     const sprite = new PIXI.Sprite();
@@ -267,6 +226,7 @@ async function loadModel(name, panzerfaust = false) {
     for (const shoe of shoes) packedShoes.push(shoe.matrixWorld.clone());
   }
   return {
+    stances: gunner ? gunnerStances(THREE, human, gltf.animations) : null,
     packedShoes,
     human,
     kit,

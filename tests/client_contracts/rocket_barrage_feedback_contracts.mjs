@@ -48,6 +48,8 @@ assertDeepEqual(
   [],
   "PNG rockets do not also draw the old rectangle projectile",
 );
+assert(panzerfaustGfx.calls.every(([op]) => op === "drawPolygon" || op === "beginFill"),
+  "only the projected mesh is drawn in flight, without a legacy tracer");
 const facets = panzerfaustGfx.calls.filter(([op]) => op === "drawPolygon");
 assert(facets.length > 20 && facets.every(([, points]) => points.every(Number.isFinite)),
   "Panzerfaust draws a projected mesh in flight");
@@ -103,6 +105,12 @@ try {
     "Panzerfaust reuses the seeded burst and flash");
   assert(direct.burst.scaleX / mortar.burst.scaleX === 18 / 64 && direct.glow.scaleX < tank.glow.scaleX,
     "direct hit uses a smaller burst and glow independent of splash radius");
+  visuals.updatePanzerfaust([{ ...impact, normal: Math.PI }], impact.createdAt);
+  assert(direct.burst.texture === visuals.frame(100) && direct.burst.rotation === Math.PI,
+    "hull hit uses the outward-facing fragment animation");
+  visuals.updatePanzerfaust([impact], impact.createdAt);
+  assert(direct.burst.rotation === 0 && direct.burst.alpha === 0.5,
+    "reused burst resets for an impact with no visible launch");
   _drawPanzerfaustImpacts.call(renderer, { livePanzerfaustImpacts: () => [] });
   assert(!direct.glow.visible && !direct.burst.visible && tank.burst.visible,
     "clearing direct hits leaves concurrent HE sprites alone");
@@ -118,4 +126,21 @@ try {
   assert(sheet.destroyed && initial.destroyed && mortar.burst.destroyed && direct.burst.destroyed, "teardown releases views and sheet");
 } finally {
   restore();
+}
+
+{
+  function strikePolygons(age, backAngle) {
+    const gfx = new RecordingGraphics();
+    const hit = { ...impact, normal: Math.PI, backAngle };
+    _drawPanzerfaustImpacts.call({ _feedbackGfx: gfx, visualNow: () => hit.createdAt + age }, {
+      livePanzerfaustImpacts: () => [hit],
+    });
+    return gfx.calls.filter(([op]) => op === "drawPolygon").map(([, points]) => points);
+  }
+  for (const angle of [0, Math.PI / 2, Math.PI, -Math.PI / 4]) {
+    const pulse = strikePolygons(50, angle).at(-1);
+    const dx = pulse[4] - impact.x, dy = pulse[5] - impact.y;
+    assert(dx * Math.cos(angle) + dy * Math.sin(angle) > 24, "bright core points toward shooter");
+  }
+  assert(!strikePolygons(180, 0).length, "no residual mark after the spike");
 }
