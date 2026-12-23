@@ -1,12 +1,11 @@
 import { hash2 } from "./shared.js";
 
-// Eight-world-pixel geometry shared by the cliff model and static shadow cache.
+// Eight-world-pixel geometry shared by the cliff shader and static shadow cache.
 export const CLIFF_FIELD_STEP = 8;
-export const MESA_HEIGHT = 56;
 const FIELD_STEP = CLIFF_FIELD_STEP;
 const clamp = (x,a=0,b=1) => Math.max(a,Math.min(b,x));
 const smooth = t => t*t*(3-2*t);
-export function cliffNoise(x,y) {
+function noise(x,y) {
   const ix=Math.floor(x),iy=Math.floor(y),u=smooth(x-ix),v=smooth(y-iy);
   return (hash2(ix,iy)*(1-u)+hash2(ix+1,iy)*u)*(1-v)
     +(hash2(ix,iy+1)*(1-u)+hash2(ix+1,iy+1)*u)*v;
@@ -39,20 +38,22 @@ export function buildCliffLandform(map) {
     const c=data[Math.min(h-1,iy+1)*w+ix]||0,d=data[Math.min(h-1,iy+1)*w+Math.min(w-1,ix+1)]||0;
     return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v;
   };
-  const heights=new Float32Array(w*h),depths=new Float32Array(w*h);
+  const heights=new Float32Array(w*h),depths=new Float32Array(w*h),plateaus=new Float32Array(w*h);
   for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
     const wx=x*FIELD_STEP,wy=y*FIELD_STEP;
     if(!rock(Math.floor(wx/ts),Math.floor(wy/ts))) continue;
     // Multiple scales move the geometry itself: broad coves and fine chipped projections.
-    const warpX=(cliffNoise(wx/53,wy/53)-.5 )*25+(cliffNoise(wx/13+17,wy/13)-.5)*4;
-    const warpY=(cliffNoise(wx/47+81,wy/47)-.5 )*25+(cliffNoise(wx/17,wy/17+23)-.5)*4;
-    const erosion=.68+(cliffNoise(wx/37+7,wy/37+11)-.5 )*.16;
+    const warpX=(noise(wx/53,wy/53)-.5 )*25+(noise(wx/13+17,wy/13)-.5)*4;
+    const warpY=(noise(wx/47+81,wy/47)-.5 )*25+(noise(wx/17,wy/17+23)-.5)*4;
+    const erosion=.68+(noise(wx/37+7,wy/37+11)-.5 )*.16;
     const d=sample(mask,wx+warpX,wy+warpY)-erosion;
+    const peak=37+noise(wx/93+73,wy/93)*24+noise(wx/29,wy/29+39)*9;
     const rise=clamp(d/.10);
     const index=y*w+x;
     depths[index]=d;
-    const talus=Math.pow(cliffNoise(wx/5,wy/5+91),4)*10*clamp(1-Math.abs(d+.035)/.13);
-    heights[index]=Math.max(MESA_HEIGHT*Math.pow(rise,.24),talus);
+    plateaus[index]=peak;
+    const talus=Math.pow(noise(wx/5,wy/5+91),4)*10*clamp(1-Math.abs(d+.035)/.13);
+    heights[index]=Math.max(peak*Math.pow(rise,.24),talus);
   }
-  return {w,h,rock,depthData:depths,heightData:heights,heightAt:(x,y)=>sample(heights,x,y),depthAt:(x,y)=>sample(depths,x,y)};
+  return {w,h,rock,depthData:depths,peakData:plateaus,heightData:heights,heightAt:(x,y)=>sample(heights,x,y),depthAt:(x,y)=>sample(depths,x,y),peakAt:(x,y)=>sample(plateaus,x,y)};
 }
