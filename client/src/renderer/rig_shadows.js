@@ -1,3 +1,4 @@
+import { tankShadowMesh } from "./tank_shadow_mesh.js";
 import { tracksGLSL } from "./tank_tracks.js";
 
 export function rigVertex(mode) {
@@ -41,16 +42,32 @@ function merge(rig) {
   const vertices = [], joints = [], indices = [];
   function append(source, joint, mask) {
     const pos = source.attributes.position;
-    const base = vertices.length / 3;
-    for (let i=0; i<pos.count; i++) {
-      vertices.push(pos.getX(i),pos.getY(i),pos.getZ(i));
-      joints.push(joint,mask);
+    // Color seams and flat normals duplicate positions. The mask consumes
+    // only vertex position, joint and visibility, so weld within this part.
+    const seen = new Map();
+    for (let n = 0; n < (source.index?.count ?? pos.count); n++) {
+      const i = source.index?.array[n] ?? n;
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const key = [x,y,z].join(",");
+      let v = seen.get(key);
+      if (v === undefined) {
+        v = vertices.length / 3;
+        seen.set(key, v);
+        vertices.push(x,y,z);
+        joints.push(joint,mask);
+      }
+      indices.push(v);
     }
-    if (source.index) for (const i of source.index.array) indices.push(base+i);
-    else for (let i=0; i<pos.count; i++) indices.push(base+i);
   }
   if (rig.parts) {
     for (const {node,part,mask} of rig.parts) if (node.castShadow) append(node.geometry,part,mask);
+  } else if (rig.kind === "tank" && rig.joints.some(j => j.node.userData.shadowRole === "running")) {
+    for (const {index, node} of rig.joints) {
+      for (const g of tankShadowMesh(rig.T, node.userData.shadowRole)) {
+        append(g,index,-1);
+        g.dispose();
+      }
+    }
   } else {
     for (const {index,casters,belt} of rig.joints) {
       for (const geom of casters) append(geom,index,-1);

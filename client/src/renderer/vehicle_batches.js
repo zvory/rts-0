@@ -27,7 +27,7 @@ function paletteMaterial(source, texture, tracks) {
   return material;
 }
 
-function compile(group, stage) {
+function compile(group, stage, kind) {
   const { T } = group;
   const joints = [];
   const groups = new Map();
@@ -85,7 +85,7 @@ function compile(group, stage) {
     group.scene.add(mesh);
     for (const g of geometries) g.dispose();
   }
-  return { joints, batches, texture, data, stride, count: 0 };
+  return { T, kind, joints, batches, texture, data, stride, count: 0 };
 }
 
 export class VehicleBatches extends ModelBatches {
@@ -96,7 +96,7 @@ export class VehicleBatches extends ModelBatches {
       return super.push(stage, kind, instance, entrenched, shadow, pose);
     const separation = this.begin(instance, entrenched, pose, shadow);
     let rig = this.rigs.get(kind);
-    if (!rig) this.rigs.set(kind, rig = compile(this, stage));
+    if (!rig) this.rigs.set(kind, rig = compile(this, stage, kind));
     const caster = shadow?.layer.addRig?.(rig, shadow);
     const offset = caster && (caster.count-1) * rig.stride;
     if (caster) shadow = null;

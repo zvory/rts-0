@@ -127,7 +127,19 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   model.root.traverse(node=>{
     if(node.castShadow && node.isMesh) expectedCount += (node.geometry.index?.count ?? node.geometry.attributes.position.count) * (node.isInstancedMesh ? node.count : 1);
   });
-  assert.equal(first.mesh.geometry.indexBuffer.length,expectedCount);
+  if (kind === "tank") {
+    const geometry = first.mesh.geometry;
+    assert.ok(geometry.indexBuffer.length < expectedCount / 10);
+    const tags = geometry.attributes.aJoint.buffer;
+    const roles = new Set();
+    for (let k = 0; k < tags.length; k += 2) {
+      roles.add(rig.joints[tags[k]].node.userData.shadowRole);
+      assert.equal(tags[k+1], -1, "terrain silhouette is independent of shoe phase");
+    }
+    assert.deepEqual(roles, new Set(["running","hull","turret","barrel"]));
+    assert.ok(geometry.attributes.aCorner.buffer.every(Number.isFinite));
+    assert.ok(geometry.indexBuffer.every(index => index < tags.length / 2));
+  } else assert.equal(first.mesh.geometry.indexBuffer.length,expectedCount);
   assert.ok(first.mesh.geometry.indexBuffer.length>0);
   for(const joint of rig.joints) {
     if(joint.belt) assert.equal(last.palette[16*joint.index+3],Math.fround(joint.belt.travel));

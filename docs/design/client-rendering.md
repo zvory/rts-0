@@ -187,16 +187,20 @@ in both hands through setup and uses the trench clip for recoil. The tripod
 appears only on open ground. Setup timing still comes from the simulation.
 Both model renderers light bodies from the effective map sun. The light compensates
 for the model camera's ground foreshortening so shadows align with world projections.
-With detailed shadows enabled, all live 3D units project their visible solid mesh
-parts into the terrain shadow mask at every sun angle. The Pixi terrain pass
+With detailed shadows enabled, live 3D units project solid mesh parts into
+the terrain shadow mask at every sun angle. In the shadow geometry experiment,
+the Tiger uses a 692-triangle caster for terrain and flash masks. The wheel and
+shoe assemblies use two rounded belts. Hull, turret and barrel casters attach
+to their original joints, retaining suspension and recoil. Body shading,
+self-shadowing and picking retain full geometry. Mask compilation welds
+coincident positions within each source mesh and joint. The Pixi terrain pass
 batches casters by rig and projects onto the same terrain as sprite shadows.
 Riflemen, Machine Gunners and Panzerfaust troops share one immutable clip
 texture per rig in the terrain context. Each soldier supplies the clip rows,
 blend weight, visibility bits, soil offset and model-local transform.
 Only the instance buffer grows when more soldiers appear. The six vehicle and
 support rigs above copy their local joint matrices into palettes of 128
-units each. Overflow uses another palette in the same frame. The tread phase
-and paired shoe index reconstruct each shoe position on the GPU. Other models
+units each. Overflow uses another palette in the same frame. Visible tracks retain their per-shoe GPU transforms. Other models
 submit posed transforms per part, including nested instances. The terrain
 layer releases its batches and textures on map replacement and teardown.
 The mask excludes muzzle flashes, below-soil fragments, outlines and shot reveals.
