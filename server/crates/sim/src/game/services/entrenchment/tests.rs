@@ -1,7 +1,6 @@
 use super::*;
 use crate::game::entity::EntityKind;
 use crate::protocol::terrain;
-use rts_rules::math::Coord;
 
 fn flat_map(size: u32) -> Map {
     Map {
@@ -34,7 +33,7 @@ fn occupation_search_skips_nearest_trench_without_legal_slot() {
     let farther = trenches.create(&map, 368.0, 320.0).expect("farther trench");
     let mut entities = EntityStore::new();
     let unit = entities
-        .spawn_unit(1, EntityKind::Rifleman, 344.0, 320.0)
+        .spawn_unit(1, EntityKind::Rifleman, 342.0, 320.0)
         .expect("rifleman");
     let snapshot = entities.get(unit).expect("rifleman should exist").clone();
     entities
@@ -192,6 +191,23 @@ fn no_entrenchment_tiles_block_digging_and_trench_occupation() {
         .is_none(),
         "the same overlay must also reject occupation of a restored or injected trench",
     );
+
+    let adjacent = map.tile_center(tile.0 - 1, tile.1);
+    entities
+        .get_mut(rifleman)
+        .unwrap()
+        .set_position(adjacent.0, adjacent.1);
+    entrenchment_system(
+        &map,
+        &mut entities,
+        &|_| false,
+        &|_| None,
+        &occ,
+        &mut trenches,
+    );
+    let unit = entities.get(rifleman).unwrap();
+    assert_eq!(active_trench_occupation(unit), None);
+    assert_eq!((unit.pos_x(), unit.pos_y()), adjacent);
 }
 
 #[test]
@@ -249,10 +265,18 @@ fn occupation_centers_even_inside_the_rim_but_never_moves_over_one_tile() {
     let map = flat_map(32);
     let mut trenches = TrenchStore::new();
     let trench = trenches.create(&map, 320.0, 320.0).unwrap();
-    for offset in [10.0, 33.0] {
+    let tile = config::TILE_SIZE as f32;
+    for (dx, dy, expected) in [
+        (10.0, 0.0, Some(trench)),
+        (tile, 0.0, Some(trench)),
+        // Squaring these offsets in f32 rounds the sum down to exactly one tile squared.
+        (tile, 1.0 / Coord::SCALE as f32, None),
+        (tile + 1.0, 0.0, None),
+    ] {
+        let start = (320.0 + dx, 320.0 + dy);
         let mut entities = EntityStore::new();
         let id = entities
-            .spawn_unit(1, EntityKind::Rifleman, 320.0 + offset, 320.0)
+            .spawn_unit(1, EntityKind::Rifleman, start.0, start.1)
             .unwrap();
         let occ = Occupancy::build(&map, &entities);
         entrenchment_system(
@@ -264,12 +288,12 @@ fn occupation_centers_even_inside_the_rim_but_never_moves_over_one_tile() {
             &mut trenches,
         );
         let unit = entities.get(id).unwrap();
-        if offset == 10.0 {
-            assert_eq!(active_trench_occupation(unit), Some(trench));
-            assert_eq!(unit.pos_x(), 320.0);
+        assert_eq!(active_trench_occupation(unit), expected, "start {start:?}");
+        let end = if expected.is_some() {
+            (320.0, 320.0)
         } else {
-            assert_eq!(active_trench_occupation(unit), None);
-            assert_eq!(unit.pos_x(), 353.0);
-        }
+            start
+        };
+        assert_eq!((unit.pos_x(), unit.pos_y()), end);
     }
 }

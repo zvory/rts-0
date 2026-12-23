@@ -3,7 +3,7 @@
 //! This service owns unit-facing trench lifecycle state. The neutral trench terrain itself lives
 //! in [`crate::game::trench::TrenchStore`].
 
-use rts_rules::math::GameplayMath as _;
+use rts_rules::math::{Coord, GameplayMath as _};
 use std::collections::BTreeMap;
 
 use crate::config;
@@ -34,12 +34,6 @@ type OccupiedTrenchCounts = BTreeMap<u32, usize>;
 struct OccupationCandidate {
     trench_id: u32,
     slot: Option<(f32, f32)>,
-}
-
-#[derive(Clone, Copy)]
-struct RankedOccupationCandidate {
-    dist_sq: f32,
-    candidate: OccupationCandidate,
 }
 
 pub(crate) fn entrenchment_system(
@@ -210,55 +204,30 @@ fn best_occupation_candidate(
     occupied_trench_counts: &OccupiedTrenchCounts,
     entity: &Entity,
 ) -> Option<OccupationCandidate> {
-    let mut best: Option<RankedOccupationCandidate> = None;
-    for trench in indexes.trenches.occupation_candidates(entity) {
-        if trench_occupied_by_other(occupied_trench_counts, entity, trench.id) {
-            continue;
-        }
-        let Some(dist_sq) = occupation_search_distance_sq(trench, entity) else {
-            continue;
-        };
-        let center = (trench.x.to_world(), trench.y.to_world());
-        if !slot_position_legal(
-            map,
-            entities,
-            occ,
-            &indexes.entities,
-            entity,
-            trench,
-            center,
-        ) {
-            continue;
-        }
-        if best
-            .map(|best| {
-                dist_sq > best.dist_sq
-                    || ((dist_sq - best.dist_sq).abs() <= f32::EPSILON
-                        && trench.id > best.candidate.trench_id)
-            })
-            .unwrap_or(false)
-        {
-            continue;
-        }
-        best = Some(RankedOccupationCandidate {
-            dist_sq,
-            candidate: OccupationCandidate {
-                trench_id: trench.id,
-                slot: (dist_sq > 0.0).then_some(center),
-            },
-        });
-    }
-    best.map(|best| best.candidate)
-}
-
-fn occupation_search_distance_sq(trench: Trench, entity: &Entity) -> Option<f32> {
-    let dx = entity.pos_x() - trench.x.to_world();
-    let dy = entity.pos_y() - trench.y.to_world();
-    let dist_sq = dx * dx + dy * dy;
-    if !dist_sq.is_finite() {
-        return None;
-    }
-    (dist_sq <= SLOT_MAX_CORRECTION_PX * SLOT_MAX_CORRECTION_PX).then_some(dist_sq)
+    let position = (
+        Coord::from_world(entity.pos_x()),
+        Coord::from_world(entity.pos_y()),
+    );
+    let max_dist_sq = i128::from(Coord::from_world(SLOT_MAX_CORRECTION_PX).raw()).pow(2);
+    indexes
+        .trenches
+        .occupation_candidates(entity)
+        .filter(|trench| !trench_occupied_by_other(occupied_trench_counts, entity, trench.id))
+        .filter_map(|trench| {
+            let dist_sq = Coord::distance_squared(position, (trench.x, trench.y));
+            let center = (trench.x.to_world(), trench.y.to_world());
+            if dist_sq > max_dist_sq
+                || !slot_position_legal(map, entities, occ, &indexes.entities, entity, center)
+            {
+                return None;
+            }
+            Some((dist_sq, trench.id, center))
+        })
+        .min_by_key(|&(dist_sq, id, _)| (dist_sq, id))
+        .map(|(dist_sq, trench_id, center)| OccupationCandidate {
+            trench_id,
+            slot: (dist_sq > 0).then_some(center),
+        })
 }
 
 fn standing_in_trench(trenches: &TrenchSpatialIndex, x: f32, y: f32) -> bool {
@@ -273,10 +242,9 @@ fn slot_position_legal(
     occ: &Occupancy<'_>,
     entity_index: &EntrenchmentEntityIndex,
     entity: &Entity,
-    trench: Trench,
     candidate: (f32, f32),
 ) -> bool {
-    if !trench.contains_point(candidate.0, candidate.1) {
+    if !map.world_point_allows_entrenchment(candidate.0, candidate.1) {
         return false;
     }
     if !standability::unit_static_standable_with_facing(
