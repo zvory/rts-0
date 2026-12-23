@@ -14,7 +14,7 @@ pub const SHUTTLE_UNIT_COUNT: usize = 77;
 pub const SHUTTLE_SELECTION_COUNT: usize = 43;
 pub const SHUTTLE_OFFSET_TILES: i32 = 18;
 pub const SCATTERED_TANK_TRAP_COUNT: usize = 120;
-pub const INITIAL_ENTITY_COUNT: usize = 468;
+pub const INITIAL_ENTITY_COUNT: usize = 480;
 pub const RESPAWN_CANDIDATE_COLUMNS: usize = 28;
 pub const RESPAWN_CANDIDATE_ROWS: usize = 18;
 pub const RESPAWN_CANDIDATE_LIMIT: usize = RESPAWN_CANDIDATE_COLUMNS * RESPAWN_CANDIDATE_ROWS;
@@ -27,58 +27,30 @@ const RESPAWN_CANDIDATE_GAP_PX: f32 = 2.0;
 /// normal supply rebalance must therefore leave entity count, terrain, checkpoint, and stream
 /// inputs unchanged.
 pub const FIXED_ROSTER_COUNTS: &[(EntityKind, usize)] = &[
-    (EntityKind::Worker, 1),
-    (EntityKind::Golem, 1),
-    (EntityKind::Rifleman, 8),
+    (EntityKind::Worker, 2),
+    (EntityKind::Rifleman, 13),
     (EntityKind::MachineGunner, 8),
     (EntityKind::Panzerfaust, 8),
-    (EntityKind::AntiTankGun, 8),
+    (EntityKind::RocketLauncher, 4),
     (EntityKind::MortarTeam, 8),
-    (EntityKind::Artillery, 1),
     (EntityKind::ScoutCar, 9),
     (EntityKind::Tank, 16),
     (EntityKind::CommandCar, 9),
 ];
 
 pub fn fixed_roster_composition() -> Vec<EntityKind> {
-    let required = [
-        EntityKind::Worker,
-        EntityKind::Golem,
-        EntityKind::Rifleman,
-        EntityKind::MachineGunner,
-        EntityKind::Panzerfaust,
-        EntityKind::AntiTankGun,
-        EntityKind::MortarTeam,
-        EntityKind::Artillery,
-        EntityKind::ScoutCar,
-        EntityKind::Tank,
-        EntityKind::CommandCar,
-    ];
-    let repeated_mix = [
-        EntityKind::Tank,
-        EntityKind::Tank,
-        EntityKind::ScoutCar,
-        EntityKind::CommandCar,
-        EntityKind::MachineGunner,
-        EntityKind::MortarTeam,
-        EntityKind::AntiTankGun,
-        EntityKind::Rifleman,
-        EntityKind::Panzerfaust,
-    ];
-    let tail = [
-        EntityKind::Tank,
-        EntityKind::ScoutCar,
-        EntityKind::CommandCar,
-    ];
-    required
-        .into_iter()
-        .chain(
-            repeated_mix
-                .into_iter()
-                .cycle()
-                .take(repeated_mix.len() * 7),
-        )
-        .chain(tail)
+    // Interleave the kinds so a shuttle's first rows mix infantry and vehicles.
+    let rounds = FIXED_ROSTER_COUNTS
+        .iter()
+        .map(|&(_, n)| n)
+        .max()
+        .unwrap_or(0);
+    (0..rounds)
+        .flat_map(|round| {
+            FIXED_ROSTER_COUNTS
+                .iter()
+                .filter_map(move |&(kind, n)| (round < n).then_some(kind))
+        })
         .collect()
 }
 
