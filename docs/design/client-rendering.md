@@ -193,6 +193,12 @@ the shared battlefield framebuffer. Each instance snapshots its own transforms,
 visibility and paint. Procedural models share a scratch rig per kind.
 On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
 
+Each live wreck reuses one mesh for its smoke, sparks and fire. The renderer
+writes colored triangles in particle order every frame and releases the buffers
+and shader when the wreck leaves the live fall set. The approved visual
+tolerance covers the 36 one-level RGB differences observed on frame 91
+of the 12-frame animated 4K Hellhole comparison.
+
 Live models use simplified geometry at the same world pixel density. Changes to
 small edge pixels, highlights, and projected shadows are intentional. Infantry
 keeps the authored rig, equipment pivots and animation channels. Small fittings
