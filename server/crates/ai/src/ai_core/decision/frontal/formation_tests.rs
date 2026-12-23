@@ -607,7 +607,10 @@ fn jeffs_ai_v1_1_screens_its_push_with_two_riflemen_per_tank() {
     for profile in [&JEFFS_AI, &crate::ai_core::profiles::JEFFS_AI_V1_1] {
         let mut memory = AiDecisionMemory::for_profile(profile);
         memory.containment.active_tanks = (200..205).collect();
-        escorts.push(select_rifle_escorts(&observation, &memory, anchor).len());
+        // `masspush` takes its escorts from the station surplus instead.
+        crate::ai_core::profiles::with_jeff_v1_1_features_off(&["masspush"], || {
+            escorts.push(select_rifle_escorts(&observation, &memory, anchor).len());
+        });
     }
     // Twelve free Riflemen past the home four: V1.0 takes half, at most six; V1.1 two per Tank.
     assert_eq!(escorts, vec![6, 10]);
