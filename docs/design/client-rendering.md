@@ -420,10 +420,19 @@ five times per second. Construction and inactive extractors hold a resting pose.
 fog dimming, gold rims and mining marks remain independent of the baked art. The older
 building rigs and procedural deposits cover loading or asset failure.
 
+In experimental graphics, Kriegsia Resource Depots, Barracks, Training Centres,
+Vehicle Works, Gun Works and Engineering Complexes assemble in the direct model
+pass once the atlas and renderer are ready. Server `buildProgress` controls the
+foundation, temporary supports or hut ribs, walls, roofs and fittings. Each kind
+shares one construction rig with a separate batch key from the finished model.
+The renderer sets the whole pose per entity, so progress can pause or rewind.
+Completion selects the existing finished rig. Other graphics paths retain the
+translucent scaffold. Build times, gameplay footprints and visibility are unchanged.
+
 Completed Kriegsia resource depots in experimental graphics use a shared 3D warehouse
 model in the direct pass. A built observation post selects the variant with a rooftop
 lookout. Paint uses the owner tint, and only the roof fan moves with visual time.
-Both versions retain the existing soil and grounding pass. Construction and matches
+Both versions retain the existing soil and grounding pass. Matches
 without the direct model renderer retain the slab-free warehouse atlas
 in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
 occupy separate frames, so only painted surfaces receive team tint. The body is scaled
@@ -1209,8 +1218,8 @@ Completed Kriegsia Barracks and Training Centres in experimental graphics use th
 model pass once their atlas textures are ready. Each kind shares a scratch model with
 owner-tinted paint. The Barracks has three static huts. The Training Centre has a cutaway
 classroom and four targets that fold in sequence with visual time, independently of
-research and simulation. Both keep their soil and gameplay footprint. Construction and
-matches without the model renderer use the raster path.
+research and simulation. Both keep their soil and gameplay footprint. Matches
+without the model renderer use the raster path.
 
 The approved `military-buildings-v1` sources use two 512-square fixed/team-paint frames, uniform
 four-pixels-per-world-pixel source packing and the existing 3x2 gameplay footprints.
@@ -1237,7 +1246,7 @@ independently of production. Both retain soil, owner tint and the 3x3 gameplay f
 The Engineering Complex uses the same route. Its geodesic glass panels reveal a ground-floor
 laboratory. Four floor projectors sweep the dome while research progresses. The renderer
 resets pane colors and hides the beams on idle or waiting buildings before batching each pose.
-Construction and matches without the model renderer retain their raster path.
+Matches without the model renderer retain their raster path.
 
 The user-approved A1 sources in `industrial-buildings-v1` use two 1024-square fixed/team-paint
 frames packed at four pixels per world pixel. Runtime scaling uniformly fits each structural
@@ -1257,9 +1266,8 @@ remain uncovered even beneath a yard fringe. Their original ground spans (160/17
 are multiplied by the same relative scale as each calibrated body. The shared building
 calibration keeps body and soil sizes coupled. Depot soil similarly scales its original
 224-pixel span by the body’s change from its historical 1.32 registration. All soil masks
-are clipped to the map’s tile bounds, including at every edge and corner. Completed, ready
-rasters receive the soil with ordinary body opacity; construction and loading keep existing
-fallbacks. Last-reference teardown releases the shared texture. Old weapon emblems and generic
+are clipped to the map’s tile bounds, including at every edge and corner. Direct models receive soil throughout construction and after completion.
+Raster buildings receive soil only when complete and ready. Last-reference teardown releases the shared texture. Old weapon emblems and generic
 rectangular/silhouette shadows are suppressed for these loaded sprites. This preserves the
 reviewed appearance; a physical cast-shadow redesign remains separate visual work. Health bars
 follow the registered visible envelope and the same upright projection as the body when tilted.

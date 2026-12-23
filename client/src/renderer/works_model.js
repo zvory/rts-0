@@ -54,9 +54,9 @@ const vehicle = [
   ["local-service-pad", "b", [0, 0, 0.1], [14.8, 11.5, 0.2], 0],
   ["rear-brick-wall", "b", [0, -5.55, 2.8], [14.4, 0.25, 5.6], 0],
 ];
-export const factory = (T) => build(T, vehicle, 6.55),
-  steelworks = (T) => build(T, gun, 7.95);
-function build(T, parts, scale) {
+export const factory = (T, stage) => build(T, vehicle, 6.55, stage),
+  steelworks = (T, stage) => build(T, gun, 7.95, stage);
+function build(T, parts, scale, stage) {
   const { root, texture, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
     createIndustrialModel(T, parts === vehicle ? 0x798382 : 0x92644c, { works: true });
 
@@ -253,7 +253,8 @@ function build(T, parts, scale) {
     for (const x of [0, 1.5]) box(x, 4.29, 4.48, 0.354, 0.69, 0.59, "gold");
     for (const x of [-2, 3.3]) box(x, 1.32, 4.48, 0.29, 1.41, 0.28, "dark");
   }
-  for (const g of [root, up, chains, ...rotors]) combine(g);
+  if (!stage) combine(root);
+  for (const g of [up, chains, ...rotors]) combine(g);
   const parked = [];
   if (parts === vehicle) {
     for (const x of [-4.8, 0, 4.8]) {
@@ -265,11 +266,13 @@ function build(T, parts, scale) {
       parked.push({ model, aim: x === 0 ? -0.26 : -x * 0.095 });
     }
   }
+  const assemble = stage?.(root, combine);
   root.scale.setScalar(scale);
   const weld = weldingArc(T, root, texture, parts === vehicle);
   let lastPaint;
   return {
     root,
+    assemble,
     update(time, color, entity) {
       update(time, color);
       weld(time, entity);

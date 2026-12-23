@@ -1,6 +1,6 @@
 import { productionActive } from "./production_activity.js";
 import { parts, tower } from "./resource_depot_geometry.js";
-export function build(T, lookout = false) {
+export function build(T, lookout = false, stage) {
   const pi = Math.PI,
     V = T.Vector3,
     depot = new T.Group();
@@ -418,12 +418,14 @@ export function build(T, lookout = false) {
     post(3.33, -1.93, 7.42, 0.22, 0.075, "dark");
     rod([3.33, 7.58, -1.93], [3.33, 8.73, -1.93], 0.024, "dark", depot, 0.012);
   }
-  combine(depot);
+  if (!stage) combine(depot);
   combine(fan);
   combine(load);
+  const assemble = stage?.(depot, combine);
   depot.scale.setScalar(12.8);
   return {
     root: depot,
+    assemble,
     update(time, color, entity) {
       moveCrane(productionActive(entity) ? time : 0);
       fan.rotation.y = time * 3.8;
