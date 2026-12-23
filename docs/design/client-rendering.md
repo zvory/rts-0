@@ -1063,7 +1063,7 @@ its faceted 3D mesh and deployed fins along a straight line from the muzzle,
 without a tracer or second projectile sprite. It fades over the final 8% of flight.
 
 Rifle shots start at the animated muzzle on the attack event. The 3D rifle clip
-starts at its first MuzzleFire frame (0.35 s). A single 15 × 2.2 px yellow streak
+starts at its first MuzzleFire frame (0.35 s). A single 7.5 px yellow streak
 travels to the fixed event endpoint using the launch range rounded up to whole
 ticks at 2,700 px/s. It continues independently of the shooter's movement or death.
 

@@ -243,7 +243,7 @@ const start = {
   assert(scatter.x === 127.5 && scatter.y === 52.5, "off-center impacts preserve ray spread");
   assert(!contact(tank, [shot, { e: EVENT.MISS, to: 2 }]) && !contact({ ...tank, shotReveal: true })
     && !contact(tank, [{ ...shot, to: 0 }]), "only confirmed visible hits adjust the endpoint");
-  function sparks(age, target = tank, events = [shot]) {
+  function draw(age, target = tank, events = [shot]) {
     const effects = new VisualEffectBuffers();
     const entityById = id => id === 1 ? gun : target;
     effects.applySnapshotEvents(events, 0, entityById);
@@ -251,7 +251,15 @@ const start = {
     _drawMuzzleFlashes.call({ visualNow: () => age, _feedbackGfx: g }, {
       entityById, liveMuzzleFlashes: now => effects.liveMuzzleFlashes(now),
     });
-    return g.calls.filter(([op, x]) => op === "lineTo" && Math.abs(x - 135) < 9).length;
+    return g.calls;
+  }
+  const flight = draw(30);
+  const tracer = flight.findIndex(([op, , color]) => op === "lineStyle" && color === 0xffd84a);
+  assert(tracer >= 2 && flight[tracer][1] === 1.1
+    && flight[tracer - 1][1] - flight[tracer - 2][1] === 7.5,
+    "the larger impact sparks preserve the original bullet width and length");
+  function sparks(...args) {
+    return draw(...args).filter(([op, x]) => op === "lineTo" && Math.abs(x - 135) < 9).length;
   }
   assert(sparks(30) === 0 && sparks(65) === 3 && sparks(150) === 0,
     "vehicle sparks appear at the ray endpoint only briefly after arrival");

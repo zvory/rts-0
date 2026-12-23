@@ -18,8 +18,6 @@ import { tankEightMuzzle } from "./rigs/tank_eight_animation.js";
 import { bowLaunchOrigin } from "./rigs/bow_launch_origin.js";
 import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 
-const BULLET_LENGTH = 15;
-
 export function _drawMuzzleFlashes(state, colorByOwner) {
   const g = this._feedbackGfx;
   this._compactImpacts?.resetLights();
@@ -157,7 +155,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       const distance = Math.hypot(dx, dy);
       const head = Math.min(distance, age * 2.7);
       if (vehicleHit) drawBulletSparks(g, f, targetPos, sx, sy, age - distance / 2.7);
-      if (age * 2.7 < distance + BULLET_LENGTH) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
+      if (age * 2.7 < distance + 7.5) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
     } else if (targetPos) {
       if (vehicleHit) drawBulletSparks(g, f, targetPos, mx, my, age);
       gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,
@@ -229,10 +227,10 @@ function drawBulletSparks(g, flash, {x, y}, sx, sy, age) {
 }
 
 function drawBullet(g, x, y, dx, dy, distance, head, offset) {
-  const tail = Math.max(offset, head - BULLET_LENGTH);
+  const tail = Math.max(offset, head - 7.5);
   if (distance > 0 && head > tail) {
     gfxStrokeLine(g, x + dx * tail / distance, y + dy * tail / distance,
-      x + dx * head / distance, y + dy * head / distance, 2.2, 0xffd84a, 0.98);
+      x + dx * head / distance, y + dy * head / distance, 1.1, 0xffd84a, 0.98);
   }
 }
 
